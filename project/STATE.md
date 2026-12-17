@@ -88,3 +88,4 @@
 | [QCK-077](../quick/QCK-077/spec.md) | v0.1 | ACCEPTED | 远程模型思考跟随每次调用参数 |
 | [QCK-078](../quick/QCK-078/spec.md) | v0.1 | ACCEPTED | 功能提示词占位符说明与动态补齐交互 |
 | [QCK-079](../quick/QCK-079/spec.md) | v0.1 | ACCEPTED | 编辑器撤销复制粘贴与测试后确定置灰修复 |
+| [QCK-080](../quick/QCK-080/spec.md) | v0.1 | ACCEPTED | 远程思考按厂商适配并按任务开启 |

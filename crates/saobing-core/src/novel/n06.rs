@@ -570,7 +570,7 @@ pub fn novel_create(
 这一节要具体，别写「引入主角」这种空话。\n",
     );
     prompt.push_str(NOVEL_BLUEPRINT_NEW_FMT);
-    let r = match chat_auto(&prompt, SYS_PROMPT, MAX_OUT, 0.8) {
+    let r = match chat_semantic_auto(&prompt, SYS_PROMPT, MAX_OUT, 0.8) {
         Ok(r) => r,
         Err(e) => {
             let _ = std::fs::remove_dir_all(&d);
@@ -1083,7 +1083,7 @@ pub fn generate_plan_from_blueprint(
         ],
     );
     progress("正在按续写蓝图排大纲与章节计划…", 0.3);
-    let r = chat_auto(&prompt, SYS_PROMPT, MAX_OUT, 0.5)
+    let r = chat_semantic_auto(&prompt, SYS_PROMPT, MAX_OUT, 0.5)
         .map_err(|e| format!("模型调用失败：{}", e))?;
     if r.think_only || r.text.trim().is_empty() {
         return Err(format!(
@@ -1239,7 +1239,7 @@ pub fn _novel_import_memory(
     blueprint_cb: Option<BlueprintCb>,
 ) -> (bool, String) {
     let prompt = _novel_memory_prompt(name, parts, material, cont, author_idea);
-    let r = match chat_auto(&prompt, SYS_PROMPT, MAX_OUT, 0.4) {
+    let r = match chat_semantic_auto(&prompt, SYS_PROMPT, MAX_OUT, 0.4) {
         Ok(r) => r,
         Err(e) => {
             return (

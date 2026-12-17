@@ -162,7 +162,20 @@ pub fn chat_opt_auto(
         max_tokens,
         temperature,
         &e.model,
-        ChatOpts { think, top_p, top_k, presence_penalty },
+        ChatOpts { think, remote_think: None, top_p, top_k, presence_penalty },
+    )
+}
+
+pub fn chat_semantic_auto(user: &str, system: &str, max_tokens: u64, temperature: f64) -> Result<Chat, String> {
+    let e = env();
+    novel::chat_opt(
+        e.port,
+        user,
+        system,
+        max_tokens,
+        temperature,
+        &e.model,
+        ChatOpts { remote_think: Some(true), ..Default::default() },
     )
 }
 

@@ -411,7 +411,7 @@ pub fn novel_style_profile_propose(
 不要输出正文、不要解释。\n\n【原文样本】\n{}",
         name, sample
     );
-    let r = match chat_auto(&prompt, SYS_PROMPT, 1800, 0.3) {
+    let r = match chat_semantic_auto(&prompt, SYS_PROMPT, 1800, 0.3) {
         Ok(r) => r,
         Err(e) => return (false, None, e),
     };

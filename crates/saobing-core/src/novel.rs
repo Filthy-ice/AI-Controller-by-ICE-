@@ -197,6 +197,7 @@ pub struct SvcInfo {
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ChatOpts {
     pub think: Option<bool>,
+    pub remote_think: Option<bool>,
     pub top_p: Option<f64>,
     pub top_k: Option<u64>,
     pub presence_penalty: Option<f64>,
@@ -897,9 +898,9 @@ pub fn sampling(info: &SvcInfo, temperature: f64, think: Option<bool>) -> (f64, 
     }
     let on = think.unwrap_or(THINK_DEFAULT);
     if on {
-        (1.0, ChatOpts { think, top_p: Some(0.95), top_k: Some(20), presence_penalty: Some(0.0) })
+        (1.0, ChatOpts { think, remote_think: None, top_p: Some(0.95), top_k: Some(20), presence_penalty: Some(0.0) })
     } else {
-        (0.7, ChatOpts { think, top_p: Some(0.80), top_k: Some(20), presence_penalty: Some(1.5) })
+        (0.7, ChatOpts { think, remote_think: None, top_p: Some(0.80), top_k: Some(20), presence_penalty: Some(1.5) })
     }
 }
 

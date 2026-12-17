@@ -330,7 +330,7 @@ pub fn novel_extract_material(
     let ask = |items: &[(usize, String, String)]| -> AskRes {
         let prompt = _novel_extract_prompt(name, items);
         let max_tokens = MAX_OUT.min(budget(200 * items.len() as u64));
-        match chat_auto(&prompt, SYS_PROMPT, max_tokens, 0.3) {
+        match chat_semantic_auto(&prompt, SYS_PROMPT, max_tokens, 0.3) {
             Ok(r) => AskRes { text: r.text, finish: r.finish, tokens: r.tokens },
             Err(e) => AskRes { text: String::new(), finish: format!("出错：{}", e), tokens: 0 },
         }
@@ -509,7 +509,7 @@ pub fn novel_ledger_cards(name: &str, material: &str) -> (bool, String) {
         name,
         _novel_feed_material(material)
     );
-    let r = match chat_auto(&prompt, SYS_PROMPT, MAX_OUT, 0.3) {
+    let r = match chat_semantic_auto(&prompt, SYS_PROMPT, MAX_OUT, 0.3) {
         Ok(r) => r,
         Err(e) => return (false, format!("伏笔清单没生成（模型调用失败，finish=出错：{}）", e)),
     };
@@ -663,7 +663,7 @@ pub fn novel_ledger_rows(
             toc,
             chunk
         );
-        match chat_auto(&prompt, SYS_PROMPT, MAX_OUT, 0.2) {
+        match chat_semantic_auto(&prompt, SYS_PROMPT, MAX_OUT, 0.2) {
             Err(e) => {
                 short.push(format!("第 {}～{} 章没问回来（模型调用失败，finish=出错：{}）", lo, hi, e));
             }

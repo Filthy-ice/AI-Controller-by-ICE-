@@ -1898,8 +1898,12 @@ fn extract_json_object(t: &str) -> Value {
     serde_json::from_str::<Value>(&t[i..=j]).unwrap_or_else(|_| json!({}))
 }
 
+fn semantic_opts() -> novel::ChatOpts {
+    novel::ChatOpts { remote_think: Some(true), ..Default::default() }
+}
+
 fn chat_plain(port: u16, model: &str, prompt: &str, max_tokens: u64, temperature: f64) -> Result<novel::Chat, String> {
-    novel::chat(port, prompt, novel::SYS_PROMPT, max_tokens, temperature, model)
+    novel::chat_opt(port, prompt, novel::SYS_PROMPT, max_tokens, temperature, model, semantic_opts())
 }
 
 fn chat_text(r: &novel::Chat) -> String {
@@ -3264,7 +3268,7 @@ pub fn cast_scan(
         );
         let mt_raw = ctx as i64 - (step as f64 * 1.5) as i64 - 512;
         let max_tokens = 512i64.max(mt_raw).min(2048) as u64;
-        let r = match novel::chat(port, &prompt, CAST_SYS, max_tokens, 0.1, model) {
+        let r = match novel::chat_opt(port, &prompt, CAST_SYS, max_tokens, 0.1, model, semantic_opts()) {
             Ok(r) => r,
             Err(e) => {
                 let mut c = cast.as_object().cloned().unwrap_or_default();
@@ -3559,7 +3563,7 @@ pub fn cast_merge(style_root: &Path, anchor: &Path, cast: &Value, port: u16, mod
 2. 只输出 JSON 数组，形如 [[\"王芳\", [\"王芳\", \"芳姐\"]], [\"小美\", [\"小美\", \"美美\"]]]；没有可并的就输出 []。\n\
 3. 一组里最多 6 个写法，标准名用大家最熟的那个。\n\n【人物行】\n{lst}"
     );
-    let r = match novel::chat(port, &prompt, CAST_SYS, 2048, 0.1, model) {
+    let r = match novel::chat_opt(port, &prompt, CAST_SYS, 2048, 0.1, model, semantic_opts()) {
         Ok(r) => r,
         Err(e) => {
             return (
@@ -4049,7 +4053,7 @@ pub fn cast_update_from_text(
         .replace("__PEOPLE__", &people_txt)
         .replace("__EDGES__", &edges_txt)
         .replace("__TEXT__", &body);
-    let r = match novel::chat(port, &prompt, CAST_SYS, 3072, 0.1, model) {
+    let r = match novel::chat_opt(port, &prompt, CAST_SYS, 3072, 0.1, model, semantic_opts()) {
         Ok(r) => r,
         Err(e) => return (false, format!("人物表更新模型调用失败：{e}"), base.clone()),
     };
@@ -4507,7 +4511,7 @@ fn fill_card_relations(cast: &Value, card_txt: &str, port: u16, model: &str) -> 
         .replace("__PEOPLE__", &people_desc.join("\n"))
         .replace("__EDGES__", &edges_txt)
         .replace("__CARD__", &card_lines.join("\n"));
-    let opts = novel::ChatOpts { think: Some(false), ..Default::default() };
+    let opts = novel::ChatOpts { think: Some(false), remote_think: Some(true), ..Default::default() };
     let Ok(r) = novel::chat_opt(port, &q, novel::SYS_PROMPT, 3000, 0.1, model, opts) else {
         return (String::new(), cast.clone());
     };
@@ -4736,7 +4740,7 @@ pub fn novel_cast_fill_relations(
                 .replace("__EDGES__", &edges_txt)
                 .replace("__PAIRS__", &pairs_txt));
             let max_tok = (900 + chunk.len() as u64 * 160).min(3600);
-            let opts = novel::ChatOpts { think: Some(false), ..Default::default() };
+            let opts = novel::ChatOpts { think: Some(false), remote_think: Some(true), ..Default::default() };
             let Ok(r) = novel::chat_opt(port, &q, novel::SYS_PROMPT, max_tok, 0.1, model, opts) else {
                 skipped.push("模型调用失败".into());
                 next_unanswered.extend(chunk.iter().cloned());
@@ -4991,7 +4995,7 @@ fn infer_relation_for_call(
         .replace("__EDGES__", &if edges_txt.is_empty() { "（无）".to_string() } else { edges_txt.join("\n") })
         .replace("__QUOTE__", quote)
         .replace("__CALL__", &format!("{} 叫 {}「{}」", ca, cb, calls.join("」「")));
-    let opts = novel::ChatOpts { think: Some(false), ..Default::default() };
+    let opts = novel::ChatOpts { think: Some(false), remote_think: Some(true), ..Default::default() };
     let r = novel::chat_opt(port, &q, novel::SYS_PROMPT, 220, 0.1, model, opts).ok()?;
     if r.think_only || r.text.trim().is_empty() {
         return None;
@@ -5141,7 +5145,7 @@ pub fn novel_cast_fill_calls(
         .replace("__PEOPLE__", &people_desc.join("\n"))
         .replace("__EDGES__", &if edge_desc.is_empty() { "（无）".to_string() } else { edge_desc.join("\n") })
         .replace("__TEXT__", &text);
-    let opts = novel::ChatOpts { think: Some(false), ..Default::default() };
+    let opts = novel::ChatOpts { think: Some(false), remote_think: Some(true), ..Default::default() };
     let Ok(r) = novel::chat_opt(port, &q, novel::SYS_PROMPT, 2600, 0.1, model, opts) else {
         return (false, "补称呼：模型调用失败".to_string());
     };
@@ -5616,7 +5620,7 @@ fn complete_relations_via_paths(cast: &Value, port: u16, model: &str) -> (Vec<St
         .replace("__PEOPLE__", &people_desc.join("\n"))
         .replace("__EDGES__", &edge_txt)
         .replace("__PAIRS__", &pairs_txt.join("\n"));
-    let opts = novel::ChatOpts { think: Some(false), ..Default::default() };
+    let opts = novel::ChatOpts { think: Some(false), remote_think: Some(true), ..Default::default() };
     let Ok(r) = novel::chat_opt(port, &q, novel::SYS_PROMPT, 2200, 0.1, model, opts) else {
         return (Vec::new(), cast.clone());
     };
@@ -5674,7 +5678,7 @@ fn complete_relations_via_paths(cast: &Value, port: u16, model: &str) -> (Vec<St
         .replace("__PEOPLE__", &people_desc.join("\n"))
         .replace("__EDGES__", &edge_txt)
         .replace("__PROPS__", &prop_lines.join("\n"));
-    let opts2 = novel::ChatOpts { think: Some(false), ..Default::default() };
+    let opts2 = novel::ChatOpts { think: Some(false), remote_think: Some(true), ..Default::default() };
     let keep: HashSet<usize> = match novel::chat_opt(port, &vq, novel::SYS_PROMPT, 1500, 0.1, model, opts2) {
         Ok(vr) => {
             let vd = if vr.think_only { json!({}) } else { parse_loose_json_obj(vr.text.trim()) };
@@ -5769,7 +5773,7 @@ fn repair_relations_from_text(cast: &Value, book_text: &str, port: u16, model: &
         names_of.entry(nm.clone()).or_insert(all);
     }
     let text: String = if book_text.chars().count() > 12000 { book_text.chars().take(12000).collect() } else { book_text.to_string() };
-    let opts = novel::ChatOpts { think: Some(false), ..Default::default() };
+    let opts = novel::ChatOpts { think: Some(false), remote_think: Some(true), ..Default::default() };
     let mut notes: Vec<String> = Vec::new();
     let idxs: Vec<usize> = (0..edges.len()).collect();
     for chunk in idxs.chunks(8) {
@@ -5945,7 +5949,7 @@ fn refine_relations_round(cast: &Value, book_text: &str, card_txt: &str, round: 
         .replace("__EDGES__", &edge_lines.join("\n"))
         .replace("__TEXT__", &text)
         .replace("__CARD__", &card_cut);
-    let opts = novel::ChatOpts { think: Some(false), ..Default::default() };
+    let opts = novel::ChatOpts { think: Some(false), remote_think: Some(true), ..Default::default() };
     let Ok(r) = novel::chat_opt(port, &q, novel::SYS_PROMPT, 2200, 0.1, model, opts) else {
         return (format!("第{round}轮完善：模型调用失败"), false, cast.clone());
     };
@@ -6207,7 +6211,7 @@ pub fn novel_cast_infer_calls(
         return (true, "关系表里的称呼都已经填满了，没有空位要补".to_string());
     }
     let text: String = if book_text.chars().count() > 12000 { book_text.chars().take(12000).collect() } else { book_text.clone() };
-    let opts = novel::ChatOpts { think: Some(false), ..Default::default() };
+    let opts = novel::ChatOpts { think: Some(false), remote_think: Some(true), ..Default::default() };
     let mut filled = 0usize;
     let mut notes: Vec<String> = Vec::new();
     let mut skipped: Vec<String> = Vec::new();

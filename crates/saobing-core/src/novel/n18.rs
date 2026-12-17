@@ -1338,7 +1338,7 @@ pub fn _novel_update_memory(
             &format!("正在更新{}…", tip),
             0.15 + 0.2 * (*step as f64),
         );
-        let r = match chat_auto(prompt, SYS_PROMPT, max_tokens, 0.4) {
+        let r = match chat_semantic_auto(prompt, SYS_PROMPT, max_tokens, 0.4) {
             Ok(r) => r,
             Err(e) => Chat {
                 finish: e,

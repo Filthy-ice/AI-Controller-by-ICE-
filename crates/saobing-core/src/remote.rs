@@ -921,8 +921,8 @@ pub fn fetch_models(provider: &str, base_url: &str, api_key: &str) -> Result<Vec
 }
 
 fn effective_think(_rm: &RemoteModel, opts: &ChatOpts) -> String {
-    // 和本地模型一致：是否思考只看本次调用传入的 think，默认关闭；远程配置里的 think 仅保留兼容旧配置。
-    let on = opts.think.unwrap_or(crate::novel::THINK_DEFAULT);
+    // 远程按本次调用的思考意图：调用方可用 remote_think 单独指定远程语义任务是否开思考，否则跟随 think；默认关闭。
+    let on = opts.remote_think.or(opts.think).unwrap_or(crate::novel::THINK_DEFAULT);
     if on { "high".to_string() } else { "off".to_string() }
 }
 
@@ -950,6 +950,73 @@ fn content_text(v: &Value, key: &str) -> String {
             .collect::<Vec<_>>()
             .join(""),
         _ => String::new(),
+    }
+}
+
+fn apply_provider_think(p: &mut Value, rm: &RemoteModel, effort: &str) {
+    let prov = rm.provider.trim().to_ascii_lowercase();
+    let model = rm.model.trim().to_ascii_lowercase();
+    let on = effort != "off";
+    match prov.as_str() {
+        "deepseek" => {
+            p["thinking"] = json!({"type": if on { "enabled" } else { "disabled" }});
+            if on {
+                p["reasoning_effort"] = json!("high");
+            }
+        }
+        "qwen" => {
+            p["enable_thinking"] = json!(on);
+        }
+        "moonshot" => {
+            p["thinking"] = json!({"type": if on { "enabled" } else { "disabled" }});
+        }
+        "zhipu" => {
+            if model.contains("glm-5.3") || model.contains("glm-5.2") {
+                // GLM-5.2/5.3 不支持 thinking.disabled，只能开启后用低强度降低思考。
+                p["thinking"] = json!({"type": "enabled"});
+                p["reasoning_effort"] = json!(if on { "high" } else { "low" });
+            } else {
+                p["thinking"] = json!({"type": if on { "enabled" } else { "disabled" }});
+            }
+        }
+        "minimax" => {
+            if model.contains("m4") || model.contains("internal") {
+                // 这些型号思考常开，不支持 disabled；只能尽量压低强度。
+                p["reasoning_effort"] = json!(if on { "high" } else { "low" });
+            } else {
+                p["thinking"] = json!({"type": if on { "enabled" } else { "disabled" }});
+            }
+        }
+        "openrouter" => {
+            if on {
+                p["reasoning"] = json!({"effort": "high"});
+            } else {
+                p["reasoning"] = json!({"enabled": false});
+            }
+        }
+        "siliconflow" => {
+            if model.contains("qwen") {
+                p["enable_thinking"] = json!(on);
+            } else if model.contains("deepseek") || model.contains("glm") || model.contains("kimi") || model.contains("moonshot") {
+                p["thinking"] = json!({"type": if on { "enabled" } else { "disabled" }});
+            } else {
+                p["reasoning_effort"] = json!(if on { "high" } else { "none" });
+            }
+        }
+        "openai" => {
+            if model.starts_with("gpt-5") || model.starts_with('o') {
+                p["reasoning_effort"] = json!(if on { "high" } else { "none" });
+            }
+        }
+        "xai" => {
+            if model.contains("reasoning") || model.starts_with("grok-4") {
+                p["reasoning_effort"] = json!(if on { "high" } else { "none" });
+            }
+        }
+        "groq" => {}
+        _ => {
+            p["reasoning_effort"] = json!(if on { "high" } else { "none" });
+        }
     }
 }
 
@@ -982,13 +1049,7 @@ fn chat_openai(rm: &RemoteModel, user: &str, system: &str, max_tokens: u64, temp
     if let Some(v) = opts.top_p {
         p["top_p"] = json!(v);
     }
-    match effort.as_str() {
-        "off" => p["reasoning_effort"] = json!("none"),
-        "low" => p["reasoning_effort"] = json!("low"),
-        "medium" => p["reasoning_effort"] = json!("medium"),
-        "high" => p["reasoning_effort"] = json!("high"),
-        _ => {}
-    }
+    apply_provider_think(&mut p, rm, &effort);
     let body = serde_json::to_string(&p).map_err(|e| format!("拼远程请求失败：{e}"))?;
     let mut headers = vec![];
     if !rm.api_key.trim().is_empty() {
@@ -1209,6 +1270,47 @@ mod tests {
         let r2 = chat(&rm, "你好", "系统", 64, 0.1, "mock-model", &ChatOpts { think: Some(true), ..Default::default() }).unwrap();
         assert_eq!(r2.text, "远程OK");
         assert!(t.join().is_ok());
+    }
+
+    #[test]
+    fn provider_specific_think_fields() {
+        let mk = |provider: &str, model: &str| RemoteModel {
+            provider: provider.into(), model: model.into(), ..RemoteModel::default()
+        };
+        let mut p = json!({});
+        apply_provider_think(&mut p, &mk("deepseek", "deepseek-flash"), "off");
+        assert_eq!(p["thinking"]["type"], "disabled");
+        assert!(p.get("reasoning_effort").is_none());
+        let mut p = json!({});
+        apply_provider_think(&mut p, &mk("deepseek", "deepseek-flash"), "high");
+        assert_eq!(p["thinking"]["type"], "enabled");
+        assert_eq!(p["reasoning_effort"], "high");
+        let mut p = json!({});
+        apply_provider_think(&mut p, &mk("qwen", "qwen3.5-plus"), "off");
+        assert_eq!(p["enable_thinking"], false);
+        assert!(p.get("reasoning_effort").is_none());
+        let mut p = json!({});
+        apply_provider_think(&mut p, &mk("moonshot", "kimi-k2.6"), "off");
+        assert_eq!(p["thinking"]["type"], "disabled");
+        let mut p = json!({});
+        apply_provider_think(&mut p, &mk("zhipu", "glm-5.3"), "off");
+        assert_eq!(p["thinking"]["type"], "enabled");
+        assert_eq!(p["reasoning_effort"], "low");
+        let mut p = json!({});
+        apply_provider_think(&mut p, &mk("openrouter", "openai/gpt-4.1"), "off");
+        assert_eq!(p["reasoning"]["enabled"], false);
+        let mut p = json!({});
+        apply_provider_think(&mut p, &mk("minimax", "MiniMax-M4"), "off");
+        assert_eq!(p["reasoning_effort"], "low");
+        assert!(p.get("thinking").is_none());
+        let mut p = json!({});
+        apply_provider_think(&mut p, &mk("openai", "gpt-4.1"), "off");
+        assert!(p.get("reasoning_effort").is_none());
+        let rm = RemoteModel::default();
+        let on = ChatOpts { think: Some(false), remote_think: Some(true), ..Default::default() };
+        assert_eq!(effective_think(&rm, &on), "high");
+        let off = ChatOpts { think: Some(true), remote_think: Some(false), ..Default::default() };
+        assert_eq!(effective_think(&rm, &off), "off");
     }
 
     #[test]
