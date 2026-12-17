@@ -1,0 +1,24 @@
+{
+  "baseline": {
+    "change": "QCK-084",
+    "version": "v0.1",
+    "spec_hash": "21357ca3c017dda83a7ee6f25f82c8741194f93158b0b75b4dfe9e142b512269"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "关系图圆形放射布局",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

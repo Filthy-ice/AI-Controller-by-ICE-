@@ -1072,3 +1072,5 @@ html[data-theme="light"] .ph-chip.is-present .ph-desc { color: #64748b; }
 .skill-pane { display: flex; flex-direction: column; min-height: 0; }
 .skill-pane.hidden { display: none; }
 .skill-pane .table-wrap { max-height: 430px; overflow: auto; }
+
+#cast-detail .cg-ring, .cast-graph .cg-ring { fill: none; stroke: var(--line-soft); stroke-width: 1; stroke-dasharray: 4 6; opacity: .55; }

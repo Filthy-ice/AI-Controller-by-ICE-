@@ -3359,7 +3359,7 @@ async function onCastAct(act) {
   }
 }
 
-function castGraphSvg(src) {
+function castGraphSvg(src, centerName) {
   const nodes = new Map();
   const edges = [];
   const addNode = (id, label) => {
@@ -3402,74 +3402,6 @@ function castGraphSvg(src) {
     if (/父子|父女|母子|母女|叔侄|伯侄|婆媳|师生/.test(l)) return 1;
     return 0;
   };
-  const lv = new Map(list.map((n) => [n.id, null]));
-  const adj = new Map(list.map((n) => [n.id, []]));
-  for (const e of edges) {
-    if (!nodes.has(e.from) || !nodes.has(e.to) || e.from === e.to) continue;
-    const d = relDelta(e);
-    adj.get(e.from).push([e.to, d]);
-    adj.get(e.to).push([e.from, -d]);
-  }
-  // 无环 DFS 定代际：每条关系只用来给未访问节点定一次相对层级，冲突/循环边直接忽略，
-  // 避免错误关系把层级无限推高、把图拉成几千像素的长条。
-  for (const n of list) {
-    if (lv.get(n.id) !== null) continue;
-    const comp = [n.id];
-    lv.set(n.id, 0);
-    const stack = [n.id];
-    while (stack.length) {
-      const u = stack.pop();
-      const lu = lv.get(u) || 0;
-      for (const [v, d] of [...(adj.get(u) || [])].sort((a, b) => (a[1] === 0 ? 1 : 0) - (b[1] === 0 ? 1 : 0) || Math.abs(b[1]) - Math.abs(a[1]))) {
-        if (lv.get(v) === null) {
-          lv.set(v, lu + d);
-          comp.push(v);
-          stack.push(v);
-        }
-      }
-    }
-    const min = Math.min(...comp.map((id) => lv.get(id)));
-    for (const id of comp) lv.set(id, lv.get(id) - min);
-  }
-  // 压缩空层：只有 0/2 代时不保留空行。
-  const usedLv = [...new Set(list.map((n) => lv.get(n.id)))].sort((a, b) => a - b);
-  const lvIdx = new Map(usedLv.map((v, i) => [v, i]));
-  for (const n of list) lv.set(n.id, lvIdx.get(lv.get(n.id)));
-  const maxLv = Math.max(0, ...list.map((n) => lv.get(n.id) || 0));
-  const layers = Array.from({ length: maxLv + 1 }, () => []);
-  const origIdx = new Map(list.map((n, i) => [n.id, i]));
-  for (const n of list) layers[lv.get(n.id) || 0].push(n);
-  const uadj = new Map(list.map((n) => [n.id, []]));
-  for (const e of edges) {
-    if (uadj.has(e.from) && uadj.has(e.to) && e.from !== e.to) {
-      uadj.get(e.from).push(e.to);
-      uadj.get(e.to).push(e.from);
-    }
-  }
-  const posIn = new Map();
-  for (const row of layers) row.forEach((n, i) => posIn.set(n.id, i));
-  for (let pass = 0; pass < 2; pass++) {
-    for (let l = 1; l <= maxLv; l++) {
-      layers[l].sort((a, b) => {
-        const avg = (n) => {
-          const xs = (uadj.get(n.id) || []).filter((x) => (lv.get(x) || 0) === l - 1).map((x) => posIn.get(x));
-          return xs.length ? xs.reduce((p, q) => p + q, 0) / xs.length : origIdx.get(n.id);
-        };
-        return avg(a) - avg(b) || origIdx.get(a.id) - origIdx.get(b.id);
-      });
-      layers[l].forEach((n, i) => posIn.set(n.id, i));
-    }
-    for (let l = maxLv - 1; l >= 0; l--) {
-      layers[l].sort((a, b) => {
-        const avg = (n) => {
-          const xs = (uadj.get(n.id) || []).filter((x) => (lv.get(x) || 0) === l + 1).map((x) => posIn.get(x));
-          return xs.length ? xs.reduce((p, q) => p + q, 0) / xs.length : origIdx.get(n.id);
-        };
-        return avg(a) - avg(b) || origIdx.get(a.id) - origIdx.get(b.id);
-      });
-      layers[l].forEach((n, i) => posIn.set(n.id, i));
-    }
-  }
   const trunc = (s, max) => ([...s].length > max ? [...s].slice(0, max - 1).join('') + '…' : s);
   for (const n of list) {
     const lines = String(n.label || '').split(/<br\s*\/?>/i).map((x) => x.trim()).filter(Boolean);
@@ -3479,79 +3411,156 @@ function castGraphSvg(src) {
     n.w = Math.max(100, Math.min(250, cw * 12.5 + 26));
     n.h = n.sub ? 52 : 34;
   }
-  const gapX = 28, pad = 18;
-  let maxRow = 0;
-  for (const row of layers) {
-    const rowW = row.reduce((a, n) => a + n.w, 0) + gapX * Math.max(0, row.length - 1);
-    maxRow = Math.max(maxRow, rowW);
+  const pad = 58;
+  const origIdx = new Map(list.map((n, i) => [n.id, i]));
+  // 以主角（当前查看的人物或人物表第一人）与配偶为中心，按关系距离一圈圈向外排。
+  const center = (centerName && list.find((n) => n.name === centerName || n.id === centerName || String(n.label || '').split(/<br\s*\/?>/i)[0].trim() === centerName)) || list[0];
+  const isSpouseEdge = (e) => {
+    const t = [e.label, e.ar, e.br].join(' ');
+    return /夫妻|妻子|丈夫|老婆|老公|夫人|相公|妾|妻/.test(t) && !/儿媳|女婿/.test(t);
+  };
+  const nbrs = new Map(list.map((n) => [n.id, []]));
+  for (const e of edges) {
+    if (!nodes.has(e.from) || !nodes.has(e.to) || e.from === e.to) continue;
+    nbrs.get(e.from).push({ to: e.to, e });
+    nbrs.get(e.to).push({ to: e.from, e });
   }
-  const W = Math.max(maxRow + pad * 2, 280);
-  for (const row of layers) {
-    const rowW = row.reduce((a, n) => a + n.w, 0) + gapX * Math.max(0, row.length - 1);
-    let x = (W - rowW) / 2;
-    for (const n of row) { n.x = x; x += n.w + gapX; }
-  }
-  const pos = new Map(list.map((n) => [n.id, n]));
-  const laneEdges = new Map();
-  for (const layer of layers) {
-    const es = edges.filter((e) => {
-      const a = pos.get(e.from), b = pos.get(e.to);
-      return a && b && a !== b && (lv.get(a.id) || 0) === (lv.get(b.id) || 0);
-    });
-    es.sort((e1, e2) => {
-      const a1 = pos.get(e1.from), b1 = pos.get(e1.to), a2 = pos.get(e2.from), b2 = pos.get(e2.to);
-      return Math.min(a1.x, b1.x) - Math.min(a2.x, b2.x);
-    });
-    const ends = [];
-    for (const e of es) {
-      const a = pos.get(e.from), b = pos.get(e.to);
-      const s = Math.min(a.x + a.w / 2, b.x + b.w / 2) - 12;
-      const t = Math.max(a.x + a.w / 2, b.x + b.w / 2) + 12;
-      let lane = ends.findIndex((v) => v + 10 <= s);
-      if (lane < 0) { lane = ends.length; ends.push(t); } else ends[lane] = t;
-      e.lane = lane;
-      e.sameLayer = true;
+  const spouses = new Set();
+  for (const nb of nbrs.get(center.id) || []) if (isSpouseEdge(nb.e)) spouses.add(nb.to);
+  const lv = new Map(list.map((n) => [n.id, null]));
+  lv.set(center.id, 0);
+  const bfs = [center.id];
+  for (const sid of spouses) { lv.set(sid, 0); bfs.push(sid); }
+  for (let qi = 0; qi < bfs.length; qi++) {
+    const u = bfs[qi];
+    const lu = lv.get(u) || 0;
+    for (const nb of nbrs.get(u) || []) {
+      if (lv.get(nb.to) === null) {
+        lv.set(nb.to, lu + 1);
+        bfs.push(nb.to);
+      }
     }
-    const layerNo = layer.length ? (lv.get(layer[0].id) || 0) : 0;
-    laneEdges.set(layerNo, es.reduce((m, e) => Math.max(m, (e.lane || 0) + 1), 0));
   }
-  let y = pad;
-  layers.forEach((row, l) => {
-    const rowH = Math.max(34, ...row.map((n) => n.h));
-    for (const n of row) n.y = y;
-    const lanes = laneEdges.get(l) || 0;
-    y += rowH + 64 + lanes * 22;
+  let maxLv = 1;
+  for (const n of list) if (lv.get(n.id) !== null) maxLv = Math.max(maxLv, lv.get(n.id));
+  // 没连上任何人的孤立人物并到最外圈，不单独占一层把图撑高。
+  for (const n of list) if (lv.get(n.id) === null) lv.set(n.id, maxLv);
+
+  const centerNode = nodes.get(center.id);
+  centerNode.px = 0; centerNode.py = 0; centerNode.angle = 0;
+  const spouseList = [...spouses].map((id) => nodes.get(id)).filter(Boolean);
+  const spouseR = Math.max(140, centerNode.w / 2 + 92);
+  spouseList.forEach((n, j) => {
+    const a = spouseList.length === 1 ? 0 : (j * Math.PI * 2 / spouseList.length);
+    n.angle = a;
+    n.px = Math.cos(a) * spouseR;
+    n.py = Math.sin(a) * spouseR;
   });
-  const bottomRow = layers[layers.length - 1] || [];
-  const bottomLanes = laneEdges.get(layers.length - 1) || 0;
-  const H = bottomRow.length ? Math.max(...bottomRow.map((n) => n.y + n.h)) + (bottomLanes ? 24 + bottomLanes * 22 : 0) + pad : pad * 2;
+  const maxW = Math.max(...list.map((n) => n.w));
+  const baseR = Math.max(255, spouseR + 100);
+  const ringGap = Math.max(140, maxW + 40);
+  const ringMarks = [];
+  let prevR = baseR;
+  for (let k = 1; k <= maxLv; k++) {
+    const arr = list.filter((n) => lv.get(n.id) === k && n !== centerNode && !spouses.has(n.id));
+    if (!arr.length) continue;
+    const anchors = arr.map((n, idx) => {
+      let sx = 0, sy = 0, cnt = 0;
+      for (const nb of nbrs.get(n.id) || []) {
+        const ln = nodes.get(nb.to);
+        if (!ln || lv.get(nb.to) !== k - 1) continue;
+        if (nb.to === center.id) { sx += 1; cnt++; }
+        else if (ln.angle !== undefined) { sx += Math.cos(ln.angle); sy += Math.sin(ln.angle); cnt++; }
+      }
+      return cnt ? Math.atan2(sy, sx) : ((idx / arr.length) * Math.PI * 2 - Math.PI / 2);
+    });
+    const idxs = arr.map((n, idx) => idx).sort((i, j) => anchors[i] - anchors[j] || origIdx.get(arr[i].id) - origIdx.get(arr[j].id));
+    const N = arr.length;
+    const step = Math.PI * 2 / N;
+    let bestOff = 0, bestErr = Infinity;
+    for (let t = 0; t < N; t++) {
+      const off = t * step;
+      let err = 0;
+      for (let pos = 0; pos < N; pos++) {
+        let d = Math.abs(anchors[idxs[pos]] - (off + pos * step));
+        d = Math.min(d, Math.PI * 2 - d);
+        err += d;
+      }
+      if (err < bestErr) { bestErr = err; bestOff = off; }
+    }
+    const radius = Math.max(k === 1 ? baseR : prevR + ringGap, ((N * (maxW + 38)) / (Math.PI * 2)) * 1.08);
+    ringMarks.push(radius);
+    idxs.forEach((idx, pos) => {
+      const n = arr[idx];
+      const a = bestOff + pos * step;
+      n.angle = a;
+      n.px = Math.cos(a) * radius;
+      n.py = Math.sin(a) * radius;
+    });
+    prevR = radius;
+  }
+  // 孤立人物并入最外圈后可能超出 maxLv 环，补一层角度槽。
+  if (ringMarks.length === 0) {
+    const arr = list.filter((n) => n !== centerNode && !spouses.has(n.id));
+    if (arr.length) {
+      const radius = baseR + ringGap;
+      ringMarks.push(radius);
+      arr.forEach((n, i) => {
+        const a = -Math.PI / 2 + (i * Math.PI * 2 / arr.length);
+        n.angle = a;
+        n.px = Math.cos(a) * radius;
+        n.py = Math.sin(a) * radius;
+      });
+    }
+  }
+  for (const n of list) {
+    if (n.px === undefined) {
+      n.px = Math.cos(n.angle || 0) * baseR;
+      n.py = Math.sin(n.angle || 0) * baseR;
+    }
+    n.x = n.px - n.w / 2;
+    n.y = n.py - n.h / 2;
+  }
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const n of list) {
+    minX = Math.min(minX, n.x); minY = Math.min(minY, n.y);
+    maxX = Math.max(maxX, n.x + n.w); maxY = Math.max(maxY, n.y + n.h);
+  }
+  const shiftX = pad - minX, shiftY = pad - minY;
+  for (const n of list) { n.x += shiftX; n.y += shiftY; n.px += shiftX; n.py += shiftY; }
+  const W = Math.max(maxX - minX + pad * 2, 300);
+  const H = Math.max(maxY - minY + pad * 2, 260);
+  const cPos = { x: centerNode.px, y: centerNode.py };
+  const pos = new Map(list.map((n) => [n.id, n]));
   const edgeEls = [];
   const labels = [];
   const boxes = list.map((n) => ({ x: n.x, y: n.y, w: n.w, h: n.h }));
   const hitRect = (r, pad2) => boxes.some((b) => r.x < b.x + b.w + pad2 && r.x + r.w > b.x - pad2 && r.y < b.y + b.h + pad2 && r.y + r.h > b.y - pad2);
   const hitLabel = (r, pad2) => labels.some((l) => r.x < l.x + l.w + pad2 && r.x + r.w > l.x - pad2 && r.y < l.y + l.h + pad2 && r.y + r.h > l.y - pad2);
+  const edgePoint = (n, tx, ty) => {
+    const nx = n.x + n.w / 2, ny = n.y + n.h / 2;
+    const dx = tx - nx, dy = ty - ny;
+    if (!dx && !dy) return { x: nx, y: ny };
+    const sx = dx ? (n.w / 2) / Math.abs(dx) : Infinity;
+    const sy = dy ? (n.h / 2) / Math.abs(dy) : Infinity;
+    const t = Math.min(sx, sy);
+    return { x: nx + dx * t, y: ny + dy * t };
+  };
   for (const e of edges) {
     const a = pos.get(e.from), b = pos.get(e.to);
     if (!a || !b || a === b) continue;
-    let d;
-    let lx, ly;
-    if (e.sameLayer) {
-      const x1 = a.x + a.w / 2, y1 = a.y + a.h, x2 = b.x + b.w / 2, y2 = b.y + b.h;
-      const base = Math.max(y1, y2);
-      const lane = e.lane || 0;
-      const cy = base + 30 + lane * 22;
-      d = `M${x1},${y1} Q${(x1 + x2) / 2},${cy} ${x2},${y2}`;
-      lx = (x1 + x2) / 2;
-      ly = base + 16 + lane * 22;
-    } else {
-      const down = b.y > a.y;
-      const x1 = a.x + a.w / 2, y1 = down ? a.y + a.h : a.y;
-      const x2 = b.x + b.w / 2, y2 = down ? b.y : b.y + b.h;
-      const my = (y1 + y2) / 2;
-      d = `M${x1},${y1} C${x1},${my + (down ? -8 : 8)} ${x2},${my + (down ? 8 : -8)} ${x2},${y2}`;
-      lx = (x1 + x2) / 2;
-      ly = (y1 + y2) / 2;
-    }
+    const ac = { x: a.x + a.w / 2, y: a.y + a.h / 2 };
+    const bc = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+    const p1 = edgePoint(a, bc.x, bc.y);
+    const p2 = edgePoint(b, ac.x, ac.y);
+    const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+    const vx = p2.x - p1.x, vy = p2.y - p1.y;
+    const len = Math.hypot(vx, vy) || 1;
+    const bow = len * 0.10 * (String(e.from) < String(e.to) ? 1 : -1);
+    const qx = mx - vy / len * bow, qy = my + vx / len * bow;
+    const d = `M${p1.x.toFixed(1)},${p1.y.toFixed(1)} Q${qx.toFixed(1)},${qy.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
+    const lx = (p1.x + 2 * qx + p2.x) / 4;
+    const ly = (p1.y + 2 * qy + p2.y) / 4;
     edgeEls.push(`<path class="cg-edge" d="${d}" marker-end="url(#cg-arrow)"/>`);
     if (!e.label) continue;
     const lw = [...String(e.label)].length * 11.5 + 12;
@@ -3564,7 +3573,9 @@ function castGraphSvg(src) {
     }
     labels.push({ x: px - lw / 2, y: py - 9, w: lw, h: 18, text: String(e.label), cx: px, cy: py });
   }
-  const p = [...edgeEls];
+  const p = [];
+  for (const r of ringMarks) p.push(`<circle class="cg-ring" cx="${cPos.x.toFixed(1)}" cy="${cPos.y.toFixed(1)}" r="${r.toFixed(1)}"/>`);
+  p.push(...edgeEls);
   for (const n of list) {
     p.push(`<rect class="cg-box" x="${n.x.toFixed(1)}" y="${n.y.toFixed(1)}" width="${n.w.toFixed(1)}" height="${n.h}" rx="9"/>`);
     if (n.sub) {
@@ -3617,7 +3628,8 @@ async function onCastRowAct(act) {
     if (castDirty && !(await saveCast())) return;
     const r = await call('cast_view', { file: castFile });
     if (!r.ok) return toast(r.msg, false);
-    const svg = castGraphSvg(r.mermaid);
+    const centerName = castRelPerson || (castPeople[0] && castPeople[0].name) || '';
+    const svg = castGraphSvg(r.mermaid, centerName);
     const m = svg.match(/width="(\d+)" height="(\d+)"/);
     const gw = m ? Number(m[1]) : 640, gh = m ? Number(m[2]) : 480;
     const dw = Math.max(720, Math.min(1200, gw + 120));
