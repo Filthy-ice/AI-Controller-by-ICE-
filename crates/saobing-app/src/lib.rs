@@ -2238,6 +2238,20 @@ fn novel_job(p: &Value) -> Value {
                     let user_hint = a["hint"].as_str().unwrap_or("").to_string();
                     let style_ref = a["style_ref"].as_bool().unwrap_or(true);
                     let first_note = a["note"].as_str().unwrap_or("").to_string();
+                    let is_remote = novel::srv_info(port).engine == "remote";
+                    let map_remote = |p: f64| -> f64 {
+                        let p = p.clamp(0.0, 1.0);
+                        if p <= 0.75 {
+                            0.02 + (p / 0.75) * 0.29
+                        } else if p <= 0.90 {
+                            0.31 + ((p - 0.75) / 0.15) * 0.05
+                        } else {
+                            0.36
+                        }
+                    };
+                    let mut wprog = |stage: &str, pct: f64| {
+                        job_progress(stage, if is_remote { map_remote(pct) } else { pct });
+                    };
                     let pmax = novel::novel_plan(&name)["planned_max"].as_i64().unwrap_or(0);
                     let mut msgs: Vec<String> = Vec::new();
                     let mut done = 0usize;
@@ -2298,7 +2312,7 @@ fn novel_job(p: &Value) -> Value {
                         };
                         prog(&format!("第 {}/{} 章：正在写第 {cur} 章…", i + 1, count), 0.02 + 0.96 * i as f64 / count as f64);
                         let ask_opt: Option<&dyn Fn(i64, &[Value]) -> Vec<Value>> = if askq { Some(&ask_cb) } else { None };
-                        let (okw, msg) = novel::novel_write_chapter(&name, &note, words, &mut prog, "", style_ref, &stop, Some(&confirm_cb), ask_opt, Some(&revise_cb));
+                        let (okw, msg) = novel::novel_write_chapter(&name, &note, words, &mut wprog, "", style_ref, &stop, Some(&confirm_cb), ask_opt, Some(&revise_cb));
                         if !okw {
                             msgs.push(msg);
                             failed = true;
@@ -2308,7 +2322,8 @@ fn novel_job(p: &Value) -> Value {
                         if stop() {
                             break;
                         }
-                        let mut cprog = |st: &str, pc: f64| job_progress(st, 0.94 + 0.055 * pc.clamp(0.0, 1.0));
+                        let (cast_base, cast_span) = if is_remote { (0.36, 0.635) } else { (0.94, 0.055) };
+                        let mut cprog = |st: &str, pc: f64| job_progress(st, cast_base + cast_span * pc.clamp(0.0, 1.0));
                         let (cok, cmsg) = cast::novel_cast_update(&novel_root_of(&paths), &style_root_of(&paths), &name, Some(port), &model, ctx, None, None, "写新章", &mut cprog, &stop);
                         msgs.push(format!("第 {cur} 章：完成{}", if cok { format!("；人物表：{cmsg}") } else { format!("；⚠ {cmsg}") }));
                     }

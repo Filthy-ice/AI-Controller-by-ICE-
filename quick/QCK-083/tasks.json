@@ -1,0 +1,25 @@
+{
+  "baseline": {
+    "change": "QCK-083",
+    "version": "v0.1",
+    "spec_hash": "a09c1ba75389b89997eebfb57bc88a38667d3c302b825a513cc842962a107a6f"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "关系图分层压缩与远程写章进度重排",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-core/src/novel/n14.rs",
+        "crates/saobing-app/src/lib.rs"
+      ]
+    }
+  ]
+}

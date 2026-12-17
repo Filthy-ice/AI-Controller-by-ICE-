@@ -91,3 +91,4 @@
 | [QCK-080](../quick/QCK-080/spec.md) | v0.1 | ACCEPTED | 远程思考按厂商适配并按任务开启 |
 | [QCK-081](../quick/QCK-081/spec.md) | v0.1 | ACCEPTED | Skill文件按本地远程标签页区分 |
 | [QCK-082](../quick/QCK-082/spec.md) | v0.1 | ACCEPTED | 远程写章按场上下文去重与防复读 |
+| [QCK-083](../quick/QCK-083/spec.md) | v0.1 | ACCEPTED | 关系图分层压缩与远程写章进度 |

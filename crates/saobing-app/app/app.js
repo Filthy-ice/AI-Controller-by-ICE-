@@ -3388,10 +3388,10 @@ function castGraphSvg(src) {
   const relDelta = (e) => {
     const ar = String(e.ar || '').trim();
     const br = String(e.br || '').trim();
-    const gp = (r) => /祖父|祖母|爷爷|奶奶|外公|外婆|外祖父|外祖母|伯祖父|伯祖母/.test(r);
+    const gp = (r) => /祖父|祖母|爷爷|奶奶|外公|外婆|外祖父|外祖母|伯祖父|伯祖母|伯公|伯婆|叔公|婶婆|姑婆|舅公|姨婆/.test(r);
     const gc = (r) => /孙子|孙女|外孙|外孙女|侄孙|侄孙女/.test(r);
     const par = (r) => /父亲|母亲|爸爸|妈妈|爹|娘|伯父|伯母|叔叔|叔父|婶|姑|舅|姨|公公|婆婆|岳父|岳母|堂叔|表叔|堂伯|表伯|老师|班主任|师父|主人/.test(r);
-    const chi = (r) => /儿子|女儿|侄子|侄女|侄媳|儿媳|女婿|学生|晚辈|徒弟|奴隶/.test(r);
+    const chi = (r) => /儿子|女儿|侄子|侄女|侄媳|侄辈|侄孙|侄孙女|儿媳|女婿|学生|晚辈|徒弟|奴隶/.test(r);
     if (gp(ar) && gc(br)) return 2;
     if (gp(br) && gc(ar)) return -2;
     if (par(ar) && chi(br)) return 1;
@@ -3402,41 +3402,39 @@ function castGraphSvg(src) {
     if (/父子|父女|母子|母女|叔侄|伯侄|婆媳|师生/.test(l)) return 1;
     return 0;
   };
-  const lv = new Map(list.map((n) => [n.id, 0]));
-  const outs = new Map(list.map((n) => [n.id, []]));
-  const hasIn = new Set();
+  const lv = new Map(list.map((n) => [n.id, null]));
+  const adj = new Map(list.map((n) => [n.id, []]));
   for (const e of edges) {
-    if (!lv.has(e.from) || !lv.has(e.to) || e.from === e.to) continue;
-    outs.get(e.from).push(e);
-    hasIn.add(e.to);
+    if (!nodes.has(e.from) || !nodes.has(e.to) || e.from === e.to) continue;
+    const d = relDelta(e);
+    adj.get(e.from).push([e.to, d]);
+    adj.get(e.to).push([e.from, -d]);
   }
-  for (let pass = 0; pass < list.length + 3; pass++) {
-    let ch = false;
-    for (const e of edges) {
-      if (!lv.has(e.from) || !lv.has(e.to) || e.from === e.to) continue;
-      const d = relDelta(e);
-      if (d > 0) {
-        const want = lv.get(e.from) + d;
-        if (lv.get(e.to) < want) { lv.set(e.to, want); ch = true; }
-      } else if (d < 0) {
-        const want = lv.get(e.to) + (-d);
-        if (lv.get(e.from) < want) { lv.set(e.from, want); ch = true; }
-      } else {
-        const m = Math.max(lv.get(e.from), lv.get(e.to));
-        if (lv.get(e.from) !== m) { lv.set(e.from, m); ch = true; }
-        if (lv.get(e.to) !== m) { lv.set(e.to, m); ch = true; }
+  // 无环 DFS 定代际：每条关系只用来给未访问节点定一次相对层级，冲突/循环边直接忽略，
+  // 避免错误关系把层级无限推高、把图拉成几千像素的长条。
+  for (const n of list) {
+    if (lv.get(n.id) !== null) continue;
+    const comp = [n.id];
+    lv.set(n.id, 0);
+    const stack = [n.id];
+    while (stack.length) {
+      const u = stack.pop();
+      const lu = lv.get(u) || 0;
+      for (const [v, d] of [...(adj.get(u) || [])].sort((a, b) => (a[1] === 0 ? 1 : 0) - (b[1] === 0 ? 1 : 0) || Math.abs(b[1]) - Math.abs(a[1]))) {
+        if (lv.get(v) === null) {
+          lv.set(v, lu + d);
+          comp.push(v);
+          stack.push(v);
+        }
       }
     }
-    for (const n of list) {
-      if (hasIn.has(n.id)) continue;
-      const es = outs.get(n.id) || [];
-      if (!es.length) continue;
-      const wants = es.map((e) => lv.get(e.to) - relDelta(e));
-      const want = Math.min(...wants);
-      if (want > lv.get(n.id)) { lv.set(n.id, want); ch = true; }
-    }
-    if (!ch) break;
+    const min = Math.min(...comp.map((id) => lv.get(id)));
+    for (const id of comp) lv.set(id, lv.get(id) - min);
   }
+  // 压缩空层：只有 0/2 代时不保留空行。
+  const usedLv = [...new Set(list.map((n) => lv.get(n.id)))].sort((a, b) => a - b);
+  const lvIdx = new Map(usedLv.map((v, i) => [v, i]));
+  for (const n of list) lv.set(n.id, lvIdx.get(lv.get(n.id)));
   const maxLv = Math.max(0, ...list.map((n) => lv.get(n.id) || 0));
   const layers = Array.from({ length: maxLv + 1 }, () => []);
   const origIdx = new Map(list.map((n, i) => [n.id, i]));
@@ -3522,11 +3520,11 @@ function castGraphSvg(src) {
     const rowH = Math.max(34, ...row.map((n) => n.h));
     for (const n of row) n.y = y;
     const lanes = laneEdges.get(l) || 0;
-    y += rowH + 96 + lanes * 26;
+    y += rowH + 64 + lanes * 22;
   });
   const bottomRow = layers[layers.length - 1] || [];
   const bottomLanes = laneEdges.get(layers.length - 1) || 0;
-  const H = bottomRow.length ? Math.max(...bottomRow.map((n) => n.y + n.h)) + (bottomLanes ? 34 + bottomLanes * 26 : 0) + pad : pad * 2;
+  const H = bottomRow.length ? Math.max(...bottomRow.map((n) => n.y + n.h)) + (bottomLanes ? 24 + bottomLanes * 22 : 0) + pad : pad * 2;
   const edgeEls = [];
   const labels = [];
   const boxes = list.map((n) => ({ x: n.x, y: n.y, w: n.w, h: n.h }));
@@ -3541,10 +3539,10 @@ function castGraphSvg(src) {
       const x1 = a.x + a.w / 2, y1 = a.y + a.h, x2 = b.x + b.w / 2, y2 = b.y + b.h;
       const base = Math.max(y1, y2);
       const lane = e.lane || 0;
-      const cy = base + 44 + lane * 48;
+      const cy = base + 30 + lane * 22;
       d = `M${x1},${y1} Q${(x1 + x2) / 2},${cy} ${x2},${y2}`;
       lx = (x1 + x2) / 2;
-      ly = base + 22 + lane * 24;
+      ly = base + 16 + lane * 22;
     } else {
       const down = b.y > a.y;
       const x1 = a.x + a.w / 2, y1 = down ? a.y + a.h : a.y;

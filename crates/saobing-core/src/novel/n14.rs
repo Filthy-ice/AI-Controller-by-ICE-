@@ -1855,7 +1855,10 @@ pub fn _novel_write_chapter(
         &format!("第 {} 章写完（{} 字），正在更新长期记忆…", n, nws(&body)),
         0.75,
     );
-    let (ok, msg) = novel_update_memory(name, &path, &mut *progress);
+    let mut mem_prog = |stage: &str, pc: f64| {
+        progress(stage, 0.75 + 0.15 * pc.clamp(0.0, 1.0));
+    };
+    let (ok, msg) = novel_update_memory(name, &path, &mut mem_prog);
     let tail = if ok {
         String::new()
     } else {
