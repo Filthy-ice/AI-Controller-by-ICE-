@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-017",
+    "version": "v0.1",
+    "spec_hash": "4ee3ed31a9db0075e299e09f8f13aeb459d8cdc9fbdac2f5ac1fbac7a9ba9725"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "castGraphSvg 解析与 SVG 渲染 + 样式",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

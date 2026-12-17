@@ -1,0 +1,25 @@
+{
+  "baseline": {
+    "change": "QCK-062",
+    "version": "v0.1",
+    "spec_hash": "ac4cbf3d51a9a4552003b44774e78ff1b8557563d2da555bf537b416071d44da"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "实测CTX默认自动实测并移动停止入口",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/dialog.js"
+      ]
+    }
+  ]
+}

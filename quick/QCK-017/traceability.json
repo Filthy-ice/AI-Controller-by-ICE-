@@ -1,0 +1,30 @@
+{
+  "baseline": {
+    "change": "QCK-017",
+    "version": "v0.1",
+    "spec_hash": "4ee3ed31a9db0075e299e09f8f13aeb459d8cdc9fbdac2f5ac1fbac7a9ba9725"
+  },
+  "design": [
+    {
+      "requirement": "REQ-001",
+      "section": "## REQ-001 实现与验证"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "node",
+        "--check",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

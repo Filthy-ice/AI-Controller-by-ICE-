@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-060",
+    "version": "v0.1",
+    "spec_hash": "db2d6f7d0f142c39b738e9d32baf4d7f52ea5c6e76f7deed3285764f01ba4c54"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "远程模型界面隐藏虚拟端口",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/src/lib.rs"
+      ]
+    }
+  ]
+}

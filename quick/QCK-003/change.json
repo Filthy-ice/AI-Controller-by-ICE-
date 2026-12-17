@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "id": "QCK-003",
+  "title": "整理状态卡生命周期判定提示词改二选一措辞",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-16T15:59:31+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-16T15:59:32+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-16T15:59:32+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-16T15:59:32+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "7358fd949f6e93d886c7318dbf2010d5cfb24db9db87e1d3af42bd6d17880058",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-16 修复导入时发现的生命周期判定提示词缺陷，按用户要求直接改好",
+        "at": "2026-12-16T15:59:32+00:00",
+        "snapshot": "approvals/v0.1-7358fd949f6e93d886c7318dbf2010d5cfb24db9db87e1d3af42bd6d17880058.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-16T15:59:32+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-003",
+        "version": "v0.1",
+        "spec_hash": "7358fd949f6e93d886c7318dbf2010d5cfb24db9db87e1d3af42bd6d17880058"
+      }
+    },
+    {
+      "at": "2026-12-16T15:59:32+00:00",
+      "action": "seal-plan",
+      "detail": "3781d564ea1e00cf6d359ca70f83e3da95f2687284135524db2d6780505c4fd0"
+    },
+    {
+      "at": "2026-12-16T15:59:32+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T15:59:47+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:00:45+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:00:57+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-16T16:00:57+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-16T16:00:57+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T16:41:06+00:00",
+      "action": "replan",
+      "detail": "按最新基线重跑证据以便验收"
+    },
+    {
+      "at": "2026-12-16T16:41:06+00:00",
+      "action": "seal-plan",
+      "detail": "3781d564ea1e00cf6d359ca70f83e3da95f2687284135524db2d6780505c4fd0"
+    },
+    {
+      "at": "2026-12-16T16:41:06+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T16:41:09+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:41:09+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T16:41:09+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-16T16:41:09+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户确认：可以",
+        "baseline": {
+          "change": "QCK-003",
+          "version": "v0.1",
+          "spec_hash": "7358fd949f6e93d886c7318dbf2010d5cfb24db9db87e1d3af42bd6d17880058"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "7358fd949f6e93d886c7318dbf2010d5cfb24db9db87e1d3af42bd6d17880058",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-16 修复导入时发现的生命周期判定提示词缺陷，按用户要求直接改好",
+    "at": "2026-12-16T15:59:32+00:00",
+    "snapshot": "approvals/v0.1-7358fd949f6e93d886c7318dbf2010d5cfb24db9db87e1d3af42bd6d17880058.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "3781d564ea1e00cf6d359ca70f83e3da95f2687284135524db2d6780505c4fd0",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-16T16:41:09+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户确认：可以",
+    "baseline": {
+      "change": "QCK-003",
+      "version": "v0.1",
+      "spec_hash": "7358fd949f6e93d886c7318dbf2010d5cfb24db9db87e1d3af42bd6d17880058"
+    }
+  }
+}

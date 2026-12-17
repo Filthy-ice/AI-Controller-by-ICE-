@@ -1,0 +1,24 @@
+{
+  "baseline": {
+    "change": "QCK-045",
+    "version": "v0.1",
+    "spec_hash": "9dd2137c54dcac0bb71fe3aa2d2d881fdd190eca2a6dd4143bd2acf4d61c280f"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "细化章节计划总章数闸门",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n05.rs",
+        "crates/saobing-core/src/novel/n06.rs"
+      ]
+    }
+  ]
+}

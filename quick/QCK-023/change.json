@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "id": "QCK-023",
+  "title": "续排大纲改名细化章节计划并衔接全书计划表单",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-16T17:31:28+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-16T17:31:28+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-16T17:31:28+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-16T17:31:28+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "6334b551cb2e8633a8fb55b55895a6dddd10bf6a60a07c7988b33b91af9d12bb",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户：不该叫续排大纲，应该叫细化章节计划",
+        "at": "2026-12-16T17:31:28+00:00",
+        "snapshot": "approvals/v0.1-6334b551cb2e8633a8fb55b55895a6dddd10bf6a60a07c7988b33b91af9d12bb.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-16T17:31:28+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-023",
+        "version": "v0.1",
+        "spec_hash": "6334b551cb2e8633a8fb55b55895a6dddd10bf6a60a07c7988b33b91af9d12bb"
+      }
+    },
+    {
+      "at": "2026-12-16T17:31:29+00:00",
+      "action": "seal-plan",
+      "detail": "f92b75a7bc9271ae30a650b4f62798545e78525963cadeb5baee3932e57faff8"
+    },
+    {
+      "at": "2026-12-16T17:31:29+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T17:31:29+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T17:31:29+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T17:31:29+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-16T17:31:29+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T18:15:41+00:00",
+      "action": "replan",
+      "detail": "2026-12-17 测试修复后代码变动，重新回归并更新证据"
+    },
+    {
+      "at": "2026-12-16T18:15:41+00:00",
+      "action": "seal-plan",
+      "detail": "f92b75a7bc9271ae30a650b4f62798545e78525963cadeb5baee3932e57faff8"
+    },
+    {
+      "at": "2026-12-16T18:15:41+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T18:15:41+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T18:15:41+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T18:15:41+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T18:15:42+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-16T18:15:42+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户「批准，推送」",
+        "baseline": {
+          "change": "QCK-023",
+          "version": "v0.1",
+          "spec_hash": "6334b551cb2e8633a8fb55b55895a6dddd10bf6a60a07c7988b33b91af9d12bb"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "6334b551cb2e8633a8fb55b55895a6dddd10bf6a60a07c7988b33b91af9d12bb",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户：不该叫续排大纲，应该叫细化章节计划",
+    "at": "2026-12-16T17:31:28+00:00",
+    "snapshot": "approvals/v0.1-6334b551cb2e8633a8fb55b55895a6dddd10bf6a60a07c7988b33b91af9d12bb.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "f92b75a7bc9271ae30a650b4f62798545e78525963cadeb5baee3932e57faff8",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-16T18:15:42+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户「批准，推送」",
+    "baseline": {
+      "change": "QCK-023",
+      "version": "v0.1",
+      "spec_hash": "6334b551cb2e8633a8fb55b55895a6dddd10bf6a60a07c7988b33b91af9d12bb"
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "baseline": {
+    "change": "CHG-004",
+    "version": "v0.3",
+    "spec_hash": "1e8db0b3d7c255d721e6f6416f39cc71ff831ef0cc95104786c22fc697e4e897"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "后端导出多格式与按章拆分（n08.rs + lib.rs）",
+      "requirements": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08.rs",
+        "crates/saobing-app/src/lib.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "导出弹框格式/拆分选择 + 文件夹选择（app.js + file_pick dir）",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/src/lib.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "验证：语法/回归/真实书导出各格式与 ZIP 校验",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08.rs",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

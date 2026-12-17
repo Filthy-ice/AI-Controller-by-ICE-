@@ -1,0 +1,114 @@
+{
+  "events": [
+    {
+      "at": "2026-12-16T17:16:36+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "f969d9ca7482d8f141fe9c266b3ad65ef71977ad9234e3d1a0cea6379df4cda7",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-005",
+        "version": "v0.1",
+        "spec_hash": "d1856c49d1ed0a834e3d75464ec522b2302e96b92a5c8c73bf07f51efc2a4ed9"
+      },
+      "plan_hash": "afeaee67341f92ec7758bd884d81a0a3d23179152d96403c41ce1a82cd728823",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "3637f2dcd3cc4bec7900ac3bdfeb38f862d462b2fe47dc0c415bd89757db98cb"
+    },
+    {
+      "at": "2026-12-16T17:16:52+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "f969d9ca7482d8f141fe9c266b3ad65ef71977ad9234e3d1a0cea6379df4cda7",
+        "dirty": true
+      },
+      "kind": "VERIFIED_RUNTIME",
+      "environment": "production",
+      "baseline": {
+        "change": "CHG-005",
+        "version": "v0.1",
+        "spec_hash": "d1856c49d1ed0a834e3d75464ec522b2302e96b92a5c8c73bf07f51efc2a4ed9"
+      },
+      "plan_hash": "afeaee67341f92ec7758bd884d81a0a3d23179152d96403c41ce1a82cd728823",
+      "result": "passed",
+      "summary": "旧书自动拆分落盘、留底、大纲全文只剩大纲正文、计划解析正常",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "582fec860045103d546de8821dc8ac2570099c56f98a2ad87aff0f205b1323dc"
+    },
+    {
+      "at": "2026-12-16T18:15:14+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "f7caf4f53495200b624745f4fedb061f74c3fbbda2b915974c3b1cd94c571c3a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-005",
+        "version": "v0.1",
+        "spec_hash": "d1856c49d1ed0a834e3d75464ec522b2302e96b92a5c8c73bf07f51efc2a4ed9"
+      },
+      "plan_hash": "afeaee67341f92ec7758bd884d81a0a3d23179152d96403c41ce1a82cd728823",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0003-V-001.txt",
+      "artifact_hash": "2dceff3510d36d8fcdd2c244ca8d36a4acb88cabbb8f67cc7880b6266b1f7e3d"
+    },
+    {
+      "at": "2026-12-16T18:15:14+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "f7caf4f53495200b624745f4fedb061f74c3fbbda2b915974c3b1cd94c571c3a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_RUNTIME",
+      "environment": "production",
+      "baseline": {
+        "change": "CHG-005",
+        "version": "v0.1",
+        "spec_hash": "d1856c49d1ed0a834e3d75464ec522b2302e96b92a5c8c73bf07f51efc2a4ed9"
+      },
+      "plan_hash": "afeaee67341f92ec7758bd884d81a0a3d23179152d96403c41ce1a82cd728823",
+      "result": "passed",
+      "summary": "旧书自动拆分落盘、留底、大纲全文只剩大纲正文、计划解析正常（2026-12-17 回归 cargo test --workspace 通过后重录）",
+      "artifact": "evidence/0004-V-002.txt",
+      "artifact_hash": "582fec860045103d546de8821dc8ac2570099c56f98a2ad87aff0f205b1323dc"
+    }
+  ]
+}

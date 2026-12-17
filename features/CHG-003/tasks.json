@@ -1,0 +1,64 @@
+{
+  "baseline": {
+    "change": "CHG-003",
+    "version": "v0.1",
+    "spec_hash": "6e8fe236f5839dbfbe18d024fb839da91117e7b9ca2ee6851e6f8dcb85709e8e"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "人物表子标签去书单、按当前书定位、清空提示与删表不跳页",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "两表全宽完整显示 + 主窗口最小尺寸 1100×700",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/tauri.conf.json"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "novel_view 补 has_cards/has_cast + 作品列表两列",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/index.html"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "语法检查、回归测试与实机目检",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/src/lib.rs"
+      ]
+    }
+  ]
+}

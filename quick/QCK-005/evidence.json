@@ -1,0 +1,79 @@
+{
+  "events": [
+    {
+      "at": "2026-12-16T16:22:24+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "fec3fb98852e2dfacd03a9324d2559f87496faa3",
+        "tree_hash": "e455cc786dfdb7745c07505e89fc80405a8571c392c8ddd842c66819ca525389",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-005",
+        "version": "v0.1",
+        "spec_hash": "a9294ffdd063df23c5518cacc1ff738a3ab6dfc9e9108ca546b228bc94eb59c7"
+      },
+      "plan_hash": "eb26d9bda9fe8646944f6e141e04da862d6ac9dd3e14392538c8a7cc28ca15b8",
+      "result": "passed",
+      "summary": "argv=[\"python3\", \"-c\", \"s=open('crates/saobing-app/app/index.html').read(); i=s.index('data-subs=\\\"nv\\\"'); t=s[i:i+700]; ks=['write','plan','outline','cards','chapters','cast']; pos=[t.index('data-sub=\\\"'+k+'\\\"') for k in ks]; assert pos==sorted(pos), pos\"] exit=0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-16T16:29:31+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "fec3fb98852e2dfacd03a9324d2559f87496faa3",
+        "tree_hash": "e96313c74619196fd3a0fa39a03e81a1c82f8061c55d586586fa078cae27b2d2",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-005",
+        "version": "v0.2",
+        "spec_hash": "64190e85c0d756a80b9ddede535d219b6532640a0d95f53851e24e80486864d2"
+      },
+      "plan_hash": "ddbf2aee0ed05e332686de2ea6249ca3fd6729b56a7b9896cf893ce3fce21ce9",
+      "result": "passed",
+      "summary": "argv=[\"python3\", \"-c\", \"s=open('crates/saobing-app/app/index.html').read(); i=s.index('data-subs=\\\"nv\\\"'); t=s[i:i+700]; ks=['write','outline','cards','cast','plan','chapters']; pos=[t.index('data-sub=\\\"'+k+'\\\"') for k in ks]; assert pos==sorted(pos), pos\"] exit=0",
+      "artifact": "evidence/0002-V-001.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-16T16:41:12+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "fec3fb98852e2dfacd03a9324d2559f87496faa3",
+        "tree_hash": "375b41258f8649628ab99b6a054cb9e587b4c749a725fe11b9edefd205ceed57",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-005",
+        "version": "v0.2",
+        "spec_hash": "64190e85c0d756a80b9ddede535d219b6532640a0d95f53851e24e80486864d2"
+      },
+      "plan_hash": "ddbf2aee0ed05e332686de2ea6249ca3fd6729b56a7b9896cf893ce3fce21ce9",
+      "result": "passed",
+      "summary": "argv=[\"python3\", \"-c\", \"s=open('crates/saobing-app/app/index.html').read(); i=s.index('data-subs=\\\"nv\\\"'); t=s[i:i+700]; ks=['write','outline','cards','cast','plan','chapters']; pos=[t.index('data-sub=\\\"'+k+'\\\"') for k in ks]; assert pos==sorted(pos), pos\"] exit=0",
+      "artifact": "evidence/0003-V-001.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+  ]
+}

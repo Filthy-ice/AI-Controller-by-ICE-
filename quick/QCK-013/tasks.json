@@ -1,0 +1,22 @@
+{
+  "baseline": {
+    "change": "QCK-013",
+    "version": "v0.1",
+    "spec_hash": "dc54b1c523cf12c73025d007de622a54c5caadac8e6a33f066ef4c8b3a69b3cb"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "cast 表限高内滚与 col-stack 兜底滚动",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

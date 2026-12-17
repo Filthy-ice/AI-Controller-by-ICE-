@@ -1,0 +1,25 @@
+{
+  "baseline": {
+    "change": "QCK-075",
+    "version": "v0.1",
+    "spec_hash": "d150e679885903cfa781403f23b6b8866b9b0dd6c4cca71aeab4603be91b1757"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "弹框多行编辑器尺寸与滚动统一",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/style.css",
+        "crates/saobing-app/app/dialog.js"
+      ]
+    }
+  ]
+}

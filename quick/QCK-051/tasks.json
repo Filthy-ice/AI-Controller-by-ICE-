@@ -1,0 +1,26 @@
+{
+  "baseline": {
+    "change": "QCK-051",
+    "version": "v0.1",
+    "spec_hash": "1218a5b3aca70294e285ef045921f8dbfd6859f89975184ce9da4789a70e5d90"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "远程模型属性列与思考强度",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/remote.rs",
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/index.html"
+      ]
+    }
+  ]
+}

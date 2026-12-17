@@ -1,0 +1,11 @@
+Change: QCK-015
+Version: v0.1
+Spec-Hash: 16d73359bd44c0f3c456591e95251919b30b8a77d1c01c3dc68e3b30a60c9024
+
+# Evidence（由 evidence.json 生成，勿直接修改）
+
+- 2026-12-16T17:06:32+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["node", "--check", "crates/saobing-app/app/app.js"] exit=0；附件：evidence/0001-V-001.txt；Spec：16d73359bd44c0f3c456591e95251919b30b8a77d1c01c3dc68e3b30a60c9024
+
+- 2026-12-16T18:15:29+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["node", "--check", "crates/saobing-app/app/app.js"] exit=0；附件：evidence/0002-V-001.txt；Spec：16d73359bd44c0f3c456591e95251919b30b8a77d1c01c3dc68e3b30a60c9024

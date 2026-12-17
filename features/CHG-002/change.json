@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "id": "CHG-002",
+  "title": "小说工坊界面整理：按键分组、文件选择导入、人物表迁移",
+  "version": "v0.2",
+  "status": "ACCEPTED",
+  "kind": "feature",
+  "repos": [
+    "controller"
+  ],
+  "questions": [
+    {
+      "id": "Q-001",
+      "blocking": false,
+      "resolution": "人物表/关系表放小说工坊详情页新子标签「人物表」",
+      "source": "2026-12-16 用户：不应该在文笔库中"
+    },
+    {
+      "id": "Q-002",
+      "blocking": false,
+      "resolution": "作品目录弱化为标题旁路径 + 可点改，保留改根目录能力",
+      "source": "2026-12-16 用户：作品目录是干嘛的"
+    }
+  ],
+  "history": [
+    {
+      "at": "2026-12-16T14:54:54+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-16T14:55:05+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-16T14:55:05+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-16T14:55:07+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "24c28bd5414ffd0bb5b740571905c5f9d948fdc7857f9ab2ca8d89fcd65dfc8b",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-16 用户：『现在，开始改界面……』（对 CHG-002@v0.1 改动要求的确认）",
+        "at": "2026-12-16T14:55:07+00:00",
+        "snapshot": "approvals/v0.1-24c28bd5414ffd0bb5b740571905c5f9d948fdc7857f9ab2ca8d89fcd65dfc8b.md",
+        "scope": "local-delivery",
+        "context_hash": "b41d3a7d23b640676af75c16136ec70a41b2d7334c1618f25fc775a7aceae170",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-16T14:55:08+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-002",
+        "version": "v0.1",
+        "spec_hash": "24c28bd5414ffd0bb5b740571905c5f9d948fdc7857f9ab2ca8d89fcd65dfc8b"
+      }
+    },
+    {
+      "at": "2026-12-16T14:55:08+00:00",
+      "action": "seal-plan",
+      "detail": "212e2208fb497eb19527011bea6e6eb5c9a0a0422734bb1f6455404cacddfd28"
+    },
+    {
+      "at": "2026-12-16T14:55:08+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T14:55:48+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T14:55:52+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T14:56:06+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T14:56:09+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T14:56:13+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-16T14:56:13+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-16T14:56:13+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-16T15:04:36+00:00",
+      "action": "revise",
+      "detail": "按用户要求收窄范围：只保留明说的改动（导入文件选择、人物表迁移、去重进入按钮），按键整体重排与作品目录入口待用户理顺按钮后另行变更"
+    },
+    {
+      "at": "2026-12-16T15:04:39+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "fe76f660c1950dc53f7fa1eff10b2ff8be4970e039b8568ba09cab378783124f",
+        "version": "v0.2",
+        "by": "user",
+        "reference": "2026-12-16 用户：『先改动我明说的几个点，其他的等我理顺按钮后告诉你。』",
+        "at": "2026-12-16T15:04:39+00:00",
+        "snapshot": "approvals/v0.2-fe76f660c1950dc53f7fa1eff10b2ff8be4970e039b8568ba09cab378783124f.md",
+        "scope": "local-delivery",
+        "context_hash": "b41d3a7d23b640676af75c16136ec70a41b2d7334c1618f25fc775a7aceae170",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-16T15:04:39+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-002",
+        "version": "v0.2",
+        "spec_hash": "fe76f660c1950dc53f7fa1eff10b2ff8be4970e039b8568ba09cab378783124f"
+      }
+    },
+    {
+      "at": "2026-12-16T15:04:40+00:00",
+      "action": "seal-plan",
+      "detail": "46b1d1970370e29adcc02a4a83b17db24518ee808afde4295db1f48b35c00db4"
+    },
+    {
+      "at": "2026-12-16T15:04:40+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T15:04:44+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T15:04:50+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:40:30+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:40:30+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-16T16:40:37+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:40:39+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "failed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:40:54+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:40:54+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T16:40:57+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-16T16:40:57+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户确认：可以",
+        "baseline": {
+          "change": "CHG-002",
+          "version": "v0.2",
+          "spec_hash": "fe76f660c1950dc53f7fa1eff10b2ff8be4970e039b8568ba09cab378783124f"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "fe76f660c1950dc53f7fa1eff10b2ff8be4970e039b8568ba09cab378783124f",
+    "version": "v0.2",
+    "by": "user",
+    "reference": "2026-12-16 用户：『先改动我明说的几个点，其他的等我理顺按钮后告诉你。』",
+    "at": "2026-12-16T15:04:39+00:00",
+    "snapshot": "approvals/v0.2-fe76f660c1950dc53f7fa1eff10b2ff8be4970e039b8568ba09cab378783124f.md",
+    "scope": "local-delivery",
+    "context_hash": "b41d3a7d23b640676af75c16136ec70a41b2d7334c1618f25fc775a7aceae170",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "46b1d1970370e29adcc02a4a83b17db24518ee808afde4295db1f48b35c00db4",
+  "acceptance": {
+    "at": "2026-12-16T16:40:57+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户确认：可以",
+    "baseline": {
+      "change": "CHG-002",
+      "version": "v0.2",
+      "spec_hash": "fe76f660c1950dc53f7fa1eff10b2ff8be4970e039b8568ba09cab378783124f"
+    }
+  }
+}

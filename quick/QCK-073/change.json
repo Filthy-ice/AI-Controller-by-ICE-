@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-073",
+  "title": "远程写作Skill独立文件与小说工坊Skill列表编辑",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T14:49:27+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T14:49:27+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T14:49:27+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T14:49:27+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "f1df8e1d6d51e573a47e207ee2cd65cc3e2516a28f14c77e8bd3b2eb98c9b205",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户要求远程Skill文件与本地分开、声明远程未调试、工坊主页列出并编辑所有Skill文件；沿用以后sdd开发完就推送授权",
+        "at": "2026-12-17T14:49:27+00:00",
+        "snapshot": "approvals/v0.1-f1df8e1d6d51e573a47e207ee2cd65cc3e2516a28f14c77e8bd3b2eb98c9b205.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T14:49:27+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-073",
+        "version": "v0.1",
+        "spec_hash": "f1df8e1d6d51e573a47e207ee2cd65cc3e2516a28f14c77e8bd3b2eb98c9b205"
+      }
+    },
+    {
+      "at": "2026-12-17T14:49:28+00:00",
+      "action": "seal-plan",
+      "detail": "fc867f3a4e7c56be48d0cf9abea29353a57de1114531564da795169b0a8a5046"
+    },
+    {
+      "at": "2026-12-17T14:49:28+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T14:49:28+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T14:49:31+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T14:49:31+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T14:49:32+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T14:49:32+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户要求远程Skill文件与本地分开、声明远程未调试、工坊主页列出并编辑所有Skill文件；沿用以后sdd开发完就推送授权",
+        "baseline": {
+          "change": "QCK-073",
+          "version": "v0.1",
+          "spec_hash": "f1df8e1d6d51e573a47e207ee2cd65cc3e2516a28f14c77e8bd3b2eb98c9b205"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "f1df8e1d6d51e573a47e207ee2cd65cc3e2516a28f14c77e8bd3b2eb98c9b205",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户要求远程Skill文件与本地分开、声明远程未调试、工坊主页列出并编辑所有Skill文件；沿用以后sdd开发完就推送授权",
+    "at": "2026-12-17T14:49:27+00:00",
+    "snapshot": "approvals/v0.1-f1df8e1d6d51e573a47e207ee2cd65cc3e2516a28f14c77e8bd3b2eb98c9b205.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "fc867f3a4e7c56be48d0cf9abea29353a57de1114531564da795169b0a8a5046",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T14:49:32+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户要求远程Skill文件与本地分开、声明远程未调试、工坊主页列出并编辑所有Skill文件；沿用以后sdd开发完就推送授权",
+    "baseline": {
+      "change": "QCK-073",
+      "version": "v0.1",
+      "spec_hash": "f1df8e1d6d51e573a47e207ee2cd65cc3e2516a28f14c77e8bd3b2eb98c9b205"
+    }
+  }
+}

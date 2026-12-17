@@ -1,0 +1,6 @@
+
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    s=open('crates/saobing-app/app/style.css').read(); a=s.index('table td, table td:not(:first-child)'); b=s.index('table td.num, table td.ctr'); assert b>a, 'override rule must be after alignment fix'
+                                                                                                            ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: substring not found

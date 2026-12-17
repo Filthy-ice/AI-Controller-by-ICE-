@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-059",
+  "title": "本地模型添加入口移除远程来源选择",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T13:49:07+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T13:49:07+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T13:49:07+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T13:49:08+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "688ec70a446882ed98e905586034e6e25ba307b0496d4ebc8ae049109fa325e6",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户要求本地模型添加不再出现远程来源选项；沿用以后sdd开发完就推送授权",
+        "at": "2026-12-17T13:49:08+00:00",
+        "snapshot": "approvals/v0.1-688ec70a446882ed98e905586034e6e25ba307b0496d4ebc8ae049109fa325e6.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T13:49:08+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-059",
+        "version": "v0.1",
+        "spec_hash": "688ec70a446882ed98e905586034e6e25ba307b0496d4ebc8ae049109fa325e6"
+      }
+    },
+    {
+      "at": "2026-12-17T13:49:08+00:00",
+      "action": "seal-plan",
+      "detail": "68233c1a881777b14fa66b0e8aadab1a1351a4799574c39bf6772c49b10d4b5e"
+    },
+    {
+      "at": "2026-12-17T13:49:08+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T13:49:08+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T13:49:08+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T13:49:09+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T13:49:09+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T13:49:09+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户要求本地模型添加不再出现远程来源选项；沿用以后sdd开发完就推送授权",
+        "baseline": {
+          "change": "QCK-059",
+          "version": "v0.1",
+          "spec_hash": "688ec70a446882ed98e905586034e6e25ba307b0496d4ebc8ae049109fa325e6"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "688ec70a446882ed98e905586034e6e25ba307b0496d4ebc8ae049109fa325e6",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户要求本地模型添加不再出现远程来源选项；沿用以后sdd开发完就推送授权",
+    "at": "2026-12-17T13:49:08+00:00",
+    "snapshot": "approvals/v0.1-688ec70a446882ed98e905586034e6e25ba307b0496d4ebc8ae049109fa325e6.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "68233c1a881777b14fa66b0e8aadab1a1351a4799574c39bf6772c49b10d4b5e",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T13:49:09+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户要求本地模型添加不再出现远程来源选项；沿用以后sdd开发完就推送授权",
+    "baseline": {
+      "change": "QCK-059",
+      "version": "v0.1",
+      "spec_hash": "688ec70a446882ed98e905586034e6e25ba307b0496d4ebc8ae049109fa325e6"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "baseline": {
+    "change": "CHG-002",
+    "version": "v0.2",
+    "spec_hash": "fe76f660c1950dc53f7fa1eff10b2ff8be4970e039b8568ba09cab378783124f"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "移除顶部重复的「进入这本书」按钮（其他按键不动）",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "file_pick 命令与导入小说文件选择",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-app/src/main.rs",
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "人物表/关系表迁入小说工坊详情页子标签",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "语法检查、回归测试、实机目检",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-core/src/novel/n14.rs"
+      ]
+    }
+  ]
+}

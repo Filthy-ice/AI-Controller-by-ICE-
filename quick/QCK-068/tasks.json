@@ -1,0 +1,24 @@
+{
+  "baseline": {
+    "change": "QCK-068",
+    "version": "v0.1",
+    "spec_hash": "db79c36fe6303c81efe3bdbd1afc258eaf2ef04a87628ee048f3ef01cffa2f5e"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "API Key按钮移入API列",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "baseline": {
+    "change": "QCK-070",
+    "version": "v0.1",
+    "spec_hash": "7b5a141d9b34e55267b7389ea94d945d35ed9115bc3e244adfe4f82edddbde98"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "移除远程表测试连接按钮",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/src/lib.rs"
+      ]
+    }
+  ]
+}

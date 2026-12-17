@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "id": "QCK-011",
+  "title": "人物表操作按钮移到子标签行右上角并去掉重复标题行",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-16T16:55:37+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-16T16:55:37+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-16T16:55:37+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-16T16:55:37+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "99b5887764b2bb3e87a82ef6a41294bd04117ba48bdb1363c177293db6e7cda5",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户：按钮放在右上角和标签一行是不是能节省很多？",
+        "at": "2026-12-16T16:55:37+00:00",
+        "snapshot": "approvals/v0.1-99b5887764b2bb3e87a82ef6a41294bd04117ba48bdb1363c177293db6e7cda5.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-16T16:55:37+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-011",
+        "version": "v0.1",
+        "spec_hash": "99b5887764b2bb3e87a82ef6a41294bd04117ba48bdb1363c177293db6e7cda5"
+      }
+    },
+    {
+      "at": "2026-12-16T16:55:38+00:00",
+      "action": "seal-plan",
+      "detail": "bffcd4a5ad9aa43b424656288a74415a8c30098810ba4a9e26f10c611eef8eda"
+    },
+    {
+      "at": "2026-12-16T16:55:38+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T16:55:48+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:55:48+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-16T16:55:48+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T18:15:25+00:00",
+      "action": "replan",
+      "detail": "2026-12-17 测试修复后代码变动，重新回归并更新证据"
+    },
+    {
+      "at": "2026-12-16T18:15:25+00:00",
+      "action": "seal-plan",
+      "detail": "bffcd4a5ad9aa43b424656288a74415a8c30098810ba4a9e26f10c611eef8eda"
+    },
+    {
+      "at": "2026-12-16T18:15:25+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T18:15:25+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T18:15:26+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T18:15:26+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-16T18:15:26+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户「批准，推送」",
+        "baseline": {
+          "change": "QCK-011",
+          "version": "v0.1",
+          "spec_hash": "99b5887764b2bb3e87a82ef6a41294bd04117ba48bdb1363c177293db6e7cda5"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "99b5887764b2bb3e87a82ef6a41294bd04117ba48bdb1363c177293db6e7cda5",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户：按钮放在右上角和标签一行是不是能节省很多？",
+    "at": "2026-12-16T16:55:37+00:00",
+    "snapshot": "approvals/v0.1-99b5887764b2bb3e87a82ef6a41294bd04117ba48bdb1363c177293db6e7cda5.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "bffcd4a5ad9aa43b424656288a74415a8c30098810ba4a9e26f10c611eef8eda",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-16T18:15:26+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户「批准，推送」",
+    "baseline": {
+      "change": "QCK-011",
+      "version": "v0.1",
+      "spec_hash": "99b5887764b2bb3e87a82ef6a41294bd04117ba48bdb1363c177293db6e7cda5"
+    }
+  }
+}

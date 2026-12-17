@@ -1,0 +1,894 @@
+
+running 1 test
+test tests::每个页面的首个读取命令都能跑通不崩 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.34s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 126 tests
+test cast::cast_patch_tests::cue_quote_normalization_accepts_curly_vs_straight ... ok
+test cast::cast_patch_tests::aa_gender_mismatch_flips_or_drops ... ok
+test cast::cast_patch_tests::patch_reuses_existing_alias_as_person_and_skips_dup_edge ... ok
+test cast::cast_patch_tests::patch_filters_wrong_gender_aa_on_new_edge ... ok
+test cast::tests::称呼判定挡通用词和指示词 ... ok
+test cast::tests::别称滤通用词_人工放行的保留 ... ok
+test cast::cast_patch_tests::fill_sex_from_card_only_fills_empty ... ok
+test cast::cast_patch_tests::union_fills_missing_sex ... ok
+test cast::tests::称呼反了的按机械判据挪走或翻面 ... ok
+test cast::tests::两跳关系只推说得死的那几类 ... ok
+test cast::cast_patch_tests::patch_updates_age_kinds_aliases_sex_only_as_asked ... ok
+test cast::tests::并表只增不减_同对甲乙继承称呼 ... ok
+test fetch::tests::part_文件路径不吞扩展名 ... ok
+test fetch::tests::hf_地址拼法与默认镜像 ... ok
+test comfy::tests::日志尾巴只留最后几个字且折行不撑界面 ... ok
+test fetch::tests::百分比按字节算且封顶一百 ... ok
+test install::tests::下载地址拼接_含直连空镜像 ... ok
+test gguf::tests::数组超长要拒绝而不是硬读 ... ok
+test gguf::tests::非gguf开头要说清不是它 ... ok
+test fetch::tests::状态文件往返 ... ok
+test install::tests::从真实结构的_release_json_取名 ... ok
+test install::tests::下载来源表_每样东西都有国内和国外两条路 ... ok
+test install::tests::空目录里找不到_llama_server ... ok
+test install::tests::已存在时不动它_连只探测也不下载 ... ok
+test install::tests::只探测不落盘 ... ok
+test install::tests::资产名挑选_同安装器的排序 ... ok
+test install::tests::镜像表与安装器逐字相同_顺序也不能变 ... ok
+test meta::tests::kv精度表与旧版一致 ... ok
+test meta::tests::专家进内存时按文件百分之十二加缓存估 ... ok
+test meta::tests::实测点优先公式并且换精度只折kv ... ok
+test meta::tests::家族与量化按旧版口径拆 ... ok
+test meta::tests::量化退回顺序与旧表一致 ... ok
+test meta::tests::混合注意力只数有kv的层 ... ok
+test cast::tests::称呼栏不收思考过程_排行按年龄摆正_同角色去重 ... ok
+test install::tests::兜底命名四个_顺序照安装器 ... ok
+test cast::tests::认人按字面_身份按关系推导补全 ... ok
+test novel::n05::outline_split_tests::join_roundtrip_keeps_all_sections ... ok
+test novel::n05::outline_split_tests::split_puts_plan_sections_in_plan_file ... ok
+test novel::n05::plan_full_tests::full_save_rejects_zero_total ... ok
+test novel::n06::import_state_tests::import_prompt_requests_new_state_card_format ... ok
+test novel::n06::import_state_tests::import_prompt_without_continuation_omits_plan ... ok
+test novel::n05::outline_split_tests::read_at_migrates_legacy_and_backs_up ... ok
+test novel::n16::revise_tests::hint_carries_each_answer ... ok
+test novel::n11::storyboard_emotion_tests::storyboard_per_person_emotions_roundtrip_table_and_check ... ok
+test novel::n06::import_state_tests::import_state_card_falls_back_to_new_block_format ... ok
+test novel::n16::revise_tests::hint_falls_back_when_no_choice_made ... ok
+test novel::n16::revise_tests::problems_empty_when_only_soft_gaps ... ok
+test novel::n16::revise_tests::problems_only_hard_when_no_fact_conflict ... ok
+test novel::n16::revise_tests::problems_hard_first_then_fact ... ok
+test novel::n16::revise_tests::options_without_service_leave_opts_empty ... ok
+test opencode::tests::带注释的配置拒写而且文件一个字都不动 ... ok
+test opencode::tests::单次输出上限钳在2048到16384 ... ok
+test opencode::tests::日志末尾按字节截断不切半个字 ... ok
+test opencode::tests::接后端只动两处其它键原样保留 ... ok
+test novel::n06::import_state_tests::import_plan_judged_finished_parses ... ok
+test comfy::tests::已经退出的进程号要说明它不在了 ... ok
+test comfy::tests::pid文件里不是数字要说清 ... ok
+test comfy::tests::pid文件里的号是别的进程就拒_绝不误杀 ... ok
+test comfy::tests::没有pid文件时安静返回不报错 ... ok
+test comfy::tests::没在跑就是死的_不报错也不猜 ... ok
+test srv::tests::basalt配置按默认预留6000兆写盘 ... ok
+test novel::n05::plan_text_tests::plan_set_text_replaces_and_preserves_other_sections ... ok
+test novel::n05::plan_full_tests::full_save_replaces_plan_and_keeps_plan_file ... ok
+test opencode::tests::清日志先备份再截断 ... ok
+test srv::tests::kobold按版本号排序_且cuda只认cublas ... ok
+test srv::tests::llama运行包按最新版本号和qwen4分支找 ... ok
+test srv::tests::四种引擎名两头都对得上 ... ok
+test srv::tests::壁纸自启项能读出exec行 ... ok
+test cast::tests::人物状态认三种格式_性别能灌进表 ... ok
+test srv::tests::strata配置按custom_source匹配并改ctx和端口 ... ok
+test srv::tests::启动时原生strata包引擎不选strata要回绝 ... ok
+test srv::tests::进程活着判定_僵尸算死_零号算死 ... ok
+test opencode::tests::没装就如实说没装 ... ok
+test novel::tests::人物状态认三种格式 ... ok
+test st::tests::日志尾部按字节截断不切半个字 ... ok
+test st::tests::没装就说没装 ... ok
+test st::tests::单次上限按ctx四分之一钳在2048到16384 ... ok
+test novel::n02::mood_transition_tests::numbered_per_person_transitions_survive_parse ... ok
+test st::tests::端口从config里读_读不到就8000 ... ok
+test st::tests::接后端会先查缺文件 ... ok
+test store::tests::全局默认兜住没单独设过的家族 ... ok
+test store::tests::坏json要说清不许当空配置 ... ok
+test store::tests::旧档案导入保住实测数字 ... ok
+test store::tests::端口探测要说占用 ... ok
+test store::tests::认不出的偏好键写回不能丢 ... ok
+test style::tests::sha1对得上标准向量_口径号也认得旧版那份system ... ok
+test style::tests::一次多类只按分号竖线换行拆_顿号逗号斜杠不拆 ... ok
+test style::tests::十二字窗口按步长取样 ... ok
+test st::tests::接后端只改两处_其它键原样留 ... ok
+test st::tests::缺server_js就原话拒 ... ok
+test style::tests::向量文件能写能读且余弦对得上 ... ok
+test style::tests::块边界往回找句号_不把句子切两半 ... ok
+test style::tests::太短和没标签都要原话拒 ... ok
+test style::tests::归一化去掉标点与空白 ... ok
+test style::tests::归属照抄整句写序号或写半句都认_对不上就记没归类 ... ok
+test style::tests::截断遇到中文标点不panic且停在标点后 ... ok
+test scan::tests::扫描认得顶层gguf_分片首片_basalt_strata并跳过辅助件 ... ok
+test style::tests::提取的早退分支_缺文件太短没指令和读到末尾 ... ok
+test style::tests::旧版掺了指令的进度档能反算钥匙搬过来 ... ok
+test st::tests::settings里的后端会被读出来 ... ok
+test style::tests::标签提示词能从风信封里抠出json ... ok
+test style::tests::查重能认出整段照抄并还原原文片段 ... ok
+test style::tests::模型交回的数组能去围栏也能抢救漏逗号的对象 ... ok
+test scan::tests::清单把同家族多量化并一行并给出建议端口 ... ok
+test style::tests::正常写作落在阈值内 ... ok
+test style::tests::每块字数和输出预算按ctx封顶 ... ok
+test style::tests::模型整块回字面空数组_报没有这种描写而不是失败 ... ok
+test style::tests::进度档按路径认_文件改了大小动过也能接着读 ... ok
+test style::tests::逐字闸门_原话整段存_跳段只救连续那段_编的拒掉 ... ok
+test cast::tests::人物表存取_列表_历史与保存点 ... ok
+test style::tests::队列落盘能重读并丢掉空路径 ... ok
+test st::tests::认得出自己起在_sillytavern_目录里的_node_server_js ... ok
+test srv::tests::原生strata包可行性按文件大小加kv算 ... ok
+test srv::tests::没人的端口探不出活_服务状态表为空 ... ok
+test opencode::tests::状态读出默认模型端口和上下文 ... ok
+test opencode::tests::空输出和空数组都算零条会话 ... ok
+test style::tests::删除只挪进回收站并留还原说明 ... ok
+test style::tests::重复段落会被认出来并说撞了谁 ... ok
+test style::tests::存一条能读回来且格式对得上 ... ok
+test style::tests::参考块带上禁抄口径并且超长会截断 ... ok
+test style::tests::提取一整块能存进库并推进进度 ... ok
+test install::tests::缺件必须有原因_不许静默 ... ok
+test install::tests::组件表七项齐_且只有运行包能自己装 ... ok
+test style::tests::编号跳过已占用的号 ... ok
+test style::tests::检索只认第一条标签且泛标签打折 ... ok
+test opencode::tests::清会话先留底再删干净 ... ok
+
+test result: ok. 126 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+warning: unused import: `crate::cast as cast_mod`
+ --> crates/saobing-core/src/novel/n03.rs:3:5
+  |
+3 | use crate::cast as cast_mod;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `crate::style as style_mod`
+ --> crates/saobing-core/src/novel/n03.rs:4:5
+  |
+4 | use crate::style as style_mod;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `PathBuf` and `Path`
+ --> crates/saobing-core/src/novel/n03.rs:8:17
+  |
+8 | use std::path::{Path, PathBuf};
+  |                 ^^^^  ^^^^^^^
+
+warning: unused import: `crate::cast as cast_mod`
+ --> crates/saobing-core/src/novel/n04.rs:3:5
+  |
+3 | use crate::cast as cast_mod;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::style as style_mod`
+ --> crates/saobing-core/src/novel/n04.rs:4:5
+  |
+4 | use crate::style as style_mod;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `PathBuf` and `Path`
+ --> crates/saobing-core/src/novel/n04.rs:8:17
+  |
+8 | use std::path::{Path, PathBuf};
+  |                 ^^^^  ^^^^^^^
+
+warning: unused import: `crate::cast as cast_mod`
+ --> crates/saobing-core/src/novel/n05.rs:3:5
+  |
+3 | use crate::cast as cast_mod;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::style as style_mod`
+ --> crates/saobing-core/src/novel/n05.rs:4:5
+  |
+4 | use crate::style as style_mod;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `Path`
+ --> crates/saobing-core/src/novel/n05.rs:8:17
+  |
+8 | use std::path::{Path, PathBuf};
+  |                 ^^^^
+
+warning: unused import: `crate::cast as cast_mod`
+ --> crates/saobing-core/src/novel/n06.rs:3:5
+  |
+3 | use crate::cast as cast_mod;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::style as style_mod`
+ --> crates/saobing-core/src/novel/n06.rs:4:5
+  |
+4 | use crate::style as style_mod;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `HashMap`
+ --> crates/saobing-core/src/novel/n06.rs:6:34
+  |
+6 | use std::collections::{BTreeMap, HashMap, HashSet};
+  |                                  ^^^^^^^
+
+warning: unused import: `crate::cast as cast_mod`
+ --> crates/saobing-core/src/novel/n07.rs:3:5
+  |
+3 | use crate::cast as cast_mod;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::style as style_mod`
+ --> crates/saobing-core/src/novel/n07.rs:4:5
+  |
+4 | use crate::style as style_mod;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::style as style_mod`
+ --> crates/saobing-core/src/novel/n10.rs:4:5
+  |
+4 | use crate::style as style_mod;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `BTreeMap`
+ --> crates/saobing-core/src/novel/n10.rs:6:24
+  |
+6 | use std::collections::{BTreeMap, HashMap, HashSet};
+  |                        ^^^^^^^^
+
+warning: unused import: `Path`
+ --> crates/saobing-core/src/novel/n10.rs:8:17
+  |
+8 | use std::path::{Path, PathBuf};
+  |                 ^^^^
+
+warning: unused import: `crate::cast as cast_mod`
+ --> crates/saobing-core/src/novel/n11.rs:3:5
+  |
+3 | use crate::cast as cast_mod;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::style as style_mod`
+ --> crates/saobing-core/src/novel/n11.rs:4:5
+  |
+4 | use crate::style as style_mod;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `BTreeMap` and `HashMap`
+ --> crates/saobing-core/src/novel/n11.rs:6:24
+  |
+6 | use std::collections::{BTreeMap, HashMap, HashSet};
+  |                        ^^^^^^^^  ^^^^^^^
+
+warning: unused import: `crate::cast as cast_mod`
+ --> crates/saobing-core/src/novel/n12.rs:3:5
+  |
+3 | use crate::cast as cast_mod;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::style as style_mod`
+ --> crates/saobing-core/src/novel/n12.rs:4:5
+  |
+4 | use crate::style as style_mod;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `BTreeMap`
+ --> crates/saobing-core/src/novel/n12.rs:6:24
+  |
+6 | use std::collections::{BTreeMap, HashMap, HashSet};
+  |                        ^^^^^^^^
+
+warning: unused imports: `PathBuf` and `Path`
+ --> crates/saobing-core/src/novel/n12.rs:8:17
+  |
+8 | use std::path::{Path, PathBuf};
+  |                 ^^^^  ^^^^^^^
+
+warning: unused import: `crate::style as style_mod`
+ --> crates/saobing-core/src/novel/n13.rs:4:5
+  |
+4 | use crate::style as style_mod;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `BTreeMap`, `HashMap`, and `HashSet`
+ --> crates/saobing-core/src/novel/n13.rs:6:24
+  |
+6 | use std::collections::{BTreeMap, HashMap, HashSet};
+  |                        ^^^^^^^^  ^^^^^^^  ^^^^^^^
+
+warning: unused import: `Path`
+ --> crates/saobing-core/src/novel/n13.rs:8:17
+  |
+8 | use std::path::{Path, PathBuf};
+  |                 ^^^^
+
+warning: unused import: `crate::style as style_mod`
+ --> crates/saobing-core/src/novel/n15.rs:4:5
+  |
+4 | use crate::style as style_mod;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `HashMap`
+ --> crates/saobing-core/src/novel/n15.rs:6:34
+  |
+6 | use std::collections::{BTreeMap, HashMap, HashSet};
+  |                                  ^^^^^^^
+
+warning: unused imports: `PathBuf` and `Path`
+ --> crates/saobing-core/src/novel/n15.rs:8:17
+  |
+8 | use std::path::{Path, PathBuf};
+  |                 ^^^^  ^^^^^^^
+
+warning: unused import: `crate::style as style_mod`
+ --> crates/saobing-core/src/novel/n18.rs:4:5
+  |
+4 | use crate::style as style_mod;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: value assigned to `g` is never read
+   --> crates/saobing-core/src/novel/n01.rs:372:17
+    |
+372 |     let mut g = String::new();
+    |                 ^^^^^^^^^^^^^ this value is reassigned later and never used
+...
+382 |                 g = String::new();
+    |                 - `g` is overwritten here before the previous value is read
+    |
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `k` is never read
+   --> crates/saobing-core/src/novel/n01.rs:373:17
+    |
+373 |     let mut k = String::new();
+    |                 ^^^^^^^^^^^^^ this value is reassigned later and never used
+...
+383 |                 k = kind.to_string();
+    |                 - `k` is overwritten here before the previous value is read
+
+warning: value assigned to `given` is never read
+   --> crates/saobing-core/src/novel/n01.rs:755:25
+    |
+755 |         let mut given = String::new();
+    |                         ^^^^^^^^^^^^^ this value is reassigned later and never used
+...
+761 |             given = ver[rnd.randrange(ver.len())].clone();
+    |             ----- `given` is overwritten here before the previous value is read
+
+warning: value assigned to `src` is never read
+   --> crates/saobing-core/src/novel/n01.rs:756:23
+    |
+756 |         let mut src = String::new();
+    |                       ^^^^^^^^^^^^^ this value is reassigned later and never used
+...
+762 |             src = "小名/外号直取".to_string();
+    |             --- `src` is overwritten here before the previous value is read
+
+warning: value assigned to `no_sur` is never read
+   --> crates/saobing-core/src/novel/n01.rs:757:26
+    |
+757 |         let mut no_sur = false;
+    |                          ^^^^^ this value is reassigned later and never used
+...
+763 |             no_sur = true;
+    |             ------------- `no_sur` is overwritten here before the previous value is read
+
+warning: value assigned to `mood` is never read
+   --> crates/saobing-core/src/novel/n02.rs:459:20
+    |
+459 |     let mut mood = String::new();
+    |                    ^^^^^^^^^^^^^ this value is reassigned later and never used
+...
+573 |     mood = arc;
+    |     ---- `mood` is overwritten here before the previous value is read
+
+warning: value assigned to `still` is never read
+   --> crates/saobing-core/src/novel/n05.rs:699:31
+    |
+699 |     let mut still: Vec<i64> = missing.clone();
+    |                               ^^^^^^^^^^^^^^^ this value is reassigned later and never used
+...
+765 |         still = force.iter().copied().filter(|no| !mn.contains(no)).collect();
+    |         ----- `still` is overwritten here before the previous value is read
+
+warning: unused variable: `progress`
+   --> crates/saobing-core/src/novel/n06.rs:905:5
+    |
+905 |     progress: &mut dyn FnMut(&str, f64),
+    |     ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_progress`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> crates/saobing-core/src/novel/n11.rs:764:14
+    |
+764 |     let Some(mut arr) = storyboard_json_array(text) else {
+    |              ----^^^
+    |              |
+    |              help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `ov_self` is never read
+   --> crates/saobing-core/src/novel/n13.rs:504:28
+    |
+504 |     let mut ov_self: f64 = 0.0;
+    |                            ^^^ this value is reassigned later and never used
+...
+806 |             ov_self = ov;
+    |             ------------ `ov_self` is overwritten here before the previous value is read
+
+warning: value assigned to `gate_warn` is never read
+   --> crates/saobing-core/src/novel/n13.rs:720:25
+    |
+720 |     let mut gate_warn = String::new();
+    |                         ^^^^^^^^^^^^^ this value is reassigned later and never used
+...
+857 |                 gate_warn = format!(
+    |                 --------- `gate_warn` is overwritten here before the previous value is read
+
+warning: value assigned to `prev` is never read
+    --> crates/saobing-core/src/novel/n13.rs:1068:20
+     |
+1068 |     let mut prev = String::new();
+     |                    ^^^^^^^^^^^^^ this value is reassigned later and never used
+...
+1071 |         prev = tail_chars(&pt, 800);
+     |         ---- `prev` is overwritten here before the previous value is read
+
+warning: value assigned to `err` is never read
+   --> crates/saobing-core/src/novel/n16.rs:700:19
+    |
+700 |     let mut err = String::new();
+    |                   ^^^^^^^^^^^^^ this value is reassigned later and never used
+...
+731 |             err = if !hard.is_empty() {
+    |             --- `err` is overwritten here before the previous value is read
+
+warning: variable `asecs` is assigned to, but never used
+    --> crates/saobing-core/src/novel/n16.rs:1125:9
+     |
+1125 |     let mut asecs: f64 = 0.0;
+     |         ^^^^^^^^^
+     |
+     = note: consider using `_asecs` instead
+
+warning: value assigned to `asecs` is never read
+    --> crates/saobing-core/src/novel/n16.rs:1186:17
+     |
+1186 |                 asecs += ase;
+     |                 ^^^^^^^^^^^^
+     |
+     = help: maybe it is overwritten before being read?
+
+warning: value assigned to `budget_tok` is never read
+   --> crates/saobing-core/src/novel/n17.rs:724:13
+    |
+724 |             budget_tok += 1024;
+    |             ^^^^^^^^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+
+warning: variable does not need to be mutable
+   --> crates/saobing-core/src/novel/n17.rs:828:9
+    |
+828 |     let mut note = note.trim().to_string();
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: value assigned to `got` is never read
+    --> crates/saobing-core/src/novel/n17.rs:1531:24
+     |
+1531 |     let mut got: u64 = 0;
+     |                        ^ this value is reassigned later and never used
+...
+1770 |         got = nws(&body) as u64;
+     |         ----------------------- `got` is overwritten here before the previous value is read
+
+warning: value assigned to `got` is never read
+    --> crates/saobing-core/src/novel/n17.rs:1770:9
+     |
+1770 |         got = nws(&body) as u64;
+     |         ^^^^^^^^^^^^^^^^^^^^^^^ this value is reassigned later and never used
+...
+1974 |         got = nws(&body) as u64;
+     |         ----------------------- `got` is overwritten here before the previous value is read
+
+warning: value assigned to `got` is never read
+    --> crates/saobing-core/src/novel/n17.rs:1974:9
+     |
+1974 |         got = nws(&body) as u64;
+     |         ^^^^^^^^^^^^^^^^^^^^^^^ this value is reassigned later and never used
+...
+2046 |         got = nws(&body) as u64;
+     |         ----------------------- `got` is overwritten here before the previous value is read
+
+warning: value assigned to `frags` is never read
+    --> crates/saobing-core/src/novel/n17.rs:2043:17
+     |
+2043 |                 frags = f2;
+     |                 ^^^^^
+     |
+     = help: maybe it is overwritten before being read?
+
+warning: value assigned to `mem` is never read
+    --> crates/saobing-core/src/novel/n17.rs:2426:23
+     |
+2426 |         let mut mem = String::new();
+     |                       ^^^^^^^^^^^^^ this value is reassigned later and never used
+...
+2433 |             mem = if ok {
+     |             --- `mem` is overwritten here before the previous value is read
+
+warning: value assigned to `fit_state` is never read
+   --> crates/saobing-core/src/style.rs:579:25
+    |
+579 |     let mut fit_state = String::new();
+    |                         ^^^^^^^^^^^^^ this value is reassigned later and never used
+...
+590 |         fit_state = st.into();
+    |         --------- `fit_state` is overwritten here before the previous value is read
+
+warning: unused variable: `root`
+    --> crates/saobing-core/src/style.rs:3152:5
+     |
+3152 |     root: &Path,
+     |     ^^^^ help: if this is intentional, prefix it with an underscore: `_root`
+
+warning: unreachable pattern
+    --> crates/saobing-core/src/cast.rs:1799:74
+     |
+1797 |         | "祖父" | "外公" | "姥爷" | "外祖父" | "外孙" | "孙子" | "公公" | "岳父" | "丈人"
+     |                                                          ------ matches all the relevant values
+1798 |         | "女婿" | "舅舅" | "叔叔" | "叔父" | "伯伯" | "伯父" | "大伯" | "二叔" | "少爷" | "男主人" | "先生" | "男友"
+1799 |         | "侄子" | "外甥" | "姐夫" | "妹夫" | "兄长" | "堂哥" | "表哥" | "堂弟" | "表弟" | "孙子"
+     |                                                                                            ^^^^^^ no value can reach this
+     |
+     = note: `#[warn(unreachable_patterns)]` (part of `#[warn(unused)]`) on by default
+
+warning: unreachable pattern
+    --> crates/saobing-core/src/cast.rs:1800:117
+     |
+1796 | ..."儿子" | "哥哥" | "弟弟" | "兄弟" | "丈夫" | "老公" | "爷爷"
+     |             ------ matches all the relevant values
+...
+1800 | ... | "表伯" | "堂舅" | "表舅" | "堂侄" | "表侄" | "叔" | "伯" | "舅" | "侄" | "甥" | "孙" | "堂兄" | "表兄" | "哥哥"
+     |                                                                                                                ^^^^^^ no value can reach this
+
+warning: unreachable pattern
+    --> crates/saobing-core/src/cast.rs:1801:42
+     |
+1797 |         | "祖父" | "外公" | "姥爷" | "外祖父" | "外孙" | "孙子" | "公公" | "岳父" | "丈人"
+     |                                                 ------ matches all the relevant values
+...
+1801 |         | "伯祖父" | "叔祖父" | "堂祖父" | "侄孙" | "外孙" | "外公" | "岳父" | "公公" | "亲家公" => "男",
+     |                                                     ^^^^^^ no value can reach this
+
+warning: unreachable pattern
+    --> crates/saobing-core/src/cast.rs:1801:49
+     |
+1797 |         | "祖父" | "外公" | "姥爷" | "外祖父" | "外孙" | "孙子" | "公公" | "岳父" | "丈人"
+     |                    ------ matches all the relevant values
+...
+1801 |         | "伯祖父" | "叔祖父" | "堂祖父" | "侄孙" | "外孙" | "外公" | "岳父" | "公公" | "亲家公" => "男",
+     |                                                              ^^^^^^ no value can reach this
+
+warning: unreachable pattern
+    --> crates/saobing-core/src/cast.rs:1801:56
+     |
+1797 |         | "祖父" | "外公" | "姥爷" | "外祖父" | "外孙" | "孙子" | "公公" | "岳父" | "丈人"
+     |                                                                            ------ matches all the relevant values
+...
+1801 |         | "伯祖父" | "叔祖父" | "堂祖父" | "侄孙" | "外孙" | "外公" | "岳父" | "公公" | "亲家公" => "男",
+     |                                                                       ^^^^^^ no value can reach this
+
+warning: unreachable pattern
+    --> crates/saobing-core/src/cast.rs:1801:63
+     |
+1797 |         | "祖父" | "外公" | "姥爷" | "外祖父" | "外孙" | "孙子" | "公公" | "岳父" | "丈人"
+     |                                                                   ------ matches all the relevant values
+...
+1801 |         | "伯祖父" | "叔祖父" | "堂祖父" | "侄孙" | "外孙" | "外公" | "岳父" | "公公" | "亲家公" => "男",
+     |                                                                                ^^^^^^ no value can reach this
+
+warning: unreachable pattern
+    --> crates/saobing-core/src/cast.rs:1806:95
+     |
+1806 | ...表侄女" | "堂孙女" | "伯祖母" | "姑" | "姨" | "嫂" | "婶" | "姨" | "婆" => "女",
+     |                                           ----                 ^^^^ no value can reach this
+     |                                           |
+     |                                           matches all the relevant values
+
+warning: variable does not need to be mutable
+    --> crates/saobing-core/src/cast.rs:2190:9
+     |
+2190 |     let mut edges: Vec<Value> = arr(cast, "edges").to_vec();
+     |         ----^^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: unreachable pattern
+    --> crates/saobing-core/src/cast.rs:4932:16
+     |
+4898 |         "哥哥" | "哥" | "兄" | "兄长" => &["哥哥", "兄长", "大哥"],
+     |         ------ matches all the relevant values
+...
+4932 |         "大哥" | "哥哥" | "哥" | "兄" => &["哥哥", "大哥", "兄长"],
+     |                  ^^^^^^ no value can reach this
+
+warning: unreachable pattern
+    --> crates/saobing-core/src/cast.rs:4932:23
+     |
+4898 |         "哥哥" | "哥" | "兄" | "兄长" => &["哥哥", "兄长", "大哥"],
+     |                  ---- matches all the relevant values
+...
+4932 |         "大哥" | "哥哥" | "哥" | "兄" => &["哥哥", "大哥", "兄长"],
+     |                           ^^^^ no value can reach this
+
+warning: unreachable pattern
+    --> crates/saobing-core/src/cast.rs:4932:29
+     |
+4898 |         "哥哥" | "哥" | "兄" | "兄长" => &["哥哥", "兄长", "大哥"],
+     |                         ---- matches all the relevant values
+...
+4932 |         "大哥" | "哥哥" | "哥" | "兄" => &["哥哥", "大哥", "兄长"],
+     |                                  ^^^^ no value can reach this
+
+warning: unreachable pattern
+    --> crates/saobing-core/src/cast.rs:4933:16
+     |
+4899 |         "姐姐" | "姐" => &["姐姐", "大姐"],
+     |         ------ matches all the relevant values
+...
+4933 |         "大姐" | "姐姐" | "姐" => &["姐姐", "大姐"],
+     |                  ^^^^^^ no value can reach this
+
+warning: unreachable pattern
+    --> crates/saobing-core/src/cast.rs:4933:23
+     |
+4899 |         "姐姐" | "姐" => &["姐姐", "大姐"],
+     |                  ---- matches all the relevant values
+...
+4933 |         "大姐" | "姐姐" | "姐" => &["姐姐", "大姐"],
+     |                           ^^^^ no value can reach this
+
+warning: unreachable pattern
+    --> crates/saobing-core/src/cast.rs:4926:9
+     |
+4915 |         "女婿" => &["女婿"],
+     |         ------ matches all the relevant values
+...
+4926 |         "女婿" => &["女婿"],
+     |         ^^^^^^ no value can reach this
+
+warning: unreachable pattern
+    --> crates/saobing-core/src/cast.rs:4927:9
+     |
+4914 |         "媳妇" | "儿媳" => &["儿媳", "媳妇"],
+     |         --------------- matches all the relevant values
+...
+4927 |         "儿媳" | "媳妇" => &["儿媳", "媳妇"],
+     |         ^^^^^^^^^^^^^^^ no value can reach this
+
+warning: unreachable pattern
+    --> crates/saobing-core/src/cast.rs:4928:9
+     |
+4918 |         "侄子" => &["侄子"],
+     |         ------ matches all the relevant values
+...
+4928 |         "侄子" => &["侄子"],
+     |         ^^^^^^ no value can reach this
+
+warning: unreachable pattern
+    --> crates/saobing-core/src/cast.rs:4929:9
+     |
+4919 |         "侄女" => &["侄女"],
+     |         ------ matches all the relevant values
+...
+4929 |         "侄女" => &["侄女"],
+     |         ^^^^^^ no value can reach this
+
+warning: unreachable pattern
+    --> crates/saobing-core/src/cast.rs:4930:9
+     |
+4916 |         "孙子" => &["孙子"],
+     |         ------ matches all the relevant values
+...
+4930 |         "孙子" => &["孙子"],
+     |         ^^^^^^ no value can reach this
+
+warning: unreachable pattern
+    --> crates/saobing-core/src/cast.rs:4931:9
+     |
+4917 |         "孙女" => &["孙女"],
+     |         ------ matches all the relevant values
+...
+4931 |         "孙女" => &["孙女"],
+     |         ^^^^^^ no value can reach this
+
+warning: value assigned to `say` is never read
+    --> crates/saobing-core/src/cast.rs:5474:19
+     |
+5474 |     let mut say = String::new();
+     |                   ^^^^^^^^^^^^^ this value is reassigned later and never used
+5475 |     if !added.is_empty() {
+5476 |         say = format!("按原文补关系称呼 {} 个（{}）", added.len(), added.join("；"));
+     |         --- `say` is overwritten here before the previous value is read
+
+warning: unused variable: `ctx`
+    --> crates/saobing-core/src/cast.rs:6492:5
+     |
+6492 |     ctx: u64,
+     |     ^^^ help: if this is intentional, prefix it with an underscore: `_ctx`
+
+warning: unused variable: `fanc`
+    --> crates/saobing-core/src/cast.rs:6638:17
+     |
+6638 |             let fanc = fix_ancestor_roles_by_age(&mut ef, &ages);
+     |                 ^^^^ help: if this is intentional, prefix it with an underscore: `_fanc`
+
+warning: function `drop_last_n` is never used
+  --> crates/saobing-core/src/novel/n06.rs:69:4
+   |
+69 | fn drop_last_n(s: &str, n: usize) -> String {
+   |    ^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `split_after_chars` is never used
+  --> crates/saobing-core/src/novel/n06.rs:76:4
+   |
+76 | fn split_after_chars(s: &str, delims: &str) -> Vec<String> {
+   |    ^^^^^^^^^^^^^^^^^
+
+warning: function `tail_chars` is never used
+   --> crates/saobing-core/src/novel/n12.rs:122:4
+    |
+122 | fn tail_chars(s: &str, n: usize) -> String {
+    |    ^^^^^^^^^^
+
+warning: function `squash_ws` is never used
+   --> crates/saobing-core/src/novel/n12.rs:134:4
+    |
+134 | fn squash_ws(s: &str) -> String {
+    |    ^^^^^^^^^
+
+warning: static `RE_SPLIT` is never used
+  --> crates/saobing-core/src/novel/n15.rs:69:8
+   |
+69 | static RE_SPLIT: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
+   |        ^^^^^^^^
+
+warning: function `re_split` is never used
+  --> crates/saobing-core/src/novel/n15.rs:97:4
+   |
+97 | fn re_split() -> &'static Regex {
+   |    ^^^^^^^^
+
+warning: function `style_md` is never used
+   --> crates/saobing-core/src/style.rs:472:4
+    |
+472 | fn style_md(title: &str, why: &str, source: &str, who: &[String], ts: &str, text: &str) -> String {
+    |    ^^^^^^^^
+
+warning: function `chars_slice` is never used
+    --> crates/saobing-core/src/style.rs:1505:4
+     |
+1505 | fn chars_slice(pc: &[char], idx: &[usize], from: usize, len: usize) -> String {
+     |    ^^^^^^^^^^^
+
+warning: constant `CALL_REL_Q` is never used
+    --> crates/saobing-core/src/cast.rs:4966:7
+     |
+4966 | const CALL_REL_Q: &str = "下面是小说的人物表、已有关系、原文。\n\
+     |       ^^^^^^^^^^
+
+warning: function `infer_relation_for_call` is never used
+    --> crates/saobing-core/src/cast.rs:4974:4
+     |
+4974 | fn infer_relation_for_call(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: constant `EDGE_CALL_Q` is never used
+    --> crates/saobing-core/src/cast.rs:5066:7
+     |
+5066 | const EDGE_CALL_Q: &str = "下面给小说的人物表、关系表（每条带编号）和原文。\n\
+     |       ^^^^^^^^^^^
+
+warning: constant `REL_CLOSURE_Q` is never used
+    --> crates/saobing-core/src/cast.rs:5492:7
+     |
+5492 | const REL_CLOSURE_Q: &str = "下面是一个小说的人物表、已有关系，以及按已有关系能连到、但表里还没有直接关系的人物对（附最短关系链）...
+     |       ^^^^^^^^^^^^^
+
+warning: constant `REL_VERIFY_Q` is never used
+    --> crates/saobing-core/src/cast.rs:5502:7
+     |
+5502 | const REL_VERIFY_Q: &str = "下面给小说人物表、已有关系，以及另一个人提议补的关系。\n\
+     |       ^^^^^^^^^^^^
+
+warning: function `complete_relations_via_paths` is never used
+    --> crates/saobing-core/src/cast.rs:5511:4
+     |
+5511 | fn complete_relations_via_paths(cast: &Value, port: u16, model: &str) -> (Vec<String>, Value) {
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: constant `REL_REPAIR_Q` is never used
+    --> crates/saobing-core/src/cast.rs:5726:7
+     |
+5726 | const REL_REPAIR_Q: &str = "下面是一个小说的人物关系表（每条：甲-关系-乙，甲是/乙是角色，依据）和小说原文。\n\
+     |       ^^^^^^^^^^^^
+
+warning: function `repair_relations_from_text` is never used
+    --> crates/saobing-core/src/cast.rs:5737:4
+     |
+5737 | fn repair_relations_from_text(cast: &Value, book_text: &str, port: u16, model: &str) -> (Vec<String>, Value) {
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `tmp` is never used
+    --> crates/saobing-core/src/novel.rs:1070:8
+     |
+1070 |     fn tmp(tag: &str) -> PathBuf {
+     |        ^^^
+
+warning: `saobing-core` (lib) generated 93 warnings (run `cargo fix --lib -p saobing-core` to apply 38 suggestions)
+warning: `saobing-core` (lib test) generated 94 warnings (93 duplicates)
+warning: unused variable: `last_engine`
+    --> crates/saobing-app/src/lib.rs:1198:9
+     |
+1198 |     let last_engine = match legacy.as_ref().and_then(|v| v.get("engine")).and_then(|v| v.as_str()) {
+     |         ^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_last_engine`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `okt`
+    --> crates/saobing-app/src/lib.rs:2143:22
+     |
+2143 |                 let (okt, got, secs, why) = novel::novel_task_ask(&name, &[(no, seed, String::new())]);
+     |                      ^^^ help: if this is intentional, prefix it with an underscore: `_okt`
+
+warning: unused variable: `root`
+    --> crates/saobing-app/src/lib.rs:2526:9
+     |
+2526 |     let root = style_root_of(&paths);
+     |         ^^^^ help: if this is intentional, prefix it with an underscore: `_root`
+
+warning: variable does not need to be mutable
+    --> crates/saobing-app/src/lib.rs:2639:13
+     |
+2639 |         let mut prog = |stage: &str, pct: f64| job_progress(stage, pct);
+     |             ----^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `saobing-app` (lib) generated 4 warnings (run `cargo fix --lib -p saobing-app` to apply 4 suggestions)
+warning: `saobing-app` (lib test) generated 4 warnings (4 duplicates)
+   Compiling saobing-app v0.1.0 (/home/zhanghaobing/骚冰控制器-rs/crates/saobing-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.40s
+     Running unittests src/lib.rs (target/debug/deps/saobing_app-6e713a34d139d52a)
+     Running unittests src/main.rs (target/debug/deps/saobing_app-37b1ac9f29abea6d)
+     Running unittests src/main.rs (target/debug/deps/saobing_cli-8da92bb3f3f34531)
+     Running unittests src/lib.rs (target/debug/deps/saobing_core-324de29c2eaa42c0)
+   Doc-tests saobing_app
+   Doc-tests saobing_core

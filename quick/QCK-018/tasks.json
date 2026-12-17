@@ -1,0 +1,22 @@
+{
+  "baseline": {
+    "change": "QCK-018",
+    "version": "v0.1",
+    "spec_hash": "ee5155c55c09e0253abc800becb7355ef005d4d775f13e5adbb3101869e03b43"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "看关系图改为 modal 弹框显示 SVG",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

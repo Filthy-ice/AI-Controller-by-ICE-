@@ -1,0 +1,26 @@
+{
+  "baseline": {
+    "change": "QCK-077",
+    "version": "v0.1",
+    "spec_hash": "c62bc97f5f9951b3ff8fe392c169e2f370c832679db027ac8121a674ae06384f"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "远程模型思考跟随每次调用参数并移除远程思考设置界面",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/remote.rs",
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/index.html"
+      ]
+    }
+  ]
+}

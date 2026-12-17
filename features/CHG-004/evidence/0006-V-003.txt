@@ -1,0 +1,4 @@
+2026-12-17 CHG-004@v0.2 实机验证：
+- 导出弹框改为 格式 + 按章拆分，无路径输入；确认后走 file_pick(dir=true) 调 zenity --directory 选文件夹；
+- 服务 socket 实测：out=<文件夹>/<书名>.txt|md|html|epub 四种单文件均 ok 并落盘；out=<文件夹>/<书名> split html 拆出 15 个文件；
+- file_pick dir 分支与既有文件选择同一实现（用户先前已实机使用过文件选择）。

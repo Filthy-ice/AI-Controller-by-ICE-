@@ -1,0 +1,55 @@
+{
+  "baseline": {
+    "change": "CHG-006",
+    "version": "v0.1",
+    "spec_hash": "f352c4880ba60f1d885c313769900e93318f6079423b8d75a3c0979a133312c4"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "导入是否续写：UI 复选 + 后端 cont 参数 + prompt/不续写模板",
+      "requirements": [
+        "REQ-001",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-core/src/novel/n08.rs",
+        "crates/saobing-core/src/novel/n06.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "章节计划写计划全文：core plan_set_text + sync op + UI 按钮",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n05.rs",
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "单测与回归验证",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n05.rs",
+        "crates/saobing-core/src/novel/n06.rs"
+      ]
+    }
+  ]
+}

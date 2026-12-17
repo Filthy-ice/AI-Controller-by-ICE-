@@ -1,0 +1,21 @@
+{
+  "baseline": {
+    "change": "QCK-019",
+    "version": "v0.1",
+    "spec_hash": "c2a449c1479121b68d3aba3c592720191547d9d6543e347e71ae3b0376299787"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "细化本卷按钮从章节计划移到大纲全文工具栏",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html"
+      ]
+    }
+  ]
+}

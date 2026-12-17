@@ -1,0 +1,36 @@
+{
+  "baseline": {
+    "change": "QCK-001",
+    "version": "v0.1",
+    "spec_hash": "5f862a0be2916b4edb7cb26173dfc8b49985e19933ae20ec04495e37da32e149"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "服务卡片徽标改空闲/繁忙 + busy 判定补 state",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-core/src/srv.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "语法检查与回归测试",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-core/src/srv.rs"
+      ]
+    }
+  ]
+}

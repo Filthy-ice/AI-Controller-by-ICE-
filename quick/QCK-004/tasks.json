@@ -1,0 +1,35 @@
+{
+  "baseline": {
+    "change": "QCK-004",
+    "version": "v0.1",
+    "spec_hash": "f97c8bc4127011d1575e842ea5cddf1077b3c452f43c8f1005849e8e35c21500"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "弹框窗口 always_on_top + 建窗后 set_focus",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/main.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "回归测试与实机目检",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/main.rs"
+      ]
+    }
+  ]
+}

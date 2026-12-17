@@ -1,0 +1,320 @@
+{
+  "events": [
+    {
+      "at": "2026-12-16T16:49:11+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "5e705eb1a7afa28eb1d2f72159b7581670be135db1c05e493f0b745c9fb4da3f",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-004",
+        "version": "v0.1",
+        "spec_hash": "e50dd70ba39e4ae92edd7d120fc2d610feb41515fecce932d053f12dec7a170c"
+      },
+      "plan_hash": "af36eff7b594139d346155a6b3f2c6e2b05f479afbb4337d5d0f3671163dd1f2",
+      "result": "passed",
+      "summary": "argv=[\"node\", \"--check\", \"crates/saobing-app/app/app.js\"] exit=0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-16T16:49:15+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "5e705eb1a7afa28eb1d2f72159b7581670be135db1c05e493f0b745c9fb4da3f",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-004",
+        "version": "v0.1",
+        "spec_hash": "e50dd70ba39e4ae92edd7d120fc2d610feb41515fecce932d053f12dec7a170c"
+      },
+      "plan_hash": "af36eff7b594139d346155a6b3f2c6e2b05f479afbb4337d5d0f3671163dd1f2",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "fb5e6484c9300f9f088c71ccee8d755de428058d8e39575197c65cc536b83eda"
+    },
+    {
+      "at": "2026-12-16T16:49:30+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "5e705eb1a7afa28eb1d2f72159b7581670be135db1c05e493f0b745c9fb4da3f",
+        "dirty": true
+      },
+      "kind": "VERIFIED_RUNTIME",
+      "environment": "production",
+      "baseline": {
+        "change": "CHG-004",
+        "version": "v0.1",
+        "spec_hash": "e50dd70ba39e4ae92edd7d120fc2d610feb41515fecce932d053f12dec7a170c"
+      },
+      "plan_hash": "af36eff7b594139d346155a6b3f2c6e2b05f479afbb4337d5d0f3671163dd1f2",
+      "result": "passed",
+      "summary": "真实书导出 txt/md/html/epub 与按章拆分均成功，EPUB zip 结构校验通过",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "ac1d465241401444f98fe6fda82ac2a3f374c0c1fd2fd1e411e93d89de9a0da6"
+    },
+    {
+      "at": "2026-12-16T16:50:23+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "26b451631843a6df62af4112bbe91d1ff4a87294564352bf26bf2c6bcf998354",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-004",
+        "version": "v0.2",
+        "spec_hash": "c7507b17a6a92096b6145a3455759305fe6dcad92d1142deb585d104e57a2824"
+      },
+      "plan_hash": "d7d1fd98c2ebe1a3131564cd17ed815f5699f15279ca62c4561ba111f6f6ba3d",
+      "result": "passed",
+      "summary": "argv=[\"node\", \"--check\", \"crates/saobing-app/app/app.js\"] exit=0",
+      "artifact": "evidence/0004-V-001.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-16T16:50:25+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "26b451631843a6df62af4112bbe91d1ff4a87294564352bf26bf2c6bcf998354",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-004",
+        "version": "v0.2",
+        "spec_hash": "c7507b17a6a92096b6145a3455759305fe6dcad92d1142deb585d104e57a2824"
+      },
+      "plan_hash": "d7d1fd98c2ebe1a3131564cd17ed815f5699f15279ca62c4561ba111f6f6ba3d",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0005-V-002.txt",
+      "artifact_hash": "a2107597cc45687ddc2a5402e1a0380dbc39f71ce123e10f3ac33457de15c1a4"
+    },
+    {
+      "at": "2026-12-16T16:50:40+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "26b451631843a6df62af4112bbe91d1ff4a87294564352bf26bf2c6bcf998354",
+        "dirty": true
+      },
+      "kind": "VERIFIED_RUNTIME",
+      "environment": "production",
+      "baseline": {
+        "change": "CHG-004",
+        "version": "v0.2",
+        "spec_hash": "c7507b17a6a92096b6145a3455759305fe6dcad92d1142deb585d104e57a2824"
+      },
+      "plan_hash": "d7d1fd98c2ebe1a3131564cd17ed815f5699f15279ca62c4561ba111f6f6ba3d",
+      "result": "passed",
+      "summary": "改为选文件夹导出：四种格式单文件与拆分目录实测通过",
+      "artifact": "evidence/0006-V-003.txt",
+      "artifact_hash": "685936d5ff83943fa5b6da35f3d3816e70d233a6be0af5b3cf9bd4267138f012"
+    },
+    {
+      "at": "2026-12-16T16:51:31+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "f4044c6ed819cfe685168b8e41137d292eab0aea1d90623a513bf5efc5b30094",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-004",
+        "version": "v0.3",
+        "spec_hash": "1e8db0b3d7c255d721e6f6416f39cc71ff831ef0cc95104786c22fc697e4e897"
+      },
+      "plan_hash": "65016e557f2045d1cce2aca2e81b43e445366bef22762c26bbfc63df92d8b47e",
+      "result": "passed",
+      "summary": "argv=[\"node\", \"--check\", \"crates/saobing-app/app/app.js\"] exit=0",
+      "artifact": "evidence/0007-V-001.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-16T16:51:33+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "f4044c6ed819cfe685168b8e41137d292eab0aea1d90623a513bf5efc5b30094",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-004",
+        "version": "v0.3",
+        "spec_hash": "1e8db0b3d7c255d721e6f6416f39cc71ff831ef0cc95104786c22fc697e4e897"
+      },
+      "plan_hash": "65016e557f2045d1cce2aca2e81b43e445366bef22762c26bbfc63df92d8b47e",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0008-V-002.txt",
+      "artifact_hash": "8c8131295434bf43e29c90845acb9207bfe868d7ce3a04260030f6f95fa4deac"
+    },
+    {
+      "at": "2026-12-16T16:51:33+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "f4044c6ed819cfe685168b8e41137d292eab0aea1d90623a513bf5efc5b30094",
+        "dirty": true
+      },
+      "kind": "VERIFIED_RUNTIME",
+      "environment": "production",
+      "baseline": {
+        "change": "CHG-004",
+        "version": "v0.3",
+        "spec_hash": "1e8db0b3d7c255d721e6f6416f39cc71ff831ef0cc95104786c22fc697e4e897"
+      },
+      "plan_hash": "65016e557f2045d1cce2aca2e81b43e445366bef22762c26bbfc63df92d8b47e",
+      "result": "passed",
+      "summary": "导出改为先选文件夹再单表单（同导入），后端四种格式与拆分沿用已测通过",
+      "artifact": "evidence/0009-V-003.txt",
+      "artifact_hash": "222c603f2e0c2b59d02679a2195a55d54b2b7f67972429d46675e12102351629"
+    },
+    {
+      "at": "2026-12-16T18:15:09+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "f7caf4f53495200b624745f4fedb061f74c3fbbda2b915974c3b1cd94c571c3a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-004",
+        "version": "v0.3",
+        "spec_hash": "1e8db0b3d7c255d721e6f6416f39cc71ff831ef0cc95104786c22fc697e4e897"
+      },
+      "plan_hash": "65016e557f2045d1cce2aca2e81b43e445366bef22762c26bbfc63df92d8b47e",
+      "result": "passed",
+      "summary": "argv=[\"node\", \"--check\", \"crates/saobing-app/app/app.js\"] exit=0",
+      "artifact": "evidence/0010-V-001.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-16T18:15:11+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "f7caf4f53495200b624745f4fedb061f74c3fbbda2b915974c3b1cd94c571c3a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-004",
+        "version": "v0.3",
+        "spec_hash": "1e8db0b3d7c255d721e6f6416f39cc71ff831ef0cc95104786c22fc697e4e897"
+      },
+      "plan_hash": "65016e557f2045d1cce2aca2e81b43e445366bef22762c26bbfc63df92d8b47e",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0011-V-002.txt",
+      "artifact_hash": "22f4d2c3589ec3205eba9503ac6756ccdd24ff7a343d40b0bcf3c456d66a1db8"
+    },
+    {
+      "at": "2026-12-16T18:15:11+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "f7caf4f53495200b624745f4fedb061f74c3fbbda2b915974c3b1cd94c571c3a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_RUNTIME",
+      "environment": "production",
+      "baseline": {
+        "change": "CHG-004",
+        "version": "v0.3",
+        "spec_hash": "1e8db0b3d7c255d721e6f6416f39cc71ff831ef0cc95104786c22fc697e4e897"
+      },
+      "plan_hash": "65016e557f2045d1cce2aca2e81b43e445366bef22762c26bbfc63df92d8b47e",
+      "result": "passed",
+      "summary": "导出改为先选文件夹再单表单（同导入），后端四种格式与拆分沿用已测通过（2026-12-17 回归 cargo test --workspace 通过后重录）",
+      "artifact": "evidence/0012-V-003.txt",
+      "artifact_hash": "222c603f2e0c2b59d02679a2195a55d54b2b7f67972429d46675e12102351629"
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "id": "CHG-007",
+  "title": "人物表增量更新：受控改字段、关系去重、别称归人、加性别",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "feature",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-16T17:45:04+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-16T17:45:04+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-16T17:45:04+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-16T17:45:04+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "dfee0242eae8fec42508181fca3c7363b9b1537cc0140765632ff9de12228b40",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户 4 点人物表问题：受控改年龄身份称呼、关系不重复、别称别当新人、加性别",
+        "at": "2026-12-16T17:45:04+00:00",
+        "snapshot": "approvals/v0.1-dfee0242eae8fec42508181fca3c7363b9b1537cc0140765632ff9de12228b40.md",
+        "scope": "local-delivery",
+        "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-16T17:45:04+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-007",
+        "version": "v0.1",
+        "spec_hash": "dfee0242eae8fec42508181fca3c7363b9b1537cc0140765632ff9de12228b40"
+      }
+    },
+    {
+      "at": "2026-12-16T17:45:04+00:00",
+      "action": "seal-plan",
+      "detail": "f8416f77e7b7dbf510952dae86a1bdf9adc15f4e4fb67615f72bb38bfe01f799"
+    },
+    {
+      "at": "2026-12-16T17:45:05+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T17:46:05+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "failed"
+      }
+    },
+    {
+      "at": "2026-12-16T17:46:05+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T17:46:14+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T17:46:14+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T17:46:14+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-16T17:46:14+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-16T17:46:14+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-16T17:46:14+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T18:15:18+00:00",
+      "action": "replan",
+      "detail": "2026-12-17 测试修复后代码变动，重新回归并更新证据"
+    },
+    {
+      "at": "2026-12-16T18:15:18+00:00",
+      "action": "seal-plan",
+      "detail": "f8416f77e7b7dbf510952dae86a1bdf9adc15f4e4fb67615f72bb38bfe01f799"
+    },
+    {
+      "at": "2026-12-16T18:15:18+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T18:15:21+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T18:15:21+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T18:15:21+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T18:15:21+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-16T18:15:21+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户「批准，推送」",
+        "baseline": {
+          "change": "CHG-007",
+          "version": "v0.1",
+          "spec_hash": "dfee0242eae8fec42508181fca3c7363b9b1537cc0140765632ff9de12228b40"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "dfee0242eae8fec42508181fca3c7363b9b1537cc0140765632ff9de12228b40",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户 4 点人物表问题：受控改年龄身份称呼、关系不重复、别称别当新人、加性别",
+    "at": "2026-12-16T17:45:04+00:00",
+    "snapshot": "approvals/v0.1-dfee0242eae8fec42508181fca3c7363b9b1537cc0140765632ff9de12228b40.md",
+    "scope": "local-delivery",
+    "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "f8416f77e7b7dbf510952dae86a1bdf9adc15f4e4fb67615f72bb38bfe01f799",
+  "acceptance": {
+    "at": "2026-12-16T18:15:21+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户「批准，推送」",
+    "baseline": {
+      "change": "CHG-007",
+      "version": "v0.1",
+      "spec_hash": "dfee0242eae8fec42508181fca3c7363b9b1537cc0140765632ff9de12228b40"
+    }
+  }
+}

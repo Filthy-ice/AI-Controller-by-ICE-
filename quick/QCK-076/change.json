@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-076",
+  "title": "功能提示词可插拔模板与固定占位符校验",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T15:02:57+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T15:02:57+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T15:02:57+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T15:02:58+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "49da6ebd4c9bd3a5f5acb7564d6e9faef662cf75da14e662078b0effd1f47406",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户要求功能性提示词拆成可插拔模板、必需占位符缺失不能保存、占位符可选择性插入不可改；沿用以后sdd开发完就推送授权",
+        "at": "2026-12-17T15:02:58+00:00",
+        "snapshot": "approvals/v0.1-49da6ebd4c9bd3a5f5acb7564d6e9faef662cf75da14e662078b0effd1f47406.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T15:02:58+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-076",
+        "version": "v0.1",
+        "spec_hash": "49da6ebd4c9bd3a5f5acb7564d6e9faef662cf75da14e662078b0effd1f47406"
+      }
+    },
+    {
+      "at": "2026-12-17T15:02:58+00:00",
+      "action": "seal-plan",
+      "detail": "47202d9644401d6815d7c7f19221a706db3fbb5aab23c5a297b7512fb59018b7"
+    },
+    {
+      "at": "2026-12-17T15:02:58+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T15:03:03+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T15:03:05+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T15:03:05+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T15:03:06+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T15:03:06+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户要求功能性提示词拆成可插拔模板、必需占位符缺失不能保存、占位符可选择性插入不可改；沿用以后sdd开发完就推送授权",
+        "baseline": {
+          "change": "QCK-076",
+          "version": "v0.1",
+          "spec_hash": "49da6ebd4c9bd3a5f5acb7564d6e9faef662cf75da14e662078b0effd1f47406"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "49da6ebd4c9bd3a5f5acb7564d6e9faef662cf75da14e662078b0effd1f47406",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户要求功能性提示词拆成可插拔模板、必需占位符缺失不能保存、占位符可选择性插入不可改；沿用以后sdd开发完就推送授权",
+    "at": "2026-12-17T15:02:58+00:00",
+    "snapshot": "approvals/v0.1-49da6ebd4c9bd3a5f5acb7564d6e9faef662cf75da14e662078b0effd1f47406.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "47202d9644401d6815d7c7f19221a706db3fbb5aab23c5a297b7512fb59018b7",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T15:03:06+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户要求功能性提示词拆成可插拔模板、必需占位符缺失不能保存、占位符可选择性插入不可改；沿用以后sdd开发完就推送授权",
+    "baseline": {
+      "change": "QCK-076",
+      "version": "v0.1",
+      "spec_hash": "49da6ebd4c9bd3a5f5acb7564d6e9faef662cf75da14e662078b0effd1f47406"
+    }
+  }
+}

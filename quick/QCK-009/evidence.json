@@ -1,0 +1,108 @@
+{
+  "events": [
+    {
+      "at": "2026-12-16T16:46:49+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "8a8df6abf3f1ca67f3b07cea3624bd4c4b7e9a36e66cde2a897fdd47dad67179",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-009",
+        "version": "v0.1",
+        "spec_hash": "71684fc7c7eb876cb510275e9575a3adcf3db593c3cbd04e2c4b652dde01cd18"
+      },
+      "plan_hash": "cedf12fee9ea7284e5a670d7dc5ceeec97e48b9a8dcc8360a6f723ee3b9dac5c",
+      "result": "passed",
+      "summary": "argv=[\"python3\", \"-c\", \"s=open('crates/saobing-app/app/index.html').read(); i=s.index('id=\\\"nv-list-view\\\"'); t=s[i:s.index('id=\\\"nv-books\\\"', i)]; assert 'data-nv=\\\"export\\\"' not in t, 'toolbar export should be gone'\"] exit=0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-16T16:46:49+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "8a8df6abf3f1ca67f3b07cea3624bd4c4b7e9a36e66cde2a897fdd47dad67179",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-009",
+        "version": "v0.1",
+        "spec_hash": "71684fc7c7eb876cb510275e9575a3adcf3db593c3cbd04e2c4b652dde01cd18"
+      },
+      "plan_hash": "cedf12fee9ea7284e5a670d7dc5ceeec97e48b9a8dcc8360a6f723ee3b9dac5c",
+      "result": "passed",
+      "summary": "argv=[\"node\", \"--check\", \"crates/saobing-app/app/app.js\"] exit=0",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-16T18:15:23+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "f7caf4f53495200b624745f4fedb061f74c3fbbda2b915974c3b1cd94c571c3a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-009",
+        "version": "v0.1",
+        "spec_hash": "71684fc7c7eb876cb510275e9575a3adcf3db593c3cbd04e2c4b652dde01cd18"
+      },
+      "plan_hash": "cedf12fee9ea7284e5a670d7dc5ceeec97e48b9a8dcc8360a6f723ee3b9dac5c",
+      "result": "passed",
+      "summary": "argv=[\"python3\", \"-c\", \"s=open('crates/saobing-app/app/index.html').read(); i=s.index('id=\\\"nv-list-view\\\"'); t=s[i:s.index('id=\\\"nv-books\\\"', i)]; assert 'data-nv=\\\"export\\\"' not in t, 'toolbar export should be gone'\"] exit=0",
+      "artifact": "evidence/0003-V-001.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-16T18:15:23+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "f7caf4f53495200b624745f4fedb061f74c3fbbda2b915974c3b1cd94c571c3a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-009",
+        "version": "v0.1",
+        "spec_hash": "71684fc7c7eb876cb510275e9575a3adcf3db593c3cbd04e2c4b652dde01cd18"
+      },
+      "plan_hash": "cedf12fee9ea7284e5a670d7dc5ceeec97e48b9a8dcc8360a6f723ee3b9dac5c",
+      "result": "passed",
+      "summary": "argv=[\"node\", \"--check\", \"crates/saobing-app/app/app.js\"] exit=0",
+      "artifact": "evidence/0004-V-002.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+  ]
+}

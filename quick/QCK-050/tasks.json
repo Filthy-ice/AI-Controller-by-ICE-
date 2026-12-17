@@ -1,0 +1,25 @@
+{
+  "baseline": {
+    "change": "QCK-050",
+    "version": "v0.1",
+    "spec_hash": "cfc82fe1a4119127340cd90b99bce4669bee73608454f3d828c1d7df5cf7e856"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "远程模型独立标签页",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

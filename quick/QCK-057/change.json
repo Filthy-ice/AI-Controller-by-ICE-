@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-057",
+  "title": "在跑服务改名可用服务并调整远程模型标签顺序",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T13:31:18+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T13:31:18+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T13:31:18+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T13:31:21+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "bec2ab4b627740abb5288e044a80254dc4751853e1e9d21cd2a4078345399c34",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户要求改名为可用服务并把远程模型标签放在其后；沿用以后sdd开发完就推送授权",
+        "at": "2026-12-17T13:31:21+00:00",
+        "snapshot": "approvals/v0.1-bec2ab4b627740abb5288e044a80254dc4751853e1e9d21cd2a4078345399c34.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T13:31:22+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-057",
+        "version": "v0.1",
+        "spec_hash": "bec2ab4b627740abb5288e044a80254dc4751853e1e9d21cd2a4078345399c34"
+      }
+    },
+    {
+      "at": "2026-12-17T13:31:22+00:00",
+      "action": "seal-plan",
+      "detail": "b4ebdfbdc25fab2b21b2ac044040ceb6bd5313e2d56ef540311325c5905b8636"
+    },
+    {
+      "at": "2026-12-17T13:31:22+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T13:31:22+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T13:31:22+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T13:31:22+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T13:31:23+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T13:31:23+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户要求改名为可用服务并把远程模型标签放在其后；沿用以后sdd开发完就推送授权",
+        "baseline": {
+          "change": "QCK-057",
+          "version": "v0.1",
+          "spec_hash": "bec2ab4b627740abb5288e044a80254dc4751853e1e9d21cd2a4078345399c34"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "bec2ab4b627740abb5288e044a80254dc4751853e1e9d21cd2a4078345399c34",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户要求改名为可用服务并把远程模型标签放在其后；沿用以后sdd开发完就推送授权",
+    "at": "2026-12-17T13:31:21+00:00",
+    "snapshot": "approvals/v0.1-bec2ab4b627740abb5288e044a80254dc4751853e1e9d21cd2a4078345399c34.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "b4ebdfbdc25fab2b21b2ac044040ceb6bd5313e2d56ef540311325c5905b8636",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T13:31:23+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户要求改名为可用服务并把远程模型标签放在其后；沿用以后sdd开发完就推送授权",
+    "baseline": {
+      "change": "QCK-057",
+      "version": "v0.1",
+      "spec_hash": "bec2ab4b627740abb5288e044a80254dc4751853e1e9d21cd2a4078345399c34"
+    }
+  }
+}

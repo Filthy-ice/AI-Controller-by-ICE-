@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "id": "HIST-001",
+  "title": "存量功能基线（按现有实现）",
+  "version": "v1.0",
+  "status": "ACCEPTED",
+  "kind": "feature",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-16T13:51:12+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-16T13:51:47+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-16T13:51:47+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-16T13:51:55+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "c16fcb86a05306d39808bc161fb73d497b8832bf4a7a5bbfce67ef0d0ddc2e8f",
+        "version": "v1.0",
+        "by": "用户",
+        "reference": "2026-12-16 用户指令：把之前所有功能按现有实现写成类似Feature的开发流程放入history，以后任务遵守SDD",
+        "at": "2026-12-16T13:51:55+00:00",
+        "snapshot": "approvals/v1.0-c16fcb86a05306d39808bc161fb73d497b8832bf4a7a5bbfce67ef0d0ddc2e8f.md",
+        "scope": "local-delivery",
+        "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+        "branches": {
+          "controller": "master"
+        }
+      }
+    },
+    {
+      "at": "2026-12-16T13:51:55+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "HIST-001",
+        "version": "v1.0",
+        "spec_hash": "c16fcb86a05306d39808bc161fb73d497b8832bf4a7a5bbfce67ef0d0ddc2e8f"
+      }
+    },
+    {
+      "at": "2026-12-16T13:51:55+00:00",
+      "action": "seal-plan",
+      "detail": "9eb5ed541d09d0a95ab4f0bddc18f38c30ecc41d4e3c0953fcafd9cb42484295"
+    },
+    {
+      "at": "2026-12-16T13:51:55+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T13:52:29+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-16T13:52:29+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-16T13:52:29+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-16T13:52:30+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-16T13:52:30+00:00",
+      "action": "task-done",
+      "detail": "T-005"
+    },
+    {
+      "at": "2026-12-16T13:52:30+00:00",
+      "action": "task-done",
+      "detail": "T-006"
+    },
+    {
+      "at": "2026-12-16T13:52:30+00:00",
+      "action": "task-done",
+      "detail": "T-007"
+    },
+    {
+      "at": "2026-12-16T13:52:30+00:00",
+      "action": "task-done",
+      "detail": "T-008"
+    },
+    {
+      "at": "2026-12-16T13:52:38+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T13:52:38+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T13:52:39+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T13:52:39+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-16T13:52:39+00:00",
+        "by": "用户",
+        "reference": "2026-12-16 用户指令：现有功能按现有实现整理为历史基线并归入history",
+        "baseline": {
+          "change": "HIST-001",
+          "version": "v1.0",
+          "spec_hash": "c16fcb86a05306d39808bc161fb73d497b8832bf4a7a5bbfce67ef0d0ddc2e8f"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "c16fcb86a05306d39808bc161fb73d497b8832bf4a7a5bbfce67ef0d0ddc2e8f",
+    "version": "v1.0",
+    "by": "用户",
+    "reference": "2026-12-16 用户指令：把之前所有功能按现有实现写成类似Feature的开发流程放入history，以后任务遵守SDD",
+    "at": "2026-12-16T13:51:55+00:00",
+    "snapshot": "approvals/v1.0-c16fcb86a05306d39808bc161fb73d497b8832bf4a7a5bbfce67ef0d0ddc2e8f.md",
+    "scope": "local-delivery",
+    "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+    "branches": {
+      "controller": "master"
+    }
+  },
+  "plan_hash": "9eb5ed541d09d0a95ab4f0bddc18f38c30ecc41d4e3c0953fcafd9cb42484295",
+  "acceptance": {
+    "at": "2026-12-16T13:52:39+00:00",
+    "by": "用户",
+    "reference": "2026-12-16 用户指令：现有功能按现有实现整理为历史基线并归入history",
+    "baseline": {
+      "change": "HIST-001",
+      "version": "v1.0",
+      "spec_hash": "c16fcb86a05306d39808bc161fb73d497b8832bf4a7a5bbfce67ef0d0ddc2e8f"
+    }
+  }
+}

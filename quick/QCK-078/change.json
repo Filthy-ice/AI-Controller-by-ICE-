@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-078",
+  "title": "功能提示词占位符说明与动态补齐交互",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T15:08:04+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T15:08:04+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T15:08:04+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T15:08:07+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "52a154196f4df35d7d84eee8e6d4b1ef7a38a0b266e296dcca9c272239b9cce1",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户要求占位符标明含义、区分缺失/已插入并用点击插入后暂隐/删除恢复的交互、未补齐前确认置灰；沿用以后sdd开发完就推送授权",
+        "at": "2026-12-17T15:08:07+00:00",
+        "snapshot": "approvals/v0.1-52a154196f4df35d7d84eee8e6d4b1ef7a38a0b266e296dcca9c272239b9cce1.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T15:08:07+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-078",
+        "version": "v0.1",
+        "spec_hash": "52a154196f4df35d7d84eee8e6d4b1ef7a38a0b266e296dcca9c272239b9cce1"
+      }
+    },
+    {
+      "at": "2026-12-17T15:08:08+00:00",
+      "action": "seal-plan",
+      "detail": "4b5f86059ca36d4a57d9536ea1fd31440df1fc57cb5fd08040a2ce79131a002e"
+    },
+    {
+      "at": "2026-12-17T15:08:08+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T15:08:08+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T15:08:10+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T15:08:11+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T15:08:11+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T15:08:11+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户要求占位符标明含义、区分缺失/已插入并用点击插入后暂隐/删除恢复的交互、未补齐前确认置灰；沿用以后sdd开发完就推送授权",
+        "baseline": {
+          "change": "QCK-078",
+          "version": "v0.1",
+          "spec_hash": "52a154196f4df35d7d84eee8e6d4b1ef7a38a0b266e296dcca9c272239b9cce1"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "52a154196f4df35d7d84eee8e6d4b1ef7a38a0b266e296dcca9c272239b9cce1",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户要求占位符标明含义、区分缺失/已插入并用点击插入后暂隐/删除恢复的交互、未补齐前确认置灰；沿用以后sdd开发完就推送授权",
+    "at": "2026-12-17T15:08:07+00:00",
+    "snapshot": "approvals/v0.1-52a154196f4df35d7d84eee8e6d4b1ef7a38a0b266e296dcca9c272239b9cce1.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "4b5f86059ca36d4a57d9536ea1fd31440df1fc57cb5fd08040a2ce79131a002e",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T15:08:11+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户要求占位符标明含义、区分缺失/已插入并用点击插入后暂隐/删除恢复的交互、未补齐前确认置灰；沿用以后sdd开发完就推送授权",
+    "baseline": {
+      "change": "QCK-078",
+      "version": "v0.1",
+      "spec_hash": "52a154196f4df35d7d84eee8e6d4b1ef7a38a0b266e296dcca9c272239b9cce1"
+    }
+  }
+}

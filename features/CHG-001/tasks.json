@@ -1,0 +1,75 @@
+{
+  "baseline": {
+    "change": "CHG-001",
+    "version": "v0.1",
+    "spec_hash": "c5c4ad45f900e0c62df2debf0fd3329eeabde15d770bf48676e44b422b436abd"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "核心：修订循环（问题汇合/候选口径/hint/递归）与 revise 回调参数",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n14.rs",
+        "crates/saobing-core/src/novel/n16.rs",
+        "crates/saobing-core/src/novel/n12.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "界面接线：lib.rs revise 回调 + app.js revise 问答弹框",
+      "requirements": [
+        "REQ-001",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/dialog.js"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "单元测试：问题汇合/hint 拼装/取消不落盘/仅软缺口不循环",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n16.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "实机一章联调：问答→整章重写→再验→通过/中途取消",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "todo",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-core/src/novel/n14.rs"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-045",
+  "title": "细化章节计划总章数闸门与超界计划清理",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T12:55:10+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T12:55:10+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T12:55:10+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T12:55:11+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "9dd2137c54dcac0bb71fe3aa2d2d881fdd190eca2a6dd4143bd2acf4d61c280f",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户报告35章计划还能续写到45章两个结局；沿用以后sdd开发完就推送授权",
+        "at": "2026-12-17T12:55:11+00:00",
+        "snapshot": "approvals/v0.1-9dd2137c54dcac0bb71fe3aa2d2d881fdd190eca2a6dd4143bd2acf4d61c280f.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T12:55:11+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-045",
+        "version": "v0.1",
+        "spec_hash": "9dd2137c54dcac0bb71fe3aa2d2d881fdd190eca2a6dd4143bd2acf4d61c280f"
+      }
+    },
+    {
+      "at": "2026-12-17T12:55:11+00:00",
+      "action": "seal-plan",
+      "detail": "d3e21f33e48a9d98910c3d382a4476d2b8daaae6bc1bf954104f5499e131161a"
+    },
+    {
+      "at": "2026-12-17T12:55:11+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T12:55:11+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T12:55:14+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T12:55:14+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T12:55:14+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T12:55:14+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户要求修复超总章数续排；沿用以后sdd开发完就推送授权",
+        "baseline": {
+          "change": "QCK-045",
+          "version": "v0.1",
+          "spec_hash": "9dd2137c54dcac0bb71fe3aa2d2d881fdd190eca2a6dd4143bd2acf4d61c280f"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "9dd2137c54dcac0bb71fe3aa2d2d881fdd190eca2a6dd4143bd2acf4d61c280f",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户报告35章计划还能续写到45章两个结局；沿用以后sdd开发完就推送授权",
+    "at": "2026-12-17T12:55:11+00:00",
+    "snapshot": "approvals/v0.1-9dd2137c54dcac0bb71fe3aa2d2d881fdd190eca2a6dd4143bd2acf4d61c280f.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "d3e21f33e48a9d98910c3d382a4476d2b8daaae6bc1bf954104f5499e131161a",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T12:55:14+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户要求修复超总章数续排；沿用以后sdd开发完就推送授权",
+    "baseline": {
+      "change": "QCK-045",
+      "version": "v0.1",
+      "spec_hash": "9dd2137c54dcac0bb71fe3aa2d2d881fdd190eca2a6dd4143bd2acf4d61c280f"
+    }
+  }
+}

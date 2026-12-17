@@ -1,0 +1,68 @@
+{
+  "events": [
+    {
+      "at": "2026-12-16T13:52:38+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007",
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "6828c017e2f1e4a3fdbf05e265b1e90adcfede52",
+        "tree_hash": "0fb1c2f6b8c6b22e172fdb7dfcaecb2714b1f56797be86af10333db05f778d64",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "HIST-001",
+        "version": "v1.0",
+        "spec_hash": "c16fcb86a05306d39808bc161fb73d497b8832bf4a7a5bbfce67ef0d0ddc2e8f"
+      },
+      "plan_hash": "9eb5ed541d09d0a95ab4f0bddc18f38c30ecc41d4e3c0953fcafd9cb42484295",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "0b5ab20aa5bea6423439f82340b660db04b6a53601a0d6f66a9e06e9223e25a4"
+    },
+    {
+      "at": "2026-12-16T13:52:38+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007",
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "6828c017e2f1e4a3fdbf05e265b1e90adcfede52",
+        "tree_hash": "0fb1c2f6b8c6b22e172fdb7dfcaecb2714b1f56797be86af10333db05f778d64",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "HIST-001",
+        "version": "v1.0",
+        "spec_hash": "c16fcb86a05306d39808bc161fb73d497b8832bf4a7a5bbfce67ef0d0ddc2e8f"
+      },
+      "plan_hash": "9eb5ed541d09d0a95ab4f0bddc18f38c30ecc41d4e3c0953fcafd9cb42484295",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"build\", \"--offline\"] exit=0",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "06ebc0b48f084e709bcf28dcbc5c957545211f332fa98c9423f83a4f02345508"
+    }
+  ]
+}

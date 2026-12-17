@@ -1,0 +1,104 @@
+{
+  "events": [
+    {
+      "at": "2026-12-16T17:31:29+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "71c8717bb3bbb44f150f35881cd84b9c41a172c3c4efde27776c956a1a8bdd8c",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-023",
+        "version": "v0.1",
+        "spec_hash": "6334b551cb2e8633a8fb55b55895a6dddd10bf6a60a07c7988b33b91af9d12bb"
+      },
+      "plan_hash": "f92b75a7bc9271ae30a650b4f62798545e78525963cadeb5baee3932e57faff8",
+      "result": "passed",
+      "summary": "argv=[\"python3\", \"-c\", \"s=open('crates/saobing-app/app/app.js').read()+open('crates/saobing-app/app/index.html').read(); assert '续排大纲' not in s and '细化章节计划' in s\"] exit=0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-16T17:31:29+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "71c8717bb3bbb44f150f35881cd84b9c41a172c3c4efde27776c956a1a8bdd8c",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-023",
+        "version": "v0.1",
+        "spec_hash": "6334b551cb2e8633a8fb55b55895a6dddd10bf6a60a07c7988b33b91af9d12bb"
+      },
+      "plan_hash": "f92b75a7bc9271ae30a650b4f62798545e78525963cadeb5baee3932e57faff8",
+      "result": "passed",
+      "summary": "argv=[\"node\", \"--check\", \"crates/saobing-app/app/app.js\"] exit=0",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-16T18:15:41+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "f7caf4f53495200b624745f4fedb061f74c3fbbda2b915974c3b1cd94c571c3a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-023",
+        "version": "v0.1",
+        "spec_hash": "6334b551cb2e8633a8fb55b55895a6dddd10bf6a60a07c7988b33b91af9d12bb"
+      },
+      "plan_hash": "f92b75a7bc9271ae30a650b4f62798545e78525963cadeb5baee3932e57faff8",
+      "result": "passed",
+      "summary": "argv=[\"python3\", \"-c\", \"s=open('crates/saobing-app/app/app.js').read()+open('crates/saobing-app/app/index.html').read(); assert '续排大纲' not in s and '细化章节计划' in s\"] exit=0",
+      "artifact": "evidence/0003-V-001.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-16T18:15:41+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "f7caf4f53495200b624745f4fedb061f74c3fbbda2b915974c3b1cd94c571c3a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-023",
+        "version": "v0.1",
+        "spec_hash": "6334b551cb2e8633a8fb55b55895a6dddd10bf6a60a07c7988b33b91af9d12bb"
+      },
+      "plan_hash": "f92b75a7bc9271ae30a650b4f62798545e78525963cadeb5baee3932e57faff8",
+      "result": "passed",
+      "summary": "argv=[\"node\", \"--check\", \"crates/saobing-app/app/app.js\"] exit=0",
+      "artifact": "evidence/0004-V-002.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+  ]
+}

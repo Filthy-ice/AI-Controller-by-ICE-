@@ -1,0 +1,25 @@
+{
+  "baseline": {
+    "change": "QCK-035",
+    "version": "v0.1",
+    "spec_hash": "c4f9a90a196c709a7a82a9f774860f57caaf3509665ca2b7702a5c64bc1bb467"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "蓝图模板例子与半本书衔接",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06.rs",
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

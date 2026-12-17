@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-044",
+  "title": "恢复初始蓝图确认并增加跳过按钮",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T12:52:31+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T12:52:31+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T12:52:31+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T12:52:31+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "79363b6e7316a853c760a534bed9717b60f824c1429f6b09f479488134d03fb0",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户澄清蓝图确认增加跳过按钮而不是去掉确认；沿用以后sdd开发完就推送授权",
+        "at": "2026-12-17T12:52:31+00:00",
+        "snapshot": "approvals/v0.1-79363b6e7316a853c760a534bed9717b60f824c1429f6b09f479488134d03fb0.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T12:52:32+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-044",
+        "version": "v0.1",
+        "spec_hash": "79363b6e7316a853c760a534bed9717b60f824c1429f6b09f479488134d03fb0"
+      }
+    },
+    {
+      "at": "2026-12-17T12:52:32+00:00",
+      "action": "seal-plan",
+      "detail": "a6bc42c215fef8a288fd3627810a991bf6f7b5acdf7a631199218c50ec843e28"
+    },
+    {
+      "at": "2026-12-17T12:52:32+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T12:52:32+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T12:52:34+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T12:52:35+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T12:52:35+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T12:52:35+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户要求蓝图确认加跳过；沿用以后sdd开发完就推送授权",
+        "baseline": {
+          "change": "QCK-044",
+          "version": "v0.1",
+          "spec_hash": "79363b6e7316a853c760a534bed9717b60f824c1429f6b09f479488134d03fb0"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "79363b6e7316a853c760a534bed9717b60f824c1429f6b09f479488134d03fb0",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户澄清蓝图确认增加跳过按钮而不是去掉确认；沿用以后sdd开发完就推送授权",
+    "at": "2026-12-17T12:52:31+00:00",
+    "snapshot": "approvals/v0.1-79363b6e7316a853c760a534bed9717b60f824c1429f6b09f479488134d03fb0.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "a6bc42c215fef8a288fd3627810a991bf6f7b5acdf7a631199218c50ec843e28",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T12:52:35+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户要求蓝图确认加跳过；沿用以后sdd开发完就推送授权",
+    "baseline": {
+      "change": "QCK-044",
+      "version": "v0.1",
+      "spec_hash": "79363b6e7316a853c760a534bed9717b60f824c1429f6b09f479488134d03fb0"
+    }
+  }
+}

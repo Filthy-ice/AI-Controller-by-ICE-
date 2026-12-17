@@ -1,0 +1,24 @@
+{
+  "baseline": {
+    "change": "QCK-024",
+    "version": "v0.1",
+    "spec_hash": "d9d276eef4f0725dad9950a03bcd710a24a283093d1631a4d9a793d43e70acb9"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "细化本卷无分卷引导 + 下拉选卷 + 报错文案",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-core/src/novel/n05.rs"
+      ]
+    }
+  ]
+}

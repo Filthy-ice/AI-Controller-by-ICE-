@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-012",
+    "version": "v0.1",
+    "spec_hash": "dfaa5551c83f907ae039dcced567de2419264054f28b4deee74f256522fe5610"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "人物表两表加 tall 内滚 + 任务条状态/取消并到进度条行",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

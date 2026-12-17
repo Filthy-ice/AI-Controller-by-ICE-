@@ -1,0 +1,54 @@
+{
+  "events": [
+    {
+      "at": "2026-12-16T17:01:26+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "91d360add8c91cb197e6b90f79046183c52c882805ccf5c5df92878ba27183ad",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-013",
+        "version": "v0.1",
+        "spec_hash": "dc54b1c523cf12c73025d007de622a54c5caadac8e6a33f066ef4c8b3a69b3cb"
+      },
+      "plan_hash": "61d3a76fcab06f63754b8e48302ec7d90098bb10328e99d63811f3896c590636",
+      "result": "passed",
+      "summary": "argv=[\"python3\", \"-c\", \"s=open('crates/saobing-app/app/style.css').read(); assert 'cast-tbl' in s and s.index('cast-tbl') > s.index('flex: 1 1 auto; min-height: 100px; max-height: none')\"] exit=0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-16T18:15:27+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "f7caf4f53495200b624745f4fedb061f74c3fbbda2b915974c3b1cd94c571c3a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-013",
+        "version": "v0.1",
+        "spec_hash": "dc54b1c523cf12c73025d007de622a54c5caadac8e6a33f066ef4c8b3a69b3cb"
+      },
+      "plan_hash": "61d3a76fcab06f63754b8e48302ec7d90098bb10328e99d63811f3896c590636",
+      "result": "passed",
+      "summary": "argv=[\"python3\", \"-c\", \"s=open('crates/saobing-app/app/style.css').read(); assert 'cast-tbl' in s and s.index('cast-tbl') > s.index('flex: 1 1 auto; min-height: 100px; max-height: none')\"] exit=0",
+      "artifact": "evidence/0002-V-001.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+  ]
+}

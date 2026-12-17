@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-025",
+    "version": "v0.1",
+    "spec_hash": "1f1e92fb2010660ade9c922e42fc08475193d1b9b9789e1e59c499ee334bf85b"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "作品列表拖动柄与顺序持久化",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

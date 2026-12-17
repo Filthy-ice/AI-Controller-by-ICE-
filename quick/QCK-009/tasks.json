@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-009",
+    "version": "v0.1",
+    "spec_hash": "71684fc7c7eb876cb510275e9575a3adcf3db593c3cbd04e2c4b652dde01cd18"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "行操作列加导出按钮、工具条去导出、抽 exportBook",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

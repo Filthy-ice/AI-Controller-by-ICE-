@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-053",
+  "title": "厂商下拉带Logo与模型下拉自动获取",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T13:21:59+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T13:21:59+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T13:21:59+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T13:22:03+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "48557d7c6ea91c3a6e67b51659f6566eb3f3c8bfb9d7bbbd96ebbe58dea9c571",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户要求厂商下拉Logo在名称前、模型下拉点开自动获取；沿用以后sdd开发完就推送授权",
+        "at": "2026-12-17T13:22:03+00:00",
+        "snapshot": "approvals/v0.1-48557d7c6ea91c3a6e67b51659f6566eb3f3c8bfb9d7bbbd96ebbe58dea9c571.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T13:22:03+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-053",
+        "version": "v0.1",
+        "spec_hash": "48557d7c6ea91c3a6e67b51659f6566eb3f3c8bfb9d7bbbd96ebbe58dea9c571"
+      }
+    },
+    {
+      "at": "2026-12-17T13:22:03+00:00",
+      "action": "seal-plan",
+      "detail": "4b0523d9d560a6ac8f5e94c919b9b343a6d4c482e8f075858c4926e49044bf03"
+    },
+    {
+      "at": "2026-12-17T13:22:03+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T13:22:03+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T13:22:06+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T13:22:06+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T13:22:07+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T13:22:07+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户要求厂商下拉Logo在名称前、模型下拉点开自动获取；沿用以后sdd开发完就推送授权",
+        "baseline": {
+          "change": "QCK-053",
+          "version": "v0.1",
+          "spec_hash": "48557d7c6ea91c3a6e67b51659f6566eb3f3c8bfb9d7bbbd96ebbe58dea9c571"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "48557d7c6ea91c3a6e67b51659f6566eb3f3c8bfb9d7bbbd96ebbe58dea9c571",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户要求厂商下拉Logo在名称前、模型下拉点开自动获取；沿用以后sdd开发完就推送授权",
+    "at": "2026-12-17T13:22:03+00:00",
+    "snapshot": "approvals/v0.1-48557d7c6ea91c3a6e67b51659f6566eb3f3c8bfb9d7bbbd96ebbe58dea9c571.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "4b0523d9d560a6ac8f5e94c919b9b343a6d4c482e8f075858c4926e49044bf03",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T13:22:07+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户要求厂商下拉Logo在名称前、模型下拉点开自动获取；沿用以后sdd开发完就推送授权",
+    "baseline": {
+      "change": "QCK-053",
+      "version": "v0.1",
+      "spec_hash": "48557d7c6ea91c3a6e67b51659f6566eb3f3c8bfb9d7bbbd96ebbe58dea9c571"
+    }
+  }
+}

@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "id": "QCK-022",
+  "title": "全书计划表单：填总章数+分卷列表，区间自动算灰色默认",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-16T17:30:16+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-16T17:30:16+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-16T17:30:16+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-16T17:30:16+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "ca1e48f6364f364d9e3a0d5c55c36a0555d88ce3b4594f8c7d664958265d32ae",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户：增加一个按钮填计划结束章节数、加卷和卷对应的章节区间/内容，自动计算开始与结尾章节灰色，未填按默认保存",
+        "at": "2026-12-16T17:30:16+00:00",
+        "snapshot": "approvals/v0.1-ca1e48f6364f364d9e3a0d5c55c36a0555d88ce3b4594f8c7d664958265d32ae.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-16T17:30:16+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-022",
+        "version": "v0.1",
+        "spec_hash": "ca1e48f6364f364d9e3a0d5c55c36a0555d88ce3b4594f8c7d664958265d32ae"
+      }
+    },
+    {
+      "at": "2026-12-16T17:30:16+00:00",
+      "action": "seal-plan",
+      "detail": "bf7fade15a5d48eaec469be9ccdf04dfc46705a5ef23cc1d9fbff3809b072818"
+    },
+    {
+      "at": "2026-12-16T17:30:16+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T17:30:53+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T17:30:53+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T17:30:57+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-16T17:30:57+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-16T17:30:57+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-16T17:30:57+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T18:15:38+00:00",
+      "action": "replan",
+      "detail": "2026-12-17 测试修复后代码变动，重新回归并更新证据"
+    },
+    {
+      "at": "2026-12-16T18:15:38+00:00",
+      "action": "seal-plan",
+      "detail": "bf7fade15a5d48eaec469be9ccdf04dfc46705a5ef23cc1d9fbff3809b072818"
+    },
+    {
+      "at": "2026-12-16T18:15:38+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T18:15:40+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T18:15:40+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T18:15:40+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T18:15:41+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-16T18:15:41+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户「批准，推送」",
+        "baseline": {
+          "change": "QCK-022",
+          "version": "v0.1",
+          "spec_hash": "ca1e48f6364f364d9e3a0d5c55c36a0555d88ce3b4594f8c7d664958265d32ae"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "ca1e48f6364f364d9e3a0d5c55c36a0555d88ce3b4594f8c7d664958265d32ae",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户：增加一个按钮填计划结束章节数、加卷和卷对应的章节区间/内容，自动计算开始与结尾章节灰色，未填按默认保存",
+    "at": "2026-12-16T17:30:16+00:00",
+    "snapshot": "approvals/v0.1-ca1e48f6364f364d9e3a0d5c55c36a0555d88ce3b4594f8c7d664958265d32ae.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "bf7fade15a5d48eaec469be9ccdf04dfc46705a5ef23cc1d9fbff3809b072818",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-16T18:15:41+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户「批准，推送」",
+    "baseline": {
+      "change": "QCK-022",
+      "version": "v0.1",
+      "spec_hash": "ca1e48f6364f364d9e3a0d5c55c36a0555d88ce3b4594f8c7d664958265d32ae"
+    }
+  }
+}

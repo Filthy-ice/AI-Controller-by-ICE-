@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-030",
+  "title": "人物表界面查看关系与照字面列",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T12:03:21+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T12:03:59+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T12:03:59+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T12:04:00+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "cc081a361988ee73d054fd7c4cec04b94b1c529fbe5a399880b24944b8e3d2c5",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户要求：人物表查看关系为甲/为乙、照字面列固定宽度并悬停举例、补全空称呼文案同步；沿用「以后sdd开发完就推送」授权",
+        "at": "2026-12-17T12:04:00+00:00",
+        "snapshot": "approvals/v0.1-cc081a361988ee73d054fd7c4cec04b94b1c529fbe5a399880b24944b8e3d2c5.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T12:04:00+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-030",
+        "version": "v0.1",
+        "spec_hash": "cc081a361988ee73d054fd7c4cec04b94b1c529fbe5a399880b24944b8e3d2c5"
+      }
+    },
+    {
+      "at": "2026-12-17T12:04:00+00:00",
+      "action": "seal-plan",
+      "detail": "a980cf7ef7238d6980fb4f4be23e338afbfc069508104bade1e277b250585bb2"
+    },
+    {
+      "at": "2026-12-17T12:04:00+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T12:04:00+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T12:04:00+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T12:04:00+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T12:04:01+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T12:04:01+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户追问「上面的sdd写了吗？」要求补录；沿用「以后sdd开发完就推送」授权",
+        "baseline": {
+          "change": "QCK-030",
+          "version": "v0.1",
+          "spec_hash": "cc081a361988ee73d054fd7c4cec04b94b1c529fbe5a399880b24944b8e3d2c5"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "cc081a361988ee73d054fd7c4cec04b94b1c529fbe5a399880b24944b8e3d2c5",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户要求：人物表查看关系为甲/为乙、照字面列固定宽度并悬停举例、补全空称呼文案同步；沿用「以后sdd开发完就推送」授权",
+    "at": "2026-12-17T12:04:00+00:00",
+    "snapshot": "approvals/v0.1-cc081a361988ee73d054fd7c4cec04b94b1c529fbe5a399880b24944b8e3d2c5.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "a980cf7ef7238d6980fb4f4be23e338afbfc069508104bade1e277b250585bb2",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T12:04:01+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户追问「上面的sdd写了吗？」要求补录；沿用「以后sdd开发完就推送」授权",
+    "baseline": {
+      "change": "QCK-030",
+      "version": "v0.1",
+      "spec_hash": "cc081a361988ee73d054fd7c4cec04b94b1c529fbe5a399880b24944b8e3d2c5"
+    }
+  }
+}

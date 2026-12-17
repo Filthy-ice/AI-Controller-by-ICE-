@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-055",
+  "title": "远程模型下拉改为悬浮覆盖不挤动其他行",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T13:24:58+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T13:24:58+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T13:24:58+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T13:25:01+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "b0b5a6af950d6bb1958f5bc835e609341115141ac2c28ed15be2d0a2483ba80e",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户要求下拉不挤动其他行；沿用以后sdd开发完就推送授权",
+        "at": "2026-12-17T13:25:01+00:00",
+        "snapshot": "approvals/v0.1-b0b5a6af950d6bb1958f5bc835e609341115141ac2c28ed15be2d0a2483ba80e.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T13:25:01+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-055",
+        "version": "v0.1",
+        "spec_hash": "b0b5a6af950d6bb1958f5bc835e609341115141ac2c28ed15be2d0a2483ba80e"
+      }
+    },
+    {
+      "at": "2026-12-17T13:25:02+00:00",
+      "action": "seal-plan",
+      "detail": "3321e09971b5f906911090069ac7da1b0df9ce9d6d5c147e877c9d8db1f45f42"
+    },
+    {
+      "at": "2026-12-17T13:25:02+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T13:25:02+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T13:25:02+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T13:25:02+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T13:25:03+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T13:25:03+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户要求下拉不挤动其他行；沿用以后sdd开发完就推送授权",
+        "baseline": {
+          "change": "QCK-055",
+          "version": "v0.1",
+          "spec_hash": "b0b5a6af950d6bb1958f5bc835e609341115141ac2c28ed15be2d0a2483ba80e"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "b0b5a6af950d6bb1958f5bc835e609341115141ac2c28ed15be2d0a2483ba80e",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户要求下拉不挤动其他行；沿用以后sdd开发完就推送授权",
+    "at": "2026-12-17T13:25:01+00:00",
+    "snapshot": "approvals/v0.1-b0b5a6af950d6bb1958f5bc835e609341115141ac2c28ed15be2d0a2483ba80e.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "3321e09971b5f906911090069ac7da1b0df9ce9d6d5c147e877c9d8db1f45f42",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T13:25:03+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户要求下拉不挤动其他行；沿用以后sdd开发完就推送授权",
+    "baseline": {
+      "change": "QCK-055",
+      "version": "v0.1",
+      "spec_hash": "b0b5a6af950d6bb1958f5bc835e609341115141ac2c28ed15be2d0a2483ba80e"
+    }
+  }
+}

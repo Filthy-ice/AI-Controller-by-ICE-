@@ -1,0 +1,21 @@
+{
+  "baseline": {
+    "change": "QCK-016",
+    "version": "v0.1",
+    "spec_hash": "7bc0ccbb67e70294c11cb41e08492715f4b72f5da69cf9d813da4d77de05301d"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "人物表/关系表 5:5 等分高度并内部滚动",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

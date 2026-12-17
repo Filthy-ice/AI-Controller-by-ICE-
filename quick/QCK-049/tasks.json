@@ -1,0 +1,30 @@
+{
+  "baseline": {
+    "change": "QCK-049",
+    "version": "v0.1",
+    "spec_hash": "cebdaa6364f196bb88069fe55b52723b0e6d72ab47dda0cc57e823ece9a99bed"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "远程模型厂商接入",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/remote.rs",
+        "crates/saobing-core/src/lib.rs",
+        "crates/saobing-core/src/novel.rs",
+        "crates/saobing-core/src/srv.rs",
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-069",
+    "version": "v0.1",
+    "spec_hash": "c3a97dd8d6fbaf8a02f124aa191aebae2b7586daaa4e9698eacf0b31116dcc50"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "API Key查看修改合并",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/dialog.js"
+      ]
+    }
+  ]
+}

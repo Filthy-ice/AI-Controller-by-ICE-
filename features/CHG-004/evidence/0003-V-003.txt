@@ -1,0 +1,4 @@
+2026-12-17 本机实机导出验证（服务 socket 调 novel_sync export，真实书）：
+- txt/md/html/epub 单文件导出全部 ok=true，文件非空；
+- EPUB 用 python zipfile 校验：19 个条目（mimetype 首项=application/epub+zip、META-INF/container.xml、ch1..ch15.xhtml、nav.xhtml、content.opf），testzip=None，opf 含 nav 与 spine；
+- 按章拆分 md：拆出 15 个文件到目标目录。

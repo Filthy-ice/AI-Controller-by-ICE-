@@ -1,0 +1,54 @@
+{
+  "events": [
+    {
+      "at": "2026-12-16T17:12:18+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "60e33b833482553d21336ab50ac577793c6dae91b9dcd33b1ccdf8c3f4e5da70",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-020",
+        "version": "v0.1",
+        "spec_hash": "eef646a3af64b32931601bb90bdef28ad1b39ddc6ed744561af3d62f973c5d4d"
+      },
+      "plan_hash": "4f5f81043e3cb3f8349d35fb8b01159714ff99a803de923242af57680448ebb5",
+      "result": "passed",
+      "summary": "argv=[\"python3\", \"-c\", \"assert 'data-nvcard=\\\"statefmt\\\"' not in open('crates/saobing-app/app/index.html').read()\"] exit=0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-16T18:15:34+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "f7caf4f53495200b624745f4fedb061f74c3fbbda2b915974c3b1cd94c571c3a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-020",
+        "version": "v0.1",
+        "spec_hash": "eef646a3af64b32931601bb90bdef28ad1b39ddc6ed744561af3d62f973c5d4d"
+      },
+      "plan_hash": "4f5f81043e3cb3f8349d35fb8b01159714ff99a803de923242af57680448ebb5",
+      "result": "passed",
+      "summary": "argv=[\"python3\", \"-c\", \"assert 'data-nvcard=\\\"statefmt\\\"' not in open('crates/saobing-app/app/index.html').read()\"] exit=0",
+      "artifact": "evidence/0002-V-001.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+  ]
+}

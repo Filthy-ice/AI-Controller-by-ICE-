@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-034",
+  "title": "导入与新书续写蓝图：作者想法→模型补全→确认",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T12:29:56+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T12:29:56+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T12:29:56+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T12:29:56+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "67991195935fafcf0fc2d4a42773c5c5b262418a8c4c5fd80818763d480523e6",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户要求导入/新书支持续写蓝图：作者粗略想法交模型补全，生成前确认，后续细化与写章遵守；沿用以后sdd开发完就推送授权",
+        "at": "2026-12-17T12:29:56+00:00",
+        "snapshot": "approvals/v0.1-67991195935fafcf0fc2d4a42773c5c5b262418a8c4c5fd80818763d480523e6.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T12:29:56+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-034",
+        "version": "v0.1",
+        "spec_hash": "67991195935fafcf0fc2d4a42773c5c5b262418a8c4c5fd80818763d480523e6"
+      }
+    },
+    {
+      "at": "2026-12-17T12:29:57+00:00",
+      "action": "seal-plan",
+      "detail": "f6e221c6109eadcf2d2f7086af0a35e7d02bedef516cc3e115fc9c01b188623f"
+    },
+    {
+      "at": "2026-12-17T12:29:57+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T12:29:57+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T12:29:59+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T12:30:00+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T12:30:00+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T12:30:00+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户要求按方向实现续写蓝图（导入+新书）；沿用以后sdd开发完就推送授权",
+        "baseline": {
+          "change": "QCK-034",
+          "version": "v0.1",
+          "spec_hash": "67991195935fafcf0fc2d4a42773c5c5b262418a8c4c5fd80818763d480523e6"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "67991195935fafcf0fc2d4a42773c5c5b262418a8c4c5fd80818763d480523e6",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户要求导入/新书支持续写蓝图：作者粗略想法交模型补全，生成前确认，后续细化与写章遵守；沿用以后sdd开发完就推送授权",
+    "at": "2026-12-17T12:29:56+00:00",
+    "snapshot": "approvals/v0.1-67991195935fafcf0fc2d4a42773c5c5b262418a8c4c5fd80818763d480523e6.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "f6e221c6109eadcf2d2f7086af0a35e7d02bedef516cc3e115fc9c01b188623f",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T12:30:00+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户要求按方向实现续写蓝图（导入+新书）；沿用以后sdd开发完就推送授权",
+    "baseline": {
+      "change": "QCK-034",
+      "version": "v0.1",
+      "spec_hash": "67991195935fafcf0fc2d4a42773c5c5b262418a8c4c5fd80818763d480523e6"
+    }
+  }
+}

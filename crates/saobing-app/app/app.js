@@ -1,0 +1,4090 @@
+// Ai Controller BY ICE · 前端 v2（8 页全模块，对齐旧界面功能）
+const invoke = window.__TAURI__.core.invoke;
+const call = async (name, p = {}) => {
+  try {
+    const fn = (name.startsWith('dialog_') || name === 'window_theme_set') ? 'cmd' : 'cmd_bg';
+    const r = await invoke(fn, { name, p });
+    return r ?? {};
+  } catch (e) {
+    toast('调用失败（' + name + '）：' + (e && e.message ? e.message : e), false);
+    throw e;
+  }
+};
+window.addEventListener('unhandledrejection', (ev) => {
+  const r = ev.reason;
+  if (r && r.__toasted) return;
+  toast('出错：' + (r && r.message ? r.message : r), false);
+});
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (n) => (n || n === 0 ? Number(n).toLocaleString('zh-CN') : '—');
+const tsFmt = (s) => (s ? new Date(s * 1000).toLocaleString('zh-CN', { hour12: false }) : '—');
+const splitList = (s) => String(s || '').split(/[、,，;；\n]+/).map((x) => x.trim()).filter(Boolean);
+
+const NAV_ICONS = {
+  service: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>',
+  novel: '<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5z"/><path d="M8 7h8M8 11h8"/></svg>',
+  style: '<svg viewBox="0 0 24 24"><path d="M4 20l4-1 10.5-10.5a2.1 2.1 0 0 0-3-3L5 16l-1 4z"/><path d="M14 6.5l3 3"/></svg>',
+  comfy: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg>',
+  opencode: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>',
+  sillytavern: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 9h8M8 12h5"/></svg>',
+  logs: '<svg viewBox="0 0 24 24"><path d="M6 3h9l5 5v13H6z"/><path d="M15 3v5h5M9 13h8M9 17h5"/></svg>',
+  wizard: '<svg viewBox="0 0 24 24"><path d="M12 3v11M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>',
+};
+
+const PAGES = [
+  { id: 'service', name: '文本模型服务', sub: '文本/视觉 GGUF · 显存 · 引擎 · 启停 · ctx 实测（图/视频模型在 ComfyUI）' },
+  { id: 'novel', name: '小说工坊', sub: '长期记忆续写 · 大纲计划 · 写章流水线 · 记忆卡' },
+  { id: 'style', name: '文笔库', sub: '认可段落收藏 · 检索 · 提取' },
+  { id: 'comfy', name: 'ComfyUI', sub: '文生图 / 文生视频' },
+  { id: 'opencode', name: 'opencode', sub: '终端编程助手 · 默认模型接入' },
+  { id: 'sillytavern', name: 'SillyTavern', sub: '角色扮演前端 · 后端模型接入' },
+  { id: 'logs', name: '日志', sub: '软件 / 活动 / 服务日志' },
+  { id: 'wizard', name: '安装向导', sub: '组件检查 · 下载 · 安装 · 来源表' },
+];
+
+
+// 与旧界面、其按钮一致的图标按钮（SVG 描边）＋悬停说明
+const ICONS = {
+  new: '<svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6M9 14h6"/></svg>',
+  import: '<svg viewBox="0 0 24 24"><path d="M4 6h10l2 2h4v11H4z"/><path d="M12 10v6M9.5 13.5L12 16l2.5-2.5"/></svg>',
+  root: '<svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z"/><path d="M12 17v-5M9.5 14.5L12 12l2.5 2.5"/></svg>',
+  dir: '<svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z"/><path d="M3 10h18"/></svg>',
+  export: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M4 15v5h16v-5"/></svg>',
+  del: '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>',
+  write: '<svg viewBox="0 0 24 24"><path d="M4 20l4-1 10.5-10.5a2.1 2.1 0 0 0-3-3L5 16l-1 4z"/><path d="M14 6.5l3 3"/></svg>',
+  memory: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9"/><path d="M4 17v-4h4M20 7v4h-4"/></svg>',
+  write_two: '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+  reread: '<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5z"/><path d="M8 9h8M8 13h5"/></svg>',
+  storyboard_book: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg>',
+  rebuild: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>',
+  genre: '<svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>',
+  plan_extend: '<svg viewBox="0 0 24 24"><path d="M4 6h12M4 11h12M4 16h8"/><path d="M17 15v6M14 18h6"/></svg>',
+  plan_calibrate: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg>',
+  detail_volume: '<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2V5z"/><path d="M8 7h6M8 11h6"/></svg>',
+  view: '<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  edit: '<svg viewBox="0 0 24 24"><path d="M4 20l4-1 10.5-10.5a2.1 2.1 0 0 0-3-3L5 16l-1 4z"/><path d="M14 6.5l3 3"/></svg>',
+  revise: '<svg viewBox="0 0 24 24"><path d="M12 3l1.7 4.6L18.5 9l-4.8 1.4L12 15l-1.7-4.6L5.5 9l4.8-1.4L12 3z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9L18 15z"/></svg>',
+  statefmt: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="13" y="13" width="8" height="7" rx="1"/></svg>',
+  open: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M19 13v6H5V5h6"/></svg>',
+  film: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>',
+  fsbackfill: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>',
+  tidy: '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h10M4 18h7"/></svg>',
+  last: '<svg viewBox="0 0 24 24"><path d="M6 5l6 6 6-6M6 13l6 6 6-6"/></svg>',
+  split: '<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 8l12 10M8 16L20 6"/></svg>',
+  fill: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg>',
+  health: '<svg viewBox="0 0 24 24"><path d="M12 3l9 16H3L12 3z"/><path d="M12 9v5M12 17h.01"/></svg>',
+  ins: '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h10"/><path d="M18 15v6M15 18h6"/></svg>',
+  snaps: '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/><path d="M9 8h6M9 12h4"/></svg>',
+  paste: '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/></svg>',
+  harvest: '<svg viewBox="0 0 24 24"><path d="M14 4H6v16h12V8z"/><path d="M14 4v4h4M9 13h6M9 17h4"/><circle cx="17" cy="16" r="2.5"/><path d="M19 18l2 2"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+  resume: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/></svg>',
+  review: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 11l2 2 3.5-3.5"/></svg>',
+  bfit: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>',
+  cast: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.3"/><path d="M16 14.5c2.7.2 5 2.5 5 5.5"/></svg>',
+  rescan: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
+  bwho: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6 1.2 0 2.3.3 3.2 1"/><path d="M15 17l2 2 4-4"/></svg>',
+  bwhoall: '<svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+  snap: '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/><path d="M12 8v5M9.5 10.5h5"/></svg>',
+  snapback: '<svg viewBox="0 0 24 24"><path d="M4 9h11a5 5 0 0 1 0 10h-3"/><path d="M8 5L4 9l4 4"/></svg>',
+  save: '<svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h7V4M8 20v-6h8v6"/><path d="M10 17l2 2 4-4" /></svg>',
+  revert: '<svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2-5"/><path d="M5 4v5h5"/><path d="M9 12h6"/></svg>',
+  refresh: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg>',
+  stexport: '<svg viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M4 12h16M12 8V4M9 5.5L12 4l3 1.5"/></svg>',
+  styleprofile: '<svg viewBox="0 0 24 24"><path d="M12 3l1.7 4.6L18.5 9l-4.8 1.4L12 15l-1.7-4.6L5.5 9l4.8-1.4L12 3z"/><path d="M6 18h12"/></svg>',
+  style_profile_view: '<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  clean: '<svg viewBox="0 0 24 24"><path d="M4 20l7-7M9 11l4 4M14 6l4-4 4 4-4 4z"/><path d="M3 21h7"/></svg>',
+  padd: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M19 8v6M16 11h6"/></svg>',
+  pdel: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M17 10l5 5M22 10l-5 5"/></svg>',
+  eadd: '<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/><path d="M19 15v6M16 18h6"/></svg>',
+  ecopy: '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+  edel: '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>',
+  ecall: '<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
+  graph: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.4 11l9.2-4M7.4 13l9.2 4"/></svg>',
+  play_: '<svg viewBox="0 0 24 20"><path d="M6 3v18l15-9z"/></svg>',
+  stop: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+  stop_all: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
+  plug: '<svg viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8zM12 17v4"/></svg>',
+  external: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M19 13v6H5V5h6"/></svg>',
+  log: '<svg viewBox="0 0 24 24"><path d="M6 3h9l5 5v13H6z"/><path d="M15 3v5h5M9 13h8M9 17h5"/></svg>',
+  xcircle: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
+  download: '<svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4"/><path d="M4 19h16"/></svg>',
+  install: '<svg viewBox="0 0 24 24"><path d="M12 3v10M8 9l4 4 4-4"/><path d="M4 15v4h16v-4"/><path d="M9 21h6"/></svg>',
+  info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>',
+  list: '<svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+  plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  gauge: '<svg viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-5"/></svg>',
+  save: '<svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h7V4M8 20v-6h8v6"/><path d="M10 17l2 2 4-4"/></svg>',
+  target: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>',
+  close: '<svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg>',
+  lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  unlock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>',
+  monitor: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+  sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  moon: '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+  power: '<svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M7 6.5a8 8 0 1 0 10 0"/></svg>',
+  tick: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  blueprint: '<svg viewBox="0 0 24 24"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z"/><path d="M9 4v14M15 6v14"/></svg>',
+  plan_form: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>',
+  plan_full: '<svg viewBox="0 0 24 24"><path d="M5 3h14v18H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+  compress: '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><path d="M9 4l3 3 3-3M9 20l3-3 3 3"/></svg>',
+  sessions_clear: '<svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h8M4 18h7"/><path d="M16 14l5 5M21 14l-5 5"/></svg>',
+  log_clear: '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v9H6z"/><path d="M15 3v4h4M9 12h5"/><path d="M16 16l4 4M20 16l-4 4"/></svg>',
+};
+const BTN_META = {
+  'nv:new': ['new', '新建作品', '新建一本书：填类型和点子，模型搭设定卡和大纲'],
+  'nv:import': ['import', '导入小说…', '把现成的 txt 切章导进工坊并反推长期记忆；可选逐章让模型读一遍、总结文笔格式'],
+  'nv:root': ['root', '作品目录…', '改作品根目录（所有书都放这里）'],
+  'nv:enter': ['open', '进入这本书', '打开选中这本书的详细操作页（写作台/记忆卡/章节/计划/大纲），也可以直接双击那一行'],
+  'nv:dir': ['dir', '打开这本书的文件夹', '在文件管理器里打开选中这本书的目录'],
+  'nv:export': ['export', '导出…', '把全书正文导出成 TXT / Markdown / HTML / EPUB（可勾按章拆分）'],
+  'nv:delete': ['del', '删除这本书', '整本挪进回收站（可还原）'],
+  'nvact:write': ['write', '写下一章', '按章节计划写下一章；可连写多章、写前先让模型问一句拿不准的地方'],
+  'nvact:memory': ['memory', '只更新记忆', '只看已有正文，重写长期记忆卡，不写新章'],
+  'nvact:write_two': ['write_two', '两本一起写…', '挑另一本书，两本各写一章'],
+  'nvact:reread': ['reread', '让模型重读全书…', '多线程逐章提料 → 混素材 → 重写五张记忆卡'],
+  'nvact:storyboard_book': ['storyboard_book', '拆解全书场景', '把已写好的每一章正文拆成场景表'],
+  'nvact:rebuild': ['rebuild', '重压记忆', '按已有章节重新压长期记忆'],
+  'nvact:compress_memory': ['compress', '压缩记忆…', '手动把勾选/默认记忆卡压缩（不截断、保持原卡片格式、不丢未回收线索，改前留底）'],
+  'nvact:genre': ['genre', '类型…', '改这本书的类型'],
+  'nvact:plan_extend': ['plan_extend', '细化章节计划…', '按【全书计划】（总章数/结局/分卷）让模型往下排章节计划行（每次排 10 章，接在已有行后面）'],
+  'nvact:plan_calibrate': ['plan_calibrate', '校准大纲…', '让模型只做修正、不重编；补丁自动应用到 大纲.md'],
+  'nvact:blueprint': ['blueprint', '续写蓝图…', '导入/新建时模型补全并让你确认（可跳过）的续写蓝图；这里可回看/修改（结局走向、重要人物成长/婚姻/子女/师承、关键阶段）'],
+  'nvact:plan_form': ['plan_form', '全书计划…', '用表单填计划结束章节数/结局/分卷：起始章与最后一卷结束章自动算，结束章留空按自动（灰）；没填的按默认保存'],
+  'nvact:detail_volume': ['detail_volume', '细化本卷…', '把某一卷的计划细化成逐章任务单'],
+  'nvact:style_profile_view': ['style_profile_view', '查看风格档案', '查看/直接编辑这本书的文笔格式（文笔格式.md）'],
+  'nvact:styleprofile': ['styleprofile', '生成风格档案', '按这本书的正文总结分段/断句写法，写章自动照着来'],
+  'nvact:snaps': ['snaps', '保存点…', '存取保存点（正文/记忆卡/大纲，可回滚）'],
+  'nvact:cast': ['cast', '人物表', '查看/编辑这本书的人物表与关系表（本页「人物表」子标签）'],
+  'nvcard:view': ['view', '查看', '看这张记忆卡全文'],
+  'nvcard:edit': ['edit', '手动编辑', '直接改这张记忆卡；存盘后下一章就用新的'],
+  'nvcard:revise': ['revise', '让模型改…', '把勾中的卡（没勾就选中的）按同一条要求让模型改'],
+  'nvcard:statefmt': ['statefmt', '整理状态卡…', '让模型把人物状态卡整理成一人一块：只整理、不新增事实'],
+  'nvcard:open': ['open', '用编辑器打开', '在系统编辑器里打开这张卡的文件'],
+  'nvch:view': ['view', '查看', '看选中章节的全文'],
+  'nvch:sbview': ['film', '查看分镜', '看这一章的场景分镜表'],
+  'nvch:sbrecalc': ['refresh', '重算分镜', '让模型重读这一章正文，重新拆出场景表（覆盖现有分镜）'],
+  'nvch:fsbackfill': ['fsbackfill', '补核伏笔…', '按章号范围补核伏笔回收情况'],
+  'nvch:tidy': ['tidy', '整理文笔结构…', '按章号范围重新分段/补标点，不改字'],
+  'nvch:storyboard_book': ['storyboard_book', '拆解全书场景', '把已写好的每一章正文拆成场景表'],
+  'nvch:last': ['last', '看最新章节', '查看最后一章正文'],
+  'nvch:edit': ['edit', '手动编辑', '直接改选中章节的正文（改前留底）'],
+  'nvch:revise': ['revise', '让模型改…', '按一句话要求让模型改这一章；可填目标字数、移除非正文'],
+  'nvch:open': ['open', '用编辑器打开', '在系统编辑器里打开这一章'],
+  'nvch:del': ['del', '删除', '删这一章并回退记忆卡，人物表也退回并这一章之前'],
+  'nvch:clean': ['clean', '清广告/非正文', '让模型点名、程序动手删掉这一章里的广告/求票/网址/预告等非正文段落'],
+  'nvplan:full': ['plan_full', '写计划全文…', '以文本方式写/改【章节计划】：每行一章，可整段粘贴，之后可用按原话拆/补任务单整理'],
+  'nvplan:edit': ['edit', '手动编辑', '直接改这一行计划（清空＝删掉这一行）'],
+  'nvplan:ask': ['revise', '让模型改…', '只让模型重排这一行任务单，正文一个字不动'],
+  'nvplan:split': ['split', '按原话拆', '按作者原话把整本计划拆成任务单'],
+  'nvplan:fill': ['fill', '补任务单', '给整本计划里还没有任务单的章补任务单'],
+  'nvplan:health': ['health', '计划体检…', '体检章节计划：缺任务、情绪没拆、断档等'],
+  'nvplan:ins': ['ins', '插一行', '在计划末尾或指定章号插一行'],
+  'nvplan:del': ['del', '删除', '只删大纲里这一行计划，正文不动'],
+  'nvplan:volume': ['detail_volume', '细化本卷…', '把某一卷的计划细化成逐章任务单（整行重排可选）'],
+  'st:paste': ['paste', '＋ 粘贴一段存入', '把认可的原文贴进来，模型自动打标签并说好在哪'],
+  'st:harvest': ['harvest', '从 txt 提取…', '一本或多本分块读 → 摘 → 存盘；中途可停，未跑完可续队列'],
+  'st:check': ['check', '查重…', '算一段文字跟这本书的章节/文笔库的重复率（12 字滑窗）'],
+  'st:dir': ['dir', '打开文笔库文件夹', '打开 文笔库 目录（可编辑 .md 与 index.json）'],
+  'st:stexport': ['stexport', '导出成 ST 世界书', '把库里描写导成 SillyTavern 世界书；搜过标签就只导搜到的'],
+  'st:viewsel': ['view', '查看选中', '看选中条目的全文（双击行也行）'],
+  'st:delsel': ['del', '删除选中', '把勾选条目一次挪进回收站'],
+  'st:resume': ['resume', '继续没跑完的队列', '接着跑上次没跑完的提取任务（进度存在 文笔库/.队列.json）'],
+  'st:review': ['review', '复核认不出的…', '只挑一个称呼都没 grep 到的段落再问模型一轮'],
+  'st:bfit': ['bfit', '回填符合度…', '给老条目补「符合度」（要用 8089 编码器）'],
+  'cast:scan': ['cast', '给这本书建人物表…', '读这本书的 txt，提取人物与关系，存进 文笔库/.人物'],
+  'cast:rescan': ['rescan', '续扫选中的这本', '接着上次的进度继续扫这本书'],
+  'cast:bwho': ['bwho', '补在场人物（这本）', '拿这张表回头 grep 库里这本书的段落，补「在场人物」'],
+  'cast:bwhoall': ['bwhoall', '补在场人物（全库）', '拿所有人物表回头 grep 库里全部段落补「在场人物」'],
+  'cast:fitbackfill': ['bfit', '回填符合度…', '给老条目补「符合度」'],
+  'cast:review': ['review', '复核认不出的…', '按选中这本书复核认不出在场人物的段落'],
+  'cast:snap': ['snap', '存保存点…', '给这张人物表存一个保存点'],
+  'cast:snapback': ['snapback', '回到保存点…', '列出保存点并回导'],
+  'cast:save': ['save', '保存改动', '把这张表的改动存盘'],
+  'cast:revert': ['revert', '放弃改动', '重新从磁盘读取，丢弃未保存的修改'],
+  'cast:refresh': ['refresh', '刷新书目', '重新列出 文笔库/.人物 里的所有表'],
+  'cast:dir': ['dir', '打开 .人物 文件夹', '打开 文笔库/.人物 目录'],
+  'cast:kill': ['del', '删掉这张表…', '把这张人物表整张挪进回收站'],
+  'castrow:padd': ['padd', '加一个人', '在人物表末尾加一行（手填名字/年龄/身份/别称）'],
+  'castrow:pdel': ['pdel', '删选中', '删掉选中的几个人（Ctrl 点选多行）'],
+  'castrow:eadd': ['eadd', '加一条关系', '在关系表末尾加一行'],
+  'castrow:ecopy': ['ecopy', '复制选中行', '把选中的关系行复制一份'],
+  'castrow:edel': ['edel', '删选中', '删掉选中的关系行'],
+  'castrow:ecall': ['ecall', '补全空称呼…', '让本地模型根据完整人物表（姓名/性别/年龄/身份/别称）、现有关系和本书原文，只补关系表里空着的称呼；不改关系边、不覆盖已有称呼'],
+  'castrow:graph': ['graph', '看关系图', '生成 Mermaid / Graphviz 关系图源码'],
+  'st:search': ['check', '搜索', '按标签搜（开着「按在场人物筛」时同时按人物表筛）；回车也行'],
+  'st:list': ['list', '全部', '清掉搜索条件，列出库里的全部条目'],
+  'st:cancel': ['xcircle', '取消任务', '取消正在跑的提取/复核/回填任务（当前这一步做完就停）'],
+  'nvact:cancel': ['xcircle', '取消任务', '取消正在跑的写作/整理任务（当前这一步做完就停）'],
+  'nvact:save_plan': ['save', '保存大纲', '把上面改过的大纲全文写回 大纲.md（改前留底）'],
+  'ic:stop_all': ['stop_all', '全部停止', '停掉本软件起的所有模型服务（不动旧界面/别的程序起的）'],
+  'ic:refresh': ['refresh', '刷新', '重新读取当前页面的数据'],
+  'ic:add_model': ['plus', '添加模型', '选一个 GGUF：查完整性 → 复制到 ~/llama.cpp/models → 自动实测推荐/最大 ctx'],
+  'ic:gctx_save': ['save', '存', '把左边数字存成「新模型默认 ctx」（以后新下载、没实测过的模型开页就填它）'],
+  'ic:start': ['play_', '启动服务', '按上面参数启动选中的模型服务（引擎/KV/ctx/端口）'],
+  'ic:default_ctx': ['save', '设为默认 ctx', '把 ctx 框里的数字存成当前模型家族的默认值（写 ~/llama-console.prefs.json）'],
+  'ic:bench': ['gauge', '实测 ctx', '自动逐档实测这个模型的 ctx 上限与推荐值（测完释放显存）'],
+  'ic:bench_stop': ['stop', '停止实测', '中止正在进行的 ctx 实测'],
+  'cm:start': ['play_', '启动 ComfyUI', '执行 ~/comfy-start.sh（加载 20～60 秒，就绪后打开浏览器）'],
+  'cm:open': ['external', '打开画图页面', '打开 ComfyUI 页面（只读它是否在跑）'],
+  'cm:free': ['memory', '释放 ComfyUI 显存', '让 ComfyUI 卸载模型并清缓存，腾出显存'],
+  'cm:close': ['close', '关闭 ComfyUI', '打断任务 → 清空队列 → 卸载模型清缓存 → 结束进程 → 等端口关闭'],
+  'oc:web-start': ['play_', '启动服务', '启动 opencode serve（本机 Web 界面 127.0.0.1:3080）'],
+  'oc:web-stop': ['stop', '停止', '停止 opencode serve'],
+  'oc:web-open': ['external', '打开界面', '用系统浏览器打开 opencode Web 界面'],
+  'oc:web-log': ['log', '看日志', '读取 opencode Web 服务日志尾巴'],
+  'oc:sessions': ['list', '列会话', '列出 opencode 的会话'],
+  'oc:sessions-clear': ['sessions_clear', '清会话（先留底）', '先拷到回收站再逐条删除 opencode 会话'],
+  'oc:log-clear': ['log_clear', '清日志（先留底）', '先备份一份再清空 opencode 日志'],
+  'oc:trash-open': ['dir', '打开回收站', '打开 opencode 回收站目录'],
+  'oc:terminal': ['open', '终端里跑', '在终端里打开 opencode'],
+  'sta:start': ['play_', '启动', '启动 SillyTavern'],
+  'sta:stop': ['stop', '停止', '停止 SillyTavern'],
+  'sta:open': ['external', '打开界面', '用浏览器打开 SillyTavern'],
+  'sta:log': ['log', '看日志', '读取 SillyTavern 日志尾巴'],
+  'wz:download': ['download', '下载到 ~/下载', '按上面地址下载文件到 ~/下载（断点续传）'],
+  'wz:cancel-dl': ['stop', '取消下载', '停止当前下载'],
+  'wz:llama-dry': ['info', 'llama.cpp：先看会做什么', '只列出将要执行的动作，不动磁盘'],
+  'wz:llama-install': ['install', '安装 llama.cpp 运行包', '下载并安装 llama.cpp 运行包到 ~/.local/bin'],
+  'wz:refresh': ['refresh', '重新检测', '重新扫描组件与引擎状态'],
+};
+function applyIconButtons() {
+  document.querySelectorAll('button[data-nv],button[data-nvact],button[data-nvcard],button[data-nvch],button[data-nvplan],button[data-st],button[data-cast],button[data-castrow],button[data-cm],button[data-oc],button[data-sta],button[data-wz],button[data-ic]').forEach((b) => {
+    if (b.dataset.iconized) return;
+    let key = '';
+    for (const a of ['nv', 'nvact', 'nvcard', 'nvch', 'nvplan', 'st', 'cast', 'castrow', 'cm', 'oc', 'sta', 'wz', 'ic']) {
+      if (b.dataset[a]) { key = a + ':' + b.dataset[a]; break; }
+    }
+    const m = BTN_META[key];
+    if (!m) return;
+    const primary = b.classList.contains('btn-primary');
+    const danger = b.classList.contains('btn-danger');
+    const small = b.classList.contains('small');
+    b.classList.remove('btn-ghost', 'btn-primary', 'btn-danger', 'small');
+    b.classList.add('ibtn');
+    if (primary) b.classList.add('ibtn-primary');
+    if (danger) b.classList.add('ibtn-danger');
+    if (small) b.classList.add('ibtn-sm');
+    b.innerHTML = ICONS[m[0]] || ICONS.check;
+    b.dataset.tip = m[1] + (m[2] ? '\n\n' + m[2] : '');
+    b.setAttribute('aria-label', m[1]);
+    b.dataset.iconized = '1';
+  });
+}
+let currentTheme = 'system';
+const sysDarkMql = window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(theme) {
+  const eff = theme === 'system' ? (sysDarkMql.matches ? 'dark' : 'light') : theme;
+  document.documentElement.dataset.theme = eff;
+  document.documentElement.style.colorScheme = eff;
+  call('window_theme_set', { theme: eff }).catch(() => {});
+}
+function applyTopbarMonitor(on) {
+  const el = $('top-mon');
+  if (el) el.classList.toggle('hidden', !on);
+}
+async function initSettings() {
+  try {
+    const s = await call('settings_get', {});
+    currentTheme = s.theme || 'system';
+    applyTheme(currentTheme);
+  } catch (e) {}
+  sysDarkMql.addEventListener('change', () => { if (currentTheme === 'system') applyTheme('system'); });
+}
+async function openSettings() {
+  const s = await call('settings_get', {});
+  const curTheme = s.theme || 'system';
+  const html = `
+    <div class="set-sec">
+      <div class="set-title">外观</div>
+      <div class="set-row">
+        <div><div class="set-label">主题</div><div class="muted small">亮色 / 暗色 / 跟随系统</div></div>
+        <div class="seg" id="set-theme">
+          <button class="ibtn${curTheme === 'system' ? ' on' : ''}" data-theme-set="system" data-tip="跟随系统\n\n系统亮色就用亮色，系统暗色就用暗色" title="跟随系统">${ICONS.monitor}</button>
+          <button class="ibtn${curTheme === 'light' ? ' on' : ''}" data-theme-set="light" data-tip="亮色主题" title="亮色">${ICONS.sun}</button>
+          <button class="ibtn${curTheme === 'dark' ? ' on' : ''}" data-theme-set="dark" data-tip="暗色主题" title="暗色">${ICONS.moon}</button>
+        </div>
+      </div>
+    </div>
+    <div class="set-sec">
+      <div class="set-title">启动与窗口</div>
+      <label class="set-row">
+        <div><div class="set-label">随系统启动</div><div class="muted small">登录桌面后自动打开本软件（写入 ~/.config/autostart）</div></div>
+        <input type="checkbox" id="set-autostart" ${s.autostart ? 'checked' : ''}>
+      </label>
+      <label class="set-row">
+        <div><div class="set-label">关闭主窗口时最小化到托盘</div><div class="muted small">开启后点关闭不退出，从托盘菜单「退出」才真正退出</div></div>
+        <input type="checkbox" id="set-tray" ${s.close_to_tray ? 'checked' : ''}>
+      </label>
+    </div>
+    <div class="set-sec">
+      <div class="set-title">实测 CTX</div>
+      <div class="set-row">
+        <div><div class="set-label">停止正在进行的实测</div><div class="muted small">默认自动实测，不需要开关；需要中途停止时在这里点</div></div>
+        <button class="ibtn ibtn-sm" id="set-bench-stop" data-tip="停止实测\n\n中止正在进行的 ctx 实测" title="停止实测">${ICONS.stop}</button>
+      </div>
+    </div>
+    <div class="set-sec">
+      <div class="set-title">目录</div>
+      <div class="set-row"><div class="mono small set-path">${esc(s.config_dir)}</div><button class="ibtn ibtn-sm" data-open-dir="${esc(s.config_dir)}" data-tip="打开配置目录" title="打开配置目录">${ICONS.dir}</button></div>
+      <div class="set-row"><div class="mono small set-path">${esc(s.data_dir)}</div><button class="ibtn ibtn-sm" data-open-dir="${esc(s.data_dir)}" data-tip="打开数据目录" title="打开数据目录">${ICONS.dir}</button></div>
+      <div class="set-row"><div class="mono small set-path">${esc(s.download_dir)}</div><button class="ibtn ibtn-sm" data-open-dir="${esc(s.download_dir)}" data-tip="打开下载目录" title="打开下载目录">${ICONS.dir}</button></div>
+    </div>
+    <div class="set-sec">
+      <div class="set-title">关于</div>
+      <div class="muted small about-line">Ai Controller BY ICE v${esc(s.version)} · 本地模型服务 / 小说工坊 / 文笔库 / ComfyUI 桌面控制器<br>图标为自绘几何图形，不依赖第三方素材。</div>
+    </div>`;
+  await modal('设置', html, [{ label: '关闭', value: 1, cls: 'btn-primary' }], {
+    width: 660,
+    height: 640,
+    script: 'settings',
+    onEvent: (action, payload) => {
+      if (action === 'theme') {
+        currentTheme = payload.value || 'system';
+        applyTheme(currentTheme);
+      } else if (action === 'toast') {
+        toast(payload.msg || '', payload.ok !== false);
+      }
+    },
+  });
+}
+
+function initModalKeys() {
+  $('modal').addEventListener('mousedown', (ev) => {
+    if (ev.target === $('modal') && _modalOpen) {
+      const btns = $('modal-btns').querySelectorAll('button');
+      if (btns.length) btns[0].click();
+    }
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (!_modalOpen) return;
+    if (ev.key === 'Escape') {
+      ev.preventDefault();
+      const btns = $('modal-btns').querySelectorAll('button');
+      if (btns.length) btns[0].click();
+    } else if (ev.key === 'Enter' && ev.target && ev.target.tagName === 'INPUT' && ev.target.type !== 'checkbox' && ev.target.type !== 'radio') {
+      ev.preventDefault();
+      const btns = $('modal-btns').querySelectorAll('button');
+      if (btns.length) btns[btns.length - 1].click();
+    }
+  });
+}
+let _gtip = null, _gtipTimer = null;
+function initTooltip() {
+  _gtip = document.createElement('div');
+  _gtip.id = 'gtip';
+  document.body.appendChild(_gtip);
+  let _mx = 0, _my = 0;
+  document.addEventListener('mousemove', (ev) => { _mx = ev.clientX; _my = ev.clientY; }, { passive: true });
+  document.addEventListener('mouseover', (ev) => {
+    const el = ev.target.closest && ev.target.closest('[data-tip]');
+    let tipText = '';
+    if (el) tipText = el.dataset.tip || '';
+    if (!tipText) {
+      // 表格里被截断省略的单元格：悬停显示完整文本（已有 title 的交给原生提示）
+      const cell = ev.target.closest && ev.target.closest('.table-wrap td, .table-wrap th');
+      if (cell && !cell.title && !cell.querySelector('input,button,select,textarea') && cell.scrollWidth > cell.clientWidth + 1) {
+        tipText = (cell.textContent || '').replace(/\s+/g, ' ').trim();
+      }
+    }
+    if (!tipText) return;
+    // 悬停标题首行去掉按钮名里的省略号（“续写蓝图…”这类只是动作会开弹框，不是内容被截断）
+    const tipLines = String(tipText).split('\n');
+    if (tipLines.length) tipLines[0] = tipLines[0].replace(/…+$/, '').replace(/\s+$/, '');
+    const text = tipLines.join('\n');
+    clearTimeout(_gtipTimer);
+    _gtipTimer = setTimeout(() => {
+      _gtip.textContent = text;
+      _gtip.classList.add('show');
+      const r = _gtip.getBoundingClientRect();
+      _gtip.style.left = Math.max(8, Math.min(window.innerWidth - r.width - 10, _mx + 16)) + 'px';
+      _gtip.style.top = Math.max(8, Math.min(window.innerHeight - r.height - 10, _my + 18)) + 'px';
+    }, 350);
+  });
+  document.addEventListener('mouseout', (ev) => {
+    if (ev.target.closest && (ev.target.closest('[data-tip]') || ev.target.closest('.table-wrap td, .table-wrap th'))) {
+      clearTimeout(_gtipTimer);
+      _gtip.classList.remove('show');
+    }
+  });
+  document.addEventListener('click', () => { clearTimeout(_gtipTimer); _gtip.classList.remove('show'); });
+  document.addEventListener('focusin', (ev) => {
+    const el = ev.target && ev.target.closest && ev.target.closest('[data-tip]');
+    const tipText = el ? el.dataset.tip || '' : '';
+    if (!tipText) return;
+    clearTimeout(_gtipTimer);
+    _gtip.textContent = tipText;
+    _gtip.classList.add('show');
+    const r0 = el.getBoundingClientRect();
+    const r = _gtip.getBoundingClientRect();
+    _gtip.style.left = Math.max(8, Math.min(window.innerWidth - r.width - 10, r0.left)) + 'px';
+    _gtip.style.top = Math.max(8, Math.min(window.innerHeight - r.height - 10, r0.bottom + 8)) + 'px';
+  });
+  document.addEventListener('focusout', () => { clearTimeout(_gtipTimer); _gtip.classList.remove('show'); });
+}
+
+let current = 'service';
+let timers = [];
+let snapCache = null;
+let selectedModel = null;
+let curBook = '';
+let nvDetail = null;
+let nvRootDir = '';
+let nvSelCard = '';
+let nvCardChecked = new Set();
+let nvSelCh = '';
+let nvSelPlanNo = null;
+let nvChDesc = true;
+let listSelBook = '';
+let pendingCastBook = '';
+let nvDetailOpen = false;
+let nvJobWasBusy = false;
+let nvAsking = false;
+let nvAskCooldown = 0;
+let stJobWasBusy = false;
+let wizJobWasBusy = false;
+let curLogKey = '';
+let stAllRows = [];
+let stSelected = new Set();
+let stViewingId = '';
+let stPage = 1;
+const ST_PAGE_SIZE = 150;
+let stCachedRows = null;
+let stCachedMtime = -1;
+let stCurrentMtime = -1;
+let logSources = [];
+let benchTimer = null;
+
+// ---------- 人物表编辑状态 ----------
+let castFile = '';
+let castObj = null;
+let castPeople = []; // [{orig, name, age, kinds, aliases, generic}]
+let castEdges = [];
+let castDirty = false;
+let castSelP = new Set();
+let castSelE = new Set();
+let castRelPerson = ''; // 关系表当前筛选人物
+let castRelRole = 'a'; // 当前人物固定为甲(a)还是乙(b)
+
+// ---------------------------------------------------------------- 通用 UI
+
+function toast(msg, ok = true) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (ok ? '' : 'bad');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => (t.className = 'toast'), ok ? 3400 : 6500);
+}
+
+let _modalOpen = false;
+let _modalActive = 0;
+const MODAL_ICONS = {
+  '取消': 'close', '确定': 'tick', '关闭': 'close', '写入正文': 'save', '丢弃本章': 'del',
+  '按我答的写': 'tick', '都不问，直接写': 'play_', '打开安装向导': 'external',
+  '重新读取': 'refresh', '删': 'del', '回导': 'snapback', '回到这里': 'snapback', '按蓝图生成计划': 'save',
+};
+
+// 所有弹框都是独立的系统窗口（不再用盖住主界面的遮罩层）
+function modal(title, bodyHtml, buttons, opts = {}) {
+  return new Promise(async (resolve) => {
+    _modalActive++;
+    let finished = false;
+    const finish = (v) => {
+      if (finished) return;
+      finished = true;
+      _modalActive = Math.max(0, _modalActive - 1);
+      resolve(v);
+    };
+    const id = 'd' + Date.now() + Math.random().toString(36).slice(2, 7);
+    // 只有一个「关闭」按钮的只读弹框不显示底部按钮栏（标题栏 X 或 Esc 关闭）
+    const useButtons = buttons.length === 1 && buttons[0].label === '关闭' ? [] : buttons;
+    const payloadButtons = useButtons.map((b) => {
+      const ic = MODAL_ICONS[b.label];
+      const svg = b.iconSvg || (ic && ICONS[ic] ? ICONS[ic] : '');
+      return {
+        label: b.label,
+        value: b.value === undefined ? null : b.value,
+        cls: b.cls || 'btn-ghost',
+        collectKind: b.collectKind || null,
+        iconSvg: svg,
+      };
+    });
+    const theme = document.documentElement.dataset.theme || 'dark';
+    const width = opts.width || 760;
+    const height = opts.height || 560;
+    const r = await call('dialog_open', {
+      id, title, html: bodyHtml, buttons: payloadButtons, theme, width, height, script: opts.script || '',
+    });
+    if (!r || !r.ok) {
+      toast('打开弹框失败：' + ((r && r.msg) || ''), false);
+      finish(null);
+      return;
+    }
+    const timer = setInterval(async () => {
+      const res = await call('dialog_result', { id }).catch(() => null);
+      if (!res) return;
+      if (res.events && res.events.length && opts.onEvent) {
+        res.events.forEach((e) => {
+          try { opts.onEvent(e.action, e.payload || {}); } catch (err) {}
+        });
+      }
+      if (res.ready) {
+        clearInterval(timer);
+        call('dialog_close', { id }).catch(() => {});
+        finish(res.value === undefined ? null : res.value);
+      } else if (res.closed) {
+        clearInterval(timer);
+        call('dialog_close', { id }).catch(() => {});
+        finish(null);
+      }
+    }, 120);
+  });
+}
+
+function confirmBox(title, msg) {
+  const body = `<p class="modal-msg">${esc(msg).replace(/\n/g, '<br>')}</p>`;
+  return modal(title, body, [
+    { label: '取消', value: false, cls: 'btn-ghost' },
+    { label: '确定', value: true, cls: 'btn-primary' },
+  ], { width: 560, height: 280 });
+}
+
+function formBox(title, fields) {
+  const singleText = fields.length === 1 && fields[0].type === 'textarea';
+  const html = fields
+    .map((f) => {
+      const id = 'mf_' + f.key;
+      if (f.type === 'textarea')
+        return `<label class="mf${singleText ? ' fill-edit' : ''}"><span>${esc(f.label)}</span><textarea id="${id}" rows="${f.rows || 4}" placeholder="${esc(f.placeholder || '')}">${esc(f.value || '')}</textarea></label>`;
+      if (f.type === 'check')
+        return `<label class="mf check"><input type="checkbox" id="${id}" ${f.value ? 'checked' : ''}><span>${esc(f.label)}</span></label>`;
+      if (f.type === 'select') {
+        const opts = (f.options || [])
+          .map((o) => {
+            const v = typeof o === 'string' ? o : o.value;
+            const l = typeof o === 'string' ? o : o.label;
+            return `<option value="${esc(v)}" ${String(v) === String(f.value ?? '') ? 'selected' : ''}>${esc(l)}</option>`;
+          })
+          .join('');
+        return `<label class="mf"><span>${esc(f.label)}</span><select id="${id}">${opts}</select></label>`;
+      }
+      return `<label class="mf"><span>${esc(f.label)}</span><input id="${id}" type="${f.type || 'text'}" value="${esc(f.value || '')}" placeholder="${esc(f.placeholder || '')}"></label>`;
+    })
+    .join('');
+  const hasTextarea = fields.some((f) => f.type === 'textarea');
+  const rows = singleText ? Math.max(6, Number(fields[0].rows || 16)) : 0;
+  const height = singleText
+    ? Math.max(360, Math.min(800, 240 + rows * 22))
+    : Math.min(760, 260 + fields.length * 64 + (hasTextarea ? 140 : 0));
+  return modal(title, html, [
+    { label: '取消', value: null, cls: 'btn-ghost' },
+    { label: '确定', cls: 'btn-primary', collectKind: 'mf' },
+  ], { width: 760, height });
+}
+
+function renderNav() {
+  $('nav').innerHTML =
+    PAGES.map(
+      (p) =>
+        `<button class="nav-btn${p.id === current ? ' on' : ''}" data-id="${p.id}" title="${esc(p.name)}">` +
+        `<span class="nav-ico">${NAV_ICONS[p.id] || ''}</span>` +
+        `<span class="nav-name">${esc(p.name)}</span>` +
+        `</button>`
+    ).join('') +
+    `<button class="nav-btn nav-add" id="nav-add" title="添加模块（预留扩展位）">` +
+    `<span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>` +
+    `<span class="nav-name">添加模块</span></button>`;
+  document.querySelectorAll('.nav-btn[data-id]').forEach((b) => b.addEventListener('click', () => showPage(b.dataset.id)));
+  const add = $('nav-add');
+  if (add) add.addEventListener('click', async () => {
+    await modal('添加模块', `<p class="modal-msg">这里预留给以后扩展新模块（例如新的工坊、工具或插件）。<br><br>当前版本所有可用模块已列在上方；以后从「左侧栏 → ＋」进入扩展管理。</p>`, [{ label: '关闭', value: 1, cls: 'btn-primary' }]);
+  });
+  const nav = $('nav');
+  if (nav) {
+    nav.addEventListener('scroll', updateNavScroll, { passive: true });
+    updateNavScroll();
+  }
+}
+
+function updateNavScroll() {
+  const nav = $('nav');
+  if (!nav) return;
+  nav.classList.toggle('scrollable', nav.scrollHeight > nav.clientHeight + 2);
+  nav.classList.toggle('at-top', nav.scrollTop <= 1);
+  nav.classList.toggle('at-bottom', nav.scrollTop + nav.clientHeight >= nav.scrollHeight - 2);
+}
+
+function showPage(id) {
+  current = id;
+  const p = PAGES.find((x) => x.id === id) || PAGES[0];
+  document.querySelectorAll('.nav-btn').forEach((x) => x.classList.toggle('on', x.dataset.id === id));
+  $('page-title').textContent = p.name;
+  const _sub = $('page-sub'); if (_sub) _sub.textContent = p.sub;
+  PAGES.forEach((pg) => $('page-' + pg.id).classList.toggle('hidden', pg.id !== id));
+  document.querySelector('.main').scrollTop = 0;
+  timers.forEach((t) => clearInterval(t));
+  timers = [];
+  loadPage(id);
+  applyButtonLayouts();
+  setTimeout(ensureTableResize, 30);
+}
+
+function loadPage(id) {
+  if (id === 'service') {
+    refreshService();
+    timers.push(setInterval(refreshService, 3000));
+  } else if (id === 'novel') {
+    loadNovel();
+  } else if (id === 'style') {
+    loadStyleTab();
+    timers.push(setInterval(checkStyleJob, 1000));
+  } else if (id === 'comfy') {
+    refreshComfy();
+    timers.push(setInterval(refreshComfy, 1500));
+  } else if (id === 'opencode') {
+    refreshOpencode();
+    timers.push(setInterval(refreshOpencode, 2000));
+  } else if (id === 'sillytavern') {
+    refreshSt();
+    timers.push(setInterval(refreshSt, 2000));
+  } else if (id === 'logs') {
+    loadLogSources();
+    timers.push(setInterval(() => { if ($('log-auto').checked) loadLog(); }, 2000));
+  } else if (id === 'wizard') {
+    loadWizard();
+    timers.push(setInterval(checkWizardJob, 1000));
+  }
+}
+
+function setRing(id, txtId, frac) {
+  const c = document.getElementById(id);
+  const t = document.getElementById(txtId);
+  const f = Math.max(0, Math.min(1, frac || 0));
+  if (c) {
+    const L = 2 * Math.PI * 18;
+    c.style.strokeDasharray = L.toFixed(1);
+    c.style.strokeDashoffset = (L * (1 - f)).toFixed(1);
+    c.classList.toggle('hot', f >= 0.9);
+  }
+  if (t) t.textContent = Math.round(f * 100) + '%';
+}
+
+function paintSidebar(d) {
+  const g = (d.gpu.gpus || [])[0];
+  if (g) {
+    const pct = g.total_mib ? (g.used_mib / g.total_mib) * 100 : 0;
+    $('side-vram-text').textContent = `${fmt(g.used_mib)} / ${fmt(g.total_mib)} MiB`;
+    $('side-vram-fill').style.width = pct.toFixed(1) + '%';
+    $('side-vram-fill').classList.toggle('hot', pct >= 90);
+    $('side-gpu-name').textContent = g.name + ' · 空闲 ' + fmt(g.free_mib) + ' MiB';
+    $('side-backend').textContent = g.backend;
+    $('dot-gpu').className = 'dot ok';
+    setRing('ring-vram', 'ring-vram-pct', pct / 100);
+    if ($('top-vram')) $('top-vram').textContent = `${pct.toFixed(0)}% · 剩 ${(g.free_mib / 1024).toFixed(1)} GiB`;
+  } else {
+    $('side-gpu-name').textContent = d.gpu.note || '探不到显卡';
+    $('dot-gpu').className = 'dot bad';
+    $('side-vram-text').textContent = '—';
+    setRing('ring-vram', 'ring-vram-pct', 0);
+    if ($('top-vram')) $('top-vram').textContent = '—';
+  }
+  const rt = d.gpu.ram_total_mib || 0;
+  const ru = d.gpu.ram_used_mib || 0;
+  if (rt > 0) {
+    const rp = (ru / rt) * 100;
+    $('side-ram-text').textContent = `${fmt(ru)} / ${fmt(rt)} MiB`;
+    $('side-ram-fill').style.width = rp.toFixed(1) + '%';
+    $('side-ram-fill').classList.toggle('hot', rp >= 90);
+    $('side-ram-note').textContent = `系统内存 · 可用 ${fmt(Math.max(0, rt - ru))} MiB · 占用 ${rp.toFixed(0)}%`;
+    setRing('ring-ram', 'ring-ram-pct', rp / 100);
+    if ($('top-ram')) $('top-ram').textContent = `${rp.toFixed(0)}% · 剩 ${((Math.max(0, rt - ru)) / 1024).toFixed(1)} GiB`;
+  } else {
+    $('side-ram-text').textContent = '—';
+    $('side-ram-note').textContent = '读不到内存信息';
+    setRing('ring-ram', 'ring-ram-pct', 0);
+    if ($('top-ram')) $('top-ram').textContent = '—';
+  }
+  const cpu = d.cpu || {};
+  if (cpu.percent != null) {
+    const cp = Number(cpu.percent || 0);
+    $('side-cpu-text').textContent = cp.toFixed(0) + '%';
+    $('side-cpu-fill').style.width = Math.min(100, cp).toFixed(1) + '%';
+    $('side-cpu-fill').classList.toggle('hot', cp >= 90);
+    $('side-cpu-note').textContent = `${cpu.cores || '?'} 核 ${cpu.threads || '?'} 线程 · ${(cpu.model || 'CPU').slice(0, 28)}`;
+    setRing('ring-cpu', 'ring-cpu-pct', cp / 100);
+    if ($('top-cpu')) $('top-cpu').textContent = `${cp.toFixed(0)}%`;
+  } else if ($('top-cpu')) $('top-cpu').textContent = '—';
+}
+
+function showSub(key, val) {
+  const bar = document.querySelector(`.subtabs[data-subs="${key}"]`);
+  if (!bar) return;
+  bar.querySelectorAll('.subtab').forEach((b) => b.classList.toggle('on', b.dataset.sub === val));
+  document.querySelectorAll(`[data-pane="${key}"]`).forEach((p) => p.classList.toggle('hidden', p.dataset.val !== val));
+  if (key === 'm' && val === 'engines') loadEngines();
+  const ca = document.getElementById('nv-sub-actions');
+  if (ca) ca.classList.toggle('hidden', !(key === 'nv' && val === 'cast'));
+  if (key === 'nv' && val === 'cast') loadNovelCastTab();
+  setTimeout(ensureTableResize, 30);
+}
+
+function initSubtabs() {
+  document.querySelectorAll('.subtabs').forEach((bar) => {
+    const key = bar.dataset.subs;
+    bar.querySelectorAll('.subtab').forEach((btn) => btn.addEventListener('click', () => showSub(key, btn.dataset.sub)));
+  });
+}
+
+function initSidebar() {
+  const app = document.querySelector('.app');
+  const btn = $('side-toggle');
+  const apply = (collapsed) => {
+    app.classList.toggle('side-collapsed', collapsed);
+    btn.title = collapsed ? '展开侧栏' : '收起侧栏（仅显示图标）';
+    btn.setAttribute('aria-label', collapsed ? '展开侧栏' : '收起侧栏');
+    btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+  };
+  let saved = '';
+  try { saved = localStorage.getItem('sb_side_collapsed') || ''; } catch (e) {}
+  apply(saved === '1');
+  btn.addEventListener('click', () => {
+    const next = !app.classList.contains('side-collapsed');
+    apply(next);
+    try { localStorage.setItem('sb_side_collapsed', next ? '1' : '0'); } catch (e) {}
+    setTimeout(updateNavScroll, 220);
+  });
+  window.addEventListener('resize', () => setTimeout(updateNavScroll, 50));
+}
+
+// ---------------------------------------------------------------- 按钮拖动排序（菜单 / 子标签 / 各按钮栏）
+const BTN_DRAG_GROUP_SEL = '#nav, .subtabs, .btn-row, .ph-actions, .nv-sub-actions, .nv-detail-bar, .top-right';
+const BTN_DRAG_ATTRS = ['id', 'data-id', 'data-sub', 'data-nv', 'data-nvact', 'data-nvcard', 'data-nvch', 'data-nvplan', 'data-st', 'data-cast', 'data-castrow', 'data-cm', 'data-oc', 'data-sta', 'data-wz', 'data-ic', 'data-log'];
+let _btnDrag = null;
+let _suppressBtnClick = false;
+
+function btnDragKey(btn) {
+  if (!btn) return '';
+  if (btn.id) return '#' + btn.id;
+  for (const a of BTN_DRAG_ATTRS) {
+    if (a === 'id') continue;
+    const k = a.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+    if (btn.dataset[k]) return a + '=' + btn.dataset[k];
+  }
+  for (const [k, v] of Object.entries(btn.dataset || {})) {
+    if (!['tip', 'iconized'].includes(k) && v) return 'd-' + k + '=' + v;
+  }
+  return 't:' + ((btn.textContent || '').trim().slice(0, 30)) + '|' + (btn.title || '');
+}
+
+function btnGroupKey(group) {
+  if (!group) return '';
+  if (group.id === 'nav') return 'nav';
+  if (group.classList.contains('subtabs')) return 'sub-' + (group.dataset.subs || [...document.querySelectorAll('.subtabs')].indexOf(group));
+  if (group.id) return 'id-' + group.id;
+  if (group.classList.contains('nv-detail-bar')) return 'nv-detail-bar';
+  if (group.classList.contains('nv-sub-actions')) return 'nv-sub-actions';
+  if (group.classList.contains('top-right')) return 'top-right';
+  if (group.classList.contains('ph-actions')) {
+    const page = (group.closest('.page') || {}).id || 'page';
+    const h2 = group.closest('.panel') && group.closest('.panel').querySelector('h2');
+    return 'ph-' + page + '-' + ((h2 && h2.textContent || '').trim() || 'x');
+  }
+  if (group.classList.contains('btn-row')) {
+    const page = (group.closest('.page') || {}).id || 'page';
+    const rows = [...document.querySelectorAll('#' + page + ' .btn-row')];
+    return 'row-' + page + '-' + rows.indexOf(group);
+  }
+  return '';
+}
+
+function isDragButton(btn, group) {
+  if (!btn || btn.tagName !== 'BUTTON' || !group) return false;
+  if (btn.closest('[data-nodrag]')) return false;
+  if (['nav-add', 'btn-layout-reset', 'side-toggle', 'nv-back'].includes(btn.id)) return false;
+  if (group.id === 'nav' && !btn.dataset.id) return false;
+  return true;
+}
+
+function getDragButtons(group) {
+  if (!group) return [];
+  return [...group.children].filter((el) => isDragButton(el, group));
+}
+
+function reorderButtonsInGroup(group, ordered) {
+  if (!group || !ordered) return;
+  const cur = getDragButtons(group);
+  if (ordered.length !== cur.length || ordered.every((b, i) => b === cur[i])) return;
+  const anchors = cur.map((b) => {
+    const c = document.createComment('btn-slot');
+    b.parentNode.insertBefore(c, b);
+    b.remove();
+    return c;
+  });
+  anchors.forEach((c, i) => {
+    c.parentNode.insertBefore(ordered[i], c);
+    c.remove();
+  });
+}
+
+function saveButtonGroupOrder(group) {
+  const key = btnGroupKey(group);
+  if (!key) return;
+  const keys = getDragButtons(group).map(btnDragKey).filter(Boolean);
+  try { localStorage.setItem('sb_btn_order_' + key, JSON.stringify(keys)); } catch (e) {}
+}
+
+function applyButtonGroupOrder(group) {
+  if (!group) return;
+  const key = btnGroupKey(group);
+  if (!key) return;
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem('sb_btn_order_' + key) || '[]'); } catch (e) {}
+  if (!Array.isArray(saved) || !saved.length) return;
+  const cur = getDragButtons(group);
+  if (cur.length < 2) return;
+  const byKey = new Map(cur.map((b) => [btnDragKey(b), b]));
+  const ordered = [];
+  for (const k of saved) {
+    const b = byKey.get(k);
+    if (b && !ordered.includes(b)) ordered.push(b);
+  }
+  for (const b of cur) if (!ordered.includes(b)) ordered.push(b);
+  reorderButtonsInGroup(group, ordered);
+}
+
+function applyButtonLayouts() {
+  document.querySelectorAll(BTN_DRAG_GROUP_SEL).forEach((g) => {
+    try { applyButtonGroupOrder(g); } catch (e) {}
+  });
+}
+
+function clearButtonLayouts() {
+  try {
+    for (const k of Object.keys(localStorage)) {
+      if (k.startsWith('sb_btn_order_')) localStorage.removeItem(k);
+    }
+  } catch (e) {}
+}
+
+function resetButtonLayouts() {
+  clearButtonLayouts();
+  location.reload();
+}
+
+function initButtonDrag() {
+  document.addEventListener('mousedown', (ev) => {
+    if (ev.button !== 0) return;
+    const btn = ev.target && ev.target.closest && ev.target.closest('button');
+    if (!btn || btn.disabled) return;
+    const group = btn.parentElement && btn.parentElement.closest(BTN_DRAG_GROUP_SEL);
+    if (!group || btn.parentElement !== group || !isDragButton(btn, group)) return;
+    if (getDragButtons(group).length < 2) return;
+    _btnDrag = {
+      btn, group, startX: ev.clientX, startY: ev.clientY,
+      dragging: false, ghost: null, target: null, offX: 0, offY: 0, moved: false,
+    };
+    document.addEventListener('mousemove', onButtonDragMove);
+    document.addEventListener('mouseup', onButtonDragUp, { once: true });
+  });
+  document.addEventListener('click', (ev) => {
+    if (!_suppressBtnClick) return;
+    _suppressBtnClick = false;
+    ev.preventDefault();
+    ev.stopPropagation();
+  }, true);
+  const rb = $('btn-layout-reset');
+  if (rb) rb.addEventListener('click', async () => {
+    if (!(await confirmBox('恢复默认按钮顺序', '把左侧菜单、子标签和各按钮栏恢复成默认顺序？'))) return;
+    resetButtonLayouts();
+  });
+}
+
+function onButtonDragMove(ev) {
+  const d = _btnDrag;
+  if (!d) return;
+  const dx = ev.clientX - d.startX;
+  const dy = ev.clientY - d.startY;
+  if (!d.dragging && Math.hypot(dx, dy) < 6) return;
+  if (!d.dragging) {
+    d.dragging = true;
+    d.btn.classList.add('btn-dragging');
+    const r = d.btn.getBoundingClientRect();
+    const ghost = d.btn.cloneNode(true);
+    ghost.classList.add('btn-drag-ghost');
+    ghost.style.position = 'fixed';
+    ghost.style.left = r.left + 'px';
+    ghost.style.top = r.top + 'px';
+    ghost.style.width = r.width + 'px';
+    ghost.style.height = r.height + 'px';
+    ghost.style.margin = '0';
+    ghost.style.pointerEvents = 'none';
+    ghost.style.zIndex = '9999';
+    document.body.appendChild(ghost);
+    d.ghost = ghost;
+    d.offX = ev.clientX - r.left;
+    d.offY = ev.clientY - r.top;
+    document.body.classList.add('btn-dragging-active');
+  }
+  ev.preventDefault();
+  if (d.ghost) {
+    d.ghost.style.left = (ev.clientX - d.offX) + 'px';
+    d.ghost.style.top = (ev.clientY - d.offY) + 'px';
+  }
+  const el = document.elementFromPoint(ev.clientX, ev.clientY);
+  const t = el && el.closest && el.closest('button');
+  const nt = (t && t !== d.btn && t.parentElement === d.group && isDragButton(t, d.group)) ? t : null;
+  if (d.target && d.target !== nt) d.target.classList.remove('btn-drop-target');
+  d.target = nt;
+  if (nt) nt.classList.add('btn-drop-target');
+}
+
+function onButtonDragUp(ev) {
+  document.removeEventListener('mousemove', onButtonDragMove);
+  const d = _btnDrag;
+  _btnDrag = null;
+  if (!d) return;
+  if (d.ghost) d.ghost.remove();
+  d.btn.classList.remove('btn-dragging');
+  if (d.target) d.target.classList.remove('btn-drop-target');
+  document.body.classList.remove('btn-dragging-active');
+  if (!d.dragging) return;
+  _suppressBtnClick = true;
+  setTimeout(() => { _suppressBtnClick = false; }, 80);
+  if (!d.target || d.target === d.btn) return;
+  const btns = getDragButtons(d.group);
+  const from = btns.indexOf(d.btn);
+  const over = btns.indexOf(d.target);
+  if (from < 0 || over < 0) return;
+  const rect = d.target.getBoundingClientRect();
+  const cs = getComputedStyle(d.group);
+  const vertical = d.group.id === 'nav' || cs.flexDirection === 'column' || cs.flexDirection === 'column-reverse';
+  const after = vertical ? ev.clientY > rect.top + rect.height / 2 : ev.clientX > rect.left + rect.width / 2;
+  const rest = btns.filter((b) => b !== d.btn);
+  let insertAt = rest.indexOf(d.target) + (after ? 1 : 0);
+  insertAt = Math.max(0, Math.min(rest.length, insertAt));
+  rest.splice(insertAt, 0, d.btn);
+  reorderButtonsInGroup(d.group, rest);
+  saveButtonGroupOrder(d.group);
+}
+
+// 表头拖动改列宽（记住到 localStorage；双击拖柄恢复自动宽度）
+function setupTableResize(table) {
+  if (!table || table.dataset.resized === '1') return;
+  const ths = [...table.querySelectorAll('thead th')];
+  if (ths.length < 2 || table.offsetWidth === 0) return;
+  const firstRow = table.querySelector('tbody tr');
+  if (!firstRow || firstRow.querySelector('.empty')) return;
+  const n = ths.length;
+  // 固定列（如人物表「照字面」）：宽度固定成表头文字宽度，不参与拖动缩放
+  const fixedPx = new Map();
+  for (let i = 0; i < n; i++) {
+    if (!ths[i].classList.contains('col-fixed-text')) continue;
+    const cs = getComputedStyle(ths[i]);
+    const fs = parseFloat(cs.fontSize) || 12;
+    let tw = 0;
+    for (const ch of (ths[i].textContent || '').trim()) tw += ch.charCodeAt(0) > 255 ? fs : fs * 0.62;
+    const padL = parseFloat(cs.paddingLeft) || 0;
+    const padR = parseFloat(cs.paddingRight) || 0;
+    fixedPx.set(i, Math.max(44, Math.ceil(tw + padL + padR + 2)));
+  }
+  // 初始比例：优先上次保存的比例；旧版 px 记录折算成比例；否则按当前渲染宽度归一化到 100%
+  let pcts = null;
+  try {
+    const raw = JSON.parse(localStorage.getItem('sb_colw_' + table.id) || 'null');
+    if (Array.isArray(raw) && raw.length === n && raw.every((x) => Number(x) > 0)) {
+      const sum = raw.reduce((a, b) => a + Number(b), 0) || 1;
+      pcts = raw.map((x) => Number(x) / sum * 100);
+    } else if (raw && typeof raw === 'object') {
+      const ws = ths.map((th, i) => Math.max(20, Number(raw[i]) || th.offsetWidth || 1));
+      const sum = ws.reduce((a, b) => a + b, 0) || 1;
+      pcts = ws.map((w) => w / sum * 100);
+    }
+  } catch (e) {}
+  if (!pcts) {
+    const ws = ths.map((th, i) => Math.max(20, fixedPx.get(i) || th.offsetWidth || 0));
+    const sum = ws.reduce((a, b) => a + b, 0) || 1;
+    pcts = ws.map((w) => w / sum * 100);
+  }
+  if (fixedPx.size) {
+    const twAll = table.offsetWidth || 1;
+    let fixedPct = 0;
+    fixedPx.forEach((px) => (fixedPct += (px / twAll) * 100));
+    let otherSum = 0;
+    for (let i = 0; i < n; i++) if (!fixedPx.has(i)) otherSum += pcts[i];
+    const avail = Math.max(10, 100 - fixedPct);
+    for (let i = 0; i < n; i++) {
+      if (fixedPx.has(i)) pcts[i] = (fixedPx.get(i) / twAll) * 100;
+      else if (otherSum > 0) pcts[i] = (pcts[i] / otherSum) * avail;
+    }
+  }
+  const cg = document.createElement('colgroup');
+  table.insertBefore(cg, table.firstChild);
+  const cols = ths.map((th, i) => {
+    const col = document.createElement('col');
+    cg.appendChild(col);
+    if (fixedPx.has(i)) {
+      col.style.width = fixedPx.get(i) + 'px';
+      return { col, th, pct: pcts[i], fixed: true };
+    }
+    col.style.width = pcts[i].toFixed(3) + '%';
+    const rz = document.createElement('div');
+    rz.className = 'col-resizer';
+    rz.title = '拖动改列宽，双击恢复自动';
+    th.appendChild(rz);
+    const minPctOf = (idx, tw) => ((idx === 0 || ths[idx].querySelector('input[type=checkbox]')) ? 26 : 42) / (tw || 1) * 100;
+    rz.addEventListener('mousedown', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const startX = ev.clientX;
+      const tw2 = table.offsetWidth || 1;
+      const start = cols.map((c) => c.pct);
+      rz.classList.add('drag');
+      const move = (e) => {
+        const d = (e.clientX - startX) / tw2 * 100;
+        const j = i < n - 1 ? i + 1 : i - 1;
+        if (fixedPx.has(j)) return;
+        let wi = start[i] + d;
+        let wj = start[j] - d;
+        const mi = minPctOf(i, tw2);
+        const mj = minPctOf(j, tw2);
+        if (wi < mi) { wi = mi; wj = start[i] + start[j] - mi; }
+        if (wj < mj) { wj = mj; wi = start[i] + start[j] - mj; }
+        cols[i].pct = wi;
+        cols[j].pct = wj;
+        cols[i].col.style.width = wi.toFixed(3) + '%';
+        cols[j].col.style.width = wj.toFixed(3) + '%';
+      };
+      const up = () => {
+        document.removeEventListener('mousemove', move);
+        document.removeEventListener('mouseup', up);
+        rz.classList.remove('drag');
+        try { localStorage.setItem('sb_colw_' + table.id, JSON.stringify(cols.map((c) => Number(c.pct.toFixed(3))))); } catch (e) {}
+      };
+      document.addEventListener('mousemove', move);
+      document.addEventListener('mouseup', up);
+    });
+    rz.addEventListener('dblclick', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      try { localStorage.removeItem('sb_colw_' + table.id); } catch (e) {}
+      table.querySelectorAll('.col-resizer').forEach((x) => x.remove());
+      const oldCg = table.querySelector('colgroup');
+      if (oldCg) oldCg.remove();
+      table.classList.remove('resizable');
+      delete table.dataset.resized;
+      setupTableResize(table);
+    });
+    return { col, th, pct: pcts[i] };
+  });
+  table.classList.add('resizable');
+  table.dataset.resized = '1';
+  table.style.minWidth = '';
+}
+
+function ensureTableResize() {
+  document.querySelectorAll('.table-wrap table').forEach((t) => {
+    try { setupTableResize(t); } catch (e) { /* 单张表失败不挡别的 */ }
+  });
+}
+
+
+// ---------------------------------------------------------------- 第 1 页：模型服务
+
+function statCard(label, value, unit, sub, pct, hot) {
+  return `<div class="stat">
+    <div class="label">${esc(label)}</div>
+    <div class="value mono">${value}${unit ? `<small>${esc(unit)}</small>` : ''}</div>
+    <div class="sub2">${esc(sub || '')}</div>
+    ${pct != null ? `<div class="bar"><i class="${hot ? 'hot' : ''}" style="width:${Math.max(0, Math.min(100, pct))}%"></i></div>` : ''}
+  </div>`;
+}
+
+let serviceSnapDirty = false;
+function engineOptions() {
+  const e = engineInfoCache || {};
+  const kb = e.kobold || {};
+  const st = e.strata || {};
+  return [
+    { key: 'llama', name: 'llama.cpp', ok: true, detail: (e.llama_bin || '').split('/').pop() || '' },
+    { key: 'kobold', name: 'KoboldCpp', ok: !!kb.installed, detail: kb.installed ? ((kb.ver || '') + (kb.cuda ? ' · CUDA' : ' · CPU')) : '未安装' },
+    { key: 'strata', name: 'Strata', ok: !!st.installed, detail: st.installed ? ('v' + (st.ver || '')) : '未安装' },
+    { key: 'basalt', name: 'Basalt', ok: !!e.basalt_bin, detail: e.basalt_bin ? '已找到' : '未找到' },
+  ];
+}
+
+function closeEngPop() {
+  const pop = $('eng-pop');
+  if (pop) pop.classList.add('hidden');
+}
+
+function openRowEngineMenu(i, btn) {
+  const m = modelRowsShown[i];
+  if (!m) return;
+  const pop = $('eng-pop');
+  const opts = engineOptions();
+  pop.innerHTML = opts
+    .map((o) => {
+      const st = o.detail ? `<span class="st">${esc(o.detail)}</span>` : '';
+      return `<button type="button" class="sel-item${o.key === m.engine ? ' on' : ''}" data-eng="${o.key}" ${o.ok ? '' : 'disabled'} title="${esc(o.ok ? '用 ' + o.name + ' 启动这个模型' : o.name + ' 不能启动（' + o.detail + '）')}"><span>${esc(o.name)}</span>${st}</button>`;
+    })
+    .join('');
+  const r = btn.getBoundingClientRect();
+  pop.style.left = Math.max(8, Math.min(window.innerWidth - 260, r.left)) + 'px';
+  pop.style.top = Math.min(window.innerHeight - 190, r.bottom + 4) + 'px';
+  pop.classList.remove('hidden');
+  pop.querySelectorAll('.sel-item').forEach((b) => b.addEventListener('click', async (ev) => {
+    ev.stopPropagation();
+    if (b.disabled) return;
+    const key = b.dataset.eng;
+    closeEngPop();
+    if (key === m.engine) return;
+    const r2 = await call('model_engine_set', { model_id: m.model_id || m.family || m.file, engine: key });
+    toast(r2.msg, r2.ok);
+    refreshService();
+  }));
+}
+
+async function refreshService() {
+  const res = await call('snapshot', {});
+  snapCache = res;
+  paintSidebar(res);
+  const g = (res.gpu.gpus || [])[0];
+  const svcs = res.services || [];
+  const remotes = res.remote_models || [];
+  const remoteOf = (port) => remotes.find((x) => Number(x.port) === Number(port)) || null;
+  const svcDisp = (x) => {
+    if (x.engine === 'remote') {
+      const rm = remoteOf(x.port);
+      return (rm && (rm.label || rm.model)) || x.file || '远程模型';
+    }
+    return ':' + x.port;
+  };
+  $('side-services').textContent = '服务：' + (svcs.length ? svcs.map(svcDisp).join(' ') : '无');
+  const rows = res.models || [];
+  const usable = rows.filter((m) => m.usable).length;
+  const cards = [];
+  const cpu = res.cpu || {};
+  const cp = Number(cpu.percent || 0);
+  cards.push(statCard('CPU', cp.toFixed(0), '%', `${cpu.cores || '?'} 核 ${cpu.threads || '?'} 线程 · ${(cpu.model || 'CPU').slice(0, 30)}`, cp, cp >= 90));
+  const ramT = res.gpu.ram_total_mib || 0;
+  const ramU = res.gpu.ram_used_mib || 0;
+  const ramPct = ramT ? (ramU / ramT) * 100 : 0;
+  if (ramT > 0) {
+    cards.push(statCard('内存占用', fmt(ramU), '/ ' + fmt(ramT) + ' MiB', `可用 ${fmt(Math.max(0, ramT - ramU))} MiB · ${ramPct.toFixed(0)}%`, ramPct, ramPct >= 90));
+  } else cards.push(statCard('内存占用', '—', '', '读不到内存信息', 0, false));
+  if (g) {
+    const pct = g.total_mib ? (g.used_mib / g.total_mib) * 100 : 0;
+    cards.push(statCard('显存占用', fmt(g.used_mib), '/ ' + fmt(g.total_mib) + ' MiB', `${g.name} · 空闲 ${fmt(g.free_mib)} MiB`, pct, pct >= 90));
+  } else cards.push(statCard('显存占用', '—', '', res.gpu.note || '探不到显卡', 0, false));
+  cards.push(statCard('本地模型', String(rows.length), '个', `可用文本模型 ${usable} 个`, null, false));
+  cards.push(statCard('可用服务', String(svcs.length), '个', svcs.length ? svcs.map(svcDisp).join(' ') : '本软件 state 为空', null, false));
+  if ($('stat-cards')) $('stat-cards').innerHTML = cards.join('');
+
+  const e = res.engines;
+  engineInfoCache = e;
+
+  $('svc-count').textContent = `本软件起的：${svcs.length}`;
+  if (!svcs.length) {
+    $('services').innerHTML = '<div class="empty">本软件 state 里没有服务<br/>旧界面起的服务不在这里（按规矩不碰）</div>';
+  } else {
+    $('services').innerHTML = svcs
+      .map(
+        (s) => {
+          let badgeCls = 'warn';
+          let badgeTxt = '未就绪';
+          if (s.ready && s.busy) {
+            badgeTxt = '繁忙';
+          } else if (s.ready) {
+            badgeCls = 'ok';
+            badgeTxt = '空闲';
+          }
+          const rm = s.engine === 'remote' ? remoteOf(s.port) : null;
+          const head = s.engine === 'remote'
+            ? `${esc((rm && (rm.label || rm.model)) || s.file || '远程模型')}${rm && rm.model ? ' <span class="badge dim">' + esc(rm.model) + '</span>' : ''}`
+            : `:${s.port} · ${esc(s.file)} ${s.alias ? '（' + esc(s.alias) + '）' : ''}`;
+          const meta = s.engine === 'remote'
+            ? `远程模型 · ${esc((rm && rm.provider_name) || s.alias || '厂商')}${s.ctx ? ' · 上下文 ' + esc(ctxLabel(s.ctx)) : ''}`
+            : `${esc(s.engine)} · ctx ${s.ctx}${s.ngl !== undefined ? ' · -ngl ' + s.ngl : ''}${s.cache ? ' · KV ' + esc(s.cache) : ''} · 显存 ${s.vram_mib} MiB · 槽 ${s.ctx_used}/${s.ctx_slots}${s.busy ? ' · 生成中' : ''} · pid ${s.pid}`;
+          return `<div class="svc">
+        <div style="min-width:0">
+          <div class="file mono">${head} <span class="badge ${badgeCls}">${badgeTxt}</span></div>
+          <div class="meta mono">${meta}</div>
+        </div>
+        <div class="ops">${s.engine === 'remote' ? '<span class="badge ok">远程</span>' : `<button class="ibtn ibtn-sm" data-svclog="${s.port}" data-tip="查看日志\n\n看服务 :${s.port} 的 llama-server 日志" title="日志">${ICONS.log}</button>
+        <button class="ibtn ibtn-sm ibtn-danger" data-svcstop="${s.port}" data-tip="停止服务\n\n停止 :${s.port} 的模型服务并释放显存" title="停止">${ICONS.stop}</button>`}</div></div>`;
+        }
+      )
+      .join('');
+    document.querySelectorAll('[data-svcstop]').forEach((b) =>
+      b.addEventListener('click', async () => {
+        if (!(await confirmBox('停止服务', `停止 :${b.dataset.svcstop} 的模型服务？`))) return;
+        const r = await call('service_stop', { port: Number(b.dataset.svcstop) });
+        toast(r.msg, r.ok);
+        refreshService();
+      })
+    );
+    document.querySelectorAll('[data-svclog]').forEach((b) =>
+      b.addEventListener('click', () => {
+        curLogKey = 'srv:' + b.dataset.svclog;
+        showPage('logs');
+      })
+    );
+  }
+
+  // 模型表：每行自带 推荐引擎 / 自动预估显存 / 判定 / ctx 端口 / 运行·停止·日志·实测·设默认
+  // 正在输入行内输入框时先不重画表格（每 3 秒刷新会把正在敲的字冲掉）
+  const _ae = document.activeElement;
+  const editingRow = _ae && _ae.tagName === 'INPUT' && _ae.closest && _ae.closest('#models');
+  if (!editingRow) {
+  const prefs = res.prefs || {};
+  const ctxDef = prefs.ctx_default || {};
+  const profiles = res.profiles || {};
+  const filter = ($('model-filter').value || '').trim().toLowerCase();
+  const showAux = $('aux-chk').checked;
+  const qsel = $('quant-sel');
+  const quants = res.quants || [];
+  const qcur = prefs.quant_pref || '';
+  if (document.activeElement !== qsel) {
+    qsel.innerHTML = '<option value="">自动（最高质量）</option>' + quants.concat(qcur && !quants.includes(qcur) ? [qcur] : []).map((q) => `<option value="${esc(q)}">${esc(q)}</option>`).join('');
+    qsel.value = qcur;
+  }
+  const ksel = $('kv-sel');
+  if (document.activeElement !== ksel) ksel.value = prefs.kv_cache || 'f16';
+
+  const shown = rows.filter((m) => (showAux || !m.intermediate) && (!filter || ((m.model_id || '') + ' ' + (m.family || '') + ' ' + (m.engine_label || '')).toLowerCase().includes(filter)));
+  modelRowsShown = shown;
+  const force = $('force-chk').checked;
+  $('model-count').textContent = `${shown.length}/${rows.length} 行 / 扫到 ${res.model_count} 个文件`;
+  const tb = $('models').querySelector('tbody');
+  tb.innerHTML = shown.map((m, i) => {
+    const stem = (m.file || '').replace(/\.(gguf|strata|basalt)$/i, '');
+    const prof = profiles[m.family] || profiles[stem] || profiles[m.file] || null;
+    const gb = m.size ? (m.size / 1024 / 1024 / 1024).toFixed(2) : '—';
+    const meas = prof ? `${prof.max || '—'} / ${prof.rec || '—'}` : '—';
+    const draft = modelDrafts[m.path] || {};
+    const ctxLocked = !!m.ctx_locked;
+    const modelId = m.model_id || m.family || (m.file || '').replace(/^.*\//, '').replace(/\.(gguf|strata|basalt)$/i, '');
+    const ctxDefVal = Math.round((ctxLocked && m.ctx_lock) || m.ctx_default || (m.train_ctx ? Math.min(m.train_ctx, 32768) : 8192));
+    const ctxVal = draft.ctx !== undefined && !ctxLocked ? draft.ctx : ctxDefVal;
+    const portLocked = !!m.port_locked;
+    const portDefVal = m.running ? m.running_port : (portLocked && m.port_lock ? m.port_lock : (m.suggest != null ? m.suggest : 8080));
+    const portVal = draft.port !== undefined && !portLocked ? draft.port : portDefVal;
+    const running = !!m.running;
+    const couldRun = !!m.fit_ok || force;
+    const startDisabled = running || !couldRun || !(Number(ctxVal || 0) >= 512);
+    const fitTip = `${m.fit_why || ''}\n${m.fit_basis || ''}${m.fit_ok ? '' : '\n勾「强行启动」可忽略判定，但可能把系统挤死'}`;
+    const ops = [
+      `<button class="ibtn ibtn-sm ibtn-primary" data-row-start="${i}" ${startDisabled ? 'disabled' : ''} data-tip="${esc('启动服务\n\n按本行 ctx/端口 与所选引擎 ' + (m.engine_label || m.engine) + ' 启动；判定：' + (m.fit_ok ? '可启动' : '装不下'))}" title="运行">${ICONS.play_}</button>`,
+      `<button class="ibtn ibtn-sm" data-row-log="${i}" ${running ? '' : 'disabled'} data-tip="查看日志\n\n看这个模型服务的日志" title="日志">${ICONS.log}</button>`,
+      `<button class="ibtn ibtn-sm" data-row-bench="${i}" data-tip="实测 ctx\n\n自动逐档实测这个模型的 ctx 上限与推荐值（测完释放显存）" title="实测 ctx">${ICONS.gauge}</button>`,
+      (() => {
+        const autoDisabled = !m.autostart && !m.fit_ok && !m.running;
+        const tip = m.autostart
+          ? '已设为随软件启动\n\n每次启动软件（含开机自启）都会自动启动这个模型；点击取消'
+          : autoDisabled
+            ? '显存判定装不下，不能设为随软件启动\n\n' + (m.fit_why || '')
+            : '设为随软件启动\n\n每次启动软件（含开机自启）自动启动这个模型；会先按显存算能不能放下（含其他随软件启动模型）；Basalt 自启动按内存约 90% 预留';
+        return `<button class="ibtn ibtn-sm${m.autostart ? ' on' : ''}" data-row-autostart="${i}" ${autoDisabled ? 'disabled' : ''} data-tip="${esc(tip)}" title="随软件启动">${ICONS.power}</button>`;
+      })(),
+      `<button class="ibtn ibtn-sm ibtn-danger" data-row-stop="${i}" ${running ? '' : 'disabled'} data-tip="${esc('停止服务\n\n' + (running ? '停止 :' + m.running_port + ' 的模型服务' : '这个模型没有在跑'))}" title="停止">${ICONS.stop}</button>`,
+    ].join('');
+    return `<tr data-model="${i}" class="${running ? 'running' : ''}">
+      <td class="mono" title="${esc(modelId)}">${running ? `<span class="badge ok run-badge">:${m.running_port} 运行中</span> ` : ''}${esc(modelId)}</td>
+      <td class="num">${gb}</td>
+      <td class="num"><div class="inp-lock"><input class="row-ctx${ctxLocked ? ' locked' : ''}" data-i="${i}" type="number" min="512" step="1024" value="${esc(String(ctxVal))}" ${ctxLocked ? 'readonly' : ''} title="${ctxLocked ? 'ctx 已锁定，点锁解锁后可改' : '启动 ctx（改完回车/失焦按新值重算显存判定）'}"><button class="lock-btn${ctxLocked ? ' on' : ''}" data-lock-ctx="${i}" data-tip="${esc(ctxLocked ? '解锁 ctx\n\n解锁后这一行的 ctx 才能修改' : '锁定 ctx\n\n把当前 ctx 锁住，不被默认值/实测覆盖')}" title="锁定/解锁 ctx">${ctxLocked ? ICONS.lock : ICONS.unlock}</button></div></td>
+      <td class="num"><div class="inp-lock"><input class="row-port${portLocked ? ' locked' : ''}" data-i="${i}" type="number" min="1" max="65535" value="${esc(String(portVal))}" ${portLocked ? 'readonly' : ''} title="${portLocked ? '端口已锁定为 ' + portVal + '，点锁解锁后可改' : '启动端口'}"><button class="lock-btn${portLocked ? ' on' : ''}" data-lock-port="${i}" data-tip="${esc(portLocked ? '解锁端口\n\n解锁后这一行的端口才能修改' : '锁定端口\n\n把当前端口锁住；启动时后端也按锁定端口校验')}" title="锁定/解锁端口">${portLocked ? ICONS.lock : ICONS.unlock}</button></div></td>
+      <td><button type="button" class="sel-btn row-eng-btn" data-row-eng="${i}" title="选择这个模型使用的引擎（记住上一次选择）">${esc(m.engine_label || m.engine || 'llama.cpp')}</button></td>
+      <td class="num mono row-need" title="${esc(fitTip)}">${fmt(m.need_mib)} MiB</td>
+      <td class="row-verdict ctr" title="${esc(fitTip)}">${m.fit_ok ? '<span class="badge ok">可启动</span>' : `<span class="badge bad">装不下</span>${force ? '<span class="badge warn">强行</span>' : ''}`}</td>
+      <td class="mono">${meas}</td>
+      <td class="row-ops"><div class="ops">${ops}</div></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="9" class="empty">没有模型</td></tr>';
+  bindModelRowHandlers(tb, shown);
+  const notes = [];
+  if (res.notes.state) notes.push('state：' + res.notes.state);
+  if (res.notes.prefs) notes.push('prefs：' + res.notes.prefs);
+  notes.push('数据目录：' + res.root.data_dir + ' ｜ 作品目录：' + (prefs.novel_root || ''));
+  notes.push('显存空闲 ' + fmt(g ? g.free_mib : 0) + ' MiB · 判定口径：llama.cpp 实测档案/公式、Strata/Basalt 专用口径；装不下的行运行键置黑');
+  $('notes').textContent = notes.join(' ｜ ');
+  setTimeout(ensureTableResize, 0);
+  }
+  renderRemoteModels(res);
+}
+
+const PROVIDER_LOGOS = {
+  openai: "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\">\n  <g transform=\"translate(1 1.097626) scale(0.916667)\">\n    <svg x=\"0\" y=\"0\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" overflow=\"visible\" fill=\"currentColor\" fill-rule=\"evenodd\"><path d=\"M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z\"></path></svg>\n  </g>\n</svg>",
+  anthropic: '<svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#f59e0b" stroke-width="2" stroke-linecap="round"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.6 5.6l3.5 3.5M14.9 14.9l3.5 3.5M18.4 5.6l-3.5 3.5M9.1 14.9l-3.5 3.5"/></g><circle cx="12" cy="12" r="2.2" fill="#f59e0b"/></svg>',
+  google: "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\">\n  <g transform=\"translate(0 0) scale(1)\">\n    <svg x=\"0\" y=\"0\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" overflow=\"visible\"><path d=\"M23 12.245c0-.905-.075-1.565-.236-2.25h-10.54v4.083h6.186c-.124 1.014-.797 2.542-2.294 3.569l-.021.136 3.332 2.53.23.022C21.779 18.417 23 15.593 23 12.245z\" fill=\"#4285F4\"></path><path d=\"M12.225 23c3.03 0 5.574-.978 7.433-2.665l-3.542-2.688c-.948.648-2.22 1.1-3.891 1.1a6.745 6.745 0 01-6.386-4.572l-.132.011-3.465 2.628-.045.124C4.043 20.531 7.835 23 12.225 23z\" fill=\"#34A853\"></path><path d=\"M5.84 14.175A6.65 6.65 0 015.463 12c0-.758.138-1.491.361-2.175l-.006-.147-3.508-2.67-.115.054A10.831 10.831 0 001 12c0 1.772.436 3.447 1.197 4.938l3.642-2.763z\" fill=\"#FBBC05\"></path><path d=\"M12.225 5.253c2.108 0 3.529.892 4.34 1.638l3.167-3.031C17.787 2.088 15.255 1 12.225 1 7.834 1 4.043 3.469 2.197 7.062l3.63 2.763a6.77 6.77 0 016.398-4.572z\" fill=\"#EB4335\"></path></svg>\n  </g>\n</svg>",
+  deepseek: "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\">\n  <g transform=\"translate(0.999954 1.155738) scale(0.916648)\">\n    <svg x=\"0\" y=\"0\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" overflow=\"visible\"><path d=\"M23.748 4.482c-.254-.124-.364.113-.512.234-.051.039-.094.09-.137.136-.372.397-.806.657-1.373.626-.829-.046-1.537.214-2.163.848-.133-.782-.575-1.248-1.247-1.548-.352-.156-.708-.311-.955-.65-.172-.241-.219-.51-.305-.774-.055-.16-.11-.323-.293-.35-.2-.031-.278.136-.356.276-.313.572-.434 1.202-.422 1.84.027 1.436.633 2.58 1.838 3.393.137.093.172.187.129.323-.082.28-.18.552-.266.833-.055.179-.137.217-.329.14a5.526 5.526 0 01-1.736-1.18c-.857-.828-1.631-1.742-2.597-2.458a11.365 11.365 0 00-.689-.471c-.985-.957.13-1.743.388-1.836.27-.098.093-.432-.779-.428-.872.004-1.67.295-2.687.684a3.055 3.055 0 01-.465.137 9.597 9.597 0 00-2.883-.102c-1.885.21-3.39 1.102-4.497 2.623C.082 8.606-.231 10.684.152 12.85c.403 2.284 1.569 4.175 3.36 5.653 1.858 1.533 3.997 2.284 6.438 2.14 1.482-.085 3.133-.284 4.994-1.86.47.234.962.327 1.78.397.63.059 1.236-.03 1.705-.128.735-.156.684-.837.419-.961-2.155-1.004-1.682-.595-2.113-.926 1.096-1.296 2.746-2.642 3.392-7.003.05-.347.007-.565 0-.845-.004-.17.035-.237.23-.256a4.173 4.173 0 001.545-.475c1.396-.763 1.96-2.015 2.093-3.517.02-.23-.004-.467-.247-.588zM11.581 18c-2.089-1.642-3.102-2.183-3.52-2.16-.392.024-.321.471-.235.763.09.288.207.486.371.739.114.167.192.416-.113.603-.673.416-1.842-.14-1.897-.167-1.361-.802-2.5-1.86-3.301-3.307-.774-1.393-1.224-2.887-1.298-4.482-.02-.386.093-.522.477-.592a4.696 4.696 0 011.529-.039c2.132.312 3.946 1.265 5.468 2.774.868.86 1.525 1.887 2.202 2.891.72 1.066 1.494 2.082 2.48 2.914.348.292.625.514.891.677-.802.09-2.14.11-3.054-.614zm1-6.44a.306.306 0 01.415-.287.302.302 0 01.2.288.306.306 0 01-.31.307.303.303 0 01-.304-.308zm3.11 1.596c-.2.081-.399.151-.59.16a1.245 1.245 0 01-.798-.254c-.274-.23-.47-.358-.552-.758a1.73 1.73 0 01.016-.588c.07-.327-.008-.537-.239-.727-.187-.156-.426-.199-.688-.199a.559.559 0 01-.254-.078c-.11-.054-.2-.19-.114-.358.028-.054.16-.186.192-.21.356-.202.767-.136 1.146.016.352.144.618.408 1.001.782.391.451.462.576.685.914.176.265.336.537.445.848.067.195-.019.354-.25.452z\" fill=\"#4D6BFE\"></path></svg>\n  </g>\n</svg>",
+  qwen: "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\">\n  <g transform=\"translate(-2.740277 -2.760053) scale(0.97112)\">\n    <svg x=\"0\" y=\"0\" width=\"30\" height=\"30\" viewBox=\"0 0 30 30\" overflow=\"visible\" fill=\"none\">\n      <path d=\"M20.066779580078126,6.704096893242188L24.069069580078125,9.021130073242187C24.462869580078127,9.248750073242189,24.462869580078127,9.819960073242187,24.069069580078125,10.049730073242188L15.178419580078124,15.199170073242188L10.290069580078125,12.366760073242187L20.066779580078126,6.7019500732421875L20.066779580078126,6.704096893242188Z\" fill=\"#AB9BFF\"/>\n      <path d=\"M15.176703896484375,15.199005126953125L20.067193896484376,18.031415126953124L10.288343896484374,23.694075126953123L5.399993896484375,20.863815126953124L15.176703896484375,15.199005126953125Z\" fill=\"#00EBD2\"/>\n      <path d=\"M24.957269580078126,20.863451635742187L20.068919580078123,18.031051635742188L10.290069580078125,23.693711635742186L15.178419580078124,26.526121635742186L24.957269580078126,20.863451635742187Z\" fill=\"#00CFCA\"/>\n      <path d=\"M5.399993896484375,9.536681948242187L10.288343896484374,12.366941948242188L20.067193896484376,6.704281948242187L15.176703896484375,3.8718719482421875\" fill=\"#7347FF\"/>\n      <path d=\"M10.290069580078125,12.366729736328125L10.290069580078125,18.031539736328124L15.178419580078124,15.199139736328124L10.290069580078125,12.366729736328125Z\" fill=\"#1C54E4\"/>\n      <path d=\"M24.9420383203125,16.212451823242187L24.9548783203125,20.86369882324219L20.0665283203125,18.031288823242186L24.0538283203125,15.701374023242188C24.4476383203125,15.471603823242187,24.9420383203125,15.755058823242187,24.9420383203125,16.212451823242187Z\" fill=\"#00EBD2\"/>\n      <path d=\"M5.399993896484375,9.536422729492188L10.288343896484374,12.366682729492187L10.288343896484374,18.031492729492186L5.399993896484375,20.863922729492188L5.399993896484375,9.536422729492188Z\" fill=\"#0423DB\"/>\n    </svg>\n  </g>\n</svg>",
+  moonshot: "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\">\n  <g transform=\"translate(-2.177711 1.407629) scale(1.059237)\">\n    <svg x=\"0\" y=\"0\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" overflow=\"visible\"><path d=\"M21.846 0a1.923 1.923 0 110 3.846H20.15a.226.226 0 01-.227-.226V1.923C19.923.861 20.784 0 21.846 0z\" fill=\"#1783FF\"></path><path d=\"M11.065 11.199l7.257-7.2c.137-.136.06-.41-.116-.41H14.3a.164.164 0 00-.117.051l-7.82 7.756c-.122.12-.302.013-.302-.179V3.82c0-.127-.083-.23-.185-.23H3.186c-.103 0-.186.103-.186.23V19.77c0 .128.083.23.186.23h2.69c.103 0 .186-.102.186-.23v-3.25c0-.069.025-.135.069-.178l2.424-2.406a.158.158 0 01.205-.023l6.484 4.772a7.677 7.677 0 003.453 1.283c.108.012.2-.095.2-.23v-3.06c0-.117-.07-.212-.164-.227a5.028 5.028 0 01-2.027-.807l-5.613-4.064c-.117-.078-.132-.279-.028-.381z\" fill=\"currentColor\"></path></svg>\n  </g>\n</svg>",
+  zhipu: "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\">\n  <g transform=\"translate(1 1) scale(0.916667)\">\n    <svg x=\"0\" y=\"0\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" overflow=\"visible\" fill=\"currentColor\" fill-rule=\"evenodd\"><path d=\"M12.105 2L9.927 4.953H.653L2.83 2h9.276zM23.254 19.048L21.078 22h-9.242l2.174-2.952h9.244zM24 2L9.264 22H0L14.736 2H24z\"></path></svg>\n  </g>\n</svg>",
+  minimax: "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\">\n  <g transform=\"translate(1 0.999986) scale(0.916667)\">\n    <svg x=\"0\" y=\"0\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" overflow=\"visible\"><defs><linearGradient id=\"lobe-icons-minimax-_R_0_\" x1=\"0%\" x2=\"100.182%\" y1=\"50.057%\" y2=\"50.057%\"><stop offset=\"0%\" stop-color=\"#E2167E\"></stop><stop offset=\"100%\" stop-color=\"#FE603C\"></stop></linearGradient></defs><path d=\"M16.278 2c1.156 0 2.093.927 2.093 2.07v12.501a.74.74 0 00.744.709.74.74 0 00.743-.709V9.099a2.06 2.06 0 012.071-2.049A2.06 2.06 0 0124 9.1v6.561a.649.649 0 01-.652.645.649.649 0 01-.653-.645V9.1a.762.762 0 00-.766-.758.762.762 0 00-.766.758v7.472a2.037 2.037 0 01-2.048 2.026 2.037 2.037 0 01-2.048-2.026v-12.5a.785.785 0 00-.788-.753.785.785 0 00-.789.752l-.001 15.904A2.037 2.037 0 0113.441 22a2.037 2.037 0 01-2.048-2.026V18.04c0-.356.292-.645.652-.645.36 0 .652.289.652.645v1.934c0 .263.142.506.372.638.23.131.514.131.744 0a.734.734 0 00.372-.638V4.07c0-1.143.937-2.07 2.093-2.07zm-5.674 0c1.156 0 2.093.927 2.093 2.07v11.523a.648.648 0 01-.652.645.648.648 0 01-.652-.645V4.07a.785.785 0 00-.789-.78.785.785 0 00-.789.78v14.013a2.06 2.06 0 01-2.07 2.048 2.06 2.06 0 01-2.071-2.048V9.1a.762.762 0 00-.766-.758.762.762 0 00-.766.758v3.8a2.06 2.06 0 01-2.071 2.049A2.06 2.06 0 010 12.9v-1.378c0-.357.292-.646.652-.646.36 0 .653.29.653.646V12.9c0 .418.343.757.766.757s.766-.339.766-.757V9.099a2.06 2.06 0 012.07-2.048 2.06 2.06 0 012.071 2.048v8.984c0 .419.343.758.767.758.423 0 .766-.339.766-.758V4.07c0-1.143.937-2.07 2.093-2.07z\" fill=\"url(#lobe-icons-minimax-_R_0_)\" fill-rule=\"nonzero\"></path></svg>\n  </g>\n</svg>",
+  siliconflow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" d="M3 8c3-3 6 3 9 0s6 3 9 0M3 12c3-3 6 3 9 0s6 3 9 0M3 16c3-3 6 3 9 0s6 3 9 0"/></svg>',
+  openrouter: "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\">\n  <g transform=\"translate(0.999084 0.68034) scale(0.91672)\">\n    <svg x=\"0\" y=\"0\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" overflow=\"visible\"><path d=\"M18.654 3.87a5.087 5.087 0 110 10.174L23.7 19.09c.64.641.187 1.737-.72 1.737H8.48a8.479 8.479 0 010-16.958h10.175zM8.479 7.26a5.087 5.087 0 100 10.176 5.087 5.087 0 000-10.175z\" fill=\"#C8FF00\"></path></svg>\n  </g>\n</svg>",
+  xai: '<svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></g></svg>',
+  groq: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f59e0b" d="M13.5 2.5L5 13h5l-1 8.5L18.5 10h-5z"/></svg>',
+  custom: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linejoin="round" d="M12 3l7 4v9l-7 4-7-4V7z"/><path fill="none" stroke="#cbd5e1" stroke-width="1.8" stroke-linejoin="round" d="M12 12l7-4M12 12v8M12 12L5 8"/></svg>',
+};
+
+function outLabel(v) {
+  const n = Number(v) || 0;
+  if (n >= 1024 && n % 1024 === 0) return (n / 1024) + 'K';
+  if (n >= 1000) return Math.round(n / 1000) + 'K';
+  return String(n);
+}
+
+function ctxLabel(v) {
+  const n = Number(v) || 0;
+  if (n >= 1000000 && n % 1000000 === 0) return (n / 1000000) + 'M';
+  if (n >= 1000) return Math.round(n / 1000) + 'K';
+  return String(n);
+}
+
+function providerLogo(provider, name) {
+  const key = String(provider || '').toLowerCase();
+  const svg = PROVIDER_LOGOS[key] || PROVIDER_LOGOS.custom;
+  const title = name || provider || '厂商';
+  return `<span class="prov-logo" title="${esc(title)}" aria-label="${esc(title)}">${svg}</span>`;
+}
+
+function renderRemoteModels(res) {
+  const table = $('remote-models-table');
+  if (!table) return;
+  const tb = table.querySelector('tbody');
+  const list = (res && res.remote_models) || [];
+  const cnt = $('remote-count');
+  if (cnt) cnt.textContent = `${list.length} 个远程模型`;
+  const providers = (res && res.remote_providers) || (snapCache && snapCache.remote_providers) || [];
+  const ctxOptsOf = (p) => {
+    const raw = Array.isArray(p.ctx_options) && p.ctx_options.length ? p.ctx_options : [128000, 200000, 400000, 1000000];
+    return [...new Set(raw.map(Number).filter((n) => n > 0))].sort((a, b) => a - b);
+  };
+  tb.innerHTML = list.map((m) => {
+    const prov = providers.find((x) => x.id === m.provider) || {};
+    const ctxList = [...new Set(ctxOptsOf(prov).concat([Number(m.ctx) || 0]).filter((n) => n > 0))].sort((a, b) => a - b);
+    const ctxSel = `<select class="row-sel" data-remote-ctx="${esc(m.id || m.port)}">${ctxList.map((v) => `<option value="${v}" ${Number(v) === Number(m.ctx) ? 'selected' : ''}>${esc(ctxLabel(v))}</option>`).join('')}</select>`;
+    const maxList = [...new Set([4096, 8192, 16384, 32768, 65536, 131072].concat([Number(m.max_out) || 0]).filter((n) => n > 0))].sort((a, b) => a - b);
+    const maxSel = `<select class="row-sel" data-remote-max-out="${esc(m.id || m.port)}">${maxList.map((v) => `<option value="${v}" ${Number(v) === Number(m.max_out) ? 'selected' : ''}>${esc(outLabel(v))}</option>`).join('')}</select>`;
+    const reach = m.reachable === true ? '<span class="badge ok">可达</span>' : m.reachable === false ? '<span class="badge bad">不可达</span>' : '<span class="badge warn">测试中</span>';
+    return `<tr data-remote-row="${esc(m.id || m.port)}" class="remote-row">
+      <td title="${esc(m.label || '')}">${esc(m.label || m.model || '—')}</td>
+      <td class="mono" title="${esc(m.model || '')}">${esc(m.model || '—')}</td>
+      <td class="ctr">${providerLogo(m.provider, m.provider_name || m.provider)}</td>
+      <td class="num">${ctxSel}</td>
+      <td class="num">${maxSel}</td>
+      <td class="ctr" title="${esc(m.reach_msg || '')}">${reach}</td>
+      <td class="mono" title="API Key 加密保存"><div class="key-cell">
+        <span class="key-mask">${m.has_key ? esc(m.key_masked || '****') : '<span class="muted">未设置</span>'}</span>
+        <button class="ibtn ibtn-xs" data-remote-key-edit="${esc(m.id || m.port)}" data-tip="查看/修改 API Key\n\n点开查看当前 API Key，也可直接修改；修改后测试连接通过再保存" title="查看/修改 API Key">${ICONS.edit}</button>
+      </div></td>
+      <td class="row-ops"><div class="ops">
+        <button class="ibtn ibtn-sm ibtn-danger" data-remote-del="${esc(m.id || m.port)}" data-tip="删除远程模型\n\n只删本机保存的厂商配置，不会删除厂商侧模型" title="删除远程模型">${ICONS.del}</button>
+      </div></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8" class="empty">还没有远程模型。点「＋ 添加远程模型」选择厂商并填写模型与 API Key。</td></tr>';
+  const remoteOfId = (id) => list.find((x) => String(x.id) === String(id) || String(x.port) === String(id)) || {};
+  tb.querySelectorAll('[data-remote-key-edit]').forEach((b) => b.addEventListener('click', async (ev) => {
+    ev.stopPropagation();
+    const m = remoteOfId(b.dataset.remoteKeyEdit);
+    const g = await call('remote_key_get', { id: b.dataset.remoteKeyEdit });
+    if (!g.ok) return toast(g.msg || '读取 API Key 失败', false);
+    const curKey = g.key || '';
+    const html = `<div id="rk_root" data-provider="${esc(m.provider || '')}" data-model="${esc(m.model || '')}" data-base="${esc(m.base_url || '')}">
+      <div class="mf"><span>API Key（可直接查看/复制/修改；保存后 AES-256-GCM 加密）</span><textarea id="rk_key" rows="3" class="mono" placeholder="粘贴 API Key">${esc(curKey)}</textarea></div>
+      <div class="mf"><span>连通性测试</span><div class="mf-inline"><button type="button" class="btn-ghost small" id="rk_test">测试连接</button><span id="rk_note" class="hint small">只查看可直接关闭；修改后先测试，通过后才能点确定</span></div></div>
+    </div>`;
+    const f = await modal('查看/修改 API Key · ' + (m.label || m.model || ''), html, [
+      { label: '取消', value: null, cls: 'btn-ghost' },
+      { label: '确定', cls: 'btn-primary', collectKind: 'remote_key_edit' },
+    ], { width: 680, height: 380, script: 'remote_key_edit' });
+    if (!f) return;
+    const nk = String(f.api_key || '').trim();
+    if (!nk) return toast('API Key 为空，未保存', false);
+    if (nk === curKey.trim()) return toast('没有修改 API Key', false);
+    const r = await call('remote_key_set', { id: b.dataset.remoteKeyEdit, api_key: nk, pre_tested: true });
+    toast(r.msg, r.ok);
+    refreshService();
+  }));
+  tb.querySelectorAll('[data-remote-ctx]').forEach((sel) => sel.addEventListener('change', async (ev) => {
+    ev.stopPropagation();
+    const r = await call('remote_ctx_set', { id: sel.dataset.remoteCtx, ctx: Number(sel.value) });
+    toast(r.msg, r.ok);
+    refreshService();
+  }));
+  tb.querySelectorAll('[data-remote-max-out]').forEach((sel) => sel.addEventListener('change', async (ev) => {
+    ev.stopPropagation();
+    const r = await call('remote_max_out_set', { id: sel.dataset.remoteMaxOut, max_out: Number(sel.value) });
+    toast(r.msg, r.ok);
+    refreshService();
+  }));
+  tb.querySelectorAll('[data-remote-del]').forEach((b) => b.addEventListener('click', async (ev) => {
+    ev.stopPropagation();
+    const m = remoteOfId(b.dataset.remoteDel);
+    if (!(await confirmBox('删除远程模型', `删除远程模型「${m.label || m.model || b.dataset.remoteDel}」？`))) return;
+    const r = await call('remote_remove', { id: b.dataset.remoteDel });
+    toast(r.msg, r.ok);
+    refreshService();
+  }));
+}
+
+let modelRowsShown = [];
+let modelDrafts = {};
+let selectedEngine = 'llama';
+let engineInfoCache = null;
+function bindModelRowHandlers(tb, shown) {
+  const inputOf = (i) => {
+    const tr = tb.querySelector(`tr[data-model="${i}"]`);
+    return {
+      tr,
+      ctx: Number((tr && tr.querySelector('.row-ctx') || {}).value || 0),
+      port: Number((tr && tr.querySelector('.row-port') || {}).value || 0),
+    };
+  };
+  tb.querySelectorAll('.row-ctx').forEach((inp) => {
+    const apply = async () => {
+      if (inp.readOnly) return;
+      const i = Number(inp.dataset.i);
+      const m = shown[i];
+      if (!m) return;
+      const tr = tb.querySelector(`tr[data-model="${i}"]`);
+      const raw = String(inp.value ?? '').trim();
+      const ctx = Number(raw || 0);
+      if (!raw || !(ctx >= 512)) {
+        const sb0 = tr.querySelector('[data-row-start]');
+        if (sb0) sb0.disabled = true;
+        return;
+      }
+      const fe = await call('model_feasible', { path: m.path, engine: m.engine, ctx, cache: $('kv-sel').value, moe: !!m.moe, moe_cache: 4096 });
+      if (!fe.ok) return;
+      m.fit_ok = fe.fit_ok; m.need_mib = fe.vram_mib; m.fit_why = fe.why; m.fit_basis = fe.basis;
+      const tip = `${fe.why || ''}\n${fe.basis || ''}`;
+      const needTd = tr.querySelector('.row-need');
+      if (needTd) { needTd.textContent = fmt(fe.vram_mib) + ' MiB'; needTd.title = tip; }
+      const vTd = tr.querySelector('.row-verdict');
+      const force = $('force-chk').checked;
+      if (vTd) { vTd.innerHTML = fe.fit_ok ? '<span class="badge ok">可启动</span>' : `<span class="badge bad">装不下</span>${force ? '<span class="badge warn">强行</span>' : ''}`; vTd.title = tip; }
+      const sb = tr.querySelector('[data-row-start]');
+      if (sb) sb.disabled = !!m.running || !(fe.fit_ok || force);
+    };
+    inp.addEventListener('input', () => {
+      const m = shown[Number(inp.dataset.i)];
+      if (m) { (modelDrafts[m.path] = modelDrafts[m.path] || {}).ctx = inp.value; }
+    });
+    inp.addEventListener('change', apply);
+    inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); inp.blur(); } });
+    inp.addEventListener('click', (ev) => ev.stopPropagation());
+  });
+  tb.querySelectorAll('.row-port').forEach((inp) => {
+    inp.addEventListener('input', () => {
+      const m = shown[Number(inp.dataset.i)];
+      if (m) { (modelDrafts[m.path] = modelDrafts[m.path] || {}).port = inp.value; }
+    });
+    inp.addEventListener('click', (ev) => ev.stopPropagation());
+  });
+  const lockToggle = async (kind, i, btn) => {
+    const m = shown[i];
+    if (!m) return;
+    const curLock = kind === 'port' ? !!m.port_locked : !!m.ctx_locked;
+    const key = m.model_id || m.family || m.file;
+    let r;
+    if (curLock) {
+      r = await call('model_lock_set', { file: key, kind, locked: false });
+    } else {
+      const inp = btn.closest('.inp-lock').querySelector('input');
+      const v = Number(inp.value || 0);
+      r = await call('model_lock_set', { file: key, kind, locked: true, value: v });
+    }
+    toast(r.msg, r.ok);
+    if (r.ok) refreshService();
+  };
+  tb.querySelectorAll('[data-lock-ctx]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); lockToggle('ctx', Number(b.dataset.lockCtx), b); }));
+  tb.querySelectorAll('[data-lock-port]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); lockToggle('port', Number(b.dataset.lockPort), b); }));
+  tb.querySelectorAll('[data-row-eng]').forEach((b) => b.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    openRowEngineMenu(Number(b.dataset.rowEng), b);
+  }));
+
+  tb.querySelectorAll('[data-row-start]').forEach((b) => b.addEventListener('click', async (ev) => {
+    ev.stopPropagation();
+    const i = Number(b.dataset.rowStart);
+    const m = shown[i];
+    if (!m) return;
+    const { ctx, port } = inputOf(i);
+    if (!(ctx >= 512)) return toast('ctx 至少 512', false);
+    if (!(port >= 1 && port <= 65535)) return toast('端口不对', false);
+    const force = $('force-chk').checked;
+    if (!m.fit_ok && !force) return toast('按当前显存判定装不下（' + (m.fit_why || '') + '）；勾「强行启动」可忽略', false);
+    const args = { path: m.path, port, ctx, ngl: m.embed ? 0 : 99, cache: $('kv-sel').value, engine: m.engine || 'llama', force, moe: !!m.moe, moe_cache: 4096 };
+    b.disabled = true;
+    toast(`正在启动 ${m.model_id || m.file}（引擎 ${m.engine_label || m.engine}，ctx ${ctx}，端口 ${port}）…`);
+    const r = await call('service_start', args);
+    toast(r.msg, r.ok);
+    refreshService();
+  }));
+  tb.querySelectorAll('[data-row-stop]').forEach((b) => b.addEventListener('click', async (ev) => {
+    ev.stopPropagation();
+    const m = shown[Number(b.dataset.rowStop)];
+    if (!m || !m.running_port) return;
+    if (!(await confirmBox('停止服务', `停止 :${m.running_port} 的 ${m.file}？`))) return;
+    const r = await call('service_stop', { port: m.running_port });
+    toast(r.msg, r.ok);
+    refreshService();
+  }));
+  tb.querySelectorAll('[data-row-log]').forEach((b) => b.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    const m = shown[Number(b.dataset.rowLog)];
+    if (!m || !m.running_port) return;
+    curLogKey = 'srv:' + m.running_port;
+    showPage('logs');
+  }));
+  tb.querySelectorAll('[data-row-bench]').forEach((b) => b.addEventListener('click', async (ev) => {
+    ev.stopPropagation();
+    const m = shown[Number(b.dataset.rowBench)];
+    if (!m) return;
+    const r = await call('bench_start', { model: m.path });
+    toast(r.msg, r.ok);
+    if (r.ok) pollBench();
+  }));
+  tb.querySelectorAll('[data-row-autostart]').forEach((b) => b.addEventListener('click', async (ev) => {
+    ev.stopPropagation();
+    const i = Number(b.dataset.rowAutostart);
+    const m = shown[i];
+    if (!m) return;
+    const { ctx, port } = inputOf(i);
+    const enabled = !m.autostart;
+    const r = await call('model_autostart_set', {
+      model_id: m.model_id || m.family || m.file,
+      path: m.path,
+      port: port || (m.port_locked && m.port_lock ? m.port_lock : (m.suggest || 8083)),
+      ctx: ctx || m.ctx_default || 8192,
+      engine: m.engine || 'llama',
+      enabled,
+    });
+    toast(r.msg, r.ok);
+    refreshService();
+  }));
+}
+
+function pollBench() {
+  clearInterval(benchTimer);
+  benchTimer = setInterval(async () => {
+    const bs = await call('bench_status', {});
+    const st = bs.status || {};
+    const note = bs.running ? (st.stage || '实测中…') : (st.done ? '实测结束' : '');
+    if ($('bench-mini')) $('bench-mini').textContent = note;
+    const rowOf = (o) => (o ? `ctx ${o.ctx}：显存 ${o.vram_mib} MiB，加载 ${o.load_s}s，出字「${o.out || ''}」` : '');
+    const rows = [];
+    const okPts = Array.isArray(st.ok_points) ? st.ok_points : (Array.isArray(st.ok) ? st.ok : []);
+    if (okPts.length) rows.push('已通过：\n' + okPts.map(rowOf).join('\n'));
+    if ((st.fail || []).length) rows.push('失败：\n' + st.fail.map((x) => `ctx ${x.ctx}：${x.why}`).join('\n'));
+    if ($('bench-rows')) $('bench-rows').textContent = rows.join('\n\n') || (st.stage || '—');
+    if (!bs.running) {
+      clearInterval(benchTimer);
+      const msg = st.error ? '实测结束：' + st.error + ' ' + (st.note || '') : `实测完成：最大 ctx ${st.max || 0}，推荐 ${st.rec || 0}`;
+      $('bench-mini').textContent = msg;
+      toast(msg, !st.error);
+      refreshService();
+    }
+  }, 1500);
+}
+
+// ---------------------------------------------------------------- 模型引擎管理标签
+let engJobTimer = null;
+async function loadEngines() {
+  const v = await call('engines_view', {});
+  const rows = v.engines || [];
+  const installed = rows.filter((e) => e.installed).length;
+  $('eng-sum').textContent = `已安装 ${installed}/${rows.length} 个 · llama.cpp 目标版本 ${v.llama_target_ver || '—'}`;
+  const tb = $('eng-table').querySelector('tbody');
+  tb.innerHTML = rows
+    .map((e) => {
+      const ops = [];
+      ops.push(`<button class="ibtn ibtn-sm" data-eng-check="${esc(e.key)}" data-tip="${esc('检查更新\n\n' + e.name + '：检查版本/更新源状态')}" title="检查更新">${ICONS.check}</button>`);
+      if (e.can_install) {
+        ops.push(`<button class="ibtn ibtn-sm ibtn-primary" data-eng-install="${esc(e.key)}" data-tip="${esc('安装/升级\n\n安装或升级 ' + e.name + ' 运行包（走安装向导的下载源，后台执行）')}" title="安装/升级">${ICONS.install}</button>`);
+        ops.push(`<button class="ibtn ibtn-sm" data-eng-dry="${esc(e.key)}" data-tip="${esc('先看会做什么\n\n只打印安装/升级计划，不动磁盘')}" title="先看会做什么">${ICONS.info}</button>`);
+      }
+      if (e.installed && e.path) {
+        ops.push(`<button class="ibtn ibtn-sm" data-eng-open="${esc(e.key)}" data-eng-dir="${esc(e.dir || e.path)}" data-tip="${esc('打开所在文件夹\n\n' + (e.dir || e.path))}" title="打开所在文件夹">${ICONS.dir}</button>`);
+      }
+      const delTip = e.can_remove
+        ? '删除引擎\n\n把 ' + e.name + ' 的' + (e.key === 'kobold' ? '整个目录' : '可执行文件/目录') + '挪进回收站（可手动还原）'
+        : '不能删除\n\n' + (e.remove_reason || '');
+      ops.push(`<button class="ibtn ibtn-sm ibtn-danger" data-eng-del="${esc(e.key)}" ${e.can_remove ? '' : 'disabled'} data-tip="${esc(delTip)}" title="删除引擎">${ICONS.del}</button>`);
+      return `<tr>
+        <td title="${esc(e.name)}">${esc(e.name)}</td>
+        <td class="ctr">${e.installed ? '<span class="badge ok">已安装</span>' : '<span class="badge dim">未安装</span>'}</td>
+        <td class="mono">${esc(e.version || '—')}</td>
+        <td class="mono" title="${esc(e.path || '')}">${esc(e.path || '—')}</td>
+        <td class="clip" title="${esc(e.note + (e.extra ? ' · ' + e.extra : ''))}">${esc(e.note)}${e.extra ? ' · ' + esc(e.extra) : ''}</td>
+        <td class="row-ops"><div class="ops">${ops.join('')}</div></td></tr>`;
+    })
+    .join('') || '<tr><td colspan="6" class="empty">没有引擎信息</td></tr>';
+  $('eng-note').textContent = '自动安装/升级目前只覆盖 llama.cpp（下载源在安装向导）；Basalt / KoboldCpp / Strata 请按默认路径手动放置。删除会把可执行文件或目录挪到数据目录下的「回收站/引擎」，可手动还原。';
+  tb.querySelectorAll('[data-eng-check]').forEach((b) => b.addEventListener('click', async () => {
+    const key = b.dataset.engCheck;
+    const name = (rows.find((x) => x.key === key) || {}).name || key;
+    toast('正在检查 ' + name + ' 的更新源…');
+    const r = await call('engine_check', { key });
+    await modal('检查更新 · ' + name, `<pre class="logbox">${esc(r.msg || '')}</pre>`, [{ label: '关闭', value: 1, cls: 'btn-ghost' }]);
+  }));
+  tb.querySelectorAll('[data-eng-install]').forEach((b) => b.addEventListener('click', async () => {
+    if (!(await confirmBox('安装 / 升级 llama.cpp', '将按安装向导的下载源检查并安装/升级 llama.cpp 运行包（后台执行，需要联网）。继续？'))) return;
+    const r = await call('wizard_job', { kind: 'install_llama', args: {} });
+    toast(r.msg, r.ok);
+    if (r.ok) pollEngJob();
+  }));
+  tb.querySelectorAll('[data-eng-dry]').forEach((b) => b.addEventListener('click', async () => {
+    const r = await call('wizard_job', { kind: 'install_llama', args: { dry_run: true } });
+    toast(r.msg, r.ok);
+    if (r.ok) pollEngJob();
+  }));
+  tb.querySelectorAll('[data-eng-open]').forEach((b) => b.addEventListener('click', async () => {
+    const dir = b.dataset.engDir || '';
+    const r = await call('open_path', { path: dir });
+    toast(r.msg, r.ok);
+  }));
+  tb.querySelectorAll('[data-eng-del]').forEach((b) => b.addEventListener('click', async () => {
+    const key = b.dataset.engDel;
+    const e = rows.find((x) => x.key === key) || {};
+    if (!(await confirmBox('删除引擎 · ' + (e.name || key), `把 ${e.path || ''} 挪进回收站（引擎回收站，可手动还原）？`))) return;
+    const r = await call('engine_remove', { key });
+    toast(r.msg, r.ok);
+    loadEngines();
+    refreshService();
+  }));
+  setTimeout(ensureTableResize, 0);
+}
+
+function pollEngJob() {
+  clearInterval(engJobTimer);
+  engJobTimer = setInterval(async () => {
+    const p = await call('wizard_progress', {});
+    const j = p.job || {};
+    $('eng-job-fill').style.width = Math.round((j.pct || 0) * 100) + '%';
+    $('eng-job-stage').textContent = j.busy ? `${j.stage}  ${Math.round((j.pct || 0) * 100)}%` : (j.last && j.last.ok != null ? (j.last.ok ? '上次完成' : '上次失败') : '空闲');
+    if (!j.busy && j.last && j.last.ok != null) {
+      clearInterval(engJobTimer);
+      $('eng-job-last').textContent = j.last.msg || '';
+      toast(`引擎任务${j.last.ok ? '完成' : '失败'}：${(j.last.msg || '').slice(0, 120)}`, !!j.last.ok);
+      loadEngines();
+      refreshService();
+    }
+  }, 1000);
+}
+
+function updateNvChSortBtn() {
+  const b = $('nv-ch-sort');
+  if (!b) return;
+  b.title = nvChDesc ? '章节排序：倒序（新→旧），点击切换正序' : '章节排序：正序（旧→新），点击切换倒序';
+  b.dataset.tip = nvChDesc ? '当前倒序（新章在上）\n\n点击切换为正序（第 1 章在上）' : '当前正序（第 1 章在上）\n\n点击切换为倒序（新章在上）';
+}
+
+// ---------------------------------------------------------------- 第 2 页：小说工坊
+
+function closeCtxMenu() {
+  const pop = $('ctx-menu');
+  if (pop) pop.classList.add('hidden');
+}
+
+function openBookCtxMenu(x, y, book) {
+  const pop = $('ctx-menu');
+  if (!pop) return;
+  const items = [
+    { act: 'enter', icon: 'open', label: '进入这本书' },
+    { sep: true },
+    { act: 'style_view', icon: 'view', label: '查看/编辑文笔格式…' },
+    { act: 'style_gen', icon: 'styleprofile', label: '总结/重新总结文笔格式…' },
+    { sep: true },
+    { act: 'dir', icon: 'dir', label: '打开这本书的文件夹' },
+    { act: 'export', icon: 'export', label: '导出…' },
+    { act: 'delete', icon: 'del', label: '删除这本书', danger: true },
+  ];
+  pop.innerHTML = items
+    .map((it) =>
+      it.sep
+        ? '<div class="ctx-sep"></div>'
+        : `<button type="button" class="sel-item ctx-item${it.danger ? ' ctx-danger' : ''}" data-ctx="${it.act}"><span class="ctx-ico">${ICONS[it.icon] || ''}</span><span>${esc(it.label)}</span></button>`
+    )
+    .join('');
+  pop.classList.remove('hidden');
+  const w = pop.offsetWidth;
+  const h = pop.offsetHeight;
+  pop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, x)) + 'px';
+  pop.style.top = Math.max(8, Math.min(window.innerHeight - h - 8, y)) + 'px';
+  pop.querySelectorAll('[data-ctx]').forEach((b) =>
+    b.addEventListener('click', async (ev) => {
+      ev.stopPropagation();
+      const act = b.dataset.ctx;
+      closeCtxMenu();
+      listSelBook = book;
+      if (act === 'enter') return openBookDetail(book);
+      if (act === 'style_view') return viewBookStyle(book);
+      if (act === 'style_gen') return generateBookStyle(book);
+      onNvButton(act);
+    })
+  );
+}
+
+function openChapterCtxMenu(x, y, chPath) {
+  const pop = $('ctx-menu');
+  if (!pop) return;
+  const items = [
+    { act: 'view', icon: 'view', label: '查看正文' },
+    { act: 'sbview', icon: 'film', label: '查看分镜' },
+    { act: 'sbrecalc', icon: 'refresh', label: '重算分镜…' },
+    { sep: true },
+    { act: 'edit', icon: 'edit', label: '手动编辑…' },
+    { act: 'revise', icon: 'revise', label: '让模型改…' },
+    { sep: true },
+    { act: 'del', icon: 'del', label: '删除本章', danger: true },
+  ];
+  pop.innerHTML = items
+    .map((it) =>
+      it.sep
+        ? '<div class="ctx-sep"></div>'
+        : `<button type="button" class="sel-item ctx-item${it.danger ? ' ctx-danger' : ''}" data-ctx="${it.act}"><span class="ctx-ico">${ICONS[it.icon] || ''}</span><span>${esc(it.label)}</span></button>`
+    )
+    .join('');
+  pop.classList.remove('hidden');
+  const w = pop.offsetWidth;
+  const h = pop.offsetHeight;
+  pop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, x)) + 'px';
+  pop.style.top = Math.max(8, Math.min(window.innerHeight - h - 8, y)) + 'px';
+  pop.querySelectorAll('[data-ctx]').forEach((b) =>
+    b.addEventListener('click', async (ev) => {
+      ev.stopPropagation();
+      const act = b.dataset.ctx;
+      closeCtxMenu();
+      nvSelCh = chPath;
+      const htb = $('nv-chapters').querySelector('tbody');
+      if (htb) htb.querySelectorAll('tr').forEach((x) => x.classList.toggle('sel', x.dataset.ch === chPath));
+      onNvChAct(act);
+    })
+  );
+}
+
+async function viewBookStyle(book) {
+  const nm = book || activeBook();
+  if (!nm) return toast('先选中一本书', false);
+  const r = await call('novel_sync', { op: 'style_profile_read', name: nm });
+  if (!r || !r.ok) return toast((r && r.msg) || '读不到文笔格式', false);
+  const txt = r.msg || '';
+  if (!txt.trim()) {
+    return toast(`《${nm}》还没有文笔格式文件：右键这本书点「总结/重新总结文笔格式…」`, false);
+  }
+  const f = await formBox(`文笔格式 ·《${nm}》`, [
+    { key: 'text', label: '内容（可直接改并保存，下一章起按这份写）', type: 'textarea', rows: 16, value: txt },
+  ]);
+  if (!f) return;
+  const w = await call('novel_sync', { op: 'style_profile_write', name: nm, text: f.text });
+  toast(w.msg, w.ok);
+}
+
+async function generateBookStyle(book) {
+  const nm = book || activeBook();
+  if (!nm) return toast('先选中一本书', false);
+  if (!(await confirmBox('总结文笔格式', `读《${nm}》最近几章正文，总结分段/断句/用词，生成这本书的《文笔格式.md》（写章时自动注入）。继续？`))) return;
+  await startNovelJob('styleprofile', {}, nm);
+}
+
+function startGenreEdit(td, book) {
+  if (td.querySelector('input')) return;
+  const cur = td.textContent.trim() === '—' ? '' : td.textContent.trim();
+  const inp = document.createElement('input');
+  inp.className = 'genre-inline';
+  inp.value = cur;
+  inp.placeholder = '类型，回车保存';
+  td.textContent = '';
+  td.appendChild(inp);
+  inp.focus();
+  inp.select();
+  let done = false;
+  const finish = async (save) => {
+    if (done) return;
+    done = true;
+    const val = inp.value.trim();
+    if (!save || val === cur) {
+      td.textContent = cur || '—';
+      return;
+    }
+    const r = await call('novel_sync', { op: 'set_genre', name: book, genre: val });
+    toast(r.msg, r.ok);
+    td.textContent = r.ok ? (val || '—') : (cur || '—');
+    if (r.ok) {
+      const bt = $('nv-books').querySelector('tbody');
+      if (bt) {
+        const row = [...bt.querySelectorAll('tr[data-book]')].find((tr) => tr.dataset.book === book);
+        if (row) row.dataset.genre = val;
+      }
+      if (nvDetailOpen && curBook === book) loadNovelDetail();
+    }
+  };
+  inp.addEventListener('click', (ev) => ev.stopPropagation());
+  inp.addEventListener('dblclick', (ev) => ev.stopPropagation());
+  inp.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') { ev.preventDefault(); inp.blur(); }
+    else if (ev.key === 'Escape') { ev.preventDefault(); finish(false); }
+  });
+  inp.addEventListener('blur', () => finish(true));
+}
+
+async function openOutlineForm() {
+  if (!curBook) return toast('先选中一本书', false);
+  const d = nvDetail || {};
+  const chs = d.chapters || [];
+  const maxNo = chs.reduce((m, c) => Math.max(m, Number(c.no) || 0), 0);
+  const start = maxNo + 1;
+  const plan = d.plan || {};
+  const curTotal = Number(plan.total) || 0;
+  const plannedMax = Number(plan.planned_max) || 0;
+  const defTotal = curTotal > 0 ? curTotal : Math.max(start - 1 + 30, plannedMax);
+  let vols = Array.isArray(d.plan_volumes) && d.plan_volumes.length ? d.plan_volumes : [];
+  if (!vols.length) vols = [{ end: '', content: '' }];
+  const delBtn = '<button type="button" class="ibtn ibtn-sm ibtn-danger of-del" title="删这一卷">×</button>';
+  const rowsHtml = vols
+    .map(
+      (v) => `<div class="of-vol"><div class="of-range">第 <span class="of-start"></span>–<input class="of-end" type="number" min="1" value="${v.end ? esc(v.end) : ''}" placeholder="自动"> 章</div><input class="of-content" value="${esc(v.content || '')}" placeholder="这一卷干什么">${delBtn}</div>`
+    )
+    .join('');
+  const html = `<div id="of-root" data-start="${start}" data-def-total="${defTotal}">
+    <div class="form-row">
+      <label>计划结束章节数（总章数）<input id="of_total" type="number" min="1" value="${curTotal > 0 ? curTotal : ''}" placeholder="默认 ${defTotal}"></label>
+      <label>结局（一句话，可空）<input id="of_ending" value="${esc(plan.ending || '')}" placeholder="最后一章怎么收"></label>
+    </div>
+    <div class="of-vols-head"><b>分卷</b><span class="muted small">起始章与最后一卷结束章自动算；结束章留空按自动（灰色）</span><button type="button" class="btn-ghost small" id="of-add">＋ 加一卷</button></div>
+    <div id="of-vols">${rowsHtml}</div>
+    <p class="muted small">留空的按默认保存：总章数用默认值，卷内容空的写「（待补）」；最后一卷结束章固定＝总章数。</p>
+  </div>`;
+  const res = await modal('全书计划', html, [
+    { label: '取消', value: null, cls: 'btn-ghost' },
+    { label: '保存', cls: 'btn-primary', collectKind: 'outline_form' },
+  ], { width: 760, height: 620, script: 'outline_form' });
+  if (!res || !res.total) return;
+  const r = await call('novel_sync', { op: 'plan_full_save', name: curBook, total: res.total, ending: res.ending || '', volumes: res.volumes || [] });
+  toast(r.msg, r.ok);
+  loadNovelDetail();
+}
+
+async function exportBook(book) {
+  if (!book) return toast('先选中一本书', false);
+  const pick = await call('file_pick', { title: '选择导出到的文件夹', dir: true });
+  if (!pick || !pick.ok || !pick.path) {
+    if (pick && !pick.cancel && pick.msg) toast(pick.msg, false);
+    return;
+  }
+  const f = await formBox('导出 · ' + book, [
+    { key: 'dir', label: '已选文件夹', value: pick.path },
+    { key: 'fmt', label: '格式', type: 'select', value: 'txt', options: [
+      { value: 'txt', label: 'TXT 纯文本' },
+      { value: 'md', label: 'Markdown (.md)' },
+      { value: 'html', label: 'HTML 单文件（带目录）' },
+      { value: 'epub', label: 'EPUB 电子书' },
+    ] },
+    { key: 'split', label: '按章拆分（每章一个文件，仅 TXT/MD/HTML；导出到 所选文件夹/书名/ 下）', type: 'check', value: false },
+  ]);
+  if (!f) return;
+  const fmt = f.fmt || 'txt';
+  const dir = (f.dir || pick.path || '').trim();
+  if (!dir) return toast('导出文件夹不能为空', false);
+  const out = f.split && fmt !== 'epub' ? `${dir}/${book}` : `${dir}/${book}.${fmt}`;
+  const r = await call('novel_sync', { op: 'export', name: book, out, format: fmt, split: !!f.split });
+  toast(r.msg, r.ok);
+}
+
+async function loadNovel() {
+  const v = await call('novel_view', {});
+  nvRootDir = v.root || '';
+  $('nv-root').textContent = '作品目录：' + (v.root || '');
+  const books = v.books || [];
+  let bookOrder = [];
+  try {
+    const raw = JSON.parse(localStorage.getItem('sb_book_order') || '[]');
+    if (Array.isArray(raw)) bookOrder = raw.filter((x) => typeof x === 'string');
+  } catch (e) {}
+  if (bookOrder.length) {
+    books.sort((a, b) => {
+      const ia = bookOrder.indexOf(a.name), ib = bookOrder.indexOf(b.name);
+      if (ia >= 0 && ib >= 0) return ia - ib;
+      if (ia >= 0) return -1;
+      if (ib >= 0) return 1;
+      return 0;
+    });
+  }
+  if (!listSelBook || !books.some((b) => b.name === listSelBook)) listSelBook = books.length ? books[0].name : '';
+  const tb = $('nv-books').querySelector('tbody');
+  if (!books.length) {
+    tb.innerHTML = '<tr><td colspan="9" class="empty">作品目录里还没有书</td></tr>';
+  } else {
+    const enterSvg = '<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
+    tb.innerHTML = books
+      .map(
+        (b) => `<tr data-book="${esc(b.name)}" class="${b.name === listSelBook ? 'sel' : ''}">
+        <td class="drag-cell"><span class="drag-grip" title="按住拖动排序">⋮⋮</span></td>
+        <td title="${esc(b.name)}">${esc(b.name)}</td><td class="genre-cell" data-genre-book="${esc(b.name)}" title="点击直接改类型">${esc(b.genre || '—')}</td>
+        <td class="num">${b.chapters}</td><td class="num">${fmt(b.words)}</td>
+        <td class="ctr">${b.has_cards ? '<span class="badge ok">有</span>' : '<span class="badge warn">无</span>'}</td>
+        <td class="ctr">${b.has_cast ? '<span class="badge ok">有</span>' : '<span class="badge warn">无</span>'}</td>
+        <td class="mono">${tsFmt(b.updated)}</td>
+        <td class="ctr"><button type="button" class="ibtn ibtn-sm" data-book-export="${esc(b.name)}" data-tip="导出…&#10;&#10;导出成 TXT / Markdown / HTML / EPUB（可勾按章拆分）" title="导出">${ICONS.export}</button> <button type="button" class="ibtn ibtn-sm ibtn-primary" data-book-open="${esc(b.name)}" data-tip="进入这本书\n\n打开这本书的写作台/记忆卡/章节/计划/大纲（同双击）" title="进入">${enterSvg}</button></td></tr>`
+      )
+      .join('');
+    tb.querySelectorAll('tr[data-book]').forEach((tr) => {
+      tr.addEventListener('click', (ev) => {
+        if (ev.target.closest && ev.target.closest('[data-book-open]')) return;
+        listSelBook = tr.dataset.book;
+        tb.querySelectorAll('tr').forEach((x) => x.classList.toggle('sel', x === tr));
+      });
+      tr.addEventListener('dblclick', (ev) => {
+        if (ev.target.closest && ev.target.closest('input')) return;
+        openBookDetail(tr.dataset.book);
+      });
+      tr.addEventListener('contextmenu', (ev) => {
+        ev.preventDefault();
+        listSelBook = tr.dataset.book;
+        tb.querySelectorAll('tr').forEach((x) => x.classList.toggle('sel', x === tr));
+        openBookCtxMenu(ev.clientX, ev.clientY, tr.dataset.book);
+      });
+    });
+    tb.querySelectorAll('[data-book-export]').forEach((b) => b.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      exportBook(b.dataset.bookExport);
+    }));
+    tb.querySelectorAll('[data-book-open]').forEach((b) => b.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      openBookDetail(b.dataset.bookOpen);
+    }));
+    tb.querySelectorAll('td.genre-cell').forEach((td) => {
+      td.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const tr = td.closest('tr');
+        if (tr) {
+          listSelBook = tr.dataset.book;
+          tb.querySelectorAll('tr').forEach((x) => x.classList.toggle('sel', x === tr));
+        }
+        startGenreEdit(td, td.dataset.genreBook);
+      });
+      td.addEventListener('dblclick', (ev) => ev.stopPropagation());
+    });
+    tb.querySelectorAll('.drag-grip').forEach((grip) => {
+      grip.addEventListener('mousedown', (ev) => {
+        if (ev.button !== 0) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        const tr = grip.closest('tr');
+        if (!tr) return;
+        tr.classList.add('dragging');
+        const onMove = (e) => {
+          const rows = [...tb.querySelectorAll('tr[data-book]')];
+          for (const r of rows) {
+            if (r === tr) continue;
+            const b = r.getBoundingClientRect();
+            if (e.clientY >= b.top && e.clientY <= b.bottom) {
+              if (e.clientY < b.top + b.height / 2) tb.insertBefore(tr, r);
+              else tb.insertBefore(tr, r.nextSibling);
+              break;
+            }
+          }
+        };
+        const onUp = () => {
+          document.removeEventListener('mousemove', onMove);
+          document.removeEventListener('mouseup', onUp);
+          tr.classList.remove('dragging');
+          const order = [...tb.querySelectorAll('tr[data-book]')].map((r) => r.dataset.book).filter(Boolean);
+          try { localStorage.setItem('sb_book_order', JSON.stringify(order)); } catch (e) {}
+          loadNovel();
+        };
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+      });
+    });
+  }
+  setTimeout(ensureTableResize, 0);
+  const sel = $('nv-srv');
+  const svcs = v.services || [];
+  const prev = sel.value;
+  sel.innerHTML = svcs.length
+    ? svcs.map((s) => {
+        if (s.engine === 'remote') {
+          const label = s.label || s.file || '远程模型';
+          const meta = [s.provider_name || s.alias, `上下文 ${ctxLabel(s.ctx)}`].filter(Boolean).join(' · ');
+          const name = label !== s.file && s.file ? `${label} · ${s.file}` : label;
+          return `<option value="${s.port}|${esc(s.file)}|${s.ctx}">${esc(name)}${meta ? '（' + esc(meta) + '）' : ''}</option>`;
+        }
+        return `<option value="${s.port}|${esc(s.file)}|${s.ctx}">:${s.port} ${esc(s.file)}${s.alias ? '（' + esc(s.alias) + '）' : ''}（ctx ${s.ctx}）</option>`;
+      }).join('')
+    : '<option value="">（没有就绪的模型服务）</option>';
+  if (prev && [...sel.options].some((o) => o.value === prev)) sel.value = prev;
+  if (nvDetailOpen && curBook && books.some((b) => b.name === curBook)) {
+    $('nv-list-view').classList.add('hidden');
+    $('nv-detail').classList.remove('hidden');
+    setTimeout(ensureTableResize, 30);
+    loadNovelDetail().catch((e) => toast('读作品详情失败：' + e, false));
+  } else {
+    nvDetailOpen = false;
+    $('nv-detail').classList.add('hidden');
+    $('nv-list-view').classList.remove('hidden');
+  }
+}
+
+async function editSkillFile(it) {
+  const rd = await call('novel_skill_read', { path: it.path });
+  if (!rd || !rd.ok) return toast((rd && rd.msg) || '读取 Skill 文件失败', false);
+  const label = `${it.kind} · ${it.model}${it.remote ? '（尚未针对远程模型调试，可自行修改适配）' : ''}`;
+  const html = `<div class="mf fill-edit"><span>${esc(label)}<br><span class="muted small mono">${esc(it.path)}</span></span><textarea id="skill_edit" rows="20" class="mono">${esc(rd.text || '')}</textarea></div>`;
+  const f = await modal('编辑 ' + (it.file || 'Skill'), html, [
+    { label: '取消', value: null, cls: 'btn-ghost' },
+    { label: '保存', cls: 'btn-primary', collectKind: 'skill_edit' },
+  ], { width: 860, height: 720 });
+  if (!f) return;
+  const wr = await call('novel_skill_write', { path: it.path, text: f.text || '' });
+  toast(wr.msg, wr.ok);
+}
+
+async function openPromptEditor(it) {
+  const rd = await call('novel_prompt_read', { path: it.path });
+  if (!rd || !rd.ok) return toast((rd && rd.msg) || '读取提示词失败', false);
+  const items = Array.isArray(it.placeholder_items) && it.placeholder_items.length
+    ? it.placeholder_items
+    : (it.placeholders || []).map((name) => ({ name, desc: '' }));
+  const phs = items.map((p) => `<button type="button" class="ph-chip" data-ph="${esc(p.name)}" data-desc="${esc(p.desc || '')}" title="点击插入 {{${esc(p.name)}}}：${esc(p.desc || '程序插入的固定内容')}"><span class="ph-mark"></span><span class="ph-tok">${esc(p.name)}</span><span class="ph-desc">${esc(p.desc || '')}</span></button>`).join('');
+  const html = `<div class="prompt-editor">
+    <div class="ph-head"><span id="ph_status" class="ph-status"></span><span class="hint small">点缺失的占位符插入到光标处；插入后该标签暂时隐藏，删掉正文里的占位符会自动恢复</span></div>
+    <div class="ph-bar" id="ph_bar">${phs}</div>
+    <textarea id="prompt_edit" class="mono" data-placeholders="${esc((it.placeholders || []).join(','))}">${esc(rd.text || '')}</textarea>
+    <span id="prompt_err" class="hint bad"></span>
+    <span class="hint small">${esc(it.note || '')}</span>
+  </div>`;
+  const f = await modal('编辑功能提示词 · ' + it.name, html, [
+    { label: '取消', value: null, cls: 'btn-ghost' },
+    { label: '保存', cls: 'btn-primary', collectKind: 'prompt_edit' },
+  ], { width: 980, height: 760, script: 'prompt_edit' });
+  if (!f) return;
+  const wr = await call('novel_prompt_write', { path: it.path, text: f.text || '' });
+  toast(wr.msg, wr.ok);
+}
+
+async function openNovelSkills() {
+  const [rs, rp] = await Promise.all([call('novel_skill_list', {}), call('novel_prompt_list', {})]);
+  if (!rs || !rs.ok) return toast('读取 Skill 文件列表失败', false);
+  const skills = (rs.items || []).map((x) => ({ ...x, _type: 'skill' }));
+  const prompts = ((rp && rp.ok && rp.items) || []).map((x) => ({ ...x, _type: 'prompt' }));
+  const items = skills.concat(prompts);
+  const rows = items.map((it, i) => {
+    const model = it.remote === true ? '<span class="badge warn">远程·未调试</span>' : '<span class="badge dim">本地</span>';
+    const state = it.exists ? `<span class="badge ok">已创建</span> <span class="muted">${it.chars} 字</span>` : '<span class="badge dim">未创建</span>';
+    const file = it._type === 'prompt' ? `${esc(it.name || '')}<br><span class="muted small mono">${esc(it.file || '')}</span>` : `<span class="mono">${esc(it.file || '')}</span>`;
+    return `<tr>
+      <td class="ctr">${model}</td>
+      <td>${esc(it.kind || '')}</td>
+      <td>${file}</td>
+      <td class="mono clip" title="${esc(it.path || '')}">${esc(it.path || '')}</td>
+      <td class="ctr" title="${esc(it.note || '')}">${state}</td>
+      <td class="ctr"><button class="ibtn ibtn-sm" data-skill-pick="${i}" data-tip="编辑 ${esc(it.file || it.name || '')}\n\n${esc(it.note || '')}" title="编辑">${ICONS.edit}</button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" class="empty">没有软件级 Skill / 提示词文件</td></tr>';
+  const html = `<p class="muted small">这里列软件级写作 Skill 和功能提示词：本地/远程模型分开；每本书自己只有「文笔格式.md」，不在这里列。功能提示词里的 {{占位符}} 由程序插入文件内容，必须原样保留，周边提示词可自由修改。</p>
+    <div class="table-wrap"><table id="skill-list-table"><thead><tr><th class="ctr" style="width:120px">模型</th><th style="width:86px">类型</th><th style="width:190px">名称 / 文件</th><th>路径</th><th class="ctr" style="width:120px">状态</th><th class="ctr" style="width:70px">操作</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  const pick = await modal('Skill / 提示词文件', html, [{ label: '关闭', value: null, cls: 'btn-ghost' }], { width: 1040, height: 620, script: 'skill_pick' });
+  if (!pick || pick.idx === undefined || pick.idx === null) return;
+  const it = items[Number(pick.idx)];
+  if (!it) return;
+  if (it._type === 'prompt') await openPromptEditor(it);
+  else await editSkillFile(it);
+}
+
+function activeBook() {
+  return nvDetailOpen ? curBook : listSelBook;
+}
+
+function openBookDetail(name) {
+  if (!name) return toast('先选中一本书', false);
+  curBook = name;
+  listSelBook = name;
+  nvDetailOpen = true;
+  nvSelCard = '';
+  nvCardChecked = new Set();
+  nvSelCh = '';
+  nvSelPlanNo = null;
+  $('nv-list-view').classList.add('hidden');
+  $('nv-detail').classList.remove('hidden');
+  setTimeout(ensureTableResize, 30);
+  loadNovelDetail()
+    .then(() => {
+      const pane = document.querySelector('[data-pane="nv"][data-val="cast"]');
+      if (pane && !pane.classList.contains('hidden')) {
+        pendingCastBook = name;
+        loadNovelCastTab();
+      }
+    })
+    .catch((e) => toast('读作品详情失败：' + e, false));
+}
+
+function backToBookList() {
+  nvDetailOpen = false;
+  $('nv-detail').classList.add('hidden');
+  $('nv-list-view').classList.remove('hidden');
+  loadNovel();
+}
+
+function nvSrv() {
+  const v = $('nv-srv').value || '';
+  const [port, model, ctx] = v.split('|');
+  return { port: Number(port || 0), model: model || 'local', ctx: Number(ctx || 16384) };
+}
+
+async function loadNovelDetail() {
+  if (!curBook) return;
+  const d = await call('novel_detail', { name: curBook });
+  nvDetail = d;
+  $('nv-book-name').textContent = `《${curBook}》` + (d.meta && d.meta.genre ? ` · ${d.meta.genre}` : '');
+  // 记忆卡表
+  const cards = d.cards || [];
+  const ctb = $('nv-cards').querySelector('tbody');
+  ctb.innerHTML = cards
+    .map((c, i) => {
+      const opening = (c.text || '').replace(/\n/g, ' ').slice(0, 18);
+      return `<tr data-card="${esc(c.name)}" class="${c.name === nvSelCard ? 'sel' : ''}">
+        <td class="ctr"><input type="checkbox" data-cardck="${esc(c.name)}" ${nvCardChecked.has(c.name) ? 'checked' : ''}></td>
+        <td>${esc(c.name)}</td><td class="num">${fmt(c.chars || 0)}</td>
+        <td class="mono">${tsFmt(c.mtime)}</td><td class="clip">${esc(opening)}</td></tr>`;
+    })
+    .join('');
+  ctb.querySelectorAll('tr').forEach((tr) =>
+    tr.addEventListener('click', (ev) => {
+      if (ev.target.tagName === 'INPUT') return;
+      nvSelCard = tr.dataset.card;
+      ctb.querySelectorAll('tr').forEach((x) => x.classList.toggle('sel', x === tr));
+      $('nv-card-sel').textContent = '选中：' + nvSelCard + (nvCardChecked.size ? ` ｜ 勾选 ${nvCardChecked.size}` : '');
+    })
+  );
+  ctb.querySelectorAll('tr').forEach((tr) => tr.addEventListener('dblclick', () => { nvSelCard = tr.dataset.card; onNvCardAct('view'); }));
+  ctb.querySelectorAll('input[data-cardck]').forEach((cb) =>
+    cb.addEventListener('change', () => {
+      if (cb.checked) nvCardChecked.add(cb.dataset.cardck);
+      else nvCardChecked.delete(cb.dataset.cardck);
+      $('nv-card-sel').textContent = '选中：' + (nvSelCard || '—') + (nvCardChecked.size ? ` ｜ 勾选 ${nvCardChecked.size}` : '');
+    })
+  );
+  $('nv-card-sel').textContent = (nvSelCard ? '选中：' + nvSelCard : '') + (nvCardChecked.size ? ` ｜ 勾选 ${nvCardChecked.size}` : '');
+  // 章节表（默认倒序：最新章节在最上面，可用表头按钮切换）
+  const chsAll = d.chapters || [];
+  const chs = [...chsAll].sort((a, b) => (a.no || 0) - (b.no || 0));
+  if (nvChDesc) chs.reverse();
+  $('nv-ch-count').textContent = `${chsAll.length} 章 · ${nvChDesc ? '倒序' : '正序'}`;
+  if (nvSelCh && !chsAll.some((c) => c.path === nvSelCh)) nvSelCh = '';
+  updateNvChSortBtn();
+  const htb = $('nv-chapters').querySelector('tbody');
+  htb.innerHTML = chs.length
+    ? chs
+        .map((c) => `<tr data-ch="${esc(c.path)}" class="${c.path === nvSelCh ? 'sel' : ''}">
+        <td class="num mono">${c.no}</td><td>${esc(c.title)}</td><td class="num">${fmt(c.words)}</td>
+        <td class="mono">${tsFmt(c.mtime)}</td></tr>`)
+        .join('')
+    : '<tr><td colspan="4" class="empty">还没有章节</td></tr>';
+  htb.querySelectorAll('tr').forEach((tr) =>
+    tr.addEventListener('click', () => {
+      nvSelCh = tr.dataset.ch;
+      htb.querySelectorAll('tr').forEach((x) => x.classList.toggle('sel', x === tr));
+    })
+  );
+  htb.querySelectorAll('tr').forEach((tr) => tr.addEventListener('dblclick', () => { nvSelCh = tr.dataset.ch; onNvChAct('view'); }));
+  htb.querySelectorAll('tr[data-ch]').forEach((tr) => tr.addEventListener('contextmenu', (ev) => {
+    ev.preventDefault();
+    nvSelCh = tr.dataset.ch;
+    htb.querySelectorAll('tr').forEach((x) => x.classList.toggle('sel', x === tr));
+    openChapterCtxMenu(ev.clientX, ev.clientY, tr.dataset.ch);
+  }));
+  // 章节计划表（长书后端按当前进度给窗口）
+  const prow_pack = d.plan_rows && !Array.isArray(d.plan_rows) ? d.plan_rows : { rows: d.plan_rows || [], total: (d.plan_rows || []).length, start: 0, limit: 0 };
+  const prows = prow_pack.rows || [];
+  const ptb = $('nv-plan-table').querySelector('tbody');
+  ptb.innerHTML = prows.length
+    ? prows
+        .map((r) => {
+          let status = '没排单';
+          if (r.written) status = '已写';
+          else if (r.task) {
+            const moods = (r.moods || []).filter((x) => x);
+            status = moods.length ? '已排单' : '情绪没拆';
+          }
+          const moodHtml = String(r.mood || '')
+            .split(/\s+(?=\d+\.)/)
+            .filter((x) => x.trim())
+            .map(esc)
+            .join('<br>');
+          return `<tr data-plan="${r.no}" class="${r.no === nvSelPlanNo ? 'sel' : ''}">
+            <td class="num mono">${r.no}</td><td>${esc(r.title || '')}</td>
+            <td class="clip">${esc((r.events || []).map((e, i) => (i + 1) + '.' + e).join(' '))}</td>
+            <td>${moodHtml}</td><td>${esc(r.hook || '')}</td>
+            <td class="ctr"><span class="badge ${status === '已写' ? 'ok' : (status === '已排单' ? 'dim' : 'warn')}">${status}</span></td></tr>`;
+        })
+        .join('')
+    : '<tr><td colspan="6" class="empty">章节计划还是空的（点「细化章节计划…」「写计划全文…」或「插一行」）</td></tr>';
+  ptb.querySelectorAll('tr').forEach((tr) =>
+    tr.addEventListener('click', () => {
+      nvSelPlanNo = Number(tr.dataset.plan);
+      ptb.querySelectorAll('tr').forEach((x) => x.classList.toggle('sel', x === tr));
+    })
+  );
+  const pl = d.plan || {};
+  const prow_win = prow_pack.total > prows.length ? ` · 显示第 ${(prow_pack.start || 0) + 1}–${(prow_pack.start || 0) + prows.length} / ${prow_pack.total} 行（长篇按进度滚动）` : '';
+  $('nv-plan-note').textContent = `总章数 ${pl.total ?? '—'} · 已排到第 ${pl.planned_max ?? 0} 章 · 结局：${pl.ending || '—'}${prow_win}`;
+  $('nv-gap-warn').textContent = d.gap_warn || ((d.gap || []).length ? `有 ${d.gap.length} 章缺任务单` : '');
+  $('nv-plan-text').value = d.outline_txt || '';
+  setTimeout(ensureTableResize, 0);
+}
+
+function fmtPlanHealthItem(x) {
+  if (typeof x === 'string') return x;
+  if (!x || typeof x !== 'object') return '';
+  if (x.text) return String(x.text);
+  if (x.msg) return String(x.msg);
+  return '';
+}
+
+function planRowsOf() {
+  const x = nvDetail && nvDetail.plan_rows;
+  return Array.isArray(x) ? x : ((x && x.rows) || []);
+}
+function curPlanRow() {
+  if (nvSelPlanNo == null || !nvDetail) return null;
+  return planRowsOf().find((r) => r.no === nvSelPlanNo) || null;
+}
+
+async function startNovelJob(kind, args, bookOverride) {
+  const nm = bookOverride || curBook;
+  const r = await call('novel_job', { kind, name: nm, args });
+  toast(r.msg, r.ok);
+  if (r.ok) checkNovelJob();
+}
+
+async function writeFlow() {
+  if (!curBook) return toast('先选一本书', false);
+  const chs = (nvDetail && nvDetail.chapters) || [];
+  const have = chs.reduce((m, c) => Math.max(m, c.no || 0), 0);
+  const pmax = ((nvDetail && nvDetail.plan) || {}).planned_max || 0;
+  if (pmax <= have) {
+    return toast(`计划只排到第 ${pmax} 章，正文已经写到第 ${have} 章——先点「细化章节计划…」或「校准大纲…」`, false);
+  }
+  const maxn = pmax - have;
+  const gap = (nvDetail && nvDetail.gap_warn) || (((nvDetail && nvDetail.gap) || []).length ? `有 ${nvDetail.gap.length} 章缺任务单` : '');
+  if (gap && !(await confirmBox('这一章还没有计划行', gap + '\n\n仍要继续按现有的写？'))) return;
+  let count = Number(($('nv-count') || {}).value || 1);
+  if (!Number.isFinite(count) || count < 1) count = 1;
+  count = Math.max(1, Math.min(Math.floor(count), maxn));
+  if ($('nv-count')) $('nv-count').value = String(count);
+  const s = nvSrv();
+  await startNovelJob('write', { ...s, count, ask: !!($('nv-ask') || {}).checked, note: $('nv-note').value || '', words: Number($('nv-words').value || 4000), hint: $('nv-hint').value || '', style_ref: $('nv-style').checked });
+}
+
+// 后台任务在等界面回话：第 N 章要求 / 写前问答 / 验收硬缺口
+async function handleNovelAsk(ask) {
+  if (!ask || nvAsking || Date.now() < nvAskCooldown) return;
+  nvAsking = true;
+  let answer = {};
+  try {
+    const k = ask.kind;
+    const pl = ask.payload || {};
+    if (k === 'note') {
+      const no = pl.no;
+      const f = await formBox(`第 ${no} 章要求 ·《${curBook}》`, [
+        { key: 'note', label: `写第 ${no} 章要注意的点、你的要求、常识约束（留空＝按大纲自然推进）`, type: 'textarea', rows: 6, value: pl.default || '' },
+      ]);
+      answer = f ? { note: f.note || '' } : { cancel: true };
+    } else if (k === 'ask') {
+      const qs = pl.qs || [];
+      const html = `<p class="muted small">下面每一条都是模型写这一章之前拿不准的。点一个候选答案，或者选「其他」自己写一句；勾了「顺手写进人物状态卡」的那几条会落进卡里，以后每一章都看得见，不勾的只在这一章有效。</p>` +
+        qs.map((qt, i) => {
+          const opts = (qt.opts || []).map((o, j) => `<label class="qa-opt"><input type="radio" name="q${i}_r" value="${esc(o)}" ${j === 0 ? 'checked' : ''}> ${esc(o)}</label>`).join('');
+          return `<div class="qa-item"><div class="qa-q"><b>${i + 1}. ${esc(qt.q)}</b></div>` +
+            ((qt.why || qt.who) ? `<div class="qa-why">依据：${esc((qt.why || '').slice(0, 170))}${qt.who ? '　牵涉：' + esc(qt.who) : ''}</div>` : '') +
+            `${opts}<label class="qa-opt"><input type="radio" name="q${i}_r" value="__other__"> 其他（自己写）</label>` +
+            `<input class="qa-other" data-qi="${i}" placeholder="自己写一句——这一段会原样注进提示词，别写成一段话">` +
+            `<label class="qa-opt check"><input type="checkbox" data-qkeep="${i}"> 这一条顺手写进人物状态卡（只这一章用就别勾）</label></div>`;
+        }).join('');
+      const res = await modal(`第 ${pl.no} 章·模型有 ${qs.length} 处拿不准 · 答完再写`, html, [
+        { label: '都不问，直接写', value: 'skip', cls: 'btn-ghost' },
+        { label: '按我答的写', cls: 'btn-primary', collectKind: 'qa' },
+      ], { width: 880, height: 700 });
+      if (res === null || res === undefined) {
+        // 关闭弹框等同于取消这次写作，别当成「都不问」继续往下写
+        await call('novel_job_cancel', {});
+        answer = { cancel: true };
+      } else {
+        answer = res === 'skip' ? { answers: qs.map(() => [null, false]) } : res;
+      }
+    } else if (k === 'revise') {
+      const probs = pl.problems || [];
+      const html = `<p class="muted small">下面每一条都是这一章没通过验收的（硬缺口或事实矛盾）。点一个候选修改口径，或者选「其他」自己写；\
+选完点「按我答的整章重写」，改完会再验一次，不过还会再摆给你，直到通过或你取消本章。</p>` +
+        probs.map((d, i) => {
+          const opts = (d.opts || []).map((o, j) => `<label class="qa-opt"><input type="radio" name="q${i}_r" value="${j}"> ${esc(o)}</label>`).join('');
+          return `<div class="qa-item"><div class="qa-q"><b>${i + 1}. [${esc(d.src || '')}] ${esc(d.text || '')}</b></div>` +
+            `<div class="qa-why">判词：${esc((d.why || '').slice(0, 200))}</div>` +
+            `${opts}<label class="qa-opt"><input type="radio" name="q${i}_r" value="__other__"> 其他（自己写）</label>` +
+            `<input class="qa-other" data-qi="${i}" placeholder="自己写一句修改口径——会原样注进重写提示词">` +
+            `</div>`;
+        }).join('');
+      const res = await modal(`第 ${pl.no} 章·校验没通过 ${probs.length} 处 · 选修改口径`, html, [
+        { label: '取消本章', value: 'cancel', cls: 'btn-ghost' },
+        { label: '按我答的整章重写', cls: 'btn-primary', collectKind: 'revise' },
+      ], { width: 880, height: 720 });
+      if (res === null || res === undefined || res === 'cancel') {
+        // 关闭弹框等同于取消这次写章，本章不落盘
+        await call('novel_job_cancel', {});
+        answer = { cancel: true };
+      } else {
+        answer = res;
+      }
+    } else if (k === 'blueprint') {
+      const draft = String(pl.draft || '');
+      const idea = String(pl.idea || '').trim();
+      const tpl = String(pl.tpl || '');
+      const html = `<p class="muted small">模型已把作者的大概想法补全成续写蓝图（地点、人物、遭遇、关键阶段与结局）。作者明确写到的作为硬约束，模型补出的地方可以直接改或删；确认后按这份蓝图生成总章数、分卷和章节计划，之后也能在「续写蓝图…」里改。</p>` +
+        (idea ? `<div class="card small">作者原话：${esc(idea)}</div>` : '') +
+        (tpl ? `<details class="muted small"><summary>固定格式 / 例子（可照着改）</summary><pre class="logbox">${esc(tpl)}</pre></details>` : '') +
+        `<textarea id="bp_edit" class="qa-body" rows="20">${esc(draft)}</textarea>`;
+      const res = await modal(`续写蓝图 ·《${pl.name || curBook || ''}》`, html, [
+        { label: '取消', value: 'cancel', cls: 'btn-ghost' },
+        { label: '跳过', value: 'skip', cls: 'btn-ghost' },
+        { label: '按蓝图生成计划', cls: 'btn-primary', collectKind: 'blueprint' },
+      ], { width: 920, height: 760 });
+      if (res === null || res === undefined || res === 'cancel' || res.cancel) {
+        answer = { cancel: true };
+      } else if (res === 'skip') {
+        answer = { text: draft };
+      } else {
+        const txt = String(res.text || '').trim();
+        answer = { text: txt || draft };
+      }
+    } else if (k === 'confirm') {
+      const html = `<div class="warn-line">这几条没对上人物状态或前文：</div><pre class="logbox">${esc(pl.why || '')}</pre>` +
+        `<p class="muted small">可以直接在下面改；点「写入正文」就按你改的保存，点「丢弃本章」这一章不写入。</p>` +
+        `<textarea id="qa_confirm_body" rows="14" class="qa-body">${esc(pl.body || '')}</textarea>`;
+      const res = await modal(`验收有硬缺口 · ${pl.title || ''}`, html, [
+        { label: '丢弃本章', value: false, cls: 'btn-ghost' },
+        { label: '写入正文', cls: 'btn-primary', collectKind: 'confirmBody' },
+      ], { width: 840, height: 660 });
+      answer = typeof res === 'boolean' ? { ok: false, body: '' } : res;
+    } else {
+      answer = {};
+    }
+  } finally {
+    nvAsking = false;
+  }
+  await call('novel_job_answer', { answer });
+  nvAskCooldown = Date.now() + 1800;
+}
+
+async function checkNovelJob() {
+  const js = await call('novel_job_status', {});
+  $('nv-cancel').disabled = !js.busy;
+  $('nv-job-fill').style.width = Math.round((js.pct || 0) * 100) + '%';
+  const stTxt = js.busy ? `${js.stage}  ${Math.round((js.pct || 0) * 100)}%` : (js.last.ok == null ? '空闲' : (js.last.ok ? '上次完成' : '上次失败'));
+  $('nv-job-stage').textContent = stTxt;
+  $('nv-job-stage').title = stTxt;
+  if (js.busy && js.ask && !_modalActive) {
+    handleNovelAsk(js.ask);
+  }
+  if (nvJobWasBusy && !js.busy) {
+    const last = js.last || {};
+    $('nv-job-last').textContent = last.msg || '';
+    toast(`任务${last.ok ? '完成' : '失败'}：${(last.msg || '').slice(0, 120)}`, !!last.ok);
+    loadNovel();
+    if (castFile && !castDirty && curBook && document.querySelector('[data-pane="nv"][data-val="cast"]:not(.hidden)')) {
+      loadCastFile(castFile);
+    }
+  }
+  nvJobWasBusy = js.busy;
+}
+
+async function onNvButton(act) {
+  if (act === 'new' || act === 'import') return onNvNewImport(act);
+  if (act === 'skills') return openNovelSkills();
+  if (act === 'write_direct') return writeFlow(null);
+  if (act === 'root') {
+    const f = await formBox('作品目录', [{ key: 'dir', label: '作品根目录', value: nvRootDir, placeholder: '/home/…/小说' }]);
+    if (!f) return;
+    const r = await call('novel_root_set', { dir: f.dir });
+    toast(r.msg, r.ok);
+    loadNovel();
+    return;
+  }
+  if (act === 'enter') {
+    const nm = activeBook();
+    if (!nm) return toast('先选中一本书', false);
+    openBookDetail(nm);
+    return;
+  }
+  if (act === 'dir' || act === 'export' || act === 'delete') {
+    const ab = activeBook();
+    if (!ab) return toast('先选中一本书', false);
+    if (act === 'dir') return call('novel_dir_open', { name: ab }).then((r) => toast(r.msg, r.ok));
+    if (act === 'export') {
+      return exportBook(ab);
+    }
+    if (!(await confirmBox('删除这本书', `把《${ab}》整本挪进回收站（可还原）？`))) return;
+    const r = await call('novel_sync', { op: 'delete_book', name: ab, hard: false });
+    toast(r.msg, r.ok);
+    if (curBook === ab) curBook = '';
+    if (listSelBook === ab) listSelBook = '';
+    nvDetailOpen = false;
+    $('nv-detail').classList.add('hidden');
+    $('nv-list-view').classList.remove('hidden');
+    loadNovel();
+    return;
+  }
+  if (!curBook || !nvDetailOpen) return toast('先双击一本书进入详细页', false);
+  const s = nvSrv();
+  if (act === 'cast') {
+    openBookCast();
+  } else if (act === 'write') {
+    await writeFlow();
+  } else if (act === 'memory') await startNovelJob('memory', { ...s });
+  else if (act === 'rebuild') await startNovelJob('rebuild', { ...s });
+  else if (act === 'compress_memory') {
+    const allowed = ['前情摘要', '故事线', '其他', '人物状态'];
+    const picked = [...nvCardChecked].filter((c) => allowed.includes(c));
+    const cards = picked.length ? picked : allowed;
+    if (!(await confirmBox('压缩记忆', `手动压缩：${cards.join('、')}。\n只删重复/过时枝节，保留未回收伏笔、人物状态/关系/称呼、时间线、物品和关键事实；全程不截断，改前留底。继续？`))) return;
+    await startNovelJob('compress_memory', { cards, ...s });
+  }
+  else if (act === 'write_two') {
+    const books = (await call('novel_view', {})).books || [];
+    const others = books.map((b) => b.name).filter((n) => n !== curBook);
+    if (!others.length) return toast('没有第二本书可挑', false);
+    const f = await formBox('两本一起写', [
+      { key: 'other', label: '第二本书', type: 'select', options: others, value: others[0] },
+      { key: 'note', label: '本章要求（两本共用）', type: 'textarea', rows: 2, value: $('nv-note').value || '' },
+    ]);
+    if (!f) return;
+    await startNovelJob('write_two', { name2: f.other, note: f.note || '', words: Number($('nv-words').value || 4000), hint: $('nv-hint').value || '', style_ref: $('nv-style').checked, ...s });
+  } else if (act === 'reread') {
+    if (!(await confirmBox('让模型重读全书', '多线程逐章提料 → 混素材 → 重写五张记忆卡（会调用模型较久）。继续？'))) return;
+    await startNovelJob('reread', { ...s });
+  } else if (act === 'storyboard_book') {
+    if (!(await confirmBox('拆解全书场景', '把已写好的每一章正文拆成场景表（补齐缺的、重拆改过的）。继续？'))) return;
+    await startNovelJob('storyboard_book', { ...s });
+  } else if (act === 'genre') {
+    const cur = (nvDetail && nvDetail.meta && nvDetail.meta.genre) || '';
+    const f = await formBox('类型', [{ key: 'genre', label: '这本书的类型（清空＝不带类型行）', value: cur, placeholder: '都市 / 玄幻 / 耽美 / 言情…' }]);
+    if (!f) return;
+    const r = await call('novel_sync', { op: 'set_genre', name: curBook, genre: f.genre || '' });
+    toast(r.msg, r.ok);
+    loadNovelDetail();
+  } else if (act === 'plan_extend') await startNovelJob('plan_extend', { ...s });
+  else if (act === 'plan_calibrate') {
+    if (!(await confirmBox('校准大纲', '让模型只做修正、不重编：跑完会自动应用补丁到 大纲.md（改前留底）。继续？'))) return;
+    await startNovelJob('plan_calibrate', { ...s });
+  } else if (act === 'detail_volume') {
+    const vols = Array.isArray(nvDetail && nvDetail.plan_volumes) ? nvDetail.plan_volumes : [];
+    if (!vols.length) {
+      const go = await confirmBox('还没有分卷', '这本书的【全书计划】里还没有分卷（「第16-30章：这一卷干什么」那种行），细化本卷没有可细化的卷。\n\n点「确定」直接改用「细化章节计划…」（按总章数往后排 10 章，不需要分卷）；点「取消」先去「全书计划…」里加分卷。');
+      if (go) await startNovelJob('plan_extend', { ...s });
+      return;
+    }
+    const opts = vols.map((v, i) => ({ value: String(i + 1), label: `第${i + 1}卷（第${v.start}-${v.end}章）：${String(v.content || '').slice(0, 30)}` }));
+    const f = await formBox('细化本卷', [
+      { key: 'vol_idx', label: '哪一卷', type: 'select', options: opts, value: '1' },
+      { key: 'overwrite', label: '整行重排（替换原计划）', type: 'check', value: false },
+      { key: 'thicken', label: '同时把卷说明补厚', type: 'check', value: false },
+    ]);
+    if (!f) return;
+    await startNovelJob('detail_volume', { vol_idx: Number(f.vol_idx || 1), overwrite: f.overwrite, thicken: f.thicken, ...s });
+  } else if (act === 'style_profile_view') {
+    await viewBookStyle(curBook);
+  } else if (act === 'styleprofile') await generateBookStyle(curBook);
+  else if (act === 'blueprint') {
+    const cur = ((nvDetail && nvDetail.blueprint_txt) || '').trim();
+    const tpl = (nvDetail && nvDetail.blueprint_tpl) || '';
+    const shown = cur || tpl;
+    const f = await formBox('续写蓝图 · ' + curBook, [
+      { key: 'text', label: (cur ? '作者定稿的续写蓝图' : '还没有续写蓝图，下面给出固定格式和例子，照着改或重写') + '（可按格式，也可随手写自由文本，模型会按语义理解；后续细化与写章会遵守）', type: 'textarea', rows: 22, value: shown },
+    ]);
+    if (!f) return;
+    if (!(f.text || '').trim()) return toast('续写蓝图不能为空', false);
+    const r = await call('novel_sync', { op: 'blueprint_save', name: curBook, text: f.text });
+    toast(r.msg, r.ok);
+    if (r.ok) loadNovelDetail();
+  } else if (act === 'plan_form') {
+    await openOutlineForm();
+  } else if (act === 'save_plan') {
+    const r = await call('novel_sync', { op: 'save_plan', name: curBook, block: $('nv-plan-text').value });
+    toast(r.msg, r.ok);
+    loadNovelDetail();
+  } else if (act === 'cancel') {
+    const r = await call('novel_job_cancel', {});
+    await call('dialog_close', {}).catch(() => {});
+    toast(r.msg, r.ok);
+  } else if (act === 'snaps') await openNovelSnaps();
+}
+
+async function openNovelSnaps() {
+  if (!curBook) return toast('先选一本书', false);
+  while (true) {
+    const r = await call('novel_sync', { op: 'snap_list', name: curBook });
+    const rows = r.rows || [];
+    const html =
+      `<div class="btn-row"><button type="button" class="ibtn ibtn-primary" id="snap-new" title="存保存点">${ICONS.save}</button></div>` +
+      (rows.length
+        ? `<div class="table-wrap"><table><thead><tr><th>时间</th><th>标题</th><th>操作</th></tr></thead><tbody>` +
+          rows
+            .map(
+              (x) => `<tr><td class="mono">${esc(x.ts || x.at || '')}</td><td>${esc([x.label, x.title].filter(Boolean).join(' · '))}</td>
+              <td><button type="button" class="ibtn ibtn-sm" data-snapback="${esc(x.ts)}" title="回到保存点">${ICONS.snapback}</button> <button type="button" class="ibtn ibtn-sm ibtn-danger" data-snapdel="${esc(x.ts)}" title="删保存点">${ICONS.del}</button></td></tr>`
+            )
+            .join('') +
+          '</tbody></table></div>'
+        : '<p class="muted">还没有保存点</p>');
+    const res = await modal('保存点 · ' + curBook, html, [{ label: '关闭', value: { act: 'close' }, cls: 'btn-ghost' }], { width: 740, height: 540, script: 'novel_snaps' });
+    if (!res || res.act === 'close' || !res.act) return;
+    if (res.act === 'new') {
+      const f = await formBox('存保存点', [{ key: 'label', label: '名字（可空）' }]);
+      if (!f) continue;
+      const rr = await call('novel_sync', { op: 'snap_save', name: curBook, label: f.label || '', title: f.label || '' });
+      toast(rr.msg, rr.ok);
+      continue;
+    }
+    if (res.act === 'back') {
+      if (!(await confirmBox('回到保存点', `把《${curBook}》正文/记忆卡/大纲回到 ${res.ts}？`))) continue;
+      const rr = await call('novel_sync', { op: 'snap_restore', name: curBook, ts: res.ts });
+      toast(rr.msg, rr.ok);
+      loadNovelDetail();
+      continue;
+    }
+    if (res.act === 'del') {
+      if (!(await confirmBox('删保存点', `把保存点 ${res.ts} 挪进回收站？`))) continue;
+      const rr = await call('novel_sync', { op: 'snap_delete', name: curBook, ts: res.ts });
+      toast(rr.msg, rr.ok);
+      continue;
+    }
+    return;
+  }
+}
+
+async function onNvNewImport(act) {
+  const s = nvSrv();
+  if (act === 'new') {
+    const f = await formBox('开新书', [
+      { key: 'name', label: '书名' },
+      { key: 'genre', label: '类型', placeholder: '都市 / 玄幻 / 家长里短…' },
+      { key: 'idea', label: '点子 / 想要什么故事（随便写；模型会按类型补全人物成长、关键关系、最终结局，生成前给你确认续写蓝图，可跳过）', type: 'textarea', rows: 4 },
+    ]);
+    if (!f || !f.name) return;
+    const r = await call('novel_job', { kind: 'create', name: f.name, args: { genre: f.genre, idea: f.idea, ...s } });
+    toast(r.msg, r.ok);
+    listSelBook = f.name;
+    setTimeout(() => { loadNovel(); checkNovelJob(); }, 500);
+  } else if (act === 'import') {
+    const pick = await call('file_pick', { title: '选择要导入的 txt 小说' });
+    if (!pick || !pick.ok || !pick.path) {
+      if (pick && !pick.cancel && pick.msg) toast(pick.msg, false);
+      return;
+    }
+    const base = pick.path.split('/').pop().replace(/\.[^.]+$/, '');
+    const f = await formBox('导入小说', [
+      { key: 'path', label: '已选文本文件', value: pick.path },
+      { key: 'name', label: '书名（留空=取文件名）', value: base },
+      { key: 'genre', label: '类型（可选）' },
+      { key: 'idea', label: '续写想法（随便写：谁和谁结婚、孩子叫什么、谁引导谁、最终结局…可留空；模型会结合原书补全，生成前给你确认续写蓝图，可跳过）', type: 'textarea', rows: 4 },
+      { key: 'memory', label: '导入时让模型逐章读一遍（推荐）', type: 'check', value: true },
+      { key: 'cont', label: '导入后 AI 规划后续（由模型判断是否已完结；已完结就不排后续；不勾＝只反推已有记忆，大纲以后手动补）', type: 'check', value: true },
+      { key: 'styleprofile', label: '导入后总结文笔格式（写章自动按这本书的分段/断句）', type: 'check', value: true },
+    ]);
+    if (!f || !f.path) return;
+    const nm = f.name || f.path.split('/').pop().replace(/\.[^.]+$/, '');
+    const r = await call('novel_job', { kind: 'import', name: nm, args: { path: f.path, name: f.name, genre: f.genre, idea: f.idea || '', memory: f.memory, reread: f.memory, cont: f.cont, styleprofile: f.styleprofile, ...s } });
+    toast(r.msg, r.ok);
+    listSelBook = nm;
+    checkNovelJob();
+  }
+}
+
+function curCard() {
+  if (!nvDetail) return null;
+  return (nvDetail.cards || []).find((c) => c.name === nvSelCard) || null;
+}
+function curChapter() {
+  if (!nvDetail || !nvSelCh) return null;
+  return (nvDetail.chapters || []).find((c) => c.path === nvSelCh) || null;
+}
+
+async function onNvCardAct(op) {
+  if (!curBook) return;
+  const s = nvSrv();
+  const card = curCard();
+  if (op === 'statefmt') {
+    if (!(await confirmBox('整理状态卡', '让模型把人物状态卡整理成一人一块：只整理、不新增事实，旧卡里的人一个不少，改前留底。继续？'))) return;
+    return startNovelJob('state_format', { ...s });
+  }
+  if (!card) return toast('先在记忆卡表里点中一行', false);
+  if (op === 'view') {
+    await modal(card.name, `<pre class="logbox tall">${esc(card.text || '（空）')}</pre>`, [{ label: '关闭', value: 1, cls: 'btn-ghost' }]);
+  } else if (op === 'edit') {
+    const f = await formBox('手动编辑：' + card.name, [{ key: 'text', label: '全文（存盘后下一章就用新的）', type: 'textarea', rows: 16, value: card.text || '' }]);
+    if (!f) return;
+    const r = await call('novel_sync', { op: 'card_write', name: curBook, card: card.name, text: f.text });
+    toast(r.msg, r.ok);
+    loadNovelDetail();
+  } else if (op === 'revise') {
+    let cards = [...nvCardChecked];
+    if (!cards.length) cards = [card.name];
+    const f = await formBox('让模型改…（' + cards.join('、') + '）', [{ key: 'note', label: '要求（勾中几张就统一按这条改）', type: 'textarea', rows: 3 }]);
+    if (!f || !f.note.trim()) return;
+    await startNovelJob('revise_cards', { cards, note: f.note, ...s });
+  } else if (op === 'open') {
+    const r = await call('open_path', { path: card.path });
+    toast(r.msg, r.ok);
+  }
+}
+
+async function onNvChAct(op) {
+  if (!curBook) return;
+  const s = nvSrv();
+  const ch = curChapter();
+  if (op === 'last') {
+    const chs = (nvDetail && nvDetail.chapters) || [];
+    if (!chs.length) return toast('还没有章节', false);
+    nvSelCh = chs[chs.length - 1].path;
+    return onNvChAct('view');
+  }
+  if (op === 'storyboard_book') {
+    if (!(await confirmBox('拆解全书场景', '把已写好的每一章正文拆成场景表（补齐缺的、重拆改过的）。继续？'))) return;
+    return startNovelJob('storyboard_book', { ...s });
+  }
+  if (op === 'fsbackfill') {
+    const chs = (nvDetail && nvDetail.chapters) || [];
+    const nos = chs.map((c) => c.no).filter((n) => n);
+    if (!nos.length) return toast('还没有章节，没什么可补核的', false);
+    const f = await formBox('补核伏笔', [
+      { key: 'lo', label: '起始章', value: String(nos[0]) },
+      { key: 'hi', label: '结束章', value: String(nos[nos.length - 1]) },
+    ]);
+    if (!f) return;
+    return startNovelJob('fsbackfill', { lo: String(f.lo), hi: String(f.hi), ...s });
+  }
+  if (op === 'tidy') {
+    const chs = (nvDetail && nvDetail.chapters) || [];
+    const nos = chs.map((c) => c.no).filter((n) => n);
+    if (!nos.length) return toast('还没有章节', false);
+    const f = await formBox('整理文笔结构（重新分段/补标点，不改字）', [
+      { key: 'from', label: '从第几章', value: String(nos[0]) },
+      { key: 'to', label: '到第几章', value: String(nos[nos.length - 1]) },
+      { key: 'note', label: '附加要求（可选）', placeholder: '拆长段 / 太碎合并…' },
+    ]);
+    if (!f) return;
+    const lo = Number(f.from), hi = Number(f.to);
+    const paths = chs.filter((c) => c.no >= lo && c.no <= hi).map((c) => c.path);
+    if (!paths.length) return toast('这个范围里没有章节', false);
+    return startNovelJob('tidy', { paths, note: f.note || '', workers: 2, ...s });
+  }
+  if (!ch) return toast('先在章节表里点中一行', false);
+  if (op === 'view') {
+    const r = await call('novel_sync', { op: 'chapter_read', name: curBook, path: ch.path });
+    await modal(`第 ${ch.no} 章`, `<pre class="logbox tall">${esc(r.msg || '')}</pre>`, [{ label: '关闭', value: 1, cls: 'btn-ghost' }]);
+  } else if (op === 'sbview') {
+    const r = await call('novel_sync', { op: 'storyboard_view', name: curBook, no: ch.no });
+    const body = r.has ? (r.text || '') : ('这一章还没有分镜文件。\n（点「重算分镜」或「拆解全书场景」可以让模型拆）\n\n' + (r.task || ''));
+    await modal(`第 ${ch.no} 章 · 分镜`, `<pre class="logbox tall">${esc(body)}</pre>`, [{ label: '关闭', value: 1, cls: 'btn-ghost' }]);
+  } else if (op === 'sbrecalc') {
+    if (!(await confirmBox(`重算分镜：第 ${ch.no} 章`, '让模型重读这一章正文，重新拆出场景表（覆盖现有分镜）。继续？'))) return;
+    await startNovelJob('storyboard', { no: ch.no, target: 2000, force: true, note: '', ...s });
+  } else if (op === 'edit') {
+    const r = await call('novel_sync', { op: 'chapter_read', name: curBook, path: ch.path });
+    const f = await formBox(`手动编辑：第 ${ch.no} 章`, [{ key: 'text', label: '全文（存盘即生效；改前留底）', type: 'textarea', rows: 20, value: r.msg || '' }]);
+    if (!f) return;
+    const w = await call('novel_sync', { op: 'chapter_write', name: curBook, path: ch.path, text: f.text });
+    toast(w.msg, w.ok);
+    loadNovelDetail();
+  } else if (op === 'revise') {
+    const f = await formBox(`让模型改：第 ${ch.no} 章`, [
+      { key: 'note', label: '怎么改（模型只动你提到的地方；只填字数＝单纯扩写/缩减）', type: 'textarea', rows: 3 },
+      { key: 'words', label: '目标字数（留空/0＝不许改短）', value: '' },
+      { key: 'strip', label: '移除非正文内容（先清理，再按上面的要求续写：先让模型点名广告/求票/预告，程序删；再只写新增段落接在后面，原文不经过模型的手）', type: 'check', value: false },
+    ]);
+    if (!f) return;
+    await startNovelJob('revise_chapter', { path: ch.path, note: f.note || '', words: Number(f.words || 0), strip: !!f.strip, hint: '', ...s });
+  } else if (op === 'open') {
+    const r = await call('open_path', { path: ch.path });
+    toast(r.msg, r.ok);
+  } else if (op === 'clean') {
+    if (!(await confirmBox('清理广告/非正文', `让模型点名、程序动手删掉第 ${ch.no} 章里的非正文？`))) return;
+    await startNovelJob('clean_junk', { path: ch.path, ...s });
+  } else if (op === 'del') {
+    if (!(await confirmBox('删除章节', `第 ${ch.no} 章正文挪进回收站，记忆卡/人物表退回写这一章之前（只能删最新一章）。继续？`))) return;
+    const r = await call('novel_sync', { op: 'chapter_delete', name: curBook, path: ch.path });
+    toast(r.msg, r.ok);
+    if (r.ok) {
+      nvSelCh = '';
+      loadNovelDetail();
+    }
+  }
+}
+
+async function onNvPlanAct(op) {
+  if (!curBook) return;
+  if (op === 'volume') return onNvButton('detail_volume');
+  const s = nvSrv();
+  if (op === 'fill') return startNovelJob('task_expand', { ...s });
+  if (op === 'split') return startNovelJob('task_split', { ...s });
+  if (op === 'health') {
+    const r = await call('novel_sync', { op: 'plan_health', name: curBook });
+    const items = (r.items || []).map(fmtPlanHealthItem).filter(Boolean);
+    const text = items.length ? items.map((x) => '· ' + x).join('\n') : (r.msg || '没有发现问题');
+    return modal('计划体检', `<pre class="logbox tall">${esc(text)}</pre>`, [{ label: '关闭', value: 1, cls: 'btn-ghost' }]);
+  }
+  if (op === 'ins') {
+    const f = await formBox('插一行计划', [
+      { key: 'no', label: '章号（留空接在最后）', value: '' },
+      { key: 'line', label: '这一章的计划（一句话或完整任务单）', type: 'textarea', rows: 3 },
+    ]);
+    if (!f) return;
+    const rows = planRowsOf();
+    let no = Number(f.no || 0);
+    if (!no) no = (rows.length ? rows[rows.length - 1].no : 0) + 1;
+    const r = await call('novel_sync', { op: 'plan_put_line', name: curBook, no, line: f.line || '' });
+    toast(r.msg, r.ok);
+    loadNovelDetail();
+    return;
+  }
+  if (op === 'full') {
+    const cur = (nvDetail && nvDetail.plan && nvDetail.plan.plan) || '';
+    const f = await formBox('写章节计划', [
+      { key: 'text', label: '每行一章：第N章 章名｜事件：1.… 2.…｜情绪：1.人物甲：起→终；人物乙：起→终 2.…｜钩子：…（可整段粘贴；只写一句大白话也行，保存后可点「按原话拆」「补任务单」）', type: 'textarea', rows: 14, value: cur },
+    ]);
+    if (!f) return;
+    const r = await call('novel_sync', { op: 'plan_text_save', name: curBook, text: f.text || '' });
+    toast(r.msg, r.ok);
+    loadNovelDetail();
+    return;
+  }
+  const row = curPlanRow();
+  if (!row) return toast('先在章节计划表里点中一行', false);
+  if (op === 'edit') {
+    const f = await formBox(`手动编辑计划：第 ${row.no} 章`, [{ key: 'line', label: '这一行（清空＝删掉这一行）', type: 'textarea', rows: 4, value: row.line || '' }]);
+    if (!f) return;
+    const r = await call('novel_sync', { op: 'plan_put_line', name: curBook, no: row.no, line: f.line || '' });
+    toast(r.msg, r.ok);
+    loadNovelDetail();
+  } else if (op === 'del') {
+    if (!(await confirmBox('删除计划行', `只删大纲【章节计划】里第 ${row.no} 章这一行，正文不动。继续？`))) return;
+    const r = await call('novel_sync', { op: 'plan_put_line', name: curBook, no: row.no, line: '' });
+    toast(r.msg, r.ok);
+    loadNovelDetail();
+  } else if (op === 'ask') {
+    if (row.written && !(await confirmBox(`第 ${row.no} 章已经写了正文`, '这一趟只改大纲里那一行计划，正文一个字不动。继续？'))) return;
+    await startNovelJob('plan_ask', { no: row.no, ...s });
+  }
+}
+
+// ---------------------------------------------------------------- 第 3 页：文笔库
+
+async function loadStyleTab() {
+  setTimeout(ensureTableResize, 30);
+  const v = await call('style_view', {});
+  stCurrentMtime = v.index_mtime ?? 0;
+  $('st-status').textContent = `${v.count} 条 · 向量 ${v.vec_count} 条 · 编码器 8089 ${v.embed_alive ? '在跑' : '没起来'} · 人物表 ${(v.casts || []).length} 张 · 队列待跑 ${v.queue_pending ?? 0}`;
+  $('st-resume').classList.toggle('hidden', !(v.queue_pending > 0));
+  $('st-resume').dataset.tip = `继续没跑完的队列${v.queue_pending ? '（' + v.queue_pending + ' 个文件）' : ''}\n\n接着跑上次没跑完的提取任务（进度存在 文笔库/.队列.json）`;
+  recentBooks = v.books || [];
+  loadStyleList();
+}
+
+// 小说工坊详情页的「人物表」子标签：只显示当前这本书的人表与关系表
+async function loadNovelCastTab() {
+  const bk = pendingCastBook || curBook || activeBook();
+  pendingCastBook = '';
+  if (!bk) return;
+  let cf = nvDetail && nvDetail.meta && nvDetail.meta.name === bk ? (nvDetail.cast_file || '') : '';
+  if (!cf) {
+    const d = await call('novel_detail', { name: bk });
+    cf = d.cast_file || '';
+  }
+  if (cf) {
+    if (castFile === cf && castObj) {
+      // 同一本书已经加载着：保留未保存的编辑
+    } else {
+      if (castDirty && castFile) await saveCast();
+      await loadCastFile(cf);
+    }
+  } else {
+    castFile = '';
+    castObj = null;
+    castDirty = false;
+    castSelP = new Set();
+    castSelE = new Set();
+    castPeople = [];
+    castEdges = [];
+    renderCastEditors();
+    $('cast-state').textContent = `《${bk}》还没建人物表：点「给这本书建人物表…」`;
+    $('cast-detail').textContent = '';
+  }
+  setTimeout(ensureTableResize, 30);
+}
+
+function castMatchesBook(c, bk) {
+  if (!c) return false;
+  if (c.title === bk) return true;
+  const b = (c.book || '').replace(/\\/g, '/');
+  const base = b.split('/').pop() || '';
+  return base === bk || base.replace(/\.txt$/i, '') === bk;
+}
+
+function openBookCast() {
+  const bk = curBook || activeBook();
+  if (!bk) return toast('先选中一本书', false);
+  pendingCastBook = bk;
+  showSub('nv', 'cast');
+}
+
+let recentBooks = [];
+let stMode = 'list'; // list | search
+let stSearchInfo = '';
+async function loadStyleList() {
+  if (stCachedRows && stCachedMtime === stCurrentMtime) {
+    stAllRows = stCachedRows;
+    stMode = 'list';
+    stPage = 1;
+    paintStyleRows();
+    return;
+  }
+  const r = await call('style_list', { tag: $('st-q').value.trim() || '' });
+  stAllRows = (r.rows || []).map((row) => ({ row, score: null, cos: null }));
+  stCachedRows = stAllRows;
+  stCachedMtime = stCurrentMtime;
+  stMode = 'list';
+  stPage = 1;
+  paintStyleRows();
+}
+
+function paintStyleRows() {
+  const onlyDoubt = $('st-doubt').checked;
+  const onlyNone = $('st-none').checked;
+  let rows = stAllRows;
+  if (onlyDoubt) rows = rows.filter((h) => h.row.fit_state === '存疑');
+  if (onlyNone) rows = rows.filter((h) => !h.row.fit_state || h.row.fit_state === '没量');
+  const tb = $('st-table').querySelector('tbody');
+  $('st-sel-lbl').textContent = stSelected.size ? `勾了 ${stSelected.size} 条` : (stMode === 'search' && stSearchInfo ? stSearchInfo : '');
+  const totalPages = Math.max(1, Math.ceil(rows.length / ST_PAGE_SIZE));
+  if (stPage > totalPages) stPage = totalPages;
+  if (stPage < 1) stPage = 1;
+  const pageRows = rows.slice((stPage - 1) * ST_PAGE_SIZE, stPage * ST_PAGE_SIZE);
+  $('st-page-info').textContent = rows.length ? `第 ${stPage}/${totalPages} 页 · 共 ${rows.length} 条` : '共 0 条';
+  $('st-prev').disabled = stPage <= 1;
+  $('st-next').disabled = stPage >= totalPages;
+  if (!pageRows.length) {
+    tb.innerHTML = '<tr><td colspan="9" class="empty">没有条目</td></tr>';
+    $('st-all').checked = false;
+    return;
+  }
+  tb.innerHTML = pageRows
+    .map((h) => {
+      const r = h.row;
+      const fs = r.fit_state ? `${r.fit_state}${r.fit != null ? ' ' + Number(r.fit).toFixed(2) : ''}` : '—';
+      const extra = h.score != null ? ` <span class="muted">s${Number(h.score).toFixed ? Number(h.score).toFixed(3) : h.score}${h.cos != null ? ' c' + h.cos : ''}</span>` : '';
+      return `<tr data-eid="${esc(r.id)}" class="${stSelected.has(r.id) ? 'sel' : ''}">
+        <td class="ctr"><input type="checkbox" data-stck="${esc(r.id)}" ${stSelected.has(r.id) ? 'checked' : ''}></td>
+        <td class="mono">${esc(r.id)}</td>
+        <td>${esc((r.tags || []).join(' · '))}${extra}</td>
+        <td class="clip">${esc(r.why || '')}</td>
+        <td class="num">${r.chars || 0}</td>
+        <td class="mono">${esc(fs)}</td>
+        <td class="clip">${esc((r.who || []).join('、')) || '—'}</td>
+        <td class="clip">${esc(r.source || r.book || '—')}</td>
+        <td class="mono">${r.ts ? new Date(r.ts * 1000).toLocaleDateString('zh-CN') : '—'}</td></tr>`;
+    })
+    .join('');
+  tb.querySelectorAll('input[data-stck]').forEach((cb) =>
+    cb.addEventListener('change', () => {
+      if (cb.checked) stSelected.add(cb.dataset.stck);
+      else stSelected.delete(cb.dataset.stck);
+      paintStyleRows();
+    })
+  );
+  tb.querySelectorAll('tr').forEach((tr) => {
+    tr.addEventListener('click', (ev) => {
+      if (ev.target.tagName === 'INPUT' || !tr.dataset.eid) return;
+      stSelected = new Set([tr.dataset.eid]);
+      paintStyleRows();
+    });
+    tr.addEventListener('dblclick', () => viewStyleEntry(tr.dataset.eid));
+  });
+  $('st-all').checked = pageRows.length > 0 && pageRows.every((h) => stSelected.has(h.row.id));
+  setTimeout(ensureTableResize, 0);
+}
+
+$('st-all').addEventListener('change', () => {
+  const rows = [...document.querySelectorAll('#st-table tbody tr')].map((tr) => tr.dataset.eid).filter(Boolean);
+  if ($('st-all').checked) rows.forEach((id) => stSelected.add(id));
+  else rows.forEach((id) => stSelected.delete(id));
+  paintStyleRows();
+});
+
+async function viewStyleEntry(eid) {
+  if (!eid) return toast('先勾选或点选一条', false);
+  const r = await call('style_get', { eid });
+  if (!r.ok) return toast(r.msg, false);
+  const row = r.row || {};
+  const meta = `编号：${row.id}\n标签：${(row.tags || []).join(' · ')}\n为什么好：${row.why || ''}\n来源：${row.source || ''}\n在场：${(row.who || []).join('、') || '（没认出）'}\n符合度：${row.fit_state || '—'} ${row.fit != null ? row.fit : ''}（${row.fit_tag || ''}）${row.fit_judge ? ' 模型判「' + row.fit_judge + '」' : ''}`;
+  stViewingId = eid;
+  await modal(`条目 · ${row.id || eid}`, `<div class="muted small" style="white-space:pre-wrap;line-height:1.7">${esc(meta)}</div><pre class="logbox tall" style="max-height:360px">${esc(r.text || '（空）')}</pre>`, [{ label: '关闭', value: 1, cls: 'btn-ghost' }]);
+}
+
+async function onStyleAct(act) {
+  if (act === 'list') {
+    stSearchInfo = '';
+    return loadStyleList();
+  }
+  if (act === 'search') {
+    const q = $('st-q').value.trim();
+    if (!q) return loadStyleList();
+    const useScene = $('st-scene').checked;
+    const r = await call('style_search', {
+      query: q,
+      limit: 200,
+      kinds: useScene ? $('st-kinds').value.trim() : '',
+      rel: useScene ? $('st-rel').value.trim() : '',
+    });
+    if (!r.ok) return toast(r.msg, false);
+    stAllRows = (r.hits || []).map((h) => ({ row: h.row, score: h.score, cos: h.cos }));
+    stMode = 'search';
+    stSearchInfo = `口径：${r.mode || '—'}${r.info && r.info.scene ? ' ｜ ' + r.info.scene : ''}`;
+    toast(stSearchInfo);
+    stPage = 1;
+    paintStyleRows();
+  } else if (act === 'viewsel') {
+    if (!stSelected.size) return toast('先勾选一条', false);
+    viewStyleEntry([...stSelected][0]);
+  } else if (act === 'delsel') {
+    if (!stSelected.size) return toast('先勾选要删的条目', false);
+    if (!(await confirmBox('删除选中', `把勾中的 ${stSelected.size} 条挪进回收站？`))) return;
+    let okn = 0;
+    for (const eid of [...stSelected]) {
+      const r = await call('style_delete', { eid });
+      if (r.ok) okn++;
+    }
+    stSelected = new Set();
+    toast(`已删除 ${okn} 条`);
+    loadStyleTab();
+  } else if (act === 'paste') {
+    const f = await formBox('粘贴一段存入', [
+      { key: 'text', label: '认可的原文段落', type: 'textarea', rows: 6 },
+      { key: 'hint', label: '你的评价（可选）', placeholder: '好在哪' },
+      { key: 'tags', label: '手动标签（模型打不出时兜底）', placeholder: '例：雨夜氛围、感官递进' },
+    ]);
+    if (!f || !f.text.trim()) return;
+    const r = await call('style_paste', { text: f.text, hint: f.hint || '', tags: f.tags || '', why: f.hint || '' });
+    toast(r.msg, r.ok);
+    if (r.ok) loadStyleTab();
+  } else if (act === 'harvest') {
+    const f = await formBox('从 txt 提取', [
+      { key: 'paths', label: 'txt 路径（每行一个；几个文件要提同一类就都写这里）', type: 'textarea', rows: 3, placeholder: '/home/…/书.txt' },
+      { key: 'aspect', label: '想要的描写类型 / 指令（几个文件都提取这类）', placeholder: '例如：情感推进中的心理与身体反应；多类用 ； 隔开' },
+      { key: 'chunk', label: '每块字数（0=按 ctx 自动）', value: '0' },
+      { key: 'max', label: '每本最多摘多少段', value: '60' },
+      { key: 'fresh', label: '从头重读（清掉旧队列，不要上次进度）', type: 'check', value: false },
+    ]);
+    if (!f) return;
+    const paths = (f.paths || '').split('\n').map((x) => x.trim()).filter(Boolean);
+    if (!paths.length) return toast('至少填一个 txt 路径', false);
+    const r = await call('style_job', { kind: 'harvest_batch', args: { paths, aspect: f.aspect || '', chunk: Number(f.chunk || 0), max: Number(f.max || 60), fresh: f.fresh } });
+    toast(r.msg, r.ok);
+    checkStyleJob();
+  } else if (act === 'resume') {
+    if (!(await confirmBox('继续没跑完的队列', '把上次排队提取没跑完的文件接着跑？'))) return;
+    const r = await call('style_job', { kind: 'resume_queue', args: {} });
+    toast(r.msg, r.ok);
+    checkStyleJob();
+  } else if (act === 'check') {
+    const books = recentBooks.map((b) => b.name);
+    const f = await formBox('查重（12 字滑窗，阈值 0.5%）', [
+      { key: 'path', label: '要查重的文件路径', placeholder: '/home/…/新章.md' },
+      { key: 'text', label: '……或者直接贴文字', type: 'textarea', rows: 4 },
+      { key: 'book', label: '跟哪本书比', type: 'select', options: [{ value: '', label: '（不跟任何书比）' }, ...books], value: books[0] || '' },
+      { key: 'lib', label: '跟整个文笔库比（查有没有抄参考）', type: 'check', value: true },
+    ]);
+    if (!f) return;
+    const r = await call('style_check', { path: f.path || '', text: f.text || '', book: f.book || '', lib: f.lib });
+    await modal('查重结果', `<pre class="logbox">${esc(r.msg || '')}</pre>`, [{ label: '关闭', value: 1, cls: 'btn-ghost' }]);
+  } else if (act === 'dir') {
+    const r = await call('style_dir_open', {});
+    toast(r.msg, r.ok);
+  } else if (act === 'stexport') {
+    const q = $('st-q').value.trim();
+    const f = await formBox('导出成 ST 世界书', [
+      { key: 'name', label: '世界书名字', value: q ? '文笔库·' + q : '文笔库' },
+      { key: 'all', label: '导出整库（不勾＝只导标签里包含搜索词的条目）', type: 'check', value: !q },
+    ]);
+    if (!f) return;
+    if (!(await confirmBox('导出成 ST 世界书', `写入 SillyTavern 世界书「${f.name || '文笔库'}」？同名文件会被整个替换。`))) return;
+    const r = await call('style_st_export', { name: f.name || '文笔库', tag: f.all ? '' : q });
+    toast(r.msg, r.ok);
+  } else if (act === 'review') {
+    if (!(await confirmBox('复核认不出的段落', '只挑「一个称呼都没 grep 到」的段落再问模型一轮（依据逐字核对，核不过不收）。继续？'))) return;
+    const r = await call('style_job', { kind: 'review', args: { dry: false } });
+    toast(r.msg, r.ok);
+    checkStyleJob();
+  } else if (act === 'bfit') {
+    if (!(await confirmBox('回填符合度', '给老条目补 fit 字段（要用 8089 编码器，可能较久）。继续？'))) return;
+    const r = await call('style_job', { kind: 'backfill_fit', args: { dry: false } });
+    toast(r.msg, r.ok);
+    checkStyleJob();
+  } else if (act === 'cancel') {
+    const r = await call('style_job_cancel', {});
+    toast(r.msg, r.ok);
+  }
+}
+
+async function checkStyleJob() {
+  if (current !== 'style') return;
+  const js = await call('style_job_status', {});
+  $('st-cancel').disabled = !js.busy;
+  $('st-job-fill').style.width = Math.round((js.pct || 0) * 100) + '%';
+  $('st-job-stage').textContent = js.busy ? `${js.stage}  ${Math.round((js.pct || 0) * 100)}%` : (js.last.ok == null ? '空闲' : (js.last.ok ? '上次完成' : '上次失败'));
+  if (stJobWasBusy && !js.busy) {
+    const last = js.last || {};
+    $('st-job-last').textContent = last.msg || '';
+    toast(`任务${last.ok ? '完成' : '失败'}：${(last.msg || '').slice(0, 120)}`, !!last.ok);
+    loadStyleTab();
+  }
+  stJobWasBusy = js.busy;
+}
+
+// ---------- 人物表标签页 ----------
+
+async function loadCastFile(f) {
+  const r = await call('cast_view', { file: f });
+  if (!r.ok) return toast(r.msg, false);
+  castFile = f;
+  castObj = r.cast || {};
+  castDirty = false;
+  castSelP = new Set();
+  castSelE = new Set();
+  castPeople = (castObj.people || []).map((p) => ({
+    orig: p,
+    name: p.name || '',
+    sex: p.sex || '',
+    age: p.age || '',
+    kinds: (p.kinds && p.kinds.length ? p.kinds : p.kind ? [p.kind] : []).join('、'),
+    aliases: (p.aliases || []).join('、'),
+    generic: !!p.generic,
+  }));
+  castEdges = (castObj.edges || []).map((e) => ({
+    orig: e,
+    a: e.a || '', ar: e.ar || '', b: e.b || '', br: e.br || '', rel: e.rel || '', aa: (e.aa || []).join('、'), ba: (e.ba || []).join('、'),
+  }));
+  castRelPerson = (castPeople[0] && (castPeople[0].name || '').trim()) || '';
+  castRelRole = 'a';
+  renderCastEditors();
+  $('cast-state').textContent =
+    `《${castObj.title || ''}》 ${castObj.people ? (castObj.people || []).length : ''} 人 / ${(castObj.edges || []).length} 条关系` +
+    ` · 扫到 ${(castObj.scan && castObj.scan.offset) || 0} 字 · 原书：${castObj.book || '—'}`;
+  $('cast-detail').textContent = r.graph_note ? r.graph_note : '';
+  window._castGraph = { mermaid: r.mermaid, dot: r.dot, note: r.graph_note };
+  setTimeout(ensureTableResize, 0);
+}
+
+function renderCastEditors() {
+  const ptb = $('cast-people').querySelector('tbody');
+  ptb.innerHTML = castPeople
+    .map(
+      (p, i) => `<tr data-pi="${i}" class="${castSelP.has(i) ? 'sel' : ''}">
+      <td><input data-pf="name" data-i="${i}" value="${esc(p.name)}"></td>
+      <td><input data-pf="sex" data-i="${i}" value="${esc(p.sex || '')}" placeholder="男/女"></td>
+      <td><input data-pf="age" data-i="${i}" value="${esc(p.age)}"></td>
+      <td><input data-pf="kinds" data-i="${i}" value="${esc(p.kinds)}"></td>
+      <td><input data-pf="aliases" data-i="${i}" value="${esc(p.aliases)}"></td>
+      <td class="rel-pick"><div class="cast-rel-btns">
+        <button type="button" class="cast-rel-btn${castRelPerson === (p.name || '').trim() && castRelRole === 'a' ? ' on' : ''}" data-rel-pick="a" data-i="${i}" title="以 ${esc((p.name || '').trim() || 'TA')} 为甲查看关系">为甲</button>
+        <button type="button" class="cast-rel-btn${castRelPerson === (p.name || '').trim() && castRelRole === 'b' ? ' on' : ''}" data-rel-pick="b" data-i="${i}" title="以 ${esc((p.name || '').trim() || 'TA')} 为乙查看关系">为乙</button>
+      </div></td>
+      <td class="ck"><input type="checkbox" data-pf="generic" data-i="${i}" ${p.generic ? 'checked' : ''}></td></tr>`
+    )
+    .join('');
+  ptb.querySelectorAll('input').forEach((inp) =>
+    inp.addEventListener('change', () => {
+      const i = Number(inp.dataset.i);
+      const f = inp.dataset.pf;
+      const oldVal = (castPeople[i][f] || '').trim();
+      castPeople[i][f] = f === 'generic' ? inp.checked : inp.value;
+      if (f === 'name' && castRelPerson === oldVal) castRelPerson = inp.value.trim();
+      castDirty = true;
+    })
+  );
+  ptb.querySelectorAll('[data-rel-pick]').forEach((btn) =>
+    btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const i = Number(btn.dataset.i);
+      const p = castPeople[i];
+      castRelPerson = ((p && p.name) || '').trim();
+      castRelRole = btn.dataset.relPick === 'b' ? 'b' : 'a';
+      castSelE = new Set();
+      renderCastEditors();
+    })
+  );
+  ptb.querySelectorAll('tr').forEach((tr) => {
+    tr.addEventListener('click', (ev) => {
+      if (ev.target.tagName === 'INPUT') return;
+      const i = Number(tr.dataset.pi);
+      if (ev.ctrlKey || ev.metaKey) {
+        if (castSelP.has(i)) castSelP.delete(i);
+        else castSelP.add(i);
+      } else {
+        castSelP = new Set([i]);
+      }
+      renderCastEditors();
+    });
+    tr.addEventListener('dblclick', (ev) => {
+      if (ev.target.tagName === 'INPUT') return;
+      const p = castPeople[Number(tr.dataset.pi)];
+      castRelPerson = ((p && p.name) || '').trim();
+      castRelRole = 'a';
+      castSelE = new Set();
+      renderCastEditors();
+    });
+  });
+  $('cast-people-note').textContent = `${castPeople.length} 人` + (castSelP.size ? ` · 选中 ${castSelP.size}` : '');
+  if (castRelPerson && !castPeople.some((p) => (p.name || '').trim() === castRelPerson)) {
+    castRelPerson = (castPeople[0] && (castPeople[0].name || '').trim()) || '';
+    castRelRole = 'a';
+  }
+  if (castRelRole !== 'b') castRelRole = 'a';
+  // 当前人物固定到甲或乙位置；为乙时把当前人物放到乙列
+  const visEdges = castEdges
+    .map((e, i) => {
+      if (!castRelPerson) return { e, i, rev: false };
+      const a = (e.a || '').trim();
+      const b = (e.b || '').trim();
+      if (a !== castRelPerson && b !== castRelPerson) return null;
+      const rev = castRelRole === 'b' ? a === castRelPerson : b === castRelPerson;
+      return { e, i, rev };
+    })
+    .filter(Boolean);
+  const etb = $('cast-edges').querySelector('tbody');
+  etb.innerHTML = visEdges.length
+    ? visEdges
+        .map(({ e, i, rev }) => {
+          const va = rev ? e.b : e.a;
+          const var_ = rev ? e.br : e.ar;
+          const vb = rev ? e.a : e.b;
+          const vbr = rev ? e.ar : e.br;
+          const vaa = rev ? e.ba : e.aa;
+          return `<tr data-ei="${i}" data-rev="${rev ? 1 : 0}" class="${castSelE.has(i) ? 'sel' : ''}">
+      <td><input data-ef="a" data-i="${i}" value="${esc(va)}"></td>
+      <td><input data-ef="ar" data-i="${i}" value="${esc(var_)}"></td>
+      <td><input data-ef="b" data-i="${i}" value="${esc(vb)}"></td>
+      <td><input data-ef="br" data-i="${i}" value="${esc(vbr)}"></td>
+      <td><input data-ef="rel" data-i="${i}" value="${esc(e.rel)}"></td>
+      <td><input data-ef="aa" data-i="${i}" value="${esc(vaa)}"></td></tr>`;
+        })
+        .join('')
+    : `<tr><td colspan="6" class="empty">${castRelPerson ? `${esc(castRelPerson)} 作为${castRelRole === 'b' ? '乙' : '甲'}还没有关系；点人物表「为甲／为乙」切换` : '没有关系'}</td></tr>`;
+  etb.querySelectorAll('input').forEach((inp) =>
+    inp.addEventListener('change', () => {
+      const i = Number(inp.dataset.i);
+      const rev = inp.closest('tr') && inp.closest('tr').dataset.rev === '1';
+      const f = inp.dataset.ef;
+      const dst = !rev
+        ? f
+        : f === 'a' ? 'b' : f === 'ar' ? 'br' : f === 'b' ? 'a' : f === 'br' ? 'ar' : f === 'aa' ? 'ba' : f;
+      castEdges[i][dst] = inp.value;
+      castDirty = true;
+    })
+  );
+  etb.querySelectorAll('tr[data-ei]').forEach((tr) =>
+    tr.addEventListener('click', (ev) => {
+      if (ev.target.tagName === 'INPUT') return;
+      const i = Number(tr.dataset.ei);
+      if (ev.ctrlKey || ev.metaKey) {
+        if (castSelE.has(i)) castSelE.delete(i);
+        else castSelE.add(i);
+      } else castSelE = new Set([i]);
+      renderCastEditors();
+    })
+  );
+  $('cast-edges-note').textContent =
+    `${castRelPerson ? '当前：' + castRelPerson + (castRelRole === 'b' ? ' 为乙' : ' 为甲') : '全部'} · 显示 ${visEdges.length}/${castEdges.length} 条关系` +
+    (castSelE.size ? ` · 选中 ${castSelE.size}` : '') +
+    ' · 人物表点「为甲／为乙」切换';
+}
+
+function buildCastOut() {
+  const out = JSON.parse(JSON.stringify(castObj || {}));
+  out.people = castPeople.map((p) => {
+    const o = Object.assign({}, p.orig || {});
+    o.name = p.name.trim();
+    o.sex = (p.sex || '').trim();
+    o.age = p.age.trim();
+    const kinds = splitList(p.kinds);
+    o.kinds = kinds;
+    o.kind = kinds[0] || '';
+    o.aliases = splitList(p.aliases);
+    if (p.generic) o.generic = true;
+    else delete o.generic;
+    return o;
+  }).filter((p) => p.name);
+  out.edges = castEdges.map((e) => {
+    const o = Object.assign({}, e.orig || {});
+    o.a = e.a.trim();
+    o.ar = e.ar.trim();
+    o.b = e.b.trim();
+    o.br = e.br.trim();
+    o.rel = e.rel.trim();
+    o.aa = splitList(e.aa);
+    o.ba = splitList(e.ba);
+    return o;
+  }).filter((e) => e.a && e.b);
+  return out;
+}
+
+async function saveCast() {
+  if (!castFile || !castDirty) return true;
+  const cast = buildCastOut();
+  const r = await call('cast_save', { file: castFile, cast });
+  if (r.ok) {
+    castDirty = false;
+    castObj = cast;
+    toast(r.msg, true);
+  } else toast(r.msg, false);
+  return r.ok;
+}
+
+async function onCastAct(act) {
+  if (act === 'refresh') return loadNovelCastTab();
+  if (act === 'dir') {
+    const r = await call('cast_dir_open', {});
+    return toast(r.msg, r.ok);
+  }
+  if (act === 'bwhoall') {
+    if (!(await confirmBox('补在场人物（全库）', '拿所有人物表回头 grep 库里存过的段落，把「这段里是谁」补上（纯程序匹配，不问模型）。继续？'))) return;
+    const r = await call('style_job', { kind: 'backfill_who', args: { dry: false } });
+    return toast(r.msg, r.ok);
+  }
+  if (act === 'fitbackfill') {
+    if (!(await confirmBox('回填符合度', '给老条目补 fit 字段（要用 8089 编码器，可能较久）。继续？'))) return;
+    const r = await call('style_job', { kind: 'backfill_fit', args: { dry: false } });
+    toast(r.msg, r.ok);
+    return checkStyleJob();
+  }
+  if (act === 'scan') {
+    const f = await formBox('给这本书建人物表', [{ key: 'path', label: '这本书的 txt 路径', placeholder: '/home/…/书.txt' }]);
+    if (!f || !f.path) return;
+    const r = await call('style_job', { kind: 'cast_scan', args: { path: f.path, resume: true } });
+    toast(r.msg, r.ok);
+    return checkStyleJob();
+  }
+  if (!castFile || !castObj) return toast('这本书还没建人物表：先点「给这本书建人物表…」', false);
+  if (act === 'save') return saveCast();
+  if (act === 'revert') return loadCastFile(castFile);
+  if (act === 'rescan') {
+    const path = castObj.book || '';
+    if (!path) return toast('这张表没记原书路径', false);
+    const r = await call('style_job', { kind: 'cast_scan', args: { path, resume: true } });
+    return toast(r.msg, r.ok), checkStyleJob();
+  }
+  if (act === 'bwho') {
+    const book = castObj.book || '';
+    if (!(await confirmBox('补在场人物（这本）', '拿这张表回头 grep 库里这本书的段落，补上 who（纯程序匹配）。继续？'))) return;
+    const r = await call('style_job', { kind: 'backfill_who', args: { dry: false, book } });
+    return toast(r.msg, r.ok), checkStyleJob();
+  }
+  if (act === 'review') {
+    const book = castObj.book || '';
+    if (!(await confirmBox('复核认不出的段落', `按这本书（${castObj.title || ''}）复核：只挑「一个称呼都没 grep 到」的段落再问模型一轮。继续？`))) return;
+    const r = await call('style_job', { kind: 'review', args: { dry: false, book } });
+    return toast(r.msg, r.ok), checkStyleJob();
+  }
+  if (act === 'snap') {
+    if (castDirty) await saveCast();
+    const f = await formBox('存人物表保存点', [{ key: 'title', label: '名字（可空）' }]);
+    if (!f) return;
+    const r = await call('cast_snap', { op: 'save', file: castFile, title: f.title || '' });
+    return toast(r.msg, r.ok);
+  }
+  if (act === 'snapback') {
+    if (castDirty && !(await confirmBox('有未保存改动', '点确定放弃当前未保存的改动并列出保存点。'))) return;
+    castDirty = false;
+    while (true) {
+      const r = await call('cast_snap', { op: 'list', file: castFile });
+      const rows = r.rows || [];
+      const html = rows.length
+        ? `<div class="table-wrap"><table><thead><tr><th>时间</th><th>标题</th><th>人/条</th><th>操作</th></tr></thead><tbody>` +
+          rows
+            .map(
+              (x) => `<tr><td class="mono">${esc(x.ts)}</td><td>${esc(x.title || '')}</td><td class="mono">${x.people}/${x.edges}</td>
+              <td><button type="button" class="ibtn ibtn-sm" data-csback="${esc(x.ts)}" title="回导">${ICONS.snapback}</button> <button type="button" class="ibtn ibtn-sm ibtn-danger" data-csdel="${esc(x.ts)}" title="删保存点">${ICONS.del}</button></td></tr>`
+            )
+            .join('') +
+          '</tbody></table></div>'
+        : '<p class="muted">还没有保存点</p>';
+      const res = await modal('人物表保存点', html, [{ label: '关闭', value: { act: 'close' }, cls: 'btn-ghost' }], { width: 780, height: 540, script: 'cast_snaps' });
+      if (!res || res.act === 'close' || !res.act) return;
+      if (res.act === 'back') {
+        if (!(await confirmBox('回导人物表', `把这张表回到 ${res.ts}？`))) continue;
+        const rr = await call('cast_snap', { op: 'restore', file: castFile, ts: res.ts });
+        toast(rr.msg, rr.ok);
+        loadCastFile(castFile);
+        continue;
+      }
+      if (res.act === 'del') {
+        if (!(await confirmBox('删人物表保存点', `把 ${res.ts} 挪进回收站？`))) continue;
+        const rr = await call('cast_snap', { op: 'delete', file: castFile, ts: res.ts });
+        toast(rr.msg, rr.ok);
+        continue;
+      }
+      return;
+    }
+  }
+  if (act === 'kill') {
+    if (!(await confirmBox('删掉这张表', `把《${castObj.title || ''}》的整张人物表挪进回收站？`))) return;
+    const r = await call('cast_delete', { file: castFile, hard: false });
+    toast(r.msg, r.ok);
+    castFile = '';
+    castObj = null;
+    castDirty = false;
+    return loadNovelCastTab();
+  }
+}
+
+function castGraphSvg(src) {
+  const nodes = new Map();
+  const edges = [];
+  const addNode = (id, label) => {
+    if (!nodes.has(id)) nodes.set(id, { id, label: label == null ? id : label });
+    else if (label != null) nodes.get(id).label = label;
+  };
+  let lastEdge = null;
+  for (const raw of String(src || '').split('\n')) {
+    const line = raw.trim();
+    if (!line || /^(graph|flowchart)\s+/i.test(line)) { lastEdge = null; continue; }
+    let m = line.match(/^([A-Za-z0-9_]+)\["(.*)"\]$/);
+    if (m) { addNode(m[1], m[2]); lastEdge = null; continue; }
+    m = line.match(/^([A-Za-z0-9_]+)\s*-->\s*(?:\|"(.*?)"\|\s*)?([A-Za-z0-9_]+)$/);
+    if (m) {
+      addNode(m[1], null); addNode(m[3], null);
+      lastEdge = { from: m[1], to: m[3], label: m[2] || '', ar: '', br: '' };
+      edges.push(lastEdge);
+      continue;
+    }
+    m = line.match(/^%%roles\s+ar=(\S*)\s+br=(\S*)$/);
+    if (m && lastEdge) { lastEdge.ar = m[1].replace(/_/g, ' '); lastEdge.br = m[2].replace(/_/g, ' '); }
+    lastEdge = null;
+  }
+  const list = [...nodes.values()];
+  if (!list.length) return '<p class="muted small">这个人还没有关系可画。</p>';
+  const relDelta = (e) => {
+    const ar = String(e.ar || '').trim();
+    const br = String(e.br || '').trim();
+    const gp = (r) => /祖父|祖母|爷爷|奶奶|外公|外婆|外祖父|外祖母|伯祖父|伯祖母/.test(r);
+    const gc = (r) => /孙子|孙女|外孙|外孙女|侄孙|侄孙女/.test(r);
+    const par = (r) => /父亲|母亲|爸爸|妈妈|爹|娘|伯父|伯母|叔叔|叔父|婶|姑|舅|姨|公公|婆婆|岳父|岳母|堂叔|表叔|堂伯|表伯|老师|班主任|师父|主人/.test(r);
+    const chi = (r) => /儿子|女儿|侄子|侄女|侄媳|儿媳|女婿|学生|晚辈|徒弟|奴隶/.test(r);
+    if (gp(ar) && gc(br)) return 2;
+    if (gp(br) && gc(ar)) return -2;
+    if (par(ar) && chi(br)) return 1;
+    if (par(br) && chi(ar)) return -1;
+    const l = String(e.label || '').replace(/（[^）]*）/g, '').trim();
+    if (!l) return 0;
+    if (l.includes('祖孙')) return 2;
+    if (/父子|父女|母子|母女|叔侄|伯侄|婆媳|师生/.test(l)) return 1;
+    return 0;
+  };
+  const lv = new Map(list.map((n) => [n.id, 0]));
+  const outs = new Map(list.map((n) => [n.id, []]));
+  const hasIn = new Set();
+  for (const e of edges) {
+    if (!lv.has(e.from) || !lv.has(e.to) || e.from === e.to) continue;
+    outs.get(e.from).push(e);
+    hasIn.add(e.to);
+  }
+  for (let pass = 0; pass < list.length + 3; pass++) {
+    let ch = false;
+    for (const e of edges) {
+      if (!lv.has(e.from) || !lv.has(e.to) || e.from === e.to) continue;
+      const d = relDelta(e);
+      if (d > 0) {
+        const want = lv.get(e.from) + d;
+        if (lv.get(e.to) < want) { lv.set(e.to, want); ch = true; }
+      } else if (d < 0) {
+        const want = lv.get(e.to) + (-d);
+        if (lv.get(e.from) < want) { lv.set(e.from, want); ch = true; }
+      } else {
+        const m = Math.max(lv.get(e.from), lv.get(e.to));
+        if (lv.get(e.from) !== m) { lv.set(e.from, m); ch = true; }
+        if (lv.get(e.to) !== m) { lv.set(e.to, m); ch = true; }
+      }
+    }
+    for (const n of list) {
+      if (hasIn.has(n.id)) continue;
+      const es = outs.get(n.id) || [];
+      if (!es.length) continue;
+      const wants = es.map((e) => lv.get(e.to) - relDelta(e));
+      const want = Math.min(...wants);
+      if (want > lv.get(n.id)) { lv.set(n.id, want); ch = true; }
+    }
+    if (!ch) break;
+  }
+  const maxLv = Math.max(0, ...list.map((n) => lv.get(n.id) || 0));
+  const layers = Array.from({ length: maxLv + 1 }, () => []);
+  const origIdx = new Map(list.map((n, i) => [n.id, i]));
+  for (const n of list) layers[lv.get(n.id) || 0].push(n);
+  const uadj = new Map(list.map((n) => [n.id, []]));
+  for (const e of edges) {
+    if (uadj.has(e.from) && uadj.has(e.to) && e.from !== e.to) {
+      uadj.get(e.from).push(e.to);
+      uadj.get(e.to).push(e.from);
+    }
+  }
+  const posIn = new Map();
+  for (const row of layers) row.forEach((n, i) => posIn.set(n.id, i));
+  for (let pass = 0; pass < 2; pass++) {
+    for (let l = 1; l <= maxLv; l++) {
+      layers[l].sort((a, b) => {
+        const avg = (n) => {
+          const xs = (uadj.get(n.id) || []).filter((x) => (lv.get(x) || 0) === l - 1).map((x) => posIn.get(x));
+          return xs.length ? xs.reduce((p, q) => p + q, 0) / xs.length : origIdx.get(n.id);
+        };
+        return avg(a) - avg(b) || origIdx.get(a.id) - origIdx.get(b.id);
+      });
+      layers[l].forEach((n, i) => posIn.set(n.id, i));
+    }
+    for (let l = maxLv - 1; l >= 0; l--) {
+      layers[l].sort((a, b) => {
+        const avg = (n) => {
+          const xs = (uadj.get(n.id) || []).filter((x) => (lv.get(x) || 0) === l + 1).map((x) => posIn.get(x));
+          return xs.length ? xs.reduce((p, q) => p + q, 0) / xs.length : origIdx.get(n.id);
+        };
+        return avg(a) - avg(b) || origIdx.get(a.id) - origIdx.get(b.id);
+      });
+      layers[l].forEach((n, i) => posIn.set(n.id, i));
+    }
+  }
+  const trunc = (s, max) => ([...s].length > max ? [...s].slice(0, max - 1).join('') + '…' : s);
+  for (const n of list) {
+    const lines = String(n.label || '').split(/<br\s*\/?>/i).map((x) => x.trim()).filter(Boolean);
+    n.name = trunc(lines[0] || n.id, 12);
+    n.sub = trunc(lines[1] || '', 16);
+    const cw = Math.max([...n.name].length, [...n.sub].length);
+    n.w = Math.max(100, Math.min(250, cw * 12.5 + 26));
+    n.h = n.sub ? 52 : 34;
+  }
+  const gapX = 28, pad = 18;
+  let maxRow = 0;
+  for (const row of layers) {
+    const rowW = row.reduce((a, n) => a + n.w, 0) + gapX * Math.max(0, row.length - 1);
+    maxRow = Math.max(maxRow, rowW);
+  }
+  const W = Math.max(maxRow + pad * 2, 280);
+  for (const row of layers) {
+    const rowW = row.reduce((a, n) => a + n.w, 0) + gapX * Math.max(0, row.length - 1);
+    let x = (W - rowW) / 2;
+    for (const n of row) { n.x = x; x += n.w + gapX; }
+  }
+  const pos = new Map(list.map((n) => [n.id, n]));
+  const laneEdges = new Map();
+  for (const layer of layers) {
+    const es = edges.filter((e) => {
+      const a = pos.get(e.from), b = pos.get(e.to);
+      return a && b && a !== b && (lv.get(a.id) || 0) === (lv.get(b.id) || 0);
+    });
+    es.sort((e1, e2) => {
+      const a1 = pos.get(e1.from), b1 = pos.get(e1.to), a2 = pos.get(e2.from), b2 = pos.get(e2.to);
+      return Math.min(a1.x, b1.x) - Math.min(a2.x, b2.x);
+    });
+    const ends = [];
+    for (const e of es) {
+      const a = pos.get(e.from), b = pos.get(e.to);
+      const s = Math.min(a.x + a.w / 2, b.x + b.w / 2) - 12;
+      const t = Math.max(a.x + a.w / 2, b.x + b.w / 2) + 12;
+      let lane = ends.findIndex((v) => v + 10 <= s);
+      if (lane < 0) { lane = ends.length; ends.push(t); } else ends[lane] = t;
+      e.lane = lane;
+      e.sameLayer = true;
+    }
+    const layerNo = layer.length ? (lv.get(layer[0].id) || 0) : 0;
+    laneEdges.set(layerNo, es.reduce((m, e) => Math.max(m, (e.lane || 0) + 1), 0));
+  }
+  let y = pad;
+  layers.forEach((row, l) => {
+    const rowH = Math.max(34, ...row.map((n) => n.h));
+    for (const n of row) n.y = y;
+    const lanes = laneEdges.get(l) || 0;
+    y += rowH + 96 + lanes * 26;
+  });
+  const bottomRow = layers[layers.length - 1] || [];
+  const bottomLanes = laneEdges.get(layers.length - 1) || 0;
+  const H = bottomRow.length ? Math.max(...bottomRow.map((n) => n.y + n.h)) + (bottomLanes ? 34 + bottomLanes * 26 : 0) + pad : pad * 2;
+  const edgeEls = [];
+  const labels = [];
+  const boxes = list.map((n) => ({ x: n.x, y: n.y, w: n.w, h: n.h }));
+  const hitRect = (r, pad2) => boxes.some((b) => r.x < b.x + b.w + pad2 && r.x + r.w > b.x - pad2 && r.y < b.y + b.h + pad2 && r.y + r.h > b.y - pad2);
+  const hitLabel = (r, pad2) => labels.some((l) => r.x < l.x + l.w + pad2 && r.x + r.w > l.x - pad2 && r.y < l.y + l.h + pad2 && r.y + r.h > l.y - pad2);
+  for (const e of edges) {
+    const a = pos.get(e.from), b = pos.get(e.to);
+    if (!a || !b || a === b) continue;
+    let d;
+    let lx, ly;
+    if (e.sameLayer) {
+      const x1 = a.x + a.w / 2, y1 = a.y + a.h, x2 = b.x + b.w / 2, y2 = b.y + b.h;
+      const base = Math.max(y1, y2);
+      const lane = e.lane || 0;
+      const cy = base + 44 + lane * 48;
+      d = `M${x1},${y1} Q${(x1 + x2) / 2},${cy} ${x2},${y2}`;
+      lx = (x1 + x2) / 2;
+      ly = base + 22 + lane * 24;
+    } else {
+      const down = b.y > a.y;
+      const x1 = a.x + a.w / 2, y1 = down ? a.y + a.h : a.y;
+      const x2 = b.x + b.w / 2, y2 = down ? b.y : b.y + b.h;
+      const my = (y1 + y2) / 2;
+      d = `M${x1},${y1} C${x1},${my + (down ? -8 : 8)} ${x2},${my + (down ? 8 : -8)} ${x2},${y2}`;
+      lx = (x1 + x2) / 2;
+      ly = (y1 + y2) / 2;
+    }
+    edgeEls.push(`<path class="cg-edge" d="${d}" marker-end="url(#cg-arrow)"/>`);
+    if (!e.label) continue;
+    const lw = [...String(e.label)].length * 11.5 + 12;
+    const offs = [[0, 0], [0, -20], [0, 20], [-36, 0], [36, 0], [0, -40], [0, 40], [-72, 0], [72, 0], [0, -60], [0, 60]];
+    let px = lx, py = ly;
+    for (const [dx, dy] of offs) {
+      const tx = lx + dx, ty = ly + dy;
+      const r = { x: tx - lw / 2, y: ty - 9, w: lw, h: 18 };
+      if (!hitRect(r, 2) && !hitLabel(r, 3)) { px = tx; py = ty; break; }
+    }
+    labels.push({ x: px - lw / 2, y: py - 9, w: lw, h: 18, text: String(e.label), cx: px, cy: py });
+  }
+  const p = [...edgeEls];
+  for (const n of list) {
+    p.push(`<rect class="cg-box" x="${n.x.toFixed(1)}" y="${n.y.toFixed(1)}" width="${n.w.toFixed(1)}" height="${n.h}" rx="9"/>`);
+    if (n.sub) {
+      p.push(`<text class="cg-name" x="${(n.x + n.w / 2).toFixed(1)}" y="${(n.y + 21).toFixed(1)}" text-anchor="middle">${esc(n.name)}</text>`);
+      p.push(`<text class="cg-kinds" x="${(n.x + n.w / 2).toFixed(1)}" y="${(n.y + 39).toFixed(1)}" text-anchor="middle">${esc(n.sub)}</text>`);
+    } else {
+      p.push(`<text class="cg-name" x="${(n.x + n.w / 2).toFixed(1)}" y="${(n.y + 22).toFixed(1)}" text-anchor="middle">${esc(n.name)}</text>`);
+    }
+  }
+  for (const l of labels) {
+    p.push(`<rect class="cg-lbl-bg" x="${l.x.toFixed(1)}" y="${l.y.toFixed(1)}" width="${l.w.toFixed(1)}" height="${l.h}" rx="9"/>`);
+    p.push(`<text class="cg-lbl" x="${l.cx.toFixed(1)}" y="${(l.cy + 4).toFixed(1)}" text-anchor="middle">${esc(l.text)}</text>`);
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(W)}" height="${Math.ceil(H)}" viewBox="0 0 ${Math.ceil(W)} ${Math.ceil(H)}"><defs><marker id="cg-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="cg-arrowhead"/></marker></defs>${p.join('')}</svg>`;
+}
+
+async function onCastRowAct(act) {
+  if (!castFile || !castObj) return toast('这本书还没建人物表：先点「给这本书建人物表…」', false);
+  if (act === 'padd') {
+    castPeople.push({ orig: {}, name: '', sex: '', age: '', kinds: '', aliases: '', generic: false });
+    castDirty = true;
+    renderCastEditors();
+  } else if (act === 'pdel') {
+    if (!castSelP.size) return toast('先在人物表里点选要删的行', false);
+    castPeople = castPeople.filter((_, i) => !castSelP.has(i));
+    castSelP = new Set();
+    castDirty = true;
+    renderCastEditors();
+  } else if (act === 'eadd') {
+    castEdges.push({ orig: {}, a: castRelPerson || '', ar: '', b: '', br: '', rel: '', aa: '', ba: '' });
+    castDirty = true;
+    renderCastEditors();
+  } else if (act === 'ecopy') {
+    if (!castSelE.size) return toast('先在关系表里点选要复制的行', false);
+    [...castSelE].sort().forEach((i) => castEdges.push(Object.assign({}, castEdges[i], { orig: {} })));
+    castDirty = true;
+    renderCastEditors();
+  } else if (act === 'edel') {
+    if (!castSelE.size) return toast('先在关系表里点选要删的行', false);
+    castEdges = castEdges.filter((_, i) => !castSelE.has(i));
+    castSelE = new Set();
+    castDirty = true;
+    renderCastEditors();
+  } else if (act === 'ecall') {
+    if (castDirty && !(await saveCast())) return;
+    if (!(await confirmBox('补全空称呼', '让本地模型根据完整人物表（含年龄/辈分、性别、身份、别称）、现有关系和本书原文，推理关系表里空着的称呼并补上？\n\n只补空位，不覆盖已有称呼，不增删关系。'))) return;
+    const s = nvSrv();
+    await startNovelJob('cast_calls_fill', { ...s });
+  } else if (act === 'graph') {
+    if (castDirty && !(await saveCast())) return;
+    const r = await call('cast_view', { file: castFile });
+    if (!r.ok) return toast(r.msg, false);
+    const svg = castGraphSvg(r.mermaid);
+    const m = svg.match(/width="(\d+)" height="(\d+)"/);
+    const gw = m ? Number(m[1]) : 640, gh = m ? Number(m[2]) : 480;
+    const dw = Math.max(720, Math.min(1200, gw + 120));
+    const dh = Math.max(480, Math.min(860, gh + 180));
+    await modal(`关系图 · ${curBook || castObj.title || ''}`, `<div class="cast-graph">${svg}</div>`, [
+      { label: '关闭', value: 1, cls: 'btn-primary' },
+    ], { width: dw, height: dh });
+  }
+}
+
+// ---------------------------------------------------------------- 第 4 页：ComfyUI
+
+let comfyCatalog = [];
+const COMFY_TASKS = ['文生图', '图生图', '文生视频', '图生视频'];
+const COMFY_TYPES = ['无审核', '有审核'];
+
+async function refreshComfy() {
+  const s = await call('comfy_view', {});
+  $('comfy-sum').textContent = s.alive ? `在跑 · 队列 ${s.running} 运行 / ${s.pending} 排队 · 显存 ${s.vram_used_mib}/${s.vram_total_mib} MiB` : '未运行';
+  $('comfy-detail').textContent =
+    `URL: ${s.url}\n存活: ${s.alive} · 队列: 运行 ${s.running} / 排队 ${s.pending} · 显存: ${s.vram_used_mib} / ${s.vram_total_mib} MiB · PID: ${s.pid ?? '无'}${s.pid_note ? '（' + s.pid_note + '）' : ''}`;
+  // 按钮跟着实体走：没跑只给「启动」，跑起来了才给「打开页面 / 释放显存 / 关闭」
+  $('cm-btn-start').classList.toggle('hidden', s.alive);
+  ['open', 'free', 'close'].forEach((k) => $('cm-btn-' + k).classList.toggle('hidden', !s.alive));
+  comfyCatalog = s.catalog || [];
+  paintComfyCatalog();
+  setTimeout(ensureTableResize, 0);
+}
+
+function paintComfyCatalog() {
+  // 按模型 ID 去重：同一个模型跨文生图/图生图/…只占一行；不管类型（有/无审核）
+  const byId = new Map();
+  comfyCatalog.forEach((r) => {
+    const id = r.name || '';
+    if (!byId.has(id)) byId.set(id, { id, typ: r.typ || '', tasks: new Set(), notes: [] });
+    const it = byId.get(id);
+    it.tasks.add(r.task);
+    if (r.note && !it.notes.includes(r.note)) it.notes.push(r.note);
+  });
+  const filt = ($('comfy-filt') && $('comfy-filt').value) || '全部';
+  const allRows = [...byId.values()].sort((a, b) => {
+    const ta = Math.min(...[...a.tasks].map((t) => COMFY_TASKS.indexOf(t)));
+    const tb = Math.min(...[...b.tasks].map((t) => COMFY_TASKS.indexOf(t)));
+    return ta - tb || a.id.localeCompare(b.id);
+  });
+  const rows = allRows.filter((r) => filt === '全部' || r.typ === filt);
+  const tb = $('comfy-cat').querySelector('tbody');
+  tb.innerHTML = rows
+    .map((r) => {
+      const tasks = COMFY_TASKS.filter((t) => r.tasks.has(t)).join(' · ');
+      return `<tr><td>${esc(tasks)}</td><td title="${esc(r.id)}">${esc(r.id)}</td><td>${esc(r.typ || '—')}</td><td title="${esc(r.notes.join('；'))}">${esc(r.notes.join('；'))}</td></tr>`;
+    })
+    .join('');
+  $('comfy-cat-empty').classList.toggle('hidden', rows.length > 0);
+  if (!rows.length) {
+    $('comfy-cat-lbl').textContent = allRows.length ? '当前筛选下没有模型' : '没有找到可用的 ComfyUI 底模';
+  } else {
+    const cnt = {};
+    COMFY_TASKS.forEach((t) => (cnt[t] = rows.filter((r) => r.tasks.has(t)).length));
+    $('comfy-cat-lbl').textContent =
+      COMFY_TASKS.filter((t) => cnt[t]).map((t) => `${t} ${cnt[t]}`).join(' · ') + `（共 ${rows.length} 个模型）`;
+  }
+}
+
+async function onComfyAct(op) {
+  if (op === 'start') {
+    const r = await call('comfy_act', { op: 'start' });
+    if (r.need_stop) {
+      if (!(await confirmBox('显存可能不够，先停掉模型服务？', r.msg + '\n\n「确定」= 停掉它们再启动 ComfyUI；「取消」= 什么都不做。'))) return;
+      const r2 = await call('comfy_act', { op: 'start', stop_services: true });
+      toast(r2.msg, r2.ok);
+    } else toast(r.msg, r.ok);
+  } else if (op === 'close') {
+    if (!(await confirmBox('关闭 ComfyUI', '①中断正在跑的任务 ②清空排队任务 ③卸载它的模型并清理显存 ④结束 ComfyUI 进程。继续？'))) return;
+    const r = await call('comfy_act', { op: 'close' });
+    toast(r.msg, r.ok);
+  } else {
+    const r = await call('comfy_act', { op });
+    toast(r.msg, r.ok);
+  }
+  refreshComfy();
+}
+
+// ---------------------------------------------------------------- 第 5 页：opencode
+
+function modelIdOf(s) {
+  return s.model_id || (s.file || '').replace(/\.(gguf|strata|basalt)$/i, '');
+}
+
+async function refreshOpencode() {
+  const s = await call('opencode_view', {});
+  const w = s.web || {};
+  $('oc-sum').textContent = s.installed ? `${s.version || ''} · serve ${w.ready ? '就绪' : (w.pid ? '启动中' : '未运行')}` : '没装';
+  $('oc-state').textContent =
+    `安装: ${s.installed ? '是' : '否'}  版本: ${s.version || '—'}\n程序: ${s.bin || '—'}\n配置: ${s.config ? '有' : '无'}（可读=${s.readable}）\n默认模型: ${s.model || '—'}  base_url: ${s.base_url || '—'}  ctx: ${s.ctx ?? '—'}\nserve: pid=${w.pid ?? '无'} port=${w.port} ready=${w.ready} 会话=${w.sessions ?? '—'}\n日志: ${w.log || ''}`;
+  const snap = await call('snapshot', {});
+  const svcs = (snap.services || []).filter((x) => x.ready);
+  $('oc-attach').innerHTML = svcs.length
+    ? svcs
+        .map(
+          (x) => `<div class="svc"><div><div class="file mono">:${x.port} · ${esc(x.file)}（ctx ${x.ctx}）</div>
+          <div class="meta mono">local/${esc(modelIdOf(x))}</div></div>
+          <button class="ibtn ibtn-sm" data-ocattach="${x.port}" data-tip="接为默认模型\n\n把 opencode 默认模型切成 local/${esc(modelIdOf(x))}（:${x.port}，ctx ${x.ctx}）" title="接为默认模型">${ICONS.plug}</button></div>`
+        )
+        .join('')
+    : '<div class="empty">本软件没有就绪的模型服务</div>';
+  $('oc-attach').querySelectorAll('[data-ocattach]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      const x = svcs.find((y) => y.port === Number(b.dataset.ocattach));
+      const mid = modelIdOf(x);
+      const okc = await confirmBox('接入 opencode', `把默认模型切成 local/${mid}（端口 ${x.port}，ctx ${x.ctx}），写入 ~/.config/opencode/opencode.jsonc。继续？`);
+      if (!okc) return;
+      const r = await call('opencode_act', { op: 'attach', model: mid, port: x.port, ctx: x.ctx });
+      toast(r.msg, r.ok);
+      refreshOpencode();
+    })
+  );
+}
+
+async function onOpencodeAct(op) {
+  if (op === 'sessions-clear') {
+    if (!(await confirmBox('清会话', '先留底到 ~/opencode回收站/清会话.<时间>/ 再逐条删除。继续？'))) return;
+  }
+  if (op === 'log-clear') {
+    if (!(await confirmBox('清日志', '先拷一份再截断。继续？'))) return;
+  }
+  const r = await call('opencode_act', { op });
+  if (op === 'web-log') $('oc-out').textContent = r.msg || '';
+  else if (op === 'sessions') {
+    const rows = r.rows || [];
+    $('oc-out').textContent = rows.length
+      ? rows.map((x) => {
+          if (typeof x === 'string') return x;
+          const id = x.id || x.sessionID || '';
+          const title = x.title || x.name || '';
+          const t = x.updated || x.created || '';
+          return [title, id, t].filter(Boolean).join(' · ');
+        }).join('\n')
+      : (r.msg || '没有会话');
+  } else toast(r.msg, r.ok);
+  if (op !== 'web-log' && op !== 'sessions') refreshOpencode();
+}
+
+// ---------------------------------------------------------------- 第 6 页：SillyTavern
+
+async function refreshSt() {
+  const s = await call('st_view', {});
+  $('stv-sum').textContent = s.installed ? `已装（${s.node || 'node?'}）· ${s.pid ? '在跑 pid ' + s.pid : '未运行'}` : '没装';
+  $('stv-state').textContent =
+    `安装: ${s.installed ? '是' : '否'}   node: ${s.node || '—'}\n端口: ${s.port}  URL: ${s.url}  就绪: ${s.ready}\n进程: ${s.pid ?? '无'}\n后端: main_api=${s.main_api || '—'}  source=${s.source || '—'}  model=${s.model || '—'}\n      url=${s.backend_url || '—'}  ${s.backend_alive ? '在线' : '不在（ST 会连不上）'}  ${s.backend_managed ? '本软件起的' : '别的程序'}\nctx: ${s.ctx || '—'}  max_tokens: ${s.max_tokens || '—'}\n日志: ${s.log || ''}`;
+  const svcs = s.services || [];
+  $('stv-attach').innerHTML = svcs.length
+    ? svcs
+        .map(
+          (x) => `<div class="svc"><div><div class="file mono">:${x.port} · ${esc(x.file)}（${esc(x.engine)}，ctx ${x.ctx}）</div></div>
+          <button class="ibtn ibtn-sm" data-stattach="${x.port}" data-tip="接为 ST 后端\n\n把 SillyTavern 后端切成 :${x.port} ${esc(x.file)}（ctx ${x.ctx}）" title="接为 ST 后端">${ICONS.plug}</button></div>`
+        )
+        .join('')
+    : '<div class="empty">本软件没有就绪的模型服务</div>';
+  $('stv-attach').querySelectorAll('[data-stattach]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      const x = svcs.find((y) => y.port === Number(b.dataset.stattach));
+      const okc = await confirmBox('接入 SillyTavern', `把 ST 后端切成 :${x.port} ${x.file}（ctx ${x.ctx}）？\n会停 ST → 改两份配置 → 起 ST。`);
+      if (!okc) return;
+      const r = await call('st_act', { op: 'attach', model: x.file, port: x.port, ctx: x.ctx });
+      toast(r.msg, r.ok);
+      refreshSt();
+    })
+  );
+}
+
+async function onStAct(op) {
+  const r = await call('st_act', { op });
+  if (op === 'log') $('stv-out').textContent = r.msg || '';
+  else toast(r.msg, r.ok);
+  if (op !== 'log') refreshSt();
+}
+
+// ---------------------------------------------------------------- 第 7 页：日志
+
+async function loadLogSources() {
+  const r = await call('logs_sources', {});
+  logSources = r.sources || [];
+  $('log-src').innerHTML = logSources
+    .map((s) => `<button class="subtab${s.key === curLogKey ? ' on' : ''}" data-log="${esc(s.key)}">${esc(s.name)}${s.exists ? '' : '（无）'}</button>`)
+    .join('');
+  $('log-src').querySelectorAll('[data-log]').forEach((b) =>
+    b.addEventListener('click', () => {
+      curLogKey = b.dataset.log;
+      $('log-src').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+      loadLog();
+    })
+  );
+  if (!curLogKey && logSources.length) curLogKey = logSources[0].key;
+  if (curLogKey) $('log-src').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.log === curLogKey));
+  applyButtonGroupOrder($('log-src'));
+  loadLog();
+}
+
+async function loadLog() {
+  if (!curLogKey) return;
+  const r = await call('logs_view', { key: curLogKey, max_bytes: 16000 });
+  $('log-path').textContent = r.path || '';
+  const pre = $('log-view');
+  const atBottom = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 8;
+  pre.textContent = r.ok ? (r.text || '（空）') : (r.msg || '读不到');
+  if (atBottom) pre.scrollTop = pre.scrollHeight;
+}
+
+// ---------------------------------------------------------------- 第 8 页：安装向导
+
+async function loadWizard() {
+  const v = await call('wizard_view', {});
+  $('wiz-dl-dir').textContent = '下载目录：' + (v.download_dir || '');
+  const tb = $('wiz-comps').querySelector('tbody');
+  tb.innerHTML = (v.components || [])
+    .map(
+      (c) => `<tr>
+      <td>${esc(c.label)}</td>
+      <td class="ctr">${c.installed ? '<span class="badge ok">已装</span>' : '<span class="badge warn">缺</span>'}</td>
+      <td class="mono small">${esc(c.detail || '—')}</td>
+      <td class="small">${esc(c.reason || '')}${c.fix ? '<br/><span class="muted">' + esc(c.fix) + '</span>' : ''}</td>
+      <td>${c.key === 'llama' ? `<button class="ibtn ibtn-sm" data-wzrow="dry" data-tip="先看会做什么\n\n只打印安装 llama.cpp 运行包的计划，不动磁盘" title="先看会做什么">${ICONS.info}</button>` : ''}</td></tr>`
+    )
+    .join('');
+  tb.querySelectorAll('[data-wzrow]').forEach((b) => b.addEventListener('click', () => onWizardAct('llama-dry')));
+  const sb = $('wiz-sources').querySelector('tbody');
+  const link = (u) => `<a href="#" class="link mono small" data-url="${esc(u)}">${esc(u)}</a>`;
+  sb.innerHTML = (v.sources || [])
+    .map(
+      (s) => `<tr><td>${esc(s.label)}</td>
+      <td>${(s.domestic || []).map(link).join('<br/>')}</td>
+      <td>${(s.foreign || []).map(link).join('<br/>')}</td>
+      <td class="small">${esc(s.note || '')}</td></tr>`
+    )
+    .join('');
+  setTimeout(ensureTableResize, 0);
+  sb.querySelectorAll('a[data-url]').forEach((a) =>
+    a.addEventListener('click', async (ev) => {
+      ev.preventDefault();
+      const r = await call('open_url', { url: a.dataset.url });
+      toast(r.msg, r.ok);
+    })
+  );
+}
+
+async function onWizardAct(act) {
+  if (act === 'refresh') return loadWizard();
+  if (act === 'download') {
+    const url = $('wiz-url').value.trim();
+    if (!url) return toast('填下载地址', false);
+    const r = await call('wizard_job', { kind: 'download', args: { url } });
+    toast(r.msg, r.ok);
+    return checkWizardJob();
+  }
+  if (act === 'cancel-dl') {
+    const r = await call('wizard_job', { kind: 'cancel_download', args: {} });
+    toast(r.msg, r.ok);
+    return;
+  }
+  if (act === 'llama-dry' || act === 'llama-install') {
+    const r = await call('wizard_job', { kind: 'install_llama', args: { dry_run: act === 'llama-dry' } });
+    toast(r.msg, r.ok);
+    return checkWizardJob();
+  }
+}
+
+async function checkWizardJob() {
+  if (current !== 'wizard') return;
+  const p = await call('wizard_progress', {});
+  const j = p.job || {};
+  $('wiz-job-fill').style.width = Math.round((j.pct || 0) * 100) + '%';
+  const dl = p.download || {};
+  let stage = j.busy ? `${j.stage} ${Math.round((j.pct || 0) * 100)}%` : (j.last && j.last.ok != null ? (j.last.ok ? '上次完成' : '上次失败') : '空闲');
+  if (dl && dl.state) {
+    const pct = dl.total_bytes ? Math.round((dl.got_bytes / dl.total_bytes) * 100) : null;
+    stage += ` ｜ 下载：${dl.msg || dl.state}${pct != null ? ' ' + pct + '%' : ''}`;
+  }
+  $('wiz-job-stage').textContent = stage;
+  if (wizJobWasBusy && !j.busy) {
+    const last = j.last || {};
+    $('wiz-job-last').textContent = last.msg || '';
+    toast(`任务${last.ok ? '完成' : '失败'}：${(last.msg || '').slice(0, 120)}`, !!last.ok);
+    loadWizard();
+  }
+  wizJobWasBusy = j.busy;
+}
+
+// ---------------------------------------------------------------- 事件绑定
+
+$('btn-refresh').addEventListener('click', () => loadPage(current));
+$('btn-stop-all').addEventListener('click', async () => {
+  if (!(await confirmBox('全部停止', '停掉本软件起的所有模型服务（旧界面起的别的服务不动）？'))) return;
+  const r = await call('service_stop_all', {});
+  toast(r.msg, r.ok);
+  refreshService();
+});
+$('kv-sel').addEventListener('change', async () => {
+  const r = await call('pref_set', { key: 'kv_cache', value: $('kv-sel').value || 'f16' });
+  toast(r.msg, r.ok);
+  refreshService();
+});
+$('force-chk').addEventListener('change', () => { if (snapCache) refreshService(); });
+$('eng-reload').addEventListener('click', () => loadEngines());
+$('eng-add').addEventListener('click', async () => {
+  const okGo = await modal('添加引擎', `<p class="modal-msg">当前支持的引擎：<br>· llama.cpp —— 可在安装向导下载/安装/升级<br>· Basalt —— 放到 ~/tools/basalt-*/bin/basalt<br>· KoboldCpp —— 放到 ~/koboldcpp（含 koboldcpp.py 与 .so）<br>· Strata —— 放到 ~/.local/bin/strata<br><br>自动下载目前只覆盖 llama.cpp；其它引擎请按安装向导里的「去哪下」来源手动获取后放到对应位置，本页会重新检测到。</p>`, [
+    { label: '关闭', value: 0, cls: 'btn-ghost' },
+    { label: '打开安装向导', value: 1, cls: 'btn-primary' },
+  ]);
+  if (okGo) showPage('wizard');
+});
+document.addEventListener('click', (ev) => {
+  if (ev.target && ev.target.closest && ev.target.closest('#eng-pop')) return;
+  closeEngPop();
+});
+$('nv-back').addEventListener('click', backToBookList);
+$('nv-ch-sort').addEventListener('click', () => {
+  nvChDesc = !nvChDesc;
+  try { localStorage.setItem('sb_nv_ch_desc', nvChDesc ? '1' : '0'); } catch (e) {}
+  if (curBook) loadNovelDetail();
+});
+$('model-filter').addEventListener('input', () => { if (snapCache) refreshService(); });
+$('aux-chk').addEventListener('change', () => { if (snapCache) refreshService(); });
+$('quant-sel').addEventListener('change', async () => {
+  const r = await call('pref_set', { key: 'quant_pref', value: $('quant-sel').value || '' });
+  toast(r.msg, r.ok);
+  refreshService();
+});
+async function openAddModel(kind = 'local') {
+  if (kind === 'remote') {
+    const snap = snapCache || await call('snapshot', {});
+    const providers = snap.remote_providers || [];
+    const first = providers[0] || {};
+    const ctxOptsOf = (p) => {
+      const raw = Array.isArray(p.ctx_options) && p.ctx_options.length ? p.ctx_options : [32000, 64000, 128000, 200000, 400000, 1000000];
+      return [...new Set(raw.map(Number).filter((n) => n > 0))].sort((a, b) => a - b);
+    };
+    const provOpts = providers.map((p, i) => `<button type="button" class="rm-dd-opt${i === 0 ? ' on' : ''}" data-id="${esc(p.id)}" data-base="${esc(p.base || '')}" data-protocol="${esc(p.protocol || '')}" data-ctx-default="${esc(String(p.ctx_default || 128000))}" data-ctx-options="${esc(ctxOptsOf(p).join(','))}">${providerLogo(p.id, p.name)}<span>${esc(p.name)}</span></button>`).join('');
+    const firstCtxOpts = ctxOptsOf(first);
+    const firstCtxDef = Number(first.ctx_default || 128000);
+    let firstCtxIdx = firstCtxOpts.findIndex((v) => v === firstCtxDef);
+    if (firstCtxIdx < 0) firstCtxIdx = firstCtxOpts.findIndex((v) => v >= firstCtxDef);
+    if (firstCtxIdx < 0) firstCtxIdx = firstCtxOpts.length - 1;
+    const firstCtxTicks = firstCtxOpts.map((v) => `<span>${ctxLabel(v)}</span>`).join('');
+    const html = `
+      <div class="mf"><span>厂商</span>
+        <div class="rm-dd" id="rm_provider_dd">
+          <input type="hidden" id="rm_provider" value="${esc(first.id || '')}">
+          <button type="button" class="rm-dd-btn" id="rm_provider_btn"><span class="rm-dd-val">${providerLogo(first.id, first.name)}<span>${esc(first.name || '选择厂商')}</span></span><span class="rm-dd-arrow">▾</span></button>
+          <div class="rm-dd-menu" id="rm_provider_menu">${provOpts}</div>
+        </div>
+      </div>
+      <div class="mf"><span>接口地址（已填入所选厂商默认地址，可直接修改）</span><input id="rm_base_url" value="${esc(first.base || '')}" placeholder="例如 https://api.openai.com/v1"></div>
+      <div class="mf"><span>API Key（加密保存在本机配置目录，不会显示在列表）</span><input id="rm_api_key" type="password" placeholder="粘贴厂商 API Key"></div>
+      <div class="mf"><span>连通性测试</span><div class="mf-inline"><button type="button" class="btn-ghost small" id="rm_test">测试连接</button><span id="rm_test_note" class="hint small">先测试连接，通过后才能点确定</span></div></div>
+      <div class="mf"><span>模型 ID（点开下拉会自动从厂商获取当前可用模型）</span>
+        <div class="rm-dd" id="rm_model_dd">
+          <input type="hidden" id="rm_model" value="">
+          <button type="button" class="rm-dd-btn" id="rm_model_btn"><span class="rm-dd-val" id="rm_model_val">点这里自动获取并选择模型</span><span class="rm-dd-arrow">▾</span></button>
+          <div class="rm-dd-menu" id="rm_model_menu"></div>
+        </div>
+        <span id="rm_fetch_note" class="hint small">点开模型下拉会自动拉取厂商当前可用模型；获取失败可在下方手动填写</span>
+      </div>
+      <div class="mf"><span>手动填写模型 ID（可选，获取失败或想指定别的模型时用；填了以这里为准）</span><input id="rm_model_manual" placeholder="例如 gpt-4o-mini / deepseek-chat / claude-sonnet-4-5"></div>
+      <div class="mf"><span>显示名称（可选）</span><input id="rm_label" placeholder="例如 DeepSeek V3"></div>
+      <div class="mf"><span>上下文长度 <b id="rm_ctx_val" class="ctx-val">${ctxLabel(firstCtxOpts[firstCtxIdx])}</b></span>
+        <input type="hidden" id="rm_ctx" value="${esc(String(firstCtxOpts[firstCtxIdx]))}">
+        <input type="range" id="rm_ctx_range" min="0" max="${Math.max(0, firstCtxOpts.length - 1)}" step="1" value="${firstCtxIdx}">
+        <div class="ctx-ticks" id="rm_ctx_ticks">${firstCtxTicks}</div>
+        <span class="hint small">左右拖动选择；默认按厂商/模型自动定档，无需手填</span>
+      </div>
+      <div class="mf"><span>最大输出长度（模型单次最多输出多少 token；思考预算会额外预留）</span><select id="rm_max_out">
+        <option value="4096">4K（4096）</option>
+        <option value="8192">8K（8192）</option>
+        <option value="16384" selected>16K（16384）</option>
+        <option value="32768">32K（32768）</option>
+        <option value="65536">64K（65536）</option>
+        <option value="131072">128K（131072）</option>
+      </select></div>
+`;
+    const f = await modal('添加远程模型', html, [
+      { label: '取消', value: null, cls: 'btn-ghost' },
+      { label: '确定', cls: 'btn-primary', collectKind: 'remote_model' },
+    ], { width: 780, height: 660, script: 'remote_model' });
+    if (!f) return;
+    const model = ((f.model || '').trim() || (f.model_manual || '').trim());
+    if (!model) return toast('请选择或填写模型 ID', false);
+    const r = await call('remote_add', {
+      provider: f.provider || '', model, base_url: (f.base_url || '').trim(), api_key: f.api_key || '',
+      label: f.label || '', ctx: Number(f.ctx || 128000), max_out: Number(f.max_out || 16384),
+      pre_tested: true,
+    });
+    toast(r.msg, r.ok);
+    refreshService();
+    return;
+  }
+  const f = await formBox('添加模型', [{ key: 'src', label: 'GGUF 文件路径（先查完整性，再复制到 ~/llama.cpp/models 并自动实测 ctx）', placeholder: '/home/zhanghaobing/下载/xxx.gguf' }]);
+  if (!f || !f.src) return;
+  const r = await call('model_add', { src: f.src.trim() });
+  toast(r.msg, r.ok);
+  if (!r.ok) return;
+  refreshService();
+  const b = await call('bench_start', { model: r.path });
+  toast(r.msg + ' ｜ ' + b.msg, b.ok);
+  if (b.ok) pollBench();
+}
+$('btn-add-model').addEventListener('click', () => openAddModel('local'));
+$('btn-add-remote').addEventListener('click', () => openAddModel('remote'));
+
+document.querySelectorAll('[data-nv]').forEach((b) => b.addEventListener('click', () => onNvButton(b.dataset.nv)));
+document.querySelectorAll('[data-nvact]').forEach((b) => b.addEventListener('click', () => onNvButton(b.dataset.nvact)));
+document.querySelectorAll('[data-nvcard]').forEach((b) => b.addEventListener('click', () => onNvCardAct(b.dataset.nvcard)));
+document.querySelectorAll('[data-nvch]').forEach((b) => b.addEventListener('click', () => onNvChAct(b.dataset.nvch)));
+document.querySelectorAll('[data-nvplan]').forEach((b) => b.addEventListener('click', () => onNvPlanAct(b.dataset.nvplan)));
+document.querySelectorAll('[data-st]').forEach((b) => b.addEventListener('click', () => onStyleAct(b.dataset.st)));
+document.querySelectorAll('[data-cast]').forEach((b) => b.addEventListener('click', () => onCastAct(b.dataset.cast)));
+document.querySelectorAll('[data-castrow]').forEach((b) => b.addEventListener('click', () => onCastRowAct(b.dataset.castrow)));
+document.querySelectorAll('[data-cm]').forEach((b) => b.addEventListener('click', () => onComfyAct(b.dataset.cm)));
+document.querySelectorAll('[data-oc]').forEach((b) => b.addEventListener('click', () => onOpencodeAct(b.dataset.oc)));
+document.querySelectorAll('[data-sta]').forEach((b) => b.addEventListener('click', () => onStAct(b.dataset.sta)));
+document.querySelectorAll('[data-wz]').forEach((b) => b.addEventListener('click', () => onWizardAct(b.dataset.wz)));
+$('st-q').addEventListener('keydown', (ev) => {
+  if (ev.key === 'Enter') { ev.preventDefault(); onStyleAct('search'); }
+});
+$('st-kinds').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); onStyleAct('search'); } });
+$('st-rel').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); onStyleAct('search'); } });
+document.addEventListener('keydown', (ev) => {
+  if (_modalOpen || current !== 'style') return;
+  const tag = (ev.target && ev.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'a') {
+    ev.preventDefault();
+    document.querySelectorAll('#st-table tbody tr').forEach((tr) => { if (tr.dataset.eid) stSelected.add(tr.dataset.eid); });
+    paintStyleRows();
+  }
+});
+$('st-doubt').addEventListener('change', () => {
+  if ($('st-doubt').checked) $('st-none').checked = false;
+  stPage = 1;
+  paintStyleRows();
+});
+$('st-none').addEventListener('change', () => {
+  if ($('st-none').checked) $('st-doubt').checked = false;
+  stPage = 1;
+  paintStyleRows();
+});
+$('st-prev').addEventListener('click', () => { if (stPage > 1) { stPage--; paintStyleRows(); } });
+$('st-next').addEventListener('click', () => { stPage++; paintStyleRows(); });
+$('btn-log-reload').addEventListener('click', loadLog);
+$('comfy-refresh').addEventListener('click', refreshComfy);
+$('comfy-filt').addEventListener('change', paintComfyCatalog);
+document.addEventListener('click', (ev) => {
+  if (!ev.target || !ev.target.closest || !ev.target.closest('#ctx-menu')) closeCtxMenu();
+});
+document.addEventListener('contextmenu', (ev) => {
+  if (!ev.target || !ev.target.closest || !ev.target.closest('#nv-books tbody tr, #nv-chapters tbody tr')) closeCtxMenu();
+});
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeCtxMenu(); });
+window.addEventListener('blur', closeCtxMenu);
+
+$('brand-settings').addEventListener('click', () => openSettings());
+$('brand-settings').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openSettings(); } });
+try { const v = localStorage.getItem('sb_nv_ch_desc'); if (v === '0') nvChDesc = false; } catch (e) {}
+initTooltip();
+initModalKeys();
+initSubtabs();
+initSidebar();
+initSettings();
+initButtonDrag();
+setInterval(checkNovelJob, 1000);
+setTimeout(ensureTableResize, 60);
+applyIconButtons();
+renderNav();
+applyButtonLayouts();
+refreshService();
+showPage('service');

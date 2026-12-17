@@ -1,0 +1,30 @@
+{
+  "baseline": {
+    "change": "QCK-013",
+    "version": "v0.1",
+    "spec_hash": "dc54b1c523cf12c73025d007de622a54c5caadac8e6a33f066ef4c8b3a69b3cb"
+  },
+  "design": [
+    {
+      "requirement": "REQ-001",
+      "section": "## REQ-001 实现与验证"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "python3",
+        "-c",
+        "s=open('crates/saobing-app/app/style.css').read(); assert 'cast-tbl' in s and s.index('cast-tbl') > s.index('flex: 1 1 auto; min-height: 100px; max-height: none')"
+      ]
+    }
+  ]
+}

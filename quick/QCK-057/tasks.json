@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-057",
+    "version": "v0.1",
+    "spec_hash": "bec2ab4b627740abb5288e044a80254dc4751853e1e9d21cd2a4078345399c34"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "可用服务改名与远程标签后置",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

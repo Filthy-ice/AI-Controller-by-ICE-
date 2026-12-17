@@ -1,0 +1,22 @@
+{
+  "baseline": {
+    "change": "QCK-058",
+    "version": "v0.1",
+    "spec_hash": "69c715fa7bfa431c2977e580ae68d5a06a31dcefcb7bb9a06812b4ad6c15c3d2"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "替换官方厂商Logo",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

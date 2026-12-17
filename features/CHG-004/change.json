@@ -1,0 +1,331 @@
+{
+  "schema_version": 1,
+  "id": "CHG-004",
+  "title": "小说导出支持多格式（TXT/MD/HTML/EPUB）与按章拆分",
+  "version": "v0.3",
+  "status": "ACCEPTED",
+  "kind": "feature",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-16T16:48:44+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-16T16:48:44+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-16T16:48:44+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-16T16:48:44+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "e50dd70ba39e4ae92edd7d120fc2d610feb41515fecce932d053f12dec7a170c",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户：导出能不能是多种格式选择？可以。",
+        "at": "2026-12-16T16:48:44+00:00",
+        "snapshot": "approvals/v0.1-e50dd70ba39e4ae92edd7d120fc2d610feb41515fecce932d053f12dec7a170c.md",
+        "scope": "local-delivery",
+        "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-16T16:48:44+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-004",
+        "version": "v0.1",
+        "spec_hash": "e50dd70ba39e4ae92edd7d120fc2d610feb41515fecce932d053f12dec7a170c"
+      }
+    },
+    {
+      "at": "2026-12-16T16:48:44+00:00",
+      "action": "seal-plan",
+      "detail": "af36eff7b594139d346155a6b3f2c6e2b05f479afbb4337d5d0f3671163dd1f2"
+    },
+    {
+      "at": "2026-12-16T16:48:44+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T16:49:11+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:49:15+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:49:30+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:49:30+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-16T16:49:30+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-16T16:49:30+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-16T16:49:30+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T16:50:16+00:00",
+      "action": "revise",
+      "detail": "按用户要求导出不填路径，改为确认后选系统文件夹，文件自动命名写入该文件夹"
+    },
+    {
+      "at": "2026-12-16T16:50:16+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "c7507b17a6a92096b6145a3455759305fe6dcad92d1142deb585d104e57a2824",
+        "version": "v0.2",
+        "by": "user",
+        "reference": "2026-12-17 用户：导出不要路径改为选择到对应的文件夹下",
+        "at": "2026-12-16T16:50:16+00:00",
+        "snapshot": "approvals/v0.2-c7507b17a6a92096b6145a3455759305fe6dcad92d1142deb585d104e57a2824.md",
+        "scope": "local-delivery",
+        "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-16T16:50:16+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-004",
+        "version": "v0.2",
+        "spec_hash": "c7507b17a6a92096b6145a3455759305fe6dcad92d1142deb585d104e57a2824"
+      }
+    },
+    {
+      "at": "2026-12-16T16:50:17+00:00",
+      "action": "seal-plan",
+      "detail": "d7d1fd98c2ebe1a3131564cd17ed815f5699f15279ca62c4561ba111f6f6ba3d"
+    },
+    {
+      "at": "2026-12-16T16:50:17+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T16:50:23+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:50:25+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:50:40+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:50:40+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T16:51:25+00:00",
+      "action": "revise",
+      "detail": "按用户要求：导出流程改为与导入一致，先选文件夹再出一个导出表单，不需要先点确定再选文件夹"
+    },
+    {
+      "at": "2026-12-16T16:51:26+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "1e8db0b3d7c255d721e6f6416f39cc71ff831ef0cc95104786c22fc697e4e897",
+        "version": "v0.3",
+        "by": "user",
+        "reference": "2026-12-17 用户：改成和导入一样，一个界面就行，别点了确定后才能选择文件夹",
+        "at": "2026-12-16T16:51:26+00:00",
+        "snapshot": "approvals/v0.3-1e8db0b3d7c255d721e6f6416f39cc71ff831ef0cc95104786c22fc697e4e897.md",
+        "scope": "local-delivery",
+        "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-16T16:51:26+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-004",
+        "version": "v0.3",
+        "spec_hash": "1e8db0b3d7c255d721e6f6416f39cc71ff831ef0cc95104786c22fc697e4e897"
+      }
+    },
+    {
+      "at": "2026-12-16T16:51:26+00:00",
+      "action": "seal-plan",
+      "detail": "65016e557f2045d1cce2aca2e81b43e445366bef22762c26bbfc63df92d8b47e"
+    },
+    {
+      "at": "2026-12-16T16:51:26+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T16:51:31+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:51:33+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:51:33+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:51:33+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T18:15:08+00:00",
+      "action": "replan",
+      "detail": "2026-12-17 测试修复后代码变动，重新回归并更新证据"
+    },
+    {
+      "at": "2026-12-16T18:15:09+00:00",
+      "action": "seal-plan",
+      "detail": "65016e557f2045d1cce2aca2e81b43e445366bef22762c26bbfc63df92d8b47e"
+    },
+    {
+      "at": "2026-12-16T18:15:09+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T18:15:09+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T18:15:11+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T18:15:11+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T18:15:12+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T18:15:12+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-16T18:15:12+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户「批准，推送」",
+        "baseline": {
+          "change": "CHG-004",
+          "version": "v0.3",
+          "spec_hash": "1e8db0b3d7c255d721e6f6416f39cc71ff831ef0cc95104786c22fc697e4e897"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "1e8db0b3d7c255d721e6f6416f39cc71ff831ef0cc95104786c22fc697e4e897",
+    "version": "v0.3",
+    "by": "user",
+    "reference": "2026-12-17 用户：改成和导入一样，一个界面就行，别点了确定后才能选择文件夹",
+    "at": "2026-12-16T16:51:26+00:00",
+    "snapshot": "approvals/v0.3-1e8db0b3d7c255d721e6f6416f39cc71ff831ef0cc95104786c22fc697e4e897.md",
+    "scope": "local-delivery",
+    "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "65016e557f2045d1cce2aca2e81b43e445366bef22762c26bbfc63df92d8b47e",
+  "acceptance": {
+    "at": "2026-12-16T18:15:12+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户「批准，推送」",
+    "baseline": {
+      "change": "CHG-004",
+      "version": "v0.3",
+      "spec_hash": "1e8db0b3d7c255d721e6f6416f39cc71ff831ef0cc95104786c22fc697e4e897"
+    }
+  }
+}

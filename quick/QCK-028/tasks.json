@@ -1,0 +1,24 @@
+{
+  "baseline": {
+    "change": "QCK-028",
+    "version": "v0.1",
+    "spec_hash": "309429a6e6fec514663b4187068f0e54827f212f515ef02e50679a0681b5d522"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "引号归一引句校验 + 导入后状态卡对账",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast.rs",
+        "crates/saobing-core/src/novel/n08.rs"
+      ]
+    }
+  ]
+}

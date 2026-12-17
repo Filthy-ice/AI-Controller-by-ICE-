@@ -1,0 +1,71 @@
+{
+  "baseline": {
+    "change": "CHG-005",
+    "version": "v0.1",
+    "spec_hash": "d1856c49d1ed0a834e3d75464ec522b2302e96b92a5c8c73bf07f51efc2a4ed9"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "n05 新增 outline split/read/write helper 与自动迁移",
+      "requirements": [
+        "REQ-001",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n05.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "替换各模块 大纲.md 读写为 helper + 新建/导入拆开落盘",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n02.rs",
+        "crates/saobing-core/src/novel/n03.rs",
+        "crates/saobing-core/src/novel/n04.rs",
+        "crates/saobing-core/src/novel/n05.rs",
+        "crates/saobing-core/src/novel/n06.rs",
+        "crates/saobing-core/src/novel/n09.rs",
+        "crates/saobing-app/src/lib.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "周边能力覆盖两文件（快照/回滚/残留/账本）",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06.rs",
+        "crates/saobing-core/src/novel/n07.rs",
+        "crates/saobing-core/src/novel/n08.rs",
+        "crates/saobing-core/src/novel/n18.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "验证：工作区测试 + 本机/临时书拆分往返",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n05.rs"
+      ]
+    }
+  ]
+}

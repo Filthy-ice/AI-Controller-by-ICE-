@@ -1,0 +1,22 @@
+{
+  "baseline": {
+    "change": "QCK-055",
+    "version": "v0.1",
+    "spec_hash": "b0b5a6af950d6bb1958f5bc835e609341115141ac2c28ed15be2d0a2483ba80e"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "下拉菜单悬浮覆盖",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

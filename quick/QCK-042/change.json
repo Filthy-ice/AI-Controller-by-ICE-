@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "id": "QCK-042",
+  "title": "续写蓝图按钮移出大纲页到书详情操作栏",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T12:50:21+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T12:50:21+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T12:50:21+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T12:50:22+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "1ee60d169439fe531e4fddf415e1f3b38bbc3f8d7097f21ce92dc17935982b80",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户指出续写蓝图不应在大纲里；沿用以后sdd开发完就推送授权",
+        "at": "2026-12-17T12:50:22+00:00",
+        "snapshot": "approvals/v0.1-1ee60d169439fe531e4fddf415e1f3b38bbc3f8d7097f21ce92dc17935982b80.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T12:50:22+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-042",
+        "version": "v0.1",
+        "spec_hash": "1ee60d169439fe531e4fddf415e1f3b38bbc3f8d7097f21ce92dc17935982b80"
+      }
+    },
+    {
+      "at": "2026-12-17T12:50:22+00:00",
+      "action": "seal-plan",
+      "detail": "5d3db2a6c971b1ef53440332bd24d97ac1a934663ce6599543994ca59694bf18"
+    },
+    {
+      "at": "2026-12-17T12:50:22+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T12:50:22+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T12:50:24+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "failed"
+      }
+    },
+    {
+      "at": "2026-12-17T12:50:31+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T12:50:34+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T12:50:34+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T12:50:34+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户要求移出大纲页；沿用以后sdd开发完就推送授权",
+        "baseline": {
+          "change": "QCK-042",
+          "version": "v0.1",
+          "spec_hash": "1ee60d169439fe531e4fddf415e1f3b38bbc3f8d7097f21ce92dc17935982b80"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "1ee60d169439fe531e4fddf415e1f3b38bbc3f8d7097f21ce92dc17935982b80",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户指出续写蓝图不应在大纲里；沿用以后sdd开发完就推送授权",
+    "at": "2026-12-17T12:50:22+00:00",
+    "snapshot": "approvals/v0.1-1ee60d169439fe531e4fddf415e1f3b38bbc3f8d7097f21ce92dc17935982b80.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "5d3db2a6c971b1ef53440332bd24d97ac1a934663ce6599543994ca59694bf18",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T12:50:34+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户要求移出大纲页；沿用以后sdd开发完就推送授权",
+    "baseline": {
+      "change": "QCK-042",
+      "version": "v0.1",
+      "spec_hash": "1ee60d169439fe531e4fddf415e1f3b38bbc3f8d7097f21ce92dc17935982b80"
+    }
+  }
+}

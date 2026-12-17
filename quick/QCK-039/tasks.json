@@ -1,0 +1,30 @@
+{
+  "baseline": {
+    "change": "QCK-039",
+    "version": "v0.1",
+    "spec_hash": "86134b7970600b4b74939eb3de41e00d0e5540eff24da91902e33a7798350a6d"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "去除静默截断与手动压缩记忆",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n05.rs",
+        "crates/saobing-core/src/novel/n06.rs",
+        "crates/saobing-core/src/novel/n09.rs",
+        "crates/saobing-core/src/novel/n16.rs",
+        "crates/saobing-core/src/novel/n18.rs",
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/index.html"
+      ]
+    }
+  ]
+}

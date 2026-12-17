@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-036",
+    "version": "v0.1",
+    "spec_hash": "fc87c19eb0afdbfda9beb23f39db3a3a88005a2c781764892c94fc636c6db3de"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "蓝图自由文本语义容错",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06.rs",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

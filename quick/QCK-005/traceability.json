@@ -1,0 +1,30 @@
+{
+  "baseline": {
+    "change": "QCK-005",
+    "version": "v0.2",
+    "spec_hash": "64190e85c0d756a80b9ddede535d219b6532640a0d95f53851e24e80486864d2"
+  },
+  "design": [
+    {
+      "requirement": "REQ-001",
+      "section": "## REQ-001 实现与验证"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "python3",
+        "-c",
+        "s=open('crates/saobing-app/app/index.html').read(); i=s.index('data-subs=\"nv\"'); t=s[i:i+700]; ks=['write','outline','cards','cast','plan','chapters']; pos=[t.index('data-sub=\"'+k+'\"') for k in ks]; assert pos==sorted(pos), pos"
+      ]
+    }
+  ]
+}

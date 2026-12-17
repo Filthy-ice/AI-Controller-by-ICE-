@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "id": "CHG-005",
+  "title": "大纲与章节计划分文件存储（新建与导入都分开）",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "feature",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-16T17:14:54+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-16T17:14:54+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-16T17:14:54+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-16T17:14:54+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "d1856c49d1ed0a834e3d75464ec522b2302e96b92a5c8c73bf07f51efc2a4ed9",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户：大纲和章节计划分开，从导入时就分开；不光是导入，新建的也是",
+        "at": "2026-12-16T17:14:54+00:00",
+        "snapshot": "approvals/v0.1-d1856c49d1ed0a834e3d75464ec522b2302e96b92a5c8c73bf07f51efc2a4ed9.md",
+        "scope": "local-delivery",
+        "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-16T17:14:54+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-005",
+        "version": "v0.1",
+        "spec_hash": "d1856c49d1ed0a834e3d75464ec522b2302e96b92a5c8c73bf07f51efc2a4ed9"
+      }
+    },
+    {
+      "at": "2026-12-16T17:14:55+00:00",
+      "action": "seal-plan",
+      "detail": "afeaee67341f92ec7758bd884d81a0a3d23179152d96403c41ce1a82cd728823"
+    },
+    {
+      "at": "2026-12-16T17:14:55+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T17:16:36+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T17:16:52+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T17:16:52+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-16T17:16:52+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-16T17:16:52+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-16T17:16:52+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-16T17:16:52+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T18:15:12+00:00",
+      "action": "replan",
+      "detail": "2026-12-17 测试修复后代码变动，重新回归并更新证据"
+    },
+    {
+      "at": "2026-12-16T18:15:12+00:00",
+      "action": "seal-plan",
+      "detail": "afeaee67341f92ec7758bd884d81a0a3d23179152d96403c41ce1a82cd728823"
+    },
+    {
+      "at": "2026-12-16T18:15:12+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T18:15:14+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T18:15:14+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T18:15:15+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T18:15:15+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-16T18:15:15+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户「批准，推送」",
+        "baseline": {
+          "change": "CHG-005",
+          "version": "v0.1",
+          "spec_hash": "d1856c49d1ed0a834e3d75464ec522b2302e96b92a5c8c73bf07f51efc2a4ed9"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "d1856c49d1ed0a834e3d75464ec522b2302e96b92a5c8c73bf07f51efc2a4ed9",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户：大纲和章节计划分开，从导入时就分开；不光是导入，新建的也是",
+    "at": "2026-12-16T17:14:54+00:00",
+    "snapshot": "approvals/v0.1-d1856c49d1ed0a834e3d75464ec522b2302e96b92a5c8c73bf07f51efc2a4ed9.md",
+    "scope": "local-delivery",
+    "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "afeaee67341f92ec7758bd884d81a0a3d23179152d96403c41ce1a82cd728823",
+  "acceptance": {
+    "at": "2026-12-16T18:15:15+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户「批准，推送」",
+    "baseline": {
+      "change": "CHG-005",
+      "version": "v0.1",
+      "spec_hash": "d1856c49d1ed0a834e3d75464ec522b2302e96b92a5c8c73bf07f51efc2a4ed9"
+    }
+  }
+}

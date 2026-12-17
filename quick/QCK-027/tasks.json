@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-027",
+    "version": "v0.1",
+    "spec_hash": "716f3435efe1f2ff3586caa9084d4f5ab5a5f2405cabe764985199e099daaa82"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "fix_aa_dir 性别判据 + role_gender 扩充 + apply_cast_patch 过滤",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast.rs"
+      ]
+    }
+  ]
+}

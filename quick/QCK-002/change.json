@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "id": "QCK-002",
+  "title": "导入小说人物状态卡改用新版一人一块格式",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-16T15:57:44+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-16T15:57:44+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-16T15:57:44+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-16T15:57:47+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "c6f75905e961b44ca678afb6bd113b7be1b3472c06fe6829bd768734b0fdbbf1",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-16 用户：『我刚才尝试导入了一本书，结果发现人物状态卡和当前新版的人物卡格式不一样』",
+        "at": "2026-12-16T15:57:47+00:00",
+        "snapshot": "approvals/v0.1-c6f75905e961b44ca678afb6bd113b7be1b3472c06fe6829bd768734b0fdbbf1.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-16T15:57:47+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-002",
+        "version": "v0.1",
+        "spec_hash": "c6f75905e961b44ca678afb6bd113b7be1b3472c06fe6829bd768734b0fdbbf1"
+      }
+    },
+    {
+      "at": "2026-12-16T15:57:47+00:00",
+      "action": "seal-plan",
+      "detail": "66ca29808cbf11cf3bd1796f78557d31c5c1a29ee84630406a027e196ef87e2b"
+    },
+    {
+      "at": "2026-12-16T15:57:47+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T15:58:22+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T15:58:22+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-16T15:58:22+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-16T15:58:37+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T16:01:04+00:00",
+      "action": "replan",
+      "detail": "修复相关提示词(n10)后需按最新基线重跑证据"
+    },
+    {
+      "at": "2026-12-16T16:01:06+00:00",
+      "action": "seal-plan",
+      "detail": "66ca29808cbf11cf3bd1796f78557d31c5c1a29ee84630406a027e196ef87e2b"
+    },
+    {
+      "at": "2026-12-16T16:01:06+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T16:01:09+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:01:09+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T16:41:03+00:00",
+      "action": "replan",
+      "detail": "按最新基线重跑证据以便验收"
+    },
+    {
+      "at": "2026-12-16T16:41:04+00:00",
+      "action": "seal-plan",
+      "detail": "66ca29808cbf11cf3bd1796f78557d31c5c1a29ee84630406a027e196ef87e2b"
+    },
+    {
+      "at": "2026-12-16T16:41:04+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T16:41:06+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:41:06+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T16:41:06+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-16T16:41:06+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户确认：可以",
+        "baseline": {
+          "change": "QCK-002",
+          "version": "v0.1",
+          "spec_hash": "c6f75905e961b44ca678afb6bd113b7be1b3472c06fe6829bd768734b0fdbbf1"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "c6f75905e961b44ca678afb6bd113b7be1b3472c06fe6829bd768734b0fdbbf1",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-16 用户：『我刚才尝试导入了一本书，结果发现人物状态卡和当前新版的人物卡格式不一样』",
+    "at": "2026-12-16T15:57:47+00:00",
+    "snapshot": "approvals/v0.1-c6f75905e961b44ca678afb6bd113b7be1b3472c06fe6829bd768734b0fdbbf1.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "66ca29808cbf11cf3bd1796f78557d31c5c1a29ee84630406a027e196ef87e2b",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-16T16:41:06+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户确认：可以",
+    "baseline": {
+      "change": "QCK-002",
+      "version": "v0.1",
+      "spec_hash": "c6f75905e961b44ca678afb6bd113b7be1b3472c06fe6829bd768734b0fdbbf1"
+    }
+  }
+}

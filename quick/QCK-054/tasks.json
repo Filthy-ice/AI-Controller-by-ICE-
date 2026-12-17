@@ -1,0 +1,28 @@
+{
+  "baseline": {
+    "change": "QCK-054",
+    "version": "v0.1",
+    "spec_hash": "d637cd6e2fd09d4240226df5d68895a0da985c171e38f200cea81acf758bf586"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "远程上下文长度按厂商默认滑杆选择与认证错误提示",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/remote.rs",
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/dialog.js",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

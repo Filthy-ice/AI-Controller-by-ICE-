@@ -1,0 +1,22 @@
+{
+  "baseline": {
+    "change": "QCK-040",
+    "version": "v0.1",
+    "spec_hash": "4369f89b3f41cbdf83239c40805b8b9056f38de1bcfe591ce7b7b9c118089fbd"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "悬停标题去省略号",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

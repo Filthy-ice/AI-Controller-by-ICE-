@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-029",
+  "title": "人物表关系/称呼多轮完善与自动补全",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T12:03:19+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T12:03:52+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T12:03:52+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T12:03:56+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "f1d076609be4e549bce4d7fb0b6a033e2deadd4874aad6675fef9d07b6b3dc31",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户要求：人物表多轮完善、增删改须有依据、导入/写章后自动补全空称呼；沿用用户「以后sdd开发完就推送」授权",
+        "at": "2026-12-17T12:03:56+00:00",
+        "snapshot": "approvals/v0.1-f1d076609be4e549bce4d7fb0b6a033e2deadd4874aad6675fef9d07b6b3dc31.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T12:03:56+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-029",
+        "version": "v0.1",
+        "spec_hash": "f1d076609be4e549bce4d7fb0b6a033e2deadd4874aad6675fef9d07b6b3dc31"
+      }
+    },
+    {
+      "at": "2026-12-17T12:03:56+00:00",
+      "action": "seal-plan",
+      "detail": "73ed7b5d9751aabded2d5a45eed092b292ee0e5c907799d18c2c69c2735e5fc4"
+    },
+    {
+      "at": "2026-12-17T12:03:56+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T12:03:56+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T12:03:59+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T12:03:59+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T12:03:59+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T12:03:59+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户追问「上面的sdd写了吗？」要求补录；沿用「以后sdd开发完就推送」授权",
+        "baseline": {
+          "change": "QCK-029",
+          "version": "v0.1",
+          "spec_hash": "f1d076609be4e549bce4d7fb0b6a033e2deadd4874aad6675fef9d07b6b3dc31"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "f1d076609be4e549bce4d7fb0b6a033e2deadd4874aad6675fef9d07b6b3dc31",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户要求：人物表多轮完善、增删改须有依据、导入/写章后自动补全空称呼；沿用用户「以后sdd开发完就推送」授权",
+    "at": "2026-12-17T12:03:56+00:00",
+    "snapshot": "approvals/v0.1-f1d076609be4e549bce4d7fb0b6a033e2deadd4874aad6675fef9d07b6b3dc31.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "73ed7b5d9751aabded2d5a45eed092b292ee0e5c907799d18c2c69c2735e5fc4",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T12:03:59+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户追问「上面的sdd写了吗？」要求补录；沿用「以后sdd开发完就推送」授权",
+    "baseline": {
+      "change": "QCK-029",
+      "version": "v0.1",
+      "spec_hash": "f1d076609be4e549bce4d7fb0b6a033e2deadd4874aad6675fef9d07b6b3dc31"
+    }
+  }
+}

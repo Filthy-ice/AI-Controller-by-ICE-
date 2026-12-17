@@ -1,0 +1,54 @@
+{
+  "baseline": {
+    "change": "QCK-022",
+    "version": "v0.1",
+    "spec_hash": "ca1e48f6364f364d9e3a0d5c55c36a0555d88ce3b4594f8c7d664958265d32ae"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "后端：plan_volumes 解析 + plan_full_save 替换全书计划段",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n04.rs",
+        "crates/saobing-core/src/novel/n05.rs",
+        "crates/saobing-app/src/lib.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "前端：全书计划表单弹框（自动区间/默认值/增删卷）与保存",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/dialog.js",
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "单测/语法检查/回归",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n05.rs",
+        "crates/saobing-app/app/dialog.js"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-042",
+    "version": "v0.1",
+    "spec_hash": "1ee60d169439fe531e4fddf415e1f3b38bbc3f8d7097f21ce92dc17935982b80"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "续写蓝图按钮位置调整",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "baseline": {
+    "change": "QCK-031",
+    "version": "v0.1",
+    "spec_hash": "0a8b450f6a1cdab34c968d55293f883832f161288687311f0fc88c19436e09f9"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "工坊任务进度按实测分段且单调不提前100%",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06.rs",
+        "crates/saobing-core/src/novel/n08.rs",
+        "crates/saobing-core/src/novel/n17.rs",
+        "crates/saobing-core/src/novel/n18.rs",
+        "crates/saobing-app/src/lib.rs"
+      ]
+    }
+  ]
+}

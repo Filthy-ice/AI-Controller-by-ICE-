@@ -1,0 +1,22 @@
+{
+  "baseline": {
+    "change": "QCK-048",
+    "version": "v0.1",
+    "spec_hash": "16523fd3a68a75c87bc00611a369897a603592f476bb78b8d6eb190f89cf90c5"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "重压记忆前备份",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08.rs"
+      ]
+    }
+  ]
+}

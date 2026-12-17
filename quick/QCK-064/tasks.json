@@ -1,0 +1,26 @@
+{
+  "baseline": {
+    "change": "QCK-064",
+    "version": "v0.1",
+    "spec_hash": "bd4b88eb5e549d9a8d0666752a6329390dc6745343ac0990dcfec82ab568eb45"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "远程思考预算与输出长度设置",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/remote.rs",
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/index.html"
+      ]
+    }
+  ]
+}

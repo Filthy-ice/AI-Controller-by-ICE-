@@ -1,0 +1,58 @@
+{
+  "events": [
+    {
+      "at": "2026-12-16T17:55:33+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "1170dcb990551aea13944b6cb2a371f74e18b37f2a1a87dcd9210fd970c2b0df",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-027",
+        "version": "v0.1",
+        "spec_hash": "716f3435efe1f2ff3586caa9084d4f5ab5a5f2405cabe764985199e099daaa82"
+      },
+      "plan_hash": "f385cebe1fb6117e77a750a64a2a9bf45125fbb2c08e0b6c726d3d9d896eb763",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "04a683977d43a4ce68a68853689aa815f56e66eb54c1d2a86ed244114d5e31ff"
+    },
+    {
+      "at": "2026-12-16T18:15:51+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "f7caf4f53495200b624745f4fedb061f74c3fbbda2b915974c3b1cd94c571c3a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-027",
+        "version": "v0.1",
+        "spec_hash": "716f3435efe1f2ff3586caa9084d4f5ab5a5f2405cabe764985199e099daaa82"
+      },
+      "plan_hash": "f385cebe1fb6117e77a750a64a2a9bf45125fbb2c08e0b6c726d3d9d896eb763",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0002-V-001.txt",
+      "artifact_hash": "81a20bf86aad8a03a1896c9507d645d3fd7839bbd3e061b52b780e54e34a3c56"
+    }
+  ]
+}

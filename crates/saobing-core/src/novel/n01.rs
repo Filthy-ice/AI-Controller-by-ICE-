@@ -1,0 +1,1139 @@
+//! 旧版 llama-console.py 3516–4462 的逐函数迁移。
+#![allow(unused_imports)]
+#![allow(dead_code)]
+use super::*;
+use crate::cast as cast_mod;
+use crate::style as style_mod;
+use serde_json::{json, Value};
+use std::collections::{BTreeMap, HashMap, HashSet};
+use regex::Regex;
+use std::path::{Path, PathBuf};
+use std::sync::{Mutex, OnceLock};
+use std::time::UNIX_EPOCH;
+
+// ---------------------------------------------------------------- 小工具
+
+/// Python 真值判断（None／False／0／""／[]／{} 为假）。
+fn py_truthy(v: &Value) -> bool {
+    match v {
+        Value::Null => false,
+        Value::Bool(b) => *b,
+        Value::Number(n) => n.as_f64().map(|x| x != 0.0).unwrap_or(true),
+        Value::String(s) => !s.is_empty(),
+        Value::Array(a) => !a.is_empty(),
+        Value::Object(o) => !o.is_empty(),
+    }
+}
+
+/// 旧版 `"%s: %s" % (type(exc).__name__, exc)`：把 io::Error 翻成 Python 异常名的样子。
+fn os_err(exc: &std::io::Error) -> String {
+    let name = match exc.kind() {
+        std::io::ErrorKind::PermissionDenied => "PermissionError",
+        std::io::ErrorKind::NotFound => "FileNotFoundError",
+        std::io::ErrorKind::AlreadyExists => "FileExistsError",
+        _ => "OSError",
+    };
+    format!("{}: {}", name, exc)
+}
+
+fn copy_tree(src: &Path, dst: &Path) -> std::io::Result<()> {
+    if src.is_dir() {
+        std::fs::create_dir_all(dst)?;
+        for e in std::fs::read_dir(src)? {
+            let e = e?;
+            copy_tree(&e.path(), &dst.join(e.file_name()))?;
+        }
+        Ok(())
+    } else {
+        if let Some(p) = dst.parent() {
+            std::fs::create_dir_all(p)?;
+        }
+        std::fs::copy(src, dst).map(|_| ())
+    }
+}
+
+/// 旧版 `shutil.move(src, dst)`：目标是已存在的目录就挪进去，否则改名；跨盘失败时复制再删。
+fn move_path(src: &Path, dst: &Path) -> std::io::Result<()> {
+    let target = if dst.is_dir() {
+        dst.join(src.file_name().unwrap_or_default())
+    } else {
+        dst.to_path_buf()
+    };
+    match std::fs::rename(src, &target) {
+        Ok(_) => Ok(()),
+        Err(_) => {
+            copy_tree(src, &target)?;
+            if src.is_dir() {
+                std::fs::remove_dir_all(src)
+            } else {
+                std::fs::remove_file(src)
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- 删书
+
+/// 旧版 `novel_delete`：删整本书。默认挪进 <作品目录>/回收站/<书名>.<时间戳>/（几十万字 rm 掉没法交代）；
+/// hard=True 是真删（界面上的「彻底移除」勾了就传进来，省得他再去回收站清一遍）。
+pub fn novel_delete(name: &str, hard: bool) -> (bool, String) {
+    let d = _novel_dir(name);
+    if !d.is_dir() {
+        return (false, format!("没有《{name}》这本书"));
+    }
+    if hard {
+        return match std::fs::remove_dir_all(&d) {
+            Ok(_) => (true, format!("已彻底删除 {}（没进回收站）", d.display())),
+            Err(exc) => (false, os_err(&exc)),
+        };
+    }
+    let trash = novel_root().join(TRASH); // 旧版 NOVEL_ROOT / NOVEL_TRASH
+    let _ = std::fs::create_dir_all(&trash);
+    let dst = trash.join(format!("{}.{}", name, stamp()));
+    match move_path(&d, &dst) {
+        Ok(_) => (true, dst.to_string_lossy().to_string()),
+        Err(exc) => (false, os_err(&exc)),
+    }
+}
+
+/// 旧版 `novel_cast_on_delete`：删整本书之前，先定这本书的人物关系表怎么办。
+/// **必须在书目录被挪走之前调**：工坊自建的书，表的钥匙（<书目录>/<书名>.txt）就在书目录里，
+/// 目录一走就找不着了。
+/// drop=None（默认）＝按来历自动处理：导入的书 → 还原成导入之前那张表；自建的书 → 留着不动；
+/// drop=True ＝连表一起移除（hard 决定软删／真删）；drop=False ＝明确不动表，导入的书也不还原。
+/// 返回一句话（进状态栏和活动日志）；表不存在就返回空串。
+pub fn novel_cast_on_delete(name: &str, hard: bool, drop: Option<bool>) -> String {
+    let d = _novel_dir(name);
+    let Some(anchor) = novel_cast_anchor(name) else {
+        return String::new();
+    };
+    let fnp = style_cast_file(&anchor);
+    let hist: Vec<PathBuf> = cast_hist_list(&anchor).into_iter().map(|(_l, _t, p)| p).collect();
+    let abs_anchor = std::path::absolute(&anchor).unwrap_or_else(|_| anchor.clone());
+    let abs_d = std::path::absolute(&d).unwrap_or_else(|_| d.clone());
+    let d_prefix = format!("{}{}", abs_d.to_string_lossy(), std::path::MAIN_SEPARATOR);
+    let imported = py_truthy(novel_meta(name).get("imported").unwrap_or(&Value::Null))
+        || !abs_anchor.to_string_lossy().starts_with(&d_prefix);
+    if drop == Some(true) {
+        let say;
+        if !fnp.is_file() {
+            say = "人物关系表：这本书还没有表，没什么可删的".to_string();
+        } else {
+            let (_t, s) = style_cast_delete_file(&fnp, hard);
+            say = format!("人物关系表：{}", if s.is_empty() { "已删".to_string() } else { s });
+        }
+        if !hist.is_empty() {
+            _cast_hist_retire(
+                &hist,
+                &style_root().join("回收站").join(format!("人物表历史.{}", stamp())),
+            );
+        }
+        act_log("小说工坊", &format!("《{}》删书，{}", name, say));
+        return say;
+    }
+    if !fnp.is_file() {
+        return String::new();
+    }
+    if drop.is_none() && imported {
+        let Some(snap) = cast_hist_pick(&anchor, "import") else {
+            let say = "人物关系表：这本书没留「导入之前」的档（改动之前导入的老书），表没动——\
+它挂在原始 txt 上，要删去 文笔库 → 人物表"
+                .to_string();
+            act_log("小说工坊", &format!("《{}》删书，{}", name, say));
+            return say;
+        };
+        let stash = style_root().join("回收站").join(format!("人物表还原.{}", stamp()));
+        let (ok, msg) = cast_restore_snap(
+            &fnp,
+            &snap,
+            &stash,
+            &format!("《{}》整本书被删掉，人物表还原成导入之前那张", name),
+        );
+        let say = format!(
+            "人物关系表：{}",
+            if ok {
+                format!("还原成导入之前那张——{}", msg)
+            } else {
+                format!("⚠ 没还原（{}）", msg)
+            }
+        );
+        if ok && !hist.is_empty() {
+            _cast_hist_retire(&hist, &stash);
+        }
+        act_log("小说工坊", &format!("《{}》删书，{}", name, say));
+        return say;
+    }
+    let base = fnp
+        .file_name()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let say = format!(
+        "人物关系表：没跟着删，还在 {}（{}）；要删就去 文笔库 → 人物表，\
+或者删书时勾上「同时移除人物关系表」",
+        base,
+        if imported { "导入的书，表跟原始 txt 共用" } else { "自建的书" }
+    );
+    act_log("小说工坊", &format!("《{}》删书，{}", name, say));
+    say
+}
+
+// ---------------------------------------------------------------- 人名池
+// 旧版 NAMES_FILE = f"{HOME}/小说名字池.json"（HOME 是运行时才知道的，所以这里是函数）
+pub fn names_file() -> PathBuf {
+    home().join("小说名字池.json")
+}
+
+// 加在名字前后的虚字，立刻有文人味，又不会撞上任何现成的 IP
+pub const _NAME_XU: &str = "之若如";
+
+// 有些档位的池子里混着不像名字的字（孕妇档的「胎」、外号里的「锁」「担」「破」），
+// 拿去换字会拼出「白惠胎」「董担松」这种东西，一律不许进候选字表
+pub const _NAME_BAD: &str =
+    "胎氏锁担破虏砥抱朴辨物故八头野驴咸鱼胖憨傻瘸瞎聋残尸血死杀伤盗匪贼奴隶囚俘寇";
+
+pub const _TITLE_HEAD: &str = "老小大二三阿";
+
+pub const _TITLE_TAIL: [&str; 20] = [
+    "太太", "嫂", "先生", "小姐", "郡主", "仙姑", "大爷", "婶子", "婆", "姑", "爷", "娘", "叔",
+    "胖子", "和尚", "道士", "掌柜", "老板", "婶", "氏",
+];
+
+/// 旧版 `_names_cache = {"mt": 0.0, "d": None, "p": None}`：按 mtime 自动重读的人名池缓存。
+struct NamesCache {
+    mt: f64,
+    d: Option<Value>,
+    p: String,
+}
+
+static NAMES_CACHE: OnceLock<Mutex<NamesCache>> = OnceLock::new();
+
+/// 旧版 `random.Random(seed)` 的替身：确定性 PRNG（同一种子必得同一串结果）。
+pub struct Rng {
+    s: u64,
+}
+
+impl Rng {
+    pub fn new(seed: Option<u64>) -> Rng {
+        let s = match seed {
+            Some(x) => x.wrapping_add(0x9E37_79B9_7F4A_7C15),
+            None => {
+                let t = std::time::SystemTime::now()
+                    .duration_since(UNIX_EPOCH)
+                    .map(|d| d.as_nanos() as u64)
+                    .unwrap_or(0x1234_5678);
+                t ^ ((std::process::id() as u64) << 32) ^ 0x9E37_79B9_7F4A_7C15
+            }
+        };
+        Rng { s: if s == 0 { 0x9E37_79B9_7F4A_7C15 } else { s } }
+    }
+
+    pub fn next_u64(&mut self) -> u64 {
+        self.s = self.s.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = self.s;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        z ^ (z >> 31)
+    }
+
+    /// 旧版 `rnd.random()`：[0, 1) 的浮点。
+    pub fn random(&mut self) -> f64 {
+        (self.next_u64() >> 11) as f64 / (1u64 << 53) as f64
+    }
+
+    /// 旧版 `rnd.randrange(n)`：[0, n) 的整数。
+    pub fn randrange(&mut self, n: usize) -> usize {
+        if n == 0 {
+            return 0;
+        }
+        (self.next_u64() % n as u64) as usize
+    }
+
+    /// 旧版 `rnd.choices(xs, weights=ws)[0]`。
+    pub fn choices_weighted(&mut self, weights: &[u64]) -> usize {
+        let total: u64 = weights.iter().sum();
+        if total == 0 {
+            return 0;
+        }
+        let mut r = self.random() * total as f64;
+        for (i, w) in weights.iter().enumerate() {
+            if r < *w as f64 {
+                return i;
+            }
+            r -= *w as f64;
+        }
+        weights.len().saturating_sub(1)
+    }
+
+    /// 旧版 `rnd.shuffle(xs)`：原地洗牌。
+    pub fn shuffle<T>(&mut self, xs: &mut [T]) {
+        for i in (1..xs.len()).rev() {
+            let j = self.randrange(i + 1);
+            xs.swap(i, j);
+        }
+    }
+
+    /// 旧版 `rnd.sample(xs, k)`：不放回抽 k 个。
+    pub fn sample<T: Clone>(&mut self, xs: &[T], k: usize) -> Vec<T> {
+        let n = xs.len();
+        let k = k.min(n);
+        let mut idx: Vec<usize> = (0..n).collect();
+        let mut out: Vec<T> = Vec::with_capacity(k);
+        for i in 0..k {
+            let j = i + self.randrange(n - i);
+            idx.swap(i, j);
+            out.push(xs[idx[i]].clone());
+        }
+        out
+    }
+}
+
+/// 旧版 `names_pool`：读人名池（普通 json，用户可以直接改，按 mtime 自动重读）。没有就返回 None。
+pub fn names_pool(path: Option<&str>) -> Option<Value> {
+    let p = match path {
+        Some(x) if !x.is_empty() => PathBuf::from(x),
+        _ => names_file(),
+    };
+    let pstr = p.to_string_lossy().to_string();
+    let mt = std::fs::metadata(&p)
+        .ok()
+        .and_then(|m| m.modified().ok())
+        .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+        .map(|d| d.as_secs_f64())?;
+    let cache = NAMES_CACHE.get_or_init(|| {
+        Mutex::new(NamesCache {
+            mt: 0.0,
+            d: None,
+            p: String::new(),
+        })
+    });
+    let mut c = cache.lock().unwrap();
+    if c.d.is_none() || c.mt != mt || c.p != pstr {
+        let Ok(s) = std::fs::read_to_string(&p) else {
+            return None;
+        };
+        let Ok(d) = serde_json::from_str::<Value>(&s) else {
+            return None;
+        };
+        c.mt = mt;
+        c.d = Some(d);
+        c.p = pstr;
+    }
+    c.d.clone()
+}
+
+/// 旧版 `names_kinds`：所有档位，形如「女·老婆婆」「男·霸总」。
+pub fn names_kinds(pool: Option<&Value>) -> Vec<String> {
+    let fallback: Option<Value> = if pool.is_none() { names_pool(None) } else { None };
+    let pool = pool.or(fallback.as_ref());
+    let Some(pool) = pool else {
+        return Vec::new();
+    };
+    if !py_truthy(pool) {
+        return Vec::new();
+    }
+    let mut out: Vec<String> = Vec::new();
+    for g in ["女", "男"] {
+        if let Some(obj) = pool.get(g).and_then(Value::as_object) {
+            for k in obj.keys() {
+                out.push(format!("{}·{}", g, k));
+            }
+        }
+    }
+    out
+}
+
+/// 旧版 `_names_match`：档位名模糊匹配：认「霸总」「女·霸总」「老年 政府」这类说法。
+pub fn _names_match(k: &str, kk: &str) -> bool {
+    if k.is_empty() {
+        return true;
+    }
+    if kk.contains(k) || k.contains(kk) {
+        return true;
+    }
+    let re = Regex::new(r"[、,，/\s]+").unwrap();
+    re.split(k).any(|w| !w.is_empty() && kk.contains(w))
+}
+
+/// 旧版 `_names_bucket` 返回的一条：(性别, 档位名, 可发散的名, 只直取的名, 建议姓, 小说素材)。
+pub type NamesBucket = (
+    String,
+    String,
+    Vec<String>,
+    Vec<String>,
+    Vec<String>,
+    Vec<Value>,
+);
+
+/// 旧版 `_names_bucket`：把一个档位解析成一堆 (性别, 档位名, 可发散的名, 只直取的名, 建议姓, 小说素材)。
+/// 「乳名」「外号」和标了「直取」的档位是现成的叫法，拆字变体只会变出胡话，
+/// 所以单独放一列，用的时候原样端出去（也不给配姓，小名本来就不带姓）。
+/// 「素材」是从真小说里采来的名字，带出处和知名度；知名度高的只当发散种子用。
+pub fn _names_bucket(pool: &Value, kind: &str) -> Vec<NamesBucket> {
+    let mut g = String::new();
+    let mut k = String::new();
+    match kind.find('·') {
+        Some(idx) => {
+            let gs = &kind[..idx];
+            let ks = &kind[idx + '·'.len_utf8()..];
+            if gs == "女" || gs == "男" {
+                g = gs.to_string();
+                k = ks.to_string();
+            } else {
+                g = String::new();
+                k = kind.to_string();
+            }
+        }
+        None => {
+            g = String::new();
+            k = kind.to_string();
+        }
+    }
+    let gg_list: Vec<String> = if !g.is_empty() {
+        vec![g.clone()]
+    } else {
+        vec!["女".to_string(), "男".to_string()]
+    };
+    let mut hits: Vec<NamesBucket> = Vec::new();
+    for gg in &gg_list {
+        let Some(obj) = pool.get(gg).and_then(Value::as_object) else {
+            continue;
+        };
+        for (kk, vv) in obj {
+            if !_names_match(&k, kk) {
+                continue;
+            }
+            let mut der: Vec<String> = Vec::new();
+            let mut ver: Vec<String> = Vec::new();
+            let mut sur: Vec<String> = Vec::new();
+            let mut mat: Vec<Value> = Vec::new();
+            if let Some(vobj) = vv.as_object() {
+                let force = py_truthy(vobj.get("直取").unwrap_or(&Value::Null));
+                let mut keys: Vec<&String> = vobj.keys().collect();
+                keys.sort();
+                for key in keys {
+                    let key_s: &str = key.as_str();
+                    let Some(arr) = vobj.get(key_s).and_then(Value::as_array) else {
+                        continue;
+                    };
+                    if key_s == "配姓" {
+                        sur = arr
+                            .iter()
+                            .filter_map(|x| x.as_str().map(String::from))
+                            .collect();
+                    } else if key_s == "素材" {
+                        for it in arr {
+                            let rec: Value;
+                            if let Some(s) = it.as_str() {
+                                let (nm, rest) = match s.find('｜') {
+                                    Some(i) => (&s[..i], &s[i + '｜'.len_utf8()..]),
+                                    None => (s, ""),
+                                };
+                                rec = json!({"名": nm.trim(), "出处": rest.trim(), "知名": "低"});
+                            } else if it.is_object()
+                                && py_truthy(it.get("名").unwrap_or(&Value::Null))
+                            {
+                                rec = json!({
+                                    "名": it.get("名").cloned().unwrap_or(json!("")),
+                                    "出处": it.get("出处").cloned().unwrap_or(json!("")),
+                                    "知名": it.get("知名").cloned().unwrap_or(json!("低"))
+                                });
+                            } else {
+                                continue;
+                            }
+                            // 标了「直取」的档位（熊孩子、小女孩、市井）本来就是小名外号，
+                            // 素材也一起原样用，拆字只会拆出「仇娃」这种东西
+                            if force {
+                                ver.push(
+                                    rec.get("名").and_then(Value::as_str).unwrap_or("").to_string(),
+                                );
+                            } else {
+                                mat.push(rec);
+                            }
+                        }
+                    } else if force || key_s == "乳名" || key_s == "外号" {
+                        for x in arr {
+                            if let Some(s) = x.as_str() {
+                                ver.push(s.to_string());
+                            }
+                        }
+                    } else {
+                        for x in arr {
+                            if let Some(s) = x.as_str() {
+                                der.push(s.to_string());
+                            }
+                        }
+                    }
+                }
+            } else if let Some(arr) = vv.as_array() {
+                der = arr
+                    .iter()
+                    .filter_map(|x| x.as_str().map(String::from))
+                    .collect();
+            }
+            if !der.is_empty() || !ver.is_empty() || !mat.is_empty() {
+                hits.push((gg.clone(), kk.clone(), der, ver, sur, mat));
+            }
+        }
+    }
+    hits
+}
+
+/// 旧版 `_names_split`：把一个带姓的全名拆成 (姓, 名)：复姓占两个字，其余占一个。
+pub fn _names_split(full: &str, pool: &Value) -> (String, String) {
+    if let Some(arr) = pool
+        .get("姓氏")
+        .and_then(|x| x.get("复姓"))
+        .and_then(Value::as_array)
+    {
+        for s in arr {
+            if let Some(s) = s.as_str() {
+                if full.starts_with(s) {
+                    return (s.to_string(), full[s.len()..].to_string());
+                }
+            }
+        }
+    }
+    let cs: Vec<char> = full.chars().collect();
+    if cs.len() >= 2 {
+        (cs[0].to_string(), cs[1..].iter().collect())
+    } else {
+        (String::new(), full.to_string())
+    }
+}
+
+/// 旧版 `_names_chars`：收集换字用的候选字。pos='last' 只收双名的末字，'first' 只收首字——
+/// 按位置取字拼出来才顺（名字开头和结尾的用字习惯不一样）。
+pub fn _names_chars(names: &[String], pos: Option<&str>) -> Vec<char> {
+    fn hz(nm: &str) -> Vec<char> {
+        nm.chars()
+            .filter(|c| ('\u{4e00}'..='\u{9fff}').contains(c) && !_NAME_BAD.contains(*c))
+            .collect()
+    }
+    let mut cnt: HashMap<char, usize> = HashMap::new();
+    for nm in names {
+        let cs = hz(nm);
+        if cs.is_empty() {
+            continue;
+        }
+        if pos == Some("last") && cs.len() >= 2 {
+            *cnt.entry(*cs.last().unwrap()).or_insert(0) += 1;
+        } else if pos == Some("first") && cs.len() >= 2 {
+            *cnt.entry(cs[0]).or_insert(0) += 1;
+        } else if pos.is_none() {
+            let mut seen: HashSet<char> = HashSet::new();
+            for c in &cs {
+                if seen.insert(*c) {
+                    *cnt.entry(*c).or_insert(0) += 1;
+                }
+            }
+        }
+    }
+    if cnt.is_empty() {
+        for nm in names {
+            let mut seen: HashSet<char> = HashSet::new();
+            for c in hz(nm) {
+                if seen.insert(c) {
+                    *cnt.entry(c).or_insert(0) += 1;
+                }
+            }
+        }
+    }
+    // 按出现次数重复放：文/志/秀这种到处都有的字被抽中的机会大，
+    // 只在一个怪名字里出现过一次的字（破、虏、砥、担）就很少被拼进去
+    let mut out: Vec<char> = Vec::new();
+    for (c, k) in &cnt {
+        for _ in 0..*k {
+            out.push(*c);
+        }
+    }
+    out.sort();
+    out
+}
+
+/// 旧版 `_names_is_title`：像称呼/绰号而不是本名的（盛老太太、祥林嫂、小林、王胖子、三仙姑、阿箐）。
+/// 这类原样端出去，不拆字也不另配姓——拆了就不是那个味儿了。
+pub fn _names_is_title(name: &str) -> bool {
+    let cs: Vec<char> = name.chars().collect();
+    if cs.len() >= 2 && _TITLE_HEAD.contains(cs[0]) {
+        return true;
+    }
+    _TITLE_TAIL.iter().any(|t| name.ends_with(t))
+}
+
+/// 旧版 `_names_surname`：按权重从五个姓组里抽一组，再抽一个姓。
+pub fn _names_surname(pool: &Value, rnd: &mut Rng) -> String {
+    fn strs(v: Option<&Value>) -> Vec<String> {
+        v.and_then(Value::as_array)
+            .map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect())
+            .unwrap_or_default()
+    }
+    let groups = pool.get("姓氏").cloned().unwrap_or_else(|| json!({}));
+    let gs = ["现代常见", "现代少见但有质感", "复姓", "乡土", "古风世家"];
+    let weights = [62u64, 18, 4, 8, 8];
+    let g = gs[rnd.choices_weighted(&weights)];
+    let mut arr = strs(groups.get(g));
+    if arr.is_empty() {
+        arr = strs(groups.get("现代常见"));
+    }
+    if arr.is_empty() {
+        arr = vec!["王".to_string()];
+    }
+    arr[rnd.randrange(arr.len())].clone()
+}
+
+/// 旧版 `_names_seed_given`：拼变体时只能用「正经名字的名」里的字：姓氏、小名、外号一律不算。
+/// 早先拿整表去凑字，凑出来过「武孙林」（孙是姓）、「顾玉二」（二来自外号）。
+pub fn _names_seed_given(der: &[String], mat: &[Value], pool: &Value) -> Vec<String> {
+    let mut out: Vec<String> = der
+        .iter()
+        .filter(|g| !_names_is_title(g))
+        .cloned()
+        .collect();
+    for m in mat {
+        let mname = m.get("名").and_then(Value::as_str).unwrap_or("");
+        let (_s, g) = _names_split(mname, pool);
+        if !g.is_empty() && !_names_is_title(mname) {
+            out.push(g);
+        }
+    }
+    if out.is_empty() {
+        der.to_vec()
+    } else {
+        out
+    }
+}
+
+/// 旧版 `_names_variant`：发散一个名：留一字换一字 / 双名砍单 / 单名加字或加虚字。
+/// 换字时按位置挑候选（首字换首字、末字换末字），拼出来才像个真名字。
+/// 结果一律不超过 3 个字。叠字名（禾禾、壮壮）换一个字就废，返回 None 让上层换一个。
+pub fn _names_variant(given: &str, names: &[String], rnd: &mut Rng) -> Option<String> {
+    let gc: Vec<char> = given.chars().collect();
+    if gc.len() == 2 && gc[0] == gc[1] {
+        return None;
+    }
+    let allc: Vec<char> = _names_chars(names, None)
+        .into_iter()
+        .filter(|c| !gc.contains(c))
+        .collect();
+    if allc.is_empty() {
+        return None;
+    }
+    let r = rnd.random();
+    if gc.len() == 1 {
+        let xu: Vec<char> = _NAME_XU.chars().collect();
+        if r < 0.14 {
+            let c = xu[rnd.randrange(xu.len())];
+            return Some(format!("{}{}", given, c));
+        }
+        let tail: Vec<char> = _names_chars(names, Some("last"))
+            .into_iter()
+            .filter(|c| *c != gc[0])
+            .collect();
+        let head: Vec<char> = _names_chars(names, Some("first"))
+            .into_iter()
+            .filter(|c| *c != gc[0])
+            .collect();
+        if r < 0.62 && !tail.is_empty() {
+            let c = tail[rnd.randrange(tail.len())];
+            return Some(format!("{}{}", given, c));
+        }
+        if !head.is_empty() {
+            let c = head[rnd.randrange(head.len())];
+            return Some(format!("{}{}", c, given));
+        }
+        let cand = if !tail.is_empty() { tail } else { allc };
+        let c = cand[rnd.randrange(cand.len())];
+        return Some(format!("{}{}", given, c));
+    }
+    if r < 0.08 {
+        // 虚字只往末尾加：林若、玉如像名字；若林、既墨不像
+        let xu: Vec<char> = _NAME_XU.chars().collect();
+        let c = xu[rnd.randrange(xu.len())];
+        return Some(format!("{}{}", gc[0], c));
+    }
+    if r < 0.24 && gc.len() > 2 {
+        let v: String = if rnd.random() < 0.5 {
+            gc[..2].iter().collect()
+        } else {
+            gc[1..].iter().collect()
+        };
+        return Some(v);
+    }
+    let i = rnd.randrange(gc.len());
+    let pos = if i == 0 {
+        Some("first")
+    } else if i == gc.len() - 1 {
+        Some("last")
+    } else {
+        None
+    };
+    let mut cand: Vec<char> = _names_chars(names, pos)
+        .into_iter()
+        .filter(|c| !gc.contains(c))
+        .collect();
+    if cand.is_empty() {
+        cand = allc;
+    }
+    let c = cand[rnd.randrange(cand.len())];
+    let mut out: String = gc[..i].iter().collect();
+    out.push(c);
+    out.extend(gc[i + 1..].iter());
+    Some(out)
+}
+
+/// 旧版 `names_banned` 的默认档位：知名IP人物名、真实名人、网文套路名。
+pub const NAMES_BANNED_KINDS: [&str; 3] = ["知名IP人物名", "真实名人", "网文套路名"];
+
+/// 旧版 `names_banned`：不许原样出现的名字：知名 IP 人物、真实名人、以及林凡叶辰那一类网文套路名。
+/// 「烂大街」那一档故意不算进来——路人叫张伟才真实。
+pub fn names_banned(pool: Option<&Value>, kinds: &[&str]) -> HashSet<String> {
+    let fallback: Option<Value> = if pool.is_none() { names_pool(None) } else { None };
+    let pool_ref = pool.or(fallback.as_ref());
+    let pol: Value = pool_ref
+        .and_then(|p| p.get("名字政策"))
+        .cloned()
+        .unwrap_or_else(|| json!({}));
+    let mut out: HashSet<String> = HashSet::new();
+    for k in kinds {
+        if let Some(arr) = pol.get(*k).and_then(Value::as_array) {
+            for x in arr {
+                if let Some(s) = x.as_str() {
+                    out.insert(s.to_string());
+                }
+            }
+        }
+    }
+    out
+}
+
+/// 旧版 `names_pick`：按档位取 n 个名字，返回 [{全名,姓,名,档,来源}]。
+/// derive=0 只用池里的原名；1 原名和变体混着给；2（默认）只给发散过的变体。
+/// 默认发散是因为本地模型嘴上答应「不照抄」、手上还是会写原名，这一步交给程序做才靠得住。
+pub fn names_pick(
+    kinds: Option<&[String]>,
+    n: usize,
+    surname: Option<&str>,
+    derive: i64,
+    seed: Option<u64>,
+    pool: Option<&Value>,
+) -> Vec<Value> {
+    let fallback: Option<Value> = if pool.is_none() { names_pool(None) } else { None };
+    let pool_ref = pool.or(fallback.as_ref());
+    let Some(pool) = pool_ref else {
+        return Vec::new();
+    };
+    if !py_truthy(pool) {
+        return Vec::new();
+    }
+    let mut rnd = Rng::new(seed);
+    let banned = names_banned(Some(pool), &NAMES_BANNED_KINDS);
+    let kind_list: Vec<String> = match kinds {
+        Some(k) if !k.is_empty() => k.to_vec(),
+        _ => names_kinds(Some(pool)),
+    };
+    let mut hits: Vec<NamesBucket> = Vec::new();
+    for kind in &kind_list {
+        for h in _names_bucket(pool, kind) {
+            if !hits.contains(&h) {
+                hits.push(h);
+            }
+        }
+    }
+    if hits.is_empty() {
+        return Vec::new();
+    }
+    let mut out: Vec<Value> = Vec::new();
+    let mut seen: HashSet<String> = HashSet::new();
+    let mut tries = 0usize;
+    let mut used_seed: HashSet<String> = HashSet::new();
+    while out.len() < n && tries < n * 80 {
+        tries += 1;
+        let (gg, kk, der, ver, sur, mat) = hits[rnd.randrange(hits.len())].clone();
+        let seedg = _names_seed_given(&der, &mat, pool);
+        let r = rnd.random();
+        let mut orig = String::new();
+        let mut given = String::new();
+        let mut src = String::new();
+        let mut no_sur = false;
+        // 三条来路：现成的小名/外号（原样用）、小说素材（知名度高的只当发散种子）、
+        // 池内名（按 derive 决定要不要发散）
+        if !ver.is_empty() && (r < 0.22 || (der.is_empty() && mat.is_empty())) {
+            given = ver[rnd.randrange(ver.len())].clone();
+            src = "小名/外号直取".to_string();
+            no_sur = true;
+        } else if !mat.is_empty() && (r < 0.55 || der.is_empty()) {
+            let m = mat[rnd.randrange(mat.len())].clone();
+            let mname = m.get("名").and_then(Value::as_str).unwrap_or("").to_string();
+            if used_seed.contains(&mname) {
+                continue;
+            }
+            used_seed.insert(mname.clone());
+            let mfrom = m.get("出处").and_then(Value::as_str).unwrap_or("").to_string();
+            let where_ = if !mfrom.is_empty() {
+                format!("（{}）", mfrom)
+            } else {
+                String::new()
+            };
+            let (_ms, mgiven) = _names_split(&mname, pool);
+            if mgiven.is_empty() {
+                continue;
+            }
+            let fame = m.get("知名").and_then(Value::as_str).unwrap_or("低").to_string();
+            if _names_is_title(&mname) || mgiven.chars().count() >= 3 {
+                // 称呼绰号（盛老太太、小林），或者少数民族/外国语式的长名（交库托坎、
+                // 唐泽雪穗）：拆字只会拆出胡话，原样端出去。
+                // 但知名度高的（霓凰郡主）原样搬过去读者立刻出戏，宁可不要这个种子
+                if fame == "高" || fame == "中" {
+                    continue;
+                }
+                given = mname.clone();
+                src = format!("小说素材「{}」{}·原样用", mname, where_);
+                no_sur = true;
+            } else if mgiven.chars().count() < 2 {
+                // 单字名配个姓就成了「盖二」「唐闹」，池子里不缺人，跳过
+                continue;
+            } else {
+                let cond = fame == "高"
+                    || if derive >= 2 {
+                        rnd.random() < 0.65
+                    } else if derive == 1 {
+                        rnd.random() < 0.35
+                    } else {
+                        false
+                    };
+                if cond {
+                    let mut found: Option<String> = None;
+                    for _ in 0..12 {
+                        let v = _names_variant(&mgiven, &seedg, &mut rnd);
+                        if let Some(v) = v {
+                            if v != mgiven
+                                && v.chars().count() <= 2
+                                && !banned.contains(&v)
+                                && !seen.contains(&v)
+                            {
+                                found = Some(v);
+                                break;
+                            }
+                        }
+                    }
+                    match found {
+                        Some(v) => {
+                            given = v;
+                            src = format!("由「{}」发散{}", mname, where_);
+                            orig = mgiven.clone();
+                        }
+                        None => continue,
+                    }
+                    no_sur = false;
+                } else {
+                    // 中低知名度的素材、或者只有一个字的（娃、苦根里的根）：名留着姓换掉，
+                    // 读者不会认出是哪本书，单字名硬拆只会拆出胡话
+                    given = mgiven.clone();
+                    src = format!("小说素材「{}」{}·换了姓", mname, where_);
+                    no_sur = false;
+                }
+            }
+        } else if !der.is_empty() {
+            given = der[rnd.randrange(der.len())].clone();
+            src = "池内直取".to_string();
+            no_sur = false;
+            if _names_is_title(&given) || given.chars().count() >= 3 {
+                // 池子里混着的外号（老好人、一把刀、太极手）：原样用，不配姓也不拆字
+                no_sur = true;
+            } else if derive != 0 && (derive >= 2 || rnd.random() < 0.5) {
+                let mut found: Option<String> = None;
+                for _ in 0..12 {
+                    let v = _names_variant(&given, &seedg, &mut rnd);
+                    if let Some(v) = v {
+                        if v != given
+                            && v.chars().count() <= 2
+                            && !banned.contains(&v)
+                            && !seen.contains(&v)
+                        {
+                            found = Some(v);
+                            break;
+                        }
+                    }
+                }
+                match found {
+                    Some(v) => {
+                        src = format!("由「{}」发散", given);
+                        orig = given.clone();
+                        given = v;
+                    }
+                    None => continue,
+                }
+            }
+        } else {
+            continue;
+        }
+        let sn: String;
+        let full: String;
+        if no_sur {
+            sn = String::new();
+            full = given.clone();
+        } else {
+            // sn = surname or (sur[] if sur and rnd.random() < 0.75 else _names_surname(pool, rnd))
+            let surname_given = matches!(surname, Some(s) if !s.is_empty());
+            let mut sn_v: String = if surname_given {
+                surname.unwrap_or("").to_string()
+            } else if !sur.is_empty() && rnd.random() < 0.75 {
+                sur[rnd.randrange(sur.len())].clone()
+            } else {
+                _names_surname(pool, &mut rnd)
+            };
+            // 全名压到三个字以内：复姓配双名会拼出「慕容李瑶」这种四个字的
+            let one: Vec<String> = pool
+                .get("姓氏")
+                .and_then(|x| x.get("现代常见"))
+                .and_then(Value::as_array)
+                .map(|a| {
+                    a.iter()
+                        .filter_map(|x| x.as_str().map(String::from))
+                        .collect::<Vec<String>>()
+                })
+                .filter(|v| !v.is_empty())
+                .unwrap_or_else(|| vec!["王".to_string()]);
+            if !surname_given
+                && (sn_v.chars().count() + given.chars().count() > 3
+                    || given.starts_with(&sn_v))
+            {
+                // 全名压到三个字以内；姓和名的第一个字撞上会拼出「阙阙亭」
+                sn_v = one[rnd.randrange(one.len())].clone();
+            }
+            sn = sn_v.clone();
+            full = format!("{}{}", sn_v, given);
+        }
+        if seen.contains(&full) || banned.contains(&full) || banned.contains(&given) {
+            continue;
+        }
+        seen.insert(full.clone());
+        out.push(json!({"全名": full, "姓": sn, "名": given, "原": orig,
+                        "档": format!("{}·{}", gg, kk), "来源": src}));
+    }
+    out
+}
+
+/// 旧版 `names_family`：取一家子：同姓（父子父女兄弟姐妹必须同姓），每人一个档位。
+/// kinds 是 [(档位, 人数)] 或直接是档位列表，每人一条。
+pub fn names_family(
+    kinds: &Value,
+    count: usize,
+    surname: Option<&str>,
+    seed: Option<u64>,
+    pool: Option<&Value>,
+) -> Vec<Value> {
+    let _ = count;
+    let fallback: Option<Value> = if pool.is_none() { names_pool(None) } else { None };
+    let pool_ref = pool.or(fallback.as_ref());
+    let Some(pool) = pool_ref else {
+        return Vec::new();
+    };
+    if !py_truthy(pool) {
+        return Vec::new();
+    }
+    let mut rnd = Rng::new(seed);
+    let sn: String = match surname {
+        Some(s) if !s.is_empty() => s.to_string(),
+        _ => _names_surname(pool, &mut rnd),
+    };
+    let mut flat: Vec<String> = Vec::new();
+    if let Some(arr) = kinds.as_array() {
+        for k in arr {
+            if let Some(ka) = k.as_array() {
+                if let Some(name) = ka.first().and_then(Value::as_str) {
+                    let cnt = ka.get(1).and_then(Value::as_u64).unwrap_or(0) as usize;
+                    for _ in 0..cnt {
+                        flat.push(name.to_string());
+                    }
+                }
+            } else if let Some(s) = k.as_str() {
+                flat.push(s.to_string());
+            }
+        }
+    }
+    let mut out: Vec<Value> = Vec::new();
+    for kind in flat {
+        let s = rnd.randrange(1usize << 30) as u64;
+        let got = names_pick(Some(&[kind]), 1, Some(&sn), 2, Some(s), Some(pool));
+        out.extend(got);
+    }
+    out
+}
+
+/// 旧版 `names_foreign`：译名素材：俄/日/欧美小说里的中译人名，写异域、混血、翻译腔人物时用。
+/// 这些不做拆字发散——音译名一拆就是胡话，原样用，最多换个姓。
+pub fn names_foreign(
+    n: usize,
+    gender: Option<&str>,
+    seed: Option<u64>,
+    pool: Option<&Value>,
+) -> Vec<Value> {
+    let fallback: Option<Value> = if pool.is_none() { names_pool(None) } else { None };
+    let pool_ref = pool.or(fallback.as_ref());
+    let tra: Value = pool_ref
+        .and_then(|p| p.get("译名素材"))
+        .cloned()
+        .unwrap_or_else(|| json!({}));
+    let gender = gender.unwrap_or("");
+    let keys: Vec<&str> = ["女", "男"]
+        .into_iter()
+        .filter(|g| tra.get(*g).is_some() && (gender.is_empty() || *g == gender))
+        .collect();
+    let mut items: Vec<(String, Value)> = Vec::new();
+    for g in &keys {
+        if let Some(arr) = tra.get(*g).and_then(Value::as_array) {
+            for x in arr {
+                items.push((g.to_string(), x.clone()));
+            }
+        }
+    }
+    let mut rnd = Rng::new(seed);
+    rnd.shuffle(&mut items);
+    let mut out: Vec<Value> = Vec::new();
+    for (g, it) in items {
+        let nm = it.get("名").cloned().unwrap_or(json!(""));
+        out.push(json!({
+            "全名": nm,
+            "姓": "",
+            "名": it.get("名").cloned().unwrap_or(json!("")),
+            "原": "",
+            "档": format!("{}·译名", g),
+            "知名": it.get("知名").cloned().unwrap_or(json!("低")),
+            "来源": format!("译名素材（{}）", it.get("出处").and_then(Value::as_str).unwrap_or(""))
+        }));
+        if out.len() >= n {
+            break;
+        }
+    }
+    out
+}
+
+/// 旧版 `names_block`：写进提示词的【人名池】块：每档几个已经发散过的候选全名 + 变法示范 + 硬规矩。
+/// 没有名字池文件就返回空串，提示词跟以前一模一样。
+pub fn names_block(
+    kinds: Option<&[String]>,
+    per_kind: usize,
+    max_chars: usize,
+    seed: Option<u64>,
+    pool: Option<&Value>,
+) -> String {
+    let fallback: Option<Value> = if pool.is_none() { names_pool(None) } else { None };
+    let pool_ref = pool.or(fallback.as_ref());
+    let Some(pool) = pool_ref else {
+        return String::new();
+    };
+    if !py_truthy(pool) {
+        return String::new();
+    }
+    let mut rnd = Rng::new(seed);
+    let mut lines: Vec<String> = Vec::new();
+    let mut used: usize = 0;
+    let mut demos: Vec<String> = Vec::new();
+    let kind_list: Vec<String> = match kinds {
+        Some(k) if !k.is_empty() => k.to_vec(),
+        _ => names_kinds(Some(pool)),
+    };
+    for kind in kind_list {
+        let s_seed = rnd.randrange(1usize << 30) as u64;
+        let got = names_pick(Some(&[kind]), per_kind, None, 2, Some(s_seed), Some(pool));
+        if got.is_empty() {
+            continue;
+        }
+        let dang = got[0].get("档").and_then(Value::as_str).unwrap_or("");
+        let fulls: Vec<String> = got
+            .iter()
+            .map(|x| x.get("全名").and_then(Value::as_str).unwrap_or("").to_string())
+            .collect();
+        let s = format!("· {}：{}", dang, fulls.join("、"));
+        if used + s.chars().count() > max_chars {
+            break;
+        }
+        lines.push(s.clone());
+        used += s.chars().count() + 1;
+        for x in &got {
+            let orig = x.get("原").and_then(Value::as_str).unwrap_or("");
+            if !orig.is_empty() && demos.len() < 2 {
+                demos.push(format!(
+                    "{}→{}",
+                    orig,
+                    x.get("名").and_then(Value::as_str).unwrap_or("")
+                ));
+            }
+        }
+    }
+    let mut txt = format!(
+        "【人名池】新出场的人物只能从下面的候选里挑名字，或者照这些名字的用字风格自己再变一个；\
+不许用你顺手的林凡、叶辰、苏晴、萧炎那一套网文套路名。\n{}",
+        lines.join("\n")
+    );
+    if !demos.is_empty() {
+        txt += &format!(
+            "\n· 变法示范（留一个字、换一个字）：{}",
+            demos.join("，")
+        );
+    }
+    let common: Vec<String> = pool
+        .get("名字政策")
+        .and_then(|x| x.get("烂大街"))
+        .and_then(Value::as_array)
+        .map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect())
+        .unwrap_or_default();
+    if !common.is_empty() {
+        let k = 8usize.min(common.len());
+        let sampled = rnd.sample(&common, k);
+        txt += &format!(
+            "\n· 路人甲乙丙丁直接用这些常见名就行，真实：{}。\
+主角本人别用，主角关系圈里最多留一两个（他爸叫张伟这种）。",
+            sampled.join("、")
+        );
+    }
+    let rules: Vec<String> = pool
+        .get("规则")
+        .and_then(Value::as_array)
+        .map(|a| {
+            a.iter()
+                .take(4)
+                .filter_map(|x| x.as_str().map(|s| s.trim_end_matches('。').to_string()))
+                .collect()
+        })
+        .unwrap_or_default();
+    if !rules.is_empty() {
+        txt += &format!("\n· 规矩：{}。", rules.join("；"));
+    }
+    format!("{}\n\n", txt)
+}
+
+// ---------------------------------------------------------------- 故事线／全书计划的提示词格式
+
+pub const NOVEL_PLOT_FMT: &str = "【故事线】\n按下面四个小标题写，标题各占一行，不要写别的：\n\
+主线：一句话讲清楚这本书到底在追什么。\n\
+已发生：每章一行，格式「第N章：谁做了什么 → 导致什么」，只记事实和因果，不评论；\
+超过 30 章就把最早的合并成一行「第1～N章：……」。\n\
+在跑的线索：每条一行，格式「[未回收] 或 [已回收] 线索内容（第N章埋 / 第N章收）」，\
+伏笔、约定、悬念、仇恨、身份秘密都算线索，回收了的也要留着标清楚。\n\
+下一章接点：上一章停在哪一刻——什么场景、什么时间、谁在场、最后一个动作或最后一句话是什么、\
+下一章开头该顺着哪个动作往下写。这一节最重要，写具体，别写「继续推进剧情」这种空话。";
+
+// 大纲不是一句"共 X 章"，而是三块：全书计划（写到第几章、怎么收尾）、滚动的章节计划
+// （接下来 10 章每章干什么）、已写章节（每章一行内容摘要）。没有总章数，模型就会
+// 一直往下编、永远不收线——用户导入一本续写时尤其明显。
+pub const NOVEL_PLAN_FMT: &str = "【全书计划】\n按下面三行写，行首的标签照抄：\n\
+总章数：只写一个阿拉伯数字，例如「总章数：45」。不要写算式、不要抄这句说明。\
+按每章 2000～4000 字估，一般 40～120 章\n\
+结局：一句话讲清楚最后一章怎么收——最大的那条伏笔怎么揭晓、主角落到什么下场\n\
+分卷：3～5 卷，每卷一行，格式「第一卷（第1-20章）：这一卷要干什么」，\
+卷号后面必须写章号区间，区间连起来正好盖到总章数\n\
+【章节计划】\n从下一章开始往下排 10 章，每章一行任务单，行里用｜分开三段，格式照抄：\n\
+第N章 章名｜事件：1.谁做了什么 2.谁做了什么 3.谁做了什么｜\
+情绪：1.人物甲：平静→紧张；人物乙：轻松→担心 2.人物甲：紧张→缓和；人物乙：担心→安心 3.…｜钩子：结尾留什么悬念\n\
+· 事件排 3～5 场，按先后顺序，每场不超过 20 个字，只写\"谁做了什么\"，\
+不许写心理评述、不许写\"继续推进\"这种空话；\n\
+· 情绪**按场编号、一场一条，编号跟事件一一对应**，每条写这一场里各个人物的情绪变化，格式「人物：起始情绪→结束情绪」，多个人物用「；」隔开（例：1.周伯：平静→严肃；小陈：轻松→紧张 2.周伯：严肃→缓和；小陈：紧张→释然 3.…）；\
+必须用「→」写出从什么过渡到什么，不能只写一个固定心情，也不要整章只写一条弧线，每条不超过 100 字，\
+第一场那个要接得住上一章停下的那一刻；\
+不许整章只写一条弧线——程序要拿它一场一场对账，看文里这一场演的到底是不是这个；\n\
+· 时间必须往前走：每章/每阶段写清距上一章过了多久（小时/天/周/月/年，可写在事件开头如「三天后」「半年后」「次年」），不要把大量章挤在同一天；人物年龄随故事时间增长；\n\
+· 钩子就是这一章最后一句要留下的悬念，一句话；\n\
+· 只排 10 章，再往后的等写到那儿再排；离结局不足 10 章就只排到最后一章，\
+最后一章那行末尾加上「（结局章）」。";

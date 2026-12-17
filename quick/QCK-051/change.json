@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-051",
+  "title": "远程模型属性列与思考强度",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T13:15:37+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T13:15:37+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T13:15:37+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T13:15:40+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "1218a5b3aca70294e285ef045921f8dbfd6859f89975184ce9da4789a70e5d90",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户要求远程模型改为自身属性列并加入思考强度；沿用以后sdd开发完就推送授权",
+        "at": "2026-12-17T13:15:40+00:00",
+        "snapshot": "approvals/v0.1-1218a5b3aca70294e285ef045921f8dbfd6859f89975184ce9da4789a70e5d90.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T13:15:40+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-051",
+        "version": "v0.1",
+        "spec_hash": "1218a5b3aca70294e285ef045921f8dbfd6859f89975184ce9da4789a70e5d90"
+      }
+    },
+    {
+      "at": "2026-12-17T13:15:41+00:00",
+      "action": "seal-plan",
+      "detail": "e24acd8ccca549c9f1228e738821d94905c9c047762818858409d2e6b6b2a36f"
+    },
+    {
+      "at": "2026-12-17T13:15:41+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T13:15:41+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T13:15:43+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T13:15:44+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T13:15:44+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T13:15:44+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户要求远程模型改为自身属性列并加入思考强度；沿用以后sdd开发完就推送授权",
+        "baseline": {
+          "change": "QCK-051",
+          "version": "v0.1",
+          "spec_hash": "1218a5b3aca70294e285ef045921f8dbfd6859f89975184ce9da4789a70e5d90"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "1218a5b3aca70294e285ef045921f8dbfd6859f89975184ce9da4789a70e5d90",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户要求远程模型改为自身属性列并加入思考强度；沿用以后sdd开发完就推送授权",
+    "at": "2026-12-17T13:15:40+00:00",
+    "snapshot": "approvals/v0.1-1218a5b3aca70294e285ef045921f8dbfd6859f89975184ce9da4789a70e5d90.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "e24acd8ccca549c9f1228e738821d94905c9c047762818858409d2e6b6b2a36f",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T13:15:44+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户要求远程模型改为自身属性列并加入思考强度；沿用以后sdd开发完就推送授权",
+    "baseline": {
+      "change": "QCK-051",
+      "version": "v0.1",
+      "spec_hash": "1218a5b3aca70294e285ef045921f8dbfd6859f89975184ce9da4789a70e5d90"
+    }
+  }
+}

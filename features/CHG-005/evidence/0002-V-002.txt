@@ -1,0 +1,6 @@
+2026-12-17 本机实机验证（服务重启后经 socket 调 novel_detail《某测试书》）：
+- 首次读取旧书自动拆分：生成 章节计划.md（首行 # 章节计划，含【章节计划】【已写章节】），大纲.md 不再含【章节计划】；
+- 原文件留底：回收站/修改前/记忆卡/大纲.拆分前.<ts>.md 存在 1 份；
+- novel_detail.outline_txt 长度 1219 且不含【章节计划】（大纲全文只剩大纲正文）；
+- novel_plan 仍解析出 total=45 / planned_max=25；
+- 单元测试 outline_split_tests 3 项 + 工作区 cargo test 全绿。

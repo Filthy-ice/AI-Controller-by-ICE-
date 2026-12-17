@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "id": "QCK-015",
+  "title": "紧凑间距：缩小面板/表格/元素间空白并隐藏空关系图占位",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-16T17:06:27+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-16T17:06:27+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-16T17:06:27+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-16T17:06:28+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "16d73359bd44c0f3c456591e95251919b30b8a77d1c01c3dc68e3b30a60c9024",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户：表与表/表与别的元素/元素与元素之间不需要太大的空位，浪费空间",
+        "at": "2026-12-16T17:06:28+00:00",
+        "snapshot": "approvals/v0.1-16d73359bd44c0f3c456591e95251919b30b8a77d1c01c3dc68e3b30a60c9024.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-16T17:06:28+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-015",
+        "version": "v0.1",
+        "spec_hash": "16d73359bd44c0f3c456591e95251919b30b8a77d1c01c3dc68e3b30a60c9024"
+      }
+    },
+    {
+      "at": "2026-12-16T17:06:28+00:00",
+      "action": "seal-plan",
+      "detail": "476392847b8f9bbcbd06ffc11edf840980424c8fefaa5750c27843f7c34d5174"
+    },
+    {
+      "at": "2026-12-16T17:06:28+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T17:06:32+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T17:06:32+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-16T17:06:32+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T18:15:29+00:00",
+      "action": "replan",
+      "detail": "2026-12-17 测试修复后代码变动，重新回归并更新证据"
+    },
+    {
+      "at": "2026-12-16T18:15:29+00:00",
+      "action": "seal-plan",
+      "detail": "476392847b8f9bbcbd06ffc11edf840980424c8fefaa5750c27843f7c34d5174"
+    },
+    {
+      "at": "2026-12-16T18:15:29+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T18:15:29+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T18:15:29+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T18:15:30+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-16T18:15:30+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户「批准，推送」",
+        "baseline": {
+          "change": "QCK-015",
+          "version": "v0.1",
+          "spec_hash": "16d73359bd44c0f3c456591e95251919b30b8a77d1c01c3dc68e3b30a60c9024"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "16d73359bd44c0f3c456591e95251919b30b8a77d1c01c3dc68e3b30a60c9024",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户：表与表/表与别的元素/元素与元素之间不需要太大的空位，浪费空间",
+    "at": "2026-12-16T17:06:28+00:00",
+    "snapshot": "approvals/v0.1-16d73359bd44c0f3c456591e95251919b30b8a77d1c01c3dc68e3b30a60c9024.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "476392847b8f9bbcbd06ffc11edf840980424c8fefaa5750c27843f7c34d5174",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-16T18:15:30+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户「批准，推送」",
+    "baseline": {
+      "change": "QCK-015",
+      "version": "v0.1",
+      "spec_hash": "16d73359bd44c0f3c456591e95251919b30b8a77d1c01c3dc68e3b30a60c9024"
+    }
+  }
+}

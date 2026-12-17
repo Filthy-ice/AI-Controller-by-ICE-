@@ -1,0 +1,54 @@
+{
+  "events": [
+    {
+      "at": "2026-12-16T17:11:58+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "b954de5de80178563e53f47649009b623a83c315791b28b054765e584d706531",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-019",
+        "version": "v0.1",
+        "spec_hash": "c2a449c1479121b68d3aba3c592720191547d9d6543e347e71ae3b0376299787"
+      },
+      "plan_hash": "f4ae058cd9119feb74c1e56fe0ce73bb68169a0e0c8a08a047fe180c4fff36c7",
+      "result": "passed",
+      "summary": "argv=[\"python3\", \"-c\", \"s=open('crates/saobing-app/app/index.html').read(); a=s.index('data-val=\\\"plan\\\"'); b=s.index('data-val=\\\"outline\\\"'); c=s.index('data-val=\\\"cast\\\"'); assert 'data-nvplan=\\\"volume\\\"' not in s[a:b] and 'data-nvplan=\\\"volume\\\"' in s[b:c]\"] exit=0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-16T18:15:33+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "f7caf4f53495200b624745f4fedb061f74c3fbbda2b915974c3b1cd94c571c3a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-019",
+        "version": "v0.1",
+        "spec_hash": "c2a449c1479121b68d3aba3c592720191547d9d6543e347e71ae3b0376299787"
+      },
+      "plan_hash": "f4ae058cd9119feb74c1e56fe0ce73bb68169a0e0c8a08a047fe180c4fff36c7",
+      "result": "passed",
+      "summary": "argv=[\"python3\", \"-c\", \"s=open('crates/saobing-app/app/index.html').read(); a=s.index('data-val=\\\"plan\\\"'); b=s.index('data-val=\\\"outline\\\"'); c=s.index('data-val=\\\"cast\\\"'); assert 'data-nvplan=\\\"volume\\\"' not in s[a:b] and 'data-nvplan=\\\"volume\\\"' in s[b:c]\"] exit=0",
+      "artifact": "evidence/0002-V-001.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+  ]
+}

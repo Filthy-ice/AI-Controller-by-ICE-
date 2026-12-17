@@ -1,0 +1,21 @@
+{
+  "baseline": {
+    "change": "QCK-010",
+    "version": "v0.1",
+    "spec_hash": "cf1f8e8f39785e0d74be864506ee687d58747b8a803dad8ec84b9830e05d50d2"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "ICONS.export 改为向下箭头",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

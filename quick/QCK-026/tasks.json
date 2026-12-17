@@ -1,0 +1,24 @@
+{
+  "baseline": {
+    "change": "QCK-026",
+    "version": "v0.1",
+    "spec_hash": "9c29b342a690fe2fdd86bd7e23533f5a083d2429fdb5c2055e6e7da71b69c45d"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "性别同步：提示词块注入/更新前置补齐/导入落盘",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast.rs",
+        "crates/saobing-core/src/novel/n08.rs"
+      ]
+    }
+  ]
+}

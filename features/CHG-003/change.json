@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "id": "CHG-003",
+  "title": "人物表子标签精简与作品列表加记忆卡/人物表列",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "feature",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-16T16:36:47+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-16T16:36:47+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-16T16:36:47+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-16T16:36:47+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "6e8fe236f5839dbfbe18d024fb839da91117e7b9ca2ee6851e6f8dcb85709e8e",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户：人物表里只显示人物和关系表、小窗口也要显示全、软件要有窗口最小值、作品目录加记忆卡/人物表两列",
+        "at": "2026-12-16T16:36:47+00:00",
+        "snapshot": "approvals/v0.1-6e8fe236f5839dbfbe18d024fb839da91117e7b9ca2ee6851e6f8dcb85709e8e.md",
+        "scope": "local-delivery",
+        "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-16T16:36:47+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-003",
+        "version": "v0.1",
+        "spec_hash": "6e8fe236f5839dbfbe18d024fb839da91117e7b9ca2ee6851e6f8dcb85709e8e"
+      }
+    },
+    {
+      "at": "2026-12-16T16:36:47+00:00",
+      "action": "seal-plan",
+      "detail": "42e80d95a51d2cf73dc54374fbfd4cc35df7d1c2f23b4c4650f9036fe51e77b6"
+    },
+    {
+      "at": "2026-12-16T16:36:47+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T16:37:28+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:37:31+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:37:43+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-16T16:37:43+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-16T16:37:43+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-16T16:40:30+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:40:30+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-16T16:40:34+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:40:37+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:40:37+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T16:40:58+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-16T16:40:58+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户确认：可以",
+        "baseline": {
+          "change": "CHG-003",
+          "version": "v0.1",
+          "spec_hash": "6e8fe236f5839dbfbe18d024fb839da91117e7b9ca2ee6851e6f8dcb85709e8e"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "6e8fe236f5839dbfbe18d024fb839da91117e7b9ca2ee6851e6f8dcb85709e8e",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户：人物表里只显示人物和关系表、小窗口也要显示全、软件要有窗口最小值、作品目录加记忆卡/人物表两列",
+    "at": "2026-12-16T16:36:47+00:00",
+    "snapshot": "approvals/v0.1-6e8fe236f5839dbfbe18d024fb839da91117e7b9ca2ee6851e6f8dcb85709e8e.md",
+    "scope": "local-delivery",
+    "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "42e80d95a51d2cf73dc54374fbfd4cc35df7d1c2f23b4c4650f9036fe51e77b6",
+  "acceptance": {
+    "at": "2026-12-16T16:40:58+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户确认：可以",
+    "baseline": {
+      "change": "CHG-003",
+      "version": "v0.1",
+      "spec_hash": "6e8fe236f5839dbfbe18d024fb839da91117e7b9ca2ee6851e6f8dcb85709e8e"
+    }
+  }
+}

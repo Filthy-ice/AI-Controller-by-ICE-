@@ -1,0 +1,35 @@
+{
+  "baseline": {
+    "change": "QCK-002",
+    "version": "v0.1",
+    "spec_hash": "c6f75905e961b44ca678afb6bd113b7be1b3472c06fe6829bd768734b0fdbbf1"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "导入人物状态提示词改新版格式 + 落盘前 novel_state_fmt 兜底",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "单测与回归测试",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06.rs"
+      ]
+    }
+  ]
+}

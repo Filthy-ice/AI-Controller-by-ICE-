@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "id": "QCK-028",
+  "title": "导入人物表：引号归一比对 + 导入后用人物状态卡对账补关系",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-16T17:58:36+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-16T17:58:36+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-16T17:58:36+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-16T17:58:36+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "309429a6e6fec514663b4187068f0e54827f212f515ef02e50679a0681b5d522",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 复杂关系导入测试发现引号差异丢关系、导入未用状态卡对账",
+        "at": "2026-12-16T17:58:36+00:00",
+        "snapshot": "approvals/v0.1-309429a6e6fec514663b4187068f0e54827f212f515ef02e50679a0681b5d522.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-16T17:58:36+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-028",
+        "version": "v0.1",
+        "spec_hash": "309429a6e6fec514663b4187068f0e54827f212f515ef02e50679a0681b5d522"
+      }
+    },
+    {
+      "at": "2026-12-16T17:58:44+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-028",
+        "version": "v0.1",
+        "spec_hash": "309429a6e6fec514663b4187068f0e54827f212f515ef02e50679a0681b5d522"
+      }
+    },
+    {
+      "at": "2026-12-16T17:58:45+00:00",
+      "action": "seal-plan",
+      "detail": "6e6ea729f5f32744b095f98ba7f16483af7d0bdc8a23d434f2ae5fdc18c600c1"
+    },
+    {
+      "at": "2026-12-16T17:58:45+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T17:58:55+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T17:58:55+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-16T17:58:55+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T18:15:52+00:00",
+      "action": "replan",
+      "detail": "2026-12-17 测试修复后代码变动，重新回归并更新证据"
+    },
+    {
+      "at": "2026-12-16T18:15:52+00:00",
+      "action": "seal-plan",
+      "detail": "6e6ea729f5f32744b095f98ba7f16483af7d0bdc8a23d434f2ae5fdc18c600c1"
+    },
+    {
+      "at": "2026-12-16T18:15:52+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T18:15:54+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T18:15:55+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T18:15:55+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-16T18:15:55+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户「批准，推送」",
+        "baseline": {
+          "change": "QCK-028",
+          "version": "v0.1",
+          "spec_hash": "309429a6e6fec514663b4187068f0e54827f212f515ef02e50679a0681b5d522"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "309429a6e6fec514663b4187068f0e54827f212f515ef02e50679a0681b5d522",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 复杂关系导入测试发现引号差异丢关系、导入未用状态卡对账",
+    "at": "2026-12-16T17:58:36+00:00",
+    "snapshot": "approvals/v0.1-309429a6e6fec514663b4187068f0e54827f212f515ef02e50679a0681b5d522.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "6e6ea729f5f32744b095f98ba7f16483af7d0bdc8a23d434f2ae5fdc18c600c1",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-16T18:15:55+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户「批准，推送」",
+    "baseline": {
+      "change": "QCK-028",
+      "version": "v0.1",
+      "spec_hash": "309429a6e6fec514663b4187068f0e54827f212f515ef02e50679a0681b5d522"
+    }
+  }
+}

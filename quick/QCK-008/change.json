@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "id": "QCK-008",
+  "title": "作品目录按钮放到工具条最前面",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-16T16:46:07+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-16T16:46:07+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-16T16:46:07+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-16T16:46:08+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "1c6dc2770804c6325cab7ee8054d5d1174c685b640902a0b9d2231427bb1a72e",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户：作品目录放在最前面",
+        "at": "2026-12-16T16:46:08+00:00",
+        "snapshot": "approvals/v0.1-1c6dc2770804c6325cab7ee8054d5d1174c685b640902a0b9d2231427bb1a72e.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-16T16:46:08+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-008",
+        "version": "v0.1",
+        "spec_hash": "1c6dc2770804c6325cab7ee8054d5d1174c685b640902a0b9d2231427bb1a72e"
+      }
+    },
+    {
+      "at": "2026-12-16T16:46:08+00:00",
+      "action": "seal-plan",
+      "detail": "2cb297893bfd7ba4ac7b172b79f7c3446db2338f553a671083d187f30b9fb823"
+    },
+    {
+      "at": "2026-12-16T16:46:08+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T16:46:11+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:46:11+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-16T16:46:11+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T18:15:22+00:00",
+      "action": "replan",
+      "detail": "2026-12-17 测试修复后代码变动，重新回归并更新证据"
+    },
+    {
+      "at": "2026-12-16T18:15:22+00:00",
+      "action": "seal-plan",
+      "detail": "2cb297893bfd7ba4ac7b172b79f7c3446db2338f553a671083d187f30b9fb823"
+    },
+    {
+      "at": "2026-12-16T18:15:22+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T18:15:22+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T18:15:23+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T18:15:23+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-16T18:15:23+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户「批准，推送」",
+        "baseline": {
+          "change": "QCK-008",
+          "version": "v0.1",
+          "spec_hash": "1c6dc2770804c6325cab7ee8054d5d1174c685b640902a0b9d2231427bb1a72e"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "1c6dc2770804c6325cab7ee8054d5d1174c685b640902a0b9d2231427bb1a72e",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户：作品目录放在最前面",
+    "at": "2026-12-16T16:46:08+00:00",
+    "snapshot": "approvals/v0.1-1c6dc2770804c6325cab7ee8054d5d1174c685b640902a0b9d2231427bb1a72e.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "2cb297893bfd7ba4ac7b172b79f7c3446db2338f553a671083d187f30b9fb823",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-16T18:15:23+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户「批准，推送」",
+    "baseline": {
+      "change": "QCK-008",
+      "version": "v0.1",
+      "spec_hash": "1c6dc2770804c6325cab7ee8054d5d1174c685b640902a0b9d2231427bb1a72e"
+    }
+  }
+}

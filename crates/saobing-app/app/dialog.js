@@ -1,0 +1,704 @@
+// 独立弹框窗口脚本：渲染主子进程发来的 HTML/按钮，回传结果与事件
+const invoke = window.__TAURI__.core.invoke;
+const call = (name, p = {}) => invoke('cmd', { name, p });
+const $ = (id) => document.getElementById(id);
+const id = new URLSearchParams(location.search).get('id') || '';
+
+function escHtml(v) {
+  return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function fmtCtx(v) {
+  const n = Number(v) || 0;
+  if (n >= 1000000 && n % 1000000 === 0) return (n / 1000000) + 'M';
+  if (n >= 1000) return Math.round(n / 1000) + 'K';
+  return String(n);
+}
+
+function computeOutlineRows(startNo, total, rows) {
+  const n = rows.length;
+  const out = [];
+  let cur = startNo;
+  for (let i = 0; i < n; i++) {
+    const r = rows[i] || {};
+    const remain = n - i;
+    const want = parseInt(r.end, 10) || 0;
+    let end;
+    if (i === n - 1) {
+      end = Math.max(cur, total);
+    } else if (want >= cur) {
+      end = Math.min(want, Math.max(cur, total - (remain - 1)));
+    } else {
+      const span = Math.max(0, total - cur + 1);
+      const take = Math.max(1, Math.floor(span / remain));
+      end = Math.min(Math.max(cur, total), cur + take - 1);
+    }
+    out.push({ start: cur, end, content: (r.content || '').trim() });
+    cur = end + 1;
+  }
+  return out;
+}
+
+function outlineFormRead(body) {
+  const root = body.querySelector('#of-root');
+  const start = parseInt((root && root.dataset.start) || '1', 10) || 1;
+  const defTotal = parseInt((root && root.dataset.defTotal) || '0', 10) || 0;
+  const tin = body.querySelector('#of_total');
+  const total = Math.max(1, parseInt((tin && tin.value) || '', 10) || defTotal || 1);
+  const ending = (((body.querySelector('#of_ending') || {}).value) || '').trim();
+  const rawRows = [...body.querySelectorAll('.of-vol')].map((r) => ({
+    end: ((r.querySelector('.of-end') || {}).value) || '',
+    content: ((r.querySelector('.of-content') || {}).value) || '',
+  }));
+  return { start, total, ending, rawRows, rows: computeOutlineRows(start, total, rawRows) };
+}
+
+function outlineFormPaint(body) {
+  const c = outlineFormRead(body);
+  const rows = [...body.querySelectorAll('.of-vol')];
+  rows.forEach((r, i) => {
+    const calc = c.rows[i] || { start: c.start, end: c.total };
+    const st = r.querySelector('.of-start');
+    if (st) st.textContent = String(calc.start);
+    const en = r.querySelector('.of-end');
+    if (en) en.placeholder = '自动 ' + calc.end;
+  });
+}
+
+function collect(kind) {
+  const body = $('dlg-body');
+  if (!kind) return undefined;
+  if (kind === 'mf') {
+    const out = {};
+    body.querySelectorAll('[id^="mf_"]').forEach((el) => {
+      const k = el.id.slice(3);
+      out[k] = el.type === 'checkbox' ? el.checked : el.value;
+    });
+    return out;
+  }
+  if (kind === 'qa') {
+    const items = [...body.querySelectorAll('.qa-item')];
+    const answers = items.map((it, i) => {
+      const sel = it.querySelector(`input[name="q${i}_r"]:checked`);
+      let a = '';
+      if (sel && sel.value === '__other__') {
+        const inp = it.querySelector('input.qa-other');
+        a = ((inp && inp.value) || '').trim();
+      } else if (sel) a = sel.value;
+      const keep = !!(it.querySelector('input[data-qkeep]') || {}).checked;
+      return [a || null, keep];
+    });
+    return { answers };
+  }
+  if (kind === 'revise') {
+    const items = [...body.querySelectorAll('.qa-item')];
+    const answers = items.map((it, i) => {
+      const sel = it.querySelector(`input[name="q${i}_r"]:checked`);
+      let text = '';
+      let pick = -1;
+      if (sel && sel.value === '__other__') {
+        const inp = it.querySelector('input.qa-other');
+        text = ((inp && inp.value) || '').trim();
+      } else if (sel) {
+        pick = parseInt(sel.value, 10);
+        if (isNaN(pick)) pick = -1;
+      }
+      return { pick, text };
+    });
+    return { answers };
+  }
+  if (kind === 'outline_form') {
+    const c = outlineFormRead(body);
+    return { total: c.total, ending: c.ending, volumes: c.rows.map((x) => ({ start: x.start, end: x.end, content: x.content })) };
+  }
+  if (kind === 'confirmBody') {
+    const el = body.querySelector('#qa_confirm_body');
+    const v = el ? el.value : '';
+    return { ok: !!v.trim(), body: v };
+  }
+  if (kind === 'blueprint') {
+    const el = body.querySelector('#bp_edit');
+    return { text: el ? el.value : '' };
+  }
+  if (kind === 'remote_model') {
+    const out = {};
+    body.querySelectorAll('input[id^="rm_"], select[id^="rm_"], textarea[id^="rm_"]').forEach((el) => {
+      out[el.id.slice(3)] = el.type === 'checkbox' ? el.checked : el.value;
+    });
+    return out;
+  }
+  if (kind === 'remote_key_edit') {
+    const el = body.querySelector('#rk_key');
+    return { api_key: el ? el.value : '' };
+  }
+  if (kind === 'skill_edit') {
+    const el = body.querySelector('#skill_edit');
+    return { text: el ? el.value : '' };
+  }
+  if (kind === 'prompt_edit') {
+    const el = body.querySelector('#prompt_edit');
+    return { text: el ? el.value : '' };
+  }
+  if (typeof kind === 'string' && kind.startsWith('sel:')) {
+    const el = body.querySelector(kind.slice(4));
+    return el ? el.value : null;
+  }
+  return null;
+}
+
+// 弹框内置脚本（CSP script-src 'self' 下不能用 eval/new Function，按 key 分发）
+function runBuiltin(key, ctx) {
+  const body = ctx.body, call = ctx.call, emit = ctx.emit;
+  if (key === 'settings') {
+    const themeBtns = [...body.querySelectorAll('[data-theme-set]')];
+    const setDlgTheme = (v) => {
+      const dark = v === 'dark' || (v === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    };
+    themeBtns.forEach((b) => b.addEventListener('click', async () => {
+      const v = b.dataset.themeSet;
+      const r = await call('settings_set', { key: 'theme', value: v });
+      if (r.ok) {
+        themeBtns.forEach((x) => x.classList.toggle('on', x === b));
+        setDlgTheme(v);
+        emit('theme', { value: v });
+      } else emit('toast', { msg: r.msg, ok: false });
+    }));
+    const auto = body.querySelector('#set-autostart');
+    if (auto) auto.addEventListener('change', async () => {
+      const r = await call('settings_set', { key: 'autostart', value: auto.checked });
+      if (!r.ok) auto.checked = !auto.checked;
+      emit('toast', { msg: r.msg, ok: r.ok });
+    });
+    const tray = body.querySelector('#set-tray');
+    if (tray) tray.addEventListener('change', async () => {
+      const r = await call('settings_set', { key: 'close_to_tray', value: tray.checked });
+      if (!r.ok) tray.checked = !tray.checked;
+      emit('toast', { msg: r.msg, ok: r.ok });
+    });
+    const benchStop = body.querySelector('#set-bench-stop');
+    if (benchStop) benchStop.addEventListener('click', async () => {
+      const r = await call('bench_cancel', {});
+      emit('toast', { msg: r.msg || (r.ok ? '已请求停止实测' : '停止实测失败'), ok: !!r.ok });
+    });
+    body.querySelectorAll('[data-open-dir]').forEach((b) => b.addEventListener('click', async () => {
+      const r = await call('open_path', { path: b.dataset.openDir });
+      emit('toast', { msg: r.msg, ok: r.ok });
+    }));
+  } else if (key === 'skill_pick') {
+    body.querySelectorAll('[data-skill-pick]').forEach((b) => b.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      ctx.answer({ idx: Number(b.dataset.skillPick) });
+    }));
+  } else if (key === 'prompt_edit') {
+    const ta = body.querySelector('#prompt_edit');
+    const bar = body.querySelector('#ph_bar');
+    const status = body.querySelector('#ph_status');
+    const err = body.querySelector('#prompt_err');
+    const req = ((ta && ta.dataset.placeholders) || '').split(',').filter(Boolean);
+    const chips = bar ? [...bar.querySelectorAll('.ph-chip')] : [];
+    const primaryBtn = () => document.querySelector('#dlg-btns .btn-primary, #dlg-btns .ibtn-primary');
+    const sync = () => {
+      const txt = (ta && ta.value) || '';
+      const toks = [...txt.matchAll(/\{\{([A-Za-z0-9_-]+)\}\}/g)].map((m) => m[1]);
+      const missing = req.filter((x) => !toks.includes(x));
+      const unknown = [...new Set(toks.filter((x) => !req.includes(x)))];
+      const stripped = txt.replace(/\{\{[A-Za-z0-9_-]+\}\}/g, '');
+      const badBraces = stripped.includes('{{') || stripped.includes('}}');
+      const onlyMissing = missing.length > 0;
+      chips.forEach((b) => {
+        const name = b.dataset.ph || '';
+        const miss = missing.includes(name);
+        const present = !miss && toks.includes(name);
+        b.classList.toggle('is-missing', miss);
+        b.classList.toggle('is-present', present);
+        b.hidden = onlyMissing && !miss;
+        const desc = b.dataset.desc || '程序插入的固定内容';
+        b.title = (miss ? '点击插入 ' : '已插入 ') + '{{' + name + '}}：' + desc;
+      });
+      const bad = unknown.length > 0 || badBraces;
+      if (status) {
+        status.classList.toggle('done', !missing.length && !bad);
+        status.classList.toggle('bad', bad);
+        if (missing.length) {
+          status.textContent = `还缺 ${missing.length} 个必需占位符（共 ${req.length} 个）：点橙色标签插入，插入后自动隐藏`;
+        } else if (bad) {
+          status.textContent = '占位符有误，修正后才能保存';
+        } else {
+          status.textContent = `必需占位符已全部插入（共 ${req.length} 个），可以保存`;
+        }
+      }
+      if (err) {
+        const bits = [];
+        if (unknown.length) bits.push('存在未定义占位符：' + unknown.map((x) => '{{' + x + '}}').join('、'));
+        if (badBraces) bits.push('存在未闭合的 {{ 或多余的 }}');
+        err.textContent = bits.join('；');
+      }
+      const pb = primaryBtn();
+      if (pb) pb.disabled = missing.length > 0 || bad;
+    };
+    chips.forEach((b) => b.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (!ta) return;
+      if (!b.classList.contains('is-missing')) return;
+      const tok = '{{' + (b.dataset.ph || '') + '}}';
+      if (window.sbEditorInsertText && window.sbEditorInsertText(ta, tok)) {
+        sync();
+        return;
+      }
+      const s0 = ta.selectionStart == null ? ta.value.length : ta.selectionStart;
+      const e0 = ta.selectionEnd == null ? s0 : ta.selectionEnd;
+      ta.value = ta.value.slice(0, s0) + tok + ta.value.slice(e0);
+      const pos = s0 + tok.length;
+      ta.focus();
+      ta.selectionStart = pos;
+      ta.selectionEnd = pos;
+      sync();
+      if (ta.selectionStart === ta.value.length && ta.selectionEnd === ta.value.length) {
+        ta.scrollTop = ta.scrollHeight;
+      }
+    }));
+    if (ta) ta.addEventListener('input', sync);
+    sync();
+  } else if (key === 'novel_snaps') {
+    const nb = body.querySelector('#snap-new');
+    if (nb) nb.addEventListener('click', () => ctx.answer({ act: 'new' }));
+    body.querySelectorAll('[data-snapback]').forEach((b) => b.addEventListener('click', () => ctx.answer({ act: 'back', ts: b.dataset.snapback })));
+    body.querySelectorAll('[data-snapdel]').forEach((b) => b.addEventListener('click', () => ctx.answer({ act: 'del', ts: b.dataset.snapdel })));
+  } else if (key === 'cast_snaps') {
+    body.querySelectorAll('[data-csback]').forEach((b) => b.addEventListener('click', () => ctx.answer({ act: 'back', ts: b.dataset.csback })));
+    body.querySelectorAll('[data-csdel]').forEach((b) => b.addEventListener('click', () => ctx.answer({ act: 'del', ts: b.dataset.csdel })));
+  } else if (key === 'remote_model') {
+    const providerInput = body.querySelector('#rm_provider');
+    const providerDd = body.querySelector('#rm_provider_dd');
+    const providerBtn = body.querySelector('#rm_provider_btn');
+    const providerMenu = body.querySelector('#rm_provider_menu');
+    const baseInp = body.querySelector('#rm_base_url');
+    const keyInp = body.querySelector('#rm_api_key');
+    const modelInput = body.querySelector('#rm_model');
+    const modelDd = body.querySelector('#rm_model_dd');
+    const modelBtn = body.querySelector('#rm_model_btn');
+    const modelVal = body.querySelector('#rm_model_val');
+    const modelMenu = body.querySelector('#rm_model_menu');
+    const note = body.querySelector('#rm_fetch_note');
+    const ctxInput = body.querySelector('#rm_ctx');
+    const ctxRange = body.querySelector('#rm_ctx_range');
+    const ctxVal = body.querySelector('#rm_ctx_val');
+    const ctxTicks = body.querySelector('#rm_ctx_ticks');
+    const testBtn = body.querySelector('#rm_test');
+    const testNote = body.querySelector('#rm_test_note');
+    const modelManual = body.querySelector('#rm_model_manual');
+    const primaryBtn = () => document.querySelector('#dlg-btns .btn-primary, #dlg-btns .ibtn-primary');
+    const setTestState = (ok, text) => {
+      if (primaryBtn()) primaryBtn().disabled = !ok;
+      if (!testNote) return;
+      if (text) testNote.textContent = text;
+      testNote.classList.remove('ok', 'bad');
+      if (ok === true) testNote.classList.add('ok');
+      if (ok === false) testNote.classList.add('bad');
+    };
+    const invalidateTest = () => setTestState(false, '内容已变更，请重新测试连接，通过后才能点确定');
+    setTestState(false, '先测试连接，通过后才能点确定');
+    const setNote = (text, ok) => {
+      if (!note) return;
+      note.textContent = text;
+      note.classList.remove('ok', 'bad');
+      if (ok === true) note.classList.add('ok');
+      if (ok === false) note.classList.add('bad');
+    };
+    let fetchSeq = 0;
+    let modelsLoaded = false;
+    let ctxOptions = [];
+    let providerCtxOptions = [];
+    let providerCtxDefault = 128000;
+    const normalizeCtx = (list) => [...new Set((list || []).map(Number).filter((n) => n > 0))].sort((a, b) => a - b);
+    const parseCtxOpts = (text) => normalizeCtx(String(text || '').split(',').map((x) => Number(x.trim())));
+    const setCtxIndex = (idx) => {
+      if (!ctxOptions.length) return;
+      const i = Math.max(0, Math.min(ctxOptions.length - 1, Number(idx) || 0));
+      if (ctxRange) ctxRange.value = String(i);
+      const v = ctxOptions[i];
+      if (ctxInput) ctxInput.value = String(v);
+      if (ctxVal) ctxVal.textContent = fmtCtx(v);
+    };
+    const paintCtx = () => {
+      if (ctxTicks) ctxTicks.innerHTML = ctxOptions.map((v) => `<span>${escHtml(fmtCtx(v))}</span>`).join('');
+      if (ctxRange) {
+        ctxRange.min = '0';
+        ctxRange.max = String(Math.max(0, ctxOptions.length - 1));
+      }
+    };
+    const setCtxOptions = (opts, defaultVal) => {
+      ctxOptions = normalizeCtx(opts);
+      if (!ctxOptions.length) ctxOptions = [32000, 64000, 128000, 200000, 400000, 1000000];
+      paintCtx();
+      const def = Number(defaultVal) || 0;
+      let idx = ctxOptions.findIndex((v) => v === def);
+      if (idx < 0 && def > 0) idx = ctxOptions.findIndex((v) => v >= def);
+      if (idx < 0) idx = ctxOptions.length - 1;
+      setCtxIndex(idx);
+    };
+    const applyProviderCtx = () => setCtxOptions(providerCtxOptions, providerCtxDefault);
+    const applyModelCtx = (modelCtx) => {
+      const n = Number(modelCtx) || 0;
+      if (!(n > 0) || !ctxOptions.length) return;
+      let best = 0;
+      let bestDiff = Infinity;
+      ctxOptions.forEach((v, i) => {
+        const d = Math.abs(v - n);
+        if (d < bestDiff) { bestDiff = d; best = i; }
+      });
+      if (bestDiff <= Math.max(1024, n * 0.08)) {
+        setCtxIndex(best);
+        return;
+      }
+      ctxOptions = normalizeCtx([...ctxOptions, n]);
+      paintCtx();
+      setCtxIndex(ctxOptions.indexOf(n));
+    };
+    const closeMenus = () => {
+      if (providerDd) providerDd.classList.remove('open');
+      if (modelDd) modelDd.classList.remove('open');
+    };
+    const resetModels = (msg) => {
+      fetchSeq++;
+      modelsLoaded = false;
+      if (modelInput) modelInput.value = '';
+      if (modelVal) modelVal.textContent = msg || '点这里自动获取并选择模型';
+      if (modelMenu) modelMenu.innerHTML = '';
+      if (modelDd) modelDd.classList.remove('open');
+      applyProviderCtx();
+    };
+    const selectModel = (id, label, modelCtx) => {
+      if (modelInput) modelInput.value = id;
+      if (modelVal) modelVal.textContent = label || id;
+      if (modelDd) modelDd.classList.remove('open');
+      if (modelCtx && Number(modelCtx) > 0) applyModelCtx(modelCtx);
+      invalidateTest();
+      setNote('已选择模型：' + id, true);
+    };
+    const bindModelOptions = () => {
+      if (!modelMenu) return;
+      modelMenu.querySelectorAll('.rm-dd-opt').forEach((b) => b.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        selectModel(b.dataset.id || '', b.textContent || '', b.dataset.ctx || '');
+      }));
+    };
+    const fetchModels = async () => {
+      const seq = ++fetchSeq;
+      const provider = providerInput ? providerInput.value : '';
+      const base_url = (baseInp && baseInp.value ? baseInp.value : '').trim();
+      const api_key = keyInp ? keyInp.value : '';
+      setNote('正在从厂商获取当前可用模型列表…');
+      if (modelMenu) modelMenu.innerHTML = '<div class="rm-dd-empty">正在从厂商获取当前可用模型列表…</div>';
+      try {
+        const r = await window.__TAURI__.core.invoke('cmd_bg', { name: 'remote_fetch_models', p: { provider, base_url, api_key } });
+        if (seq !== fetchSeq) return;
+        if (!r || !r.ok) {
+          const msg = (r && r.msg) || '未知错误';
+          if (modelMenu) modelMenu.innerHTML = `<div class="rm-dd-empty bad">获取失败：${escHtml(msg)}<br><span class="muted">检查 API Key / 接口地址后再点一次重试；也可在下方手动填写模型 ID</span></div>`;
+          setNote('获取失败：' + msg + '（可在下方手动填写模型 ID）', false);
+          modelsLoaded = false;
+          return;
+        }
+        const list = r.models || [];
+        if (!list.length) {
+          if (modelMenu) modelMenu.innerHTML = '<div class="rm-dd-empty bad">厂商没有返回可用模型；可在下方手动填写模型 ID</div>';
+          setNote('厂商没有返回可用模型，可手动填写模型 ID', false);
+          modelsLoaded = false;
+          return;
+        }
+        modelsLoaded = true;
+        if (modelMenu) {
+          modelMenu.innerHTML = list.map((m) => {
+            const id = String(m.id || '');
+            const label = String(m.label || id);
+            const text = label !== id ? label + ' — ' + id : id;
+            const ctx = Number(m.ctx) > 0 ? ` data-ctx="${escHtml(String(m.ctx))}"` : '';
+            return `<button type="button" class="rm-dd-opt" data-id="${escHtml(id)}"${ctx}><span>${escHtml(text)}</span></button>`;
+          }).join('');
+          bindModelOptions();
+        }
+        if (r.fallback) setNote(r.msg || `实时获取失败，先显示内置常用模型（${list.length} 个）`, false);
+        else if (r.builtin) setNote(r.msg || `已显示内置常用模型（${list.length} 个）`);
+        else setNote(r.msg || `已获取 ${list.length} 个可用模型，请在上方下拉选择`, true);
+      } catch (e) {
+        if (seq !== fetchSeq) return;
+        const msg = (e && e.message) || String(e);
+        if (modelMenu) modelMenu.innerHTML = `<div class="rm-dd-empty bad">获取失败：${escHtml(msg)}<br><span class="muted">检查 API Key / 接口地址后再点一次重试；也可在下方手动填写模型 ID</span></div>`;
+        setNote('获取失败：' + msg + '（可在下方手动填写模型 ID）', false);
+        modelsLoaded = false;
+      }
+    };
+    if (providerMenu) {
+      providerMenu.querySelectorAll('.rm-dd-opt').forEach((opt) => opt.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        if (providerInput) providerInput.value = opt.dataset.id || '';
+        if (providerBtn) {
+          const val = providerBtn.querySelector('.rm-dd-val');
+          if (val) val.innerHTML = opt.innerHTML;
+        }
+        if (providerDd) providerDd.classList.remove('open');
+        if (baseInp) baseInp.value = opt.dataset.base || '';
+        providerCtxOptions = parseCtxOpts(opt.dataset.ctxOptions);
+        providerCtxDefault = Number(opt.dataset.ctxDefault || 128000);
+        if (providerMenu) providerMenu.querySelectorAll('.rm-dd-opt').forEach((x) => x.classList.toggle('on', x === opt));
+        resetModels();
+        invalidateTest();
+        setNote('已填入厂商默认接口地址和上下文长度，可直接修改；点开模型下拉会自动获取可用模型');
+      }));
+    }
+    if (providerBtn && providerDd) {
+      providerBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        if (modelDd) modelDd.classList.remove('open');
+        providerDd.classList.toggle('open');
+      });
+    }
+    if (baseInp) {
+      baseInp.addEventListener('change', () => {
+        resetModels();
+        invalidateTest();
+        setNote('接口地址已修改；点开模型下拉会按新地址自动获取');
+      });
+      baseInp.addEventListener('input', invalidateTest);
+    }
+    if (keyInp) {
+      keyInp.addEventListener('input', () => {
+        resetModels();
+        invalidateTest();
+        setNote('API Key 已修改；点开模型下拉会自动获取可用模型');
+      });
+    }
+    if (ctxRange) ctxRange.addEventListener('input', () => setCtxIndex(Number(ctxRange.value)));
+    if (modelManual) modelManual.addEventListener('input', invalidateTest);
+    if (testBtn) {
+      testBtn.addEventListener('click', async (ev) => {
+        ev.stopPropagation();
+        const provider = providerInput ? providerInput.value : '';
+        const modelId = ((modelInput && modelInput.value) || (modelManual && modelManual.value) || '').trim();
+        const base_url = (baseInp && baseInp.value ? baseInp.value : '').trim();
+        const api_key = keyInp ? keyInp.value : '';
+        if (!modelId) {
+          setTestState(false, '请先选择或填写模型 ID 再测试');
+          return;
+        }
+        testBtn.disabled = true;
+        setTestState(null, '正在测试连接…');
+        try {
+          const r = await window.__TAURI__.core.invoke('cmd_bg', { name: 'remote_test_draft', p: { provider, model: modelId, base_url, api_key } });
+          if (r && r.ok) setTestState(true, r.msg || '连接成功');
+          else setTestState(false, (r && r.msg) || '连接失败');
+        } catch (e) {
+          setTestState(false, '测试失败：' + ((e && e.message) || e));
+        } finally {
+          testBtn.disabled = false;
+        }
+      });
+    }
+    const initProvOpt = providerMenu && providerMenu.querySelector('.rm-dd-opt.on');
+    if (initProvOpt) {
+      providerCtxOptions = parseCtxOpts(initProvOpt.dataset.ctxOptions);
+      providerCtxDefault = Number(initProvOpt.dataset.ctxDefault || 128000);
+      applyProviderCtx();
+    }
+    if (modelBtn && modelDd) {
+      modelBtn.addEventListener('click', async (ev) => {
+        ev.stopPropagation();
+        if (providerDd) providerDd.classList.remove('open');
+        if (modelDd.classList.contains('open')) {
+          modelDd.classList.remove('open');
+          return;
+        }
+        modelDd.classList.add('open');
+        if (!modelsLoaded) await fetchModels();
+      });
+    }
+    if (modelMenu) {
+      modelMenu.addEventListener('click', (ev) => {
+        if (ev.target && ev.target.closest && ev.target.closest('.rm-dd-empty')) {
+          ev.stopPropagation();
+          fetchModels();
+        }
+      });
+    }
+    body.addEventListener('click', (ev) => {
+      if (!ev.target || !ev.target.closest || !ev.target.closest('.rm-dd')) closeMenus();
+    });
+  } else if (key === 'remote_key_edit') {
+    const root = body.querySelector('#rk_root');
+    const keyInp = body.querySelector('#rk_key');
+    const testBtn = body.querySelector('#rk_test');
+    const note = body.querySelector('#rk_note');
+    const primaryBtn = () => document.querySelector('#dlg-btns .btn-primary, #dlg-btns .ibtn-primary');
+    const setTestState = (ok, text) => {
+      if (primaryBtn()) primaryBtn().disabled = !ok;
+      if (!note) return;
+      if (text) note.textContent = text;
+      note.classList.remove('ok', 'bad');
+      if (ok === true) note.classList.add('ok');
+      if (ok === false) note.classList.add('bad');
+    };
+    setTestState(false, '只查看可直接关闭；修改后先测试连接，通过后才能点确定');
+    if (keyInp) keyInp.addEventListener('input', () => setTestState(false, 'API Key 已变更，请重新测试连接'));
+    if (testBtn) {
+      testBtn.addEventListener('click', async (ev) => {
+        ev.stopPropagation();
+        const api_key = ((keyInp && keyInp.value) || '').trim();
+        if (!api_key) {
+          setTestState(false, '请先输入新的 API Key');
+          return;
+        }
+        testBtn.disabled = true;
+        setTestState(null, '正在测试连接…');
+        try {
+          const r = await window.__TAURI__.core.invoke('cmd_bg', { name: 'remote_test_draft', p: {
+            provider: (root && root.dataset.provider) || '',
+            model: (root && root.dataset.model) || '',
+            base_url: (root && root.dataset.base) || '',
+            api_key,
+          } });
+          if (r && r.ok) setTestState(true, r.msg || '连接成功');
+          else setTestState(false, (r && r.msg) || '连接失败');
+        } catch (e) {
+          setTestState(false, '测试失败：' + ((e && e.message) || e));
+        } finally {
+          testBtn.disabled = false;
+        }
+      });
+    }
+  } else if (key === 'outline_form') {
+    const paint = () => outlineFormPaint(body);
+    body.addEventListener('input', paint);
+    body.addEventListener('change', paint);
+    body.addEventListener('click', (ev) => {
+      const t = ev.target;
+      if (!t || !t.closest) return;
+      if (t.closest('#of-add')) {
+        const box = body.querySelector('#of-vols');
+        if (box) {
+          box.insertAdjacentHTML('beforeend', '<div class="of-vol"><div class="of-range">第 <span class="of-start"></span>–<input class="of-end" type="number" min="1" placeholder="自动"> 章</div><input class="of-content" placeholder="这一卷干什么"><button type="button" class="ibtn ibtn-sm ibtn-danger of-del" title="删这一卷">×</button></div>');
+          paint();
+        }
+      } else if (t.closest('.of-del')) {
+        const row = t.closest('.of-vol');
+        const all = body.querySelectorAll('.of-vol');
+        if (row && all.length > 1) row.remove();
+        else if (row) {
+          const c = row.querySelector('.of-content');
+          if (c) c.value = '';
+          const e = row.querySelector('.of-end');
+          if (e) e.value = '';
+        }
+        paint();
+      }
+    });
+    setTimeout(paint, 30);
+  }
+}
+
+async function answer(value) {
+  await call('dialog_answer', { id, value: value === undefined ? null : value });
+}
+
+async function boot() {
+  // 自绘标题栏：拖动窗口 / 关闭
+  const bar = $('dlg-titlebar');
+  if (bar) bar.addEventListener('mousedown', (ev) => {
+    if (ev.button !== 0) return;
+    if (ev.target && ev.target.closest && ev.target.closest('button')) return;
+    call('dialog_drag').catch(() => {});
+  });
+  const closeBtn = $('dlg-close');
+  if (closeBtn) closeBtn.addEventListener('click', () => answer(null));
+  document.querySelectorAll('[data-resize]').forEach((el) => {
+    el.addEventListener('mousedown', (ev) => {
+      if (ev.button !== 0) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      call('dialog_resize', { dir: el.dataset.resize }).catch(() => {});
+    });
+  });
+  const r = await call('dialog_get', { id });
+  if (!r || !r.ok) return;
+  const d = r.data || {};
+  document.documentElement.dataset.theme = d.theme || 'dark';
+  document.documentElement.style.colorScheme = d.theme || 'dark';
+  document.title = d.title || '';
+  $('dlg-title').textContent = d.title || '';
+  $('dlg-body').innerHTML = d.html || '';
+  const btns = $('dlg-btns');
+  const btnList = d.buttons || [];
+  if (!btnList.length) btns.style.display = 'none';
+  btnList.forEach((b) => {
+    const el = document.createElement('button');
+    if (b.iconSvg) {
+      el.className = 'ibtn' + (b.cls === 'btn-primary' ? ' ibtn-primary' : b.cls === 'btn-danger' ? ' ibtn-danger' : '');
+      el.innerHTML = b.iconSvg;
+      el.title = b.label;
+      el.setAttribute('aria-label', b.label);
+    } else {
+      el.className = b.cls || 'btn-ghost';
+      el.textContent = b.label;
+    }
+    el.addEventListener('click', async () => {
+      let val = b.value === undefined ? null : b.value;
+      if (b.collectKind === 'prompt_edit') {
+        const ta = $('dlg-body').querySelector('#prompt_edit');
+        const err = $('dlg-body').querySelector('#prompt_err');
+        const req = ((ta && ta.dataset.placeholders) || '').split(',').filter(Boolean);
+        const txt = (ta && ta.value) || '';
+        const toks = [...txt.matchAll(/\{\{([A-Za-z0-9_-]+)\}\}/g)].map((m) => m[1]);
+        const missing = req.filter((x) => !toks.includes(x));
+        const unknown = [...new Set(toks.filter((x) => !req.includes(x)))];
+        if (missing.length || unknown.length) {
+          const bits = [];
+          if (missing.length) bits.push('缺少必需占位符：' + missing.map((x) => '{{' + x + '}}').join('、'));
+          if (unknown.length) bits.push('存在未定义占位符：' + unknown.map((x) => '{{' + x + '}}').join('、'));
+          if (err) err.textContent = bits.join('；') + '。补充/修正后再保存。';
+          if (ta) ta.focus();
+          return;
+        }
+      }
+      if (b.collectKind) val = collect(b.collectKind);
+      await answer(val);
+    });
+    btns.appendChild(el);
+  });
+  $('dlg-body').querySelectorAll('textarea').forEach((ta) => {
+    ta.addEventListener('input', () => {
+      if (ta.selectionStart === ta.value.length && ta.selectionEnd === ta.value.length) {
+        ta.scrollTop = ta.scrollHeight;
+      }
+    });
+  });
+  const first = $('dlg-body').querySelector('input:not([type=checkbox]):not([type=radio]),textarea,select');
+  if (first) setTimeout(() => first.focus(), 60);
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') {
+      ev.preventDefault();
+      const bs = btns.querySelectorAll('button');
+      if (bs.length) bs[0].click();
+      else answer(null);
+    } else if (ev.key === 'Enter' && ev.target && ev.target.tagName === 'INPUT' && ev.target.type !== 'checkbox' && ev.target.type !== 'radio') {
+      ev.preventDefault();
+      const bs = btns.querySelectorAll('button');
+      if (bs.length) bs[bs.length - 1].click();
+    }
+  });
+  if (d.script) {
+    try {
+      runBuiltin(d.script, {
+        body: $('dlg-body'),
+        call,
+        emit: async (action, payload) => { await call('dialog_emit', { id, action, payload: payload || {} }); },
+        answer,
+      });
+    } catch (e) {
+      console.error('dialog script error', e);
+    }
+  }
+}
+boot();

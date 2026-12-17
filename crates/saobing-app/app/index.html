@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Ai Controller BY ICE</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-aurora"></div>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand" id="brand-settings" title="打开设置" role="button" tabindex="0">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9L12 2z"/><path d="M12 7.5l4 2.25v4.5L12 16.5l-4-2.25v-4.5L12 7.5z"/></svg>
+      </div>
+      <div class="brand-text">
+        <b>Ai Controller BY ICE</b>
+        <span>MODEL CONTROLLER · RUST</span>
+      </div>
+    </div>
+    <button id="side-toggle" class="side-toggle" title="收起侧栏（仅显示图标）" aria-label="收起 / 展开侧栏"><svg viewBox="0 0 8 12" aria-hidden="true"><path d="M6 1L1.5 6 6 11z" fill="currentColor"/></svg></button>
+    <nav id="nav" aria-label="模块导航"></nav>
+    <div class="side-foot">
+      <div class="side-gpu">
+        <div class="side-gpu-top"><span>CPU</span><span id="side-cpu-text" class="mono">—</span></div>
+        <div class="bar"><i id="side-cpu-fill" class="cpu"></i></div>
+        <div id="side-cpu-note" class="small muted">CPU 探测中…</div>
+        <div class="side-gpu-top" style="margin-top:10px"><span>内存 RAM</span><span id="side-ram-text" class="mono">—</span></div>
+        <div class="bar"><i id="side-ram-fill" class="ram"></i></div>
+        <div id="side-ram-note" class="small muted">内存探测中…</div>
+        <div class="side-gpu-top" style="margin-top:10px"><span>显存 VRAM</span><span id="side-vram-text" class="mono">—</span></div>
+        <div class="bar"><i id="side-vram-fill"></i></div>
+        <div id="side-gpu-name" class="small muted">显卡探测中…</div>
+      </div>
+      <div class="side-rings">
+        <div class="ring-wrap" title="CPU 占用">
+          <svg viewBox="0 0 44 44"><circle class="ring-bg" cx="22" cy="22" r="18"/><circle id="ring-cpu" class="ring-fg cpu" cx="22" cy="22" r="18" transform="rotate(-90 22 22)"/></svg>
+          <span id="ring-cpu-pct" class="ring-pct">—</span>
+        </div>
+        <div class="ring-lbl">CPU</div>
+        <div class="ring-wrap" title="内存占用">
+          <svg viewBox="0 0 44 44"><circle class="ring-bg" cx="22" cy="22" r="18"/><circle id="ring-ram" class="ring-fg ram" cx="22" cy="22" r="18" transform="rotate(-90 22 22)"/></svg>
+          <span id="ring-ram-pct" class="ring-pct">—</span>
+        </div>
+        <div class="ring-lbl">内存</div>
+        <div class="ring-wrap" title="显存占用">
+          <svg viewBox="0 0 44 44"><circle class="ring-bg" cx="22" cy="22" r="18"/><circle id="ring-vram" class="ring-fg" cx="22" cy="22" r="18" transform="rotate(-90 22 22)"/></svg>
+          <span id="ring-vram-pct" class="ring-pct">—</span>
+        </div>
+        <div class="ring-lbl">显存</div>
+      </div>
+      <div class="side-status">
+        <span class="mono"><i class="dot ok" id="dot-gpu"></i><span id="side-backend">—</span></span>
+        <span class="mono muted">v0.3</span>
+      </div>
+      <div id="side-services" class="small muted mono">服务：—</div>
+      <button id="btn-layout-reset" class="btn-ghost small side-reset" title="恢复默认按钮顺序（菜单、子标签、各按钮栏）">恢复默认按钮顺序</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="title-wrap">
+        <h1 id="page-title">文本模型服务</h1>
+        <div id="page-sub" class="sub"></div>
+      </div>
+      <div class="top-right">
+        <div id="live-pill" class="pill"><i class="dot pulse"></i><span>LIVE</span></div>
+        <button id="btn-refresh" class="btn-ghost" data-ic="refresh">刷新</button>
+        <button id="btn-stop-all" class="btn-danger" data-ic="stop_all">全部停止</button>
+      </div>
+    </header>
+
+    <!-- 1. 模型服务 -->
+    <section id="page-service" class="page">
+      <div id="stat-cards" class="stats"></div>
+      <div class="subtabs" data-subs="m">
+        <button class="subtab on" data-sub="models">本地模型</button>
+        <button class="subtab" data-sub="engines">模型引擎</button>
+        <button class="subtab" data-sub="run">可用服务</button>
+        <button class="subtab" data-sub="remote">远程模型</button>
+      </div>
+      <div class="tabpane" data-pane="m" data-val="models">
+      <div class="panel">
+        <div class="panel-head"><h2>文本模型</h2><input id="model-filter" class="search" placeholder="按文件名／家族／引擎过滤"><span id="model-count" class="hint"></span></div>
+        <div class="btn-row wrap toolbar-groups">
+          <button class="btn-ghost" id="btn-add-model" data-ic="add_model">＋ 添加模型</button>
+          <span class="tb-sep"></span>
+          <label class="inline">量化 <select id="quant-sel"></select></label>
+          <label class="inline">KV 缓存 <select id="kv-sel"><option value="f16">f16（最准）</option><option value="q8_0">q8_0（省显存）</option><option value="q4_0">q4_0（最省）</option></select></label>
+          <label class="check inline" title="勾选后，显存判定装不下的模型也可强行启动"><input type="checkbox" id="force-chk"> 强行启动</label>
+          <label class="check inline" title="显示 mmproj 这类不能单独运行的中间件文件"><input type="checkbox" id="aux-chk"> 显示中间件</label>
+          <span id="bench-mini" class="hint"></span>
+        </div>
+        <div class="table-wrap tall"><table id="models">
+          <thead><tr><th>模型 ID</th><th class="num">GiB</th><th class="num">ctx</th><th class="num">端口</th><th style="width:124px">引擎</th><th class="num">预估显存</th><th>判定</th><th class="mono">实测 max／rec</th><th style="width:180px">操作</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <div id="notes" class="notes mono"></div>
+      </div>
+      </div>
+      <div class="tabpane hidden" data-pane="m" data-val="remote">
+      <div class="panel">
+        <div class="panel-head"><h2>远程模型</h2><span id="remote-count" class="hint"></span></div>
+        <div class="btn-row wrap">
+          <button class="btn-ghost" id="btn-add-remote" data-ic="add_model">＋ 添加远程模型</button>
+          <span class="hint">远程厂商用 API Key 调用，不占本机显存；保存后出现在写章模型下拉与可用服务，API Key 不会显示在列表；思考由软件按每次调用自动开关（写正文默认关），无需单独设置</span>
+        </div>
+        <div class="table-wrap tall"><table id="remote-models-table">
+          <thead><tr><th>显示名称</th><th>模型 ID</th><th class="ctr" style="width:88px">厂商</th><th class="num">上下文长度</th><th class="num">最大输出</th><th style="width:84px">状态</th><th class="mono" style="width:196px">API Key</th><th style="width:84px">操作</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+      </div>
+      <div class="tabpane hidden" data-pane="m" data-val="engines">
+      <div class="panel">
+        <div class="panel-head"><h2>模型引擎</h2><span id="eng-sum" class="hint"></span></div>
+        <div class="btn-row wrap">
+          <button class="btn-ghost" id="eng-reload" data-ic="refresh">重新检测</button>
+          <button class="btn-ghost" id="eng-add" data-ic="add_model">＋ 添加引擎</button>
+        </div>
+        <div class="table-wrap tall"><table id="eng-table">
+          <thead><tr><th>引擎</th><th>状态</th><th>版本</th><th>路径</th><th>说明</th><th style="width:200px">操作</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <div id="eng-job" class="jobbar"><div class="bar"><i id="eng-job-fill"></i></div><div class="line"><span id="eng-job-stage" class="hint">空闲</span></div><pre id="eng-job-last" class="mono small joblast"></pre></div>
+        <div id="eng-note" class="notes mono"></div>
+      </div>
+      </div>
+      <div class="tabpane hidden" data-pane="m" data-val="run">
+      <div class="panel">
+        <div class="panel-head svc-head"><h2>可用服务</h2><span id="svc-count" class="hint"></span></div>
+        <div id="services"></div>
+      </div>
+      </div>
+    </section>
+
+    <!-- 2. 小说工坊 -->
+    <section id="page-novel" class="page hidden">
+      <div id="nv-list-view">
+        <div class="panel">
+          <div class="panel-head"><h2>作品</h2><span id="nv-root" class="hint"></span></div>
+          <div class="btn-row wrap">
+            <button class="btn-ghost" data-nv="root">作品目录…</button>
+            <button class="btn-primary" data-nv="new">＋ 新建作品</button>
+            <button class="btn-ghost" data-nv="import">导入小说…</button>
+            <button class="btn-ghost" data-nv="skills">Skill 文件…</button>
+            <span class="tb-sep"></span>
+            <button class="btn-ghost" data-nv="dir">打开这本书的文件夹</button>
+            <button class="btn-danger" data-nv="delete">删除这本书</button>
+          </div>
+          <div class="table-wrap"><table id="nv-books"><thead><tr><th style="width:30px"></th><th>书名</th><th>类型</th><th class="num">章数</th><th class="num">字数</th><th class="ctr">记忆卡</th><th class="ctr">人物表</th><th>最后写作</th><th style="width:96px">操作</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+
+      <div id="nv-detail" class="hidden">
+        <div class="nv-detail-bar">
+          <button type="button" id="nv-back" class="ibtn ibtn-sm" title="返回作品列表" data-tip="返回作品列表"><svg viewBox="0 0 24 24"><path d="M19 12H6M11 6l-6 6 6 6"/></svg></button>
+          <span id="nv-book-name" class="nv-book-title"></span>
+          <span class="nv-bar-spacer"></span>
+          <button class="btn-ghost small" data-nvact="cast">人物表</button>
+          <button class="btn-ghost small" data-nvact="blueprint">续写蓝图…</button>
+          <button class="btn-ghost small" data-nvact="snaps">保存点…</button>
+          <button class="btn-ghost small" data-nv="dir">打开文件夹</button>
+          <button class="btn-ghost small" data-nv="export">导出成 txt…</button>
+          <button class="btn-danger small" data-nv="delete">删除这本书</button>
+        </div>
+        <div id="nv-job" class="jobbar nv-jobstrip">
+          <div class="nv-jobrow">
+            <div class="bar"><i id="nv-job-fill"></i></div>
+            <span id="nv-job-stage" class="hint">空闲</span>
+            <button class="btn-danger small" data-nvact="cancel" id="nv-cancel" disabled>取消任务</button>
+          </div>
+          <pre id="nv-job-last" class="mono small joblast"></pre>
+        </div>
+        <div class="nv-subrow">
+          <div class="subtabs" data-subs="nv">
+            <button class="subtab on" data-sub="write">写作台</button>
+            <button class="subtab" data-sub="outline">大纲全文</button>
+            <button class="subtab" data-sub="cards">记忆卡</button>
+            <button class="subtab" data-sub="cast">人物表</button>
+            <button class="subtab" data-sub="plan">章节计划</button>
+            <button class="subtab" data-sub="chapters">已写章节</button>
+          </div>
+          <div id="nv-sub-actions" class="hidden">
+                <button class="btn-primary" data-cast="scan">给这本书建人物表…</button>
+                <button class="btn-ghost" data-cast="rescan">续扫选中的这本</button>
+                <button class="btn-ghost" data-cast="bwho">补在场人物（这本）</button>
+                <button class="btn-ghost" data-cast="bwhoall">补在场人物（全库）</button>
+                <button class="btn-ghost" data-cast="fitbackfill">回填符合度…</button>
+                <button class="btn-ghost" data-cast="review">复核认不出的…</button>
+                <button class="btn-ghost" data-cast="snap">存保存点…</button>
+                <button class="btn-ghost" data-cast="snapback">回到保存点…</button>
+                <button class="btn-primary" data-cast="save">保存改动</button>
+                <button class="btn-ghost" data-cast="revert">放弃改动</button>
+                <button class="btn-ghost" data-cast="dir">打开 .人物 文件夹</button>
+                <button class="btn-danger" data-cast="kill">删掉这张表…</button>
+          </div>
+        </div>
+
+        <div class="tabpane" data-pane="nv" data-val="write">
+          <div class="panel">
+            <div class="panel-head"><h2>写作台</h2><span class="hint">本地模型长篇续写 · 记忆落盘</span></div>
+            <div class="form-row">
+              <label>模型服务 <select id="nv-srv"></select></label>
+              <label>每章字数 <select id="nv-words"><option value="2000">2000</option><option value="4000" selected>4000</option><option value="6000">6000</option><option value="8000">8000</option></select></label>
+              <label>连写几章 <input id="nv-count" type="number" min="1" value="1"></label>
+              <label class="check"><input type="checkbox" id="nv-ask" checked> 写前先让模型问一句</label>
+              <label class="check"><input type="checkbox" id="nv-style" checked> 参考文笔库</label>
+              <label>写作提示词 <input id="nv-hint" placeholder="（可选）"></label>
+            </div>
+            <div class="form-row one"><label>本章要求 <textarea id="nv-note" rows="3" placeholder="这一章要写什么、作者要求（可留空）"></textarea></label></div>
+            <div class="btn-row wrap">
+              <button class="btn-primary" data-nvact="write">写下一章</button>
+              <button class="btn-ghost" data-nvact="write_two">两本一起写…</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabpane hidden" data-pane="nv" data-val="cards">
+          <div class="panel">
+            <div class="panel-head"><h2>长期记忆卡</h2><span class="hint">续写只读这几份；勾中几张可一起让模型改</span></div>
+            <div class="btn-row wrap">
+              <button class="btn-ghost small" data-nvcard="view">查看</button>
+              <button class="btn-ghost small" data-nvcard="edit">手动编辑</button>
+              <button class="btn-primary small" data-nvcard="revise">让模型改…</button>
+              <button class="btn-ghost small" data-nvcard="open">用编辑器打开</button>
+              <span class="tb-sep"></span>
+              <button class="btn-ghost small" data-nvact="memory">只更新记忆</button>
+              <button class="btn-ghost small" data-nvact="rebuild">重压记忆</button>
+              <button class="btn-ghost small" data-nvact="compress_memory">压缩记忆…</button>
+              <button class="btn-ghost small" data-nvact="reread">让模型重读全书…</button>
+              <span id="nv-card-sel" class="hint"></span>
+            </div>
+            <div class="table-wrap tall"><table id="nv-cards"><thead><tr><th style="width:26px"></th><th>记忆卡</th><th class="num">字数</th><th>改过时间</th><th>开头</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </div>
+
+        <div class="tabpane hidden" data-pane="nv" data-val="chapters">
+          <div class="panel">
+            <div class="panel-head"><h2>已写章节</h2><span id="nv-ch-count" class="hint"></span><button type="button" id="nv-ch-sort" class="ibtn ibtn-sm" title="切换章节排序（正序/倒序）"><svg viewBox="0 0 24 24"><path d="M8 5v14M5 8l3-3 3 3M16 19V5M13 16l3 3 3-3"/></svg></button></div>
+            <div class="btn-row wrap">
+              <button class="btn-ghost small" data-nvch="view">查看</button>
+              <button class="btn-ghost small" data-nvch="sbview">查看分镜</button>
+              <button class="btn-ghost small" data-nvch="sbrecalc">重算分镜</button>
+              <button class="btn-ghost small" data-nvch="fsbackfill">补核伏笔…</button>
+              <button class="btn-ghost small" data-nvch="tidy">整理文笔结构…</button>
+              <button class="btn-ghost small" data-nvch="storyboard_book">拆解全书场景</button>
+              <button class="btn-ghost small" data-nvch="last">看最新章节</button>
+              <button class="btn-ghost small" data-nvch="edit">手动编辑</button>
+              <button class="btn-primary small" data-nvch="revise">让模型改…</button>
+              <button class="btn-ghost small" data-nvch="clean">清广告/非正文</button>
+              <button class="btn-ghost small" data-nvch="open">用编辑器打开</button>
+              <button class="btn-danger small" data-nvch="del">删除</button>
+            </div>
+            <div class="table-wrap tall"><table id="nv-chapters"><thead><tr><th class="num">章号</th><th>章节</th><th class="num">字数</th><th>写入时间</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </div>
+
+        <div class="tabpane hidden" data-pane="nv" data-val="plan">
+          <div class="panel">
+            <div class="panel-head"><h2>章节计划</h2><span id="nv-plan-note" class="hint"></span></div>
+            <div class="btn-row wrap">
+              <button class="btn-ghost small" data-nvplan="full">写计划全文…</button>
+              <button class="btn-ghost small" data-nvplan="edit">手动编辑</button>
+              <button class="btn-primary small" data-nvplan="ask">让模型改…</button>
+              <button class="btn-ghost small" data-nvplan="split">按原话拆</button>
+              <button class="btn-ghost small" data-nvplan="fill">补任务单</button>
+              <button class="btn-ghost small" data-nvplan="health">计划体检…</button>
+              <button class="btn-ghost small" data-nvplan="ins">插一行</button>
+              <button class="btn-danger small" data-nvplan="del">删除</button>
+            </div>
+            <div id="nv-gap-warn" class="warn-line"></div>
+            <div class="table-wrap tall"><table id="nv-plan-table"><thead><tr><th class="num">章号</th><th>章名</th><th>事件</th><th>情绪</th><th>钩子</th><th>状态</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </div>
+
+        <div class="tabpane hidden" data-pane="nv" data-val="outline">
+          <div class="panel">
+            <div class="panel-head"><h2>大纲全文（大纲.md）</h2><span class="hint">也可以直接改这里再保存</span></div>
+            <textarea id="nv-plan-text" rows="18" class="mono"></textarea>
+            <div class="btn-row wrap">
+              <button class="btn-primary" data-nvact="save_plan">保存大纲</button>
+              <button class="btn-ghost" data-nvact="plan_form">全书计划…</button>
+              <button class="btn-ghost" data-nvact="plan_extend">细化章节计划…</button>
+              <button class="btn-ghost" data-nvact="plan_calibrate">校准大纲…</button>
+              <button class="btn-ghost small" data-nvplan="volume">细化本卷…</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabpane hidden" data-pane="nv" data-val="cast">
+          <div class="panel">
+            <div id="cast-state" class="hint mono"></div>
+            <div class="col-stack">
+                <div class="panel inner">
+                  <div class="panel-head cast-ph"><h2>人</h2><span id="cast-people-note" class="hint"></span><span class="ph-actions">
+                    <button class="btn-ghost small" data-castrow="padd">加一个人</button>
+                    <button class="btn-danger small" data-castrow="pdel">删选中</button>
+                  </span></div>
+                  <div class="table-wrap tall cast-tbl"><table id="cast-people" class="edit-tbl"><thead><tr><th>名字</th><th>性别</th><th>年龄（出场）</th><th>身份（、隔开）</th><th>书里的别称（、隔开）</th><th class="rel-pick-col">查看关系</th><th class="col-fixed-text" data-tip="照字面 = 把通用词按字面算 TA 在场\n\n默认不勾：别称里的「这女人／她／少妇」这类通用词会被过滤。\n例：小夏别称有「这女人」，原文“这女人推开门”不算小夏在场。\n\n勾上：允许按字面认人。\n例：勾上后，原文“这女人推开门”就算小夏在场（写章时会注入小夏的状态/关系）。\n\n只有这个角色确实只靠「女人／少妇／人妻」这类泛称才能认出时才勾；正常有名字/外号的别勾，避免全书误算在场。" title="照字面怎么用？悬停看例子">照字面</th></tr></thead><tbody></tbody></table></div>
+                </div>
+                <div class="panel inner">
+                  <div class="panel-head cast-ph"><h2>关系</h2><span id="cast-edges-note" class="hint"></span><span class="ph-actions">
+                    <button class="btn-ghost small" data-castrow="eadd">加一条关系</button>
+                    <button class="btn-ghost small" data-castrow="ecopy">复制选中行</button>
+                    <button class="btn-ghost small" data-castrow="ecall">补全空称呼…</button>
+                    <button class="btn-ghost small" data-castrow="graph">看关系图</button>
+                    <button class="btn-danger small" data-castrow="edel">删选中</button>
+                  </span></div>
+                  <div class="table-wrap tall cast-tbl"><table id="cast-edges" class="edit-tbl"><thead><tr><th>甲</th><th>甲是</th><th>乙</th><th>乙是</th><th>关系</th><th>甲称呼乙（、隔开）</th></tr></thead><tbody></tbody></table></div>
+                </div>
+              </div>
+            <div id="cast-detail" class="cast-graph"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 文笔库 -->
+    <section id="page-style" class="page hidden">
+      <div id="stab-items">
+        <div class="panel">
+          <div class="panel-head"><h2>文笔库</h2><span id="st-status" class="hint"></span>
+            <span class="st-pager" id="st-pager">
+              <button type="button" id="st-prev" class="ibtn ibtn-sm" title="上一页"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+              <span id="st-page-info" class="hint"></span>
+              <button type="button" id="st-next" class="ibtn ibtn-sm" title="下一页"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+            </span>
+          </div>
+          <div class="btn-row wrap">
+            <button class="btn-primary" data-st="paste">＋ 粘贴一段存入</button>
+            <button class="btn-ghost" data-st="harvest">从 txt 提取…</button>
+            <button class="btn-ghost" data-st="check">查重…</button>
+            <button class="btn-ghost" data-st="dir">打开文笔库文件夹</button>
+            <button class="btn-ghost" data-st="stexport">导出成 ST 世界书</button>
+            <button class="btn-ghost" data-st="viewsel">查看选中</button>
+            <button class="btn-ghost" id="st-resume" data-st="resume">继续没跑完的队列</button>
+            <button class="btn-ghost" data-st="review">复核认不出的…</button>
+            <button class="btn-ghost" data-st="bfit">回填符合度…</button>
+            <span id="st-sel-lbl" class="hint"></span>
+            <button class="btn-danger" data-st="delsel">删除选中</button>
+            <button class="btn-danger" data-st="cancel" id="st-cancel" disabled>取消任务</button>
+          </div>
+          <div class="form-row">
+            <label>搜索标签 <input id="st-q" placeholder="例：女生恋爱感情 / 霸总犯傻 / 雨夜氛围"></label>
+            <label>身份词 <input id="st-kinds" placeholder="人妻、少女（可选）"></label>
+            <label>关系 <input id="st-rel" placeholder="父女（可选）"></label>
+            <button class="btn-ghost" data-st="search">搜索</button>
+            <button class="btn-ghost" data-st="list">全部</button>
+            <label class="check"><input type="checkbox" id="st-scene" checked> 按在场人物筛</label>
+            <label class="check"><input type="checkbox" id="st-doubt"> 只看存疑</label>
+            <label class="check"><input type="checkbox" id="st-none"> 只看没量</label>
+          </div>
+          <div class="table-wrap tall"><table id="st-table">
+            <thead><tr><th style="width:26px"><input type="checkbox" id="st-all"></th><th>编号</th><th>标签</th><th>为什么好</th><th class="num">字数</th><th>符合度</th><th>在场</th><th>来源</th><th>存入</th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+          <div id="st-job" class="jobbar"><div class="bar"><i id="st-job-fill"></i></div><div class="line"><span id="st-job-stage" class="hint">空闲</span></div><pre id="st-job-last" class="mono small joblast"></pre></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 4. ComfyUI -->
+    <section id="page-comfy" class="page hidden">
+      <div class="subtabs" data-subs="cm">
+        <button class="subtab on" data-sub="ctl">运行控制</button>
+        <button class="subtab" data-sub="cat">模型列表</button>
+      </div>
+      <div class="tabpane" data-pane="cm" data-val="ctl">
+      <div class="panel">
+        <div class="panel-head"><h2>ComfyUI · 文生图 / 图生图 / 文生视频 / 图生视频</h2><span id="comfy-sum" class="hint"></span></div>
+        <div class="btn-row wrap">
+          <button class="btn-primary" data-cm="start" id="cm-btn-start">启动 ComfyUI</button>
+          <button class="btn-ghost" data-cm="open" id="cm-btn-open">打开画图页面</button>
+          <button class="btn-ghost" data-cm="free" id="cm-btn-free">释放 ComfyUI 显存</button>
+          <button class="btn-danger" data-cm="close" id="cm-btn-close">关闭 ComfyUI</button>
+        </div>
+        <div id="comfy-detail" class="card mono small"></div>
+        <p class="muted small">点「启动 ComfyUI」→ 等它加载完（约 20～60 秒，会自动打开浏览器）→ 左边「工作流」里挑一个已经配好的（qwen-image 闪电 8 步最快，约 1 分钟出图）→ 右边改提示词 → 点「生成」，图存在 ~/ComfyUI/output。<br>
+        16 GB 显存装不下「模型服务 ＋ ComfyUI」两边一起跑，启动前会提醒你先停掉模型服务。<br>
+        「关闭 ComfyUI」依次做：打断当前任务 → 清空队列 → 卸载模型并清缓存 → 结束进程 → 等端口彻底关闭，所以显存会真正释放。</p>
+      </div>
+      </div>
+      <div class="tabpane hidden" data-pane="cm" data-val="cat">
+      <div class="panel">
+        <div class="panel-head"><h2>ComfyUI 模型列表</h2><span id="comfy-cat-lbl" class="hint"></span></div>
+        <div class="btn-row wrap">
+          <label class="inline">类型
+            <select id="comfy-filt"><option value="全部">全部</option><option value="无审核">无审核</option><option value="有审核">有审核</option></select>
+          </label>
+          <button class="btn-ghost" id="comfy-refresh" data-ic="refresh">刷新模型列表</button>
+        </div>
+        <div class="table-wrap tall"><table id="comfy-cat">
+          <thead><tr><th style="width:130px">可用任务</th><th style="width:280px">模型 ID</th><th style="width:90px">类型</th><th>说明</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <div id="comfy-cat-empty" class="empty hidden">没有匹配的模型。先下载底模，或把筛选改回「全部」。</div>
+      </div>
+      </div>
+    </section>
+
+    <!-- 5. opencode -->
+    <section id="page-opencode" class="page hidden">
+      <div class="panel">
+        <div class="panel-head"><h2>opencode · 终端编程助手</h2><span id="oc-sum" class="hint"></span></div>
+        <div id="oc-state" class="card mono small"></div>
+        <div class="btn-row wrap">
+          <button class="btn-primary" data-oc="web-start">启动服务</button>
+          <button class="btn-ghost" data-oc="web-open">打开界面</button>
+          <button class="btn-ghost" data-oc="web-log">看日志</button>
+          <button class="btn-ghost" data-oc="sessions">列会话</button>
+          <button class="btn-ghost" data-oc="trash-open">打开回收站</button>
+          <button class="btn-ghost" data-oc="terminal">终端里跑</button>
+          <button class="btn-ghost" data-oc="web-stop">停止</button>
+          <button class="btn-ghost" data-oc="sessions-clear">清会话（先留底）</button>
+          <button class="btn-ghost" data-oc="log-clear">清日志（先留底）</button>
+        </div>
+        <div class="panel-head" style="margin-top:12px"><h2>接为默认模型</h2><span class="hint">只列就绪的服务</span></div>
+        <div id="oc-attach"></div>
+        <pre id="oc-out" class="logbox">—</pre>
+      </div>
+    </section>
+
+    <!-- 6. SillyTavern -->
+    <section id="page-sillytavern" class="page hidden">
+      <div class="panel">
+        <div class="panel-head"><h2>SillyTavern</h2><span id="stv-sum" class="hint"></span></div>
+        <div id="stv-state" class="card mono small"></div>
+        <div class="btn-row wrap">
+          <button class="btn-primary" data-sta="start">启动</button>
+          <button class="btn-ghost" data-sta="open">打开界面</button>
+          <button class="btn-ghost" data-sta="log">看日志</button>
+          <button class="btn-ghost" data-sta="stop">停止</button>
+        </div>
+        <div class="panel-head" style="margin-top:12px"><h2>接为 ST 后端</h2></div>
+        <div id="stv-attach"></div>
+        <pre id="stv-out" class="logbox">—</pre>
+      </div>
+    </section>
+
+    <!-- 7. 日志 -->
+    <section id="page-logs" class="page hidden">
+      <div class="panel">
+        <div class="panel-head"><h2>日志</h2></div>
+        <div id="log-src" class="btn-row wrap"></div>
+        <div class="btn-row wrap">
+          <label class="check"><input type="checkbox" id="log-auto" checked> 自动刷新</label>
+          <button class="btn-ghost" id="btn-log-reload" data-ic="refresh">重新读取</button>
+          <span id="log-path" class="hint mono"></span>
+        </div>
+        <pre id="log-view" class="logbox tall">—</pre>
+      </div>
+    </section>
+
+    <!-- 8. 安装向导 -->
+    <section id="page-wizard" class="page hidden">
+      <div class="panel">
+        <div class="panel-head"><h2>组件状态</h2><span class="hint">只代装 llama.cpp；其余缺了给原因与下一步</span></div>
+        <div class="table-wrap"><table id="wiz-comps"><thead><tr><th>组件</th><th>状态</th><th>读数</th><th>原因 / 下一步</th><th>操作</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>去哪下（国内镜像 / 国外主站）</h2><span class="hint">点链接交给系统浏览器；只放行 http/https</span></div>
+        <div class="table-wrap"><table id="wiz-sources"><thead><tr><th>组件</th><th>国内镜像</th><th>国外主站</th><th>说明</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>下载与安装</h2><span id="wiz-dl-dir" class="hint"></span></div>
+        <div class="form-row">
+          <label>下载地址 <input id="wiz-url" placeholder="https://…"></label>
+          <button class="btn-primary" data-wz="download">下载到 ~/下载</button>
+          <button class="btn-ghost" data-wz="cancel-dl">取消下载</button>
+        </div>
+        <div class="btn-row wrap">
+          <button class="btn-ghost" data-wz="llama-dry">llama.cpp：先看会做什么</button>
+          <button class="btn-primary" data-wz="llama-install">安装 llama.cpp 运行包</button>
+          <button class="btn-ghost" data-wz="refresh">重新检测</button>
+        </div>
+        <div id="wiz-job" class="jobbar"><div class="bar"><i id="wiz-job-fill"></i></div><div class="line"><span id="wiz-job-stage" class="hint">空闲</span></div><pre id="wiz-job-last" class="mono small joblast"></pre></div>
+        <pre id="wiz-out" class="logbox">—</pre>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-btns" id="modal-btns"></div>
+  </div>
+</div>
+<div id="eng-pop" class="sel-menu hidden" style="position:fixed"></div>
+<div id="ctx-menu" class="sel-menu hidden" style="position:fixed"></div>
+<div id="toast" class="toast"></div>
+<script src="editor.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

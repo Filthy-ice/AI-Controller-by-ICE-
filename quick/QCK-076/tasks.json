@@ -1,0 +1,39 @@
+{
+  "baseline": {
+    "change": "QCK-076",
+    "version": "v0.1",
+    "spec_hash": "49da6ebd4c9bd3a5f5acb7564d6e9faef662cf75da14e662078b0effd1f47406"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "功能提示词模板与占位符校验",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/prompts.rs",
+        "crates/saobing-core/src/prompt_defaults/write_chapter.md",
+        "crates/saobing-core/src/prompt_defaults/plan_from_blueprint.md",
+        "crates/saobing-core/src/prompt_defaults/plan_extend.md",
+        "crates/saobing-core/src/prompt_defaults/plan_calibrate.md",
+        "crates/saobing-core/src/prompt_defaults/detail_volume.md",
+        "crates/saobing-core/src/prompt_defaults/detail_volume_confirmed.md",
+        "crates/saobing-core/src/novel/n04.rs",
+        "crates/saobing-core/src/novel/n05.rs",
+        "crates/saobing-core/src/novel/n06.rs",
+        "crates/saobing-core/src/novel/n14.rs",
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/dialog.js",
+        "crates/saobing-app/app/style.css",
+        "README.md"
+      ]
+    }
+  ]
+}

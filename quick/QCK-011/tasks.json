@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-011",
+    "version": "v0.1",
+    "spec_hash": "99b5887764b2bb3e87a82ef6a41294bd04117ba48bdb1363c177293db6e7cda5"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "移按钮到子标签行右上、删人物表重复标题行、同步 showSub/loadNovelCastTab",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/style.css",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

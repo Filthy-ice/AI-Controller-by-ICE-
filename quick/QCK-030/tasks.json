@@ -1,0 +1,26 @@
+{
+  "baseline": {
+    "change": "QCK-030",
+    "version": "v0.1",
+    "spec_hash": "cc081a361988ee73d054fd7c4cec04b94b1c529fbe5a399880b24944b8e3d2c5"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "人物表界面查看关系与照字面列",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

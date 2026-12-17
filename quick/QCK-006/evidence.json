@@ -1,0 +1,106 @@
+{
+  "events": [
+    {
+      "at": "2026-12-16T16:39:03+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "fec3fb98852e2dfacd03a9324d2559f87496faa3",
+        "tree_hash": "91187a78fc0ee26886389c1b2dafba41773a324ad40a7e36b09130fa842d2c0e",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-006",
+        "version": "v0.1",
+        "spec_hash": "e7c69a0b246bd6fa6839292c1a3ba3214817fd30506a7b4b728c6bbac34b383c"
+      },
+      "plan_hash": "45564754378fe94a53ed5376b99a6defdc0dbbdf8fff93576393c49eb1de6f45",
+      "result": "failed",
+      "summary": "argv=[\"python3\", \"-c\", \"s=open('crates/saobing-app/app/style.css').read(); a=s.index('table td, table td:not(:first-child)'); b=s.index('table td.num, table td.ctr'); assert b>a, 'override rule must be after alignment fix'\"] exit=1",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "6eb4759b80e5cbbbf910b0b5567a2fde0a928f7f50458dc28acf1a8f41d7de8b"
+    },
+    {
+      "at": "2026-12-16T16:39:03+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "fec3fb98852e2dfacd03a9324d2559f87496faa3",
+        "tree_hash": "91187a78fc0ee26886389c1b2dafba41773a324ad40a7e36b09130fa842d2c0e",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-006",
+        "version": "v0.1",
+        "spec_hash": "e7c69a0b246bd6fa6839292c1a3ba3214817fd30506a7b4b728c6bbac34b383c"
+      },
+      "plan_hash": "45564754378fe94a53ed5376b99a6defdc0dbbdf8fff93576393c49eb1de6f45",
+      "result": "passed",
+      "summary": "argv=[\"node\", \"--check\", \"crates/saobing-app/app/app.js\"] exit=0",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-16T16:39:13+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "fec3fb98852e2dfacd03a9324d2559f87496faa3",
+        "tree_hash": "375b41258f8649628ab99b6a054cb9e587b4c749a725fe11b9edefd205ceed57",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-006",
+        "version": "v0.1",
+        "spec_hash": "e7c69a0b246bd6fa6839292c1a3ba3214817fd30506a7b4b728c6bbac34b383c"
+      },
+      "plan_hash": "45564754378fe94a53ed5376b99a6defdc0dbbdf8fff93576393c49eb1de6f45",
+      "result": "passed",
+      "summary": "argv=[\"python3\", \"-c\", \"s=open('crates/saobing-app/app/style.css').read(); a=s.index('table td, table td:not(:first-child)'); b=s.index('table td.num, table td.ctr'); assert b>a, 'override rule must be after alignment fix'\"] exit=0",
+      "artifact": "evidence/0003-V-001.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-16T16:39:13+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "fec3fb98852e2dfacd03a9324d2559f87496faa3",
+        "tree_hash": "375b41258f8649628ab99b6a054cb9e587b4c749a725fe11b9edefd205ceed57",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-006",
+        "version": "v0.1",
+        "spec_hash": "e7c69a0b246bd6fa6839292c1a3ba3214817fd30506a7b4b728c6bbac34b383c"
+      },
+      "plan_hash": "45564754378fe94a53ed5376b99a6defdc0dbbdf8fff93576393c49eb1de6f45",
+      "result": "passed",
+      "summary": "argv=[\"node\", \"--check\", \"crates/saobing-app/app/app.js\"] exit=0",
+      "artifact": "evidence/0004-V-002.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+  ]
+}

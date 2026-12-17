@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-038",
+  "title": "长篇/无限流缩放：计划窗口、阶段摘要归档与副本规则",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T12:38:55+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T12:38:55+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T12:38:55+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T12:38:55+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "31328a4e0052f8c9cf13673252d57ed9b08ed251cb84f4cab025a0da669554d8",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户要求长篇/无限流可撑住，直接实施滚动窗口与归档；沿用以后sdd开发完就推送授权",
+        "at": "2026-12-17T12:38:55+00:00",
+        "snapshot": "approvals/v0.1-31328a4e0052f8c9cf13673252d57ed9b08ed251cb84f4cab025a0da669554d8.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T12:38:55+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-038",
+        "version": "v0.1",
+        "spec_hash": "31328a4e0052f8c9cf13673252d57ed9b08ed251cb84f4cab025a0da669554d8"
+      }
+    },
+    {
+      "at": "2026-12-17T12:38:55+00:00",
+      "action": "seal-plan",
+      "detail": "e9b7c4f842b712707a332e540c36d0fe46904c92727a6abd3ca55ff4102e4e5d"
+    },
+    {
+      "at": "2026-12-17T12:38:55+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T12:38:56+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T12:38:58+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T12:38:58+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T12:38:59+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T12:38:59+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户要求长篇/无限流缩放实施；沿用以后sdd开发完就推送授权",
+        "baseline": {
+          "change": "QCK-038",
+          "version": "v0.1",
+          "spec_hash": "31328a4e0052f8c9cf13673252d57ed9b08ed251cb84f4cab025a0da669554d8"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "31328a4e0052f8c9cf13673252d57ed9b08ed251cb84f4cab025a0da669554d8",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户要求长篇/无限流可撑住，直接实施滚动窗口与归档；沿用以后sdd开发完就推送授权",
+    "at": "2026-12-17T12:38:55+00:00",
+    "snapshot": "approvals/v0.1-31328a4e0052f8c9cf13673252d57ed9b08ed251cb84f4cab025a0da669554d8.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "e9b7c4f842b712707a332e540c36d0fe46904c92727a6abd3ca55ff4102e4e5d",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T12:38:59+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户要求长篇/无限流缩放实施；沿用以后sdd开发完就推送授权",
+    "baseline": {
+      "change": "QCK-038",
+      "version": "v0.1",
+      "spec_hash": "31328a4e0052f8c9cf13673252d57ed9b08ed251cb84f4cab025a0da669554d8"
+    }
+  }
+}

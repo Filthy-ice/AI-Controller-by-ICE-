@@ -1,0 +1,53 @@
+{
+  "baseline": {
+    "change": "CHG-007",
+    "version": "v0.1",
+    "spec_hash": "dfee0242eae8fec42508181fca3c7363b9b1537cc0140765632ff9de12228b40"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "cast_update 补丁式更新（提示词+apply_cast_patch+替换逐章扫描）",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "人物表性别字段：核心/提示词/并组/状态卡补齐 + UI 性别列",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast.rs",
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "单测（补丁合并/去重/别名归并/性别/并组标准名）+ 回归",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast.rs"
+      ]
+    }
+  ]
+}

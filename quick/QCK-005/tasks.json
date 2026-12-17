@@ -1,0 +1,21 @@
+{
+  "baseline": {
+    "change": "QCK-005",
+    "version": "v0.2",
+    "spec_hash": "64190e85c0d756a80b9ddede535d219b6532640a0d95f53851e24e80486864d2"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "调整 nv 子标签 DOM 顺序",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html"
+      ]
+    }
+  ]
+}

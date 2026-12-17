@@ -1,0 +1,22 @@
+{
+  "baseline": {
+    "change": "QCK-041",
+    "version": "v0.1",
+    "spec_hash": "bce537bb865c741b4e74a89c8b9276c88d0fe59b49cd865a126031db92196e08"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "同栏按钮图标区分",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

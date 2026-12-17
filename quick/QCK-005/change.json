@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "id": "QCK-005",
+  "title": "小说工坊子标签按写作重要性排序",
+  "version": "v0.2",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-16T16:22:19+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-16T16:22:19+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-16T16:22:19+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-16T16:22:20+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "a9294ffdd063df23c5518cacc1ff738a3ab6dfc9e9108ca546b228bc94eb59c7",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户：按照对写文章的重要性排序",
+        "at": "2026-12-16T16:22:20+00:00",
+        "snapshot": "approvals/v0.1-a9294ffdd063df23c5518cacc1ff738a3ab6dfc9e9108ca546b228bc94eb59c7.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-16T16:22:20+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-005",
+        "version": "v0.1",
+        "spec_hash": "a9294ffdd063df23c5518cacc1ff738a3ab6dfc9e9108ca546b228bc94eb59c7"
+      }
+    },
+    {
+      "at": "2026-12-16T16:22:20+00:00",
+      "action": "seal-plan",
+      "detail": "eb26d9bda9fe8646944f6e141e04da862d6ac9dd3e14392538c8a7cc28ca15b8"
+    },
+    {
+      "at": "2026-12-16T16:22:20+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T16:22:24+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:22:24+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-16T16:22:24+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T16:29:26+00:00",
+      "action": "revise",
+      "detail": "按用户 2026-12-17 指定顺序改为 写作台→大纲全文→记忆卡→人物表→章节计划→已写章节"
+    },
+    {
+      "at": "2026-12-16T16:29:27+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "64190e85c0d756a80b9ddede535d219b6532640a0d95f53851e24e80486864d2",
+        "version": "v0.2",
+        "by": "user",
+        "reference": "2026-12-17 用户：写作台 →大纲全文 →记忆卡→ 人物表 → 章节计划 → 已写章节 这样排",
+        "at": "2026-12-16T16:29:27+00:00",
+        "snapshot": "approvals/v0.2-64190e85c0d756a80b9ddede535d219b6532640a0d95f53851e24e80486864d2.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-16T16:29:27+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-005",
+        "version": "v0.2",
+        "spec_hash": "64190e85c0d756a80b9ddede535d219b6532640a0d95f53851e24e80486864d2"
+      }
+    },
+    {
+      "at": "2026-12-16T16:29:27+00:00",
+      "action": "seal-plan",
+      "detail": "ddbf2aee0ed05e332686de2ea6249ca3fd6729b56a7b9896cf893ce3fce21ce9"
+    },
+    {
+      "at": "2026-12-16T16:29:27+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T16:29:31+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:29:31+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T16:41:12+00:00",
+      "action": "replan",
+      "detail": "按最新基线重跑证据以便验收"
+    },
+    {
+      "at": "2026-12-16T16:41:12+00:00",
+      "action": "seal-plan",
+      "detail": "ddbf2aee0ed05e332686de2ea6249ca3fd6729b56a7b9896cf893ce3fce21ce9"
+    },
+    {
+      "at": "2026-12-16T16:41:12+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T16:41:12+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T16:41:12+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T16:41:13+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-16T16:41:13+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户确认：可以",
+        "baseline": {
+          "change": "QCK-005",
+          "version": "v0.2",
+          "spec_hash": "64190e85c0d756a80b9ddede535d219b6532640a0d95f53851e24e80486864d2"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "64190e85c0d756a80b9ddede535d219b6532640a0d95f53851e24e80486864d2",
+    "version": "v0.2",
+    "by": "user",
+    "reference": "2026-12-17 用户：写作台 →大纲全文 →记忆卡→ 人物表 → 章节计划 → 已写章节 这样排",
+    "at": "2026-12-16T16:29:27+00:00",
+    "snapshot": "approvals/v0.2-64190e85c0d756a80b9ddede535d219b6532640a0d95f53851e24e80486864d2.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "ddbf2aee0ed05e332686de2ea6249ca3fd6729b56a7b9896cf893ce3fce21ce9",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-16T16:41:13+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户确认：可以",
+    "baseline": {
+      "change": "QCK-005",
+      "version": "v0.2",
+      "spec_hash": "64190e85c0d756a80b9ddede535d219b6532640a0d95f53851e24e80486864d2"
+    }
+  }
+}

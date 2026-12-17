@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-041",
+  "title": "同栏按钮图标去重与区分",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T12:48:31+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T12:48:31+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T12:48:31+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T12:48:31+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "bce537bb865c741b4e74a89c8b9276c88d0fe59b49cd865a126031db92196e08",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户反馈按钮图形冲突重复，要求同栏图标区分；沿用以后sdd开发完就推送授权",
+        "at": "2026-12-17T12:48:31+00:00",
+        "snapshot": "approvals/v0.1-bce537bb865c741b4e74a89c8b9276c88d0fe59b49cd865a126031db92196e08.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T12:48:31+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-041",
+        "version": "v0.1",
+        "spec_hash": "bce537bb865c741b4e74a89c8b9276c88d0fe59b49cd865a126031db92196e08"
+      }
+    },
+    {
+      "at": "2026-12-17T12:48:31+00:00",
+      "action": "seal-plan",
+      "detail": "ca5ddf6a4f0976254dc003d63055626041f7fc4d559f0c253ce0ef9097085e97"
+    },
+    {
+      "at": "2026-12-17T12:48:32+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T12:48:32+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T12:48:34+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T12:48:34+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T12:48:35+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T12:48:35+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户要求图标区分；沿用以后sdd开发完就推送授权",
+        "baseline": {
+          "change": "QCK-041",
+          "version": "v0.1",
+          "spec_hash": "bce537bb865c741b4e74a89c8b9276c88d0fe59b49cd865a126031db92196e08"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "bce537bb865c741b4e74a89c8b9276c88d0fe59b49cd865a126031db92196e08",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户反馈按钮图形冲突重复，要求同栏图标区分；沿用以后sdd开发完就推送授权",
+    "at": "2026-12-17T12:48:31+00:00",
+    "snapshot": "approvals/v0.1-bce537bb865c741b4e74a89c8b9276c88d0fe59b49cd865a126031db92196e08.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "ca5ddf6a4f0976254dc003d63055626041f7fc4d559f0c253ce0ef9097085e97",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T12:48:35+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户要求图标区分；沿用以后sdd开发完就推送授权",
+    "baseline": {
+      "change": "QCK-041",
+      "version": "v0.1",
+      "spec_hash": "bce537bb865c741b4e74a89c8b9276c88d0fe59b49cd865a126031db92196e08"
+    }
+  }
+}

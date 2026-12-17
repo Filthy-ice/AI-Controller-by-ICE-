@@ -1,0 +1,30 @@
+{
+  "baseline": {
+    "change": "QCK-008",
+    "version": "v0.1",
+    "spec_hash": "1c6dc2770804c6325cab7ee8054d5d1174c685b640902a0b9d2231427bb1a72e"
+  },
+  "design": [
+    {
+      "requirement": "REQ-001",
+      "section": "## REQ-001 实现与验证"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "python3",
+        "-c",
+        "s=open('crates/saobing-app/app/index.html').read(); i=s.index('id=\"nv-list-view\"'); t=s[i:s.index('id=\"nv-books\"', i)]; assert t.index('data-nv=\"root\"') < t.index('data-nv=\"new\"') < t.index('data-nv=\"import\"')"
+      ]
+    }
+  ]
+}

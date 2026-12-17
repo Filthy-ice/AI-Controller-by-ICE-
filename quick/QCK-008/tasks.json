@@ -1,0 +1,21 @@
+{
+  "baseline": {
+    "change": "QCK-008",
+    "version": "v0.1",
+    "spec_hash": "1c6dc2770804c6325cab7ee8054d5d1174c685b640902a0b9d2231427bb1a72e"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "作品目录按钮移到工具条首位",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html"
+      ]
+    }
+  ]
+}

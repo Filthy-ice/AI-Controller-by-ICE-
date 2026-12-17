@@ -1,0 +1,112 @@
+{
+  "baseline": {
+    "change": "HIST-001",
+    "version": "v1.0",
+    "spec_hash": "c16fcb86a05306d39808bc161fb73d497b8832bf4a7a5bbfce67ef0d0ddc2e8f"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "基线登记：桌面壳/常驻服务/弹框/托盘/主题运行时",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/main.rs",
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "基线登记：文本模型服务四引擎/显存闸门/自启/ctx 实测",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/srv.rs",
+        "crates/saobing-core/src/bench.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "基线登记：小说工坊写作/记忆/计划/章节/回退全套",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n14.rs",
+        "crates/saobing-app/src/lib.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "基线登记：文笔库索引/检索/提取/复核/参考/ST 导出",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/style.rs"
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "基线登记：人物表扫描/合并/编辑/快照/回退与小说同步",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast.rs"
+      ]
+    },
+    {
+      "id": "T-006",
+      "title": "基线登记：ComfyUI/opencode/SillyTavern 集成",
+      "requirements": [
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/comfy.rs",
+        "crates/saobing-core/src/opencode.rs",
+        "crates/saobing-core/src/st.rs"
+      ]
+    },
+    {
+      "id": "T-007",
+      "title": "基线登记：日志页与安装向导",
+      "requirements": [
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/logs.rs",
+        "crates/saobing-core/src/install.rs"
+      ]
+    },
+    {
+      "id": "T-008",
+      "title": "基线登记：CLI 与配置/数据路径布局",
+      "requirements": [
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-cli/src/main.rs",
+        "crates/saobing-core/src/paths.rs"
+      ]
+    }
+  ]
+}

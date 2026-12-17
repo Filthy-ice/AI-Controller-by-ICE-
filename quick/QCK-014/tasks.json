@@ -1,0 +1,25 @@
+{
+  "baseline": {
+    "change": "QCK-014",
+    "version": "v0.1",
+    "spec_hash": "0cad4e459ee8ce5c8987928d6e55e735546711ce7d719bb8e69de0285f19c2fe"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "行按钮移入标题行右端 + subtabs 对齐 + cast 输入框去定宽",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/style.css",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

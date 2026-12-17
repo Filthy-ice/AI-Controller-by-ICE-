@@ -1,0 +1,1474 @@
+{
+  "meta": {
+    "title": "小说工坊与文笔库：功能与文件依赖",
+    "diagramType": "architecture",
+    "architectureView": "relations",
+    "sourceRef": "6828c01 + 当前工作区",
+    "locale": "zh-CN",
+    "scope": "详细依赖：小说工坊 / 文笔库前端入口 → Tauri 调度命令 → 核心模块（novel/rt/write/memory/style/cast）→ 落盘文件；不含 ComfyUI、opencode、SillyTavern 内部实现",
+    "notes": [
+      "小说工坊拆成作品列表 + 详情五标签，但写章、记忆、人物表、计划、大纲维护分散在多个标签，完成一章需来回切页。",
+      "novel_job 在 ask_ui 等界面回话：前端靠 1 秒轮询 novel_job_status 并弹 modal，弹框被占或离开页面时整条任务链会挂住。",
+      "小说与文笔库通过 cast 强耦合：写章、改章、删章、删书、导入都要同步 文笔库/.人物，跨目录状态多且回退规则不同。",
+      "文笔库搜索走模糊标签+向量+人物筛选，但 ST 导出仍按 tag 字面子串过滤，搜索后默认导出可能漏条目或导空。",
+      "人物表放在文笔库第二标签，小说详情提供跳转按钮但仍需跨页；写作时按人筛/并组逻辑藏在 cast.rs 与 style.rs。",
+      "全部落盘都直接操作文件（小说/<书>/ 与 文笔库/），没有统一数据库；备份/回收站目录多，恢复口径分散在 n06/n18/cast。"
+    ]
+  },
+  "groups": [
+    {
+      "id": "g_ui",
+      "kind": "ownership",
+      "label": "前端页面（crates/saobing-app/app/app.js）",
+      "position": {
+        "x": 68,
+        "y": 384.5
+      },
+      "size": {
+        "width": 408,
+        "height": 386
+      }
+    },
+    {
+      "id": "g_app",
+      "kind": "ownership",
+      "label": "Tauri 调度层（saobing-app）",
+      "position": {
+        "x": 838,
+        "y": 108.5
+      },
+      "size": {
+        "width": 1146,
+        "height": 662
+      }
+    },
+    {
+      "id": "g_core",
+      "kind": "ownership",
+      "label": "核心模块（saobing-core）",
+      "position": {
+        "x": 2530,
+        "y": 197.5
+      },
+      "size": {
+        "width": 1925,
+        "height": 694.5
+      }
+    },
+    {
+      "id": "g_store",
+      "kind": "ownership",
+      "label": "落盘文件（用户数据目录）",
+      "position": {
+        "x": 4857,
+        "y": 42
+      },
+      "size": {
+        "width": 408,
+        "height": 504
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "novel_ui",
+      "label": "小说工坊页面",
+      "subtitle": "作品列表 + 详情（写作台/记忆卡/已写章节/章节计划/大纲全文）",
+      "kind": "component",
+      "module": "frontend",
+      "groupId": "g_ui",
+      "source": {
+        "file": "crates/saobing-app/app/app.js",
+        "lineStart": 1424,
+        "lineEnd": 1435,
+        "symbol": "loadNovel",
+        "kind": "source"
+      },
+      "facts": [
+        "writeFlow/startNovelJob 触发写章等后台任务",
+        "handleNovelAsk/checkNovelJob 轮询任务状态并弹框回话",
+        "onNvButton/onNvChAct/onNvPlanAct 汇总各标签按钮"
+      ],
+      "position": {
+        "x": 92,
+        "y": 614.5
+      },
+      "size": {
+        "width": 360,
+        "height": 132
+      }
+    },
+    {
+      "id": "style_ui",
+      "label": "文笔库页面",
+      "subtitle": "已提取文笔检索/提取/复核 + 人物表编辑与关系图",
+      "kind": "component",
+      "module": "frontend",
+      "groupId": "g_ui",
+      "source": {
+        "file": "crates/saobing-app/app/app.js",
+        "lineStart": 2072,
+        "lineEnd": 2085,
+        "symbol": "loadStyleTab",
+        "kind": "source"
+      },
+      "facts": [
+        "loadStyleTab 加载库概况并按标签切换",
+        "onStyleAct 触发搜索/粘贴/提取/复核/回填/导出",
+        "人物表标签调用 cast_view/cast_save/cast_snap/cast_scan"
+      ],
+      "position": {
+        "x": 92,
+        "y": 442.5
+      },
+      "size": {
+        "width": 360,
+        "height": 132
+      }
+    },
+    {
+      "id": "app_shell",
+      "label": "Tauri 壳与命令调度",
+      "subtitle": "main.rs cmd/cmd_bg + lib.rs dispatch 路由",
+      "kind": "service",
+      "module": "app",
+      "groupId": "g_app",
+      "source": {
+        "file": "crates/saobing-app/src/main.rs",
+        "lineStart": 350,
+        "lineEnd": 380,
+        "symbol": "cmd_bg",
+        "kind": "source"
+      },
+      "facts": [
+        "dialog_* 与 window_theme_set 走主线程 cmd",
+        "其余 dispatch 经 async cmd_bg + spawn_blocking 执行",
+        "dispatch 按命令名分发 novel_job/novel_sync/style_*/cast_*"
+      ],
+      "position": {
+        "x": 862,
+        "y": 565.5
+      },
+      "size": {
+        "width": 360,
+        "height": 132
+      }
+    },
+    {
+      "id": "novel_job",
+      "label": "小说后台任务 novel_job",
+      "subtitle": "写章/导入/整理/风格档案/计划扩展等长任务线程与 ask_ui",
+      "kind": "service",
+      "module": "app",
+      "groupId": "g_app",
+      "source": {
+        "file": "crates/saobing-app/src/lib.rs",
+        "lineStart": 1778,
+        "lineEnd": 1830,
+        "symbol": "novel_job",
+        "kind": "source"
+      },
+      "facts": [
+        "job_begin 全局互斥，取消走 JOB_CANCEL + ask_ui 唤醒",
+        "写章循环调用 novel_write_chapter 与 cast::novel_cast_update",
+        "异常由 catch_unwind 收口并执行 cleanup_partial/drop_empty_book"
+      ],
+      "position": {
+        "x": 1600,
+        "y": 364.5
+      },
+      "size": {
+        "width": 360,
+        "height": 160
+      }
+    },
+    {
+      "id": "novel_sync",
+      "label": "小说同步命令 novel_sync",
+      "subtitle": "作品/章节/计划/卡片/保存点/大纲保存/风格档案/删书",
+      "kind": "service",
+      "module": "app",
+      "groupId": "g_app",
+      "source": {
+        "file": "crates/saobing-app/src/lib.rs",
+        "lineStart": 1662,
+        "lineEnd": 1675,
+        "symbol": "novel_sync",
+        "kind": "source"
+      },
+      "facts": [
+        "操作走 novel::* 与 novel::write 直接读写书目录",
+        "删书前调 novel_cast_on_delete，删章走 novel_delete_chapter",
+        "save_plan 整份写回 大纲.md 并留底 回收站/修改前/记忆卡"
+      ],
+      "position": {
+        "x": 1600,
+        "y": 166.5
+      },
+      "size": {
+        "width": 360,
+        "height": 158
+      }
+    },
+    {
+      "id": "style_cmd",
+      "label": "文笔库命令组 style_*/cast_*",
+      "subtitle": "style_view/list/get/search/paste/delete/job、cast_view/save/scan/snap 等",
+      "kind": "service",
+      "module": "app",
+      "groupId": "g_app",
+      "source": {
+        "file": "crates/saobing-app/src/lib.rs",
+        "lineStart": 2137,
+        "lineEnd": 2150,
+        "symbol": "style_view",
+        "kind": "source"
+      },
+      "facts": [
+        "style_job 后台线程承载 harvest/review/backfill/cast_scan",
+        "style_paste 同步调模型打标签并写条目与向量",
+        "cast 命令直接读写 .人物 表与快照"
+      ],
+      "position": {
+        "x": 1600,
+        "y": 564.5
+      },
+      "size": {
+        "width": 360,
+        "height": 182
+      }
+    },
+    {
+      "id": "novel_rt",
+      "label": "novel/rt.rs 运行环境与模型调用",
+      "subtitle": "线程局部 Env、chat_auto/chat_prose_auto、act_log、cast/novel shim",
+      "kind": "component",
+      "module": "novel",
+      "groupId": "g_core",
+      "source": {
+        "file": "crates/saobing-core/src/novel/rt.rs",
+        "lineStart": 1,
+        "lineEnd": 60,
+        "symbol": "set_env",
+        "kind": "source"
+      },
+      "facts": [
+        "Env 决定 novel_root/style_root/logs_dir/port/model/ctx",
+        "chat_* 经 novel::chat_opt 发 HTTP 到本地模型",
+        "act_log 写 logs/act-novel.log 与 act-style.log"
+      ],
+      "position": {
+        "x": 4071,
+        "y": 411
+      },
+      "size": {
+        "width": 360,
+        "height": 182
+      }
+    },
+    {
+      "id": "novel_write",
+      "label": "写章与验收流水线 n12–n17",
+      "subtitle": "写前核对/写前问答/按场写/润色/查重/验收/事实复核/落盘",
+      "kind": "business",
+      "module": "novel",
+      "groupId": "g_core",
+      "source": {
+        "file": "crates/saobing-core/src/novel/n14.rs",
+        "lineStart": 153,
+        "lineEnd": 170,
+        "symbol": "_novel_write_chapter",
+        "kind": "source"
+      },
+      "facts": [
+        "内部 hint 是重试通道；界面写作提示词已改拼入本章要求",
+        "验收 n15/n16 失败会注入硬缺口，避免静默通过",
+        "写前问答/验收确认通过 confirm/ask 回调等界面回答"
+      ],
+      "position": {
+        "x": 2554,
+        "y": 538
+      },
+      "size": {
+        "width": 360,
+        "height": 158
+      }
+    },
+    {
+      "id": "novel_memory",
+      "label": "小说记忆与结构 novel.rs + n01–n11/n18–n19",
+      "subtitle": "上下文/大纲/章节计划/导入/长期记忆/保存点/回滚/整理/分镜",
+      "kind": "component",
+      "module": "novel",
+      "groupId": "g_core",
+      "source": {
+        "file": "crates/saobing-core/src/novel.rs",
+        "lineStart": 209,
+        "lineEnd": 215,
+        "symbol": "book_dir",
+        "kind": "source"
+      },
+      "facts": [
+        "novel_context/novel_plan 汇总各记忆卡",
+        "novel_import 切章并调用人物表扫描",
+        "novel_rollback_chapter/novel_snap_restore 回退记忆与保存点",
+        "分镜/大纲/计划/伏笔/人物状态等按文件读写"
+      ],
+      "position": {
+        "x": 3374,
+        "y": 255.5
+      },
+      "size": {
+        "width": 360,
+        "height": 158
+      }
+    },
+    {
+      "id": "style_core",
+      "label": "文笔库核心 style.rs",
+      "subtitle": "索引/条目/向量检索/提取 harvest/复核/回填/挑文笔参考",
+      "kind": "business",
+      "module": "style",
+      "groupId": "g_core",
+      "source": {
+        "file": "crates/saobing-core/src/style.rs",
+        "lineStart": 257,
+        "lineEnd": 260,
+        "symbol": "index",
+        "kind": "source"
+      },
+      "facts": [
+        "index.json 为条目主索引，条目/向量/回收站分文件存",
+        "pick_for_chapter 写章时挑参考，调用 cast 按在场人物筛",
+        "embed/pick 走 8089 编码器；embed_alive 15 秒缓存"
+      ],
+      "position": {
+        "x": 2554,
+        "y": 736
+      },
+      "size": {
+        "width": 360,
+        "height": 132
+      }
+    },
+    {
+      "id": "cast_core",
+      "label": "人物表核心 cast.rs",
+      "subtitle": "人物/关系并组、称呼方向、卡核对、历史档、删章/删书回退",
+      "kind": "component",
+      "module": "cast",
+      "groupId": "g_core",
+      "source": {
+        "file": "crates/saobing-core/src/cast.rs",
+        "lineStart": 3365,
+        "lineEnd": 3370,
+        "symbol": "novel_cast_update",
+        "kind": "source"
+      },
+      "facts": [
+        "cast_scan 读小说文本抽人物与关系",
+        "novel_cast_update 写章/改章后增量更新并做卡同步/核对",
+        "rollback_chapter/novel_cast_on_delete 回退与历史档管理"
+      ],
+      "position": {
+        "x": 3374,
+        "y": 562
+      },
+      "size": {
+        "width": 360,
+        "height": 136
+      }
+    },
+    {
+      "id": "llm_srv",
+      "label": "本地模型服务",
+      "subtitle": "文本模型 :8083 / 嵌入编码器 :8089（外部进程）",
+      "kind": "external",
+      "module": "external",
+      "facts": [
+        "OpenAI 兼容 /v1/chat/completions 与 /v1/embeddings",
+        "由模型服务页/随软件启动管理，不属小说/文笔库核心"
+      ],
+      "position": {
+        "x": 4809,
+        "y": 586
+      },
+      "size": {
+        "width": 360,
+        "height": 112
+      }
+    },
+    {
+      "id": "novel_files",
+      "label": "小说/<书名>/ 文件树",
+      "subtitle": "novel.json、大纲.md、人物状态.md、章节/*.md、文笔格式.md、.写前/、保存点/、回收站/",
+      "kind": "database",
+      "module": "store",
+      "groupId": "g_store",
+      "facts": [
+        "章节正文 第NNN章·章名.md",
+        "动笔前快照与卡片用于删章整张回退",
+        "书目录默认 ~/小说，可由 prefs.novel_root 改"
+      ],
+      "position": {
+        "x": 4881,
+        "y": 100
+      },
+      "size": {
+        "width": 360,
+        "height": 130
+      }
+    },
+    {
+      "id": "style_files",
+      "label": "文笔库/ 目录",
+      "subtitle": "index.json、条目/*.md、向量/*.f32、回收站/、.队列.json",
+      "kind": "database",
+      "module": "store",
+      "groupId": "g_store",
+      "facts": [
+        "index.json 数组为主索引，含 id/tags/who/book/pos/fit 等",
+        "每条一个 md、可选一个向量文件",
+        "删除挪 回收站/，队列进度存 .队列.json"
+      ],
+      "position": {
+        "x": 4881,
+        "y": 416
+      },
+      "size": {
+        "width": 360,
+        "height": 106
+      }
+    },
+    {
+      "id": "cast_files",
+      "label": "文笔库/.人物/ 目录",
+      "subtitle": "<书名>.json 人物/关系表 + 历史/<hash>/*.json 回退档",
+      "kind": "database",
+      "module": "store",
+      "groupId": "g_store",
+      "facts": [
+        "表键由原书绝对路径哈希决定",
+        "历史档按 chNNN/import 标签用于删章与删书回退",
+        "人物表被小说工坊和文笔库共同读写"
+      ],
+      "position": {
+        "x": 4881,
+        "y": 270
+      },
+      "size": {
+        "width": 360,
+        "height": 106
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "novel_ui",
+      "target": "app_shell",
+      "kind": "request",
+      "label": "call() 调小说命令",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-app/app/app.js",
+        "lineStart": 3,
+        "lineEnd": 9,
+        "symbol": "call"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 464,
+            "y": 668.5
+          },
+          {
+            "x": 512,
+            "y": 668.5
+          },
+          {
+            "x": 512,
+            "y": 619.5
+          },
+          {
+            "x": 850,
+            "y": 619.5
+          }
+        ],
+        "labelAt": {
+          "x": 747,
+          "y": 619.5
+        }
+      }
+    },
+    {
+      "id": "e2",
+      "source": "style_ui",
+      "target": "app_shell",
+      "kind": "request",
+      "label": "call() 调文笔库/人物表命令",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-app/app/app.js",
+        "lineStart": 2077,
+        "lineEnd": 2077,
+        "symbol": "call"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 464,
+            "y": 536.1
+          },
+          {
+            "x": 882,
+            "y": 536.1
+          },
+          {
+            "x": 882,
+            "y": 553.5
+          }
+        ],
+        "labelAt": {
+          "x": 667,
+          "y": 536.1
+        }
+      }
+    },
+    {
+      "id": "e3",
+      "source": "app_shell",
+      "target": "novel_job",
+      "kind": "call",
+      "label": "dispatch novel_job/status/answer",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-app/src/lib.rs",
+        "lineStart": 65,
+        "lineEnd": 67,
+        "symbol": "novel_job"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 1202,
+            "y": 553.5
+          },
+          {
+            "x": 1202,
+            "y": 504.5
+          },
+          {
+            "x": 1588,
+            "y": 504.5
+          }
+        ],
+        "labelAt": {
+          "x": 1401,
+          "y": 504.5
+        }
+      }
+    },
+    {
+      "id": "e4",
+      "source": "app_shell",
+      "target": "novel_sync",
+      "kind": "call",
+      "label": "dispatch novel_sync",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-app/src/lib.rs",
+        "lineStart": 69,
+        "lineEnd": 69,
+        "symbol": "novel_sync"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 1066,
+            "y": 437.5
+          },
+          {
+            "x": 1222,
+            "y": 437.5
+          },
+          {
+            "x": 1222,
+            "y": 304.5
+          }
+        ],
+        "labelAt": {
+          "x": 1222,
+          "y": 371
+        }
+      }
+    },
+    {
+      "id": "e5",
+      "source": "app_shell",
+      "target": "style_cmd",
+      "kind": "call",
+      "label": "dispatch style_*/cast_*",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-app/src/lib.rs",
+        "lineStart": 71,
+        "lineEnd": 80,
+        "symbol": "style_view"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 1234,
+            "y": 655.5
+          },
+          {
+            "x": 1600,
+            "y": 655.5
+          }
+        ],
+        "labelAt": {
+          "x": 1449,
+          "y": 655.5
+        }
+      }
+    },
+    {
+      "id": "e6",
+      "source": "novel_ui",
+      "target": "novel_job",
+      "kind": "data",
+      "label": "novel_job_answer / 1s 轮询 status",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-app/app/app.js",
+        "lineStart": 1714,
+        "lineEnd": 1714,
+        "symbol": "novel_job_answer"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 432,
+            "y": 758.5
+          },
+          {
+            "x": 1300.5,
+            "y": 758.5
+          },
+          {
+            "x": 1300.5,
+            "y": 536.5
+          },
+          {
+            "x": 1620,
+            "y": 536.5
+          }
+        ],
+        "labelAt": {
+          "x": 680.99,
+          "y": 758.5
+        }
+      }
+    },
+    {
+      "id": "e7",
+      "source": "novel_job",
+      "target": "novel_ui",
+      "kind": "data",
+      "label": "ask_ui 挂起等界面回话",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-app/src/lib.rs",
+        "lineStart": 1826,
+        "lineEnd": 1826,
+        "symbol": "ask_ui"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 1588,
+            "y": 480.5
+          },
+          {
+            "x": 464,
+            "y": 480.5
+          },
+          {
+            "x": 464,
+            "y": 634.5
+          }
+        ],
+        "labelAt": {
+          "x": 965.99,
+          "y": 480.5
+        }
+      }
+    },
+    {
+      "id": "e8",
+      "source": "novel_job",
+      "target": "novel_rt",
+      "kind": "call",
+      "label": "set_env 绑定 root/port/model",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-app/src/lib.rs",
+        "lineStart": 1794,
+        "lineEnd": 1794,
+        "symbol": "set_env"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 1972,
+            "y": 468.5
+          },
+          {
+            "x": 2044,
+            "y": 468.5
+          },
+          {
+            "x": 2044,
+            "y": 437.5
+          },
+          {
+            "x": 4023,
+            "y": 437.5
+          },
+          {
+            "x": 4023,
+            "y": 526
+          },
+          {
+            "x": 4059,
+            "y": 526
+          }
+        ],
+        "labelAt": {
+          "x": 3033.5,
+          "y": 437.5
+        }
+      }
+    },
+    {
+      "id": "e9",
+      "source": "novel_job",
+      "target": "novel_write",
+      "kind": "call",
+      "label": "novel_write_chapter",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-app/src/lib.rs",
+        "lineStart": 1856,
+        "lineEnd": 1856,
+        "symbol": "novel_write_chapter"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 1972,
+            "y": 504.5
+          },
+          {
+            "x": 2574,
+            "y": 504.5
+          },
+          {
+            "x": 2574,
+            "y": 527.1671842700025
+          }
+        ],
+        "labelAt": {
+          "x": 2267,
+          "y": 504.5
+        }
+      }
+    },
+    {
+      "id": "e10",
+      "source": "novel_job",
+      "target": "novel_memory",
+      "kind": "call",
+      "label": "novel_import/计划扩展/整理/风格档案",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-app/src/lib.rs",
+        "lineStart": 1938,
+        "lineEnd": 1938,
+        "symbol": "novel_import"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 1972,
+            "y": 384.5
+          },
+          {
+            "x": 1972,
+            "y": 310.5
+          },
+          {
+            "x": 3362,
+            "y": 310.5
+          }
+        ],
+        "labelAt": {
+          "x": 2348.49,
+          "y": 310.5
+        }
+      }
+    },
+    {
+      "id": "e11",
+      "source": "novel_job",
+      "target": "cast_core",
+      "kind": "call",
+      "label": "novel_cast_update 写后并入人物表",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-app/src/lib.rs",
+        "lineStart": 1867,
+        "lineEnd": 1867,
+        "symbol": "novel_cast_update"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 1972,
+            "y": 420.5
+          },
+          {
+            "x": 2044,
+            "y": 420.5
+          },
+          {
+            "x": 2044,
+            "y": 382.5
+          },
+          {
+            "x": 2446,
+            "y": 382.5
+          },
+          {
+            "x": 2446,
+            "y": 412.5
+          },
+          {
+            "x": 3350,
+            "y": 412.5
+          },
+          {
+            "x": 3350,
+            "y": 594
+          },
+          {
+            "x": 3362,
+            "y": 594
+          }
+        ],
+        "labelAt": {
+          "x": 2245,
+          "y": 382.5
+        }
+      }
+    },
+    {
+      "id": "e12",
+      "source": "novel_sync",
+      "target": "novel_memory",
+      "kind": "call",
+      "label": "章节/计划/卡片/保存点/大纲读写",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-app/src/lib.rs",
+        "lineStart": 1695,
+        "lineEnd": 1695,
+        "symbol": "novel_snap_save"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 1972,
+            "y": 221.5
+          },
+          {
+            "x": 2020,
+            "y": 221.5
+          },
+          {
+            "x": 2020,
+            "y": 47.5
+          },
+          {
+            "x": 2470,
+            "y": 47.5
+          },
+          {
+            "x": 2470,
+            "y": 260.5
+          },
+          {
+            "x": 3350,
+            "y": 260.5
+          },
+          {
+            "x": 3350,
+            "y": 334.5
+          },
+          {
+            "x": 3362,
+            "y": 334.5
+          }
+        ],
+        "labelAt": {
+          "x": 2245,
+          "y": 47.5
+        }
+      }
+    },
+    {
+      "id": "e13",
+      "source": "novel_sync",
+      "target": "cast_core",
+      "kind": "call",
+      "label": "删书前调 novel_cast_on_delete",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-app/src/lib.rs",
+        "lineStart": 1703,
+        "lineEnd": 1703,
+        "symbol": "novel_cast_on_delete"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 1972,
+            "y": 245.5
+          },
+          {
+            "x": 2044,
+            "y": 245.5
+          },
+          {
+            "x": 2044,
+            "y": 102.5
+          },
+          {
+            "x": 2446,
+            "y": 102.5
+          },
+          {
+            "x": 2446,
+            "y": 285.5
+          },
+          {
+            "x": 3326,
+            "y": 285.5
+          },
+          {
+            "x": 3326,
+            "y": 618
+          },
+          {
+            "x": 3362,
+            "y": 618
+          }
+        ],
+        "labelAt": {
+          "x": 2245,
+          "y": 102.5
+        }
+      }
+    },
+    {
+      "id": "e14",
+      "source": "novel_sync",
+      "target": "novel_files",
+      "kind": "data",
+      "label": "风格档案/大纲整份写盘",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-app/src/lib.rs",
+        "lineStart": 1765,
+        "lineEnd": 1765,
+        "symbol": "write"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 1972,
+            "y": 269.5
+          },
+          {
+            "x": 2068,
+            "y": 269.5
+          },
+          {
+            "x": 2068,
+            "y": 142
+          },
+          {
+            "x": 4809,
+            "y": 142
+          },
+          {
+            "x": 4809,
+            "y": 141
+          },
+          {
+            "x": 4869,
+            "y": 141
+          }
+        ],
+        "labelAt": {
+          "x": 3469,
+          "y": 142
+        }
+      }
+    },
+    {
+      "id": "e15",
+      "source": "style_cmd",
+      "target": "style_core",
+      "kind": "call",
+      "label": "search_filtered / paste / harvest / review",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-app/src/lib.rs",
+        "lineStart": 2196,
+        "lineEnd": 2196,
+        "symbol": "search_filtered"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 1940,
+            "y": 758.5
+          },
+          {
+            "x": 1940,
+            "y": 802
+          },
+          {
+            "x": 2542,
+            "y": 802
+          }
+        ],
+        "labelAt": {
+          "x": 2247,
+          "y": 802
+        }
+      }
+    },
+    {
+      "id": "e16",
+      "source": "style_cmd",
+      "target": "cast_core",
+      "kind": "call",
+      "label": "cast_view/save/scan/snap",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-app/src/lib.rs",
+        "lineStart": 2428,
+        "lineEnd": 2428,
+        "symbol": "load_file"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 1972,
+            "y": 698.1
+          },
+          {
+            "x": 1972,
+            "y": 710
+          },
+          {
+            "x": 3394,
+            "y": 710
+          }
+        ],
+        "labelAt": {
+          "x": 2345.49,
+          "y": 710
+        }
+      }
+    },
+    {
+      "id": "e17",
+      "source": "novel_write",
+      "target": "novel_rt",
+      "kind": "call",
+      "label": "chat_prose_auto/chat_auto",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-core/src/novel/n14.rs",
+        "lineStart": 985,
+        "lineEnd": 985,
+        "symbol": "chat_prose_auto"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 2894,
+            "y": 527.1671842700025
+          },
+          {
+            "x": 2894,
+            "y": 478
+          },
+          {
+            "x": 4059,
+            "y": 478
+          }
+        ],
+        "labelAt": {
+          "x": 3482.5,
+          "y": 478
+        }
+      }
+    },
+    {
+      "id": "e18",
+      "source": "novel_write",
+      "target": "novel_memory",
+      "kind": "call",
+      "label": "novel_context/plan/storyboard/分镜",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-core/src/novel/n14.rs",
+        "lineStart": 167,
+        "lineEnd": 167,
+        "symbol": "novel_context"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 2758,
+            "y": 526
+          },
+          {
+            "x": 2758,
+            "y": 358.5
+          },
+          {
+            "x": 3362,
+            "y": 358.5
+          }
+        ],
+        "labelAt": {
+          "x": 3066,
+          "y": 358.5
+        }
+      }
+    },
+    {
+      "id": "e19",
+      "source": "novel_write",
+      "target": "novel_files",
+      "kind": "data",
+      "label": "写章节正文/快照/改前留底",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-core/src/novel/n14.rs",
+        "lineStart": 1737,
+        "lineEnd": 1737,
+        "symbol": "_write"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 2830,
+            "y": 526
+          },
+          {
+            "x": 2830,
+            "y": 90
+          },
+          {
+            "x": 4913,
+            "y": 90
+          }
+        ],
+        "labelAt": {
+          "x": 3956,
+          "y": 90
+        }
+      }
+    },
+    {
+      "id": "e20",
+      "source": "novel_memory",
+      "target": "novel_rt",
+      "kind": "call",
+      "label": "chat_auto 生成/校准/记忆",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-core/src/novel/n05.rs",
+        "lineStart": 666,
+        "lineEnd": 666,
+        "symbol": "chat_auto"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 3746,
+            "y": 393.5
+          },
+          {
+            "x": 4091,
+            "y": 393.5
+          },
+          {
+            "x": 4091,
+            "y": 399
+          }
+        ],
+        "labelAt": {
+          "x": 3912.5,
+          "y": 393.5
+        }
+      }
+    },
+    {
+      "id": "e21",
+      "source": "novel_memory",
+      "target": "novel_files",
+      "kind": "data",
+      "label": "读写大纲/卡片/计划/保存点",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-core/src/novel/n05.rs",
+        "lineStart": 1293,
+        "lineEnd": 1293,
+        "symbol": "_write"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 3714,
+            "y": 243.5
+          },
+          {
+            "x": 3714,
+            "y": 208
+          },
+          {
+            "x": 4880,
+            "y": 208
+          }
+        ],
+        "labelAt": {
+          "x": 4588.01,
+          "y": 208
+        }
+      }
+    },
+    {
+      "id": "e22",
+      "source": "style_core",
+      "target": "cast_core",
+      "kind": "call",
+      "label": "cast::load/cast::who 按人物筛",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-core/src/style.rs",
+        "lineStart": 2659,
+        "lineEnd": 2659,
+        "symbol": "who"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 2924.8328157299975,
+            "y": 756
+          },
+          {
+            "x": 3458,
+            "y": 756
+          },
+          {
+            "x": 3458,
+            "y": 710
+          }
+        ],
+        "labelAt": {
+          "x": 3185.4164078649987,
+          "y": 756
+        }
+      }
+    },
+    {
+      "id": "e23",
+      "source": "style_core",
+      "target": "style_files",
+      "kind": "data",
+      "label": "读写 index.json/条目/向量/回收站",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-core/src/style.rs",
+        "lineStart": 653,
+        "lineEnd": 653,
+        "symbol": "save_index"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 2830,
+            "y": 880
+          },
+          {
+            "x": 5410.5,
+            "y": 880
+          },
+          {
+            "x": 5410.5,
+            "y": 532
+          },
+          {
+            "x": 5149.8,
+            "y": 532
+          }
+        ],
+        "labelAt": {
+          "x": 5410.5,
+          "y": 706
+        }
+      }
+    },
+    {
+      "id": "e24",
+      "source": "style_core",
+      "target": "llm_srv",
+      "kind": "request",
+      "label": "chat + /v1/embeddings",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-core/src/style.rs",
+        "lineStart": 954,
+        "lineEnd": 954,
+        "symbol": "http_post"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 2926,
+            "y": 802
+          },
+          {
+            "x": 4829,
+            "y": 802
+          },
+          {
+            "x": 4829,
+            "y": 699
+          }
+        ],
+        "labelAt": {
+          "x": 3956,
+          "y": 802
+        }
+      }
+    },
+    {
+      "id": "e25",
+      "source": "cast_core",
+      "target": "cast_files",
+      "kind": "data",
+      "label": "读写 <书名>.json 与历史档",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-core/src/cast.rs",
+        "lineStart": 197,
+        "lineEnd": 197,
+        "symbol": "save_file"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 4805,
+            "y": 606
+          },
+          {
+            "x": 4805,
+            "y": 354
+          }
+        ],
+        "labelAt": {
+          "x": 3935.99,
+          "y": 606
+        }
+      }
+    },
+    {
+      "id": "e26",
+      "source": "cast_core",
+      "target": "llm_srv",
+      "kind": "call",
+      "label": "cast_scan/cast_merge 模型调用",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-core/src/cast.rs",
+        "lineStart": 2927,
+        "lineEnd": 2927,
+        "symbol": "chat"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 3746,
+            "y": 642
+          },
+          {
+            "x": 4809,
+            "y": 642
+          }
+        ],
+        "labelAt": {
+          "x": 4293.99,
+          "y": 642
+        }
+      }
+    },
+    {
+      "id": "e27",
+      "source": "novel_rt",
+      "target": "llm_srv",
+      "kind": "request",
+      "label": "POST /v1/chat/completions",
+      "evidence": "source",
+      "site": {
+        "file": "crates/saobing-core/src/novel.rs",
+        "lineStart": 967,
+        "lineEnd": 967,
+        "symbol": "http_post"
+      },
+      "route": {
+        "via": [
+          {
+            "x": 4443,
+            "y": 573
+          },
+          {
+            "x": 4829,
+            "y": 573
+          },
+          {
+            "x": 4829,
+            "y": 585
+          }
+        ],
+        "labelAt": {
+          "x": 4630,
+          "y": 573
+        }
+      }
+    }
+  ],
+  "layout": {
+    "direction": "right",
+    "version": "templates-v4-clearance-compact-elkjs-0.11.0",
+    "strategy": "layered-0"
+  }
+}

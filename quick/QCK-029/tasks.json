@@ -1,0 +1,27 @@
+{
+  "baseline": {
+    "change": "QCK-029",
+    "version": "v0.1",
+    "spec_hash": "f1d076609be4e549bce4d7fb0b6a033e2deadd4874aad6675fef9d07b6b3dc31"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "人物表关系/称呼多轮完善与自动补全",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast.rs",
+        "crates/saobing-core/src/novel/n08.rs",
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

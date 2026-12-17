@@ -1,0 +1,54 @@
+{
+  "events": [
+    {
+      "at": "2026-12-16T16:46:11+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "ceb91eea8318c8d4760338e006da3d7f94543e8f43a700384be187e0d26ff34e",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-008",
+        "version": "v0.1",
+        "spec_hash": "1c6dc2770804c6325cab7ee8054d5d1174c685b640902a0b9d2231427bb1a72e"
+      },
+      "plan_hash": "2cb297893bfd7ba4ac7b172b79f7c3446db2338f553a671083d187f30b9fb823",
+      "result": "passed",
+      "summary": "argv=[\"python3\", \"-c\", \"s=open('crates/saobing-app/app/index.html').read(); i=s.index('id=\\\"nv-list-view\\\"'); t=s[i:s.index('id=\\\"nv-books\\\"', i)]; assert t.index('data-nv=\\\"root\\\"') < t.index('data-nv=\\\"new\\\"') < t.index('data-nv=\\\"import\\\"')\"] exit=0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-16T18:15:22+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0dc3445d5720c52418b3b3d5cc40aa6edbf9148d",
+        "tree_hash": "f7caf4f53495200b624745f4fedb061f74c3fbbda2b915974c3b1cd94c571c3a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-008",
+        "version": "v0.1",
+        "spec_hash": "1c6dc2770804c6325cab7ee8054d5d1174c685b640902a0b9d2231427bb1a72e"
+      },
+      "plan_hash": "2cb297893bfd7ba4ac7b172b79f7c3446db2338f553a671083d187f30b9fb823",
+      "result": "passed",
+      "summary": "argv=[\"python3\", \"-c\", \"s=open('crates/saobing-app/app/index.html').read(); i=s.index('id=\\\"nv-list-view\\\"'); t=s[i:s.index('id=\\\"nv-books\\\"', i)]; assert t.index('data-nv=\\\"root\\\"') < t.index('data-nv=\\\"new\\\"') < t.index('data-nv=\\\"import\\\"')\"] exit=0",
+      "artifact": "evidence/0002-V-001.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+  ]
+}

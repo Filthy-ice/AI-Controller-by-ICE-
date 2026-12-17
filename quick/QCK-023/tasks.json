@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-023",
+    "version": "v0.1",
+    "spec_hash": "6334b551cb2e8633a8fb55b55895a6dddd10bf6a60a07c7988b33b91af9d12bb"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "改名细化章节计划并更新空表/校验/保存提示",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-core/src/novel/n05.rs"
+      ]
+    }
+  ]
+}

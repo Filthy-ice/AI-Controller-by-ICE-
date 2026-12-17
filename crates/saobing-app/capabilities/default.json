@@ -1,0 +1,12 @@
+{
+  "identifier": "default",
+  "description": "主窗口只用自己的命令，不开放给外部 URL；这里只给核心默认权限。",
+  "windows": [
+    "main",
+    "dialog",
+    "dialog-*"
+  ],
+  "permissions": [
+    "core:default"
+  ]
+}

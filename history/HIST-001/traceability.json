@@ -1,0 +1,88 @@
+{
+  "baseline": {
+    "change": "HIST-001",
+    "version": "v1.0",
+    "spec_hash": "c16fcb86a05306d39808bc161fb73d497b8832bf4a7a5bbfce67ef0d0ddc2e8f"
+  },
+  "design": [
+    {
+      "requirement": "REQ-001",
+      "section": "## REQ-001 桌面壳、常驻服务与界面运行时"
+    },
+    {
+      "requirement": "REQ-002",
+      "section": "## REQ-002 文本模型服务与 ctx 实测"
+    },
+    {
+      "requirement": "REQ-003",
+      "section": "## REQ-003 小说工坊"
+    },
+    {
+      "requirement": "REQ-004",
+      "section": "## REQ-004 文笔库"
+    },
+    {
+      "requirement": "REQ-005",
+      "section": "## REQ-005 人物表"
+    },
+    {
+      "requirement": "REQ-006",
+      "section": "## REQ-006 ComfyUI / opencode / SillyTavern 集成"
+    },
+    {
+      "requirement": "REQ-007",
+      "section": "## REQ-007 日志与安装向导"
+    },
+    {
+      "requirement": "REQ-008",
+      "section": "## REQ-008 命令行与配置/数据路径"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007",
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--workspace"
+      ],
+      "required": true
+    },
+    {
+      "id": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007",
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "command": [
+        "cargo",
+        "build",
+        "--offline"
+      ],
+      "required": true
+    }
+  ]
+}

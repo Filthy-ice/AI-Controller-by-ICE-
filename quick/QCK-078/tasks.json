@@ -1,0 +1,27 @@
+{
+  "baseline": {
+    "change": "QCK-078",
+    "version": "v0.1",
+    "spec_hash": "52a154196f4df35d7d84eee8e6d4b1ef7a38a0b266e296dcca9c272239b9cce1"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "占位符中文说明与动态颜色/显隐/置灰交互",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/prompts.rs",
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/dialog.js",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

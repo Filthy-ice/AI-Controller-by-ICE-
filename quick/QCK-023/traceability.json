@@ -1,0 +1,45 @@
+{
+  "baseline": {
+    "change": "QCK-023",
+    "version": "v0.1",
+    "spec_hash": "6334b551cb2e8633a8fb55b55895a6dddd10bf6a60a07c7988b33b91af9d12bb"
+  },
+  "design": [
+    {
+      "requirement": "REQ-001",
+      "section": "## REQ-001 实现与验证"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "python3",
+        "-c",
+        "s=open('crates/saobing-app/app/app.js').read()+open('crates/saobing-app/app/index.html').read(); assert '续排大纲' not in s and '细化章节计划' in s"
+      ]
+    },
+    {
+      "id": "V-002",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "node",
+        "--check",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

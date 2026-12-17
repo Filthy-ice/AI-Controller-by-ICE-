@@ -1,0 +1,27 @@
+{
+  "baseline": {
+    "change": "QCK-037",
+    "version": "v0.1",
+    "spec_hash": "62220933ea772c2201b6b08e7c8ca4cf0e710e6bb38ffce48099c3268d91d567"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "蓝图与计划时间维度约束",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06.rs",
+        "crates/saobing-core/src/novel/n01.rs",
+        "crates/saobing-core/src/novel/n05.rs",
+        "crates/saobing-core/src/novel/n04.rs",
+        "crates/saobing-core/src/novel/n14.rs"
+      ]
+    }
+  ]
+}

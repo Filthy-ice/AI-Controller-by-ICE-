@@ -1,0 +1,51 @@
+{
+  "baseline": {
+    "change": "QCK-009",
+    "version": "v0.1",
+    "spec_hash": "71684fc7c7eb876cb510275e9575a3adcf3db593c3cbd04e2c4b652dde01cd18"
+  },
+  "design": [
+    {
+      "requirement": "REQ-001",
+      "section": "## REQ-001 实现与验证"
+    },
+    {
+      "requirement": "REQ-002",
+      "section": "## REQ-002 实现与验证"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "python3",
+        "-c",
+        "s=open('crates/saobing-app/app/index.html').read(); i=s.index('id=\"nv-list-view\"'); t=s[i:s.index('id=\"nv-books\"', i)]; assert 'data-nv=\"export\"' not in t, 'toolbar export should be gone'"
+      ]
+    },
+    {
+      "id": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "node",
+        "--check",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

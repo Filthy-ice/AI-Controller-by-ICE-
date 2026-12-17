@@ -1,0 +1,21 @@
+{
+  "baseline": {
+    "change": "QCK-007",
+    "version": "v0.1",
+    "spec_hash": "470ca137f89f3def7af70db133889173d7750d52b449e6f214f25aa049274f83"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "记录 novel_view root 并在作品目录弹框预填",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "id": "QCK-001",
+  "title": "模型服务状态显示空闲/繁忙",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-16T14:44:54+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-16T14:45:03+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-16T14:45:03+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-16T14:45:05+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "5f862a0be2916b4edb7cb26173dfc8b49985e19933ae20ec04495e37da32e149",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-16 用户反馈：『模型在运行时……状态还是就绪，应该是空闲/繁忙吧？』",
+        "at": "2026-12-16T14:45:05+00:00",
+        "snapshot": "approvals/v0.1-5f862a0be2916b4edb7cb26173dfc8b49985e19933ae20ec04495e37da32e149.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-16T14:45:05+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-001",
+        "version": "v0.1",
+        "spec_hash": "5f862a0be2916b4edb7cb26173dfc8b49985e19933ae20ec04495e37da32e149"
+      }
+    },
+    {
+      "at": "2026-12-16T14:45:05+00:00",
+      "action": "seal-plan",
+      "detail": "ba5ae11cef56d974757ffbdaf3e1140f39b4cf81f217f1373ca242448262a275"
+    },
+    {
+      "at": "2026-12-16T14:45:05+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T14:45:24+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T14:45:30+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T14:45:38+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-16T14:45:38+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-16T14:45:38+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T14:48:22+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-16T14:48:22+00:00",
+        "by": "user",
+        "reference": "2026-12-16 用户：『反正也改动了，以后sdd开发完就推送』",
+        "baseline": {
+          "change": "QCK-001",
+          "version": "v0.1",
+          "spec_hash": "5f862a0be2916b4edb7cb26173dfc8b49985e19933ae20ec04495e37da32e149"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "5f862a0be2916b4edb7cb26173dfc8b49985e19933ae20ec04495e37da32e149",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-16 用户反馈：『模型在运行时……状态还是就绪，应该是空闲/繁忙吧？』",
+    "at": "2026-12-16T14:45:05+00:00",
+    "snapshot": "approvals/v0.1-5f862a0be2916b4edb7cb26173dfc8b49985e19933ae20ec04495e37da32e149.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "ba5ae11cef56d974757ffbdaf3e1140f39b4cf81f217f1373ca242448262a275",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-16T14:48:22+00:00",
+    "by": "user",
+    "reference": "2026-12-16 用户：『反正也改动了，以后sdd开发完就推送』",
+    "baseline": {
+      "change": "QCK-001",
+      "version": "v0.1",
+      "spec_hash": "5f862a0be2916b4edb7cb26173dfc8b49985e19933ae20ec04495e37da32e149"
+    }
+  }
+}

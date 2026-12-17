@@ -1,0 +1,24 @@
+{
+  "baseline": {
+    "change": "QCK-063",
+    "version": "v0.1",
+    "spec_hash": "985be73979c390366342083f60706390361f1aa9b7e4c4c7e30b3e36a6835bc7"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "移除空白实测CTX区块",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/style.css",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

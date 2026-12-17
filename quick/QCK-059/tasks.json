@@ -1,0 +1,22 @@
+{
+  "baseline": {
+    "change": "QCK-059",
+    "version": "v0.1",
+    "spec_hash": "688ec70a446882ed98e905586034e6e25ba307b0496d4ebc8ae049109fa325e6"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "移除本地添加入口来源选择",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

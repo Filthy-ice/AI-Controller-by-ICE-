@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "id": "CHG-001",
+  "title": "写章校验闭环",
+  "version": "v0.1",
+  "status": "IMPLEMENTING",
+  "kind": "feature",
+  "repos": [
+    "controller"
+  ],
+  "questions": [
+    {
+      "id": "Q-001",
+      "blocking": true,
+      "resolution": "只算硬缺口 + 事实矛盾",
+      "source": "2026-12-16 用户回复：只算硬缺口 + 事实矛盾 / 每次整章重写"
+    },
+    {
+      "id": "Q-002",
+      "blocking": true,
+      "resolution": "每次整章重写",
+      "source": "2026-12-16 用户回复：只算硬缺口 + 事实矛盾 / 每次整章重写"
+    },
+    {
+      "id": "Q-003",
+      "blocking": true,
+      "resolution": "去掉静默重写，直接弹问答",
+      "source": "2026-12-16 AskUserQuestion 用户选择"
+    },
+    {
+      "id": "Q-004",
+      "blocking": true,
+      "resolution": "模型为每条问题现给候选口径（+其他自写）",
+      "source": "2026-12-16 AskUserQuestion 用户选择"
+    },
+    {
+      "id": "Q-005",
+      "blocking": false,
+      "resolution": "手动取消即结束且本章不落盘（沿用现有丢弃口径）",
+      "source": "2026-12-16 用户原话“除非手动取消”"
+    }
+  ],
+  "history": [
+    {
+      "at": "2026-12-16T14:19:23+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-16T14:20:01+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-16T14:20:01+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-16T14:36:51+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "c5c4ad45f900e0c62df2debf0fd3329eeabde15d770bf48676e44b422b436abd",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-16 用户：『开始开发吧』（对 CHG-001@v0.1 当前版本与范围的批准）",
+        "at": "2026-12-16T14:36:51+00:00",
+        "snapshot": "approvals/v0.1-c5c4ad45f900e0c62df2debf0fd3329eeabde15d770bf48676e44b422b436abd.md",
+        "scope": "local-delivery",
+        "context_hash": "92ff99b51d7b43043c5e7275bcda25009922e6553620848a64141d50f62da009",
+        "branches": {
+          "controller": "master"
+        }
+      }
+    },
+    {
+      "at": "2026-12-16T14:38:18+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-001",
+        "version": "v0.1",
+        "spec_hash": "c5c4ad45f900e0c62df2debf0fd3329eeabde15d770bf48676e44b422b436abd"
+      }
+    },
+    {
+      "at": "2026-12-16T14:38:22+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-001",
+        "version": "v0.1",
+        "spec_hash": "c5c4ad45f900e0c62df2debf0fd3329eeabde15d770bf48676e44b422b436abd"
+      }
+    },
+    {
+      "at": "2026-12-16T14:40:00+00:00",
+      "action": "approve",
+      "detail": "更正登记分支 master→main（实际唯一分支），批准版本与 Spec 哈希不变"
+    },
+    {
+      "at": "2026-12-16T14:38:47+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-001",
+        "version": "v0.1",
+        "spec_hash": "c5c4ad45f900e0c62df2debf0fd3329eeabde15d770bf48676e44b422b436abd"
+      }
+    },
+    {
+      "at": "2026-12-16T14:38:48+00:00",
+      "action": "seal-plan",
+      "detail": "dee160928bf28c3c363a690d5cc3c865a259933f5028f16f05871d5ea5b84002"
+    },
+    {
+      "at": "2026-12-16T14:38:48+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T14:40:59+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T14:41:02+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-16T14:41:02+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-16T14:41:02+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    }
+  ],
+  "approval": {
+    "hash": "c5c4ad45f900e0c62df2debf0fd3329eeabde15d770bf48676e44b422b436abd",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-16 用户：『开始开发吧』（对 CHG-001@v0.1 当前版本与范围的批准）",
+    "at": "2026-12-16T14:36:51+00:00",
+    "snapshot": "approvals/v0.1-c5c4ad45f900e0c62df2debf0fd3329eeabde15d770bf48676e44b422b436abd.md",
+    "scope": "local-delivery",
+    "context_hash": "92ff99b51d7b43043c5e7275bcda25009922e6553620848a64141d50f62da009",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "dee160928bf28c3c363a690d5cc3c865a259933f5028f16f05871d5ea5b84002"
+}

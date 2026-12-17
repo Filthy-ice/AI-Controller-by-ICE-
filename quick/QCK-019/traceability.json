@@ -1,0 +1,30 @@
+{
+  "baseline": {
+    "change": "QCK-019",
+    "version": "v0.1",
+    "spec_hash": "c2a449c1479121b68d3aba3c592720191547d9d6543e347e71ae3b0376299787"
+  },
+  "design": [
+    {
+      "requirement": "REQ-001",
+      "section": "## REQ-001 实现与验证"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "python3",
+        "-c",
+        "s=open('crates/saobing-app/app/index.html').read(); a=s.index('data-val=\"plan\"'); b=s.index('data-val=\"outline\"'); c=s.index('data-val=\"cast\"'); assert 'data-nvplan=\"volume\"' not in s[a:b] and 'data-nvplan=\"volume\"' in s[b:c]"
+      ]
+    }
+  ]
+}

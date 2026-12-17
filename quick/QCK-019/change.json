@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "id": "QCK-019",
+  "title": "细化本卷按钮移到大纲全文子标签",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-16T17:11:57+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-16T17:11:58+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-16T17:11:58+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-16T17:11:58+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "c2a449c1479121b68d3aba3c592720191547d9d6543e347e71ae3b0376299787",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户：细化本卷放在大纲里",
+        "at": "2026-12-16T17:11:58+00:00",
+        "snapshot": "approvals/v0.1-c2a449c1479121b68d3aba3c592720191547d9d6543e347e71ae3b0376299787.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-16T17:11:58+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-019",
+        "version": "v0.1",
+        "spec_hash": "c2a449c1479121b68d3aba3c592720191547d9d6543e347e71ae3b0376299787"
+      }
+    },
+    {
+      "at": "2026-12-16T17:11:58+00:00",
+      "action": "seal-plan",
+      "detail": "f4ae058cd9119feb74c1e56fe0ce73bb68169a0e0c8a08a047fe180c4fff36c7"
+    },
+    {
+      "at": "2026-12-16T17:11:58+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T17:11:58+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T17:11:58+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-16T17:11:58+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T18:15:33+00:00",
+      "action": "replan",
+      "detail": "2026-12-17 测试修复后代码变动，重新回归并更新证据"
+    },
+    {
+      "at": "2026-12-16T18:15:33+00:00",
+      "action": "seal-plan",
+      "detail": "f4ae058cd9119feb74c1e56fe0ce73bb68169a0e0c8a08a047fe180c4fff36c7"
+    },
+    {
+      "at": "2026-12-16T18:15:33+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-16T18:15:33+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-16T18:15:33+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-16T18:15:34+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-16T18:15:34+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户「批准，推送」",
+        "baseline": {
+          "change": "QCK-019",
+          "version": "v0.1",
+          "spec_hash": "c2a449c1479121b68d3aba3c592720191547d9d6543e347e71ae3b0376299787"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "c2a449c1479121b68d3aba3c592720191547d9d6543e347e71ae3b0376299787",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户：细化本卷放在大纲里",
+    "at": "2026-12-16T17:11:58+00:00",
+    "snapshot": "approvals/v0.1-c2a449c1479121b68d3aba3c592720191547d9d6543e347e71ae3b0376299787.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "f4ae058cd9119feb74c1e56fe0ce73bb68169a0e0c8a08a047fe180c4fff36c7",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-16T18:15:34+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户「批准，推送」",
+    "baseline": {
+      "change": "QCK-019",
+      "version": "v0.1",
+      "spec_hash": "c2a449c1479121b68d3aba3c592720191547d9d6543e347e71ae3b0376299787"
+    }
+  }
+}

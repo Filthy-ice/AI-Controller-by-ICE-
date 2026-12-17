@@ -1,0 +1,30 @@
+{
+  "events": [
+    {
+      "at": "2026-12-17T13:25:02+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "21e7c1308a4f4b58d580cf626a9d16140385ece6",
+        "tree_hash": "05c82603a271fc9db35c37e46d85bb68602fcde7d2dedc9008e9c54f83a9377c",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-055",
+        "version": "v0.1",
+        "spec_hash": "b0b5a6af950d6bb1958f5bc835e609341115141ac2c28ed15be2d0a2483ba80e"
+      },
+      "plan_hash": "3321e09971b5f906911090069ac7da1b0df9ce9d6d5c147e877c9d8db1f45f42",
+      "result": "passed",
+      "summary": "argv=[\"node\", \"--check\", \"crates/saobing-app/app/dialog.js\"] exit=0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+  ]
+}

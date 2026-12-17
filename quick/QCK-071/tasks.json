@@ -1,0 +1,22 @@
+{
+  "baseline": {
+    "change": "QCK-071",
+    "version": "v0.1",
+    "spec_hash": "3b68eb906abb79506099bca75197f8f68178c90ab7d4bc991b1f5cbd9bfbea59"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "远程模型表文字居中",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

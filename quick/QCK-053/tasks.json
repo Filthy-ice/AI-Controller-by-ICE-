@@ -1,0 +1,26 @@
+{
+  "baseline": {
+    "change": "QCK-053",
+    "version": "v0.1",
+    "spec_hash": "48557d7c6ea91c3a6e67b51659f6566eb3f3c8bfb9d7bbbd96ebbe58dea9c571"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "厂商下拉带Logo与模型下拉自动获取",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/dialog.js",
+        "crates/saobing-app/app/style.css",
+        "crates/saobing-core/src/remote.rs"
+      ]
+    }
+  ]
+}
