@@ -1,0 +1,26 @@
+{
+  "baseline": {
+    "change": "QCK-102",
+    "version": "v0.1",
+    "spec_hash": "18f59d3b14a9f627fa0dfb1ca23e7bc779c7eab85d3806f536e947350c7d1261"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "彻底删除不回档人物表并补全导入档案",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n01.rs",
+        "crates/saobing-core/src/cast.rs",
+        "crates/saobing-core/src/novel/n08.rs"
+      ]
+    }
+  ]
+}

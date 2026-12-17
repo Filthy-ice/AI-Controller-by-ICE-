@@ -114,7 +114,7 @@ pub fn novel_cast_on_delete(name: &str, hard: bool, drop: Option<bool>) -> Strin
     let d_prefix = format!("{}{}", abs_d.to_string_lossy(), std::path::MAIN_SEPARATOR);
     let imported = py_truthy(novel_meta(name).get("imported").unwrap_or(&Value::Null))
         || !abs_anchor.to_string_lossy().starts_with(&d_prefix);
-    if drop == Some(true) {
+    if drop == Some(true) || (drop.is_none() && hard) {
         let say;
         if !fnp.is_file() {
             say = "人物关系表：这本书还没有表，没什么可删的".to_string();

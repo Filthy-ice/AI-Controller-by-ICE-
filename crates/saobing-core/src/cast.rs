@@ -4118,6 +4118,137 @@ pub fn fill_sex_from_card(cast: &Value, card_txt: &str) -> Value {
     Value::Object(out)
 }
 
+fn tchar_take(s: &str, n: usize) -> String {
+    s.chars().take(n).collect()
+}
+
+const PROFILE_FILL_Q: &str = "下面是一个小说人物表里缺少年龄或性别的角色，以及本书的人物状态卡和续写蓝图。\n\
+任务：根据这些资料，推断每个角色在**原书出场时**的性别和年龄；只补缺的，不要改已有值的角色。\n\
+规则：\n\
+1. 性别写「男」或「女」；原文/资料没直说时按称呼、代词、身份、亲属关系推断，完全无依据写「不详」。\n\
+2. 年龄写原书出场时年龄或约数/范围（如「约30岁」「16-18岁」）；可根据辈分、亲属关系、学校/工作阶段、时间跨度等推断；不要编造精确事实，完全无依据写「不详」。\n\
+3. 优先参考人物状态卡和续写蓝图里写到的年龄、辈分、人物成长时间线；蓝图里的年龄可与原书出场年龄对应推回。\n\
+4. 只输出 JSON 数组，第一个字符就是 [，不要解释，不要写 JSON 以外的字：\n\
+[{\"姓名\":\"标准名\",\"性别\":\"男|女\",\"年龄\":\"约30岁/16-18岁/不详\"}]\n\n\
+【缺档案角色】\n__PEOPLE__\n\n【人物状态卡】\n__CARD__\n\n【续写蓝图】\n__BP__";
+
+fn clean_profile_age(raw: &str) -> String {
+    let x = raw.trim();
+    if x.is_empty() || matches!(x, "不详" | "未知" | "不明" | "?" | "？") {
+        return String::new();
+    }
+    if let Some(inner) = x.strip_prefix("不详（").and_then(|z| z.strip_suffix('）')) {
+        let head = inner.split(['，', ',']).next().unwrap_or("").trim();
+        return if head.contains('岁') { cast_short(head, 16) } else { String::new() };
+    }
+    let y = x.split('（').next().unwrap_or(x).trim();
+    if y.is_empty() || matches!(y, "不详" | "未知" | "不明") {
+        return String::new();
+    }
+    cast_short(y, 16)
+}
+
+/// 用人物状态卡 + 续写蓝图让模型补齐人物表里空着的性别/年龄（只补空，不覆盖）。
+pub fn novel_cast_fill_profiles(
+    novel_root: &Path,
+    style_root: &Path,
+    name: &str,
+    port: u16,
+    model: &str,
+    progress: &mut dyn FnMut(&str, f64),
+) -> (bool, String) {
+    let Some(a) = anchor(novel_root, style_root, name) else {
+        return (false, format!("找不到《{name}》这本书，人物表没处补档案"));
+    };
+    let Some(mut cast) = load(style_root, &a) else {
+        return (true, String::new());
+    };
+    let missing: Vec<Value> = arr(&cast, "people")
+        .iter()
+        .filter(|p| {
+            let nm = s(p, "name");
+            !nm.trim().is_empty() && (norm_sex(&s(p, "sex")).is_empty() || s(p, "age").trim().is_empty())
+        })
+        .cloned()
+        .collect();
+    if missing.is_empty() {
+        return (true, String::new());
+    }
+    let d = novel::book_dir(novel_root, name);
+    let card_txt = novel::read(&d.join("人物状态.md"));
+    let bp_txt = novel::read(&d.join("续写蓝图.md"));
+    if card_txt.trim().is_empty() && bp_txt.trim().is_empty() {
+        return (true, String::new());
+    }
+    let people_ctx = missing
+        .iter()
+        .map(|p| {
+            let sx = s(p, "sex").trim().to_string();
+            let ag = s(p, "age").trim().to_string();
+            format!(
+                "{}｜现状性别：{}｜现状年龄：{}｜身份：{}｜别称：{}",
+                s(p, "name"),
+                if sx.is_empty() { "空".to_string() } else { sx },
+                if ag.is_empty() { "空".to_string() } else { ag },
+                s(p, "kind"),
+                str_arr(p, "aliases").join("、")
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    let q = PROFILE_FILL_Q
+        .replace("__PEOPLE__", &people_ctx)
+        .replace("__CARD__", &tchar_take(&card_txt, 7000))
+        .replace("__BP__", &tchar_take(&bp_txt, 7000));
+    progress("人物表：正在按人物状态卡和续写蓝图补全年龄/性别…", 0.5);
+    let r = match novel::chat_opt(port, &q, CAST_SYS, 2048, 0.1, model, semantic_opts()) {
+        Ok(r) => r,
+        Err(e) => return (false, format!("补全年龄/性别模型调用失败：{e}")),
+    };
+    let items = json_objs(&r.text);
+    if items.is_empty() {
+        return (false, format!("补全年龄/性别没按 JSON 回：{}", r.text.trim().chars().take(60).collect::<String>()));
+    }
+    let mut notes: Vec<String> = Vec::new();
+    let Some(ppl) = cast.get_mut("people").and_then(Value::as_array_mut) else {
+        return (true, String::new());
+    };
+    for it in items {
+        let raw_nm = s(&it, "姓名");
+        let nm0 = cast_short(&raw_nm, 12);
+        if nm0.is_empty() {
+            continue;
+        }
+        let Some(p) = ppl.iter_mut().find(|p| {
+            let pn = cast_short(&s(p, "name"), 12);
+            pn == nm0 || str_arr(p, "aliases").iter().any(|x| cast_short(x, 12) == nm0)
+        }) else { continue };
+        let mut bits: Vec<String> = Vec::new();
+        let sx = norm_sex(&s(&it, "性别"));
+        if !sx.is_empty() && norm_sex(&s(p, "sex")).is_empty() {
+            p["sex"] = json!(sx);
+            bits.push(format!("性别={sx}"));
+        }
+        let age = clean_profile_age(&s(&it, "年龄"));
+        if !age.is_empty() && s(p, "age").trim().is_empty() {
+            p["age"] = json!(age);
+            bits.push(format!("年龄={age}"));
+        }
+        if !bits.is_empty() {
+            notes.push(format!("{}（{}）", s(p, "name"), bits.join("，")));
+        }
+    }
+    if notes.is_empty() {
+        return (true, String::new());
+    }
+    if let Err(e) = save(style_root, &a, &cast) {
+        return (false, format!("补全档案写盘失败：{e}"));
+    }
+    progress("人物表：年龄/性别档案已保存", 1.0);
+    let msg = format!("补全年龄/性别：{}", notes.iter().take(16).cloned().collect::<Vec<_>>().join("；"));
+    (true, msg)
+}
+
 /// 新补进人物表的人从人物状态卡补全档案：性别 / 年龄 / 身份 / 缺的别称（只补空的，不覆盖已有）。
 pub fn fill_profile_from_card(cast: &Value, card_txt: &str) -> (Vec<String>, Value) {
     let mut blocks: Vec<(String, String, String, String)> = Vec::new();
@@ -4170,9 +4301,9 @@ pub fn fill_profile_from_card(cast: &Value, card_txt: &str) -> (Vec<String>, Val
         }
         let Some((ft, _, fage, fident)) = blocks.iter().find(|(t, _, _, _)| names.iter().any(|x| cast_short(t, 12) == *x)) else { continue };
         let mut changed = false;
-        if s(p, "sex").trim().is_empty() && (ft.is_empty() || true) {
-            if let Some((_, g, _, _)) = blocks.iter().find(|(t, g, _, _)| names.iter().any(|x| cast_short(t, 12) == *x) && (g == "男" || g == "女")) {
-                p["sex"] = json!(g);
+        if s(p, "sex").trim().is_empty() {
+            if let Some((_, g, _, _)) = blocks.iter().find(|(t, g, _, _)| names.iter().any(|x| cast_short(t, 12) == *x) && !norm_sex(g).is_empty()) {
+                p["sex"] = json!(norm_sex(g));
                 changed = true;
             }
         }
@@ -6486,6 +6617,11 @@ pub fn novel_cast_reconcile_card(novel_root: &Path, style_root: &Path, name: &st
         notes.push(format!("称呼方向摆正：{}", n.join("；")));
     }
     cast = fill_sex_from_card(&cast, &card_txt);
+    let (pm, cpm) = fill_profile_from_card(&cast, &card_txt);
+    cast = cpm;
+    if !pm.is_empty() {
+        notes.push(pm.join("；"));
+    }
     let (kg, ckg) = fix_kinds_gender(&cast);
     cast = ckg;
     if !kg.is_empty() {
@@ -7045,6 +7181,20 @@ mod cast_patch_tests {
         let out = fill_sex_from_card(&base, card);
         assert_eq!(out["people"][0]["sex"], "男"); // 已有不覆盖
         assert_eq!(out["people"][2]["sex"], "男"); // 空值补上
+    }
+
+    #[test]
+    fn fill_profile_from_card_fills_age_and_sex() {
+        let base = json!({"people": [
+            {"name": "张三", "sex": "", "aliases": [], "kinds": [], "age": "", "n": 1},
+            {"name": "王五", "sex": "", "aliases": [], "kinds": [], "age": "", "n": 1}
+        ], "edges": []});
+        let card = "# 人物状态\n\n## 张三\n- 性别：男性\n- 年龄：约30岁（推断）\n- 身份：老师\n\n## 王五\n- 性别：女\n- 年龄：16-18岁\n";
+        let (_notes, out) = fill_profile_from_card(&base, card);
+        assert_eq!(out["people"][0]["sex"], "男");
+        assert_eq!(out["people"][0]["age"], "约30岁");
+        assert_eq!(out["people"][1]["sex"], "女");
+        assert_eq!(out["people"][1]["age"], "16-18岁");
     }
 
     #[test]
