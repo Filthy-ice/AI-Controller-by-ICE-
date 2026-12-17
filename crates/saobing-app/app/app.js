@@ -343,9 +343,9 @@ async function openSettings() {
     </div>
     <div class="set-sec">
       <div class="set-title">目录</div>
-      <div class="set-row"><div class="mono small set-path">${esc(s.config_dir)}</div><button class="ibtn ibtn-sm" data-open-dir="${esc(s.config_dir)}" data-tip="打开配置目录" title="打开配置目录">${ICONS.dir}</button></div>
-      <div class="set-row"><div class="mono small set-path">${esc(s.data_dir)}</div><button class="ibtn ibtn-sm" data-open-dir="${esc(s.data_dir)}" data-tip="打开数据目录" title="打开数据目录">${ICONS.dir}</button></div>
-      <div class="set-row"><div class="mono small set-path">${esc(s.download_dir)}</div><button class="ibtn ibtn-sm" data-open-dir="${esc(s.download_dir)}" data-tip="打开下载目录" title="打开下载目录">${ICONS.dir}</button></div>
+      <div class="set-row"><div><div class="mono small set-path">${esc(s.config_dir)}</div><div class="dir-note">配置目录：主题、自启/托盘、作品根目录、远程模型与加密密钥、模型列表缓存</div></div><button class="ibtn ibtn-sm" data-open-dir="${esc(s.config_dir)}" data-tip="打开配置目录" title="打开配置目录">${ICONS.dir}</button></div>
+      <div class="set-row"><div><div class="mono small set-path">${esc(s.data_dir)}</div><div class="dir-note">运行数据：软件日志、运行状态、实测 CTX 档案、回收站留底</div></div><button class="ibtn ibtn-sm" data-open-dir="${esc(s.data_dir)}" data-tip="打开数据目录" title="打开数据目录">${ICONS.dir}</button></div>
+      <div class="set-row"><div><div class="mono small set-path">${esc(s.download_dir)}</div><div class="dir-note">下载目录：安装向导和组件下载的默认保存位置</div></div><button class="ibtn ibtn-sm" data-open-dir="${esc(s.download_dir)}" data-tip="打开下载目录" title="打开下载目录">${ICONS.dir}</button></div>
     </div>
     <div class="set-sec">
       <div class="set-title">关于</div>

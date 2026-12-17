@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-098",
+    "version": "v0.1",
+    "spec_hash": "de4dd9ca9967bc46032187602e8bed430e78123c5c26341dc990a227921274a8"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "设置目录栏补充浅灰色用途说明",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

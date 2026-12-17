@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-098",
+  "title": "设置目录栏补充浅灰色用途说明",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T16:29:49+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T16:29:49+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T16:29:49+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T16:29:50+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "de4dd9ca9967bc46032187602e8bed430e78123c5c26341dc990a227921274a8",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-18 用户要求用浅灰色写明设置目录用途",
+        "at": "2026-12-17T16:29:50+00:00",
+        "snapshot": "approvals/v0.1-de4dd9ca9967bc46032187602e8bed430e78123c5c26341dc990a227921274a8.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T16:29:50+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-098",
+        "version": "v0.1",
+        "spec_hash": "de4dd9ca9967bc46032187602e8bed430e78123c5c26341dc990a227921274a8"
+      }
+    },
+    {
+      "at": "2026-12-17T16:29:50+00:00",
+      "action": "seal-plan",
+      "detail": "73aa6b0c78a0c67a4edbc89a5ee7d104e62dd88162637b87e9605f1726e5bb58"
+    },
+    {
+      "at": "2026-12-17T16:29:51+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T16:29:51+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T16:29:53+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T16:29:53+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T16:29:54+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T16:29:54+00:00",
+        "by": "user",
+        "reference": "2026-12-18 用户要求用浅灰色写明设置目录用途",
+        "baseline": {
+          "change": "QCK-098",
+          "version": "v0.1",
+          "spec_hash": "de4dd9ca9967bc46032187602e8bed430e78123c5c26341dc990a227921274a8"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "de4dd9ca9967bc46032187602e8bed430e78123c5c26341dc990a227921274a8",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-18 用户要求用浅灰色写明设置目录用途",
+    "at": "2026-12-17T16:29:50+00:00",
+    "snapshot": "approvals/v0.1-de4dd9ca9967bc46032187602e8bed430e78123c5c26341dc990a227921274a8.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "73aa6b0c78a0c67a4edbc89a5ee7d104e62dd88162637b87e9605f1726e5bb58",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T16:29:54+00:00",
+    "by": "user",
+    "reference": "2026-12-18 用户要求用浅灰色写明设置目录用途",
+    "baseline": {
+      "change": "QCK-098",
+      "version": "v0.1",
+      "spec_hash": "de4dd9ca9967bc46032187602e8bed430e78123c5c26341dc990a227921274a8"
+    }
+  }
+}

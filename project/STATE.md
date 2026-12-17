@@ -106,3 +106,4 @@
 | [QCK-095](../quick/QCK-095/spec.md) | v0.1 | ACCEPTED | 小说完结归档与列表回档 |
 | [QCK-096](../quick/QCK-096/spec.md) | v0.1 | ACCEPTED | 浅色主题对比度与模型行状态按钮修正 |
 | [QCK-097](../quick/QCK-097/spec.md) | v0.1 | ACCEPTED | 跟随系统主题改为后端检测并自动同步 |
+| [QCK-098](../quick/QCK-098/spec.md) | v0.1 | ACCEPTED | 设置目录栏补充浅灰色用途说明 |

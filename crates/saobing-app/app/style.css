@@ -668,6 +668,7 @@ table td.num, table th.num { text-align: center; }
 .set-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 7px 0; cursor: pointer; }
 .set-label { font-size: 13px; color: var(--txt); }
 .set-path { word-break: break-all; color: var(--dim); line-height: 1.5; }
+.dir-note { margin-top: 2px; font-size: 11.5px; color: var(--faint); line-height: 1.5; }
 .set-row input[type=checkbox] { width: 18px; height: 18px; flex: none; }
 .seg { display: flex; gap: 6px; }
 .ibtn.on { color: #041019; background: linear-gradient(135deg, var(--cyan-2), var(--blue)); border-color: rgba(34, 211, 238, 0.55); box-shadow: 0 0 14px rgba(34, 211, 238, 0.25); }
