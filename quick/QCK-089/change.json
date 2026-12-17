@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-089",
+  "title": "关系图双击人物框聚焦相关关系",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T16:06:15+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T16:06:15+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T16:06:15+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T16:06:15+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "32ecd5090c13047d9894a2a0f4404e37111dcdf55147eb329b4560c82cf775ad",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户要求关系图双击人物框聚焦该人物关系并虚化其他",
+        "at": "2026-12-17T16:06:15+00:00",
+        "snapshot": "approvals/v0.1-32ecd5090c13047d9894a2a0f4404e37111dcdf55147eb329b4560c82cf775ad.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T16:06:15+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-089",
+        "version": "v0.1",
+        "spec_hash": "32ecd5090c13047d9894a2a0f4404e37111dcdf55147eb329b4560c82cf775ad"
+      }
+    },
+    {
+      "at": "2026-12-17T16:06:16+00:00",
+      "action": "seal-plan",
+      "detail": "8bbfa73c67de79aa7133489b5db20d6c61a1b1b3a5aa784240a7499dc413be32"
+    },
+    {
+      "at": "2026-12-17T16:06:16+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T16:06:16+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T16:06:19+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T16:06:19+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T16:06:20+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T16:06:20+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户要求关系图双击人物框聚焦该人物关系并虚化其他",
+        "baseline": {
+          "change": "QCK-089",
+          "version": "v0.1",
+          "spec_hash": "32ecd5090c13047d9894a2a0f4404e37111dcdf55147eb329b4560c82cf775ad"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "32ecd5090c13047d9894a2a0f4404e37111dcdf55147eb329b4560c82cf775ad",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户要求关系图双击人物框聚焦该人物关系并虚化其他",
+    "at": "2026-12-17T16:06:15+00:00",
+    "snapshot": "approvals/v0.1-32ecd5090c13047d9894a2a0f4404e37111dcdf55147eb329b4560c82cf775ad.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "8bbfa73c67de79aa7133489b5db20d6c61a1b1b3a5aa784240a7499dc413be32",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T16:06:20+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户要求关系图双击人物框聚焦该人物关系并虚化其他",
+    "baseline": {
+      "change": "QCK-089",
+      "version": "v0.1",
+      "spec_hash": "32ecd5090c13047d9894a2a0f4404e37111dcdf55147eb329b4560c82cf775ad"
+    }
+  }
+}

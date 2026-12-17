@@ -1,0 +1,25 @@
+{
+  "baseline": {
+    "change": "QCK-089",
+    "version": "v0.1",
+    "spec_hash": "32ecd5090c13047d9894a2a0f4404e37111dcdf55147eb329b4560c82cf775ad"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "关系图双击聚焦相关关系",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/dialog.js",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

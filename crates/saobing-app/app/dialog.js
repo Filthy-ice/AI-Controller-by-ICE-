@@ -235,14 +235,18 @@ function runBuiltin(key, ctx) {
       zoomAt(zoom * (ev.deltaY < 0 ? 1.12 : 1 / 1.12), ev.clientX, ev.clientY);
     }, { passive: false });
     let drag = null;
+    let dragMoved = false;
     stage.addEventListener('mousedown', (ev) => {
       if (ev.button !== 0) return;
+      if (ev.target && ev.target.closest && ev.target.closest('.cg-node')) return;
+      dragMoved = false;
       drag = { x: ev.clientX, y: ev.clientY, left: stage.scrollLeft, top: stage.scrollTop };
       stage.classList.add('dragging');
       ev.preventDefault();
     });
     window.addEventListener('mousemove', (ev) => {
       if (!drag) return;
+      if (Math.abs(ev.clientX - drag.x) > 2 || Math.abs(ev.clientY - drag.y) > 2) dragMoved = true;
       stage.scrollLeft = drag.left - (ev.clientX - drag.x);
       stage.scrollTop = drag.top - (ev.clientY - drag.y);
     });
@@ -250,6 +254,47 @@ function runBuiltin(key, ctx) {
       if (!drag) return;
       drag = null;
       stage.classList.remove('dragging');
+    });
+    const nodeEls = [...svg.querySelectorAll('.cg-node')];
+    const edgeEls = [...svg.querySelectorAll('.cg-edge')];
+    const labelEls = [...svg.querySelectorAll('.cg-lbl-g')];
+    let focusId = null;
+    const applyFocus = (id) => {
+      if (id && id === focusId) focusId = null;
+      else focusId = id || null;
+      const near = new Set();
+      if (focusId) {
+        near.add(focusId);
+        for (const ed of edgeEls) {
+          if (ed.dataset.a === focusId) near.add(ed.dataset.b);
+          if (ed.dataset.b === focusId) near.add(ed.dataset.a);
+        }
+      }
+      nodeEls.forEach((el) => {
+        const on = el.dataset.id || '';
+        el.classList.toggle('is-focus', !!focusId && on === focusId);
+        el.classList.toggle('is-dim', !!focusId && !near.has(on));
+      });
+      edgeEls.forEach((el) => {
+        const keep = !!focusId && near.has(el.dataset.a || '') && near.has(el.dataset.b || '');
+        el.classList.toggle('is-dim', !!focusId && !keep);
+      });
+      labelEls.forEach((el) => {
+        const keep = !!focusId && near.has(el.dataset.a || '') && near.has(el.dataset.b || '');
+        el.classList.toggle('is-dim', !!focusId && !keep);
+      });
+    };
+    svg.addEventListener('dblclick', (ev) => {
+      const node = ev.target && ev.target.closest ? ev.target.closest('.cg-node') : null;
+      if (!node) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      applyFocus(node.dataset.id || '');
+    });
+    stage.addEventListener('click', (ev) => {
+      if (dragMoved) { dragMoved = false; return; }
+      if (ev.target && ev.target.closest && ev.target.closest('.cg-node')) return;
+      if (focusId) applyFocus(null);
     });
     setTimeout(fit, 30);
   } else if (key === 'skill_pick') {

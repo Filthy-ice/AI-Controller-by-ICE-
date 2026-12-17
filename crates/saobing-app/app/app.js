@@ -3578,7 +3578,7 @@ function castGraphSvg(src, centerName) {
       samples.push({ x: u * u * p1.x + 2 * u * t * qx + t * t * p2.x, y: u * u * p1.y + 2 * u * t * qy + t * t * p2.y });
     }
     renderedEdges.push({ e, p1, p2, qx, qy, samples });
-    edgeEls.push(`<path class="cg-edge" d="${d}" marker-end="url(#cg-arrow)"/>`);
+    edgeEls.push(`<path class="cg-edge" data-a="${esc(e.from)}" data-b="${esc(e.to)}" d="${d}" marker-end="url(#cg-arrow)"/>`);
   }
   for (let ei = 0; ei < renderedEdges.length; ei++) {
     const { e, p1, p2, qx, qy } = renderedEdges[ei];
@@ -3621,12 +3621,13 @@ function castGraphSvg(src, centerName) {
       }
       if (best && best.score === 0) break;
     }
-    labels.push({ x: best.r.x, y: best.r.y, w: lw, h: lh, text: label, cx: best.cx, cy: best.cy });
+    labels.push({ x: best.r.x, y: best.r.y, w: lw, h: lh, text: label, cx: best.cx, cy: best.cy, a: e.from, b: e.to });
   }
   const p = [];
   for (const r of ringMarks) p.push(`<circle class="cg-ring" cx="${cPos.x.toFixed(1)}" cy="${cPos.y.toFixed(1)}" r="${r.toFixed(1)}"/>`);
   p.push(...edgeEls);
   for (const n of list) {
+    p.push(`<g class="cg-node" data-id="${esc(n.id)}">`);
     p.push(`<rect class="cg-box" x="${n.x.toFixed(1)}" y="${n.y.toFixed(1)}" width="${n.w.toFixed(1)}" height="${n.h}" rx="9"/>`);
     if (n.sub) {
       p.push(`<text class="cg-name" x="${(n.x + n.w / 2).toFixed(1)}" y="${(n.y + 21).toFixed(1)}" text-anchor="middle">${esc(n.name)}</text>`);
@@ -3634,10 +3635,13 @@ function castGraphSvg(src, centerName) {
     } else {
       p.push(`<text class="cg-name" x="${(n.x + n.w / 2).toFixed(1)}" y="${(n.y + 22).toFixed(1)}" text-anchor="middle">${esc(n.name)}</text>`);
     }
+    p.push('</g>');
   }
   for (const l of labels) {
+    p.push(`<g class="cg-lbl-g" data-a="${esc(l.a)}" data-b="${esc(l.b)}">`);
     p.push(`<rect class="cg-lbl-bg" x="${l.x.toFixed(1)}" y="${l.y.toFixed(1)}" width="${l.w.toFixed(1)}" height="${l.h}" rx="9"/>`);
     p.push(`<text class="cg-lbl" x="${l.cx.toFixed(1)}" y="${(l.cy + 4).toFixed(1)}" text-anchor="middle">${esc(l.text)}</text>`);
+    p.push('</g>');
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(W)}" height="${Math.ceil(H)}" viewBox="0 0 ${Math.ceil(W)} ${Math.ceil(H)}"><defs><marker id="cg-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="cg-arrowhead"/></marker></defs>${p.join('')}</svg>`;
 }
@@ -3691,7 +3695,7 @@ async function onCastRowAct(act) {
         <button type="button" class="btn-ghost small" data-gzoom="in" title="放大">＋</button>
         <button type="button" class="btn-ghost small" data-gzoom="fit" title="缩放到适应窗口">适应窗口</button>
         <button type="button" class="btn-ghost small" data-gzoom="100" title="恢复 100%">100%</button>
-        <span class="hint small">Ctrl+滚轮缩放 · 按住拖动平移</span>
+        <span class="hint small">Ctrl+滚轮缩放 · 按住拖动平移 · 双击人物只看相关关系</span>
       </div>
       <div class="cast-graph graph-stage" id="g_stage">${svg}</div>
     </div>`;
