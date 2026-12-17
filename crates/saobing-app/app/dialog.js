@@ -155,20 +155,37 @@ function runBuiltin(key, ctx) {
   const body = ctx.body, call = ctx.call, emit = ctx.emit;
   if (key === 'settings') {
     const themeBtns = [...body.querySelectorAll('[data-theme-set]')];
-    const setDlgTheme = (v) => {
-      const dark = v === 'dark' || (v === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    const resolveDlgSys = async () => {
+      try {
+        const r = await call('system_theme_get', {});
+        if (r && r.ok && (r.theme === 'light' || r.theme === 'dark')) return r.theme;
+      } catch (e) {}
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     };
+    const setDlgTheme = async (v) => {
+      const eff = v === 'system' ? await resolveDlgSys() : (v === 'light' ? 'light' : 'dark');
+      document.documentElement.dataset.theme = eff;
+      document.documentElement.style.colorScheme = eff;
+    };
+    let selectedTheme = (themeBtns.find((x) => x.classList.contains('on')) || {}).dataset?.themeSet || '';
     themeBtns.forEach((b) => b.addEventListener('click', async () => {
       const v = b.dataset.themeSet;
       const r = await call('settings_set', { key: 'theme', value: v });
       if (r.ok) {
+        selectedTheme = v;
         themeBtns.forEach((x) => x.classList.toggle('on', x === b));
-        setDlgTheme(v);
+        await setDlgTheme(v);
         emit('theme', { value: v });
       } else emit('toast', { msg: r.msg, ok: false });
     }));
+    setInterval(async () => {
+      if (selectedTheme !== 'system') return;
+      const eff = await resolveDlgSys();
+      if (selectedTheme === 'system' && document.documentElement.dataset.theme !== eff) {
+        document.documentElement.dataset.theme = eff;
+        document.documentElement.style.colorScheme = eff;
+      }
+    }, 2000);
     const auto = body.querySelector('#set-autostart');
     if (auto) auto.addEventListener('change', async () => {
       const r = await call('settings_set', { key: 'autostart', value: auto.checked });

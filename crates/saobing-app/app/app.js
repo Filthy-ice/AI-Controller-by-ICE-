@@ -274,9 +274,19 @@ function applyIconButtons() {
   });
 }
 let currentTheme = 'system';
+let themeApplySeq = 0;
 const sysDarkMql = window.matchMedia('(prefers-color-scheme: dark)');
-function applyTheme(theme) {
-  const eff = theme === 'system' ? (sysDarkMql.matches ? 'dark' : 'light') : theme;
+async function resolveSystemTheme() {
+  try {
+    const r = await call('system_theme_get', {});
+    if (r && r.ok && (r.theme === 'light' || r.theme === 'dark')) return r.theme;
+  } catch (e) {}
+  return sysDarkMql.matches ? 'dark' : 'light';
+}
+async function applyTheme(theme) {
+  const seq = ++themeApplySeq;
+  const eff = theme === 'system' ? await resolveSystemTheme() : (theme === 'light' ? 'light' : 'dark');
+  if (seq !== themeApplySeq) return;
   document.documentElement.dataset.theme = eff;
   document.documentElement.style.colorScheme = eff;
   call('window_theme_set', { theme: eff }).catch(() => {});
@@ -292,6 +302,11 @@ async function initSettings() {
     applyTheme(currentTheme);
   } catch (e) {}
   sysDarkMql.addEventListener('change', () => { if (currentTheme === 'system') applyTheme('system'); });
+  setInterval(async () => {
+    if (currentTheme !== 'system') return;
+    const eff = await resolveSystemTheme();
+    if (currentTheme === 'system' && document.documentElement.dataset.theme !== eff) applyTheme('system');
+  }, 2000);
 }
 async function openSettings() {
   const s = await call('settings_get', {});

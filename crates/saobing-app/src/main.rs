@@ -212,7 +212,7 @@ fn dialog_cmd(app: &tauri::AppHandle, name: &str, p: serde_json::Value) -> serde
 fn is_desktop_local(name: &str, p: &serde_json::Value) -> bool {
     let op = p["op"].as_str().unwrap_or("");
     match name {
-        "open_url" | "open_path" | "style_dir_open" | "cast_dir_open" | "file_pick" => true,
+        "open_url" | "open_path" | "style_dir_open" | "cast_dir_open" | "file_pick" | "system_theme_get" => true,
         "comfy_act" => op == "open",
         "opencode_act" => matches!(op, "web-open" | "terminal" | "trash-open"),
         "st_act" => op == "open",

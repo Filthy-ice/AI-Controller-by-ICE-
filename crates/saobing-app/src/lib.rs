@@ -35,6 +35,7 @@ pub fn dispatch(name: &str, p: Value) -> Value {
         "engines_view" => engines_view(),
         "settings_get" => settings_get(),
         "settings_set" => settings_set(&p),
+        "system_theme_get" => system_theme_get(),
         "engine_check" => engine_check(&p),
         "engine_remove" => engine_remove(&p),
         "service_stop" => from_pair(srv::stop(&Paths::detect(), p["port"].as_u64().unwrap_or(0) as u16)),
@@ -1108,6 +1109,31 @@ fn settings_get() -> Value {
         "home": cfg.home.display().to_string(),
         "version": env!("CARGO_PKG_VERSION"),
     })
+}
+
+fn gsettings_text(schema: &str, key: &str) -> String {
+    std::process::Command::new("gsettings")
+        .args(["get", schema, key])
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().trim_matches('\'').trim().to_string())
+        .unwrap_or_default()
+}
+
+fn system_theme_get() -> Value {
+    let cs = gsettings_text("org.gnome.desktop.interface", "color-scheme").to_lowercase();
+    let gtk = gsettings_text("org.gnome.desktop.interface", "gtk-theme").to_lowercase();
+    let theme = if cs.contains("prefer-dark") || cs == "dark" {
+        "dark"
+    } else if cs.contains("prefer-light") || cs == "light" {
+        "light"
+    } else if gtk.contains("dark") {
+        "dark"
+    } else {
+        "light"
+    };
+    json!({"ok": true, "theme": theme, "color_scheme": cs, "gtk_theme": gtk})
 }
 
 fn settings_set(p: &Value) -> Value {
