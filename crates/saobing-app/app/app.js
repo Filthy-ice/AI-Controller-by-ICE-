@@ -3643,7 +3643,7 @@ function castGraphSvg(src, centerName) {
     p.push(`<text class="cg-lbl" x="${l.cx.toFixed(1)}" y="${(l.cy + 4).toFixed(1)}" text-anchor="middle">${esc(l.text)}</text>`);
     p.push('</g>');
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(W)}" height="${Math.ceil(H)}" viewBox="0 0 ${Math.ceil(W)} ${Math.ceil(H)}"><defs><marker id="cg-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="cg-arrowhead"/></marker></defs>${p.join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(W)}" height="${Math.ceil(H)}" viewBox="0 0 ${Math.ceil(W)} ${Math.ceil(H)}" data-center-id="${esc(center.id)}"><defs><marker id="cg-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="cg-arrowhead"/></marker></defs>${p.join('')}</svg>`;
 }
 
 async function onCastRowAct(act) {

@@ -301,6 +301,8 @@ function runBuiltin(key, ctx) {
       if (focusId) selectedId = focusId;
       renderState();
     };
+    const initFocus = svg.dataset.centerId || '';
+    if (initFocus) applyFocus(initFocus);
     svg.addEventListener('click', (ev) => {
       const node = ev.target && ev.target.closest ? ev.target.closest('.cg-node') : null;
       if (!node) return;
