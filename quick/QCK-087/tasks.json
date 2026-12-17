@@ -1,0 +1,25 @@
+{
+  "baseline": {
+    "change": "QCK-087",
+    "version": "v0.1",
+    "spec_hash": "9d1d35debe255a1530954316aefaa55ce732875caf2b1080073987069e6178ec"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "关系图标签避线与缩放平移",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/dialog.js",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

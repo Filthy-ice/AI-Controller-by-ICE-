@@ -3535,8 +3535,6 @@ function castGraphSvg(src, centerName) {
   const edgeEls = [];
   const labels = [];
   const boxes = list.map((n) => ({ x: n.x, y: n.y, w: n.w, h: n.h }));
-  const hitRect = (r, pad2) => boxes.some((b) => r.x < b.x + b.w + pad2 && r.x + r.w > b.x - pad2 && r.y < b.y + b.h + pad2 && r.y + r.h > b.y - pad2);
-  const hitLabel = (r, pad2) => labels.some((l) => r.x < l.x + l.w + pad2 && r.x + r.w > l.x - pad2 && r.y < l.y + l.h + pad2 && r.y + r.h > l.y - pad2);
   const edgePoint = (n, tx, ty) => {
     const nx = n.x + n.w / 2, ny = n.y + n.h / 2;
     const dx = tx - nx, dy = ty - ny;
@@ -3546,6 +3544,21 @@ function castGraphSvg(src, centerName) {
     const t = Math.min(sx, sy);
     return { x: nx + dx * t, y: ny + dy * t };
   };
+  const segHitsRect = (x1, y1, x2, y2, r, pad2 = 2) => {
+    const xmin = r.x - pad2, ymin = r.y - pad2, xmax = r.x + r.w + pad2, ymax = r.y + r.h + pad2;
+    if ((x1 < xmin && x2 < xmin) || (x1 > xmax && x2 > xmax) || (y1 < ymin && y2 < ymin) || (y1 > ymax && y2 > ymax)) return false;
+    const dx = x2 - x1, dy = y2 - y1;
+    let t0 = 0, t1 = 1;
+    const clip = (pp, q) => {
+      if (pp === 0) return q >= 0;
+      const rr = q / pp;
+      if (pp < 0) { if (rr > t1) return false; if (rr > t0) t0 = rr; }
+      else { if (rr < t0) return false; if (rr < t1) t1 = rr; }
+      return true;
+    };
+    return clip(-dx, x1 - xmin) && clip(dx, xmax - x1) && clip(-dy, y1 - ymin) && clip(dy, ymax - y1) && t0 <= t1;
+  };
+  const renderedEdges = [];
   for (const e of edges) {
     const a = pos.get(e.from), b = pos.get(e.to);
     if (!a || !b || a === b) continue;
@@ -3559,19 +3572,56 @@ function castGraphSvg(src, centerName) {
     const bow = len * 0.10 * (String(e.from) < String(e.to) ? 1 : -1);
     const qx = mx - vy / len * bow, qy = my + vx / len * bow;
     const d = `M${p1.x.toFixed(1)},${p1.y.toFixed(1)} Q${qx.toFixed(1)},${qy.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
-    const lx = (p1.x + 2 * qx + p2.x) / 4;
-    const ly = (p1.y + 2 * qy + p2.y) / 4;
-    edgeEls.push(`<path class="cg-edge" d="${d}" marker-end="url(#cg-arrow)"/>`);
-    if (!e.label) continue;
-    const lw = [...String(e.label)].length * 11.5 + 12;
-    const offs = [[0, 0], [0, -20], [0, 20], [-36, 0], [36, 0], [0, -40], [0, 40], [-72, 0], [72, 0], [0, -60], [0, 60]];
-    let px = lx, py = ly;
-    for (const [dx, dy] of offs) {
-      const tx = lx + dx, ty = ly + dy;
-      const r = { x: tx - lw / 2, y: ty - 9, w: lw, h: 18 };
-      if (!hitRect(r, 2) && !hitLabel(r, 3)) { px = tx; py = ty; break; }
+    const samples = [];
+    for (let si = 0; si <= 14; si++) {
+      const t = si / 14, u = 1 - t;
+      samples.push({ x: u * u * p1.x + 2 * u * t * qx + t * t * p2.x, y: u * u * p1.y + 2 * u * t * qy + t * t * p2.y });
     }
-    labels.push({ x: px - lw / 2, y: py - 9, w: lw, h: 18, text: String(e.label), cx: px, cy: py });
+    renderedEdges.push({ e, p1, p2, qx, qy, samples });
+    edgeEls.push(`<path class="cg-edge" d="${d}" marker-end="url(#cg-arrow)"/>`);
+  }
+  for (let ei = 0; ei < renderedEdges.length; ei++) {
+    const { e, p1, p2, qx, qy } = renderedEdges[ei];
+    if (!e.label) continue;
+    const label = String(e.label);
+    const lw = [...label].length * 11.5 + 12;
+    const lh = 18;
+    const ts = [0.5, 0.38, 0.62, 0.28, 0.72, 0.18, 0.82, 0.1, 0.9];
+    const offs = [0, 14, -14, 26, -26, 38, -38, 52, -52, 66, -66, 80, -80];
+    let best = null;
+    for (const t of ts) {
+      const u = 1 - t;
+      const bx = u * u * p1.x + 2 * u * t * qx + t * t * p2.x;
+      const by = u * u * p1.y + 2 * u * t * qy + t * t * p2.y;
+      const tx = 2 * u * (qx - p1.x) + 2 * t * (p2.x - qx);
+      const ty = 2 * u * (qy - p1.y) + 2 * t * (p2.y - qy);
+      const tl = Math.hypot(tx, ty) || 1;
+      const nx = -ty / tl, ny = tx / tl;
+      for (const off of offs) {
+        const cx = bx + nx * off, cy = by + ny * off;
+        const r = { x: cx - lw / 2, y: cy - lh / 2, w: lw, h: lh };
+        let score = Math.abs(off) * 0.5;
+        for (const b of boxes) {
+          if (r.x < b.x + b.w + 4 && r.x + r.w > b.x - 4 && r.y < b.y + b.h + 4 && r.y + r.h > b.y - 4) score += 10000;
+        }
+        for (const l of labels) {
+          if (r.x < l.x + l.w + 4 && r.x + r.w > l.x - 4 && r.y < l.y + l.h + 4 && r.y + r.h > l.y - 4) score += 5000;
+        }
+        let hitOther = 0;
+        for (let j = 0; j < renderedEdges.length; j++) {
+          if (j === ei) continue;
+          const sm = renderedEdges[j].samples;
+          for (let si = 0; si < sm.length - 1; si++) {
+            if (segHitsRect(sm[si].x, sm[si].y, sm[si + 1].x, sm[si + 1].y, r, 2)) { hitOther++; break; }
+          }
+        }
+        score += hitOther * 1000;
+        if (!best || score < best.score) best = { score, r, cx, cy };
+        if (score === 0) break;
+      }
+      if (best && best.score === 0) break;
+    }
+    labels.push({ x: best.r.x, y: best.r.y, w: lw, h: lh, text: label, cx: best.cx, cy: best.cy });
   }
   const p = [];
   for (const r of ringMarks) p.push(`<circle class="cg-ring" cx="${cPos.x.toFixed(1)}" cy="${cPos.y.toFixed(1)}" r="${r.toFixed(1)}"/>`);
@@ -3634,9 +3684,20 @@ async function onCastRowAct(act) {
     const gw = m ? Number(m[1]) : 640, gh = m ? Number(m[2]) : 480;
     const dw = Math.max(720, Math.min(1200, gw + 120));
     const dh = Math.max(480, Math.min(860, gh + 180));
-    await modal(`关系图 · ${curBook || castObj.title || ''}`, `<div class="cast-graph">${svg}</div>`, [
+    const html = `<div class="graph-viewer">
+      <div class="graph-tools">
+        <button type="button" class="btn-ghost small" data-gzoom="out" title="缩小">－</button>
+        <span id="gzoom_val" class="hint mono">100%</span>
+        <button type="button" class="btn-ghost small" data-gzoom="in" title="放大">＋</button>
+        <button type="button" class="btn-ghost small" data-gzoom="fit" title="缩放到适应窗口">适应窗口</button>
+        <button type="button" class="btn-ghost small" data-gzoom="100" title="恢复 100%">100%</button>
+        <span class="hint small">Ctrl+滚轮缩放 · 按住拖动平移</span>
+      </div>
+      <div class="cast-graph graph-stage" id="g_stage">${svg}</div>
+    </div>`;
+    await modal(`关系图 · ${curBook || castObj.title || ''}`, html, [
       { label: '关闭', value: 1, cls: 'btn-primary' },
-    ], { width: dw, height: dh });
+    ], { width: dw, height: dh, script: 'graph_view' });
   }
 }
 

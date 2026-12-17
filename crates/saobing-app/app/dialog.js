@@ -186,6 +186,72 @@ function runBuiltin(key, ctx) {
       const r = await call('open_path', { path: b.dataset.openDir });
       emit('toast', { msg: r.msg, ok: r.ok });
     }));
+  } else if (key === 'graph_view') {
+    const stage = body.querySelector('#g_stage');
+    const svg = stage && stage.querySelector('svg');
+    if (!stage || !svg) return;
+    const nw = parseFloat(svg.getAttribute('width')) || 0;
+    const nh = parseFloat(svg.getAttribute('height')) || 0;
+    const val = body.querySelector('#gzoom_val');
+    const MIN = 0.25, MAX = 4;
+    let zoom = 1;
+    const clamp = (z) => Math.max(MIN, Math.min(MAX, z));
+    const setSize = (z) => {
+      zoom = clamp(z);
+      svg.style.width = (nw * zoom).toFixed(1) + 'px';
+      svg.style.height = (nh * zoom).toFixed(1) + 'px';
+      if (val) val.textContent = Math.round(zoom * 100) + '%';
+    };
+    const zoomAt = (z, clientX, clientY) => {
+      const sr = stage.getBoundingClientRect();
+      const old = zoom;
+      const px = clientX == null ? sr.left + sr.width / 2 : clientX;
+      const py = clientY == null ? sr.top + sr.height / 2 : clientY;
+      const contentX = (px - sr.left + stage.scrollLeft) / old;
+      const contentY = (py - sr.top + stage.scrollTop) / old;
+      setSize(z);
+      stage.scrollLeft = Math.max(0, contentX * zoom - (px - sr.left));
+      stage.scrollTop = Math.max(0, contentY * zoom - (py - sr.top));
+    };
+    const fit = () => {
+      const sw = stage.clientWidth - 8, sh = stage.clientHeight - 8;
+      if (!nw || !nh || sw <= 0 || sh <= 0) return setSize(1);
+      setSize(Math.min(1, sw / nw, sh / nh));
+      stage.scrollLeft = 0;
+      stage.scrollTop = 0;
+    };
+    body.querySelectorAll('[data-gzoom]').forEach((btn) => btn.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const act = btn.dataset.gzoom;
+      if (act === 'in') zoomAt(zoom * 1.2);
+      else if (act === 'out') zoomAt(zoom / 1.2);
+      else if (act === 'fit') fit();
+      else if (act === '100') zoomAt(1);
+    }));
+    stage.addEventListener('wheel', (ev) => {
+      if (!ev.ctrlKey && !ev.metaKey) return;
+      ev.preventDefault();
+      zoomAt(zoom * (ev.deltaY < 0 ? 1.12 : 1 / 1.12), ev.clientX, ev.clientY);
+    }, { passive: false });
+    let drag = null;
+    stage.addEventListener('mousedown', (ev) => {
+      if (ev.button !== 0) return;
+      drag = { x: ev.clientX, y: ev.clientY, left: stage.scrollLeft, top: stage.scrollTop };
+      stage.classList.add('dragging');
+      ev.preventDefault();
+    });
+    window.addEventListener('mousemove', (ev) => {
+      if (!drag) return;
+      stage.scrollLeft = drag.left - (ev.clientX - drag.x);
+      stage.scrollTop = drag.top - (ev.clientY - drag.y);
+    });
+    window.addEventListener('mouseup', () => {
+      if (!drag) return;
+      drag = null;
+      stage.classList.remove('dragging');
+    });
+    setTimeout(fit, 30);
   } else if (key === 'skill_pick') {
     const tabs = body.querySelectorAll('[data-skill-tab]');
     const panes = body.querySelectorAll('[data-skill-pane]');

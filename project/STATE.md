@@ -95,3 +95,4 @@
 | [QCK-084](../quick/QCK-084/spec.md) | v0.1 | ACCEPTED | 关系图以主角和配偶为中心的圆形放射布局 |
 | [QCK-085](../quick/QCK-085/spec.md) | v0.1 | ACCEPTED | 模块提示改为按当前配置与状态说明 |
 | [QCK-086](../quick/QCK-086/spec.md) | v0.1 | ACCEPTED | 日志与模块页面固定在同一面板内不遮挡 |
+| [QCK-087](../quick/QCK-087/spec.md) | v0.1 | ACCEPTED | 关系图标签避让其他连线与缩放平移 |

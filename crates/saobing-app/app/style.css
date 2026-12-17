@@ -1078,3 +1078,10 @@ html[data-theme="light"] .ph-chip.is-present .ph-desc { color: #64748b; }
 .skill-pane .table-wrap { max-height: 430px; overflow: auto; }
 
 #cast-detail .cg-ring, .cast-graph .cg-ring { fill: none; stroke: var(--line-soft); stroke-width: 1; stroke-dasharray: 4 6; opacity: .55; }
+
+.graph-viewer { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; height: 100%; }
+.graph-tools { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.graph-tools .hint { margin-left: 4px; }
+.graph-stage { flex: 1 1 0; min-height: 0; overflow: auto; cursor: grab; user-select: none; padding: 4px; border: 1px solid var(--line-soft); border-radius: 10px; background: rgba(5, 9, 19, 0.45); }
+.graph-stage.dragging { cursor: grabbing; }
+.graph-stage svg { display: block; margin: 0; max-width: none; height: auto; }
