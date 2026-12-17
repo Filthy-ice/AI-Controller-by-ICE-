@@ -74,6 +74,34 @@ fn move_path(src: &Path, dst: &Path) -> std::io::Result<()> {
 
 // ---------------------------------------------------------------- 删书
 
+/// 彻底删除作品时，把根回收站里同名书的旧备份一起清掉，避免之后归档/恢复又捡到旧内容。
+fn cleanup_book_trash(name: &str) -> usize {
+    let mut n = 0usize;
+    let prefix = format!("{name}.");
+    let roots = [novel_root().join(TRASH), novel_root().join(TRASH).join("未完成")];
+    for root in roots {
+        let Ok(rd) = std::fs::read_dir(&root) else { continue };
+        for e in rd.flatten() {
+            let fname = e.file_name().to_string_lossy().into_owned();
+            if !fname.starts_with(&prefix) {
+                continue;
+            }
+            let tail = &fname[prefix.len()..];
+            let ts_like = (tail.len() == 15 && tail.as_bytes().get(8) == Some(&b'-'))
+                || (tail.len() == 11 && tail.as_bytes().get(4) == Some(&b'-'));
+            if !ts_like {
+                continue;
+            }
+            let p = e.path();
+            let ok = if p.is_dir() { std::fs::remove_dir_all(&p).is_ok() } else { std::fs::remove_file(&p).is_ok() };
+            if ok {
+                n += 1;
+            }
+        }
+    }
+    n
+}
+
 /// 旧版 `novel_delete`：删整本书。默认挪进 <作品目录>/回收站/<书名>.<时间戳>/（几十万字 rm 掉没法交代）；
 /// hard=True 是真删（界面上的「彻底移除」勾了就传进来，省得他再去回收站清一遍）。
 pub fn novel_delete(name: &str, hard: bool) -> (bool, String) {
@@ -83,7 +111,11 @@ pub fn novel_delete(name: &str, hard: bool) -> (bool, String) {
     }
     if hard {
         return match std::fs::remove_dir_all(&d) {
-            Ok(_) => (true, format!("已彻底删除 {}（没进回收站）", d.display())),
+            Ok(_) => {
+                let cleaned = cleanup_book_trash(name);
+                let tail = if cleaned > 0 { format!("；同时清理根回收站里这本书的旧备份 {} 项", cleaned) } else { String::new() };
+                (true, format!("已彻底删除 {}（没进回收站）{}", d.display(), tail))
+            }
             Err(exc) => (false, os_err(&exc)),
         };
     }

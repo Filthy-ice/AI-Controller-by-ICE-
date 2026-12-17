@@ -295,10 +295,21 @@ pub fn delete_file(style_root: &Path, fn_path: &Path, hard: bool) -> (Option<Str
         if let Err(e) = std::fs::remove_file(fn_path) {
             return (None, format!("{e}"));
         }
+        let snap = snap_root(fn_path);
+        if snap.is_dir() {
+            let _ = std::fs::remove_dir_all(&snap);
+        }
+        let anchor = s(&cast, "book");
+        if !anchor.trim().is_empty() {
+            let hr = hist_root(style_root, Path::new(anchor.trim()));
+            if hr.is_dir() {
+                let _ = std::fs::remove_dir_all(&hr);
+            }
+        }
         return (
             Some(String::new()),
             format!(
-                "《{title}》的整张人物表已彻底删除（没进回收站）。\
+                "《{title}》的整张人物表已彻底删除（连同保存点和历史档，没进回收站）。\
 这本书的段落现在不再按人筛，检索照旧只按标签走；要恢复就重扫一次。"
             ),
         );
@@ -7076,6 +7087,28 @@ mod tests {
         assert!(dst.is_some(), "{msgd}");
         assert!(!fn_path.exists());
         assert!(msgd.contains("整张人物表已经挪进"));
+    }
+
+    #[test]
+    fn 彻底删人物表连保存点和历史一起清() {
+        let style_root = std::env::temp_dir().join(format!("sb-cast-delhard-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&style_root);
+        std::fs::create_dir_all(&style_root).unwrap();
+        let book = style_root.join("某书.txt");
+        std::fs::write(&book, "x").unwrap();
+        let cast = json!({"people": [{"name": "张三", "sex": "男", "aliases": [], "kinds": [], "age": "", "n": 1}], "edges": []});
+        let fn_path = save(&style_root, &book, &cast).unwrap();
+        let (ok, m, _ts) = snap_save(&fn_path, "前");
+        assert!(ok, "{m}");
+        let _ = hist_save(&style_root, &book, &cast, "import");
+        assert!(!snap_root(&fn_path).read_dir().unwrap().next().is_none());
+        assert!(!hist_root(&style_root, &book).read_dir().unwrap().next().is_none());
+        let (_dst, msg) = delete_file(&style_root, &fn_path, true);
+        assert!(msg.contains("彻底删除"), "{msg}");
+        assert!(!fn_path.exists());
+        assert!(!snap_root(&fn_path).exists());
+        assert!(!hist_root(&style_root, &book).exists());
+        let _ = std::fs::remove_dir_all(&style_root);
     }
 
     #[test]
