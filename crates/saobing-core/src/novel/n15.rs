@@ -475,7 +475,15 @@ pub fn _audit_prompt(items: &[Value], text: &str, kin: Option<&[(String, usize)]
         .iter()
         .enumerate()
         .map(|(i, it)| {
-            let mark = if it.get("约束").map(n15_truthy).unwrap_or(false) { "【约束】" } else { "" };
+            let is_c = it.get("约束").map(n15_truthy).unwrap_or(false);
+            let old_hist = it.get("旧章历史").map(n15_truthy).unwrap_or(false);
+            let mark = if old_hist {
+                "【约束·旧章历史】"
+            } else if is_c {
+                "【约束】"
+            } else {
+                ""
+            };
             format!(
                 "（{}）{}{}",
                 i + 1,
@@ -527,6 +535,7 @@ pub fn _audit_prompt(items: &[Value], text: &str, kin: Option<&[(String, usize)]
     out.push_str(
         "先看这一条是「要写出来的事」还是「约束」：\n\
 · 前面标了【约束】的条目一律按约束判：只核正文有没有违反，正文没写到相关情节不算没写，判「没违反」。\n\
+· 标了【约束·旧章历史】的条目是前面章节已经发生的时间线/物品记录，不是本章要重写的场景、也不是要求本章沿用旧章的时间地点：本章推进到新的时间、地点、场景一律不算违反；只有本章把时间倒回更早、把已经发生过的旧事重复写一遍、物品/事实凭空恢复或与旧事实矛盾才判「违反了」。不要因为条目里写的是旧章而本章是新章就判违反，也不要要求正文重写或照搬旧章场景。\n\
 · 约束＝「不许/不能/不要/不知道/对外遮掩/保持/已…不能再/标注为…」这类，\
 它管的是别写错，**不是要求正文出现这句话**。\n  约束：正文没有违反它 → 判「没违反」；违反了 → 判「违反了」，\
 在「差在哪」里说违反在哪、并抄出违反的原句。\
@@ -1390,4 +1399,23 @@ pub fn novel_fact_audit(body: &str, state_text: &str) -> (bool, String) {
         .collect::<Vec<_>>()
         .join("；");
     (true, why)
+}
+
+#[cfg(test)]
+mod old_history_audit_tests {
+    use super::*;
+
+    #[test]
+    fn 旧章时间线验收提示明确不是本章场景要求() {
+        let items = vec![json!({
+            "text": "【旧章时间线·只防倒退】第20章｜旧场景",
+            "terms": [],
+            "约束": true,
+            "旧章历史": true
+        })];
+        let p = _audit_prompt(&items, "第21章 新场景正文", None);
+        assert!(p.contains("【约束·旧章历史】"));
+        assert!(p.contains("不是本章要重写的场景"));
+        assert!(p.contains("不要因为条目里写的是旧章而本章是新章就判违反"));
+    }
 }

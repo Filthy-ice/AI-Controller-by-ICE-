@@ -121,7 +121,7 @@ pub fn novel_req_score(audit: &[Value]) -> (f64, usize, usize) {
 /// 故事线的「下一章接点」不再进验收：它是可能过期的锚，曾让连续几章都从
 /// "端着果盘走进来"那一幕开头（2026-12-06）。开头由模型看上一章正文结尾自己判断。
 /// 设定卡那种腔调/世界观描述没法逐条判"有没有写出来"，不进来凑数分母。
-pub fn novel_card_items(name: &str) -> Vec<Value> {
+pub fn novel_card_items(name: &str, n: i64) -> Vec<Value> {
     let d = _novel_dir(name);
     let mut out: Vec<String> = Vec::new();
     let state_txt = _read(&d.join("人物状态.md"));
@@ -171,10 +171,8 @@ pub fn novel_card_items(name: &str) -> Vec<Value> {
     // 不把整节塞进检查点：只取最近几条，要求模型按卡核对，别让一张卡挤掉作者要求。
     let other_txt = _read(&d.join("其他.md"));
     let strip_re = Regex::new(r"^\s*[-*·、]\s*").unwrap();
-    for (key, tip) in [
-        ("物品与资源", "物品和资源不能倒退、重复或复活"),
-        ("时间线", "时间顺序不能倒退或重复发生"),
-    ] {
+    let chap_re = Regex::new(r"第\s*(\d+)\s*章").unwrap();
+    for key in ["物品与资源", "时间线"] {
         let sec = plot_section(&other_txt, key);
         let mut lines: Vec<String> = sec
             .split('\n')
@@ -182,9 +180,31 @@ pub fn novel_card_items(name: &str) -> Vec<Value> {
             .map(|x| strip_re.replace(x, "").trim().to_string())
             .collect();
         lines.retain(|x| !matches!(x.as_str(), "（没有）" | "（空的）" | "（暂无）"));
+        if key == "时间线" {
+            // 只保留已经写完的旧章记录，避免把当前章/后续章误当成旧历史。
+            lines.retain(|x| {
+                chap_re
+                    .captures(x)
+                    .and_then(|c| c.get(1))
+                    .and_then(|m| m.as_str().parse::<i64>().ok())
+                    .map(|no| no < n)
+                    .unwrap_or(true)
+            });
+        }
         if !lines.is_empty() {
             let tail: Vec<String> = lines[lines.len().saturating_sub(4)..].to_vec();
-            out.push(format!("{}：{}；{}", key, tail.join("；"), tip));
+            let text = if key == "时间线" {
+                format!(
+                    "【旧章时间线·只防倒退】{}。核对口径：这些是前面章节已经发生的时间/地点记录，不是本章要重写的场景，也不要求本章沿用这些时间地点；本章推进到新时间、新地点、新场景都正常，只有时间倒回更早、重复已发生的旧事或与已发生事实矛盾才算违反。",
+                    tail.join("；")
+                )
+            } else {
+                format!(
+                    "【旧章物品与资源·只防倒退】{}。核对口径：这些是前面章节已经写定的事实，不是要求本章重写或照搬；本章正常使用/消耗/新增物品正常，只有凭空恢复已丢/已用/送人的物品或和旧事实矛盾才算违反。",
+                    tail.join("；")
+                )
+            };
+            out.push(text);
         }
     }
     // 不再过 novel_req_items 的标点切分：接点整段能切出 8 条碎句（实测），
@@ -195,10 +215,11 @@ pub fn novel_card_items(name: &str) -> Vec<Value> {
         .filter_map(|t| {
             let flat = ws_re.replace_all(t, "").into_owned();
             if flat.chars().count() >= 4 {
-                Some(json!({
+                        Some(json!({
                     "text": tchars(&flat, NOVEL_REQ_ITEM_CHARS),
                     "terms": novel_req_terms(t),
                     "约束": true,
+                    "旧章历史": t.contains("旧章时间线") || t.contains("旧章物品与资源"),
                 }))
             } else {
                 None
@@ -272,7 +293,7 @@ pub fn novel_req_set(name: &str, note: &str, plan_txt: &str, n: i64) -> (Vec<Val
         .filter_map(|i| i["text"].as_str().map(|s| s.to_string()))
         .collect();
     pln.retain(|i| !have.contains(i["text"].as_str().unwrap_or("")));
-    let mut cards: Vec<Value> = novel_card_items(name)
+    let mut cards: Vec<Value> = novel_card_items(name, n)
         .into_iter()
         .map(|mut c| {
             c["src"] = json!("卡");

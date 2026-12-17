@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-108",
+  "title": "验收旧章时间线不再当成本章场景约束",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T18:38:50+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T18:38:50+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T18:38:50+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T18:38:51+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "7a175d584bca45f81ef6c83792025710dc45e2e43405072ce3e2ad551ee83c85",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-18 用户反馈验收把旧章时间线当本章场景约束导致误报矛盾",
+        "at": "2026-12-17T18:38:51+00:00",
+        "snapshot": "approvals/v0.1-7a175d584bca45f81ef6c83792025710dc45e2e43405072ce3e2ad551ee83c85.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T18:38:51+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-108",
+        "version": "v0.1",
+        "spec_hash": "7a175d584bca45f81ef6c83792025710dc45e2e43405072ce3e2ad551ee83c85"
+      }
+    },
+    {
+      "at": "2026-12-17T18:38:51+00:00",
+      "action": "seal-plan",
+      "detail": "8f8b6a4b82162b07b3174d2da4668bb368ba0e8eb136cc53a03ee201849de8ee"
+    },
+    {
+      "at": "2026-12-17T18:38:51+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T18:38:51+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T18:38:54+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T18:38:54+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T18:38:55+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T18:38:55+00:00",
+        "by": "user",
+        "reference": "2026-12-18 用户反馈验收把旧章时间线当本章场景约束导致误报矛盾",
+        "baseline": {
+          "change": "QCK-108",
+          "version": "v0.1",
+          "spec_hash": "7a175d584bca45f81ef6c83792025710dc45e2e43405072ce3e2ad551ee83c85"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "7a175d584bca45f81ef6c83792025710dc45e2e43405072ce3e2ad551ee83c85",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-18 用户反馈验收把旧章时间线当本章场景约束导致误报矛盾",
+    "at": "2026-12-17T18:38:51+00:00",
+    "snapshot": "approvals/v0.1-7a175d584bca45f81ef6c83792025710dc45e2e43405072ce3e2ad551ee83c85.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "8f8b6a4b82162b07b3174d2da4668bb368ba0e8eb136cc53a03ee201849de8ee",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T18:38:55+00:00",
+    "by": "user",
+    "reference": "2026-12-18 用户反馈验收把旧章时间线当本章场景约束导致误报矛盾",
+    "baseline": {
+      "change": "QCK-108",
+      "version": "v0.1",
+      "spec_hash": "7a175d584bca45f81ef6c83792025710dc45e2e43405072ce3e2ad551ee83c85"
+    }
+  }
+}
