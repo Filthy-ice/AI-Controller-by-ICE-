@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-109",
+  "title": "取消提示清理文案合并一行并修复长文本换行",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T18:40:07+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T18:40:07+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T18:40:07+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T18:40:07+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "81bf922871d44e640fd9c0805d8ed5622c4ca7bcbdb46a3c405fdc67a4faff52",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-18 用户反馈取消提示换行不合理且界面未重启",
+        "at": "2026-12-17T18:40:07+00:00",
+        "snapshot": "approvals/v0.1-81bf922871d44e640fd9c0805d8ed5622c4ca7bcbdb46a3c405fdc67a4faff52.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T18:40:07+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-109",
+        "version": "v0.1",
+        "spec_hash": "81bf922871d44e640fd9c0805d8ed5622c4ca7bcbdb46a3c405fdc67a4faff52"
+      }
+    },
+    {
+      "at": "2026-12-17T18:40:08+00:00",
+      "action": "seal-plan",
+      "detail": "e148d35d04eb293da94306359aded35f0374cac47e9994e1e8a22f49e7215b53"
+    },
+    {
+      "at": "2026-12-17T18:40:08+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T18:40:08+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T18:40:11+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T18:40:11+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T18:40:12+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T18:40:12+00:00",
+        "by": "user",
+        "reference": "2026-12-18 用户反馈取消提示换行不合理且界面未重启",
+        "baseline": {
+          "change": "QCK-109",
+          "version": "v0.1",
+          "spec_hash": "81bf922871d44e640fd9c0805d8ed5622c4ca7bcbdb46a3c405fdc67a4faff52"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "81bf922871d44e640fd9c0805d8ed5622c4ca7bcbdb46a3c405fdc67a4faff52",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-18 用户反馈取消提示换行不合理且界面未重启",
+    "at": "2026-12-17T18:40:07+00:00",
+    "snapshot": "approvals/v0.1-81bf922871d44e640fd9c0805d8ed5622c4ca7bcbdb46a3c405fdc67a4faff52.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "e148d35d04eb293da94306359aded35f0374cac47e9994e1e8a22f49e7215b53",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T18:40:12+00:00",
+    "by": "user",
+    "reference": "2026-12-18 用户反馈取消提示换行不合理且界面未重启",
+    "baseline": {
+      "change": "QCK-109",
+      "version": "v0.1",
+      "spec_hash": "81bf922871d44e640fd9c0805d8ed5622c4ca7bcbdb46a3c405fdc67a4faff52"
+    }
+  }
+}

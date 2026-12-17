@@ -2650,7 +2650,14 @@ fn novel_job(p: &Value) -> Value {
                 _ => String::new(),
             };
             if !note.trim().is_empty() {
-                res.1 = if res.1.is_empty() { note } else { format!("{}\n{}", res.1, note) };
+                let clean = format!("已清理本次未完成：{}", note.trim());
+                res.1 = if res.1.is_empty() {
+                    clean
+                } else if res.1.contains('\n') {
+                    format!("{}\n{}", res.1, clean)
+                } else {
+                    format!("{}；{}", res.1, clean)
+                };
             }
         }
         job_finish(res.0, res.1, &format!("novel:{kind2}"));

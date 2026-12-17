@@ -324,7 +324,7 @@ html[data-theme="light"] .rm-dd-empty.bad { color: #b91c1c; }
 .edit-tbl td { padding: 4px 6px; }
 .edit-tbl td.ck { text-align: center; }
 .edit-tbl tbody tr { cursor: pointer; }
-.joblast { margin: 6px 0 0; white-space: pre-wrap; color: var(--dim); min-height: 14px; }
+.joblast { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--dim); min-height: 14px; }
 .line { display: flex; align-items: center; gap: 8px; }
 input.search { width: 220px; padding: 4px 10px; font-size: 12px; }
 .inline { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); }

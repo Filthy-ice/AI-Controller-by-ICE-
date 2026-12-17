@@ -1,0 +1,24 @@
+{
+  "baseline": {
+    "change": "QCK-109",
+    "version": "v0.1",
+    "spec_hash": "81bf922871d44e640fd9c0805d8ed5622c4ca7bcbdb46a3c405fdc67a4faff52"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "取消提示清理文案合并一行并修复长文本换行",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}
