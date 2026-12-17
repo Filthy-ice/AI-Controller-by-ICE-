@@ -450,7 +450,7 @@ fn write_chapter_impl(
             ""
         };
         progress(
-            &phase_stage("prepare", &format!("正在写第 {} 章{}（目标 {} 字）…", n, end_tag, words)),
+            &phase_stage("prepare", &format!("正在准备第 {} 章{}（目标 {} 字）…", n, end_tag, words)),
             0.9,
         );
     }
@@ -1264,7 +1264,7 @@ fn write_chapter_impl(
     let mut draft_full = if let Some(seed) = draft_seed {
         let seed = seed.to_string();
         if !hint.trim().is_empty() && !seed.trim().is_empty() {
-            progress(&phase_stage("draft", &format!("第 {} 章：正在按修改口径改分场草稿…", n)), 0.65);
+            progress(&phase_stage("draft_revise", &format!("第 {} 章：正在按修改口径改分场草稿…", n)), 0.65);
             revise_chapter_draft(name, n, &seed, hint, note, &rows, &hook_last)
         } else {
             seed
@@ -1276,7 +1276,7 @@ fn write_chapter_impl(
             if stop() {
                 return (false, "已中断，本章没有保存".to_string());
             }
-            progress(&phase_stage("draft", &format!("第 {} 章：正在按要求和问题修改分场草稿…", n)), 0.7);
+            progress(&phase_stage("draft_revise", &format!("第 {} 章：正在按要求和问题修改分场草稿…", n)), 0.7);
             revise_chapter_draft(name, n, &d0, hint, note, &rows, &hook_last)
         } else {
             String::new()
@@ -1295,7 +1295,7 @@ fn write_chapter_impl(
     } else {
         Vec::new()
     };
-    progress(&phase_stage("prose", &format!("第 {} 章：正在按分场草稿写正文…", n)), 0.03);
+    progress(&phase_stage("prose", &format!("第 {} 章：正在写正文…", n)), 0.03);
     let tries = if scene_mode {
         1usize
     } else {

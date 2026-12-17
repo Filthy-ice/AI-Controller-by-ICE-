@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-111",
+    "version": "v0.1",
+    "spec_hash": "80bc6e4202e876bc4cb1759d1f1969f9cc71d3a17d1583fd3ed63d84990fee48"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "写章进度拆分 prepare/draft/draft_revise/prose 并更新阶段文案",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n14.rs",
+        "crates/saobing-app/src/lib.rs"
+      ]
+    }
+  ]
+}

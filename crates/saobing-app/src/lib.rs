@@ -3,7 +3,7 @@
 
 mod progress;
 
-const WRITE_PROGRESS_PLAN: &[&str] = &["prepare", "draft", "prose", "check", "memory", "cast"];
+const WRITE_PROGRESS_PLAN: &[&str] = &["prepare", "draft", "draft_revise", "prose", "check", "memory", "cast"];
 
 use saobing_core::paths::Paths;
 use saobing_core::novel::{self, rt};

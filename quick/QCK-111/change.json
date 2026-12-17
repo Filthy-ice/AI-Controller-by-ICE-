@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "id": "QCK-111",
+  "title": "写章进度拆分草稿生成与改稿阶段",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T18:44:00+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T18:44:06+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T18:44:06+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T18:44:16+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "80bc6e4202e876bc4cb1759d1f1969f9cc71d3a17d1583fd3ed63d84990fee48",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-18 用户要求写草稿单独记录进度",
+        "at": "2026-12-17T18:44:16+00:00",
+        "snapshot": "approvals/v0.1-80bc6e4202e876bc4cb1759d1f1969f9cc71d3a17d1583fd3ed63d84990fee48.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T18:44:16+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-111",
+        "version": "v0.1",
+        "spec_hash": "80bc6e4202e876bc4cb1759d1f1969f9cc71d3a17d1583fd3ed63d84990fee48"
+      }
+    },
+    {
+      "at": "2026-12-17T18:44:25+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-111",
+        "version": "v0.1",
+        "spec_hash": "80bc6e4202e876bc4cb1759d1f1969f9cc71d3a17d1583fd3ed63d84990fee48"
+      }
+    },
+    {
+      "at": "2026-12-17T18:44:26+00:00",
+      "action": "seal-plan",
+      "detail": "5b94d7e9f4a941217078bf6b10f66099168e011e71d851180ac80276b43e1161"
+    },
+    {
+      "at": "2026-12-17T18:44:26+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T18:44:29+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "failed"
+      }
+    },
+    {
+      "at": "2026-12-17T18:44:31+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T18:44:33+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T18:44:37+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T18:44:40+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T18:44:40+00:00",
+        "by": "user",
+        "reference": "2026-12-18 验证通过并验收",
+        "baseline": {
+          "change": "QCK-111",
+          "version": "v0.1",
+          "spec_hash": "80bc6e4202e876bc4cb1759d1f1969f9cc71d3a17d1583fd3ed63d84990fee48"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "80bc6e4202e876bc4cb1759d1f1969f9cc71d3a17d1583fd3ed63d84990fee48",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-18 用户要求写草稿单独记录进度",
+    "at": "2026-12-17T18:44:16+00:00",
+    "snapshot": "approvals/v0.1-80bc6e4202e876bc4cb1759d1f1969f9cc71d3a17d1583fd3ed63d84990fee48.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "5b94d7e9f4a941217078bf6b10f66099168e011e71d851180ac80276b43e1161",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T18:44:40+00:00",
+    "by": "user",
+    "reference": "2026-12-18 验证通过并验收",
+    "baseline": {
+      "change": "QCK-111",
+      "version": "v0.1",
+      "spec_hash": "80bc6e4202e876bc4cb1759d1f1969f9cc71d3a17d1583fd3ed63d84990fee48"
+    }
+  }
+}
