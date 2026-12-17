@@ -1,0 +1,22 @@
+{
+  "baseline": {
+    "change": "QCK-110",
+    "version": "v0.1",
+    "spec_hash": "f452d3efe545574643919bdc560d51b7d9d5645ef7f44069bb5a582a19dee521"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "小说详情子标签默认把写作台放到章节计划与已写章节之间",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html"
+      ]
+    }
+  ]
+}

@@ -118,3 +118,4 @@
 | [QCK-107](../quick/QCK-107/spec.md) | v0.1 | ACCEPTED | 写章注入人物关系收窄为选中人物之间的边 |
 | [QCK-108](../quick/QCK-108/spec.md) | v0.1 | ACCEPTED | 验收旧章时间线不再当成本章场景约束 |
 | [QCK-109](../quick/QCK-109/spec.md) | v0.1 | ACCEPTED | 取消提示清理文案合并一行并修复长文本换行 |
+| [QCK-110](../quick/QCK-110/spec.md) | v0.1 | ACCEPTED | 小说详情子标签默认把写作台放到章节计划与已写章节之间 |
