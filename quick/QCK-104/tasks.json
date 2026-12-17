@@ -1,0 +1,22 @@
+{
+  "baseline": {
+    "change": "QCK-104",
+    "version": "v0.1",
+    "spec_hash": "8f80170ad024f8b860216b96ea56d8eec3107d3a6e0c07f1506e4d4475f8285a"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "归档列表入口只保留在作品列表",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html"
+      ]
+    }
+  ]
+}
