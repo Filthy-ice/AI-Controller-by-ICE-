@@ -1,0 +1,26 @@
+{
+  "baseline": {
+    "change": "QCK-106",
+    "version": "v0.1",
+    "spec_hash": "28443fb0c4cb3db0698416133862985e2115aedbab0bb9490ebfe50288adee39"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "写章进度改为阶段表与实测耗时自动校准",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/progress.rs",
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-core/src/novel/n14.rs"
+      ]
+    }
+  ]
+}

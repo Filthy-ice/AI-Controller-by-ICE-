@@ -1,6 +1,10 @@
 //! saobing-app 调度层（不依赖 tauri）：界面的每个动作都走 `dispatch(name, p)` → JSON。
 //! 规则：从不让命令 panic/抛错，统一回 `{ok, msg, ...}`。
 
+mod progress;
+
+const WRITE_PROGRESS_PLAN: &[&str] = &["prepare", "draft", "prose", "check", "memory", "cast"];
+
 use saobing_core::paths::Paths;
 use saobing_core::novel::{self, rt};
 use saobing_core::{bench, cast, comfy, fetch, gpu, install, logs, opencode, remote, scan, srv, st, store, style};
@@ -2294,19 +2298,8 @@ fn novel_job(p: &Value) -> Value {
                     let style_ref = a["style_ref"].as_bool().unwrap_or(true);
                     let first_note = a["note"].as_str().unwrap_or("").to_string();
                     let is_remote = novel::srv_info(port).engine == "remote";
-                    let map_remote = |p: f64| -> f64 {
-                        let p = p.clamp(0.0, 1.0);
-                        if p <= 0.75 {
-                            0.02 + (p / 0.75) * 0.29
-                        } else if p <= 0.90 {
-                            0.31 + ((p - 0.75) / 0.15) * 0.05
-                        } else {
-                            0.36
-                        }
-                    };
-                    let mut wprog = |stage: &str, pct: f64| {
-                        job_progress(stage, if is_remote { map_remote(pct) } else { pct });
-                    };
+                    let meter_key = format!("write|{}", if is_remote { "remote" } else { "local" });
+                    let mut meter = progress::StageMeter::load(&paths.data_dir, &meter_key, WRITE_PROGRESS_PLAN, 0.0, 1.0);
                     let pmax = novel::novel_plan(&name)["planned_max"].as_i64().unwrap_or(0);
                     let mut msgs: Vec<String> = Vec::new();
                     let mut done = 0usize;
@@ -2365,9 +2358,23 @@ fn novel_job(p: &Value) -> Value {
                         } else {
                             format!("{}\n\n{}", note, user_hint)
                         };
-                        prog(&format!("第 {}/{} 章：正在写第 {cur} 章…", i + 1, count), 0.02 + 0.96 * i as f64 / count as f64);
+                        meter.set_window(i as f64 / count as f64, 1.0 / count as f64);
+                        {
+                            let (lab, p) = meter.enter("prepare", &format!("第 {}/{} 章：正在写第 {cur} 章…", i + 1, count), 0.0);
+                            job_progress(&lab, p);
+                        }
                         let ask_opt: Option<&dyn Fn(i64, &[Value]) -> Vec<Value>> = if askq { Some(&ask_cb) } else { None };
-                        let (okw, msg) = novel::novel_write_chapter(&name, &note, words, &mut wprog, "", style_ref, &stop, Some(&confirm_cb), ask_opt, Some(&revise_cb));
+                        let (okw, msg) = {
+                            let mut wprog = |stage: &str, frac: f64| {
+                                let (ph, label) = progress::split_phase(stage);
+                                let (lab, p) = match ph {
+                                    Some(ph) => meter.enter(ph, label, frac),
+                                    None => meter.enter_current(label, frac),
+                                };
+                                job_progress(&lab, p);
+                            };
+                            novel::novel_write_chapter(&name, &note, words, &mut wprog, "", style_ref, &stop, Some(&confirm_cb), ask_opt, Some(&revise_cb))
+                        };
                         if !okw {
                             msgs.push(msg);
                             failed = true;
@@ -2377,11 +2384,16 @@ fn novel_job(p: &Value) -> Value {
                         if stop() {
                             break;
                         }
-                        let (cast_base, cast_span) = if is_remote { (0.36, 0.635) } else { (0.94, 0.055) };
-                        let mut cprog = |st: &str, pc: f64| job_progress(st, cast_base + cast_span * pc.clamp(0.0, 1.0));
-                        let (cok, cmsg) = cast::novel_cast_update(&novel_root_of(&paths), &style_root_of(&paths), &name, Some(port), &model, ctx, None, None, "写新章", &mut cprog, &stop);
+                        let (cok, cmsg) = {
+                            let mut cprog = |st: &str, pc: f64| {
+                                let (lab, p) = meter.enter("cast", st, pc);
+                                job_progress(&lab, p);
+                            };
+                            cast::novel_cast_update(&novel_root_of(&paths), &style_root_of(&paths), &name, Some(port), &model, ctx, None, None, "写新章", &mut cprog, &stop)
+                        };
                         msgs.push(format!("第 {cur} 章：完成{}", if cok { format!("；人物表：{cmsg}") } else { format!("；⚠ {cmsg}") }));
                     }
+                    meter.finish(&paths.data_dir);
                     let joined = msgs.join("\n\n");
                     if failed {
                         (false, joined)
@@ -2604,12 +2616,18 @@ fn novel_job(p: &Value) -> Value {
                     let style_ref = a["style_ref"].as_bool().unwrap_or(true);
                     let h1 = std::thread::spawn(move || {
                         set_env(&p1, port, &m1, ctx);
-                        let mut pr = |st: &str, pc: f64| job_progress(&st.replace("写下一章", &format!("写《{n1}》")), pc);
+                        let mut pr = |st: &str, pc: f64| {
+                            let (_, label) = progress::split_phase(st);
+                            job_progress(&label.replace("写下一章", &format!("写《{n1}》")), pc);
+                        };
                         novel::novel_write_chapter(&n1, &note, words, &mut pr, "", style_ref, &|| JOB_CANCEL.load(Ordering::SeqCst), Some(&|_b: &str, _t: &str, _w: &str| (true, String::new())), None, None)
                     });
                     let h2 = std::thread::spawn(move || {
                         set_env(&p2, port, &m2, ctx);
-                        let mut pr = |st: &str, pc: f64| job_progress(&st.replace("写下一章", &format!("写《{n2}》")), pc);
+                        let mut pr = |st: &str, pc: f64| {
+                            let (_, label) = progress::split_phase(st);
+                            job_progress(&label.replace("写下一章", &format!("写《{n2}》")), pc);
+                        };
                         novel::novel_write_chapter(&n2, &note2, words, &mut pr, "", style_ref, &|| JOB_CANCEL.load(Ordering::SeqCst), Some(&|_b: &str, _t: &str, _w: &str| (true, String::new())), None, None)
                     });
                     let r1 = h1.join().unwrap_or((false, "线程异常".into()));

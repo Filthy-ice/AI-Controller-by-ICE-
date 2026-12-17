@@ -38,6 +38,10 @@ fn tchars(s: &str, n: usize) -> String {
     s.chars().take(n).collect()
 }
 
+fn phase_stage(phase: &str, stage: &str) -> String {
+    format!("\u{1f}{phase}\u{1f}{stage}")
+}
+
 fn tail_chars(s: &str, n: usize) -> String {
     let v: Vec<char> = s.chars().collect();
     v[v.len().saturating_sub(n)..].iter().collect()
@@ -375,10 +379,11 @@ fn write_chapter_impl(
     let (gap, _unplanned) = novel_plan_task_gap(name, plan["plan"].as_str());
     if gap.contains(&(n as u64)) {
         progress(
-            "这一章的计划还没拆到场，先花十几秒排成任务单（每场一件事＋每场一个心情）…",
-            0.12,
+            &phase_stage("prepare", "这一章的计划还没拆到场，先花十几秒排成任务单（每场一件事＋每场一个心情）…"),
+            0.15,
         );
-        let (ok_t, t_msg0) = novel_task_expand(name, &mut *progress);
+        let mut prep_prog = |st: &str, pc: f64| progress(&phase_stage("prepare", st), pc);
+        let (ok_t, t_msg0) = novel_task_expand(name, &mut prep_prog);
         let t_msg = t_msg0.trim_end_matches('。').to_string(); // 后面还要套括号，别让句号夹在括号里
         plan = novel_plan(name);
         let (gap, _unplanned) = novel_plan_task_gap(name, plan["plan"].as_str());
@@ -413,13 +418,13 @@ fn write_chapter_impl(
                     "（没定，不核这条）".to_string()
                 };
                 progress(
-                    &format!(
+                    &phase_stage("prepare", &format!(
                         "第 {} 章的每场心情没能问出来（{}），事件和钩子是你自己排的，\
 这一章照这张单子写，情绪按整章那条弧线{}走；\
 想拆到场就在「章节计划」里选中这一章点「手动编辑」。",
                         n, why, mood_part
-                    ),
-                    0.2,
+                    )),
+                    0.45,
                 );
             } else {
                 return (
@@ -445,8 +450,8 @@ fn write_chapter_impl(
             ""
         };
         progress(
-            &format!("正在写第 {} 章{}（目标 {} 字）…", n, end_tag, words),
-            0.15,
+            &phase_stage("prepare", &format!("正在写第 {} 章{}（目标 {} 字）…", n, end_tag, words)),
+            0.9,
         );
     }
     // 这一章的计划：只在【章节计划】段里找；没排到就把全书计划里管着这一章那一卷附上。
@@ -510,8 +515,8 @@ fn write_chapter_impl(
         );
         if !qs.is_empty() {
             progress(
-                &format!("模型对第 {} 章有 {} 处拿不准，摆给你答…", n, qs.len()),
-                0.17,
+                &phase_stage("prepare", &format!("模型对第 {} 章有 {} 处拿不准，摆给你答…", n, qs.len())),
+                0.6,
             );
         }
         let ans: Vec<Value> = if !qs.is_empty() {
@@ -1259,19 +1264,19 @@ fn write_chapter_impl(
     let mut draft_full = if let Some(seed) = draft_seed {
         let seed = seed.to_string();
         if !hint.trim().is_empty() && !seed.trim().is_empty() {
-            progress(&format!("第 {} 章：正在按修改口径改分场草稿…", n), 0.05);
+            progress(&phase_stage("draft", &format!("第 {} 章：正在按修改口径改分场草稿…", n)), 0.65);
             revise_chapter_draft(name, n, &seed, hint, note, &rows, &hook_last)
         } else {
             seed
         }
     } else {
-        progress(&format!("第 {} 章：正在写分场草稿…", n), 0.04);
+        progress(&phase_stage("draft", &format!("第 {} 章：正在写分场草稿…", n)), 0.15);
         let d0 = make_chapter_draft(name, n, &draft_ctx, note, hint, &rows, &hook_last).unwrap_or_default();
         if !d0.trim().is_empty() {
             if stop() {
                 return (false, "已中断，本章没有保存".to_string());
             }
-            progress(&format!("第 {} 章：正在按要求和问题修改分场草稿…", n), 0.06);
+            progress(&phase_stage("draft", &format!("第 {} 章：正在按要求和问题修改分场草稿…", n)), 0.7);
             revise_chapter_draft(name, n, &d0, hint, note, &rows, &hook_last)
         } else {
             String::new()
@@ -1290,6 +1295,7 @@ fn write_chapter_impl(
     } else {
         Vec::new()
     };
+    progress(&phase_stage("prose", &format!("第 {} 章：正在按分场草稿写正文…", n)), 0.03);
     let tries = if scene_mode {
         1usize
     } else {
@@ -1307,15 +1313,15 @@ fn write_chapter_impl(
         }
         if try_no > 1 {
             progress(
-                &format!(
+                &phase_stage("prose", &format!(
                     "第 {} 章重新生成（第 {}／{} 遍）：上一版 {} 字，目标 {} 字，字数相差太大…",
                     n,
                     try_no,
                     tries,
                     nws(&body),
                     words
-                ),
-                0.3,
+                )),
+                0.1,
             );
         }
         r = match one_draft(
@@ -1482,13 +1488,14 @@ fn write_chapter_impl(
         && (words as i64 - wc0 as i64) >= TOPUP_MIN_LACK as i64
     {
         progress(
-            &format!(
+            &phase_stage("prose", &format!(
                 "第 {} 章只有 {} 字（目标 {} 字），正在整章润色…",
                 n, wc0, words
-            ),
-            0.4,
+            )),
+            0.7,
         );
-        let (ok_e, res, st) = novel_expand_whole(name, n, &body, words, note, &mut *progress);
+        let mut exp_prog = |st: &str, pc: f64| progress(&phase_stage("prose", st), pc);
+        let (ok_e, res, st) = novel_expand_whole(name, n, &body, words, note, &mut exp_prog);
         secs += st.get("secs").and_then(|v| v.as_f64()).unwrap_or(0.0);
         if ok_e {
             let before = nws(&body);
@@ -1615,11 +1622,11 @@ fn write_chapter_impl(
         }
         if cutn > 0 {
             progress(
-                &format!(
+                &phase_stage("prose", &format!(
                     "这一章有 {} 字在原地复读（一句最多重复 {} 次），已砍掉，正在接着写…",
                     cutn, worst
-                ),
-                0.5,
+                )),
+                0.86,
             );
         }
         let lack: i64 = ((words as f64 * 0.85) as i64) - nws(&body) as i64;
@@ -1699,12 +1706,12 @@ fn write_chapter_impl(
     }
     if need_end || hook_missing {
         progress(
-            if need_end {
+            &phase_stage("prose", if need_end {
                 "正在补一个收尾…"
             } else {
                 "这一章还没写到钩子，正在补一句…"
-            },
-            0.6,
+            }),
+            0.92,
         );
         let head_txt = if need_end {
             format!(
@@ -1780,12 +1787,12 @@ fn write_chapter_impl(
     let mut rewrote = 0usize;
     if ov > style_mod::MAX_OVERLAP && !frags.is_empty() {
         progress(
-            &format!(
+            &phase_stage("prose", &format!(
                 "查到 {} 处跟已有文字雷同（重复率 {:.1}%），正在定点重写…",
                 frags.len(),
                 ov * 100.0
-            ),
-            0.6,
+            )),
+            0.82,
         );
         let mut q = String::new();
         q.push_str(
@@ -1838,6 +1845,8 @@ fn write_chapter_impl(
     // 那种锚点插入会自己编出新剧情、跟上下文打架，比不听话更糟。
     // 重写一轮还缺就照常落盘＋在报告里点名：几万 token 的正文直接扔掉太亏，
     // 哪条缺了他可以选中这一章用「让模型改…」补。
+    progress(&phase_stage("prose", &format!("第 {} 章正文已生成，正在复核…", n)), 0.98);
+    progress(&phase_stage("check", &format!("第 {} 章：正在进行事实和验收复核…", n)), 0.05);
     // 事实一致性复核（模型语义判断，不拆词）：有矛盾就带这句话整章重写一次
     if stop() {
         return (false, "已中断，本章没有保存".to_string());
@@ -1854,8 +1863,8 @@ fn write_chapter_impl(
     // 汇成问题清单走问答；没给 revise 的调用方（改章/双书等）保持旧的一轮静默重写。
     if _fact_bad && hint.is_empty() && revise.is_none() {
         progress(
-            &format!("事实复核：{}；带着这条整章重写…", tchars(&_fact_why, 60)),
-            0.5,
+            &phase_stage("check", &format!("事实复核：{}；带着这条整章重写…", tchars(&_fact_why, 60))),
+            0.3,
         );
         let new_hint = format!(
             "\n\n【上一版与人物状态冲突，重写必须避开】\n{}",
@@ -1898,11 +1907,11 @@ fn write_chapter_impl(
                 return (false, "已中断，本章没有保存".to_string());
             }
             progress(
-                &format!(
+                &phase_stage("check", &format!(
                     "校验没通过：{} 处问题（硬缺口/事实矛盾），摆给你选修改口径…",
                     with_opts.len()
-                ),
-                0.6,
+                )),
+                0.45,
             );
             match rev(&with_opts) {
                 None => return (false, "已取消，本章没有保存".to_string()),
@@ -1930,14 +1939,14 @@ fn write_chapter_impl(
     }
     if !gaps.is_empty() && score < NOVEL_REQ_DONE && hint.is_empty() && revise.is_none() {
         progress(
-            &format!(
+            &phase_stage("check", &format!(
                 "验收：{} 条里真写到的只有 {} 条（实现度 {:.0}%，要求 ≥95%），\
 带着清单重写第 {} 章…",
                 tot_n,
                 ok_n,
                 score * 100.0,
                 n
-            ),
+            )),
             0.55,
         );
         return write_chapter_impl(
@@ -2089,11 +2098,11 @@ fn write_chapter_impl(
     }
     let _ = _novel_save_meta(name, &meta);
     progress(
-        &format!("第 {} 章写完（{} 字），正在更新长期记忆…", n, nws(&body)),
-        0.75,
+        &phase_stage("memory", &format!("第 {} 章写完（{} 字），正在更新长期记忆…", n, nws(&body))),
+        0.0,
     );
     let mut mem_prog = |stage: &str, pc: f64| {
-        progress(stage, 0.75 + 0.15 * pc.clamp(0.0, 1.0));
+        progress(&phase_stage("memory", stage), pc.clamp(0.0, 1.0));
     };
     let (ok, msg) = novel_update_memory(name, &path, &mut mem_prog);
     let tail = if ok {
