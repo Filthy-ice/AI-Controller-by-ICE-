@@ -201,7 +201,7 @@
 
         <div class="tabpane" data-pane="nv" data-val="write">
           <div class="panel">
-            <div class="panel-head"><h2>写作台</h2><span class="hint">本地模型长篇续写 · 记忆落盘</span></div>
+            <div class="panel-head"><h2>写作台</h2><span class="hint">本地 / 远程模型续写 · 记忆落盘</span></div>
             <div class="form-row">
               <label>模型服务 <select id="nv-srv"></select></label>
               <label>每章字数 <select id="nv-words"><option value="2000">2000</option><option value="4000" selected>4000</option><option value="6000">6000</option><option value="8000">8000</option></select></label>
@@ -379,8 +379,8 @@
           <button class="btn-danger" data-cm="close" id="cm-btn-close">关闭 ComfyUI</button>
         </div>
         <div id="comfy-detail" class="card mono small"></div>
-        <p class="muted small">点「启动 ComfyUI」→ 等它加载完（约 20～60 秒，会自动打开浏览器）→ 左边「工作流」里挑一个已经配好的（qwen-image 闪电 8 步最快，约 1 分钟出图）→ 右边改提示词 → 点「生成」，图存在 ~/ComfyUI/output。<br>
-        16 GB 显存装不下「模型服务 ＋ ComfyUI」两边一起跑，启动前会提醒你先停掉模型服务。<br>
+        <p class="muted small">点「启动 ComfyUI」→ 等它加载完成（就绪后会自动打开浏览器）→ 在页面左侧选择已配置好的工作流，按需修改提示词和参数 → 点「生成」，结果保存在 ComfyUI 输出目录。<br>
+        如果启动时检测到模型服务正在运行，会提醒你可先停掉它们，避免显存不足；由你决定是否停止。<br>
         「关闭 ComfyUI」依次做：打断当前任务 → 清空队列 → 卸载模型并清缓存 → 结束进程 → 等端口彻底关闭，所以显存会真正释放。</p>
       </div>
       </div>
@@ -469,7 +469,7 @@
         <div class="panel-head"><h2>下载与安装</h2><span id="wiz-dl-dir" class="hint"></span></div>
         <div class="form-row">
           <label>下载地址 <input id="wiz-url" placeholder="https://…"></label>
-          <button class="btn-primary" data-wz="download">下载到 ~/下载</button>
+          <button class="btn-primary" data-wz="download">下载到下载目录</button>
           <button class="btn-ghost" data-wz="cancel-dl">取消下载</button>
         </div>
         <div class="btn-row wrap">

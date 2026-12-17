@@ -93,3 +93,4 @@
 | [QCK-082](../quick/QCK-082/spec.md) | v0.1 | ACCEPTED | 远程写章按场上下文去重与防复读 |
 | [QCK-083](../quick/QCK-083/spec.md) | v0.1 | ACCEPTED | 关系图分层压缩与远程写章进度 |
 | [QCK-084](../quick/QCK-084/spec.md) | v0.1 | ACCEPTED | 关系图以主角和配偶为中心的圆形放射布局 |
+| [QCK-085](../quick/QCK-085/spec.md) | v0.1 | ACCEPTED | 模块提示改为按当前配置与状态说明 |

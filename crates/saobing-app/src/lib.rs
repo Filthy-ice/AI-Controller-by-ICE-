@@ -1805,8 +1805,10 @@ fn comfy_act(p: &Value) -> Value {
                         .map(|s| format!(":{} {}（ctx {}）", s.rec.port, s.rec.file, s.rec.ctx))
                         .collect::<Vec<_>>()
                         .join("\n");
+                    let g = gpu::probe_quick();
+                    let vram_note = g.primary().map(|x| format!("当前显存 {} / {} MiB。", x.used_mib, x.total_mib)).unwrap_or_default();
                     return json!({"ok":false, "need_stop":true,
-                        "msg": format!("显存可能不够，先停掉模型服务？现在有 {} 个模型服务在跑：\n{}\n\nComfyUI 出图要吃掉 10 GB 以上显存，这张 16 GB 的卡两边一起跑很可能爆。", svcs.len(), list)});
+                        "msg": format!("显存可能不够，先停掉模型服务？现在有 {} 个模型服务在跑：\n{}\n\nComfyUI 出图会占用较多显存，{}先停掉这些模型服务再启动？", svcs.len(), list, vram_note)});
                 }
                 for s in &svcs {
                     let _ = srv::stop(&paths, s.rec.port);

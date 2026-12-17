@@ -193,7 +193,7 @@ const BTN_META = {
   'st:delsel': ['del', '删除选中', '把勾选条目一次挪进回收站'],
   'st:resume': ['resume', '继续没跑完的队列', '接着跑上次没跑完的提取任务（进度存在 文笔库/.队列.json）'],
   'st:review': ['review', '复核认不出的…', '只挑一个称呼都没 grep 到的段落再问模型一轮'],
-  'st:bfit': ['bfit', '回填符合度…', '给老条目补「符合度」（要用 8089 编码器）'],
+  'st:bfit': ['bfit', '回填符合度…', '给老条目补「符合度」（需向量编码器）'],
   'cast:scan': ['cast', '给这本书建人物表…', '读这本书的 txt，提取人物与关系，存进 文笔库/.人物'],
   'cast:rescan': ['rescan', '续扫选中的这本', '接着上次的进度继续扫这本书'],
   'cast:bwho': ['bwho', '补在场人物（这本）', '拿这张表回头 grep 库里这本书的段落，补「在场人物」'],
@@ -221,13 +221,13 @@ const BTN_META = {
   'nvact:save_plan': ['save', '保存大纲', '把上面改过的大纲全文写回 大纲.md（改前留底）'],
   'ic:stop_all': ['stop_all', '全部停止', '停掉本软件起的所有模型服务（不动旧界面/别的程序起的）'],
   'ic:refresh': ['refresh', '刷新', '重新读取当前页面的数据'],
-  'ic:add_model': ['plus', '添加模型', '选一个 GGUF：查完整性 → 复制到 ~/llama.cpp/models → 自动实测推荐/最大 ctx'],
+  'ic:add_model': ['plus', '添加模型', '选一个 GGUF：查完整性 → 复制到模型目录 → 自动实测推荐/最大 ctx'],
   'ic:gctx_save': ['save', '存', '把左边数字存成「新模型默认 ctx」（以后新下载、没实测过的模型开页就填它）'],
   'ic:start': ['play_', '启动服务', '按上面参数启动选中的模型服务（引擎/KV/ctx/端口）'],
-  'ic:default_ctx': ['save', '设为默认 ctx', '把 ctx 框里的数字存成当前模型家族的默认值（写 ~/llama-console.prefs.json）'],
+  'ic:default_ctx': ['save', '设为默认 ctx', '把 ctx 框里的数字存成当前模型家族的默认值'],
   'ic:bench': ['gauge', '实测 ctx', '自动逐档实测这个模型的 ctx 上限与推荐值（测完释放显存）'],
   'ic:bench_stop': ['stop', '停止实测', '中止正在进行的 ctx 实测'],
-  'cm:start': ['play_', '启动 ComfyUI', '执行 ~/comfy-start.sh（加载 20～60 秒，就绪后打开浏览器）'],
+  'cm:start': ['play_', '启动 ComfyUI', '启动 ComfyUI，就绪后打开浏览器'],
   'cm:open': ['external', '打开画图页面', '打开 ComfyUI 页面（只读它是否在跑）'],
   'cm:free': ['memory', '释放 ComfyUI 显存', '让 ComfyUI 卸载模型并清缓存，腾出显存'],
   'cm:close': ['close', '关闭 ComfyUI', '打断任务 → 清空队列 → 卸载模型清缓存 → 结束进程 → 等端口关闭'],
@@ -244,10 +244,10 @@ const BTN_META = {
   'sta:stop': ['stop', '停止', '停止 SillyTavern'],
   'sta:open': ['external', '打开界面', '用浏览器打开 SillyTavern'],
   'sta:log': ['log', '看日志', '读取 SillyTavern 日志尾巴'],
-  'wz:download': ['download', '下载到 ~/下载', '按上面地址下载文件到 ~/下载（断点续传）'],
+  'wz:download': ['download', '下载到下载目录', '按上面地址下载文件到下载目录（断点续传）'],
   'wz:cancel-dl': ['stop', '取消下载', '停止当前下载'],
   'wz:llama-dry': ['info', 'llama.cpp：先看会做什么', '只列出将要执行的动作，不动磁盘'],
-  'wz:llama-install': ['install', '安装 llama.cpp 运行包', '下载并安装 llama.cpp 运行包到 ~/.local/bin'],
+  'wz:llama-install': ['install', '安装 llama.cpp 运行包', '下载并安装 llama.cpp 运行包'],
   'wz:refresh': ['refresh', '重新检测', '重新扫描组件与引擎状态'],
 };
 function applyIconButtons() {
@@ -311,7 +311,7 @@ async function openSettings() {
     <div class="set-sec">
       <div class="set-title">启动与窗口</div>
       <label class="set-row">
-        <div><div class="set-label">随系统启动</div><div class="muted small">登录桌面后自动打开本软件（写入 ~/.config/autostart）</div></div>
+        <div><div class="set-label">随系统启动</div><div class="muted small">登录桌面后自动打开本软件（写入自启动配置）</div></div>
         <input type="checkbox" id="set-autostart" ${s.autostart ? 'checked' : ''}>
       </label>
       <label class="set-row">
@@ -2796,7 +2796,7 @@ async function loadStyleTab() {
   setTimeout(ensureTableResize, 30);
   const v = await call('style_view', {});
   stCurrentMtime = v.index_mtime ?? 0;
-  $('st-status').textContent = `${v.count} 条 · 向量 ${v.vec_count} 条 · 编码器 8089 ${v.embed_alive ? '在跑' : '没起来'} · 人物表 ${(v.casts || []).length} 张 · 队列待跑 ${v.queue_pending ?? 0}`;
+  $('st-status').textContent = `${v.count} 条 · 向量 ${v.vec_count} 条 · 编码器${v.embed_alive ? '在跑' : '没起来'} · 人物表 ${(v.casts || []).length} 张 · 队列待跑 ${v.queue_pending ?? 0}`;
   $('st-resume').classList.toggle('hidden', !(v.queue_pending > 0));
   $('st-resume').dataset.tip = `继续没跑完的队列${v.queue_pending ? '（' + v.queue_pending + ' 个文件）' : ''}\n\n接着跑上次没跑完的提取任务（进度存在 文笔库/.队列.json）`;
   recentBooks = v.books || [];
@@ -3038,7 +3038,7 @@ async function onStyleAct(act) {
     toast(r.msg, r.ok);
     checkStyleJob();
   } else if (act === 'bfit') {
-    if (!(await confirmBox('回填符合度', '给老条目补 fit 字段（要用 8089 编码器，可能较久）。继续？'))) return;
+    if (!(await confirmBox('回填符合度', '给老条目补 fit 字段（需要向量编码器，可能较久）。继续？'))) return;
     const r = await call('style_job', { kind: 'backfill_fit', args: { dry: false } });
     toast(r.msg, r.ok);
     checkStyleJob();
@@ -3274,7 +3274,7 @@ async function onCastAct(act) {
     return toast(r.msg, r.ok);
   }
   if (act === 'fitbackfill') {
-    if (!(await confirmBox('回填符合度', '给老条目补 fit 字段（要用 8089 编码器，可能较久）。继续？'))) return;
+    if (!(await confirmBox('回填符合度', '给老条目补 fit 字段（需要向量编码器，可能较久）。继续？'))) return;
     const r = await call('style_job', { kind: 'backfill_fit', args: { dry: false } });
     toast(r.msg, r.ok);
     return checkStyleJob();
@@ -3740,7 +3740,7 @@ async function refreshOpencode() {
     b.addEventListener('click', async () => {
       const x = svcs.find((y) => y.port === Number(b.dataset.ocattach));
       const mid = modelIdOf(x);
-      const okc = await confirmBox('接入 opencode', `把默认模型切成 local/${mid}（端口 ${x.port}，ctx ${x.ctx}），写入 ~/.config/opencode/opencode.jsonc。继续？`);
+      const okc = await confirmBox('接入 opencode', `把默认模型切成 local/${mid}（端口 ${x.port}，ctx ${x.ctx}），写入 opencode 当前配置文件。继续？`);
       if (!okc) return;
       const r = await call('opencode_act', { op: 'attach', model: mid, port: x.port, ctx: x.ctx });
       toast(r.msg, r.ok);
@@ -3751,7 +3751,7 @@ async function refreshOpencode() {
 
 async function onOpencodeAct(op) {
   if (op === 'sessions-clear') {
-    if (!(await confirmBox('清会话', '先留底到 ~/opencode回收站/清会话.<时间>/ 再逐条删除。继续？'))) return;
+    if (!(await confirmBox('清会话', '先把会话留底到回收站，再逐条删除。继续？'))) return;
   }
   if (op === 'log-clear') {
     if (!(await confirmBox('清日志', '先拷一份再截断。继续？'))) return;
@@ -4026,7 +4026,7 @@ async function openAddModel(kind = 'local') {
     refreshService();
     return;
   }
-  const f = await formBox('添加模型', [{ key: 'src', label: 'GGUF 文件路径（先查完整性，再复制到 ~/llama.cpp/models 并自动实测 ctx）', placeholder: '/home/zhanghaobing/下载/xxx.gguf' }]);
+  const f = await formBox('添加模型', [{ key: 'src', label: 'GGUF 文件路径（先查完整性，再复制到模型目录并自动实测 ctx）', placeholder: '例如 /path/to/model.gguf' }]);
   if (!f || !f.src) return;
   const r = await call('model_add', { src: f.src.trim() });
   toast(r.msg, r.ok);

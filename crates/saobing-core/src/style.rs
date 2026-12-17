@@ -1013,7 +1013,7 @@ pub fn vec_state(root: &Path, eid: &str, missed: &[String]) -> String {
         return "向量已存".into();
     }
     if missed.iter().any(|x| x == eid) {
-        return "⚠ 向量没算（编码器 8089 没起来或超时），这条只能靠标签检索".into();
+        return "⚠ 向量没算（编码器没起来或超时），这条只能靠标签检索".into();
     }
     "没要向量".into()
 }
@@ -1159,7 +1159,7 @@ fn search_rows(root: &Path, rows: Vec<Row>, query: &str, limit: usize) -> (Vec<H
         return (out, "只有标签（向量目录还是空的）".into());
     }
     let Some(qv) = embed(q) else {
-        return (out, "只有标签（编码服务 8089 没起来或超时）".into());
+        return (out, "只有标签（编码服务没起来或超时）".into());
     };
     let byid: HashMap<String, Row> = rows.iter().map(|r| (r.id.clone(), r.clone())).collect();
     let mut vec_hits: Vec<(f64, Row)> = Vec::new();
@@ -2318,7 +2318,7 @@ pub fn harvest(
         msg.push_str("\n向量：这次按要求**没算**向量，这几段只能靠标签检索（换说法捞不到）");
     } else if !vec_missed.is_empty() {
         msg.push_str(&format!(
-            "\n向量：{}/{} 段没算上向量（编码服务 8089 没起来或超时）：{}｜这些条目照旧入库，只能靠标签检索",
+            "\n向量：{}/{} 段没算上向量（编码服务没起来或超时）：{}｜这些条目照旧入库，只能靠标签检索",
             vec_missed.len(),
             n_now,
             vec_missed.iter().take(6).cloned().collect::<Vec<_>>().join("、")
@@ -3495,7 +3495,7 @@ pub fn backfill_fit(
         return (true, format!("回填符合度：{} 条里没有要补的（老条目和没量都补齐了），用时 {}", rows.len(), used()));
     }
     if !embed_alive() {
-        return (false, "回填符合度没跑：编码器没在跑（8089），一条都没改——老条目原样留着，编码器起来再跑一次会接着补".into());
+        return (false, "回填符合度没跑：编码器没在跑，一条都没改——老条目原样留着，编码器起来再跑一次会接着补".into());
     }
     let cancel = root.join(".回填取消");
     let mut changed: HashMap<String, Value> = HashMap::new();

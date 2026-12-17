@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-085",
+  "title": "模块提示改为按当前配置与状态说明",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T15:58:50+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T15:58:50+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T15:58:51+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T15:58:51+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "f5f5f46c427a85d2680a45c35997c22a6ecc3e85d01681206c69280a41270162",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户指出模块提示把个人配置写死，别人的配置不一样，要求改为通用/按实际状态说明",
+        "at": "2026-12-17T15:58:51+00:00",
+        "snapshot": "approvals/v0.1-f5f5f46c427a85d2680a45c35997c22a6ecc3e85d01681206c69280a41270162.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T15:58:51+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-085",
+        "version": "v0.1",
+        "spec_hash": "f5f5f46c427a85d2680a45c35997c22a6ecc3e85d01681206c69280a41270162"
+      }
+    },
+    {
+      "at": "2026-12-17T15:58:52+00:00",
+      "action": "seal-plan",
+      "detail": "b14d88c37676595226d490fb987cda32be1e36f863571171e098be49157dcce0"
+    },
+    {
+      "at": "2026-12-17T15:58:52+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T15:58:52+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T15:58:54+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T15:58:55+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T15:58:55+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T15:58:55+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户指出模块提示把个人配置写死，别人的配置不一样，要求改为通用/按实际状态说明",
+        "baseline": {
+          "change": "QCK-085",
+          "version": "v0.1",
+          "spec_hash": "f5f5f46c427a85d2680a45c35997c22a6ecc3e85d01681206c69280a41270162"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "f5f5f46c427a85d2680a45c35997c22a6ecc3e85d01681206c69280a41270162",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户指出模块提示把个人配置写死，别人的配置不一样，要求改为通用/按实际状态说明",
+    "at": "2026-12-17T15:58:51+00:00",
+    "snapshot": "approvals/v0.1-f5f5f46c427a85d2680a45c35997c22a6ecc3e85d01681206c69280a41270162.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "b14d88c37676595226d490fb987cda32be1e36f863571171e098be49157dcce0",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T15:58:55+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户指出模块提示把个人配置写死，别人的配置不一样，要求改为通用/按实际状态说明",
+    "baseline": {
+      "change": "QCK-085",
+      "version": "v0.1",
+      "spec_hash": "f5f5f46c427a85d2680a45c35997c22a6ecc3e85d01681206c69280a41270162"
+    }
+  }
+}
