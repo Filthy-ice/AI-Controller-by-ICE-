@@ -90,3 +90,4 @@
 | [QCK-079](../quick/QCK-079/spec.md) | v0.1 | ACCEPTED | 编辑器撤销复制粘贴与测试后确定置灰修复 |
 | [QCK-080](../quick/QCK-080/spec.md) | v0.1 | ACCEPTED | 远程思考按厂商适配并按任务开启 |
 | [QCK-081](../quick/QCK-081/spec.md) | v0.1 | ACCEPTED | Skill文件按本地远程标签页区分 |
+| [QCK-082](../quick/QCK-082/spec.md) | v0.1 | ACCEPTED | 远程写章按场上下文去重与防复读 |

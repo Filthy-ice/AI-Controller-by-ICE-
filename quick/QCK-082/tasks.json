@@ -1,0 +1,26 @@
+{
+  "baseline": {
+    "change": "QCK-082",
+    "version": "v0.1",
+    "spec_hash": "ae0a2f02a60128b9822335d448046ab27a006366df92cb7c95e0d76d9bbba6ad"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "按场上下文去重与远程正文防复读",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel.rs",
+        "crates/saobing-core/src/novel/n13.rs",
+        "crates/saobing-core/src/novel/n14.rs",
+        "crates/saobing-core/src/remote.rs"
+      ]
+    }
+  ]
+}

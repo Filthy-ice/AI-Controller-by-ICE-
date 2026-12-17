@@ -1049,6 +1049,10 @@ fn chat_openai(rm: &RemoteModel, user: &str, system: &str, max_tokens: u64, temp
     if let Some(v) = opts.top_p {
         p["top_p"] = json!(v);
     }
+    if let Some(v) = opts.presence_penalty {
+        p["presence_penalty"] = json!(v);
+        p["frequency_penalty"] = json!(v);
+    }
     apply_provider_think(&mut p, rm, &effort);
     let body = serde_json::to_string(&p).map_err(|e| format!("拼远程请求失败：{e}"))?;
     let mut headers = vec![];

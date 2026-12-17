@@ -893,6 +893,9 @@ pub fn is_qwen4(info: &SvcInfo) -> bool {
 /// 旧版 `novel_sampling`：Qwen4 官方采样档（思考 1.0/.95/20/0；非思考 0.7/.80/20/1.5）。
 /// 其它模型原样用调用方的 temperature、不追加字段。
 pub fn sampling(info: &SvcInfo, temperature: f64, think: Option<bool>) -> (f64, ChatOpts) {
+    if info.engine == "remote" {
+        return (temperature, ChatOpts { think, presence_penalty: Some(0.5), ..Default::default() });
+    }
     if !is_qwen4(info) {
         return (temperature, ChatOpts { think, ..Default::default() });
     }

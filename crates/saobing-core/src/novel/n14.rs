@@ -712,9 +712,9 @@ pub fn _novel_write_chapter(
             ("prev", prev_blk),
             ("timeline", tl_blk),
             ("end_anchor", end_blk),
-            ("outline_hint", outline_hint),
+            ("outline_hint", outline_hint.clone()),
             ("cs_block", cs_blk),
-            ("scene_block", scene_blk),
+            ("scene_block", scene_blk.clone()),
             ("ask_block", ask_blk),
             ("note_block", note_blk),
             ("refs", ref_block),
@@ -743,6 +743,20 @@ pub fn _novel_write_chapter(
         && !_is_gguf_qwen4()
         && srv_info(cur_port()).engine != "basalt";
     let scene_mode = NOVEL_DRAFT_PER_SCENE && rows.len() >= 2 && !draft_think;
+    // 按场写时每场只该看到本场事件；整章分镜表/大纲提示里带着完整事件和“本章钩子（哪一场都行）”，
+    // 留在每场上下文里会让模型在每一场都重复写钩子和同一场面。
+    let scene_base_prompt = if scene_mode {
+        let mut b = prompt.clone();
+        if !scene_blk.is_empty() {
+            b = b.replace(&scene_blk, "");
+        }
+        if !outline_hint.is_empty() {
+            b = b.replace(&outline_hint, "");
+        }
+        b
+    } else {
+        prompt.clone()
+    };
 
     /// 旧版 `_one_scene(idx, row, tgt, prev_seg)`：按场写的一趟（写一场，短的补一遍）。
     #[allow(clippy::too_many_arguments)]
@@ -861,6 +875,7 @@ pub fn _novel_write_chapter(
         rules.push_str("多用对话和具体动作推进，少写大段心理独白和设定说明。\n");
         rules.push_str(REG_LINE);
         rules.push_str("不许复述前情、不许写「话说」「前文提到」这类回顾，不要分节号。\n");
+        rules.push_str("不要重复前面场已经写过的提问、对话或动作：同一个问题整章只问一次，同一个动作只做一次，前面场写过的不要再换个说法写一遍。\n");
         if last {
             rules.push_str(
                 "这一场是整章最后一场：最后两三句里把这件事带出来就收住——读者看得出还有什么没解决就够了，\
@@ -1076,7 +1091,7 @@ pub fn _novel_write_chapter(
             scene_mode,
             words,
             draft_think,
-            &prompt,
+            &scene_base_prompt,
             hint,
             &hook_last,
             &rows,

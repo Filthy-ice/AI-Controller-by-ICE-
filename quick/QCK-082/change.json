@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-082",
+  "title": "远程写章按场上下文去重与防复读",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T15:52:14+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T15:52:14+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T15:52:14+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T15:52:26+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "ae0a2f02a60128b9822335d448046ab27a006366df92cb7c95e0d76d9bbba6ad",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户要求修改远程写章重复的问题；沿用以后sdd开发完就推送授权",
+        "at": "2026-12-17T15:52:26+00:00",
+        "snapshot": "approvals/v0.1-ae0a2f02a60128b9822335d448046ab27a006366df92cb7c95e0d76d9bbba6ad.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T15:52:26+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-082",
+        "version": "v0.1",
+        "spec_hash": "ae0a2f02a60128b9822335d448046ab27a006366df92cb7c95e0d76d9bbba6ad"
+      }
+    },
+    {
+      "at": "2026-12-17T15:52:27+00:00",
+      "action": "seal-plan",
+      "detail": "94916695cf8450efb1c7639d8e6ae8d06d09f1149cf612e5623be9e14aa2f344"
+    },
+    {
+      "at": "2026-12-17T15:52:27+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T15:52:27+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T15:52:31+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T15:52:32+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T15:52:32+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T15:52:32+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户要求修改远程写章重复的问题；沿用以后sdd开发完就推送授权",
+        "baseline": {
+          "change": "QCK-082",
+          "version": "v0.1",
+          "spec_hash": "ae0a2f02a60128b9822335d448046ab27a006366df92cb7c95e0d76d9bbba6ad"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "ae0a2f02a60128b9822335d448046ab27a006366df92cb7c95e0d76d9bbba6ad",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户要求修改远程写章重复的问题；沿用以后sdd开发完就推送授权",
+    "at": "2026-12-17T15:52:26+00:00",
+    "snapshot": "approvals/v0.1-ae0a2f02a60128b9822335d448046ab27a006366df92cb7c95e0d76d9bbba6ad.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "94916695cf8450efb1c7639d8e6ae8d06d09f1149cf612e5623be9e14aa2f344",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T15:52:32+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户要求修改远程写章重复的问题；沿用以后sdd开发完就推送授权",
+    "baseline": {
+      "change": "QCK-082",
+      "version": "v0.1",
+      "spec_hash": "ae0a2f02a60128b9822335d448046ab27a006366df92cb7c95e0d76d9bbba6ad"
+    }
+  }
+}
