@@ -99,3 +99,4 @@
 | [QCK-088](../quick/QCK-088/spec.md) | v0.1 | ACCEPTED | 用户提示与进度文案去个人化复查 |
 | [QCK-089](../quick/QCK-089/spec.md) | v0.1 | ACCEPTED | 关系图双击人物框聚焦相关关系 |
 | [QCK-090](../quick/QCK-090/spec.md) | v0.1 | ACCEPTED | 关系图单击选中并增加聚焦按钮 |
+| [QCK-091](../quick/QCK-091/spec.md) | v0.1 | ACCEPTED | 关系图选中只看相关边并改为双击空白恢复 |

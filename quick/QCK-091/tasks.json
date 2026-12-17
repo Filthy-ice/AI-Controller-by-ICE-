@@ -1,0 +1,24 @@
+{
+  "baseline": {
+    "change": "QCK-091",
+    "version": "v0.1",
+    "spec_hash": "3b68061bf66c5e8ff70e872120138a740661f773ffe521c293b44e718eb71d80"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "关系图选中边过滤与双击空白恢复",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/dialog.js"
+      ]
+    }
+  ]
+}

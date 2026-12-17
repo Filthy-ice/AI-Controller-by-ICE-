@@ -235,18 +235,15 @@ function runBuiltin(key, ctx) {
       zoomAt(zoom * (ev.deltaY < 0 ? 1.12 : 1 / 1.12), ev.clientX, ev.clientY);
     }, { passive: false });
     let drag = null;
-    let dragMoved = false;
     stage.addEventListener('mousedown', (ev) => {
       if (ev.button !== 0) return;
       if (ev.target && ev.target.closest && ev.target.closest('.cg-node')) return;
-      dragMoved = false;
       drag = { x: ev.clientX, y: ev.clientY, left: stage.scrollLeft, top: stage.scrollTop };
       stage.classList.add('dragging');
       ev.preventDefault();
     });
     window.addEventListener('mousemove', (ev) => {
       if (!drag) return;
-      if (Math.abs(ev.clientX - drag.x) > 2 || Math.abs(ev.clientY - drag.y) > 2) dragMoved = true;
       stage.scrollLeft = drag.left - (ev.clientX - drag.x);
       stage.scrollTop = drag.top - (ev.clientY - drag.y);
     });
@@ -266,15 +263,7 @@ function runBuiltin(key, ctx) {
       focusBtn.disabled = !focusId && !selectedId;
       focusBtn.textContent = focusId ? '取消聚焦' : '聚焦';
     };
-    const selectNode = (id) => {
-      selectedId = id || null;
-      nodeEls.forEach((el) => el.classList.toggle('is-selected', !!selectedId && (el.dataset.id || '') === selectedId));
-      updateFocusBtn();
-    };
-    const applyFocus = (id) => {
-      if (id && id === focusId) focusId = null;
-      else focusId = id || null;
-      if (focusId) selectedId = focusId;
+    const renderState = () => {
       const near = new Set();
       if (focusId) {
         near.add(focusId);
@@ -283,6 +272,11 @@ function runBuiltin(key, ctx) {
           if (ed.dataset.b === focusId) near.add(ed.dataset.a);
         }
       }
+      const keepEdge = (a, b) => {
+        if (focusId) return near.has(a) && near.has(b);
+        if (selectedId) return a === selectedId || b === selectedId;
+        return true;
+      };
       nodeEls.forEach((el) => {
         const on = el.dataset.id || '';
         el.classList.toggle('is-selected', !!selectedId && on === selectedId);
@@ -290,20 +284,30 @@ function runBuiltin(key, ctx) {
         el.classList.toggle('is-dim', !!focusId && !near.has(on));
       });
       edgeEls.forEach((el) => {
-        const keep = !!focusId && near.has(el.dataset.a || '') && near.has(el.dataset.b || '');
-        el.classList.toggle('is-dim', !!focusId && !keep);
+        el.classList.toggle('is-dim', !keepEdge(el.dataset.a || '', el.dataset.b || ''));
       });
       labelEls.forEach((el) => {
-        const keep = !!focusId && near.has(el.dataset.a || '') && near.has(el.dataset.b || '');
-        el.classList.toggle('is-dim', !!focusId && !keep);
+        el.classList.toggle('is-dim', !keepEdge(el.dataset.a || '', el.dataset.b || ''));
       });
       updateFocusBtn();
+    };
+    const selectNode = (id) => {
+      selectedId = id || null;
+      renderState();
+    };
+    const applyFocus = (id) => {
+      if (id && id === focusId) focusId = null;
+      else focusId = id || null;
+      if (focusId) selectedId = focusId;
+      renderState();
     };
     svg.addEventListener('click', (ev) => {
       const node = ev.target && ev.target.closest ? ev.target.closest('.cg-node') : null;
       if (!node) return;
       ev.stopPropagation();
-      selectNode(node.dataset.id || '');
+      const id = node.dataset.id || '';
+      if (focusId && focusId !== id) focusId = null;
+      selectNode(id);
     });
     svg.addEventListener('dblclick', (ev) => {
       const node = ev.target && ev.target.closest ? ev.target.closest('.cg-node') : null;
@@ -318,13 +322,12 @@ function runBuiltin(key, ctx) {
       if (focusId) applyFocus(null);
       else if (selectedId) applyFocus(selectedId);
     });
-    stage.addEventListener('click', (ev) => {
-      if (dragMoved) { dragMoved = false; return; }
+    stage.addEventListener('dblclick', (ev) => {
       if (ev.target && ev.target.closest && ev.target.closest('.cg-node')) return;
-      if (focusId || selectedId) {
-        applyFocus(null);
-        selectNode(null);
-      }
+      ev.preventDefault();
+      focusId = null;
+      selectedId = null;
+      renderState();
     });
     setTimeout(fit, 30);
   } else if (key === 'skill_pick') {

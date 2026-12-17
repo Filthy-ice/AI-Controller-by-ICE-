@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-091",
+  "title": "关系图选中只看相关边并改为双击空白恢复",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T16:08:01+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T16:08:01+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T16:08:02+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T16:08:02+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "3b68061bf66c5e8ff70e872120138a740661f773ffe521c293b44e718eb71d80",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户要求双击空白取消聚焦，单击选中人物时只显示相关边",
+        "at": "2026-12-17T16:08:02+00:00",
+        "snapshot": "approvals/v0.1-3b68061bf66c5e8ff70e872120138a740661f773ffe521c293b44e718eb71d80.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T16:08:02+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-091",
+        "version": "v0.1",
+        "spec_hash": "3b68061bf66c5e8ff70e872120138a740661f773ffe521c293b44e718eb71d80"
+      }
+    },
+    {
+      "at": "2026-12-17T16:08:03+00:00",
+      "action": "seal-plan",
+      "detail": "e573059d539d602e6a12f55107eb9b4088589cafa1633a99033d8b489dcb44d1"
+    },
+    {
+      "at": "2026-12-17T16:08:03+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T16:08:03+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T16:08:05+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T16:08:06+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T16:08:06+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T16:08:06+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户要求双击空白取消聚焦，单击选中人物时只显示相关边",
+        "baseline": {
+          "change": "QCK-091",
+          "version": "v0.1",
+          "spec_hash": "3b68061bf66c5e8ff70e872120138a740661f773ffe521c293b44e718eb71d80"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "3b68061bf66c5e8ff70e872120138a740661f773ffe521c293b44e718eb71d80",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户要求双击空白取消聚焦，单击选中人物时只显示相关边",
+    "at": "2026-12-17T16:08:02+00:00",
+    "snapshot": "approvals/v0.1-3b68061bf66c5e8ff70e872120138a740661f773ffe521c293b44e718eb71d80.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "e573059d539d602e6a12f55107eb9b4088589cafa1633a99033d8b489dcb44d1",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T16:08:06+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户要求双击空白取消聚焦，单击选中人物时只显示相关边",
+    "baseline": {
+      "change": "QCK-091",
+      "version": "v0.1",
+      "spec_hash": "3b68061bf66c5e8ff70e872120138a740661f773ffe521c293b44e718eb71d80"
+    }
+  }
+}
