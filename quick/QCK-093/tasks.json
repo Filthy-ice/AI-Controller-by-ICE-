@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-093",
+    "version": "v0.1",
+    "spec_hash": "3bcce0e49abbd7ce2bfc957b319557a2a5e211d2bee2df2fef595faf3fdd4067"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "关系图聚焦按钮改为三态",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/dialog.js"
+      ]
+    }
+  ]
+}

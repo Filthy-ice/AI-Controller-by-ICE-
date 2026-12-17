@@ -260,8 +260,23 @@ function runBuiltin(key, ctx) {
     let selectedId = null;
     const updateFocusBtn = () => {
       if (!focusBtn) return;
-      focusBtn.disabled = !focusId && !selectedId;
-      focusBtn.textContent = focusId ? '取消聚焦' : '聚焦';
+      const centerId = svg.dataset.centerId || '';
+      if (focusId) {
+        focusBtn.disabled = false;
+        focusBtn.textContent = '取消聚焦';
+        focusBtn.title = '回到全部显示（失焦），也可双击空白';
+        focusBtn.dataset.gmode = 'network';
+      } else if (selectedId) {
+        focusBtn.disabled = false;
+        focusBtn.textContent = '聚焦关系网';
+        focusBtn.title = '展开该人物的直接关系网，也可双击人物';
+        focusBtn.dataset.gmode = 'related';
+      } else {
+        focusBtn.disabled = !centerId;
+        focusBtn.textContent = '聚焦';
+        focusBtn.title = centerId ? '聚焦下方关系表当前人物，也可双击人物' : '先选中一个人物';
+        focusBtn.dataset.gmode = 'none';
+      }
     };
     const renderState = () => {
       const near = new Set();
@@ -301,6 +316,11 @@ function runBuiltin(key, ctx) {
       if (focusId) selectedId = focusId;
       renderState();
     };
+    const clearAll = () => {
+      focusId = null;
+      selectedId = null;
+      renderState();
+    };
     const initFocus = svg.dataset.centerId || '';
     if (initFocus) applyFocus(initFocus);
     svg.addEventListener('click', (ev) => {
@@ -321,15 +341,14 @@ function runBuiltin(key, ctx) {
     if (focusBtn) focusBtn.addEventListener('click', (ev) => {
       ev.preventDefault();
       ev.stopPropagation();
-      if (focusId) applyFocus(null);
+      if (focusId) clearAll();
       else if (selectedId) applyFocus(selectedId);
+      else if (svg.dataset.centerId) applyFocus(svg.dataset.centerId);
     });
     stage.addEventListener('dblclick', (ev) => {
       if (ev.target && ev.target.closest && ev.target.closest('.cg-node')) return;
       ev.preventDefault();
-      focusId = null;
-      selectedId = null;
-      renderState();
+      clearAll();
     });
     setTimeout(fit, 30);
   } else if (key === 'skill_pick') {
