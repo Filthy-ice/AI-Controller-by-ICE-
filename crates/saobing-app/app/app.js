@@ -551,6 +551,15 @@ function confirmBox(title, msg) {
   ], { width: 560, height: 280 });
 }
 
+function confirmDeleteBox(title, msg) {
+  const body = `<p class="modal-msg">${esc(msg).replace(/\n/g, '<br>')}</p>
+    <label class="modal-hard"><input type="checkbox" id="dlg_hard"><span>彻底删除（不进回收站，删除后无法还原）</span></label>`;
+  return modal(title, body, [
+    { label: '取消', value: false, cls: 'btn-ghost' },
+    { label: '确定', value: true, cls: 'btn-primary', collectKind: 'delete_confirm' },
+  ], { width: 560, height: 310 });
+}
+
 function formBox(title, fields) {
   const singleText = fields.length === 1 && fields[0].type === 'textarea';
   const html = fields
@@ -2436,8 +2445,9 @@ async function onNvButton(act) {
     if (act === 'export') {
       return exportBook(ab);
     }
-    if (!(await confirmBox('删除这本书', `把《${ab}》整本挪进回收站（可还原）？`))) return;
-    const r = await call('novel_sync', { op: 'delete_book', name: ab, hard: false });
+    const dbk = await confirmDeleteBox('删除这本书', `把《${ab}》整本挪进回收站（可还原）？`);
+    if (!dbk) return;
+    const r = await call('novel_sync', { op: 'delete_book', name: ab, hard: dbk.hard });
     toast(r.msg, r.ok);
     if (curBook === ab) curBook = '';
     if (listSelBook === ab) listSelBook = '';
@@ -2566,8 +2576,9 @@ async function openNovelSnaps() {
       continue;
     }
     if (res.act === 'del') {
-      if (!(await confirmBox('删保存点', `把保存点 ${res.ts} 挪进回收站？`))) continue;
-      const rr = await call('novel_sync', { op: 'snap_delete', name: curBook, ts: res.ts });
+      const dsn = await confirmDeleteBox('删保存点', `把保存点 ${res.ts} 挪进回收站？`);
+      if (!dsn) continue;
+      const rr = await call('novel_sync', { op: 'snap_delete', name: curBook, ts: res.ts, hard: dsn.hard });
       toast(rr.msg, rr.ok);
       continue;
     }
@@ -2724,8 +2735,9 @@ async function onNvChAct(op) {
     if (!(await confirmBox('清理广告/非正文', `让模型点名、程序动手删掉第 ${ch.no} 章里的非正文？`))) return;
     await startNovelJob('clean_junk', { path: ch.path, ...s });
   } else if (op === 'del') {
-    if (!(await confirmBox('删除章节', `第 ${ch.no} 章正文挪进回收站，记忆卡/人物表退回写这一章之前（只能删最新一章）。继续？`))) return;
-    const r = await call('novel_sync', { op: 'chapter_delete', name: curBook, path: ch.path });
+    const dch = await confirmDeleteBox('删除章节', `第 ${ch.no} 章正文挪进回收站，记忆卡/人物表退回写这一章之前（只能删最新一章）。继续？`);
+    if (!dch) return;
+    const r = await call('novel_sync', { op: 'chapter_delete', name: curBook, path: ch.path, hard: dch.hard });
     toast(r.msg, r.ok);
     if (r.ok) {
       nvSelCh = '';
@@ -2970,10 +2982,11 @@ async function onStyleAct(act) {
     viewStyleEntry([...stSelected][0]);
   } else if (act === 'delsel') {
     if (!stSelected.size) return toast('先勾选要删的条目', false);
-    if (!(await confirmBox('删除选中', `把勾中的 ${stSelected.size} 条挪进回收站？`))) return;
+    const dst = await confirmDeleteBox('删除选中', `把勾中的 ${stSelected.size} 条挪进回收站？`);
+    if (!dst) return;
     let okn = 0;
     for (const eid of [...stSelected]) {
-      const r = await call('style_delete', { eid });
+      const r = await call('style_delete', { eid, hard: dst.hard });
       if (r.ok) okn++;
     }
     stSelected = new Set();
@@ -3340,8 +3353,9 @@ async function onCastAct(act) {
         continue;
       }
       if (res.act === 'del') {
-        if (!(await confirmBox('删人物表保存点', `把 ${res.ts} 挪进回收站？`))) continue;
-        const rr = await call('cast_snap', { op: 'delete', file: castFile, ts: res.ts });
+        const dcs = await confirmDeleteBox('删人物表保存点', `把 ${res.ts} 挪进回收站？`);
+        if (!dcs) continue;
+        const rr = await call('cast_snap', { op: 'delete', file: castFile, ts: res.ts, hard: dcs.hard });
         toast(rr.msg, rr.ok);
         continue;
       }
@@ -3349,8 +3363,9 @@ async function onCastAct(act) {
     }
   }
   if (act === 'kill') {
-    if (!(await confirmBox('删掉这张表', `把《${castObj.title || ''}》的整张人物表挪进回收站？`))) return;
-    const r = await call('cast_delete', { file: castFile, hard: false });
+    const dct = await confirmDeleteBox('删掉这张表', `把《${castObj.title || ''}》的整张人物表挪进回收站？`);
+    if (!dct) return;
+    const r = await call('cast_delete', { file: castFile, hard: dct.hard });
     toast(r.msg, r.ok);
     castFile = '';
     castObj = null;

@@ -771,15 +771,35 @@ fn civil_from_days(z: i64) -> (i64, u32, u32) {
     (if m <= 2 { y + 1 } else { y }, m as u32, d as u32)
 }
 
-/// 删一条。**与旧版的有意差异**：旧版 `os.remove` 真删；这里把条目 md 与它的向量文件挪进
-/// `文笔库/回收站/<时间戳>/` 并写还原说明（不变量第 2 条：不物理删他的东西）。
+/// 删一条。默认把条目 md 与它的向量文件挪进 `文笔库/回收站/<时间戳>/` 并写还原说明；
+/// `hard=true` 时彻底删除并直接从索引移除（界面勾选「彻底删除」时使用）。
 pub fn delete(root: &Path, eid: &str) -> Result<String, String> {
+    delete_mode(root, eid, false)
+}
+
+pub fn delete_hard(root: &Path, eid: &str) -> Result<String, String> {
+    delete_mode(root, eid, true)
+}
+
+fn delete_mode(root: &Path, eid: &str, hard: bool) -> Result<String, String> {
     let _lock = gate(root)?;
     let rows = index(root);
     let Some(gone) = rows.iter().find(|r| r.id == eid).cloned() else {
         return Err(format!("没有 {eid} 这个条目"));
     };
     let keep: Vec<Row> = rows.into_iter().filter(|r| r.id != eid).collect();
+    let entry = entries_dir(root).join(&gone.file);
+    let vec = vec_dir(root).join(format!("{eid}.f32"));
+    if hard {
+        if entry.is_file() {
+            std::fs::remove_file(&entry).map_err(|e| format!("彻底删条目失败：{e}"))?;
+        }
+        if vec.is_file() {
+            std::fs::remove_file(&vec).map_err(|e| format!("彻底删向量失败：{e}"))?;
+        }
+        save_index(root, &keep)?;
+        return Ok(format!("已彻底删除 {eid}（没进回收站）"));
+    }
     let base = format!("{}-{}", stamp(), eid);
     let mut trash = root.join(SUB_TRASH).join(&base);
     let mut k = 2usize;
@@ -789,13 +809,11 @@ pub fn delete(root: &Path, eid: &str) -> Result<String, String> {
     }
     std::fs::create_dir_all(&trash).map_err(|e| format!("建回收站失败：{e}"))?;
     let mut moved = Vec::new();
-    let entry = entries_dir(root).join(&gone.file);
     if entry.is_file() {
         let dst = trash.join(&gone.file);
         std::fs::rename(&entry, &dst).map_err(|e| format!("挪条目进回收站失败：{e}"))?;
         moved.push(dst.display().to_string());
     }
-    let vec = vec_dir(root).join(format!("{eid}.f32"));
     if vec.is_file() {
         let dst = trash.join(format!("{eid}.f32"));
         std::fs::rename(&vec, &dst).map_err(|e| format!("挪向量进回收站失败：{e}"))?;
@@ -4102,6 +4120,21 @@ mod tests {
         assert!(files.iter().any(|f| f.ends_with(".md")), "条目要留着：{files:?}");
         assert!(files.iter().any(|f| f == "还原说明.txt"), "要写还原说明：{files:?}");
         assert!(delete(&root, "S0009").is_err());
+    }
+
+    #[test]
+    fn 彻底删除文笔库条目不进回收站() {
+        let t = Tmp::new("delhard");
+        let root = t.root();
+        add(&root, &para(), &["女生恋爱感情".into()], "", "", &[], "").unwrap();
+        let f = index(&root)[0].file.clone();
+        assert!(entries_dir(&root).join(&f).is_file());
+        let msg = delete_hard(&root, "S0001").unwrap();
+        assert!(msg.contains("彻底删除"));
+        assert!(index(&root).is_empty());
+        assert!(!entries_dir(&root).join(&f).is_file());
+        assert!(!root.join(SUB_TRASH).exists());
+        assert!(delete_hard(&root, "S0009").is_err());
     }
 
     #[test]

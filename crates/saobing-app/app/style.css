@@ -284,6 +284,8 @@ a.link:hover { text-decoration: underline; }
 .modal-title { padding: 14px 18px; font-weight: 600; color: #bfe6ff; border-bottom: 1px solid var(--line-soft); }
 .modal-body { padding: 14px 18px; overflow: auto; font-size: 13px; }
 .modal-msg { margin: 0; line-height: 1.8; color: #d4e3f7; white-space: pre-wrap; }
+.modal-hard { margin-top: 16px; display: flex; align-items: center; gap: 8px; color: #f3b4b4; font-size: 12.5px; cursor: pointer; }
+.modal-hard input { margin: 0; }
 .modal-btns { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--line-soft); }
 .mf { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; font-size: 12px; color: var(--dim); }
 .mf.check { flex-direction: row; align-items: center; gap: 8px; color: #d4e3f7; }
@@ -767,6 +769,7 @@ html[data-theme="light"] .bar > i.hot { background: linear-gradient(90deg, #f59e
 html[data-theme="light"] .stat .value { text-shadow: none; }
 html[data-theme="light"] .modal-title { color: #0c4a6e; }
 html[data-theme="light"] .modal-msg { color: #1e293b; }
+html[data-theme="light"] .modal-hard { color: #b42318; }
 html[data-theme="light"] .mf.check { color: #1e293b; }
 html[data-theme="light"] .form-row label.check,
 html[data-theme="light"] .btn-row label.check { color: #1e293b; }

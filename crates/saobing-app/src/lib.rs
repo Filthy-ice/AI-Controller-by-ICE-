@@ -2721,7 +2721,11 @@ fn style_delete(p: &Value) -> Value {
     let paths = Paths::detect();
     let root = style_root_of(&paths);
     let eid = p["eid"].as_str().unwrap_or("");
-    from_res(style::delete(&root, eid))
+    if p["hard"].as_bool().unwrap_or(false) {
+        from_res(style::delete_hard(&root, eid))
+    } else {
+        from_res(style::delete(&root, eid))
+    }
 }
 
 fn style_job(p: &Value) -> Value {

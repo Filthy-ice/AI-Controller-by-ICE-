@@ -1,0 +1,41 @@
+{
+  "baseline": {
+    "change": "QCK-094",
+    "version": "v0.1",
+    "spec_hash": "8c570c00a11cefa4108b19b9eba76829b8016d126a66877145c0c263c0ea48ea"
+  },
+  "design": [
+    {
+      "requirement": "REQ-001",
+      "section": "## 实现与验证"
+    },
+    {
+      "requirement": "REQ-002",
+      "section": "## 实现与验证"
+    },
+    {
+      "requirement": "REQ-003",
+      "section": "## 实现与验证"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--workspace"
+      ]
+    }
+  ]
+}

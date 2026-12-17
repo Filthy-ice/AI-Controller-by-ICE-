@@ -111,6 +111,10 @@ function collect(kind) {
     const c = outlineFormRead(body);
     return { total: c.total, ending: c.ending, volumes: c.rows.map((x) => ({ start: x.start, end: x.end, content: x.content })) };
   }
+  if (kind === 'delete_confirm') {
+    const cb = body.querySelector('#dlg_hard');
+    return { hard: !!(cb && cb.checked) };
+  }
   if (kind === 'confirmBody') {
     const el = body.querySelector('#qa_confirm_body');
     const v = el ? el.value : '';
