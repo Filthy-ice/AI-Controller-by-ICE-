@@ -1,0 +1,25 @@
+{
+  "baseline": {
+    "change": "QCK-099",
+    "version": "v0.1",
+    "spec_hash": "16ab02b9efdb88f4a455772fe0671bb07905e91349eefd0a6c404bc112af2e2c"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "导入人物年龄性别改为模型上下文推断",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast.rs",
+        "crates/saobing-core/src/novel/n06.rs"
+      ]
+    }
+  ]
+}
