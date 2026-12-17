@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-096",
+  "title": "浅色主题对比度与模型行状态按钮修正",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T16:25:40+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T16:25:40+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T16:25:40+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T16:25:44+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "ff73abbf27fc1dc77e78f98b653b6cf89f52da34e93c4b2fdf203eb0d09dfbf4",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-18 用户要求浅色主题自动切换低对比文字、按钮可区分、模型行自启/运行明显、停止紧跟启动",
+        "at": "2026-12-17T16:25:44+00:00",
+        "snapshot": "approvals/v0.1-ff73abbf27fc1dc77e78f98b653b6cf89f52da34e93c4b2fdf203eb0d09dfbf4.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T16:25:44+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-096",
+        "version": "v0.1",
+        "spec_hash": "ff73abbf27fc1dc77e78f98b653b6cf89f52da34e93c4b2fdf203eb0d09dfbf4"
+      }
+    },
+    {
+      "at": "2026-12-17T16:25:44+00:00",
+      "action": "seal-plan",
+      "detail": "56de8c606531fe4f1211626f0776695692f4b28dcc71cf7da1779b322fba248f"
+    },
+    {
+      "at": "2026-12-17T16:25:44+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T16:25:44+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T16:25:47+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T16:25:47+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T16:25:48+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T16:25:48+00:00",
+        "by": "user",
+        "reference": "2026-12-18 用户要求浅色主题自动切换低对比文字、按钮可区分、模型行自启/运行明显、停止紧跟启动",
+        "baseline": {
+          "change": "QCK-096",
+          "version": "v0.1",
+          "spec_hash": "ff73abbf27fc1dc77e78f98b653b6cf89f52da34e93c4b2fdf203eb0d09dfbf4"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "ff73abbf27fc1dc77e78f98b653b6cf89f52da34e93c4b2fdf203eb0d09dfbf4",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-18 用户要求浅色主题自动切换低对比文字、按钮可区分、模型行自启/运行明显、停止紧跟启动",
+    "at": "2026-12-17T16:25:44+00:00",
+    "snapshot": "approvals/v0.1-ff73abbf27fc1dc77e78f98b653b6cf89f52da34e93c4b2fdf203eb0d09dfbf4.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "56de8c606531fe4f1211626f0776695692f4b28dcc71cf7da1779b322fba248f",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T16:25:48+00:00",
+    "by": "user",
+    "reference": "2026-12-18 用户要求浅色主题自动切换低对比文字、按钮可区分、模型行自启/运行明显、停止紧跟启动",
+    "baseline": {
+      "change": "QCK-096",
+      "version": "v0.1",
+      "spec_hash": "ff73abbf27fc1dc77e78f98b653b6cf89f52da34e93c4b2fdf203eb0d09dfbf4"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "baseline": {
+    "change": "QCK-096",
+    "version": "v0.1",
+    "spec_hash": "ff73abbf27fc1dc77e78f98b653b6cf89f52da34e93c4b2fdf203eb0d09dfbf4"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "浅色主题对比度与模型行状态按钮修正",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/style.css",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

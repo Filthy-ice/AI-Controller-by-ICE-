@@ -104,3 +104,4 @@
 | [QCK-093](../quick/QCK-093/spec.md) | v0.1 | ACCEPTED | 关系图聚焦按钮改为三态与鼠标操作一致 |
 | [QCK-094](../quick/QCK-094/spec.md) | v0.1 | ACCEPTED | 删除确认框补回彻底删除勾选 |
 | [QCK-095](../quick/QCK-095/spec.md) | v0.1 | ACCEPTED | 小说完结归档与列表回档 |
+| [QCK-096](../quick/QCK-096/spec.md) | v0.1 | ACCEPTED | 浅色主题对比度与模型行状态按钮修正 |

@@ -1288,6 +1288,7 @@ async function refreshService() {
     const fitTip = `${m.fit_why || ''}\n${m.fit_basis || ''}${m.fit_ok ? '' : '\n勾「强行启动」可忽略判定，但可能把系统挤死'}`;
     const ops = [
       `<button class="ibtn ibtn-sm ibtn-primary" data-row-start="${i}" ${startDisabled ? 'disabled' : ''} data-tip="${esc('启动服务\n\n按本行 ctx/端口 与所选引擎 ' + (m.engine_label || m.engine) + ' 启动；判定：' + (m.fit_ok ? '可启动' : '装不下'))}" title="运行">${ICONS.play_}</button>`,
+      `<button class="ibtn ibtn-sm ibtn-danger" data-row-stop="${i}" ${running ? '' : 'disabled'} data-tip="${esc('停止服务\n\n' + (running ? '停止 :' + m.running_port + ' 的模型服务' : '这个模型没有在跑'))}" title="停止">${ICONS.stop}</button>`,
       `<button class="ibtn ibtn-sm" data-row-log="${i}" ${running ? '' : 'disabled'} data-tip="查看日志\n\n看这个模型服务的日志" title="日志">${ICONS.log}</button>`,
       `<button class="ibtn ibtn-sm" data-row-bench="${i}" data-tip="实测 ctx\n\n自动逐档实测这个模型的 ctx 上限与推荐值（测完释放显存）" title="实测 ctx">${ICONS.gauge}</button>`,
       (() => {
@@ -1299,10 +1300,9 @@ async function refreshService() {
             : '设为随软件启动\n\n每次启动软件（含开机自启）自动启动这个模型；会先按显存算能不能放下（含其他随软件启动模型）；Basalt 自启动按内存约 90% 预留';
         return `<button class="ibtn ibtn-sm${m.autostart ? ' on' : ''}" data-row-autostart="${i}" ${autoDisabled ? 'disabled' : ''} data-tip="${esc(tip)}" title="随软件启动">${ICONS.power}</button>`;
       })(),
-      `<button class="ibtn ibtn-sm ibtn-danger" data-row-stop="${i}" ${running ? '' : 'disabled'} data-tip="${esc('停止服务\n\n' + (running ? '停止 :' + m.running_port + ' 的模型服务' : '这个模型没有在跑'))}" title="停止">${ICONS.stop}</button>`,
     ].join('');
     return `<tr data-model="${i}" class="${running ? 'running' : ''}">
-      <td class="mono" title="${esc(modelId)}">${running ? `<span class="badge ok run-badge">:${m.running_port} 运行中</span> ` : ''}${esc(modelId)}</td>
+      <td class="mono" title="${esc(modelId)}">${running ? `<span class="badge ok run-badge">:${m.running_port} 运行中</span> ` : ''}${m.autostart ? '<span class="badge auto-badge" title="已设为随软件启动">自启</span> ' : ''}${esc(modelId)}</td>
       <td class="num">${gb}</td>
       <td class="num"><div class="inp-lock"><input class="row-ctx${ctxLocked ? ' locked' : ''}" data-i="${i}" type="number" min="512" step="1024" value="${esc(String(ctxVal))}" ${ctxLocked ? 'readonly' : ''} title="${ctxLocked ? 'ctx 已锁定，点锁解锁后可改' : '启动 ctx（改完回车/失焦按新值重算显存判定）'}"><button class="lock-btn${ctxLocked ? ' on' : ''}" data-lock-ctx="${i}" data-tip="${esc(ctxLocked ? '解锁 ctx\n\n解锁后这一行的 ctx 才能修改' : '锁定 ctx\n\n把当前 ctx 锁住，不被默认值/实测覆盖')}" title="锁定/解锁 ctx">${ctxLocked ? ICONS.lock : ICONS.unlock}</button></div></td>
       <td class="num"><div class="inp-lock"><input class="row-port${portLocked ? ' locked' : ''}" data-i="${i}" type="number" min="1" max="65535" value="${esc(String(portVal))}" ${portLocked ? 'readonly' : ''} title="${portLocked ? '端口已锁定为 ' + portVal + '，点锁解锁后可改' : '启动端口'}"><button class="lock-btn${portLocked ? ' on' : ''}" data-lock-port="${i}" data-tip="${esc(portLocked ? '解锁端口\n\n解锁后这一行的端口才能修改' : '锁定端口\n\n把当前端口锁住；启动时后端也按锁定端口校验')}" title="锁定/解锁端口">${portLocked ? ICONS.lock : ICONS.unlock}</button></div></td>
