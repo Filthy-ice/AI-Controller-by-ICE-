@@ -108,3 +108,4 @@
 | [QCK-097](../quick/QCK-097/spec.md) | v0.1 | ACCEPTED | 跟随系统主题改为后端检测并自动同步 |
 | [QCK-098](../quick/QCK-098/spec.md) | v0.1 | ACCEPTED | 设置目录栏补充浅灰色用途说明 |
 | [QCK-099](../quick/QCK-099/spec.md) | v0.1 | ACCEPTED | 导入人物年龄性别改为模型上下文推断 |
+| [QCK-100](../quick/QCK-100/spec.md) | v0.1 | ACCEPTED | 导入完成后自动刷新作品列表 |

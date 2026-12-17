@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-100",
+    "version": "v0.1",
+    "spec_hash": "f8ccb9989a6bd21cca6b10b114602b79a2490f5712db615ef919f207ae9a3c82"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "导入完成后自动刷新作品列表",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

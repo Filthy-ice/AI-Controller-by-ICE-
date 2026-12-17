@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-100",
+  "title": "导入完成后自动刷新作品列表",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T16:49:22+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T16:49:22+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T16:49:22+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T16:49:23+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "f8ccb9989a6bd21cca6b10b114602b79a2490f5712db615ef919f207ae9a3c82",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-18 用户要求修复导入完成后需切换模块才看到新书的问题，先改代码别重启",
+        "at": "2026-12-17T16:49:23+00:00",
+        "snapshot": "approvals/v0.1-f8ccb9989a6bd21cca6b10b114602b79a2490f5712db615ef919f207ae9a3c82.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T16:49:23+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-100",
+        "version": "v0.1",
+        "spec_hash": "f8ccb9989a6bd21cca6b10b114602b79a2490f5712db615ef919f207ae9a3c82"
+      }
+    },
+    {
+      "at": "2026-12-17T16:49:24+00:00",
+      "action": "seal-plan",
+      "detail": "ed1ad4c0ecb959377481033df084d7f973234e0fe8b74eb7a8b2d63cce084525"
+    },
+    {
+      "at": "2026-12-17T16:49:24+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T16:49:24+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T16:49:29+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T16:49:30+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T16:49:31+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T16:49:31+00:00",
+        "by": "user",
+        "reference": "2026-12-18 用户要求修复导入完成后需切换模块才看到新书的问题，先改代码别重启",
+        "baseline": {
+          "change": "QCK-100",
+          "version": "v0.1",
+          "spec_hash": "f8ccb9989a6bd21cca6b10b114602b79a2490f5712db615ef919f207ae9a3c82"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "f8ccb9989a6bd21cca6b10b114602b79a2490f5712db615ef919f207ae9a3c82",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-18 用户要求修复导入完成后需切换模块才看到新书的问题，先改代码别重启",
+    "at": "2026-12-17T16:49:23+00:00",
+    "snapshot": "approvals/v0.1-f8ccb9989a6bd21cca6b10b114602b79a2490f5712db615ef919f207ae9a3c82.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "ed1ad4c0ecb959377481033df084d7f973234e0fe8b74eb7a8b2d63cce084525",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T16:49:31+00:00",
+    "by": "user",
+    "reference": "2026-12-18 用户要求修复导入完成后需切换模块才看到新书的问题，先改代码别重启",
+    "baseline": {
+      "change": "QCK-100",
+      "version": "v0.1",
+      "spec_hash": "f8ccb9989a6bd21cca6b10b114602b79a2490f5712db615ef919f207ae9a3c82"
+    }
+  }
+}

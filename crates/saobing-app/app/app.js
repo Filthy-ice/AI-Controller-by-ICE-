@@ -458,6 +458,7 @@ let listSelBook = '';
 let pendingCastBook = '';
 let nvDetailOpen = false;
 let nvJobWasBusy = false;
+let nvJobWatchSeq = 0;
 let nvAsking = false;
 let nvAskCooldown = 0;
 let stJobWasBusy = false;
@@ -2380,11 +2381,32 @@ function curPlanRow() {
   return planRowsOf().find((r) => r.no === nvSelPlanNo) || null;
 }
 
+async function watchNovelJobBook(nm) {
+  const seq = ++nvJobWatchSeq;
+  while (seq === nvJobWatchSeq) {
+    const js = await call('novel_job_status', {}).catch(() => null);
+    if (seq !== nvJobWatchSeq) return;
+    if (!js) {
+      await new Promise((r) => setTimeout(r, 800));
+      continue;
+    }
+    if (!js.busy) {
+      if (nm) listSelBook = nm;
+      await loadNovel();
+      return;
+    }
+    await new Promise((r) => setTimeout(r, 800));
+  }
+}
+
 async function startNovelJob(kind, args, bookOverride) {
   const nm = bookOverride || curBook;
   const r = await call('novel_job', { kind, name: nm, args });
   toast(r.msg, r.ok);
-  if (r.ok) checkNovelJob();
+  if (r.ok) {
+    nvJobWasBusy = true;
+    checkNovelJob();
+  }
 }
 
 async function writeFlow() {
@@ -2506,6 +2528,7 @@ async function handleNovelAsk(ask) {
 }
 
 async function checkNovelJob() {
+  const prevBusy = nvJobWasBusy;
   const js = await call('novel_job_status', {});
   $('nv-cancel').disabled = !js.busy;
   $('nv-job-fill').style.width = Math.round((js.pct || 0) * 100) + '%';
@@ -2515,11 +2538,11 @@ async function checkNovelJob() {
   if (js.busy && js.ask && !_modalActive) {
     handleNovelAsk(js.ask);
   }
-  if (nvJobWasBusy && !js.busy) {
+  if (prevBusy && !js.busy) {
     const last = js.last || {};
     $('nv-job-last').textContent = last.msg || '';
     toast(`任务${last.ok ? '完成' : '失败'}：${(last.msg || '').slice(0, 120)}`, !!last.ok);
-    loadNovel();
+    await loadNovel();
     if (castFile && !castDirty && curBook && document.querySelector('[data-pane="nv"][data-val="cast"]:not(.hidden)')) {
       loadCastFile(castFile);
     }
@@ -2718,7 +2741,12 @@ async function onNvNewImport(act) {
     const r = await call('novel_job', { kind: 'create', name: f.name, args: { genre: f.genre, idea: f.idea, ...s } });
     toast(r.msg, r.ok);
     listSelBook = f.name;
-    setTimeout(() => { loadNovel(); checkNovelJob(); }, 500);
+    if (r.ok) {
+      nvJobWasBusy = true;
+      checkNovelJob();
+      watchNovelJobBook(f.name);
+      setTimeout(() => { loadNovel(); }, 500);
+    }
   } else if (act === 'import') {
     const pick = await call('file_pick', { title: '选择要导入的 txt 小说' });
     if (!pick || !pick.ok || !pick.path) {
@@ -2740,7 +2768,11 @@ async function onNvNewImport(act) {
     const r = await call('novel_job', { kind: 'import', name: nm, args: { path: f.path, name: f.name, genre: f.genre, idea: f.idea || '', memory: f.memory, reread: f.memory, cont: f.cont, styleprofile: f.styleprofile, ...s } });
     toast(r.msg, r.ok);
     listSelBook = nm;
-    checkNovelJob();
+    if (r.ok) {
+      nvJobWasBusy = true;
+      checkNovelJob();
+      watchNovelJobBook(nm);
+    }
   }
 }
 
