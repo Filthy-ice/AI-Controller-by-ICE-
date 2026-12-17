@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-081",
+  "title": "Skill文件按本地远程标签页区分",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T15:37:20+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T15:37:20+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T15:37:20+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T15:37:21+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "815d6d16a9fc72a0f472efa9137d19e92c0409d868fc1ff5969e3ee7b057aafa",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-17 用户确认 Skill 文件按本地/远程标签页区分，可以推送一版",
+        "at": "2026-12-17T15:37:21+00:00",
+        "snapshot": "approvals/v0.1-815d6d16a9fc72a0f472efa9137d19e92c0409d868fc1ff5969e3ee7b057aafa.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T15:37:21+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-081",
+        "version": "v0.1",
+        "spec_hash": "815d6d16a9fc72a0f472efa9137d19e92c0409d868fc1ff5969e3ee7b057aafa"
+      }
+    },
+    {
+      "at": "2026-12-17T15:37:21+00:00",
+      "action": "seal-plan",
+      "detail": "0ab260919491bfba13ad7cde8f52fea3d9c4b2b64ce5f951f35ca22b3acd7f7d"
+    },
+    {
+      "at": "2026-12-17T15:37:21+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T15:37:21+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T15:37:24+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T15:37:26+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T15:37:27+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T15:37:27+00:00",
+        "by": "user",
+        "reference": "2026-12-17 用户确认 Skill 文件按本地/远程标签页区分，可以推送一版",
+        "baseline": {
+          "change": "QCK-081",
+          "version": "v0.1",
+          "spec_hash": "815d6d16a9fc72a0f472efa9137d19e92c0409d868fc1ff5969e3ee7b057aafa"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "815d6d16a9fc72a0f472efa9137d19e92c0409d868fc1ff5969e3ee7b057aafa",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-17 用户确认 Skill 文件按本地/远程标签页区分，可以推送一版",
+    "at": "2026-12-17T15:37:21+00:00",
+    "snapshot": "approvals/v0.1-815d6d16a9fc72a0f472efa9137d19e92c0409d868fc1ff5969e3ee7b057aafa.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "0ab260919491bfba13ad7cde8f52fea3d9c4b2b64ce5f951f35ca22b3acd7f7d",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T15:37:27+00:00",
+    "by": "user",
+    "reference": "2026-12-17 用户确认 Skill 文件按本地/远程标签页区分，可以推送一版",
+    "baseline": {
+      "change": "QCK-081",
+      "version": "v0.1",
+      "spec_hash": "815d6d16a9fc72a0f472efa9137d19e92c0409d868fc1ff5969e3ee7b057aafa"
+    }
+  }
+}

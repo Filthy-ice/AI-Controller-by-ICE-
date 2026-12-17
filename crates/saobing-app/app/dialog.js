@@ -187,6 +187,15 @@ function runBuiltin(key, ctx) {
       emit('toast', { msg: r.msg, ok: r.ok });
     }));
   } else if (key === 'skill_pick') {
+    const tabs = body.querySelectorAll('[data-skill-tab]');
+    const panes = body.querySelectorAll('[data-skill-pane]');
+    tabs.forEach((btn) => btn.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const val = btn.dataset.skillTab;
+      tabs.forEach((x) => x.classList.toggle('on', x === btn));
+      panes.forEach((p) => p.classList.toggle('hidden', p.dataset.skillPane !== val));
+    }));
     body.querySelectorAll('[data-skill-pick]').forEach((b) => b.addEventListener('click', (ev) => {
       ev.stopPropagation();
       ctx.answer({ idx: Number(b.dataset.skillPick) });

@@ -2036,7 +2036,7 @@ async function editSkillFile(it) {
   if (!rd || !rd.ok) return toast((rd && rd.msg) || '读取 Skill 文件失败', false);
   const label = `${it.kind} · ${it.model}${it.remote ? '（尚未针对远程模型调试，可自行修改适配）' : ''}`;
   const html = `<div class="mf fill-edit"><span>${esc(label)}<br><span class="muted small mono">${esc(it.path)}</span></span><textarea id="skill_edit" rows="20" class="mono">${esc(rd.text || '')}</textarea></div>`;
-  const f = await modal('编辑 ' + (it.file || 'Skill'), html, [
+  const f = await modal('编辑 ' + (it.file || 'Skill') + (it.model ? ' · ' + it.model : ''), html, [
     { label: '取消', value: null, cls: 'btn-ghost' },
     { label: '保存', cls: 'btn-primary', collectKind: 'skill_edit' },
   ], { width: 860, height: 720 });
@@ -2059,7 +2059,7 @@ async function openPromptEditor(it) {
     <span id="prompt_err" class="hint bad"></span>
     <span class="hint small">${esc(it.note || '')}</span>
   </div>`;
-  const f = await modal('编辑功能提示词 · ' + it.name, html, [
+  const f = await modal('编辑功能提示词 · ' + it.name + (it.model ? ' · ' + it.model : ''), html, [
     { label: '取消', value: null, cls: 'btn-ghost' },
     { label: '保存', cls: 'btn-primary', collectKind: 'prompt_edit' },
   ], { width: 980, height: 760, script: 'prompt_edit' });
@@ -2074,21 +2074,30 @@ async function openNovelSkills() {
   const skills = (rs.items || []).map((x) => ({ ...x, _type: 'skill' }));
   const prompts = ((rp && rp.ok && rp.items) || []).map((x) => ({ ...x, _type: 'prompt' }));
   const items = skills.concat(prompts);
-  const rows = items.map((it, i) => {
-    const model = it.remote === true ? '<span class="badge warn">远程·未调试</span>' : '<span class="badge dim">本地</span>';
+  const rowOf = (it, i) => {
     const state = it.exists ? `<span class="badge ok">已创建</span> <span class="muted">${it.chars} 字</span>` : '<span class="badge dim">未创建</span>';
     const file = it._type === 'prompt' ? `${esc(it.name || '')}<br><span class="muted small mono">${esc(it.file || '')}</span>` : `<span class="mono">${esc(it.file || '')}</span>`;
     return `<tr>
-      <td class="ctr">${model}</td>
       <td>${esc(it.kind || '')}</td>
       <td>${file}</td>
       <td class="mono clip" title="${esc(it.path || '')}">${esc(it.path || '')}</td>
       <td class="ctr" title="${esc(it.note || '')}">${state}</td>
       <td class="ctr"><button class="ibtn ibtn-sm" data-skill-pick="${i}" data-tip="编辑 ${esc(it.file || it.name || '')}\n\n${esc(it.note || '')}" title="编辑">${ICONS.edit}</button></td>
     </tr>`;
-  }).join('') || '<tr><td colspan="6" class="empty">没有软件级 Skill / 提示词文件</td></tr>';
-  const html = `<p class="muted small">这里列软件级写作 Skill 和功能提示词：本地/远程模型分开；每本书自己只有「文笔格式.md」，不在这里列。功能提示词里的 {{占位符}} 由程序插入文件内容，必须原样保留，周边提示词可自由修改。</p>
-    <div class="table-wrap"><table id="skill-list-table"><thead><tr><th class="ctr" style="width:120px">模型</th><th style="width:86px">类型</th><th style="width:190px">名称 / 文件</th><th>路径</th><th class="ctr" style="width:120px">状态</th><th class="ctr" style="width:70px">操作</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  };
+  const rowsFor = (remote) => items
+    .map((it, i) => ({ it, i }))
+    .filter((x) => (x.it.remote === true) === remote)
+    .map((x) => rowOf(x.it, x.i))
+    .join('') || `<tr><td colspan="5" class="empty">没有${remote ? '远程' : '本地'}模型的 Skill / 提示词文件</td></tr>`;
+  const tableHtml = (remote) => `<div class="table-wrap skill-tbl"><table id="skill-list-table-${remote ? 'remote' : 'local'}"><thead><tr><th style="width:90px">类型</th><th style="width:260px">名称 / 文件</th><th>路径</th><th class="ctr" style="width:120px">状态</th><th class="ctr" style="width:70px">操作</th></tr></thead><tbody>${rowsFor(remote)}</tbody></table></div>`;
+  const html = `<p class="muted small">这里列软件级写作 Skill 和功能提示词，本地模型和远程模型用标签页分开；每本书自己只有「文笔格式.md」，不在这里列。功能提示词里的 {{占位符}} 由程序插入文件内容，必须原样保留，周边提示词可自由修改。</p>
+    <div class="subtabs skill-tabs" id="skill-tabs">
+      <button type="button" class="subtab on" data-skill-tab="local">本地模型</button>
+      <button type="button" class="subtab" data-skill-tab="remote">远程模型 <span class="badge warn">未调试</span></button>
+    </div>
+    <div class="skill-pane" data-skill-pane="local">${tableHtml(false)}</div>
+    <div class="skill-pane hidden" data-skill-pane="remote">${tableHtml(true)}</div>`;
   const pick = await modal('Skill / 提示词文件', html, [{ label: '关闭', value: null, cls: 'btn-ghost' }], { width: 1040, height: 620, script: 'skill_pick' });
   if (!pick || pick.idx === undefined || pick.idx === null) return;
   const it = items[Number(pick.idx)];
@@ -2096,7 +2105,6 @@ async function openNovelSkills() {
   if (it._type === 'prompt') await openPromptEditor(it);
   else await editSkillFile(it);
 }
-
 function activeBook() {
   return nvDetailOpen ? curBook : listSelBook;
 }

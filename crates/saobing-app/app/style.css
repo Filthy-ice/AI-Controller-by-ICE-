@@ -1067,3 +1067,8 @@ html[data-theme="light"] .ph-chip.is-present .ph-desc { color: #64748b; }
 .ed-menu .ed-menu-item { justify-content: space-between; }
 .ed-menu .ed-key { color: var(--faint); font-size: 11px; margin-left: 18px; }
 .ed-menu .ed-sep { height: 1px; background: var(--line-soft); margin: 4px 6px; }
+
+.skill-tabs { margin-bottom: 8px; }
+.skill-pane { display: flex; flex-direction: column; min-height: 0; }
+.skill-pane.hidden { display: none; }
+.skill-pane .table-wrap { max-height: 430px; overflow: auto; }

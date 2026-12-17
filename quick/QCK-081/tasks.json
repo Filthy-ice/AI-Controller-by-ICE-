@@ -1,0 +1,25 @@
+{
+  "baseline": {
+    "change": "QCK-081",
+    "version": "v0.1",
+    "spec_hash": "815d6d16a9fc72a0f472efa9137d19e92c0409d868fc1ff5969e3ee7b057aafa"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "Skill文件本地远程标签页区分",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/dialog.js",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}
