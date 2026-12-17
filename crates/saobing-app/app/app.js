@@ -3695,7 +3695,8 @@ async function onCastRowAct(act) {
         <button type="button" class="btn-ghost small" data-gzoom="in" title="放大">＋</button>
         <button type="button" class="btn-ghost small" data-gzoom="fit" title="缩放到适应窗口">适应窗口</button>
         <button type="button" class="btn-ghost small" data-gzoom="100" title="恢复 100%">100%</button>
-        <span class="hint small">Ctrl+滚轮缩放 · 按住拖动平移 · 双击人物只看相关关系</span>
+        <button type="button" class="btn-ghost small" data-gfocus="toggle" id="gfocus_btn" disabled title="聚焦选中人物及其直接关系人">聚焦</button>
+        <span class="hint small">Ctrl+滚轮缩放 · 按住拖动平移 · 点人物后点「聚焦」或双击人物（再点/点空白恢复）</span>
       </div>
       <div class="cast-graph graph-stage" id="g_stage">${svg}</div>
     </div>`;

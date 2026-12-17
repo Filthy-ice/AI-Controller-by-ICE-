@@ -258,10 +258,23 @@ function runBuiltin(key, ctx) {
     const nodeEls = [...svg.querySelectorAll('.cg-node')];
     const edgeEls = [...svg.querySelectorAll('.cg-edge')];
     const labelEls = [...svg.querySelectorAll('.cg-lbl-g')];
+    const focusBtn = body.querySelector('[data-gfocus]');
     let focusId = null;
+    let selectedId = null;
+    const updateFocusBtn = () => {
+      if (!focusBtn) return;
+      focusBtn.disabled = !focusId && !selectedId;
+      focusBtn.textContent = focusId ? '取消聚焦' : '聚焦';
+    };
+    const selectNode = (id) => {
+      selectedId = id || null;
+      nodeEls.forEach((el) => el.classList.toggle('is-selected', !!selectedId && (el.dataset.id || '') === selectedId));
+      updateFocusBtn();
+    };
     const applyFocus = (id) => {
       if (id && id === focusId) focusId = null;
       else focusId = id || null;
+      if (focusId) selectedId = focusId;
       const near = new Set();
       if (focusId) {
         near.add(focusId);
@@ -272,6 +285,7 @@ function runBuiltin(key, ctx) {
       }
       nodeEls.forEach((el) => {
         const on = el.dataset.id || '';
+        el.classList.toggle('is-selected', !!selectedId && on === selectedId);
         el.classList.toggle('is-focus', !!focusId && on === focusId);
         el.classList.toggle('is-dim', !!focusId && !near.has(on));
       });
@@ -283,7 +297,14 @@ function runBuiltin(key, ctx) {
         const keep = !!focusId && near.has(el.dataset.a || '') && near.has(el.dataset.b || '');
         el.classList.toggle('is-dim', !!focusId && !keep);
       });
+      updateFocusBtn();
     };
+    svg.addEventListener('click', (ev) => {
+      const node = ev.target && ev.target.closest ? ev.target.closest('.cg-node') : null;
+      if (!node) return;
+      ev.stopPropagation();
+      selectNode(node.dataset.id || '');
+    });
     svg.addEventListener('dblclick', (ev) => {
       const node = ev.target && ev.target.closest ? ev.target.closest('.cg-node') : null;
       if (!node) return;
@@ -291,10 +312,19 @@ function runBuiltin(key, ctx) {
       ev.stopPropagation();
       applyFocus(node.dataset.id || '');
     });
+    if (focusBtn) focusBtn.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (focusId) applyFocus(null);
+      else if (selectedId) applyFocus(selectedId);
+    });
     stage.addEventListener('click', (ev) => {
       if (dragMoved) { dragMoved = false; return; }
       if (ev.target && ev.target.closest && ev.target.closest('.cg-node')) return;
-      if (focusId) applyFocus(null);
+      if (focusId || selectedId) {
+        applyFocus(null);
+        selectNode(null);
+      }
     });
     setTimeout(fit, 30);
   } else if (key === 'skill_pick') {
