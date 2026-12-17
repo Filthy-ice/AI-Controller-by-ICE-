@@ -448,6 +448,8 @@ function runBuiltin(key, ctx) {
   } else if (key === 'cast_snaps') {
     body.querySelectorAll('[data-csback]').forEach((b) => b.addEventListener('click', () => ctx.answer({ act: 'back', ts: b.dataset.csback })));
     body.querySelectorAll('[data-csdel]').forEach((b) => b.addEventListener('click', () => ctx.answer({ act: 'del', ts: b.dataset.csdel })));
+  } else if (key === 'novel_archives') {
+    body.querySelectorAll('[data-arcrestore]').forEach((b) => b.addEventListener('click', () => ctx.answer({ act: 'restore', id: b.dataset.arcrestore, name: b.dataset.arcname || '' })));
   } else if (key === 'remote_model') {
     const providerInput = body.querySelector('#rm_provider');
     const providerDd = body.querySelector('#rm_provider_dd');

@@ -10,3 +10,4 @@ ring = "0.17.14"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 sysinfo = { version = "0.40.1", features = ["component"] }
+flate2 = "1.1.10"

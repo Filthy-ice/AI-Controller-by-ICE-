@@ -103,3 +103,4 @@
 | [QCK-092](../quick/QCK-092/spec.md) | v0.1 | ACCEPTED | 关系图默认自动聚焦当前人物并同步聚焦按钮状态 |
 | [QCK-093](../quick/QCK-093/spec.md) | v0.1 | ACCEPTED | 关系图聚焦按钮改为三态与鼠标操作一致 |
 | [QCK-094](../quick/QCK-094/spec.md) | v0.1 | ACCEPTED | 删除确认框补回彻底删除勾选 |
+| [QCK-095](../quick/QCK-095/spec.md) | v0.1 | ACCEPTED | 小说完结归档与列表回档 |

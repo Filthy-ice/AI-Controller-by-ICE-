@@ -437,6 +437,8 @@ let nvCardChecked = new Set();
 let nvSelCh = '';
 let nvSelPlanNo = null;
 let nvChDesc = true;
+let nvArchived = false;
+let nvBooksCache = [];
 let listSelBook = '';
 let pendingCastBook = '';
 let nvDetailOpen = false;
@@ -1905,11 +1907,64 @@ async function exportBook(book) {
   toast(r.msg, r.ok);
 }
 
+function updateArchiveBtn() {
+  const btn = document.querySelector('#nv-list-view [data-nv="archive"]');
+  if (!btn) return;
+  const b = nvBooksCache.find((x) => x.name === listSelBook);
+  const locked = !!(b && b.archived);
+  btn.disabled = locked;
+  btn.title = locked ? '这本书已经归档了；先到「归档列表」回档后再操作' : '';
+}
+
+async function openNovelArchives() {
+  while (true) {
+    const r = await call('novel_sync', { op: 'archive_list' });
+    if (!r || !r.ok) return toast((r && r.msg) || '读取归档列表失败', false);
+    const rows = r.rows || [];
+    const body = rows.length
+      ? `<div class="table-wrap"><table><thead><tr><th>书名</th><th>归档时间</th><th class="num">压缩后</th><th class="num">原始大小</th><th>归档内容</th><th style="width:100px">操作</th></tr></thead><tbody>` +
+        rows.map((x) => {
+          const src = (x.sources || []).map((s) => `${esc(s.name)} ${s.files || 0} 个`).join('、') || '无历史文件（仅锁定）';
+          return `<tr><td>${esc(x.name || '')}${x.archived ? ' <span class="badge warn">已归档</span>' : ''}</td>
+            <td class="mono">${esc(x.created || '')}</td>
+            <td class="num">${fmt(x.compressed_bytes || 0)} B</td>
+            <td class="num">${fmt(x.original_bytes || 0)} B</td>
+            <td class="clip" title="${esc(src)}">${src}</td>
+            <td class="ctr"><button type="button" class="btn-ghost small" data-arcrestore="${esc(x.id || '')}" data-arcname="${esc(x.name || '')}">回档</button></td></tr>`;
+        }).join('') +
+        '</tbody></table></div>'
+      : '<p class="muted">还没有归档。先在作品列表选中写完的书，点「归档收官…」。</p>';
+    const res = await modal('归档列表', body, [
+      { label: '打开归档文件夹', value: { act: 'dir' }, cls: 'btn-ghost' },
+      { label: '关闭', value: { act: 'close' }, cls: 'btn-ghost' },
+    ], { width: 960, height: 560, script: 'novel_archives' });
+    if (!res || res.act === 'close') return;
+    if (res.act === 'dir') {
+      const rr = await call('open_path', { path: (nvRootDir || '') + '/归档' });
+      if (rr && !rr.ok) toast(rr.msg || '打不开归档文件夹', false);
+      continue;
+    }
+    if (res.act === 'restore') {
+      const nm = res.name || '';
+      if (!(await confirmBox('回档解压', `把${nm ? '《' + nm + '》' : '这个归档'}的历史产物解压放回原位，并解除归档锁定？`))) continue;
+      const rr = await call('novel_sync', { op: 'archive_restore', id: res.id });
+      toast(rr.msg, rr.ok);
+      if (rr.ok) {
+        nvArchived = false;
+        loadNovel();
+        if (nvDetailOpen && curBook) loadNovelDetail();
+      }
+      continue;
+    }
+  }
+}
+
 async function loadNovel() {
   const v = await call('novel_view', {});
   nvRootDir = v.root || '';
   $('nv-root').textContent = '作品目录：' + (v.root || '');
   const books = v.books || [];
+  nvBooksCache = books;
   let bookOrder = [];
   try {
     const raw = JSON.parse(localStorage.getItem('sb_book_order') || '[]');
@@ -1925,6 +1980,7 @@ async function loadNovel() {
     });
   }
   if (!listSelBook || !books.some((b) => b.name === listSelBook)) listSelBook = books.length ? books[0].name : '';
+  updateArchiveBtn();
   const tb = $('nv-books').querySelector('tbody');
   if (!books.length) {
     tb.innerHTML = '<tr><td colspan="9" class="empty">作品目录里还没有书</td></tr>';
@@ -1934,7 +1990,7 @@ async function loadNovel() {
       .map(
         (b) => `<tr data-book="${esc(b.name)}" class="${b.name === listSelBook ? 'sel' : ''}">
         <td class="drag-cell"><span class="drag-grip" title="按住拖动排序">⋮⋮</span></td>
-        <td title="${esc(b.name)}">${esc(b.name)}</td><td class="genre-cell" data-genre-book="${esc(b.name)}" title="点击直接改类型">${esc(b.genre || '—')}</td>
+        <td title="${esc(b.name)}">${esc(b.name)}${b.archived ? ' <span class="badge warn">已归档</span>' : ''}</td><td class="genre-cell" data-genre-book="${esc(b.name)}" title="点击直接改类型">${esc(b.genre || '—')}</td>
         <td class="num">${b.chapters}</td><td class="num">${fmt(b.words)}</td>
         <td class="ctr">${b.has_cards ? '<span class="badge ok">有</span>' : '<span class="badge warn">无</span>'}</td>
         <td class="ctr">${b.has_cast ? '<span class="badge ok">有</span>' : '<span class="badge warn">无</span>'}</td>
@@ -1947,6 +2003,7 @@ async function loadNovel() {
         if (ev.target.closest && ev.target.closest('[data-book-open]')) return;
         listSelBook = tr.dataset.book;
         tb.querySelectorAll('tr').forEach((x) => x.classList.toggle('sel', x === tr));
+        updateArchiveBtn();
       });
       tr.addEventListener('dblclick', (ev) => {
         if (ev.target.closest && ev.target.closest('input')) return;
@@ -2158,7 +2215,10 @@ async function loadNovelDetail() {
   if (!curBook) return;
   const d = await call('novel_detail', { name: curBook });
   nvDetail = d;
+  nvArchived = !!d.archived;
   $('nv-book-name').textContent = `《${curBook}》` + (d.meta && d.meta.genre ? ` · ${d.meta.genre}` : '');
+  const archTag = $('nv-archived-tag');
+  if (archTag) archTag.classList.toggle('hidden', !nvArchived);
   // 记忆卡表
   const cards = d.cards || [];
   const ctb = $('nv-cards').querySelector('tbody');
@@ -2253,7 +2313,39 @@ async function loadNovelDetail() {
   $('nv-plan-note').textContent = `总章数 ${pl.total ?? '—'} · 已排到第 ${pl.planned_max ?? 0} 章 · 结局：${pl.ending || '—'}${prow_win}`;
   $('nv-gap-warn').textContent = d.gap_warn || ((d.gap || []).length ? `有 ${d.gap.length} 章缺任务单` : '');
   $('nv-plan-text').value = d.outline_txt || '';
+  applyNvArchiveLock(nvArchived);
   setTimeout(ensureTableResize, 0);
+}
+
+function applyNvArchiveLock(locked) {
+  const detail = $('nv-detail');
+  if (!detail) return;
+  detail.querySelectorAll('[data-nv="delete"]').forEach((b) => {
+    if (locked) { if (!b.disabled) { b.dataset.arcLocked = '1'; b.disabled = true; } }
+    else if (b.dataset.arcLocked === '1') { b.disabled = false; delete b.dataset.arcLocked; }
+  });
+  const readOnly = {
+    'data-nvact': ['cast', 'blueprint', 'snaps', 'cancel'],
+    'data-nvch': ['view', 'sbview', 'last'],
+    'data-nvplan': ['health'],
+    'data-nvcard': ['view'],
+  };
+  detail.querySelectorAll('[data-nvact],[data-nvch],[data-nvplan],[data-nvcard],[data-cast],[data-castrow]').forEach((b) => {
+    if (!locked) {
+      if (b.dataset.arcLocked === '1') { b.disabled = false; delete b.dataset.arcLocked; }
+      return;
+    }
+    const ro = Object.keys(readOnly).some((k) => b.hasAttribute(k) && readOnly[k].includes(b.getAttribute(k)));
+    if (ro) return;
+    if (!b.disabled) { b.dataset.arcLocked = '1'; b.disabled = true; }
+  });
+  detail.querySelectorAll('textarea, select, input').forEach((el) => {
+    if (!locked) {
+      if (el.dataset.arcLocked === '1') { el.disabled = false; delete el.dataset.arcLocked; }
+      return;
+    }
+    if (!el.disabled) { el.dataset.arcLocked = '1'; el.disabled = true; }
+  });
 }
 
 function fmtPlanHealthItem(x) {
@@ -2423,6 +2515,19 @@ async function checkNovelJob() {
 async function onNvButton(act) {
   if (act === 'new' || act === 'import') return onNvNewImport(act);
   if (act === 'skills') return openNovelSkills();
+  if (act === 'archives') return openNovelArchives();
+  if (act === 'archive') {
+    const ab = activeBook();
+    if (!ab) return toast('先选中一本书', false);
+    if (!(await confirmBox('归档收官', `把《${ab}》当前版本以外的历史产物（保存点、回收站、写前快照、.bak 留底）最大压缩存进「归档」文件夹，只保留当前版本；归档后禁止写章、排大纲等操作，直到在「归档列表」里回档。继续？`))) return;
+    const r = await call('novel_sync', { op: 'archive_book', name: ab });
+    toast(r.msg, r.ok);
+    if (r.ok) {
+      if (nvDetailOpen && curBook === ab) loadNovelDetail();
+      loadNovel();
+    }
+    return;
+  }
   if (act === 'write_direct') return writeFlow(null);
   if (act === 'root') {
     const f = await formBox('作品目录', [{ key: 'dir', label: '作品根目录', value: nvRootDir, placeholder: '~/小说' }]);

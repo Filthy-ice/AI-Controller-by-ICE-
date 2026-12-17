@@ -2037,6 +2037,7 @@ fn novel_detail(p: &Value) -> Value {
     };
     json!({
         "meta": m,
+        "archived": novel::is_archived(name),
         "cast_file": cast_file,
         "outline_txt": outline_txt,
         "cards": cards,
@@ -2059,6 +2060,28 @@ fn novel_sync(p: &Value) -> Value {
     set_env(&paths, 0, "", 8192);
     let op = p["op"].as_str().unwrap_or("");
     let name = p["name"].as_str().unwrap_or("");
+    if matches!(op, "archive_book" | "archive_list" | "archive_restore") {
+        return match op {
+            "archive_book" => {
+                {
+                    let j = job_state().lock().unwrap();
+                    if j.busy && j.name == name {
+                        return fail(format!("《{name}》还有任务在跑，等它结束或取消后再归档"));
+                    }
+                }
+                from_pair(novel::novel_archive_book(name))
+            }
+            "archive_list" => json!({"ok": true, "rows": novel::novel_archive_list()}),
+            _ => from_pair(novel::novel_archive_restore(p["id"].as_str().unwrap_or(""))),
+        };
+    }
+    let read_only = matches!(
+        op,
+        "plan_health" | "plan_audit" | "snap_list" | "chapter_read" | "export" | "storyboard_view" | "residue" | "style_profile_read"
+    );
+    if !read_only && !name.is_empty() && novel::is_archived(name) {
+        return fail(format!("《{name}》已归档收官；先在「归档列表」里回档解压后再操作"));
+    }
     match op {
         "set_genre" => from_pair(novel::novel_set_genre(name, p["genre"].as_str().unwrap_or(""))),
         "plan_health" => {
@@ -2210,6 +2233,10 @@ fn novel_job(p: &Value) -> Value {
     let kind = p["kind"].as_str().unwrap_or("").to_string();
     let name = p["name"].as_str().unwrap_or("").to_string();
     let a = p.get("args").cloned().unwrap_or_else(|| json!({}));
+    let guard_name = if !name.is_empty() { name.clone() } else { a["name"].as_str().unwrap_or("").to_string() };
+    if !guard_name.is_empty() && novel::is_archived(&guard_name) {
+        return fail(format!("《{guard_name}》已归档收官；先在「归档列表」里回档解压后再操作"));
+    }
     if let Err(e) = job_begin(&format!("novel:{kind}"), &name) {
         return fail(e);
     }

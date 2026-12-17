@@ -508,7 +508,7 @@ pub fn novel_list() -> Vec<Value> {
             continue;
         }
         let name = e.file_name().to_string_lossy().into_owned();
-        if name == novel::TRASH {
+        if name == novel::TRASH || name == novel::ARCHIVE_DIR || name.starts_with('.') {
             continue;
         }
         let chs = novel::chapters(&root, &name);
@@ -530,6 +530,7 @@ pub fn novel_list() -> Vec<Value> {
             "chapters": chs.len(),
             "words": words,
             "updated": updated,
+            "archived": novel::is_archived(&name),
         }));
     }
     rows.sort_by(|a, b| {
