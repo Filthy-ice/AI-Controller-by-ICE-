@@ -1,0 +1,24 @@
+{
+  "baseline": {
+    "change": "QCK-101",
+    "version": "v0.1",
+    "spec_hash": "a75871315572a728b1a3bbe8f1b42b0bbee0b3a31f313a4cda487dfcb9582d8d"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "补齐表格实时刷新与跨页任务刷新",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

@@ -109,3 +109,4 @@
 | [QCK-098](../quick/QCK-098/spec.md) | v0.1 | ACCEPTED | 设置目录栏补充浅灰色用途说明 |
 | [QCK-099](../quick/QCK-099/spec.md) | v0.1 | ACCEPTED | 导入人物年龄性别改为模型上下文推断 |
 | [QCK-100](../quick/QCK-100/spec.md) | v0.1 | ACCEPTED | 导入完成后自动刷新作品列表 |
+| [QCK-101](../quick/QCK-101/spec.md) | v0.1 | ACCEPTED | 补齐表格实时刷新与跨页任务刷新 |

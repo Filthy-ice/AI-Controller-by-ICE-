@@ -666,7 +666,6 @@ function loadPage(id) {
     loadNovel();
   } else if (id === 'style') {
     loadStyleTab();
-    timers.push(setInterval(checkStyleJob, 1000));
   } else if (id === 'comfy') {
     refreshComfy();
     timers.push(setInterval(refreshComfy, 1500));
@@ -2395,6 +2394,8 @@ async function watchNovelJobBook(nm) {
       await loadNovel();
       return;
     }
+    if (nm) listSelBook = nm;
+    await liveRefreshNovel();
     await new Promise((r) => setTimeout(r, 800));
   }
 }
@@ -2527,9 +2528,33 @@ async function handleNovelAsk(ask) {
   nvAskCooldown = Date.now() + 1800;
 }
 
+let nvLiveRefreshAt = 0;
+async function liveRefreshNovel() {
+  if (current !== 'novel') return;
+  const now = Date.now();
+  if (now - nvLiveRefreshAt < 1500) return;
+  nvLiveRefreshAt = now;
+  const ae = document.activeElement;
+  if (ae && ae.closest && ae.closest('#nv-detail input, #nv-detail textarea, #nv-detail select')) return;
+  if (nvDetailOpen && curBook) {
+    await loadNovelDetail();
+  } else {
+    await loadNovel();
+  }
+}
+
+function jobKindOf(js) {
+  return String((js && (js.busy ? js.kind : ((js.last && js.last.kind) || js.kind))) || '');
+}
+
 async function checkNovelJob() {
   const prevBusy = nvJobWasBusy;
   const js = await call('novel_job_status', {});
+  const kind = jobKindOf(js);
+  if (kind && !kind.startsWith('novel:') && !(kind.startsWith('style:') && current === 'novel')) {
+    nvJobWasBusy = false;
+    return;
+  }
   $('nv-cancel').disabled = !js.busy;
   $('nv-job-fill').style.width = Math.round((js.pct || 0) * 100) + '%';
   const stTxt = js.busy ? `${js.stage}  ${Math.round((js.pct || 0) * 100)}%` : (js.last.ok == null ? '空闲' : (js.last.ok ? '上次完成' : '上次失败'));
@@ -2538,13 +2563,16 @@ async function checkNovelJob() {
   if (js.busy && js.ask && !_modalActive) {
     handleNovelAsk(js.ask);
   }
+  if (js.busy) {
+    await liveRefreshNovel();
+  }
   if (prevBusy && !js.busy) {
     const last = js.last || {};
     $('nv-job-last').textContent = last.msg || '';
     toast(`任务${last.ok ? '完成' : '失败'}：${(last.msg || '').slice(0, 120)}`, !!last.ok);
     await loadNovel();
-    if (castFile && !castDirty && curBook && document.querySelector('[data-pane="nv"][data-val="cast"]:not(.hidden)')) {
-      loadCastFile(castFile);
+    if (current === 'novel' && !castDirty && document.querySelector('[data-pane="nv"][data-val="cast"]:not(.hidden)')) {
+      await loadNovelCastTab();
     }
   }
   nvJobWasBusy = js.busy;
@@ -2978,8 +3006,8 @@ async function loadNovelCastTab() {
     cf = d.cast_file || '';
   }
   if (cf) {
-    if (castFile === cf && castObj) {
-      // 同一本书已经加载着：保留未保存的编辑
+    if (castFile === cf && castObj && castDirty) {
+      // 同一本书且未保存编辑：保留内存里的改动
     } else {
       if (castDirty && castFile) await saveCast();
       await loadCastFile(cf);
@@ -3213,17 +3241,36 @@ async function onStyleAct(act) {
   }
 }
 
+let styleLiveRefreshAt = 0;
 async function checkStyleJob() {
-  if (current !== 'style') return;
   const js = await call('style_job_status', {});
+  const kind = jobKindOf(js);
+  if (!kind.startsWith('style:')) {
+    stJobWasBusy = false;
+    return;
+  }
+  if (current !== 'style') {
+    // 从小说工坊启动的人物表/补全任务由 checkNovelJob 负责刷新与提示
+    stJobWasBusy = js.busy;
+    return;
+  }
   $('st-cancel').disabled = !js.busy;
   $('st-job-fill').style.width = Math.round((js.pct || 0) * 100) + '%';
   $('st-job-stage').textContent = js.busy ? `${js.stage}  ${Math.round((js.pct || 0) * 100)}%` : (js.last.ok == null ? '空闲' : (js.last.ok ? '上次完成' : '上次失败'));
+  if (js.busy) {
+    const now = Date.now();
+    const ae = document.activeElement;
+    const typing = ae && ae.closest && ae.closest('#page-style input, #page-style select, #page-style textarea');
+    if (!typing && stMode !== 'search' && now - styleLiveRefreshAt >= 1500) {
+      styleLiveRefreshAt = now;
+      await loadStyleTab();
+    }
+  }
   if (stJobWasBusy && !js.busy) {
     const last = js.last || {};
     $('st-job-last').textContent = last.msg || '';
     toast(`任务${last.ok ? '完成' : '失败'}：${(last.msg || '').slice(0, 120)}`, !!last.ok);
-    loadStyleTab();
+    await loadStyleTab();
   }
   stJobWasBusy = js.busy;
 }
@@ -3436,7 +3483,8 @@ async function onCastAct(act) {
   if (act === 'bwhoall') {
     if (!(await confirmBox('补在场人物（全库）', '拿所有人物表回头 grep 库里存过的段落，把「这段里是谁」补上（纯程序匹配，不问模型）。继续？'))) return;
     const r = await call('style_job', { kind: 'backfill_who', args: { dry: false } });
-    return toast(r.msg, r.ok);
+    toast(r.msg, r.ok);
+    return checkStyleJob();
   }
   if (act === 'fitbackfill') {
     if (!(await confirmBox('回填符合度', '给老条目补 fit 字段（需要向量编码器，可能较久）。继续？'))) return;
@@ -4333,6 +4381,7 @@ initSidebar();
 initSettings();
 initButtonDrag();
 setInterval(checkNovelJob, 1000);
+setInterval(checkStyleJob, 1000);
 setTimeout(ensureTableResize, 60);
 applyIconButtons();
 renderNav();
