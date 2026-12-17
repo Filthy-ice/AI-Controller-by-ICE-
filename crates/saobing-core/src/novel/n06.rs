@@ -541,7 +541,7 @@ pub fn novel_create(
         return (false, format!("《{}》已经存在，换个书名，或直接续写它", name));
     }
     let _ = std::fs::create_dir_all(d.join("章节"));
-    progress("正在生成设定卡 / 人物 / 大纲…（约 1～3 分钟）", 0.1);
+    progress("正在生成设定卡 / 人物 / 大纲…", 0.1);
     let names_blk = names_block(None, 2, 1500, None, None);
     let genre_show = if genre.is_empty() { "不限" } else { genre };
     let idea_show = if idea.is_empty() { "由你自由发挥" } else { idea };

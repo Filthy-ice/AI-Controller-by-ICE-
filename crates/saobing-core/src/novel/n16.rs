@@ -613,7 +613,7 @@ pub fn novel_revise_card(
     // 不给模型看也不让它交，改完由程序原样拼回去（见 outline_free / outline_splice）
     let ol = card == "大纲";
     let oldf = if ol { outline_free(&old) } else { old.clone() };
-    progress(&format!("正在按你的要求重写「{}」…（约半分钟到一分钟）", card), 0.3);
+    progress(&format!("正在按你的要求重写「{}」…", card), 0.3);
     let mut others_parts: Vec<String> = Vec::new();
     for c in ["设定卡", "人物状态", "大纲", "故事线"] {
         if c == card {
@@ -926,7 +926,7 @@ pub fn novel_revise_cards(
     }
     progress(
         &format!(
-            "正在把同一条要求落到 {} 张卡上：{}…（约 1～2 分钟）",
+            "正在把同一条要求落到 {} 张卡上：{}…",
             cards.len(),
             cards.join("、")
         ),

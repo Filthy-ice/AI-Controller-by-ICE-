@@ -372,9 +372,8 @@ pub fn novel_task_expand(name: &str, progress: &mut dyn FnMut(&str, f64)) -> (bo
     let mut task_batch = |batch: &[i64], progress: &mut dyn FnMut(&str, f64)| -> (BTreeMap<i64, String>, f64, String) {
         let names: Vec<String> = batch.iter().take(4).map(|x| x.to_string()).collect();
         let label = format!("{}{}", names.join("、"), if batch.len() > 4 { "…" } else { "" });
-        let est = std::cmp::max(6, (batch.len() as f64 * 400.0 * TOKENS_PER_CHAR / 60.0) as i64);
         progress(
-            &format!("正在给第 {} 章补任务单（共 {} 章在这一趟，约 {} 秒）…", label, batch.len(), est),
+            &format!("正在给第 {} 章补任务单（共 {} 章在这一趟）…", label, batch.len()),
             0.3,
         );
         let asks: Vec<(i64, String, String)> = batch
@@ -395,9 +394,8 @@ pub fn novel_task_expand(name: &str, progress: &mut dyn FnMut(&str, f64)) -> (bo
     let mut mood_batch = |batch: &[(i64, String, Vec<String>, String)], progress: &mut dyn FnMut(&str, f64)| -> (BTreeMap<i64, String>, f64, String) {
         let names: Vec<String> = batch.iter().take(4).map(|x| x.0.to_string()).collect();
         let label = format!("{}{}", names.join("、"), if batch.len() > 4 { "…" } else { "" });
-        let est = std::cmp::max(4, (batch.len() as f64 * 120.0 * TOKENS_PER_CHAR / 60.0) as i64);
         progress(
-            &format!("第 {} 章的事件你已经排好了，只问每场的心情（共 {} 章在这一趟，约 {} 秒）…", label, batch.len(), est),
+            &format!("第 {} 章的事件你已经排好了，只问每场的心情（共 {} 章在这一趟）…", label, batch.len()),
             0.3,
         );
         let (gotm, s) = novel_mood_ask(name, batch);
@@ -623,11 +621,7 @@ pub fn novel_task_split(
         );
     }
     progress(
-        &format!(
-            "正在按你的原话切场，只问每场的心情（{} 章，约 {} 秒）…",
-            todo.len(),
-            std::cmp::max(6, (todo.len() as f64 * 120.0 * TOKENS_PER_CHAR / 60.0) as i64)
-        ),
+        &format!("正在按你的原话切场，只问每场的心情（{} 章）…", todo.len()),
         0.2,
     );
     let mut gotm: BTreeMap<i64, Vec<String>> = BTreeMap::new();

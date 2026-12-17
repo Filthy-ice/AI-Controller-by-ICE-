@@ -437,7 +437,7 @@ pub fn novel_retrieve_block(
     }
     let idx = novel_retrieve_index(name, report.as_mut().map(|x| &mut **x));
     if idx.as_object().map(|o| o.is_empty()).unwrap_or(true) {
-        return (String::new(), "编码服务 8089 没起或没有章节".to_string());
+        return (String::new(), "编码服务没起或没有章节".to_string());
     }
     let mut cand: Vec<(i64, Value)> = Vec::new();
     for ch in idx.get("chapters").and_then(Value::as_array).cloned().unwrap_or_default() {
@@ -456,7 +456,7 @@ pub fn novel_retrieve_block(
     }
     let qv = match style_embed(query) {
         Some(v) => v,
-        None => return (String::new(), "编码服务 8089 没起（查询没编成向量）".to_string()),
+        None => return (String::new(), "编码服务没起（查询没编成向量）".to_string()),
     };
     let mut scored: Vec<(f64, i64, String)> = Vec::new();
     for (no, pt) in &cand {

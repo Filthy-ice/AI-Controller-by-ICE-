@@ -721,7 +721,7 @@ pub fn engine_feasible(
             ram_mib: 0,
             ok,
             why: format!("显存 {:.0} MiB / 空闲 {:.0} MiB，{}", vram_mib, free_mib, if ok { "够" } else { "不够" }),
-            basis: "Basalt 实测（32K/200K 均约 15.1GB 含桌面，专家自适应）".into(),
+            basis: "Basalt 专用口径（按模型与显卡估算，专家自适应）".into(),
         };
     }
     if engine == "llama" && low.ends_with(".gguf") {
@@ -735,7 +735,7 @@ pub fn engine_feasible(
                     ram_mib: 0,
                     ok,
                     why: format!("显存 {:.0} MiB / 空闲 {:.0} MiB，{}", vram_mib, free_mib, if ok { "够" } else { "不够" }),
-                    basis: "Qwen4 GGUF 实测（-ncmoe：32K 13.7GB / 200K 15.5GB）".into(),
+                    basis: "Qwen4 GGUF 口径（按模型规模、ctx 与 -ncmoe 估算）".into(),
                 };
             }
         }
@@ -746,7 +746,7 @@ pub fn engine_feasible(
     if engine == "strata" {
         vram_mib = size_mib * 0.775 + 700.0 * (ctx.max(1) as f64 / 65536.0) + 600.0;
         ram_mib = size_mib * 0.35;
-        basis = "估算（35B-A3B 实测 14.5 GB 显存）".to_string();
+        basis = "估算（按模型规模与运行时开销）".to_string();
         comfy_alive = comfy_queue().0;
         if comfy_alive {
             free_mib += 1100.0;
@@ -1064,11 +1064,11 @@ pub fn start(paths: &Paths, spec: &StartSpec) -> Result<StartOut, String> {
     }
     if let Some(k) = &kb {
         if !k.installed {
-            return Err("没找到编译好的 KoboldCpp：~/koboldcpp/koboldcpp-*/ 下要有 koboldcpp.py 和 koboldcpp_*.so（只有源码不算）".into());
+            return Err("没找到编译好的 KoboldCpp：需要 koboldcpp.py 和 koboldcpp_*.so（只有源码不算）".into());
         }
     }
     if engine == Engine::Strata && !strata_state_at(&home).installed {
-        return Err("没找到 Strata：~/.local/bin/strata 不存在或跑不起来（strata --version 探测失败）".into());
+        return Err("没找到 Strata：可执行文件不存在或跑不起来（strata --version 探测失败）".into());
     }
     let scale = meta::kv_scale(&cache);
     let size_bytes = std::fs::metadata(path).map(|m| m.len()).unwrap_or(0);
@@ -1182,7 +1182,7 @@ pub fn start(paths: &Paths, spec: &StartSpec) -> Result<StartOut, String> {
         Engine::Basalt => {
             let bin = basalt_bin_at(&home);
             if bin.is_empty() {
-                return Err("没找到 Basalt：~/tools/basalt-v*/bin/basalt 不存在".into());
+                return Err("没找到 Basalt 可执行文件".into());
             }
             let cfg = basalt_run_config_with(&home, path, port, ctx, basalt_ram_used);
             cmd = vec![bin, "serve".into(), "--config".into(), cfg];
@@ -1332,7 +1332,7 @@ pub fn start(paths: &Paths, spec: &StartSpec) -> Result<StartOut, String> {
             extra += &format!("；启动时自动停了 {}", stopped_apps.join("、"));
         }
     } else if engine == Engine::Basalt {
-        extra = "，KV int8，PLE 走盘（--ple-io direct），DFlash 2 默认开；首次请求加载权重约 11 秒".into();
+        extra = "，KV int8，PLE 走盘（--ple-io direct），DFlash 2 默认开".into();
         let ram = basalt_ram_used;
         if ram > 0 {
             extra += &format!("，RAM 预留 {ram} MiB（目标约 70% 占用）");
@@ -1346,7 +1346,7 @@ pub fn start(paths: &Paths, spec: &StartSpec) -> Result<StartOut, String> {
     }
     let msg = if embed {
         format!(
-            "编码器 {} 已启动 :{port}（权重在 CPU，-ngl 0；实测这个进程仍占约 374 MiB CUDA 上下文；日志 {}）",
+            "编码器 {} 已启动 :{port}（权重在 CPU，-ngl 0；会占用少量 CUDA 上下文；日志 {}）",
             basename(path), log.display()
         )
     } else {
@@ -1710,7 +1710,7 @@ mod tests {
         let fe2 = engine_feasible(&p, "basalt", &fb, 65536, "f16", None, 4096);
         assert_eq!(fe2.vram_mib, 13800);
         assert_eq!(fe2.ram_mib, 0);
-        assert!(fe2.basis.contains("Basalt 实测"));
+        assert!(fe2.basis.contains("Basalt"));
     }
 
     #[test]

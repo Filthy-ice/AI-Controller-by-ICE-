@@ -676,7 +676,7 @@ fn engines_view() -> Value {
             "size_mib": file_mib(&llama_server),
             "note": "主力推理引擎：文本/视觉 GGUF、编码器、Qwen4 GGUF 都走它；可从更新源安装/升级",
             "can_check": true, "can_install": true, "can_remove": false,
-            "remove_reason": "核心引擎且 ~/llama.cpp/models 放着模型，不支持在这里删除"
+            "remove_reason": "核心引擎且模型目录放着模型，不支持在这里删除"
         }),
         json!({
             "key": "basalt", "name": "Basalt",
@@ -686,7 +686,7 @@ fn engines_view() -> Value {
             "dir": Path::new(&basalt_bin).parent().map(|p| p.display().to_string()).unwrap_or_default(),
             "extra": "",
             "size_mib": if basalt_bin.is_empty() { 0 } else { file_mib(Path::new(&basalt_bin)) },
-            "note": "Qwen4 .basalt 专用引擎（NVFP4 等），32K/200K 约 15.1GB 含桌面",
+            "note": "Qwen4 .basalt 专用引擎（NVFP4 等），启动占用按当前模型与显卡实测判定",
             "can_check": true, "can_install": false, "can_remove": true,
             "remove_reason": ""
         }),
@@ -698,7 +698,7 @@ fn engines_view() -> Value {
             "dir": Path::new(&kb.py).parent().map(|p| p.display().to_string()).unwrap_or_default(),
             "extra": if kb.installed { if kb.cuda { "CUDA" } else { "CPU（没找到 cublas）" } } else { "" },
             "size_mib": 0,
-            "note": "带网页界面的 GGUF 引擎（~/koboldcpp）",
+            "note": "带网页界面的 GGUF 引擎",
             "can_check": true, "can_install": false, "can_remove": true,
             "remove_reason": ""
         }),
@@ -740,7 +740,7 @@ fn engine_check(p: &Value) -> Value {
         "basalt" => {
             let bin = srv::basalt_bin_at(&paths.home);
             if bin.is_empty() || !Path::new(&bin).is_file() {
-                ok("Basalt 未安装（没找到可执行文件）；没有自动下载源，请手动安装后放入 ~/tools/basalt-*/bin/basalt")
+                ok("Basalt 未安装（没找到可执行文件）；没有自动下载源，请按安装向导说明放到默认位置后重新检测")
             } else {
                 ok(format!("Basalt 已安装：{}
 这个引擎没有自动更新源，需要时手动替换可执行文件", bin))
@@ -750,9 +750,9 @@ fn engine_check(p: &Value) -> Value {
             let st = srv::kobold_state_at(&paths.home);
             if st.installed {
                 ok(format!("KoboldCpp {}（{}）已安装：{}
-这个引擎没有自动更新源，更新请手动替换 ~/koboldcpp 下目录", st.ver, if st.cuda { "CUDA" } else { "CPU" }, st.py))
+这个引擎没有自动更新源，需要时手动替换安装目录", st.ver, if st.cuda { "CUDA" } else { "CPU" }, st.py))
             } else {
-                ok("KoboldCpp 未安装（~/koboldcpp 下需要 koboldcpp.py 和 .so 库）；没有自动下载源")
+                ok("KoboldCpp 未安装（需要 koboldcpp.py 和所需动态库）；没有自动下载源")
             }
         }
         "strata" => {
@@ -760,9 +760,9 @@ fn engine_check(p: &Value) -> Value {
             let st = srv::strata_state_at(&paths.home);
             if bin.is_file() {
                 ok(format!("Strata {} 已安装：{}
-这个引擎没有自动更新源，更新请手动替换 ~/.local/bin/strata", st.ver, bin.display()))
+这个引擎没有自动更新源，需要时手动替换可执行文件", st.ver, bin.display()))
             } else {
-                ok("Strata 未安装（~/.local/bin/strata 不存在）；没有自动下载源")
+                ok("Strata 未安装（没找到可执行文件）；没有自动下载源")
             }
         }
         _ => fail("不认识的引擎"),
@@ -773,7 +773,7 @@ fn engine_remove(p: &Value) -> Value {
     let paths = Paths::detect();
     let key = p["key"].as_str().unwrap_or("");
     if key == "llama" {
-        return fail("llama.cpp 是核心引擎且 ~/llama.cpp/models 放着模型，不支持在这里删除");
+        return fail("llama.cpp 是核心引擎，不支持在这里删除");
     }
     let stt = store::load_state(&paths.state()).0;
     if stt.servers.values().any(|r| r.engine == key) {
@@ -1527,7 +1527,7 @@ fn snapshot() -> Value {
             let (eng, eng_label) = (chosen.as_str(), engine_label_of(&chosen));
             let moe = scan::is_moe_model(Path::new(&m.path));
             let (mut fit_ok, need_mib, ram_mib, mut fit_why, fit_basis) = if m.embed {
-                (true, 374u64, 0u64, "编码器 -ngl 0（CUDA 上下文约 374 MiB）".to_string(), "embed".to_string())
+                (true, 374u64, 0u64, "编码器 -ngl 0（会占用少量 CUDA 上下文）".to_string(), "embed".to_string())
             } else {
                 let use_eng = if low.ends_with(".basalt") { "basalt" } else if low.ends_with(".strata") { "strata" } else { eng };
                 let fe = srv::engine_feasible(&p, use_eng, Path::new(&m.path), dctx, &cache, Some(moe), 4096);

@@ -262,13 +262,8 @@ pub fn _novel_write_chapter(
         } else {
             ""
         };
-        let mins_lo = ((words as f64 * TOKENS_PER_CHAR / 67.0 / 60.0) as i64).max(1);
-        let mins_hi = ((words as f64 * TOKENS_PER_CHAR / 45.0 / 60.0) as i64 + 1).max(2);
         progress(
-            &format!(
-                "正在写第 {} 章{}（目标 {} 字，实测约 {}～{} 分钟）…",
-                n, end_tag, words, mins_lo, mins_hi
-            ),
+            &format!("正在写第 {} 章{}（目标 {} 字）…", n, end_tag, words),
             0.15,
         );
     }

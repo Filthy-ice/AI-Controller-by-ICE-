@@ -2416,7 +2416,7 @@ async function onNvButton(act) {
   if (act === 'skills') return openNovelSkills();
   if (act === 'write_direct') return writeFlow(null);
   if (act === 'root') {
-    const f = await formBox('作品目录', [{ key: 'dir', label: '作品根目录', value: nvRootDir, placeholder: '/home/…/小说' }]);
+    const f = await formBox('作品目录', [{ key: 'dir', label: '作品根目录', value: nvRootDir, placeholder: '~/小说' }]);
     if (!f) return;
     const r = await call('novel_root_set', { dir: f.dir });
     toast(r.msg, r.ok);
@@ -2991,7 +2991,7 @@ async function onStyleAct(act) {
     if (r.ok) loadStyleTab();
   } else if (act === 'harvest') {
     const f = await formBox('从 txt 提取', [
-      { key: 'paths', label: 'txt 路径（每行一个；几个文件要提同一类就都写这里）', type: 'textarea', rows: 3, placeholder: '/home/…/书.txt' },
+      { key: 'paths', label: 'txt 路径（每行一个；几个文件要提同一类就都写这里）', type: 'textarea', rows: 3, placeholder: '~/书.txt' },
       { key: 'aspect', label: '想要的描写类型 / 指令（几个文件都提取这类）', placeholder: '例如：情感推进中的心理与身体反应；多类用 ； 隔开' },
       { key: 'chunk', label: '每块字数（0=按 ctx 自动）', value: '0' },
       { key: 'max', label: '每本最多摘多少段', value: '60' },
@@ -3011,7 +3011,7 @@ async function onStyleAct(act) {
   } else if (act === 'check') {
     const books = recentBooks.map((b) => b.name);
     const f = await formBox('查重（12 字滑窗，阈值 0.5%）', [
-      { key: 'path', label: '要查重的文件路径', placeholder: '/home/…/新章.md' },
+      { key: 'path', label: '要查重的文件路径', placeholder: '~/新章.md' },
       { key: 'text', label: '……或者直接贴文字', type: 'textarea', rows: 4 },
       { key: 'book', label: '跟哪本书比', type: 'select', options: [{ value: '', label: '（不跟任何书比）' }, ...books], value: books[0] || '' },
       { key: 'lib', label: '跟整个文笔库比（查有没有抄参考）', type: 'check', value: true },
@@ -3280,7 +3280,7 @@ async function onCastAct(act) {
     return checkStyleJob();
   }
   if (act === 'scan') {
-    const f = await formBox('给这本书建人物表', [{ key: 'path', label: '这本书的 txt 路径', placeholder: '/home/…/书.txt' }]);
+    const f = await formBox('给这本书建人物表', [{ key: 'path', label: '这本书的 txt 路径', placeholder: '~/书.txt' }]);
     if (!f || !f.path) return;
     const r = await call('style_job', { kind: 'cast_scan', args: { path: f.path, resume: true } });
     toast(r.msg, r.ok);

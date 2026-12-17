@@ -1350,14 +1350,8 @@ pub fn novel_revise_chapter(
             (words as f64 * WORDS_SLACK) as u64
         );
     }
-    let m1 = (((words as f64 * TOKENS_PER_CHAR) / 67.0) / 60.0) as u64;
-    let m1 = m1.max(1);
-    let m2 = ((((words as f64 * TOKENS_PER_CHAR) / 45.0) / 60.0) as u64 + 1).max(2);
     progress(
-        &format!(
-            "正在{}第 {} 章（{} 字 → {} 字，约 {}～{} 分钟）…",
-            act, n, old_words, words, m1, m2
-        ),
+        &format!("正在{}第 {} 章（{} 字 → {} 字）…", act, n, old_words, words),
         0.2,
     );
     let phint = novel_plan_hint(name, n, None);
@@ -2089,7 +2083,7 @@ pub fn novel_revise_chapter(
                     "你要求扩写到 {} 字，模型交回来 {} 字，比原来的 {} 字还短{}——\
 这是把原文重写短了，不是扩写。这一章一个字没动。\
 分两次填比一次要它翻上去管用：先填 {} 字改一次，再填 {} 字改一次；\
-或者在要求里点名要补哪一场。这个模型扩不动的时候，换 Qwen3.8-9B 再试。",
+或者在要求里点名要补哪一场。这个模型扩不动的时候，换一个更合适的模型再试。",
                     words,
                     got,
                     old_words,
@@ -2137,7 +2131,7 @@ pub fn novel_revise_chapter(
 （{} 字 → {} 字）——你说的只是调字数，它却把整章重写了一遍，\
 剧情和用词都换掉了。这一章一个字没动，原来的文件还是改前那样。\n\
 再改一次时在要求里补一句「原有的句子尽量照抄，只加新段落」，\
-或者换 Qwen3.8-9B 再试。",
+或者换一个更合适的模型再试。",
                     old_words,
                     kept * 100.0,
                     old_words,

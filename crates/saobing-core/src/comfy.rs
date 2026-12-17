@@ -153,19 +153,19 @@ pub fn start(p: &Paths) -> Result<String, String> {
         let t0 = Instant::now();
         loop {
             if state(p).alive {
-                return Ok(format!("ComfyUI 已就绪：{URL}（加载框架和模型要 20～60 秒）"));
+                return Ok(format!("ComfyUI 已就绪：{URL}（已自动打开浏览器）"));
             }
             if let Ok(Some(st)) = child.try_wait() {
                 let tail = log_tail(p, 400);
                 return Err(format!(
-                    "ComfyUI 没起来（退出码 {}）。~/comfy.log 末尾：{tail}",
+                    "ComfyUI 没起来（退出码 {}）。ComfyUI 日志末尾：{tail}",
                     st.code().map(|c| c.to_string()).unwrap_or_else(|| "被信号结束".into())
                 ));
             }
             if t0.elapsed() > Duration::from_secs(START_TIMEOUT_SECS) {
                 let _ = child.kill();
                 let tail = log_tail(p, 400);
-                return Err(format!("ComfyUI 跑了 {START_TIMEOUT_SECS} 秒还没就绪，已停掉它。~/comfy.log 末尾：{tail}"));
+                return Err(format!("ComfyUI 跑了 {START_TIMEOUT_SECS} 秒还没就绪，已停掉它。ComfyUI 日志末尾：{tail}"));
             }
             std::thread::sleep(Duration::from_millis(300));
         }
@@ -204,16 +204,16 @@ pub fn start(p: &Paths) -> Result<String, String> {
     }
     for _ in 0..30 {
         if state(p).alive {
-            return Ok(format!("ComfyUI 已就绪：{URL}（加载框架和模型要 20～60 秒）"));
+            return Ok(format!("ComfyUI 已就绪：{URL}（已自动打开浏览器）"));
         }
         std::thread::sleep(Duration::from_secs(1));
     }
     let tail = log_tail(p, 400);
     if timed_out {
-        return Err(format!("{} 跑了 {START_TIMEOUT_SECS} 秒还没结束，已停掉它。~/comfy.log 末尾：{tail}", script.display()));
+        return Err(format!("{} 跑了 {START_TIMEOUT_SECS} 秒还没结束，已停掉它。ComfyUI 日志末尾：{tail}", script.display()));
     }
     Err(format!(
-        "ComfyUI 没起来（退出码 {}）。脚本说：{}｜~/comfy.log 末尾：{tail}",
+        "ComfyUI 没起来（退出码 {}）。脚本说：{}｜ComfyUI 日志末尾：{tail}",
         out.status.code().map(|c| c.to_string()).unwrap_or_else(|| "被信号结束".into()),
         if text.is_empty() { "无输出" } else { &text }
     ))
@@ -250,7 +250,7 @@ pub fn close(p: &Paths) -> Result<String, String> {
     let (pid, note) = pid_of(p);
     let Some(pid) = pid else {
         return Err(format!(
-            "已做：{did}；但没有可安全结束的 ComfyUI 进程号，它可能不是用 ~/comfy-start.sh 启动的。{note}"
+            "已做：{did}；但没有可安全结束的 ComfyUI 进程号，它可能不是通过本软件启动的。{note}"
         ));
     };
     signal_term(pid)?;
@@ -268,7 +268,7 @@ pub fn close(p: &Paths) -> Result<String, String> {
     }
     if state(p).alive {
         return Err(format!(
-            "ComfyUI 收到停止信号但仍在响应，请看 ~/comfy.log。已做：{did}{}",
+            "ComfyUI 收到停止信号但仍在响应，请看 ComfyUI 日志。已做：{did}{}",
             if failed.is_empty() { String::new() } else { format!("；没成功：{}", failed.join("；")) }
         ));
     }
