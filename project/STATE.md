@@ -113,3 +113,4 @@
 | [QCK-102](../quick/QCK-102/spec.md) | v0.1 | ACCEPTED | 彻底删除不回档人物表并补全导入档案 |
 | [QCK-103](../quick/QCK-103/spec.md) | v0.1 | ACCEPTED | 彻底删除清理人物表保存点历史档与根回收站旧备份 |
 | [QCK-104](../quick/QCK-104/spec.md) | v0.1 | ACCEPTED | 归档列表入口只保留在作品列表 |
+| [QCK-105](../quick/QCK-105/spec.md) | v0.1 | ACCEPTED | 写章前增加分场草稿与按问题改稿阶段 |

@@ -1,0 +1,24 @@
+{
+  "baseline": {
+    "change": "QCK-105",
+    "version": "v0.1",
+    "spec_hash": "f1be4d7a93cff179c769ea398551a7c96ba28c700e442d37877343f3a17bb6bc"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "写章前增加分场草稿与按问题改稿阶段",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n14.rs"
+      ]
+    }
+  ]
+}

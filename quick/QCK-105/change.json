@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-105",
+  "title": "写章前增加分场草稿与按问题改稿阶段",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-17T18:00:46+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-17T18:00:46+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-17T18:00:46+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-17T18:00:47+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "f1be4d7a93cff179c769ea398551a7c96ba28c700e442d37877343f3a17bb6bc",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-18 用户要求写章先写草稿、用问题改草稿再写全文，减少重复和漏写",
+        "at": "2026-12-17T18:00:47+00:00",
+        "snapshot": "approvals/v0.1-f1be4d7a93cff179c769ea398551a7c96ba28c700e442d37877343f3a17bb6bc.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-17T18:00:47+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-105",
+        "version": "v0.1",
+        "spec_hash": "f1be4d7a93cff179c769ea398551a7c96ba28c700e442d37877343f3a17bb6bc"
+      }
+    },
+    {
+      "at": "2026-12-17T18:00:48+00:00",
+      "action": "seal-plan",
+      "detail": "9de170f6e2f240993bc0173d2c36efd663461e234fede191564e614ec27f651f"
+    },
+    {
+      "at": "2026-12-17T18:00:48+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-17T18:00:48+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-17T18:00:50+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-17T18:00:51+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-17T18:00:51+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-17T18:00:51+00:00",
+        "by": "user",
+        "reference": "2026-12-18 用户要求写章先写草稿、用问题改草稿再写全文，减少重复和漏写",
+        "baseline": {
+          "change": "QCK-105",
+          "version": "v0.1",
+          "spec_hash": "f1be4d7a93cff179c769ea398551a7c96ba28c700e442d37877343f3a17bb6bc"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "f1be4d7a93cff179c769ea398551a7c96ba28c700e442d37877343f3a17bb6bc",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-18 用户要求写章先写草稿、用问题改草稿再写全文，减少重复和漏写",
+    "at": "2026-12-17T18:00:47+00:00",
+    "snapshot": "approvals/v0.1-f1be4d7a93cff179c769ea398551a7c96ba28c700e442d37877343f3a17bb6bc.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "9de170f6e2f240993bc0173d2c36efd663461e234fede191564e614ec27f651f",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-17T18:00:51+00:00",
+    "by": "user",
+    "reference": "2026-12-18 用户要求写章先写草稿、用问题改草稿再写全文，减少重复和漏写",
+    "baseline": {
+      "change": "QCK-105",
+      "version": "v0.1",
+      "spec_hash": "f1be4d7a93cff179c769ea398551a7c96ba28c700e442d37877343f3a17bb6bc"
+    }
+  }
+}

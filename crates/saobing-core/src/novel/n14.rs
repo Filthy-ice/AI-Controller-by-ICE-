@@ -145,6 +145,171 @@ fn parse_rewrites(text: &str) -> Vec<(String, String)> {
     out
 }
 
+// ---------------------------------------------------------------- 写章前分场草稿
+
+const DRAFT_SYS: &str = "你是中文网络小说的细纲编辑。只输出分场情节草稿，不写正文，不解释，不用客套话。";
+
+fn draft_scenes_text(rows: &[Value], hook: &str) -> (usize, String) {
+    let k = rows.len().max(1);
+    let mut out = String::new();
+    if rows.is_empty() {
+        out.push_str("第1场｜按本章大纲、上一章结尾和作者要求推进本章事件。\n");
+    }
+    for (i, r) in rows.iter().enumerate() {
+        let ev = r.get("event").and_then(|v| v.as_str()).unwrap_or("").trim();
+        let place = r.get("place").and_then(|v| v.as_str()).unwrap_or("").trim();
+        let md = r
+            .get("emotions")
+            .and_then(|v| v.as_str())
+            .filter(|x| !x.trim().is_empty())
+            .or_else(|| r.get("mood_how").and_then(|v| v.as_str()))
+            .or_else(|| r.get("mood").and_then(|v| v.as_str()))
+            .unwrap_or("")
+            .trim();
+        out.push_str(&format!(
+            "第{}场｜地点：{}｜事件：{}｜人物情绪：{}\n",
+            i + 1,
+            if place.is_empty() { "按上下文" } else { place },
+            if ev.is_empty() { "按本章要求推进" } else { ev },
+            if md.is_empty() { "按上下文自然变化" } else { md }
+        ));
+    }
+    if !hook.trim().is_empty() {
+        out.push_str(&format!("本章钩子：{}\n", hook.trim()));
+    }
+    (k, out)
+}
+
+fn draft_call(q: &str, max_out: u64, temp: f64) -> Option<String> {
+    let (t, sp) = novel_sampling_env(temp, None);
+    match chat_opt_auto(
+        q,
+        DRAFT_SYS,
+        max_out,
+        t,
+        sp.think,
+        sp.top_p,
+        sp.top_k,
+        sp.presence_penalty,
+    ) {
+        Ok(c) => {
+            if c.think_only {
+                return None;
+            }
+            let txt = c.text.trim().to_string();
+            if txt.is_empty() { None } else { Some(txt) }
+        }
+        Err(_) => None,
+    }
+}
+
+fn parse_scene_draft(text: &str, k: usize) -> Vec<String> {
+    let re = Regex::new(r"(?m)^\s*第\s*([0-9]+)\s*场\s*[：:、.\-]?\s*").unwrap();
+    let ms: Vec<_> = re.find_iter(text).collect();
+    let mut out = vec![String::new(); k];
+    for (i, m) in ms.iter().enumerate() {
+        let num: usize = re
+            .captures(m.as_str())
+            .and_then(|c| c.get(1))
+            .and_then(|x| x.as_str().parse::<usize>().ok())
+            .unwrap_or(0);
+        let end = ms.get(i + 1).map(|x| x.start()).unwrap_or(text.len());
+        let body = text[m.end()..end].trim();
+        if num >= 1 && num <= k && !body.is_empty() {
+            out[num - 1] = body.to_string();
+        }
+    }
+    out
+}
+
+#[allow(clippy::too_many_arguments)]
+fn make_chapter_draft(
+    name: &str,
+    n: i64,
+    ctx: &str,
+    note: &str,
+    hint: &str,
+    rows: &[Value],
+    hook: &str,
+) -> Option<String> {
+    let (k, rows_txt) = draft_scenes_text(rows, hook);
+    let mut q = format!(
+        "为《{name}》第 {n} 章写一份**分场情节草稿**（不是正文，只写每场要发生什么的骨架）。\n\
+这一章共 {k} 场，必须严格按下面分场表逐场写，输出必须以「第1场：」开头，依次写到「第{k}场：」，一场也不能少。\n\
+每场写清：地点/时间；按顺序发生的事件和动作（必须写进本场事件）；关键对话/称呼的意图；人物情绪从什么变到什么；这一场停在哪里、怎么接下一场。\n\
+硬规矩：\n\
+1. 同一件事、同一个提问、同一句对话、同一个动作只能在一场里写一次，绝对不许在两场重复；\n\
+2. 前面场已经发生过的事，后面场不要重写；不要把后面场的事件提前写进本场；\n\
+3. 最后一个场必须落到本章钩子；\n\
+4. 有【本章要求/修订要求】时优先落实，不得和人物状态/设定冲突；\n\
+5. 不要写正文、不要抒情、不要解释；直接输出分场草稿。\n\n\
+【本章分场表】\n{rows_txt}\n\
+【本章要求】\n{}\n\
+【必须解决的问题/修改口径】\n{}\n\n\
+【上下文】\n{}",
+        if note.trim().is_empty() { "按大纲自然推进" } else { note.trim() },
+        if hint.trim().is_empty() { "（无，按分场表写全且不重复）" } else { hint.trim() },
+        tchars(ctx, 16000)
+    );
+    for attempt in 0..2 {
+        if let Some(mut txt) = draft_call(&q, 2048, 0.55) {
+            let parsed = parse_scene_draft(&txt, k);
+            let ok = parsed.iter().filter(|x| !x.trim().is_empty()).count() >= k;
+            if ok || k <= 1 {
+                return Some(txt);
+            }
+            if attempt == 0 {
+                txt.clear();
+                q.push_str(&format!(
+                    "\n\n【上一次草稿格式不对】必须每场单独一行开头写「第1场：」到「第{}场：」，共 {} 场，不能合并或漏掉场次。请重新输出完整草稿。",
+                    k, k
+                ));
+            }
+            continue;
+        }
+    }
+    None
+}
+
+fn revise_chapter_draft(
+    name: &str,
+    n: i64,
+    draft: &str,
+    problems: &str,
+    note: &str,
+    rows: &[Value],
+    hook: &str,
+) -> String {
+    let (k, rows_txt) = draft_scenes_text(rows, hook);
+    let prob = if problems.trim().is_empty() {
+        "按下面逐条检查并修草稿：\n1. 有没有漏掉某一场事件、人物情绪或作者要求？\n2. 有没有同一事件/提问/对白/动作在两场重复？\n3. 有没有把后面场的事件提前写进前面场？\n4. 每场结尾是否自然接下一场，最后一场是否落到本章钩子？\n5. 人物称呼/时间/地点/事实是否和上下文及人物状态一致？\n没有问题的场保持原样，有问题的改掉。"
+    } else {
+        problems.trim()
+    };
+    let q = format!(
+        "下面是《{name}》第 {n} 章的初版分场草稿，以及必须修改的问题/口径。请按问题逐条修改草稿：漏掉的补上，重复的删掉/合并，写错位置或事实的改正；没有问题的部分不要乱改。\n\
+只输出修改后的完整分场草稿，仍然严格以「第1场：」开头依次写到「第{}场：」，共 {} 场，每场一段；不要解释，不要写正文。\n\n\
+【必须修改的问题/口径】\n{prob}\n\n\
+【本章要求】\n{}\n\n\
+【本章分场表】\n{rows_txt}\n\n\
+【初版草稿】\n{}",
+        k, k,
+        if note.trim().is_empty() { "按大纲自然推进" } else { note.trim() },
+        tchars(draft, 8000)
+    );
+    match draft_call(&q, 2048, 0.35) {
+        Some(txt) => {
+            let parsed = parse_scene_draft(&txt, k);
+            if k <= 1 || parsed.iter().filter(|x| !x.trim().is_empty()).count() >= k {
+                txt
+            } else {
+                draft.to_string()
+            }
+        }
+        None => draft.to_string(),
+    }
+}
+
 // ---------------------------------------------------------------- 11881 `_novel_write_chapter`
 
 /// 旧版 `_novel_write_chapter`：写章主流水线（写前核对／写前问答／按场写／整章润色／
@@ -161,6 +326,23 @@ pub fn _novel_write_chapter(
     confirm: Option<&dyn Fn(&str, &str, &str) -> (bool, String)>,
     ask: Option<&dyn Fn(i64, &[Value]) -> Vec<Value>>,
     revise: Option<&dyn Fn(&[Value]) -> Option<Vec<Value>>>,
+) -> (bool, String) {
+    write_chapter_impl(name, note, words, progress, hint, style_ref, stop, confirm, ask, revise, None)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn write_chapter_impl(
+    name: &str,
+    note: &str,
+    words: u64,
+    progress: &mut dyn FnMut(&str, f64),
+    hint: &str,
+    style_ref: bool,
+    stop: &dyn Fn() -> bool,
+    confirm: Option<&dyn Fn(&str, &str, &str) -> (bool, String)>,
+    ask: Option<&dyn Fn(i64, &[Value]) -> Vec<Value>>,
+    revise: Option<&dyn Fn(&[Value]) -> Option<Vec<Value>>>,
+    draft_seed: Option<&str>,
 ) -> (bool, String) {
     if stop() {
         return (false, "已中断，本章没有保存".to_string());
@@ -767,6 +949,7 @@ pub fn _novel_write_chapter(
         hint: &str,
         hook_last: &str,
         words: u64,
+        scene_draft: &str,
         stop: &dyn Fn() -> bool,
     ) -> Result<Option<Value>, String> {
         if stop() {
@@ -871,6 +1054,9 @@ pub fn _novel_write_chapter(
         rules.push_str(REG_LINE);
         rules.push_str("不许复述前情、不许写「话说」「前文提到」这类回顾，不要分节号。\n");
         rules.push_str("不要重复前面场已经写过的提问、对话或动作：同一个问题整章只问一次，同一个动作只做一次，前面场写过的不要再换个说法写一遍。\n");
+        if !scene_draft.is_empty() {
+            rules.push_str("下面【本场草稿】里的情节都要写到，漏掉的不算写完；只写本场草稿的事，不要提前写后面的场。\n");
+        }
         if last {
             rules.push_str(
                 "这一场是整章最后一场：最后两三句里把这件事带出来就收住——读者看得出还有什么没解决就够了，\
@@ -907,6 +1093,9 @@ pub fn _novel_write_chapter(
             ));
         }
         q.push_str(&scene_blk);
+        if !scene_draft.is_empty() {
+            q.push_str(&format!("\n【本场草稿（照它写，别漏，也别重复别的场）】\n{}\n", scene_draft));
+        }
         q.push_str(&rules);
         let (t, sp) = novel_sampling_env(0.85, None);
         for a in 0..2 {
@@ -956,6 +1145,8 @@ pub fn _novel_write_chapter(
         rows: &[Value],
         n: i64,
         task_title: &str,
+        drafts: &[String],
+        draft_full: &str,
         stop: &dyn Fn() -> bool,
     ) -> Result<Value, String> {
         if !scene_mode {
@@ -966,7 +1157,12 @@ pub fn _novel_write_chapter(
                 let base = if base < 1024 { 1024 } else { base };
                 mt = mt.max(NOVEL_THINK_MAX_OUT.min(base * 4));
             }
-            let q = format!("{}{}{}{}", prompt, hint, hook_last, extra);
+            let draft_blk = if draft_full.trim().is_empty() {
+                String::new()
+            } else {
+                format!("\n\n【本章草稿（必须按场写全，不漏事件、不重复场面）】\n{}\n", draft_full.trim())
+            };
+            let q = format!("{}{}{}{}{}", prompt, draft_blk, hint, hook_last, extra);
             let c = chat_prose_auto(&q, SYS_PROMPT, mt, 0.85, Some(draft_think))?;
             return Ok(chat_to_val(&c));
         }
@@ -994,6 +1190,7 @@ pub fn _novel_write_chapter(
                 (((words as f64) * (bw[idx] as f64) / (tot as f64)) as u64).max(300)
             };
             let prev_seg = segs.last().cloned().unwrap_or_default();
+            let scene_draft = drafts.get(idx).map(|x| x.as_str()).unwrap_or("");
             let rr = one_scene(
                 idx,
                 row,
@@ -1006,6 +1203,7 @@ pub fn _novel_write_chapter(
                 hint,
                 hook_last,
                 words,
+                scene_draft,
                 stop,
             )?;
             let Some(rr) = rr else {
@@ -1053,6 +1251,45 @@ pub fn _novel_write_chapter(
     let mut draft_ok = false;
     // 按场写时每一场的原文（断裂核对⑤⑥拿它精确定位场界，不用再猜）
     let mut segs: Vec<String> = Vec::new();
+    // 写正文前先写分场草稿：先按分场表写骨架，再把验收/修订问题用在草稿上，最后按改好的草稿写正文。
+    if stop() {
+        return (false, "已中断，本章没有保存".to_string());
+    }
+    let draft_ctx = prompt.splitn(2, "写作规则：").next().unwrap_or("").to_string();
+    let mut draft_full = if let Some(seed) = draft_seed {
+        let seed = seed.to_string();
+        if !hint.trim().is_empty() && !seed.trim().is_empty() {
+            progress(&format!("第 {} 章：正在按修改口径改分场草稿…", n), 0.05);
+            revise_chapter_draft(name, n, &seed, hint, note, &rows, &hook_last)
+        } else {
+            seed
+        }
+    } else {
+        progress(&format!("第 {} 章：正在写分场草稿…", n), 0.04);
+        let d0 = make_chapter_draft(name, n, &draft_ctx, note, hint, &rows, &hook_last).unwrap_or_default();
+        if !d0.trim().is_empty() {
+            if stop() {
+                return (false, "已中断，本章没有保存".to_string());
+            }
+            progress(&format!("第 {} 章：正在按要求和问题修改分场草稿…", n), 0.06);
+            revise_chapter_draft(name, n, &d0, hint, note, &rows, &hook_last)
+        } else {
+            String::new()
+        }
+    };
+    if stop() {
+        return (false, "已中断，本章没有保存".to_string());
+    }
+    if !draft_full.trim().is_empty() {
+        act_log("小说工坊", &format!("‖ 第 {} 章分场草稿 {} 字", n, nws(&draft_full)));
+    } else {
+        act_log("小说工坊", &format!("‖ 第 {} 章分场草稿没生成，直接写正文", n));
+    }
+    let draft_scenes = if scene_mode {
+        parse_scene_draft(&draft_full, rows.len())
+    } else {
+        Vec::new()
+    };
     let tries = if scene_mode {
         1usize
     } else {
@@ -1092,6 +1329,8 @@ pub fn _novel_write_chapter(
             &rows,
             n,
             &task_title,
+            &draft_scenes,
+            &draft_full,
             stop,
         ) {
             Ok(v) => v,
@@ -1622,7 +1861,7 @@ pub fn _novel_write_chapter(
             "\n\n【上一版与人物状态冲突，重写必须避开】\n{}",
             _fact_why
         );
-        return _novel_write_chapter(
+        return write_chapter_impl(
             name,
             note,
             words,
@@ -1633,6 +1872,7 @@ pub fn _novel_write_chapter(
             confirm,
             None,
             revise,
+            Some(&draft_full),
         );
     }
     let plan_plan = plan["plan"].as_str().unwrap_or("").to_string();
@@ -1671,7 +1911,7 @@ pub fn _novel_write_chapter(
                         return (false, "已中断，本章没有保存".to_string());
                     }
                     let new_hint = novel_revise_hint(&with_opts, &answers);
-                    return _novel_write_chapter(
+                    return write_chapter_impl(
                         name,
                         note,
                         words,
@@ -1682,6 +1922,7 @@ pub fn _novel_write_chapter(
                         confirm,
                         ask,
                         revise,
+                        Some(&draft_full),
                     );
                 }
             }
@@ -1699,7 +1940,7 @@ pub fn _novel_write_chapter(
             ),
             0.55,
         );
-        return _novel_write_chapter(
+        return write_chapter_impl(
             name,
             note,
             words,
@@ -1710,6 +1951,7 @@ pub fn _novel_write_chapter(
             confirm,
             None,
             revise,
+            Some(&draft_full),
         );
     }
     secs += asecs;
@@ -2126,4 +2368,23 @@ pub fn _novel_write_chapter(
             sb_tail
         ),
     )
+}
+
+#[cfg(test)]
+mod draft_tests {
+    use super::*;
+
+    #[test]
+    fn 分场草稿按场解析() {
+        let t = "第1场：家里吃饭，父子争执。\n第2场：学校走廊，老师劝解。\n第3场：回家路上，和解。";
+        let v = parse_scene_draft(t, 3);
+        assert_eq!(v.len(), 3);
+        assert!(v[0].contains("父子争执"));
+        assert!(v[1].contains("老师劝解"));
+        assert!(v[2].contains("和解"));
+        let missing = parse_scene_draft("第1场：只有第一场", 3);
+        assert!(missing[0].contains("第一场"));
+        assert!(missing[1].is_empty());
+        assert!(missing[2].is_empty());
+    }
 }
