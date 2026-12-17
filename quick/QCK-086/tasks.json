@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-086",
+    "version": "v0.1",
+    "spec_hash": "953a5e50bd2a800d97532c1e3deb7a197d4f7f54ea61925bdeffd410819995e0"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "日志与模块页面固定同一面板布局",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

@@ -121,7 +121,7 @@ body {
 /* ---------- 主区 ---------- */
 .main { flex: 1; min-width: 0; overflow-y: auto; padding: 0 28px 40px; }
 .topbar {
-  position: sticky; top: 0; z-index: 5;
+  position: relative; z-index: 5;
   display: flex; align-items: flex-end; justify-content: space-between;
   padding: 20px 0 14px; background: linear-gradient(180deg, rgba(6, 10, 20, 0.96) 70%, rgba(6, 10, 20, 0));
 }
@@ -512,12 +512,16 @@ table td.ops, table td.row-ops { text-align: center; }
 
 /* ComfyUI */
 #page-comfy > .tabpane { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-#page-comfy > .tabpane > .panel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; margin-bottom: 0; }
-#page-comfy .table-wrap.tall { flex: 1 1 auto; min-height: 100px; max-height: none; overflow: auto; }
+#page-comfy > .tabpane { min-height: 0; }
+#page-comfy > .tabpane > .panel { flex: 1 1 0; min-height: 0; max-height: 100%; display: flex; flex-direction: column; overflow: hidden; margin-bottom: 0; }
+#page-comfy > .tabpane > .panel > * { flex: 0 0 auto; min-width: 0; }
+#page-comfy .table-wrap.tall { flex: 1 1 0; min-height: 0; max-height: none; overflow: auto; }
 
-/* opencode / SillyTavern / 日志 */
-#page-opencode > .panel, #page-sillytavern > .panel, #page-logs > .panel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; margin-bottom: 0; }
-#page-opencode .logbox, #page-sillytavern .logbox, #page-logs .logbox { flex: 1 1 auto; min-height: 80px; max-height: none; overflow: auto; }
+/* opencode / SillyTavern / 日志：所有内容固定在同一个面板框里，只有日志框内部滚动 */
+#page-opencode, #page-sillytavern, #page-logs { min-height: 0; overflow: hidden; }
+#page-opencode > .panel, #page-sillytavern > .panel, #page-logs > .panel { flex: 1 1 0; min-height: 0; max-height: 100%; display: flex; flex-direction: column; overflow: hidden; margin-bottom: 0; }
+#page-opencode > .panel > *, #page-sillytavern > .panel > *, #page-logs > .panel > * { flex: 0 0 auto; min-width: 0; }
+#page-opencode > .panel > .logbox, #page-sillytavern > .panel > .logbox, #page-logs > .panel > .logbox { flex: 1 1 0; min-height: 0; max-height: none; overflow: auto; }
 #oc-attach, #stv-attach { max-height: 140px; overflow: auto; }
 #log-src { max-height: 96px; overflow: auto; }
 
