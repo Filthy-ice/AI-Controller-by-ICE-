@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-107",
+    "version": "v0.1",
+    "spec_hash": "06c4021777300fd8a86736388274b4860ef73a186f45e6baa97a1bc7ed3a26f8"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "写章注入人物关系收窄为选中人物之间的边",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast.rs"
+      ]
+    }
+  ]
+}

@@ -2760,18 +2760,25 @@ pub fn cast_prompt_block(
     max_people: usize,
     max_edges: usize,
 ) -> (String, Value) {
-    let docs0: [(&str, u32, &str); 5] = [
+    // 选人主看本章要求、本章计划和上一章结尾；整张人物状态卡每章本来就全量注入，
+    // 若拿来选人会变成“卡里所有人都在场”，连带把所有关系边都注进去。
+    // 状态卡只在上面几类都没命中时兜底。
+    let prev_focus: String = {
+        let cs: Vec<char> = prev.chars().collect();
+        let start = cs.len().saturating_sub(3000);
+        cs[start..].iter().collect()
+    };
+    let docs0: [(&str, u32, &str); 4] = [
         (note, 8, "作者要求"),
         (plan, 4, "这一章的计划"),
-        (state, 2, "人物状态"),
-        (prev, 2, "上一章全文"),
+        (&prev_focus, 2, "上一章结尾"),
         (old, 1, "要改的这一章"),
     ];
     let docs: Vec<(&str, u32, &str)> = docs0.into_iter().filter(|(t, _, _)| !t.trim().is_empty()).collect();
-    if docs.is_empty() {
+    if docs.is_empty() && state.trim().is_empty() {
         return (
             String::new(),
-            json!({"people": [], "edges": 0, "why": "要求、计划、人物状态都是空的，没法认人"}),
+            json!({"people": [], "edges": 0, "why": "要求、计划、上一章和人物状态都是空的，没法认人"}),
         );
     }
     let people: Vec<&Value> = arr(cast, "people").iter().filter(|p| !s(p, "name").is_empty()).collect();
@@ -2846,11 +2853,21 @@ pub fn cast_prompt_block(
             }
         }
     }
+    if score.is_empty() && !state.trim().is_empty() {
+        let st = style::norm(state);
+        for p in &people {
+            let nm = s(p, "name");
+            if aliases(p).into_iter().any(|a| !a.is_empty() && st.contains(a.as_str())) {
+                score.insert(nm.clone(), 1);
+                where_.insert(nm, "人物状态里提到（兜底补充）".to_string());
+            }
+        }
+    }
     if score.is_empty() {
         return (
             String::new(),
             json!({"people": [], "edges": 0,
-                   "why": "这一章的要求、计划、人物状态和前文里都没出现表里任何人的称呼",
+                   "why": "这一章的要求、计划和上一章结尾里都没出现表里任何人的称呼（人物状态卡也没匹配到）",
                    "ambiguous": multi}),
         );
     }
@@ -2868,7 +2885,14 @@ pub fn cast_prompt_block(
     let mut plines: Vec<String> = Vec::new();
     for nm in &picked {
         let Some(p) = byname.get(nm) else { continue };
-        let ks: Vec<String> = person_kinds(cast, nm).into_iter().filter(|k| !k.is_empty() && k != "不明").collect();
+        let mut ks: Vec<String> = str_arr(p, "kinds");
+        if ks.is_empty() {
+            let k = s(p, "kind");
+            if !k.is_empty() {
+                ks.push(k);
+            }
+        }
+        let ks: Vec<String> = ks.into_iter().filter(|k| !k.is_empty() && k != "不明").collect();
         let mut seg = format!("- {nm}");
         let sx = s(p, "sex").trim().to_string();
         if sx == "男" || sx == "女" || sx == "双性" {
@@ -7087,6 +7111,27 @@ mod tests {
         assert!(dst.is_some(), "{msgd}");
         assert!(!fn_path.exists());
         assert!(msgd.contains("整张人物表已经挪进"));
+    }
+
+    #[test]
+    fn 人物关系注入只注入选中人物之间的边() {
+        let cast = json!({
+            "people": [
+                {"name": "张三", "sex": "男", "aliases": [], "kinds": [], "age": "30"},
+                {"name": "李四", "sex": "女", "aliases": [], "kinds": [], "age": "28"},
+                {"name": "王五", "sex": "男", "aliases": [], "kinds": [], "age": "40"}
+            ],
+            "edges": [
+                {"a": "张三", "b": "李四", "rel": "朋友", "ar": "朋友", "br": "朋友"},
+                {"a": "张三", "b": "王五", "rel": "同事", "ar": "同事", "br": "同事"}
+            ]
+        });
+        let (blk, info) = cast_prompt_block(&cast, "张三和李四周末见面", "", "张三 李四 王五", "", "", 10, 14);
+        assert!(blk.contains("张三") && blk.contains("李四"), "{blk}");
+        assert!(!blk.contains("王五"), "状态卡里提到但不能把无关人物全拉进来: {blk}");
+        assert!(blk.contains("朋友"), "{blk}");
+        assert!(!blk.contains("同事"), "未选中人物之间的边不能注入: {blk}");
+        assert_eq!(info["edges"], 1);
     }
 
     #[test]

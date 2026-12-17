@@ -115,3 +115,4 @@
 | [QCK-104](../quick/QCK-104/spec.md) | v0.1 | ACCEPTED | 归档列表入口只保留在作品列表 |
 | [QCK-105](../quick/QCK-105/spec.md) | v0.1 | ACCEPTED | 写章前增加分场草稿与按问题改稿阶段 |
 | [QCK-106](../quick/QCK-106/spec.md) | v0.1 | ACCEPTED | 写章进度改为阶段表与实测耗时自动校准 |
+| [QCK-107](../quick/QCK-107/spec.md) | v0.1 | ACCEPTED | 写章注入人物关系收窄为选中人物之间的边 |
