@@ -1,0 +1,22 @@
+{
+  "baseline": {
+    "change": "QCK-119",
+    "version": "v0.1",
+    "spec_hash": "bda7abc457590b5d92782f4c071a9549bc10506dd4946344c86447646328531e"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "任务失败时进度条红色渐变",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

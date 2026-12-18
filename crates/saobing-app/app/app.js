@@ -1692,6 +1692,7 @@ function pollEngJob() {
     const p = await call('wizard_progress', {});
     const j = p.job || {};
     $('eng-job-fill').style.width = Math.round((j.pct || 0) * 100) + '%';
+    $('eng-job-fill').classList.toggle('fail', !j.busy && j.last && j.last.ok === false);
     $('eng-job-stage').textContent = j.busy ? `${j.stage}  ${Math.round((j.pct || 0) * 100)}%` : (j.last && j.last.ok != null ? (j.last.ok ? '上次完成' : '上次失败') : '空闲');
     if (!j.busy && j.last && j.last.ok != null) {
       clearInterval(engJobTimer);
@@ -2601,6 +2602,7 @@ async function checkNovelJob() {
   }
   $('nv-cancel').disabled = !js.busy;
   $('nv-job-fill').style.width = Math.round((js.pct || 0) * 100) + '%';
+  $('nv-job-fill').classList.toggle('fail', !js.busy && js.last && js.last.ok === false);
   const stTxt = js.busy ? `${js.stage}  ${Math.round((js.pct || 0) * 100)}%` : (js.last.ok == null ? '空闲' : (js.last.ok ? '上次完成' : '上次失败'));
   $('nv-job-stage').textContent = stTxt;
   $('nv-job-stage').title = stTxt;
@@ -3300,6 +3302,7 @@ async function checkStyleJob() {
   }
   $('st-cancel').disabled = !js.busy;
   $('st-job-fill').style.width = Math.round((js.pct || 0) * 100) + '%';
+  $('st-job-fill').classList.toggle('fail', !js.busy && js.last && js.last.ok === false);
   $('st-job-stage').textContent = js.busy ? `${js.stage}  ${Math.round((js.pct || 0) * 100)}%` : (js.last.ok == null ? '空闲' : (js.last.ok ? '上次完成' : '上次失败'));
   if (js.busy) {
     const now = Date.now();
@@ -4227,6 +4230,7 @@ async function checkWizardJob() {
   const p = await call('wizard_progress', {});
   const j = p.job || {};
   $('wiz-job-fill').style.width = Math.round((j.pct || 0) * 100) + '%';
+  $('wiz-job-fill').classList.toggle('fail', !j.busy && j.last && j.last.ok === false);
   const dl = p.download || {};
   let stage = j.busy ? `${j.stage} ${Math.round((j.pct || 0) * 100)}%` : (j.last && j.last.ok != null ? (j.last.ok ? '上次完成' : '上次失败') : '空闲');
   if (dl && dl.state) {

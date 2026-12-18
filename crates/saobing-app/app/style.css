@@ -110,6 +110,7 @@ body {
 .bar { height: 6px; border-radius: 99px; background: rgba(148, 163, 184, 0.12); overflow: hidden; }
 .bar > i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--cyan), var(--blue)); box-shadow: 0 0 10px rgba(34, 211, 238, 0.55); transition: width 0.35s ease; }
 .bar > i.hot { background: linear-gradient(90deg, var(--warn), #f97316); box-shadow: 0 0 10px rgba(251, 146, 60, 0.55); }
+.bar > i.fail { background: linear-gradient(90deg, #fb7185, #dc2626); box-shadow: 0 0 10px rgba(248, 113, 113, 0.55); }
 .side-gpu .small { margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .side-status { display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
 .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: var(--faint); }
@@ -774,6 +775,7 @@ html[data-theme="light"] .ring-fg.ram { stroke: #7c3aed; }
 html[data-theme="light"] .ring-fg.cpu { stroke: #059669; }
 html[data-theme="light"] .ring-fg.hot { stroke: #d97706; }
 html[data-theme="light"] .bar > i.hot { background: linear-gradient(90deg, #f59e0b, #ea580c); }
+html[data-theme="light"] .bar > i.fail { background: linear-gradient(90deg, #ef4444, #b91c1c); box-shadow: 0 0 8px rgba(220, 38, 38, 0.35); }
 html[data-theme="light"] .stat .value { text-shadow: none; }
 html[data-theme="light"] .modal-title { color: #0c4a6e; }
 html[data-theme="light"] .modal-msg { color: #1e293b; }
