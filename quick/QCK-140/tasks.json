@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-140",
+    "version": "v0.1",
+    "spec_hash": "783f8c3d152a3003a3f668765523a00a3c130ef055b04b0ec12d95fcb7783ba9"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "全链路角色归属规则补全",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08.rs",
+        "crates/saobing-core/src/novel/n06.rs",
+        "crates/saobing-core/src/cast.rs"
+      ]
+    }
+  ]
+}

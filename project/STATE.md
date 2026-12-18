@@ -148,3 +148,4 @@
 | [QCK-137](../quick/QCK-137/spec.md) | v0.1 | ACCEPTED | 时间线显示第几年第几天并支持滚轮左右滚动 |
 | [QCK-138](../quick/QCK-138/spec.md) | v0.1 | ACCEPTED | 时间线时长规则改为通用持续与周期状态 |
 | [QCK-139](../quick/QCK-139/spec.md) | v0.1 | ACCEPTED | 修复导入提料与续写蓝图中多角色事件串人 |
+| [QCK-140](../quick/QCK-140/spec.md) | v0.1 | ACCEPTED | 导入人物状态卡与人物表扫描补全角色归属规则 |
