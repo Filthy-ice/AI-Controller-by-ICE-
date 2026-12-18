@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-148",
+  "title": "文笔和文风总结改为分阶段调用并使用统一最大输出预算",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-18T21:24:21+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-18T21:24:24+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-18T21:24:25+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-18T21:24:25+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "7b6121447a76862b23d8a9d307559163b4240bf318cd5c764c9987399eae9c09",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 用户要求文笔和文风总结分阶段并用统一预算",
+        "at": "2026-12-18T21:24:25+00:00",
+        "snapshot": "approvals/v0.1-7b6121447a76862b23d8a9d307559163b4240bf318cd5c764c9987399eae9c09.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-18T21:24:25+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-148",
+        "version": "v0.1",
+        "spec_hash": "7b6121447a76862b23d8a9d307559163b4240bf318cd5c764c9987399eae9c09"
+      }
+    },
+    {
+      "at": "2026-12-18T21:24:26+00:00",
+      "action": "seal-plan",
+      "detail": "064ebacf70212b6410431ae1630b20bcd6e34a029f50d268d78200590bc263fc"
+    },
+    {
+      "at": "2026-12-18T21:24:26+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-18T21:24:26+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-18T21:25:05+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-18T21:25:05+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-18T21:25:06+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-18T21:25:06+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收",
+        "baseline": {
+          "change": "QCK-148",
+          "version": "v0.1",
+          "spec_hash": "7b6121447a76862b23d8a9d307559163b4240bf318cd5c764c9987399eae9c09"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "7b6121447a76862b23d8a9d307559163b4240bf318cd5c764c9987399eae9c09",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 用户要求文笔和文风总结分阶段并用统一预算",
+    "at": "2026-12-18T21:24:25+00:00",
+    "snapshot": "approvals/v0.1-7b6121447a76862b23d8a9d307559163b4240bf318cd5c764c9987399eae9c09.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "064ebacf70212b6410431ae1630b20bcd6e34a029f50d268d78200590bc263fc",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-18T21:25:06+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收",
+    "baseline": {
+      "change": "QCK-148",
+      "version": "v0.1",
+      "spec_hash": "7b6121447a76862b23d8a9d307559163b4240bf318cd5c764c9987399eae9c09"
+    }
+  }
+}

@@ -156,3 +156,4 @@
 | [QCK-145](../quick/QCK-145/spec.md) | v0.1 | ACCEPTED | 导入先提取原文笔与优化版并弹窗编辑选用后注入大纲计划 |
 | [QCK-146](../quick/QCK-146/spec.md) | v0.1 | ACCEPTED | 文笔和文风统一命名并提取原作者文风 |
 | [QCK-147](../quick/QCK-147/spec.md) | v0.1 | ACCEPTED | 修复文笔和文风优化版输出被截断 |
+| [QCK-148](../quick/QCK-148/spec.md) | v0.1 | ACCEPTED | 文笔和文风总结改为分阶段调用并使用统一最大输出预算 |

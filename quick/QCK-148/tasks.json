@@ -1,0 +1,21 @@
+{
+  "baseline": {
+    "change": "QCK-148",
+    "version": "v0.1",
+    "spec_hash": "7b6121447a76862b23d8a9d307559163b4240bf318cd5c764c9987399eae9c09"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "文笔和文风总结分阶段调用并统一最大输出",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n10.rs"
+      ]
+    }
+  ]
+}

@@ -444,35 +444,29 @@ pub fn novel_style_profile_propose(
     } else {
         format!("（作者填的类型：{}；只作参考，具体特征必须从原文提取，不能用通用类型印象覆盖原文）", genre)
     };
-    let prompt = format!(
-        "下面是《{}》已经写好的章节原文（最近几章）。本书{}。请做三件事，同时分别说清「文笔」和「文风」，只谈写法，不谈剧情。\n\n\
+    let p1 = format!(
+        "下面是《{}》已经写好的章节原文（最近几章）。本书{}。这次只做两件事，只谈写法，不谈剧情；不要写优化版。\n\n\
 第一，如实总结**当前文笔和文风**，必须从原文提取具体特征，不能写通用模板：\n\
 - 文笔：分段（段均/最长/对白是否独立成段/一段几个镜头）、句子（句均/长短句/标点习惯）、对白格式、章节开头结尾习惯；\n\
 - 文风：原作者独有的叙述口吻与腔调、视角距离、语气和情绪基调、用词气质（口语/书面/年代感/圈层用语等）、比喻和意象习惯、节奏与留白方式、对话语气、题材类型在本书里的具体味道（不要只写类型名称，要写原文实际呈现出来的特征）。\n\
-第二，指出这份写法作为**续写规范**的缺点（3～6 条，具体到规则，不评价内容好坏）。\n\
-第三，给出**优化后的文笔和文风**：只修这些缺点（分段、标点、重复、视角混乱、用词堆砌等），必须保留原作者文风、题材气质、人称、视角、口语程度和用词习惯，不要改成通用模板，也不要把作者文风磨平；写成可以直接当续写规范的条目。\n\
-优化后的格式必须分成三节，标题各占一行、按这个顺序：\n\
-「## 分段与断句（整理专用）」——只写段落长度、对白是否独立成段、换镜头/地点/时间怎么断、标点习惯；\n\
-这一节会被拿去整理已写章节，**不许写用词、称谓、人物、剧情或文风内容**；\n\
-「## 其他文笔规则（写章用）」——用词、叙述视角、语气、章节开头结尾等；\n\
-「## 作者文风（写章用）」——这本书/原作者独有的文风：叙述腔调、用词气质、意象/比喻习惯、节奏与留白、对话语气、题材味道，续写必须保持。\n\n\
-严格按三个小标题输出（标题必须照抄）：\n\
-【当前文笔和文风】\n…\n【缺点】\n…\n【优化后的文笔和文风】\n…\n\
-不要输出正文、不要解释。\n\n【原文样本】\n{}",
+第二，指出这份写法作为**续写规范**的缺点（3～6 条，具体到规则，不评价内容好坏）。\n\n\
+严格按两个小标题输出（标题照抄）：\n\
+【当前文笔和文风】\n…\n【缺点】\n…\n\
+不要输出正文、不要输出优化版、不要解释。\n\n【原文样本】\n{}",
         name, genre_line, sample
     );
-    let mut out = String::new();
+    let mut stage1 = String::new();
     let mut last_err = String::new();
     for attempt in 0..2 {
         let ask = if attempt == 0 {
-            prompt.clone()
+            p1.clone()
         } else {
             format!(
-                "{}\n\n【上一次输出不合格：{}】请重新输出完整的三段（当前文笔和文风 / 缺点 / 优化后的文笔和文风），内容更精炼但必须完整，尤其优化后的三节必须写到收尾，不能中途截断。",
-                prompt, last_err
+                "{}\n\n【上一次输出不合格：{}】请重新输出【当前文笔和文风】和【缺点】两段，内容完整，不能中途截断。",
+                p1, last_err
             )
         };
-        let r = match chat_semantic_auto(&ask, SYS_PROMPT, MAX_OUT.min(6144), 0.3) {
+        let r = match chat_semantic_auto(&ask, SYS_PROMPT, MAX_OUT, 0.3) {
             Ok(r) => r,
             Err(e) => { last_err = format!("模型调用失败：{}", e); continue; }
         };
@@ -487,38 +481,31 @@ pub fn novel_style_profile_propose(
         let text = r.text.trim().to_string();
         let cm_chk = section_between(&text, "【当前文笔和文风】", &["【缺点】"])
             .or_else(|| section_between(&text, "【当前文笔格式】", &["【缺点】"]));
-        let om_chk = section_between(&text, "【优化后的文笔和文风】", &[])
-            .or_else(|| section_between(&text, "【优化后的文笔格式】", &[]));
+        let fm_chk = section_between(&text, "【缺点】", &[]);
         if cm_chk.as_deref().unwrap_or("").trim().is_empty() {
             last_err = "缺少【当前文笔和文风】段".to_string();
             continue;
         }
-        if om_chk.as_deref().unwrap_or("").trim().is_empty() {
-            last_err = "缺少【优化后的文笔和文风】段".to_string();
+        if fm_chk.is_none() {
+            last_err = "缺少【缺点】段".to_string();
             continue;
         }
-        out = text;
+        stage1 = text;
         break;
     }
-    if out.is_empty() {
+    if stage1.is_empty() {
         return (
             false,
             None,
             format!(
                 "文笔和文风没生成：{}",
-                if last_err.is_empty() { "模型没有返回完整的三段内容".to_string() } else { last_err }
+                if last_err.is_empty() { "模型没有返回完整的当前文笔和文风".to_string() } else { last_err }
             ),
         );
     }
-    let cm = section_between(&out, "【当前文笔和文风】", &["【缺点】"])
-        .or_else(|| section_between(&out, "【当前文笔格式】", &["【缺点】"]));
-    let fm = section_between(&out, "【缺点】", &["【优化后的文笔和文风】", "【优化后的文笔格式】"]);
-    let om = section_between(&out, "【优化后的文笔和文风】", &[])
-        .or_else(|| section_between(&out, "【优化后的文笔格式】", &[]));
-    let optimized_raw = om.clone().unwrap_or_default();
-    if !om.is_some() || optimized_raw.trim().is_empty() {
-        return (false, None, "模型没按「当前/缺点/优化后」三段输出，文笔和文风没生成".to_string());
-    }
+    let cm = section_between(&stage1, "【当前文笔和文风】", &["【缺点】"])
+        .or_else(|| section_between(&stage1, "【当前文笔格式】", &["【缺点】"]));
+    let fm = section_between(&stage1, "【缺点】", &[]);
     let current = cm.unwrap_or_default();
     let flaws_m: Vec<String> = fm
         .unwrap_or_default()
@@ -526,9 +513,68 @@ pub fn novel_style_profile_propose(
         .filter(|x| !x.trim().is_empty())
         .map(|x| x.trim_matches(|c: char| " \t-*·".contains(c)).to_string())
         .collect();
+    let flaws_txt = flaws_m.join("\n");
+    progress("原文文笔和文风提取好了，正在生成优化版…", 0.35);
+    let p2 = format!(
+        "下面是《{}》的原书文笔和文风总结、缺点和原文样本。这次只输出**优化后的文笔和文风**：只修这些缺点（分段、标点、重复、视角混乱、用词堆砌等），必须保留原作者文风、题材气质、人称、视角、口语程度和用词习惯，不要改成通用模板，也不要把作者文风磨平；写成可以直接当续写规范的条目。\n\n\
+只输出一个标题和它下面的三节，不要输出当前总结、不要输出缺点、不要解释、不要正文：\n\
+【优化后的文笔和文风】\n\
+## 分段与断句（整理专用）\n\
+（只写段落长度、对白是否独立成段、换镜头/地点/时间怎么断、标点习惯；这一节会被拿去整理已写章节，**不许写用词、称谓、人物、剧情或文风内容**）\n\
+## 其他文笔规则（写章用）\n\
+（用词、叙述视角、语气、章节开头结尾等）\n\
+## 作者文风（写章用）\n\
+（这本书/原作者独有的叙述腔调、用词气质、意象/比喻习惯、节奏与留白、对话语气、题材味道，续写必须保持）\n\n\
+【当前文笔和文风】\n{}\n\n【缺点】\n{}\n\n【原文样本（只用于核对文风和用词，不要改写正文）】\n{}",
+        name, current, flaws_txt, sample
+    );
+    let mut optimized_raw = String::new();
+    let mut last_err2 = String::new();
+    for attempt in 0..2 {
+        let ask = if attempt == 0 {
+            p2.clone()
+        } else {
+            format!(
+                "{}\n\n【上一次输出不合格：{}】请重新只输出完整的【优化后的文笔和文风】一节，必须包含三个小标题并写到收尾，不能中途截断。",
+                p2, last_err2
+            )
+        };
+        let r = match chat_semantic_auto(&ask, SYS_PROMPT, MAX_OUT, 0.3) {
+            Ok(r) => r,
+            Err(e) => { last_err2 = format!("模型调用失败：{}", e); continue; }
+        };
+        if r.think_only || r.text.trim().is_empty() {
+            last_err2 = format!("模型没吐出内容（finish={}）", r.finish);
+            continue;
+        }
+        if r.finish == "length" {
+            last_err2 = "优化版输出到上限被截断（finish=length）".to_string();
+            continue;
+        }
+        let text = r.text.trim().to_string();
+        let om = section_between(&text, "【优化后的文笔和文风】", &[])
+            .or_else(|| section_between(&text, "【优化后的文笔格式】", &[]))
+            .unwrap_or(text.clone());
+        if om.trim().is_empty() {
+            last_err2 = "优化版内容为空".to_string();
+            continue;
+        }
+        optimized_raw = om.trim().to_string();
+        break;
+    }
+    if optimized_raw.is_empty() {
+        return (
+            false,
+            None,
+            format!(
+                "优化后的文笔和文风没生成：{}",
+                if last_err2.is_empty() { "模型没有返回优化版".to_string() } else { last_err2 }
+            ),
+        );
+    }
     let mut flaws = mech;
     flaws.extend(flaws_m);
-    let mut optimized = optimized_raw.trim().to_string();
+    let mut optimized = optimized_raw;
     if !optimized.contains("## 分段与断句") {
         optimized = format!(
             "## 分段与断句（整理专用）\n\
