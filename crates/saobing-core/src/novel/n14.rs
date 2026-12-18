@@ -277,14 +277,16 @@ fn check_chapter_draft(
     let issues = draft_call_with(DRAFT_CHECK_SYS, &q, 700, 0.15)
         .map(|t| parse_draft_issues(&t))
         .unwrap_or_default();
-    draft_issue_objects(&issues, draft)
+    let raw_state = _read(&_novel_dir(name).join("人物状态.md"));
+    let names = cast_mod::card_blocks(&novel_state_fmt(&raw_state)).order;
+    draft_issue_objects(&issues, draft, &names)
 }
 
 const DRAFT_OPTIONS_SYS: &str =
     "你是中文网络小说的细纲编辑。只给每条草稿问题列候选修改口径，不改写草稿，不解释，不用客套话。";
 
-fn parse_issue_option_lines(text: &str, n: usize) -> Vec<Vec<String>> {
-    let mut out = vec![Vec::new(); n];
+fn parse_issue_option_lines(text: &str, n: usize) -> Vec<(String, Vec<String>)> {
+    let mut out = vec![(String::new(), Vec::new()); n];
     let re = Regex::new(r"^\s*(?:第\s*)?(\d+)\s*(?:条|题|个)?\s*[：:、.)）\-]\s*(.+)$").unwrap();
     for raw in text.lines() {
         let ln = raw.trim().trim_start_matches('`').trim();
@@ -294,26 +296,69 @@ fn parse_issue_option_lines(text: &str, n: usize) -> Vec<Vec<String>> {
             continue;
         }
         let body = c.get(2).map(|m| m.as_str()).unwrap_or("");
-        for part in body.split(|ch| ch == '｜' || ch == '|') {
-            let mut opt = part.trim().trim_matches(|ch| {
-                matches!(ch, '"' | '\'' | '“' | '”' | '‘' | '’' | '「' | '」' | '『' | '』' | ' ')
+        let parts: Vec<String> = body
+            .split(|ch| ch == '｜' || ch == '|')
+            .map(|part| {
+                let opt = part
+                    .trim()
+                    .trim_matches(|ch| matches!(ch, '"' | '\'' | '“' | '”' | '‘' | '’' | '「' | '」' | '『' | '』' | ' '))
+                    .trim_end_matches(['。', '；', ';']);
+                opt.trim().to_string()
+            })
+            .filter(|x| !x.is_empty())
+            .collect();
+        if parts.is_empty() {
+            continue;
+        }
+        let first = parts[0].as_str();
+        let is_who = matches!(first, "无" | "无人物" | "没人" | "不涉及人物")
+            || first.chars().count() <= 8 && !first.chars().any(|c| {
+                matches!(c, '，' | ',' | '。' | '：' | ':' | '改' | '删' | '补' | '按' | '把' | '让' | '写' | '留')
             });
-            opt = opt.trim_end_matches(['。', '；', ';']);
-            if !opt.trim().is_empty() && out[idx - 1].len() < 4 {
-                let v = opt.trim().to_string();
-                if !out[idx - 1].contains(&v) {
-                    out[idx - 1].push(v);
-                }
+        let (who, opts) = if is_who && parts.len() >= 2 {
+            (first.to_string(), parts[1..].to_vec())
+        } else {
+            (String::new(), parts)
+        };
+        let mut clean: Vec<String> = Vec::new();
+        for o in opts {
+            let ol = o.chars().count();
+            if ol > 30 || clean.contains(&o) {
+                continue;
             }
+            if ol > 0 {
+                clean.push(o);
+            }
+            if clean.len() >= 3 {
+                break;
+            }
+        }
+        if !clean.is_empty() {
+            out[idx - 1] = (who, clean);
         }
     }
     out
 }
 
-fn draft_issue_objects(issues: &[String], draft: &str) -> Vec<Value> {
+fn normalize_draft_who(raw: &str, names: &[String]) -> String {
+    let w = raw.trim();
+    if w.is_empty() || matches!(w, "无" | "无人物" | "没人" | "不涉及人物") {
+        return String::new();
+    }
+    if names.iter().any(|n| n == w) {
+        return w.to_string();
+    }
+    names
+        .iter()
+        .find(|n| w.contains(n.as_str()) || n.contains(w))
+        .cloned()
+        .unwrap_or_default()
+}
+
+fn draft_issue_objects(issues: &[String], draft: &str, names: &[String]) -> Vec<Value> {
     let mut out: Vec<Value> = issues
         .iter()
-        .map(|x| json!({"src": "草稿", "text": x, "why": "草稿检查发现的问题"}))
+        .map(|x| json!({"src": "草稿", "text": x, "why": "草稿检查发现的问题", "who": ""}))
         .collect();
     if issues.is_empty() {
         return out;
@@ -324,27 +369,34 @@ fn draft_issue_objects(issues: &[String], draft: &str) -> Vec<Value> {
         .map(|(i, x)| format!("{}）{}", i + 1, x))
         .collect::<Vec<_>>()
         .join("\n");
+    let names_show = if names.is_empty() {
+        "（没有人物名单，涉及人物都写「无」）".to_string()
+    } else {
+        names.join("、")
+    };
     let base_q = format!(
-        "下面是分场草稿的问题清单。给每一条问题列 2–3 个候选修改口径，供作者点选；作者也可以自己写。\
-每条口径说清“改哪里、改成什么口径”，一句话；不要用引号，不要 JSON，不要解释。\n\
-严格按下面格式输出：每条问题独占一行，行首用「1.」「2.」按问题编号；同一行的多个口径用全角竖线「｜」分隔，不要把一条问题的多个口径拆成多行。\n\
-格式示例：\n1. 第一个口径｜第二个口径｜第三个口径\n2. 第一个口径｜第二个口径\n\n\
+        "下面是分场草稿的问题清单和人物名单。给每一条问题列 2~3 个候选短口径，供作者点选；作者也可以自己写。\
+每个口径不超过 20 字，互相排斥、能直接当选，第一个写你建议的那个；说清怎么改就行，不要用引号，不要 JSON，不要解释。\n\
+严格按下面格式输出：每条问题独占一行，行首用「1.」「2.」按问题编号；先写涉及人物（必须从【人物名单】照抄一个，牵涉不到具体人就写「无」），后面每个口径用全角竖线「｜」分隔，不要把多个口径拆成多行。\n\
+格式示例：\n1. 张三｜改成傍晚发生｜保留原时间｜删掉这一场\n2. 无｜按分场表重写这一场｜只改重复的句子\n\n\
+== 人物名单 ==\n{}\n\n\
 == 问题清单（共 {} 条，必须输出 {} 行，编号 1 到 {}） ==\n{}\n\n\
 == 当前分场草稿（节选） ==\n{}\n",
+        names_show,
         issues.len(),
         issues.len(),
         issues.len(),
         lines,
         tchars(draft, 3000)
     );
-    let mut groups = vec![Vec::<String>::new(); issues.len()];
+    let mut groups = vec![(String::new(), Vec::<String>::new()); issues.len()];
     let mut last_txt = String::new();
     for attempt in 0..2 {
         let q = if attempt == 0 {
             base_q.clone()
         } else {
             format!(
-                "{}\n\n【上一次格式不合格】上次没有按「编号. 口径1｜口径2」给全 {} 条问题。请重新输出，只输出 {} 行编号 1 到 {}、每行用｜分隔 2–3 个口径，不要解释。\n上一次输出：{}",
+                "{}\n\n【上一次格式不合格】上次没有按「编号. 人物｜短口径1｜短口径2」给全 {} 条问题，或口径太长（每个不能超过 20 字）。请重新输出，只输出 {} 行编号 1 到 {}、每行人物＋2~3 个短口径用｜分隔，不要解释。\n上一次输出：{}",
                 base_q,
                 issues.len(),
                 issues.len(),
@@ -356,10 +408,10 @@ fn draft_issue_objects(issues: &[String], draft: &str) -> Vec<Value> {
             let parsed = parse_issue_option_lines(&t, issues.len());
             let mut all = true;
             for (i, g) in groups.iter_mut().enumerate() {
-                if g.is_empty() && !parsed[i].is_empty() {
-                    *g = parsed[i].clone();
+                if g.1.is_empty() && parsed[i].1.len() >= 2 {
+                    *g = (normalize_draft_who(&parsed[i].0, names), parsed[i].1.clone());
                 }
-                if g.is_empty() {
+                if g.1.len() < 2 {
                     all = false;
                 }
             }
@@ -370,20 +422,81 @@ fn draft_issue_objects(issues: &[String], draft: &str) -> Vec<Value> {
         }
     }
     for (i, o) in out.iter_mut().enumerate() {
-        let picks = groups.get(i).cloned().unwrap_or_default();
-        let final_picks = if picks.is_empty() {
-            vec![
-                "保留其余场次，只把这一条问题对应的场次改准确".to_string(),
-                "按分场表和本章要求重写有问题的那一场，确保不漏不重".to_string(),
-            ]
+        let (who, picks) = groups.get(i).cloned().unwrap_or_default();
+        let final_picks = if picks.len() < 2 {
+            vec!["按分场表重写这一场".to_string(), "只改有问题的那几句".to_string()]
         } else {
             picks
         };
         if let Some(m) = o.as_object_mut() {
             m.insert("opts".to_string(), json!(final_picks));
+            m.insert("who".to_string(), json!(who));
         }
     }
     out
+}
+
+fn draft_answer_text(d: &Value, a: Option<&Value>) -> String {
+    let custom = a
+        .and_then(|v| v.get("text"))
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .trim()
+        .to_string();
+    if !custom.is_empty() {
+        return custom;
+    }
+    let pick = a
+        .and_then(|v| v.get("pick"))
+        .and_then(Value::as_i64)
+        .unwrap_or(-1);
+    if pick >= 0 {
+        if let Some(opt) = d
+            .get("opts")
+            .and_then(Value::as_array)
+            .and_then(|arr| arr.get(pick as usize))
+            .and_then(Value::as_str)
+        {
+            return opt.to_string();
+        }
+    }
+    String::new()
+}
+
+fn write_kept_draft_answers(name: &str, n: i64, issues: &[Value], answers: &[Value]) {
+    for (i, d) in issues.iter().enumerate() {
+        let a = answers.get(i);
+        let keep = a
+            .and_then(|v| v.get("keep"))
+            .and_then(Value::as_bool)
+            .unwrap_or(false);
+        if !keep {
+            continue;
+        }
+        let chosen = draft_answer_text(d, a);
+        if chosen.is_empty() {
+            continue;
+        }
+        let who = d.get("who").and_then(Value::as_str).unwrap_or("").trim().to_string();
+        if who.is_empty() {
+            act_log(
+                "小说工坊",
+                &format!("‖ 第 {} 章草稿口径勾了写卡，但没指明人物，只这一章生效：{}", n, chosen),
+            );
+            continue;
+        }
+        let (okp, pmsg) = novel_confirm_write(name, n, &chosen, &who);
+        act_log(
+            "小说工坊",
+            &format!(
+                "‖ 第 {} 章草稿口径{}人物状态卡（{}）：{}",
+                n,
+                if okp { "写入" } else { "没能写入" },
+                who,
+                if pmsg.is_empty() { chosen } else { pmsg }
+            ),
+        );
+    }
 }
 
 fn draft_issue_prompt(issues: &[Value], answers: &[Value]) -> String {
@@ -1558,15 +1671,16 @@ fn write_chapter_impl(
                 }
                 let action = ans.get("action").and_then(Value::as_str).unwrap_or("use");
                 let edited = ans.get("draft").and_then(Value::as_str).unwrap_or("").trim().to_string();
+                let answers = ans
+                    .get("answers")
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .unwrap_or_default();
+                write_kept_draft_answers(name, n, &issues, &answers);
                 if action == "revise" {
                     if !edited.is_empty() && edited != cur {
                         cur = edited;
                     }
-                    let answers = ans
-                        .get("answers")
-                        .and_then(Value::as_array)
-                        .cloned()
-                        .unwrap_or_default();
                     progress(
                         &phase_stage("draft_revise", &format!("第 {} 章：正在按问题和修改口径轻微修改草稿…", n)),
                         0.35,
@@ -2730,10 +2844,10 @@ mod draft_tests {
     #[test]
     fn 草稿问题修改口径取选项或自写() {
         let issues = vec![json!({"src": "草稿", "text": "第1场：事件重复", "opts": ["删掉第二场重复", "把重复合并到第一场"]})];
-        let pick = draft_issue_prompt(&issues, &[json!({"pick": 1, "text": ""})]);
+        let pick = draft_issue_prompt(&issues, &[json!({"pick": 1, "text": "", "keep": false})]);
         assert!(pick.contains("把重复合并到第一场"));
         assert!(!pick.contains("删掉第二场重复"));
-        let custom = draft_issue_prompt(&issues, &[json!({"pick": -1, "text": "改成夜里发生"})]);
+        let custom = draft_issue_prompt(&issues, &[json!({"pick": -1, "text": "改成夜里发生", "keep": false})]);
         assert!(custom.contains("改成夜里发生"));
         let none = draft_issue_prompt(&issues, &[]);
         assert!(none.contains("按你的判断把这一条改掉"));
@@ -2741,13 +2855,16 @@ mod draft_tests {
 
     #[test]
     fn 选项逐行解析不依赖JSON() {
-        let t = "1. 补上具体时间｜按分场表写明地点｜删掉重复句\n2、“保留本场事件”|“改写这一场”";
+        let t = "1. 张三｜改成傍晚｜保留原时间｜删掉这一场\n2. 无｜补上具体地点｜按分场表写明";
         let v = parse_issue_option_lines(t, 2);
         assert_eq!(v.len(), 2);
-        assert_eq!(v[0][0], "补上具体时间");
-        assert_eq!(v[0][2], "删掉重复句");
-        assert_eq!(v[1][0], "保留本场事件");
-        assert_eq!(v[1][1], "改写这一场");
-        assert!(v[0].iter().all(|x| !x.contains('"')));
+        assert_eq!(v[0].0, "张三");
+        assert_eq!(v[0].1[0], "改成傍晚");
+        assert_eq!(v[0].1[2], "删掉这一场");
+        assert_eq!(v[1].0, "无");
+        assert_eq!(v[1].1[0], "补上具体地点");
+        let names = vec!["张三".to_string(), "李四".to_string()];
+        assert_eq!(normalize_draft_who(&v[0].0, &names), "张三");
+        assert_eq!(normalize_draft_who(&v[1].0, &names), "");
     }
 }

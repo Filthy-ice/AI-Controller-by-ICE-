@@ -2470,17 +2470,19 @@ async function handleNovelAsk(ask) {
       const hasProbs = probs.length > 0;
       const probHtml = probs.map((d, i) => {
         const text = String(d.text || '');
+        const who = String(d.who || '');
         const opts = (d.opts || []).map((o, j) =>
-          `<label class="qa-opt"><input type="radio" name="dq${i}_r" value="${j}"> ${esc(o)}</label>`).join('');
+          `<label class="qa-opt"><input type="radio" name="dq${i}_r" value="${j}" ${j === 0 ? 'checked' : ''}> ${esc(o)}</label>`).join('');
         return `<div class="qa-item"><div class="qa-q"><b>${i + 1}. ${esc(text)}</b></div>` +
           `${opts}` +
           `<label class="qa-opt"><input type="radio" name="dq${i}_r" value="__other__"> 其他（自己写）</label>` +
-          `<input class="qa-other" data-qi="${i}" placeholder="自己写一句修改口径——会注进草稿修改要求">` +
+          `<input class="qa-other" data-qi="${i}" placeholder="自己写一句短口径——会注进草稿修改要求">` +
+          `<label class="qa-opt check"><input type="checkbox" data-qkeep="${i}"> 这一条顺手写进人物状态卡${who ? ' · ' + esc(who) : ''}（只这一章用就别勾）</label>` +
           `</div>`;
       }).join('');
       const roundTxt = pl.round ? `（第 ${pl.round + 1} 轮）` : '';
       const tip = hasProbs
-        ? `这是第 ${pl.no} 章分场草稿。左边可直接改草稿；右边每条问题都有候选修改口径，点一个或自己写，再点「按选择轻微修改草稿」让模型只修这些问题。改完会把新草稿和复查结果再摆给你；点「确认草稿，写正文」后才开始写正文。`
+        ? `这是第 ${pl.no} 章分场草稿。左边可直接改草稿；右边每条问题有短口径（默认选中建议口径），点一个或自己写，勾了「顺手写进人物状态卡」的那几条会记进卡里；再点「按选择轻微修改草稿」让模型只修这些问题。改完会把新草稿和复查结果再摆给你；点「确认草稿，写正文」后才开始写正文。`
         : `这是第 ${pl.no} 章分场草稿，复查没发现明显问题。你看一下草稿：可以直接改，也可以直接点「确认草稿，写正文」开始写。`;
       const html = `<p class="muted small">${esc(tip)}</p>` +
         `<div class="draft-split${hasProbs ? '' : ' no-probs'}">` +

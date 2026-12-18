@@ -124,3 +124,4 @@
 | [QCK-113](../quick/QCK-113/spec.md) | v0.1 | ACCEPTED | 草稿审阅改为左右分栏并给问题候选修改口径 |
 | [QCK-114](../quick/QCK-114/spec.md) | v0.1 | ACCEPTED | 修复草稿审阅第二遍左栏草稿不可见与问答回话竞态 |
 | [QCK-115](../quick/QCK-115/spec.md) | v0.1 | ACCEPTED | 草稿问题候选口径改为逐行格式并解析纠错 |
+| [QCK-116](../quick/QCK-116/spec.md) | v0.1 | ACCEPTED | 草稿问题改成短选项并支持顺手写入人物状态卡 |
