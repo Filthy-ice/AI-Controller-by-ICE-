@@ -1,0 +1,21 @@
+{
+  "baseline": {
+    "change": "QCK-138",
+    "version": "v0.1",
+    "spec_hash": "62b2623430ea03973387ca66af31e861b0cc3b5fa1e4853248518215f9c62f7f"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "时间线时长与周期状态通用规则",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n21.rs"
+      ]
+    }
+  ]
+}
