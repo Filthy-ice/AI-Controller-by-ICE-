@@ -2482,7 +2482,7 @@ async function handleNovelAsk(ask) {
       }).join('');
       const roundTxt = pl.round ? `（第 ${pl.round + 1} 轮）` : '';
       const tip = hasProbs
-        ? `这是第 ${pl.no} 章分场草稿。左边可直接改草稿；右边每条问题有短口径（默认选中建议口径），点一个或自己写，勾了「顺手写进人物状态卡」的那几条会记进卡里；再点「按选择轻微修改草稿」让模型只修这些问题。改完会把新草稿和复查结果再摆给你；点「确认草稿，写正文」后才开始写正文。`
+        ? `这是第 ${pl.no} 章分场草稿。左边可直接改草稿；右边每条问题有短口径（默认选中建议口径），点一个或自己写，勾了「顺手写进人物状态卡」的那几条会记进卡里；选好后点「按我选的改一遍草稿」——模型会再改一遍草稿，并把新草稿和复查结果再摆给你；复查没问题后再确认写正文。`
         : `这是第 ${pl.no} 章分场草稿，复查没发现明显问题。你看一下草稿：可以直接改，也可以直接点「确认草稿，写正文」开始写。`;
       const html = `<p class="muted small">${esc(tip)}</p>` +
         `<div class="draft-split${hasProbs ? '' : ' no-probs'}">` +
@@ -2492,8 +2492,11 @@ async function handleNovelAsk(ask) {
             : '') +
         `</div>`;
       const btns = [{ label: '取消本章', value: 'cancel', cls: 'btn-ghost' }];
-      if (hasProbs) btns.push({ label: '按选择轻微修改草稿', cls: 'btn-ghost', collectKind: 'draft_revise' });
-      btns.push({ label: '确认草稿，写正文', cls: 'btn-primary', collectKind: 'draft_use' });
+      if (hasProbs) {
+        btns.push({ label: '按我选的改一遍草稿', cls: 'btn-primary', collectKind: 'draft_revise' });
+      } else {
+        btns.push({ label: '确认草稿，写正文', cls: 'btn-primary', collectKind: 'draft_use' });
+      }
       const res = await modal(`第 ${pl.no} 章·${hasProbs ? '检查草稿' : '草稿复查'}${roundTxt}`, html, btns, { width: hasProbs ? 1100 : 900, height: 820 });
       if (res === null || res === undefined || res === 'cancel' || (res && res.action === 'cancel')) {
         await call('novel_job_cancel', {});
