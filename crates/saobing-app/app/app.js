@@ -2734,14 +2734,14 @@ async function onNvButton(act) {
       if (go) await startNovelJob('plan_extend', { ...s });
       return;
     }
-    const opts = vols.map((v, i) => ({ value: String(i + 1), label: `第${i + 1}卷（第${v.start}-${v.end}章）：${String(v.content || '').slice(0, 30)}` }));
+    const opts = vols.map((v, i) => ({ value: String(i), label: `第${i + 1}卷（第${v.start}-${v.end}章）：${String(v.content || '').slice(0, 30)}` }));
     const f = await formBox('细化本卷', [
-      { key: 'vol_idx', label: '哪一卷', type: 'select', options: opts, value: '1' },
+      { key: 'vol_idx', label: '哪一卷', type: 'select', options: opts, value: '0' },
       { key: 'overwrite', label: '整行重排（替换原计划）', type: 'check', value: false },
       { key: 'thicken', label: '同时把卷说明补厚', type: 'check', value: false },
     ]);
     if (!f) return;
-    await startNovelJob('detail_volume', { vol_idx: Number(f.vol_idx || 1), overwrite: f.overwrite, thicken: f.thicken, ...s });
+    await startNovelJob('detail_volume', { vol_idx: Number(f.vol_idx ?? 0), overwrite: f.overwrite, thicken: f.thicken, ...s });
   } else if (act === 'style_profile_view') {
     await viewBookStyle(curBook);
   } else if (act === 'styleprofile') await generateBookStyle(curBook);

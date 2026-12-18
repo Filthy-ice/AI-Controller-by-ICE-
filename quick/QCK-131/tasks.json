@@ -1,0 +1,24 @@
+{
+  "baseline": {
+    "change": "QCK-131",
+    "version": "v0.1",
+    "spec_hash": "44af725b9ac053c4018cc3ca7eab3f713bf5240bfba2f4ae02af561834052ba3"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "按卷范围同步计划时间线并修卷号传参",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n21.rs",
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

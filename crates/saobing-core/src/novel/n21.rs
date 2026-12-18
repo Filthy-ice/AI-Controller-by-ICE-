@@ -738,15 +738,21 @@ fn validate_plan_nodes(nodes: &[Value], base_day: i64, chapters: &[i64]) -> Resu
 
 /// 把未写章节的章节计划同步成 `[计划]` 时间线节点；已写章节的真实节点与作者锁定节点不动。
 pub fn novel_timeline_plan_sync(name: &str) -> (bool, String) {
-    novel_timeline_plan_sync_scope(name, None)
+    novel_timeline_plan_sync_scope(name, None, None)
 }
 
 /// 只刷新某一章的计划时间线节点（写章回答回写计划后同步，避免旧计划时间继续冲突）。
 pub fn novel_timeline_plan_sync_one(name: &str, no: i64) -> (bool, String) {
-    novel_timeline_plan_sync_scope(name, Some(no))
+    novel_timeline_plan_sync_scope(name, Some(no), None)
 }
 
-fn novel_timeline_plan_sync_scope(name: &str, only: Option<i64>) -> (bool, String) {
+/// 从指定章号起（含该章）往后同步未写章节的计划节点；用于重新细化某一卷时只对齐该卷及后续，
+/// 不重排更早卷的计划节点。
+pub fn novel_timeline_plan_sync_from(name: &str, from_no: i64) -> (bool, String) {
+    novel_timeline_plan_sync_scope(name, None, Some(from_no.max(1)))
+}
+
+fn novel_timeline_plan_sync_scope(name: &str, only: Option<i64>, from: Option<i64>) -> (bool, String) {
     if cur_port() == 0 {
         return (false, "没有可用的文本模型服务".to_string());
     }
@@ -756,23 +762,40 @@ fn novel_timeline_plan_sync_scope(name: &str, only: Option<i64>) -> (bool, Strin
         .filter(|r| !r["written"].as_bool().unwrap_or(false))
         .filter(|r| r["no"].as_i64().unwrap_or(0) > 0)
         .filter(|r| only.map_or(true, |no| r["no"].as_i64() == Some(no)))
+        .filter(|r| from.map_or(true, |f| r["no"].as_i64().unwrap_or(0) >= f))
         .collect();
     if pending.is_empty() {
-        return (true, if only.is_some() { "这一章不需要补计划时间线".to_string() } else { "计划里没有未写章节，时间线不用补计划节点".to_string() });
+        return (true, if only.is_some() { "这一章不需要补计划时间线".to_string() } else if from.is_some() { "该卷及后续没有未写章节，时间线不用补计划节点".to_string() } else { "计划里没有未写章节，时间线不用补计划节点".to_string() });
     }
     let mut total_added = 0usize;
     let base_tl = timeline_load(name);
     let mut last_day = v_i64(base_tl.get("current").and_then(|c| c.get("day"))).max(1);
-    if let Some(no) = only {
+    let mut last_tail = String::new();
+    let boundary = only.or(from);
+    if let Some(cut) = boundary {
+        let mut prev_planned: Option<Value> = None;
         for e in base_tl["events"].as_array().cloned().unwrap_or_default() {
             if e.get("status").and_then(Value::as_str) == Some("planned")
-                && e.get("chapter").and_then(Value::as_i64).unwrap_or(0) < no
+                && e.get("chapter").and_then(Value::as_i64).unwrap_or(0) < cut
             {
-                last_day = last_day.max(v_i64(e.get("day")));
+                if prev_planned.is_some() || true {
+                    // 取叙事顺序上最后一个（timeline_load 已按叙事顺序排）
+                    prev_planned = Some(e);
+                }
             }
         }
+        if let Some(e) = prev_planned {
+            last_day = last_day.max(v_i64(e.get("day")));
+            last_tail = format!(
+                "第{}天 {}｜第{}章第{}场｜{}",
+                e["day"].as_i64().unwrap_or(1),
+                e["time"].as_str().unwrap_or(""),
+                e["chapter"].as_i64().unwrap_or(0),
+                e["scene"].as_i64().unwrap_or(0),
+                e["event"].as_str().unwrap_or("")
+            );
+        }
     }
-    let mut last_tail = String::new();
     let mut order_base = base_tl["events"]
         .as_array()
         .map(|a| a.iter().filter_map(|e| e.get("order").and_then(Value::as_i64)).max().unwrap_or(0))

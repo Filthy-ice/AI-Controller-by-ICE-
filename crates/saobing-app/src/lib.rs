@@ -2274,6 +2274,18 @@ fn with_plan_timeline(name: &str, res: (bool, String)) -> (bool, String) {
     }
 }
 
+fn with_plan_timeline_from(name: &str, res: (bool, String), from_no: i64) -> (bool, String) {
+    if !res.0 {
+        return res;
+    }
+    let (_, m) = novel::novel_timeline_plan_sync_from(name, from_no.max(1));
+    if m.is_empty() || m.contains("没有未写章节") {
+        res
+    } else {
+        (true, format!("{}\n时间线：{}", res.1, m))
+    }
+}
+
 fn novel_job(p: &Value) -> Value {
     let kind = p["kind"].as_str().unwrap_or("").to_string();
     let name = p["name"].as_str().unwrap_or("").to_string();
@@ -2469,6 +2481,10 @@ fn novel_job(p: &Value) -> Value {
                 let vol = a["vol_idx"].as_i64().unwrap_or(0);
                 let overwrite = a["overwrite"].as_bool().unwrap_or(false);
                 let thicken = a["thicken"].as_bool().unwrap_or(false);
+                let vol_start = novel::novel_plan_volumes(&name)
+                    .get(vol.max(0) as usize)
+                    .and_then(|v| v["start"].as_i64())
+                    .unwrap_or(0);
                 let (okd, data, msg) = novel::novel_detail_volume(&name, vol, overwrite, thicken, &mut prog, None);
                 let r0 = if okd {
                     if let Some(dv) = &data {
@@ -2480,7 +2496,11 @@ fn novel_job(p: &Value) -> Value {
                 } else {
                     (okd, msg)
                 };
-                with_plan_timeline(&name, r0)
+                if vol_start > 0 {
+                    with_plan_timeline_from(&name, r0, vol_start)
+                } else {
+                    with_plan_timeline(&name, r0)
+                }
             }
             "task_expand" => {
                 let r0 = novel::novel_task_expand(&name, &mut prog);
