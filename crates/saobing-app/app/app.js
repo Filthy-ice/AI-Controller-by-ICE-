@@ -2470,6 +2470,7 @@ async function handleNovelAsk(ask) {
       const hasProbs = probs.length > 0;
       const probHtml = probs.map((d, i) => {
         const text = String(d.text || '');
+        if (!canRevise) return `<div class="qa-item"><div class="qa-q"><b>${i + 1}. ${esc(text)}</b></div></div>`;
         const who = String(d.who || '');
         const opts = (d.opts || []).map((o, j) =>
           `<label class="qa-opt"><input type="radio" name="dq${i}_r" value="${j}" ${j === 0 ? 'checked' : ''}> ${esc(o)}</label>`).join('');
@@ -2480,10 +2481,14 @@ async function handleNovelAsk(ask) {
           `<label class="qa-opt check"><input type="checkbox" data-qkeep="${i}"> 这一条顺手写进人物状态卡${who ? ' · ' + esc(who) : ''}（只这一章用就别勾）</label>` +
           `</div>`;
       }).join('');
-      const roundTxt = pl.round ? `（第 ${pl.round + 1} 轮）` : '';
-      const tip = hasProbs
-        ? `这是第 ${pl.no} 章分场草稿。左边可直接改草稿；右边每条问题有短口径（默认选中建议口径），点一个或自己写，勾了「顺手写进人物状态卡」的那几条会记进卡里；选好后点「按我选的改一遍草稿」——模型会再改一遍草稿，并把新草稿和复查结果再摆给你；复查没问题后再确认写正文。`
-        : `这是第 ${pl.no} 章分场草稿，复查没发现明显问题。你看一下草稿：可以直接改，也可以直接点「确认草稿，写正文」开始写。`;
+      const round = Number(pl.round || 0);
+      const canRevise = hasProbs && round < 2;
+      const roundTxt = round ? `（第 ${round + 1} 轮）` : '';
+      const tip = canRevise
+        ? `这是第 ${pl.no} 章分场草稿。左边可直接改草稿；右边每条问题有短口径（默认选中建议口径），点一个或自己写，勾了「顺手写进人物状态卡」的那几条会记进卡里；选好后点「按我选的改一遍草稿」——模型会再改一遍草稿并把复查结果再摆给你（最多改 2 轮，之后不再强制修改）。`
+        : hasProbs
+          ? `这是第 ${pl.no} 章分场草稿（已按选择改稿 2 轮）。右边还剩的问题只作提示，不再强制继续修改；你可以直接改左边草稿，没问题就点「确认草稿，写正文」开始写。`
+          : `这是第 ${pl.no} 章分场草稿，复查没发现明显问题。你看一下草稿：可以直接改，也可以直接点「确认草稿，写正文」开始写。`;
       const html = `<p class="muted small">${esc(tip)}</p>` +
         `<div class="draft-split${hasProbs ? '' : ' no-probs'}">` +
           `<div class="draft-left"><div class="muted small">分场草稿（可直接修改）</div><textarea id="draft_edit" class="qa-body" rows="18">${esc(pl.draft || '')}</textarea></div>` +
@@ -2492,7 +2497,7 @@ async function handleNovelAsk(ask) {
             : '') +
         `</div>`;
       const btns = [{ label: '取消本章', value: 'cancel', cls: 'btn-ghost' }];
-      if (hasProbs) {
+      if (canRevise) {
         btns.push({ label: '按我选的改一遍草稿', cls: 'btn-primary', collectKind: 'draft_revise' });
       } else {
         btns.push({ label: '确认草稿，写正文', cls: 'btn-primary', collectKind: 'draft_use' });

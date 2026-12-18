@@ -126,3 +126,4 @@
 | [QCK-115](../quick/QCK-115/spec.md) | v0.1 | ACCEPTED | 草稿问题候选口径改为逐行格式并解析纠错 |
 | [QCK-116](../quick/QCK-116/spec.md) | v0.1 | ACCEPTED | 草稿问题改成短选项并支持顺手写入人物状态卡 |
 | [QCK-117](../quick/QCK-117/spec.md) | v0.1 | ACCEPTED | 草稿有问题必须先按选择改稿复查再确认写正文 |
+| [QCK-118](../quick/QCK-118/spec.md) | v0.1 | ACCEPTED | 草稿审阅最多修改两轮后允许直接写正文 |

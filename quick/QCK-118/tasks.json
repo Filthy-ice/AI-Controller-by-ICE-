@@ -1,0 +1,22 @@
+{
+  "baseline": {
+    "change": "QCK-118",
+    "version": "v0.1",
+    "spec_hash": "1b9eba99ef3bd98a1055780571a78fd7f742be7527fd7f12cce22eefdca3a0a8"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "草稿最多修改两轮后直接给确认写正文入口",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}
