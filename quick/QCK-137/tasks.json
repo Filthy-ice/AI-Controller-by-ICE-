@@ -1,0 +1,24 @@
+{
+  "baseline": {
+    "change": "QCK-137",
+    "version": "v0.1",
+    "spec_hash": "ac45ce9b38cb64dfb6734fffa390062c019a1df80e673bab7992064650fca415"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "时间线年月显示、长跨度换算与横向滚轮",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n21.rs",
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

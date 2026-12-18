@@ -3337,6 +3337,14 @@ async function checkStyleJob() {
 
 // ---------- 时间线标签页 ----------
 
+function tlDayLabel(day) {
+  const d = Math.max(1, Number(day) || 1);
+  if (d <= 365) return `第${d}天`;
+  const year = Math.floor((d - 1) / 365) + 1;
+  const dor = ((d - 1) % 365) + 1;
+  return `第${year}年 第${dor}天`;
+}
+
 function tlSortEvents(evs) {
   return [...(evs || [])].sort((a, b) => {
     const ca = Number(a.chapter || 0), cb = Number(b.chapter || 0);
@@ -3413,9 +3421,9 @@ function renderTimelineGraph(evs) {
     const grp = byDay.get(key) || [];
     const chNo = Number((grp[0] || {}).chapter || 0);
     const daySet = [...new Set(grp.map((e) => Number(e.day || 1)))];
-    const dayLabel = daySet.length === 1 ? `第 ${daySet[0]} 天` : `第 ${daySet.join('/')} 天`;
+    const dayLabel = daySet.map(tlDayLabel).join(' / ');
     const colTitle = chNo > 0 ? `第${chNo}章 · ${dayLabel}` : dayLabel;
-    svg += `<circle cx="${cx + 8}" cy="26" r="6" class="tl-dot"/><text x="${cx + 20}" y="31" class="tl-day">${esc(colTitle)}</text>`;
+    svg += `<circle cx="${cx + 8}" cy="26" r="6" class="tl-dot"/><text x="${cx + 20}" y="31" class="tl-day">${esc(trunc(colTitle, 22))}</text>`;
     grp.forEach((e, j) => {
       const d = Math.max(1, Number(e.day || 1));
       const x = cx, y = top + j * rowGap;
@@ -3425,7 +3433,7 @@ function renderTimelineGraph(evs) {
       const place = e.place ? `@${e.place}` : '';
       const who = Array.isArray(e.who) ? e.who.join('、') : String(e.who || '');
       const st = Array.isArray(e.state_changes) ? e.state_changes.join('；') : String(e.state_changes || '');
-      const tip = `第${d}天 ${e.time || ''}｜${e.place || ''}｜${who}｜${e.event || ''}${st ? '｜状态：' + st : ''}`;
+      const tip = `${tlDayLabel(d)}（第${d}天） ${e.time || ''}｜${e.place || ''}｜${who}｜${e.event || ''}${st ? '｜状态：' + st : ''}`;
       const cid = `tlclip_${i}_${j}`;
       defs += `<clipPath id="${cid}"><rect x="${x + 4}" y="${y + 2}" width="${cardW - 8}" height="${cardH - 4}"/></clipPath>`;
       svg += `<g class="tl-card ${status}${e.locked ? ' locked' : ''}" data-tlid="${esc(String(e.id || ''))}"><title>${esc(tip)}</title>`;
@@ -3480,7 +3488,7 @@ function renderTimelineTab() {
   const day = cur.day || (last ? last.day : 1) || 1;
   const tm = cur.time || (last && last.time) || '';
   const pl = cur.place || (last && last.place) || '';
-  if ($('tl-note')) $('tl-note').textContent = `当前故事时间：第 ${day} 天${tm ? ' ' + tm : ''}${pl ? ' · ' + pl : ''} · 共 ${evs.length} 条节点`;
+  if ($('tl-note')) $('tl-note').textContent = `当前故事时间：${tlDayLabel(day)}（第 ${day} 天）${tm ? ' ' + tm : ''}${pl ? ' · ' + pl : ''} · 共 ${evs.length} 条节点`;
   const tb = $('tl-table') && $('tl-table').querySelector('tbody');
   if (tb) {
     tb.innerHTML = evs.length
@@ -3490,7 +3498,7 @@ function renderTimelineTab() {
           const states = Array.isArray(e.state_changes) ? e.state_changes.join('；') : (e.state_changes || '');
           const badge = e.status === 'planned' ? ' <span class="badge dim">计划</span>' : (e.status === 'flashback' ? ' <span class="badge">回忆</span>' : (e.status === 'jump' ? ' <span class="badge warn">时间跳转</span>' : (e.status === 'preview' ? ' <span class="badge">闪前/序章</span>' : '')));
           return `<tr data-tli="${i}" data-tlid="${esc(String(e.id || ''))}">
-            <td><input data-tlf="day" type="number" min="1" value="${Number(e.day || 1)}"></td>
+            <td><input data-tlf="day" type="number" min="1" value="${Number(e.day || 1)}" title="${tlDayLabel(e.day || 1)}"><div class="tl-dayfmt">${esc(tlDayLabel(e.day || 1))}</div></td>
             <td><input data-tlf="time" value="${esc(e.time || '')}" placeholder="傍晚"></td>
             <td><input data-tlf="chapter" type="number" min="0" value="${ch}"></td>
             <td><input data-tlf="scene" type="number" min="0" value="${sc}"></td>
@@ -3595,10 +3603,16 @@ async function onNvTimelineAct(act) {
     box.scrollTop = st - (ev.clientY - sy);
   });
   box.addEventListener('wheel', (ev) => {
-    if (!ev.ctrlKey) return;
-    ev.preventDefault();
-    nvTlZoom = Math.max(0.5, Math.min(2, (nvTlZoom || 1) * (ev.deltaY < 0 ? 1.1 : 0.9)));
-    applyTlZoom();
+    if (ev.ctrlKey) {
+      ev.preventDefault();
+      nvTlZoom = Math.max(0.5, Math.min(2, (nvTlZoom || 1) * (ev.deltaY < 0 ? 1.1 : 0.9)));
+      applyTlZoom();
+      return;
+    }
+    if (box.scrollWidth > box.clientWidth) {
+      ev.preventDefault();
+      box.scrollLeft += ev.deltaY;
+    }
   }, { passive: false });
 })();
 

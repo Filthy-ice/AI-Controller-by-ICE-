@@ -145,3 +145,4 @@
 | [QCK-134](../quick/QCK-134/spec.md) | v0.1 | ACCEPTED | 时间线按现实时间换算推进天数并校正节点日期 |
 | [QCK-135](../quick/QCK-135/spec.md) | v0.1 | ACCEPTED | 时间线表格可收起并裁剪图节点文字不溢出 |
 | [QCK-136](../quick/QCK-136/spec.md) | v0.1 | ACCEPTED | 修复时间线表格展开收起箭头方向 |
+| [QCK-137](../quick/QCK-137/spec.md) | v0.1 | ACCEPTED | 时间线显示第几年第几天并支持滚轮左右滚动 |

@@ -177,6 +177,16 @@ pub fn timeline_clear(name: &str) -> (bool, String) {
     timeline_save(name, &timeline_empty())
 }
 
+pub fn story_day_label(day: i64) -> String {
+    let d = day.max(1);
+    if d <= 365 {
+        return format!("第{}天", d);
+    }
+    let year = (d - 1) / 365 + 1;
+    let dor = (d - 1) % 365 + 1;
+    format!("第{}年 第{}天", year, dor)
+}
+
 fn ev_line(e: &Value) -> String {
     let day = e["day"].as_i64().unwrap_or(1);
     let time = e["time"].as_str().unwrap_or("");
@@ -208,10 +218,11 @@ fn ev_line(e: &Value) -> String {
         "未绑章".to_string()
     };
     format!(
-        "- 第{}天 {}{}｜{}｜{}｜人物：{}｜事件：{}{}",
+        "- {}（第{}天）{}{}｜{}｜{}｜人物：{}｜事件：{}{}",
+        story_day_label(day),
         day,
+        if time.is_empty() { "" } else { " " },
         time,
-        if time.is_empty() { "" } else { "" },
         loc,
         if place.is_empty() { "（地点空）" } else { place },
         if who.is_empty() { "（未写）" } else { &who },
@@ -238,9 +249,10 @@ pub fn timeline_block(name: &str, _n: i64) -> String {
     let lines = recent.iter().map(ev_line).collect::<Vec<_>>().join("\n");
     format!(
         "【时间线（唯一时间真源；写章必须遵守）】\n\
-当前故事时间：第{}天{}{}\n\
+当前故事时间：{}（第{}天）{}{}\n\
 最近节点（按时间顺序）：\n{}\n\
 规则：下一章默认从当前故事时间往后推进；正文里的「次日/三天后/一周后」等相对时间必须按当前故事时间换算成绝对故事日；普通叙述不得让故事日倒退；回忆标「【回忆】」不改当前时间；时间穿越/回到过去标「【时间跳转】」并在当前位置记录跳到第几天，之后从该天继续；序章/闪前/未来预告标「【闪前】」，仍记在它出现的章节位置并把故事日写成未来那天，但**不改变当前故事时间**，之后主线可以回到更早的起点继续；旧节点不重排不改写。\n\n",
+        story_day_label(cur_day),
         cur_day,
         if cur_time.is_empty() { String::new() } else { format!(" {}", cur_time) },
         if cur_place.is_empty() { String::new() } else { format!("｜{}", cur_place) },
@@ -593,7 +605,7 @@ pub fn timeline_apply_chapter(name: &str, chapter: i64, body: &str) -> (bool, St
     let base_q = format!(
         "下面是《{name}》已有时间线和第 {chapter} 章正文。请只提取本章最重要的时间线节点（最多 8 条）。\n\
 要求：\n\
-0. **第一行必须先写**：时间推进=X（X=本章开始距离【当前故事时间】过了多少天，整数）。换算必须按现实时间：同日=0；次日/第二天=1；几天按实际天数；一周=7；一个月=30；一年=365；十月怀胎≈280；孩子满月/周岁/上学/毕业/成年/年龄增长、人物长大多年、病情多年等必须按正文实际经过的月数/年数换算成天（1年≈365天），绝不能把几个月或十几年只写成几天/几十天；没有时间线索才写0或1。\n\
+0. **第一行必须先写**：时间推进=X（X=本章开始距离【当前故事时间】过了多少天，整数）。换算必须按现实时间：同日=0；次日/第二天=1；几天按实际天数；一周=7；一个月=30；一年=365；十年=3650；一百年=36500；一千年=365000；一万年=3650000；十月怀胎≈280；孩子满月≈30、周岁≈365、从2岁长到10岁=8年≈2920天；任何年龄差都按（年龄差×365）换算；修仙闭关/寿元/转世写了几百年、几千年、上万年必须乘365换成整数天，绝不能把多月、多年、几百年压成几天或几十天；没有时间线索才写0或1。\n\
 1. 只记重要事件和会改变人物状态/关系/身份/地点的事，不要记闲聊和重复描写；\n\
 2. 本章必须从【当前故事时间】接着往后推进，**不能每章都重新从起始日算**：正文里出现「次日/第二天/三天后/一周后/一个月后/几年后/新的一天」等时间，必须按当前故事时间 + 时间推进换算成绝对故事日；故事日=第X天必须等于「当前第{base_day}天 + 时间推进 + 本章内后续相对时间」；\n\
 3. 故事日只能是整数「第X天」，不要写日期或模糊词；普通推进不得早于当前第{base_day}天；章内普通推进后面节点不得比前面更早；\n\
@@ -1132,6 +1144,16 @@ mod timeline_tests {
         ]}));
         assert_eq!(tl["current"]["day"], 3);
         assert_eq!(tl["events"][1]["status"], "planned");
+    }
+
+    #[test]
+    fn 故事日显示第几年第几天() {
+        assert_eq!(story_day_label(1), "第1天");
+        assert_eq!(story_day_label(280), "第280天");
+        assert_eq!(story_day_label(365), "第365天");
+        assert_eq!(story_day_label(366), "第2年 第1天");
+        assert_eq!(story_day_label(731), "第3年 第1天");
+        assert_eq!(story_day_label(3650000), "第10000年 第365天");
     }
 
     #[test]
