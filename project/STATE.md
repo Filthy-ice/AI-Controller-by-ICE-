@@ -159,3 +159,4 @@
 | [QCK-148](../quick/QCK-148/spec.md) | v0.1 | ACCEPTED | 文笔和文风总结改为分阶段调用并使用统一最大输出预算 |
 | [QCK-149](../quick/QCK-149/spec.md) | v0.1 | ACCEPTED | 大书导入分段滚动汇总并按总章数规划新书大小书 |
 | [QCK-150](../quick/QCK-150/spec.md) | v0.1 | ACCEPTED | 排大纲缺章节计划时重试并明确报错 |
+| [QCK-151](../quick/QCK-151/spec.md) | v0.1 | ACCEPTED | 修复计划时间线批次截断并明确报告补齐失败 |

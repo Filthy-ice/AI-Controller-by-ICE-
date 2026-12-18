@@ -955,7 +955,7 @@ fn novel_timeline_plan_sync_scope(name: &str, only: Option<i64>, from: Option<i6
         let mut last_err = String::new();
         let mut last_txt = String::new();
         let mut nodes: Vec<Value> = Vec::new();
-        for attempt in 0..2 {
+        for attempt in 0..3 {
             let q = if attempt == 0 {
                 base_q.clone()
             } else {
@@ -969,7 +969,7 @@ fn novel_timeline_plan_sync_scope(name: &str, only: Option<i64>, from: Option<i6
             let r = match chat_auto(
                 &q,
                 "你是中文网络小说的细纲编辑，只输出计划时间线节点，不写正文，不解释，不用客套话。",
-                2200,
+                MAX_OUT,
                 0.25,
             ) {
                 Ok(r) => r,
@@ -977,6 +977,10 @@ fn novel_timeline_plan_sync_scope(name: &str, only: Option<i64>, from: Option<i6
             };
             if r.think_only {
                 last_err = "只输出了思考块，没有计划节点".to_string();
+                continue;
+            }
+            if r.finish == "length" {
+                last_err = format!("计划时间线输出到上限被截断（finish=length，{} token）", r.tokens);
                 continue;
             }
             let text = r.text.trim().to_string();
@@ -1113,22 +1117,39 @@ pub fn novel_timeline_rebuild(
         let extra = if plan_msg.is_empty() { String::new() } else { format!("；{}", plan_msg) };
         return (false, format!("时间线重建没有成功提取任何章节{}{}", if fails.is_empty() { String::new() } else { format!("（{}）", fails.iter().take(2).cloned().collect::<Vec<_>>().join("；")) }, extra));
     }
+    let plan_note = if plan_msg.is_empty() {
+        String::new()
+    } else if plan_ok {
+        format!("；{}", plan_msg)
+    } else {
+        format!("；⚠ 计划时间线没补完：{}", plan_msg)
+    };
     act_log(
         "小说工坊",
         &format!(
             "《{}》时间线重建完成：{} 章处理成功{}",
             name,
             okn,
-            if plan_ok && !plan_msg.is_empty() { format!("；{}", plan_msg) } else { String::new() }
+            plan_note
         ),
     );
+    if !plan_ok {
+        return (
+            false,
+            format!(
+                "时间线已重建 {} 章，但{}",
+                okn,
+                plan_note.trim_start_matches('；')
+            ),
+        );
+    }
     (
         true,
         format!(
             "时间线已重建：{} 章处理成功{}{}",
             okn,
             if fails.is_empty() { String::new() } else { format!("（{} 章失败）", fails.len()) },
-            if plan_ok && !plan_msg.is_empty() { format!("；{}", plan_msg) } else { String::new() }
+            plan_note
         ),
     )
 }

@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-151",
+  "title": "修复计划时间线批次截断并明确报告补齐失败",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-18T22:13:21+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-18T22:13:24+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-18T22:13:24+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-18T22:13:25+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "8f2bcd7957339b425533702253f314f2564d24319cb5d55f27868f14b7b84b14",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 用户反馈时间线计划只到23章",
+        "at": "2026-12-18T22:13:25+00:00",
+        "snapshot": "approvals/v0.1-8f2bcd7957339b425533702253f314f2564d24319cb5d55f27868f14b7b84b14.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-18T22:13:25+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-151",
+        "version": "v0.1",
+        "spec_hash": "8f2bcd7957339b425533702253f314f2564d24319cb5d55f27868f14b7b84b14"
+      }
+    },
+    {
+      "at": "2026-12-18T22:13:26+00:00",
+      "action": "seal-plan",
+      "detail": "71164a865b39140f6e2a0073b537171614de65e2cd2251e13ee8e6d8318983b5"
+    },
+    {
+      "at": "2026-12-18T22:13:26+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-18T22:13:26+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-18T22:13:28+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-18T22:13:29+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-18T22:13:30+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-18T22:13:30+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收",
+        "baseline": {
+          "change": "QCK-151",
+          "version": "v0.1",
+          "spec_hash": "8f2bcd7957339b425533702253f314f2564d24319cb5d55f27868f14b7b84b14"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "8f2bcd7957339b425533702253f314f2564d24319cb5d55f27868f14b7b84b14",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 用户反馈时间线计划只到23章",
+    "at": "2026-12-18T22:13:25+00:00",
+    "snapshot": "approvals/v0.1-8f2bcd7957339b425533702253f314f2564d24319cb5d55f27868f14b7b84b14.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "71164a865b39140f6e2a0073b537171614de65e2cd2251e13ee8e6d8318983b5",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-18T22:13:30+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收",
+    "baseline": {
+      "change": "QCK-151",
+      "version": "v0.1",
+      "spec_hash": "8f2bcd7957339b425533702253f314f2564d24319cb5d55f27868f14b7b84b14"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "baseline": {
+    "change": "QCK-151",
+    "version": "v0.1",
+    "spec_hash": "8f2bcd7957339b425533702253f314f2564d24319cb5d55f27868f14b7b84b14"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "计划时间线预算与失败报告修复",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n21.rs"
+      ]
+    }
+  ]
+}
