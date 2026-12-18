@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-121",
+    "version": "v0.1",
+    "spec_hash": "c59c3563f3b80c6c1d25577c238618415e5eb6d93910e0bc5f2a306a7e775445"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "显式填充草稿文本框并固定左栏宽度",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/dialog.js",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

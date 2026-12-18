@@ -846,6 +846,12 @@ async function boot() {
   document.title = d.title || '';
   $('dlg-title').textContent = d.title || '';
   $('dlg-body').innerHTML = d.html || '';
+  const draftSeed = $('dlg-body').querySelector('#draft_seed');
+  const draftEdit = $('dlg-body').querySelector('#draft_edit');
+  if (draftSeed && draftEdit) {
+    draftEdit.value = draftSeed.textContent || '';
+    draftSeed.remove();
+  }
   const btns = $('dlg-btns');
   const btnList = d.buttons || [];
   if (!btnList.length) btns.style.display = 'none';
