@@ -3422,8 +3422,9 @@ function renderTimelineGraph(evs) {
     const chNo = Number((grp[0] || {}).chapter || 0);
     const daySet = [...new Set(grp.map((e) => Number(e.day || 1)))];
     const dayLabel = daySet.map(tlDayLabel).join(' / ');
-    const colTitle = chNo > 0 ? `第${chNo}章 · ${dayLabel}` : dayLabel;
-    svg += `<circle cx="${cx + 8}" cy="26" r="6" class="tl-dot"/><text x="${cx + 20}" y="31" class="tl-day">${esc(trunc(colTitle, 22))}</text>`;
+    const colTitle = dayLabel;
+    const colTip = chNo > 0 ? `${dayLabel}（第${chNo}章）` : dayLabel;
+    svg += `<circle cx="${cx + 8}" cy="26" r="6" class="tl-dot"/><text x="${cx + 20}" y="31" class="tl-day"><title>${esc(colTip)}</title>${esc(trunc(colTitle, 22))}</text>`;
     grp.forEach((e, j) => {
       const d = Math.max(1, Number(e.day || 1));
       const x = cx, y = top + j * rowGap;

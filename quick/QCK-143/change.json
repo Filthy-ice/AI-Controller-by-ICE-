@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-143",
+  "title": "修复时间线长跨度天数换算并让图顶部显示故事日",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-18T20:43:00+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-18T20:43:15+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-18T20:43:15+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-18T20:43:20+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "38c07aebb1b9a936bdbc8b54a3f507d3c97f3d974d714d5a2e13362c929cf9a6",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 用户反馈时间线天数换算退化且图顶部仍显示章节号",
+        "at": "2026-12-18T20:43:20+00:00",
+        "snapshot": "approvals/v0.1-38c07aebb1b9a936bdbc8b54a3f507d3c97f3d974d714d5a2e13362c929cf9a6.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-18T20:43:20+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-143",
+        "version": "v0.1",
+        "spec_hash": "38c07aebb1b9a936bdbc8b54a3f507d3c97f3d974d714d5a2e13362c929cf9a6"
+      }
+    },
+    {
+      "at": "2026-12-18T20:43:26+00:00",
+      "action": "seal-plan",
+      "detail": "6c5175a54d9143ddb6e4e771e20c0e7c350ffc2cbb18e0ad0ba833d06a43e872"
+    },
+    {
+      "at": "2026-12-18T20:43:26+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-18T20:43:26+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-18T20:43:44+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-18T20:43:46+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-18T20:43:47+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-18T20:43:47+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收",
+        "baseline": {
+          "change": "QCK-143",
+          "version": "v0.1",
+          "spec_hash": "38c07aebb1b9a936bdbc8b54a3f507d3c97f3d974d714d5a2e13362c929cf9a6"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "38c07aebb1b9a936bdbc8b54a3f507d3c97f3d974d714d5a2e13362c929cf9a6",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 用户反馈时间线天数换算退化且图顶部仍显示章节号",
+    "at": "2026-12-18T20:43:20+00:00",
+    "snapshot": "approvals/v0.1-38c07aebb1b9a936bdbc8b54a3f507d3c97f3d974d714d5a2e13362c929cf9a6.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "6c5175a54d9143ddb6e4e771e20c0e7c350ffc2cbb18e0ad0ba833d06a43e872",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-18T20:43:47+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收",
+    "baseline": {
+      "change": "QCK-143",
+      "version": "v0.1",
+      "spec_hash": "38c07aebb1b9a936bdbc8b54a3f507d3c97f3d974d714d5a2e13362c929cf9a6"
+    }
+  }
+}

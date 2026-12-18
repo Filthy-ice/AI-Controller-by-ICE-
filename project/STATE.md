@@ -151,3 +151,4 @@
 | [QCK-140](../quick/QCK-140/spec.md) | v0.1 | ACCEPTED | 导入人物状态卡与人物表扫描补全角色归属规则 |
 | [QCK-141](../quick/QCK-141/spec.md) | v0.1 | ACCEPTED | 修复草稿问题选项串成人名并补全草稿上下文 |
 | [QCK-142](../quick/QCK-142/spec.md) | v0.1 | ACCEPTED | 剧情摘要按5章分层滚动归档并保护伏笔与其他事实 |
+| [QCK-143](../quick/QCK-143/spec.md) | v0.1 | ACCEPTED | 修复时间线长跨度天数换算并让图顶部显示故事日 |
