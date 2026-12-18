@@ -2466,19 +2466,33 @@ async function handleNovelAsk(ask) {
         answer = res === 'skip' ? { answers: qs.map(() => [null, false]) } : res;
       }
     } else if (k === 'draft') {
-      const probs = pl.problems || [];
-      const probHtml = probs.length
-        ? probs.map((d, i) => `<div class="qa-item"><div class="qa-q"><b>${i + 1}. ${esc(String(d))}</b></div></div>`).join('')
-        : `<p class="muted small">这一轮没检查出明显问题；可以直接改草稿，或点「轻微修改草稿」按固定清单再轻修一遍。</p>`;
+      const probs = (pl.problems || []).map((d) => (typeof d === 'string' ? { text: d, opts: [] } : d));
+      const hasProbs = probs.length > 0;
+      const probHtml = probs.map((d, i) => {
+        const text = String(d.text || '');
+        const opts = (d.opts || []).map((o, j) =>
+          `<label class="qa-opt"><input type="radio" name="dq${i}_r" value="${j}"> ${esc(o)}</label>`).join('');
+        return `<div class="qa-item"><div class="qa-q"><b>${i + 1}. ${esc(text)}</b></div>` +
+          `${opts}` +
+          `<label class="qa-opt"><input type="radio" name="dq${i}_r" value="__other__"> 其他（自己写）</label>` +
+          `<input class="qa-other" data-qi="${i}" placeholder="自己写一句修改口径——会注进草稿修改要求">` +
+          `</div>`;
+      }).join('');
       const roundTxt = pl.round ? `（第 ${pl.round + 1} 轮）` : '';
-      const html = `<p class="muted small">这是第 ${pl.no} 章初版分场草稿。草稿和下面检查出的问题一起给你：可以直接改上面的草稿；也可以点「轻微修改草稿」让模型按问题轻微修正，改完会把新草稿和新问题再摆给你检查。点「确认草稿，写正文」后才开始写正文。</p>` +
-        `<textarea id="draft_edit" class="qa-body" rows="18">${esc(pl.draft || '')}</textarea>` +
-        `<div class="draft-probs"><div class="muted small">草稿问题（${probs.length}）</div>${probHtml}</div>`;
-      const res = await modal(`第 ${pl.no} 章·检查草稿${roundTxt}`, html, [
-        { label: '取消本章', value: 'cancel', cls: 'btn-ghost' },
-        { label: '轻微修改草稿', cls: 'btn-ghost', collectKind: 'draft_revise' },
-        { label: '确认草稿，写正文', cls: 'btn-primary', collectKind: 'draft_use' },
-      ], { width: 940, height: 820 });
+      const tip = hasProbs
+        ? `这是第 ${pl.no} 章分场草稿。左边可直接改草稿；右边每条问题都有候选修改口径，点一个或自己写，再点「按选择轻微修改草稿」让模型只修这些问题。改完会把新草稿和复查结果再摆给你；点「确认草稿，写正文」后才开始写正文。`
+        : `这是第 ${pl.no} 章分场草稿，复查没发现明显问题。你看一下草稿：可以直接改，也可以直接点「确认草稿，写正文」开始写。`;
+      const html = `<p class="muted small">${esc(tip)}</p>` +
+        `<div class="draft-split${hasProbs ? '' : ' no-probs'}">` +
+          `<div class="draft-left"><div class="muted small">分场草稿（可直接修改）</div><textarea id="draft_edit" class="qa-body">${esc(pl.draft || '')}</textarea></div>` +
+          (hasProbs
+            ? `<div class="draft-right"><div class="muted small">草稿问题（${probs.length}）与修改口径</div><div id="draft_probs" class="draft-probs">${probHtml}</div></div>`
+            : '') +
+        `</div>`;
+      const btns = [{ label: '取消本章', value: 'cancel', cls: 'btn-ghost' }];
+      if (hasProbs) btns.push({ label: '按选择轻微修改草稿', cls: 'btn-ghost', collectKind: 'draft_revise' });
+      btns.push({ label: '确认草稿，写正文', cls: 'btn-primary', collectKind: 'draft_use' });
+      const res = await modal(`第 ${pl.no} 章·${hasProbs ? '检查草稿' : '草稿复查'}${roundTxt}`, html, btns, { width: hasProbs ? 1100 : 900, height: 820 });
       if (res === null || res === undefined || res === 'cancel' || (res && res.action === 'cancel')) {
         await call('novel_job_cancel', {});
         answer = { cancel: true };

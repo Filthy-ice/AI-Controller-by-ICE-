@@ -249,7 +249,7 @@ fn check_chapter_draft(
     draft: &str,
     rows: &[Value],
     hook: &str,
-) -> Vec<String> {
+) -> Vec<Value> {
     let (k, rows_txt) = draft_scenes_text(rows, hook);
     let q = format!(
         "下面是《{name}》第 {n} 章的**分场情节草稿**、分场表和本章要求。请检查草稿，只列出真正需要修改的问题，最多 6 条。
@@ -274,27 +274,139 @@ fn check_chapter_draft(
         tchars(draft, 8000),
         tchars(ctx, 10000)
     );
-    draft_call_with(DRAFT_CHECK_SYS, &q, 700, 0.15)
+    let issues = draft_call_with(DRAFT_CHECK_SYS, &q, 700, 0.15)
         .map(|t| parse_draft_issues(&t))
-        .unwrap_or_default()
+        .unwrap_or_default();
+    draft_issue_objects(&issues, draft)
 }
 
-fn draft_issue_prompt(issues: &[String]) -> String {
+const DRAFT_OPTIONS_SYS: &str =
+    "你是中文网络小说的细纲编辑。只给每条草稿问题列候选修改口径，不改写草稿，不解释，不用客套话。";
+
+fn draft_issue_objects(issues: &[String], draft: &str) -> Vec<Value> {
+    let mut out: Vec<Value> = issues
+        .iter()
+        .map(|x| json!({"src": "草稿", "text": x, "why": "草稿检查发现的问题"}))
+        .collect();
     if issues.is_empty() {
-        "只做必要的轻微修改：逐场检查是否漏场、漏事件/人物情绪变化/本章钩子，是否两场重复同一件事或对白，是否把后面场的事件提前写进前面场，是否人物称呼/时间地点/事实矛盾；没有问题的场保持原样，不要重写整篇。".to_string()
-    } else {
-        format!(
-            "作者已检查草稿和下列问题。只做必要的小改，逐条修掉这些问题；作者手动改过但没被点名的内容保持原样，不要重写整篇：
-{}",
-            issues
-                .iter()
-                .enumerate()
-                .map(|(i, x)| format!("{}. {}", i + 1, x))
-                .collect::<Vec<_>>()
-                .join("
-")
-        )
+        return out;
     }
+    let lines = issues
+        .iter()
+        .enumerate()
+        .map(|(i, x)| format!("（{}）{}", i + 1, x))
+        .collect::<Vec<_>>()
+        .join("
+");
+    let q = format!(
+        "下面是分场草稿的问题清单。给每一条问题列 2–3 个候选修改口径：\
+每条口径说清“改哪里、改成什么口径”，一句话，供作者点选；作者也可以不选、自己写。\
+不要解释、不要判对错。
+\
+只输出 JSON：{{\"口径\":[[\"…\",\"…\"],[\"…\"]]}}；\
+组的个数与问题条数一致、按顺序排。
+
+\
+== 问题清单 ==
+{}
+
+== 当前分场草稿（节选） ==
+{}
+",
+        lines,
+        tchars(draft, 3000)
+    );
+    if let Some(t) = draft_call_with(DRAFT_OPTIONS_SYS, &q, 700, 0.2) {
+        if let Some(d) = n15_json_obj(&t) {
+            if let Some(arr) = d.get("口径").and_then(|v| v.as_array()) {
+                for (i, o) in out.iter_mut().enumerate() {
+                    let picks: Vec<String> = arr
+                        .get(i)
+                        .and_then(|v| v.as_array())
+                        .map(|a| {
+                            a.iter()
+                                .filter_map(|x| x.as_str().map(|s| s.to_string()))
+                                .filter(|s| !s.trim().is_empty())
+                                .collect()
+                        })
+                        .unwrap_or_default();
+                    if !picks.is_empty() {
+                        if let Some(m) = o.as_object_mut() {
+                            m.insert("opts".to_string(), json!(picks));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for o in out.iter_mut() {
+        let has_opts = o
+            .get("opts")
+            .and_then(Value::as_array)
+            .map(|a| !a.is_empty())
+            .unwrap_or(false);
+        if !has_opts {
+            if let Some(m) = o.as_object_mut() {
+                m.insert(
+                    "opts".to_string(),
+                    json!([
+                        "保留其余场次，只把这一条问题对应的场次改准确",
+                        "按分场表和本章要求重写有问题的那一场，确保不漏不重"
+                    ]),
+                );
+            }
+        }
+    }
+    out
+}
+
+fn draft_issue_prompt(issues: &[Value], answers: &[Value]) -> String {
+    if issues.is_empty() {
+        return "只做必要的轻微修改：逐场检查是否漏场、漏事件/人物情绪变化/本章钩子，是否两场重复同一件事或对白，是否把后面场的事件提前写进前面场，是否人物称呼/时间地点/事实矛盾；没有问题的场保持原样，不要重写整篇。".to_string();
+    }
+    let mut lines = Vec::new();
+    for (i, d) in issues.iter().enumerate() {
+        let text = d.get("text").and_then(Value::as_str).unwrap_or("");
+        let a = answers.get(i);
+        let pick = a
+            .and_then(|v| v.get("pick"))
+            .and_then(Value::as_i64)
+            .unwrap_or(-1);
+        let custom = a
+            .and_then(|v| v.get("text"))
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .trim()
+            .to_string();
+        let opts = d
+            .get("opts")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        let chosen = if !custom.is_empty() {
+            custom
+        } else if pick >= 0 {
+            opts.get(pick as usize)
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string()
+        } else {
+            String::new()
+        };
+        let how = if chosen.is_empty() {
+            "按你的判断把这一条改掉".to_string()
+        } else {
+            chosen
+        };
+        lines.push(format!("{}. 问题：{}
+   修改口径：{}", i + 1, text, how));
+    }
+    format!(
+        "作者已检查草稿并对下面的问题给出了修改口径。只做必要的小改，逐条按口径修掉这些问题；作者手动改过但没被点名的内容保持原样，不要重写整篇：
+{}",
+        lines.join("
+")
+    )
 }
 
 fn parse_scene_draft(text: &str, k: usize) -> Vec<String> {
@@ -1385,7 +1497,10 @@ fn write_chapter_impl(
                     ),
                 );
                 progress(
-                    &phase_stage("draft", &format!("第 {} 章：草稿已生成，等你检查/修改后写正文…", n)),
+                    &phase_stage(
+                        "draft",
+                        &format!("第 {} 章：草稿已生成（{} 处问题），等你检查/选修改口径…", n, issues.len()),
+                    ),
                     1.0,
                 );
                 progress(&phase_stage("wait", &format!("第 {} 章：等你检查/修改草稿…", n)), 0.0);
@@ -1408,20 +1523,19 @@ fn write_chapter_impl(
                 let action = ans.get("action").and_then(Value::as_str).unwrap_or("use");
                 let edited = ans.get("draft").and_then(Value::as_str).unwrap_or("").trim().to_string();
                 if action == "revise" {
-                    let changed = !edited.is_empty() && edited != cur;
-                    if changed {
+                    if !edited.is_empty() && edited != cur {
                         cur = edited;
                     }
-                    let issues_now = if changed {
-                        check_chapter_draft(name, n, &draft_ctx, note, hint, &cur, &rows, &hook_last)
-                    } else {
-                        issues
-                    };
+                    let answers = ans
+                        .get("answers")
+                        .and_then(Value::as_array)
+                        .cloned()
+                        .unwrap_or_default();
                     progress(
                         &phase_stage("draft_revise", &format!("第 {} 章：正在按问题和修改口径轻微修改草稿…", n)),
                         0.35,
                     );
-                    let prob_txt = draft_issue_prompt(&issues_now);
+                    let prob_txt = draft_issue_prompt(&issues, &answers);
                     let revised = revise_chapter_draft(name, n, &cur, &prob_txt, note, &rows, &hook_last);
                     if !revised.trim().is_empty() {
                         cur = revised;
@@ -2575,5 +2689,17 @@ mod draft_tests {
         assert_eq!(v[1], "第2场：和第1场重复");
         assert_eq!(v[2], "第3场：钩子没落到本章钩子");
         assert!(parse_draft_issues("无\n没有问题").is_empty());
+    }
+
+    #[test]
+    fn 草稿问题修改口径取选项或自写() {
+        let issues = vec![json!({"src": "草稿", "text": "第1场：事件重复", "opts": ["删掉第二场重复", "把重复合并到第一场"]})];
+        let pick = draft_issue_prompt(&issues, &[json!({"pick": 1, "text": ""})]);
+        assert!(pick.contains("把重复合并到第一场"));
+        assert!(!pick.contains("删掉第二场重复"));
+        let custom = draft_issue_prompt(&issues, &[json!({"pick": -1, "text": "改成夜里发生"})]);
+        assert!(custom.contains("改成夜里发生"));
+        let none = draft_issue_prompt(&issues, &[]);
+        assert!(none.contains("按你的判断把这一条改掉"));
     }
 }

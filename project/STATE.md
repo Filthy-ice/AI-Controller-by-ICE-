@@ -121,3 +121,4 @@
 | [QCK-110](../quick/QCK-110/spec.md) | v0.1 | ACCEPTED | 小说详情子标签默认把写作台放到章节计划与已写章节之间 |
 | [QCK-111](../quick/QCK-111/spec.md) | v0.1 | ACCEPTED | 写章进度拆分草稿生成与改稿阶段 |
 | [QCK-112](../quick/QCK-112/spec.md) | v0.1 | ACCEPTED | 写正文前展示分场草稿并支持用户编辑和轻微修改 |
+| [QCK-113](../quick/QCK-113/spec.md) | v0.1 | ACCEPTED | 草稿审阅改为左右分栏并给问题候选修改口径 |

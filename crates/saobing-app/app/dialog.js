@@ -92,7 +92,24 @@ function collect(kind) {
   }
   if (kind === 'draft_use' || kind === 'draft_revise') {
     const el = body.querySelector('#draft_edit');
-    return { action: kind === 'draft_use' ? 'use' : 'revise', draft: el ? el.value : '' };
+    const out = { action: kind === 'draft_use' ? 'use' : 'revise', draft: el ? el.value : '' };
+    if (kind === 'draft_revise') {
+      const items = [...body.querySelectorAll('#draft_probs .qa-item')];
+      out.answers = items.map((it, i) => {
+        const sel = it.querySelector(`input[name="dq${i}_r"]:checked`);
+        let text = '';
+        let pick = -1;
+        if (sel && sel.value === '__other__') {
+          const inp = it.querySelector('input.qa-other');
+          text = ((inp && inp.value) || '').trim();
+        } else if (sel) {
+          pick = parseInt(sel.value, 10);
+          if (isNaN(pick)) pick = -1;
+        }
+        return { pick, text };
+      });
+    }
+    return out;
   }
   if (kind === 'revise') {
     const items = [...body.querySelectorAll('.qa-item')];

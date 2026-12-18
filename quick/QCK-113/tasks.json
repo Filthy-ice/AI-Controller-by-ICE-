@@ -1,0 +1,26 @@
+{
+  "baseline": {
+    "change": "QCK-113",
+    "version": "v0.1",
+    "spec_hash": "c4b70243370d388edc6f62f6a89ea5d7d7fe260654366a25310ec8e90eac230c"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "草稿审阅左右分栏并生成问题候选修改口径",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n14.rs",
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/dialog.js",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}
