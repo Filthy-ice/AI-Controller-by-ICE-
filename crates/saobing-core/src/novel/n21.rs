@@ -179,9 +179,6 @@ pub fn timeline_clear(name: &str) -> (bool, String) {
 
 pub fn story_day_label(day: i64) -> String {
     let d = day.max(1);
-    if d <= 365 {
-        return format!("第{}天", d);
-    }
     let year = (d - 1) / 365 + 1;
     let dor = (d - 1) % 365 + 1;
     format!("第{}年 第{}天", year, dor)
@@ -834,14 +831,59 @@ fn novel_timeline_plan_sync_scope(name: &str, only: Option<i64>, from: Option<i6
     if cur_port() == 0 {
         return (false, "没有可用的文本模型服务".to_string());
     }
-    let rows = novel_plan_rows(name);
-    let pending: Vec<Value> = rows
-        .into_iter()
-        .filter(|r| !r["written"].as_bool().unwrap_or(false))
-        .filter(|r| r["no"].as_i64().unwrap_or(0) > 0)
-        .filter(|r| only.map_or(true, |no| r["no"].as_i64() == Some(no)))
-        .filter(|r| from.map_or(true, |f| r["no"].as_i64().unwrap_or(0) >= f))
+    let plan_obj = novel_plan(name);
+    let total = v_i64(plan_obj.get("total"));
+    let written: HashSet<i64> = novel_chapters(name)
+        .iter()
+        .filter_map(|p| novel_chapter_no(p))
         .collect();
+    let rows = novel_plan_rows(name);
+    let row_nos: HashSet<i64> = rows.iter().filter_map(|r| r["no"].as_i64()).collect();
+    let mut pending: Vec<(i64, String)> = Vec::new();
+    for r in rows.into_iter() {
+        let no = r["no"].as_i64().unwrap_or(0);
+        if no <= 0 || written.contains(&no) || r["written"].as_bool().unwrap_or(false) {
+            continue;
+        }
+        if only.map_or(false, |x| no != x) || from.map_or(false, |f| no < f) {
+            continue;
+        }
+        let title = r["title"].as_str().unwrap_or("");
+        let events: Vec<String> = r["events"]
+            .as_array()
+            .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
+            .unwrap_or_default();
+        let line = r["line"].as_str().unwrap_or("");
+        let plan_line = if events.is_empty() {
+            format!("第{}章 {}｜{}", no, title, line)
+        } else {
+            let evs = events
+                .iter()
+                .enumerate()
+                .map(|(i, x)| format!("{}（场{}）{}", i + 1, i + 1, x))
+                .collect::<Vec<_>>()
+                .join("；");
+            format!("第{}章 {}｜{}场｜{}", no, title, events.len(), evs)
+        };
+        pending.push((no, plan_line));
+    }
+    if total > 0 {
+        let upper = total.max(row_nos.iter().copied().max().unwrap_or(0));
+        for no in 1..=upper {
+            if written.contains(&no) || row_nos.contains(&no) {
+                continue;
+            }
+            if only.map_or(false, |x| no != x) || from.map_or(false, |f| no < f) {
+                continue;
+            }
+            let hint = novel_plan_hint(name, no, Some(&plan_obj)).replace('\n', " ");
+            pending.push((
+                no,
+                format!("第{}章（尚未细化章节计划，只有全书分卷规划）｜{}", no, hint.trim()),
+            ));
+        }
+    }
+    pending.sort_by_key(|(no, _)| *no);
     if pending.is_empty() {
         return (true, if only.is_some() { "这一章不需要补计划时间线".to_string() } else if from.is_some() { "该卷及后续没有未写章节，时间线不用补计划节点".to_string() } else { "计划里没有未写章节，时间线不用补计划节点".to_string() });
     }
@@ -879,30 +921,11 @@ fn novel_timeline_plan_sync_scope(name: &str, only: Option<i64>, from: Option<i6
         .map(|a| a.iter().filter_map(|e| e.get("order").and_then(Value::as_i64)).max().unwrap_or(0))
         .unwrap_or(0);
     for batch in pending.chunks(8) {
-        let allowed: HashSet<i64> = batch.iter().filter_map(|r| r["no"].as_i64()).collect();
-        let chapters: Vec<i64> = batch.iter().filter_map(|r| r["no"].as_i64()).collect();
+        let allowed: HashSet<i64> = batch.iter().map(|(no, _)| *no).collect();
+        let chapters: Vec<i64> = batch.iter().map(|(no, _)| *no).collect();
         let plan_lines = batch
             .iter()
-            .map(|r| {
-                let no = r["no"].as_i64().unwrap_or(0);
-                let title = r["title"].as_str().unwrap_or("");
-                let events: Vec<String> = r["events"]
-                    .as_array()
-                    .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
-                    .unwrap_or_default();
-                let line = r["line"].as_str().unwrap_or("");
-                if events.is_empty() {
-                    format!("第{}章 {}｜{}", no, title, line)
-                } else {
-                    let evs = events
-                        .iter()
-                        .enumerate()
-                        .map(|(i, x)| format!("{}（场{}）{}", i + 1, i + 1, x))
-                        .collect::<Vec<_>>()
-                        .join("；");
-                    format!("第{}章 {}｜{}场｜{}", no, title, events.len(), evs)
-                }
-            })
+            .map(|(_, line)| line.clone())
             .collect::<Vec<_>>()
             .join("\n");
         let tl_now = timeline_load(name);
@@ -921,7 +944,8 @@ fn novel_timeline_plan_sync_scope(name: &str, only: Option<i64>, from: Option<i6
 3. **每条一行，必须带字段名，固定这 8 段，用全角竖线「｜」分隔，不要改字段名、不要少字段、不要 JSON**：\n\
 章=数字｜场=数字｜故事日=第X天｜时段=清晨/上午/中午/下午/傍晚/夜里｜地点=……｜人物=甲、乙｜事件=这一场要发生的核心事件（不超过40字）｜状态变化=人物：旧→新（多条用分号，没有写无）\n\
 4. 场次从 1 开始；人物只写本场在场角色标准姓名（顿号分隔）；地点按计划/上下文推断且只写场所（不要把人物名/事件写进地点或人物）；\n\
-5. 不要解释、不要标题、不要写正文；没有计划只输出「无」。\n\n\
+5. 本批若某章标了「尚未细化章节计划，只有全书分卷规划」：不要跳过该章，也不要编出新分卷；按该章所在分卷规划和前后计划衔接，只生成 1 条概略计划节点（场=1），事件写该章要推进的核心节点；\n\
+6. 不要解释、不要标题、不要写正文；没有计划只输出「无」。\n\n\
 【当前真实故事时间】\n{cur_txt}\n\n\
 【上一批计划末段】\n{}\n\n\
 【本批未写章节计划】\n{}\n",
@@ -1154,9 +1178,9 @@ mod timeline_tests {
 
     #[test]
     fn 故事日显示第几年第几天() {
-        assert_eq!(story_day_label(1), "第1天");
-        assert_eq!(story_day_label(280), "第280天");
-        assert_eq!(story_day_label(365), "第365天");
+        assert_eq!(story_day_label(1), "第1年 第1天");
+        assert_eq!(story_day_label(280), "第1年 第280天");
+        assert_eq!(story_day_label(365), "第1年 第365天");
         assert_eq!(story_day_label(366), "第2年 第1天");
         assert_eq!(story_day_label(731), "第3年 第1天");
         assert_eq!(story_day_label(3650000), "第10000年 第365天");

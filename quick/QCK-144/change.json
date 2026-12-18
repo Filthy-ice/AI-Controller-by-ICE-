@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-144",
+  "title": "时间线补齐到全书总章数并恢复章节号与第几年第几天",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-18T20:58:42+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-18T20:58:45+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-18T20:58:45+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-18T20:58:46+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "59ef0bab4ff7fa9bfa60f9811a4c7228d01896642b62caceabff9a3f2cc21b00",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 用户反馈时间线只到25章且需恢复章节号与第1年 第1天",
+        "at": "2026-12-18T20:58:46+00:00",
+        "snapshot": "approvals/v0.1-59ef0bab4ff7fa9bfa60f9811a4c7228d01896642b62caceabff9a3f2cc21b00.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-18T20:58:46+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-144",
+        "version": "v0.1",
+        "spec_hash": "59ef0bab4ff7fa9bfa60f9811a4c7228d01896642b62caceabff9a3f2cc21b00"
+      }
+    },
+    {
+      "at": "2026-12-18T20:58:47+00:00",
+      "action": "seal-plan",
+      "detail": "64884d8fbd7b2bd354d268b3ccadeb33bb3fcee3710be3e9fef28d97c53504e9"
+    },
+    {
+      "at": "2026-12-18T20:58:47+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-18T20:58:47+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-18T20:59:35+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-18T20:59:36+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-18T20:59:37+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-18T20:59:37+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收",
+        "baseline": {
+          "change": "QCK-144",
+          "version": "v0.1",
+          "spec_hash": "59ef0bab4ff7fa9bfa60f9811a4c7228d01896642b62caceabff9a3f2cc21b00"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "59ef0bab4ff7fa9bfa60f9811a4c7228d01896642b62caceabff9a3f2cc21b00",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 用户反馈时间线只到25章且需恢复章节号与第1年 第1天",
+    "at": "2026-12-18T20:58:46+00:00",
+    "snapshot": "approvals/v0.1-59ef0bab4ff7fa9bfa60f9811a4c7228d01896642b62caceabff9a3f2cc21b00.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "64884d8fbd7b2bd354d268b3ccadeb33bb3fcee3710be3e9fef28d97c53504e9",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-18T20:59:37+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收",
+    "baseline": {
+      "change": "QCK-144",
+      "version": "v0.1",
+      "spec_hash": "59ef0bab4ff7fa9bfa60f9811a4c7228d01896642b62caceabff9a3f2cc21b00"
+    }
+  }
+}

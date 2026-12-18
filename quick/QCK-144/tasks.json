@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-144",
+    "version": "v0.1",
+    "spec_hash": "59ef0bab4ff7fa9bfa60f9811a4c7228d01896642b62caceabff9a3f2cc21b00"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "补齐计划时间线到全书总章数并恢复章节号与年日显示",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n21.rs",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

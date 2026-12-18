@@ -3339,7 +3339,6 @@ async function checkStyleJob() {
 
 function tlDayLabel(day) {
   const d = Math.max(1, Number(day) || 1);
-  if (d <= 365) return `第${d}天`;
   const year = Math.floor((d - 1) / 365) + 1;
   const dor = ((d - 1) % 365) + 1;
   return `第${year}年 第${dor}天`;
@@ -3422,9 +3421,8 @@ function renderTimelineGraph(evs) {
     const chNo = Number((grp[0] || {}).chapter || 0);
     const daySet = [...new Set(grp.map((e) => Number(e.day || 1)))];
     const dayLabel = daySet.map(tlDayLabel).join(' / ');
-    const colTitle = dayLabel;
-    const colTip = chNo > 0 ? `${dayLabel}（第${chNo}章）` : dayLabel;
-    svg += `<circle cx="${cx + 8}" cy="26" r="6" class="tl-dot"/><text x="${cx + 20}" y="31" class="tl-day"><title>${esc(colTip)}</title>${esc(trunc(colTitle, 22))}</text>`;
+    const colTitle = chNo > 0 ? `第${chNo}章 · ${dayLabel}` : dayLabel;
+    svg += `<circle cx="${cx + 8}" cy="26" r="6" class="tl-dot"/><text x="${cx + 20}" y="31" class="tl-day">${esc(trunc(colTitle, 24))}</text>`;
     grp.forEach((e, j) => {
       const d = Math.max(1, Number(e.day || 1));
       const x = cx, y = top + j * rowGap;
