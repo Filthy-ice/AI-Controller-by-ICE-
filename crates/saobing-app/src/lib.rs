@@ -2262,6 +2262,18 @@ fn ask_blueprint(name: &str, draft: &str, idea: &str) -> Option<String> {
     }
 }
 
+fn with_plan_timeline(name: &str, res: (bool, String)) -> (bool, String) {
+    if !res.0 {
+        return res;
+    }
+    let (_, m) = novel::novel_timeline_plan_sync(name);
+    if m.is_empty() || m.contains("没有未写章节") {
+        res
+    } else {
+        (true, format!("{}\n时间线：{}", res.1, m))
+    }
+}
+
 fn novel_job(p: &Value) -> Value {
     let kind = p["kind"].as_str().unwrap_or("").to_string();
     let name = p["name"].as_str().unwrap_or("").to_string();
@@ -2288,7 +2300,8 @@ fn novel_job(p: &Value) -> Value {
         let res: (bool, String) = match kind.as_str() {
             "create" => {
                 let bp_cb = |draft: &str, idea: &str| ask_blueprint(&name, draft, idea);
-                novel::novel_create(&name, a["genre"].as_str().unwrap_or(""), a["idea"].as_str().unwrap_or(""), &mut prog, Some(&bp_cb))
+                let r0 = novel::novel_create(&name, a["genre"].as_str().unwrap_or(""), a["idea"].as_str().unwrap_or(""), &mut prog, Some(&bp_cb));
+                with_plan_timeline(&name, r0)
             }
             "write" => {
                 if port == 0 {
@@ -2436,23 +2449,28 @@ fn novel_job(p: &Value) -> Value {
             }
             "rebuild" => novel::novel_rebuild_memory(&name, &mut prog, &stop),
             "timeline_rebuild" => novel::novel_timeline_rebuild(&name, &mut prog, &stop),
+            "timeline_plan" => novel::novel_timeline_plan_sync(&name),
             "reread" => novel::novel_model_reread(&name, &mut prog, &stop, None, None, "", None),
-            "plan_extend" => novel::novel_extend_outline(&name, &mut prog),
+            "plan_extend" => {
+                let r0 = novel::novel_extend_outline(&name, &mut prog);
+                with_plan_timeline(&name, r0)
+            }
             "plan_calibrate" => {
                 let (okc, patches, msg) = novel::novel_calibrate_plan(&name, &mut prog);
-                if okc && !patches.is_empty() {
+                let r0 = if okc && !patches.is_empty() {
                     let (n, m2) = novel::novel_calibrate_plan_apply(&name, &patches);
                     (true, format!("{msg}\n{m2}（应用 {n} 处）"))
                 } else {
                     (okc, msg)
-                }
+                };
+                with_plan_timeline(&name, r0)
             }
             "detail_volume" => {
                 let vol = a["vol_idx"].as_i64().unwrap_or(0);
                 let overwrite = a["overwrite"].as_bool().unwrap_or(false);
                 let thicken = a["thicken"].as_bool().unwrap_or(false);
                 let (okd, data, msg) = novel::novel_detail_volume(&name, vol, overwrite, thicken, &mut prog, None);
-                if okd {
+                let r0 = if okd {
                     if let Some(dv) = &data {
                         let (n, m2) = novel::novel_detail_volume_apply(&name, Some(dv));
                         (true, format!("{msg}\n{m2}（应用 {n} 处）"))
@@ -2461,10 +2479,17 @@ fn novel_job(p: &Value) -> Value {
                     }
                 } else {
                     (okd, msg)
-                }
+                };
+                with_plan_timeline(&name, r0)
             }
-            "task_expand" => novel::novel_task_expand(&name, &mut prog),
-            "task_split" => novel::novel_task_split(&name, &mut prog, None),
+            "task_expand" => {
+                let r0 = novel::novel_task_expand(&name, &mut prog);
+                with_plan_timeline(&name, r0)
+            }
+            "task_split" => {
+                let r0 = novel::novel_task_split(&name, &mut prog, None);
+                with_plan_timeline(&name, r0)
+            }
             "storyboard" => {
                 let no = a["no"].as_i64().unwrap_or(0);
                 let target = a["target"].as_i64().unwrap_or(2000);

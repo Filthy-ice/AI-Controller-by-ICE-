@@ -1,0 +1,22 @@
+{
+  "baseline": {
+    "change": "QCK-125",
+    "version": "v0.1",
+    "spec_hash": "e991736a2989858bd00f1d98eff77599623e8516c153ad0c1694ce4eac099fc3"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "时间线左图右表对半布局",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

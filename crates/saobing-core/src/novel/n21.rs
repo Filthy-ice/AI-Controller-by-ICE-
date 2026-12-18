@@ -2,6 +2,7 @@
 use super::*;
 use regex::Regex;
 use serde_json::{json, Value};
+use std::collections::HashSet;
 
 pub const TIMELINE_FILE: &str = "时间线.json";
 
@@ -101,10 +102,10 @@ pub fn timeline_normalize(mut v: Value) -> Value {
         ka.cmp(&kb)
     });
     // 当前故事时间：优先取最后一个已发生（非回忆）节点；没有就从已有 current 兜底。
-    let last_actual = events
-        .iter()
-        .rev()
-        .find(|e| e.get("status").and_then(Value::as_str) != Some("flashback"));
+    let last_actual = events.iter().rev().find(|e| {
+        let st = e.get("status").and_then(Value::as_str).unwrap_or("actual");
+        st != "flashback" && st != "planned"
+    });
     let cur_raw = v.get("current").cloned().unwrap_or(json!({}));
     let mut day = v_i64(cur_raw.get("day"));
     let mut time = cur_raw.get("time").and_then(Value::as_str).unwrap_or("").to_string();
@@ -238,83 +239,241 @@ pub fn timeline_block(name: &str, _n: i64) -> String {
 }
 
 fn parse_day(s: &str) -> Option<i64> {
-    let re = Regex::new(r"(?:第\s*)?(-?\d+)\s*天?").ok()?;
-    re.captures(s.trim()).and_then(|c| c.get(1)).and_then(|m| m.as_str().parse::<i64>().ok())
+    let t = s.trim();
+    if let Ok(re) = Regex::new(r"第\s*(-?\d+)\s*天") {
+        if let Some(c) = re.captures(t) {
+            return c.get(1).and_then(|m| m.as_str().parse::<i64>().ok());
+        }
+    }
+    if let Ok(re) = Regex::new(r"-?\d+") {
+        if let Some(m) = re.find(t) {
+            return m.as_str().parse::<i64>().ok();
+        }
+    }
+    None
 }
 
-/// 解析模型按行返回的时间节点：`第X天｜时段｜场次｜地点｜人物｜事件｜状态变化`
+fn parse_scene_no(s: &str) -> i64 {
+    let t = s.trim();
+    if let Ok(re) = Regex::new(r"第\s*\d+\s*章\s*第?\s*(\d+)\s*场") {
+        if let Some(c) = re.captures(t) {
+            return c.get(1).and_then(|m| m.as_str().parse::<i64>().ok()).unwrap_or(0);
+        }
+    }
+    if let Ok(re) = Regex::new(r"第?\s*(\d+)\s*场") {
+        if let Some(c) = re.captures(t) {
+            return c.get(1).and_then(|m| m.as_str().parse::<i64>().ok()).unwrap_or(0);
+        }
+    }
+    if !t.is_empty() && t.chars().all(|c| c.is_ascii_digit()) {
+        return t.parse::<i64>().unwrap_or(0);
+    }
+    0
+}
+
+fn split_label(part: &str) -> Option<(String, String)> {
+    let p = part.trim();
+    for sep in ['=', '＝'] {
+        if let Some((k, v)) = p.split_once(sep) {
+            let k = k.trim().to_string();
+            if !k.is_empty() && k.chars().count() <= 8 {
+                return Some((k, v.trim().to_string()));
+            }
+        }
+    }
+    None
+}
+
+fn parse_timeline_line(ln: &str, chapter: i64, idx: usize) -> Option<Value> {
+    let body = ln.trim().trim_start_matches('-').trim().trim_start_matches('*').trim();
+    if body.is_empty() {
+        return None;
+    }
+    let parts: Vec<&str> = body.split(|c| c == '｜' || c == '|').map(|x| x.trim()).collect();
+    if parts.is_empty() {
+        return None;
+    }
+    let labeled = parts.iter().any(|x| split_label(x).is_some());
+    let mut day: Option<i64> = None;
+    let mut time = String::new();
+    let mut scene = 0i64;
+    let mut place = String::new();
+    let mut who_raw = String::new();
+    let mut event = String::new();
+    let mut states_raw = String::new();
+    if labeled {
+        for part in &parts {
+            let Some((k, v)) = split_label(part) else { continue };
+            match k.as_str() {
+                "故事日" | "日" | "天" | "第几天" => day = parse_day(&v),
+                "时段" | "时间" => time = v,
+                "场次" | "场" | "第几场" => scene = parse_scene_no(&v),
+                "地点" | "位置" => place = v,
+                "人物" | "涉及人物" => who_raw = v,
+                "事件" | "最重要的事" | "重要的事" => event = v,
+                "状态变化" | "人物状态变化" | "状态" => states_raw = v,
+                _ => {}
+            }
+        }
+    } else if parts.len() >= 7 {
+        day = parse_day(parts[0]);
+        time = parts[1].to_string();
+        scene = parse_scene_no(parts[2]);
+        place = parts[3].to_string();
+        who_raw = parts[4].to_string();
+        event = parts[5].to_string();
+        states_raw = parts[6].to_string();
+    } else if parts.len() == 6 {
+        // 旧格式偶尔漏时段、第2段直接写第X章第Y场：认回场次，时段留空。
+        day = parse_day(parts[0]);
+        if parse_scene_no(parts[1]) > 0 && parts[1].contains('场') {
+            scene = parse_scene_no(parts[1]);
+        } else {
+            time = parts[1].to_string();
+        }
+        place = parts[2].to_string();
+        who_raw = parts[3].to_string();
+        event = parts[4].to_string();
+        states_raw = parts[5].to_string();
+    } else {
+        return None;
+    }
+    if let Some(s) = day {
+        day = Some(s);
+    }
+    let mut day = day?;
+    if day < 1 {
+        return None;
+    }
+    // 模型偶尔把“第5章第1场”塞进时段或场次：纠正成场次，避免 51/151 这种假场次。
+    if !time.is_empty() && parse_scene_no(&time) > 0 && time.contains('场') {
+        if scene <= 0 {
+            scene = parse_scene_no(&time);
+        }
+        time.clear();
+    }
+    if scene <= 0 && !place.is_empty() && place.contains('场') {
+        let s = parse_scene_no(&place);
+        if s > 0 {
+            scene = s;
+        }
+    }
+    let mut event = event.trim().to_string();
+    if event.is_empty() {
+        return None;
+    }
+    let mut status = "actual";
+    if event.contains("【回忆】") || event.contains("[回忆]") || event.starts_with("回忆") {
+        status = "flashback";
+        event = event
+            .replace("【回忆】", "")
+            .replace("[回忆]", "")
+            .trim()
+            .trim_start_matches(['：', ':'])
+            .trim()
+            .to_string();
+    }
+    let who = clean_list(Some(&Value::String(who_raw)));
+    let state_changes = clean_list(Some(&Value::String(states_raw)))
+        .into_iter()
+        .filter(|x| x != "无" && x != "没有" && x != "无变化")
+        .collect::<Vec<_>>();
+    let _ = &mut day;
+    Some(json!({
+        "id": format!("T{:03}-{:02}", chapter, idx + 1),
+        "day": day,
+        "time": time.trim().to_string(),
+        "order": idx + 1,
+        "chapter": chapter,
+        "scene": scene.max(0),
+        "place": place.trim().to_string(),
+        "who": who,
+        "event": event,
+        "state_changes": state_changes,
+        "status": status,
+        "locked": false,
+        "source": "正文",
+    }))
+}
+
+/// 解析模型按行返回的时间节点；兼容带字段名格式和旧的位置格式。
 pub fn parse_timeline_nodes(text: &str, chapter: i64) -> (Vec<Value>, bool) {
     let mut out: Vec<Value> = Vec::new();
     let mut saw_none = false;
     for raw in text.lines() {
-        let ln = raw.trim().trim_start_matches('-').trim().trim_start_matches('*').trim();
+        let ln = raw.trim().trim_start_matches('`').trim();
         if ln.is_empty() {
             continue;
         }
-        if matches!(ln, "无" | "没有" | "无重要节点" | "无时间节点") || ln.starts_with("无（") {
+        if matches!(ln, "无" | "没有" | "无重要节点" | "无时间节点" | "无节点")
+            || ln.starts_with("无（")
+            || ln.starts_with("无(")
+        {
             saw_none = true;
             continue;
         }
-        let parts: Vec<&str> = ln.split(|c| c == '｜' || c == '|').map(|x| x.trim()).collect();
-        if parts.len() < 6 {
-            continue;
-        }
-        let Some(day) = parse_day(parts[0]) else { continue };
-        if day < 1 {
-            continue;
-        }
-        let time = parts[1].to_string();
-        let scene = parts[2]
-            .chars()
-            .filter(|c| c.is_ascii_digit())
-            .collect::<String>()
-            .parse::<i64>()
-            .unwrap_or(0);
-        let place = parts[3].to_string();
-        let who = clean_list(Some(&Value::String(parts[4].to_string())));
-        let mut event = parts[5].trim().to_string();
-        if event.is_empty() {
-            continue;
-        }
-        let mut status = "actual";
-        if event.contains("【回忆】") || event.contains("[回忆]") || event.starts_with("回忆") {
-            status = "flashback";
-            event = event
-                .replace("【回忆】", "")
-                .replace("[回忆]", "")
-                .trim()
-                .trim_start_matches(['：', ':'])
-                .trim()
-                .to_string();
-        }
-        let state_changes = if parts.len() >= 7 {
-            clean_list(Some(&Value::String(parts[6].to_string())))
-                .into_iter()
-                .filter(|x| x != "无" && x != "没有")
-                .collect::<Vec<_>>()
-        } else {
-            Vec::new()
-        };
-        out.push(json!({
-            "id": format!("T{:03}-{:02}", chapter, out.len() + 1),
-            "day": day,
-            "time": time,
-            "order": out.len() + 1,
-            "chapter": chapter,
-            "scene": scene,
-            "place": place,
-            "who": who,
-            "event": event,
-            "state_changes": state_changes,
-            "status": status,
-            "locked": false,
-            "source": "正文",
-        }));
-        if out.len() >= 8 {
-            break;
+        if let Some(node) = parse_timeline_line(ln, chapter, out.len()) {
+            out.push(node);
+            if out.len() >= 8 {
+                break;
+            }
         }
     }
     (out, saw_none)
+}
+
+fn validate_node_fields(nodes: &[Value]) -> Result<(), String> {
+    for n in nodes {
+        let time = n.get("time").and_then(Value::as_str).unwrap_or("").trim();
+        if time.chars().count() > 14 || time.contains('｜') || time.contains('=') || time.contains('章') || time.contains('场') {
+            return Err(format!("时段字段异常（像是把章/场串进来了）：{}", time));
+        }
+        let scene = v_i64(n.get("scene"));
+        if scene < 0 || scene > 30 {
+            return Err(format!("场次字段异常：{}（应为本章第几场的小整数）", scene));
+        }
+        let place = n.get("place").and_then(Value::as_str).unwrap_or("").trim();
+        if place.contains('｜') || place.contains('=') || place.chars().count() > 48 {
+            return Err("地点字段异常（像是把整段/人物/事件串进来了）".to_string());
+        }
+        if let Some(who) = n.get("who").and_then(Value::as_array) {
+            for w in who {
+                let s = w.as_str().unwrap_or("").trim();
+                if s.is_empty() || s.chars().count() > 24 || s.contains('｜') || s.contains('=') || s.contains("地点") || s.contains("时间") || s.contains("事件") {
+                    return Err(format!("人物字段异常：{}", s));
+                }
+            }
+        }
+        let ev = n.get("event").and_then(Value::as_str).unwrap_or("");
+        if ev.trim().is_empty() || ev.chars().count() > 200 {
+            return Err("事件字段为空或过长".to_string());
+        }
+    }
+    Ok(())
+}
+
+fn validate_monotonic_nodes(nodes: &[Value], base_day: i64) -> Result<(), String> {
+    let mut prev = base_day;
+    for n in nodes {
+        if n.get("status").and_then(Value::as_str) == Some("flashback") {
+            continue;
+        }
+        let d = v_i64(n.get("day"));
+        if d < base_day {
+            return Err(format!(
+                "故事日倒退：当前已经是第{}天，却有节点写成第{}天（除非是回忆/倒叙并标【回忆】）",
+                base_day, d
+            ));
+        }
+        if d < prev {
+            return Err(format!(
+                "章内故事日倒退：上一节点第{}天，后面节点却写成第{}天",
+                prev, d
+            ));
+        }
+        prev = d;
+    }
+    Ok(())
 }
 
 /// 从一章正文提取/替换该章时间线节点，并更新当前故事时间。
@@ -327,6 +486,8 @@ pub fn timeline_apply_chapter(name: &str, chapter: i64, body: &str) -> (bool, St
     }
     let tl = timeline_load(name);
     let cur = &tl["current"];
+    let base_day = v_i64(cur.get("day")).max(1);
+    let base_time = cur.get("time").and_then(Value::as_str).unwrap_or("").to_string();
     let existing = {
         let mut all = tl["events"].as_array().cloned().unwrap_or_default();
         all.retain(|e| v_i64(e.get("chapter")) != chapter);
@@ -340,85 +501,383 @@ pub fn timeline_apply_chapter(name: &str, chapter: i64, body: &str) -> (bool, St
     let hist = existing.iter().map(ev_line).collect::<Vec<_>>().join("\n");
     let cur_txt = format!(
         "第{}天 {}｜{}",
-        cur["day"].as_i64().unwrap_or(1),
-        cur["time"].as_str().unwrap_or(""),
+        base_day,
+        if base_time.is_empty() { "（时段未写）" } else { &base_time },
         cur["place"].as_str().unwrap_or("")
     );
-    let q = format!(
+    let base_q = format!(
         "下面是《{name}》已有时间线和第 {chapter} 章正文。请只提取本章最重要的时间线节点（最多 8 条）。\n\
 要求：\n\
 1. 只记重要事件和会改变人物状态/关系/身份/地点的事，不要记闲聊和重复描写；\n\
-2. 故事日必须写成整数「第X天」，并根据当前故事时间和正文里的「次日/第二天/三天后/一周后」等相对时间推算绝对故事日；没有明确依据不要乱跳；\n\
-3. 如果正文明确是回忆/倒叙，事件前加「【回忆】」，故事日可早于当前；\n\
-4. 每条一行，严格 7 段，用全角竖线「｜」分隔：\n\
-第X天｜时段｜场次｜地点｜人物1、人物2｜最重要的事件（不超过60字）｜人物状态变化（人物：旧→新，多条用分号；没有写无）\n\
-5. 场次写本章第几场（整数）；人物写标准姓名；不要输出解释、标题或 JSON。\n\
-6. 本章没有任何值得记的重要节点，只输出「无」。\n\n\
+2. 本章必须从【当前故事时间】接着往后推进，**不能每章都重新从第2天开始**：正文里出现「次日/第二天/三天后/一周后/新的一天」等相对时间，必须按当前故事时间换算成绝对故事日；没有明确依据时默认同一天或顺延一天，不要乱跳；\n\
+3. 故事日只能是整数「第X天」，不要写日期或模糊词；没有明确回忆/倒叙标记时，故事日不得早于当前第{base_day}天；章内后面节点不得比前面更早；\n\
+4. 如果正文明确是回忆/倒叙，在事件前加「【回忆】」，故事日可早于当前；\n\
+5. **每条一行，必须带字段名，固定这 7 段，用全角竖线「｜」分隔，不要改字段名、不要少字段、不要 JSON**：\n\
+故事日=第X天｜时段=清晨/上午/中午/下午/傍晚/夜里｜场次=数字｜地点=……｜人物=甲、乙｜事件=……（不超过60字）｜状态变化=人物：旧→新（多条用分号，没有写无）\n\
+6. 时段只写时段（如「傍晚」），场次只写数字（不要写成「第5章第1场」）；地点只写场所（不要把人物名/事件写进地点）；人物只写本场在场角色标准姓名、用顿号分隔（不要把地点/时间/事件写进人物）；\n\
+7. 本章没有任何值得记的重要节点，只输出「无」。\n\n\
 【当前故事时间】\n{cur_txt}\n\n\
 【已有时间线（最近节点）】\n{}\n\n\
 【第 {chapter} 章正文】\n{}",
         if hist.is_empty() { "（暂无）" } else { &hist },
         tchars_local(body, 12000)
     );
-    let r = match chat_auto(
-        &q,
-        "你是中文网络小说的细纲编辑，只输出时间线节点，不写正文，不解释，不用客套话。",
-        1400,
-        0.2,
-    ) {
-        Ok(r) => r,
-        Err(e) => return (false, format!("时间线提取调用失败：{}", e)),
-    };
-    if r.think_only {
-        return (false, "时间线提取没有返回内容".to_string());
-    }
-    let text = r.text.trim().to_string();
-    let (nodes, saw_none) = parse_timeline_nodes(&text, chapter);
-    if nodes.is_empty() && !saw_none {
-        return (false, format!("时间线没按格式返回：{}", tchars_local(&text, 80)));
-    }
-    let mut merged = tl["events"].as_array().cloned().unwrap_or_default();
-    merged.retain(|e| v_i64(e.get("chapter")) != chapter);
-    merged.extend(nodes.clone());
-    let mut next = tl.clone();
-    next["events"] = Value::Array(merged);
-    // current 由 normalize 按最后非回忆节点推导；如果模型只给了回忆，current 保持原样。
-    let mut cur_day = v_i64(cur.get("day")).max(1);
-    if let Some(last) = nodes
-        .iter()
-        .rev()
-        .find(|e| e.get("status").and_then(Value::as_str) != Some("flashback"))
-    {
-        let d = v_i64(last.get("day"));
-        if d > cur_day {
-            cur_day = d;
+    let mut last_err = String::new();
+    let mut last_txt = String::new();
+    for attempt in 0..2 {
+        let q = if attempt == 0 {
+            base_q.clone()
+        } else {
+            format!(
+                "{}\n\n【上一次输出不合格】{}\n请严格按上面的字段名格式重新输出完整节点；上一次输出片段：{}",
+                base_q,
+                last_err,
+                tchars_local(&last_txt, 500)
+            )
+        };
+        let r = match chat_auto(
+            &q,
+            "你是中文网络小说的细纲编辑，只输出时间线节点，不写正文，不解释，不用客套话。",
+            1400,
+            0.2,
+        ) {
+            Ok(r) => r,
+            Err(e) => { last_err = format!("调用失败：{}", e); continue; }
+        };
+        if r.think_only {
+            last_err = "只输出了思考块，没有时间线节点".to_string();
+            continue;
         }
-        next["current"] = json!({
-            "day": d,
-            "time": last.get("time").and_then(Value::as_str).unwrap_or(""),
-            "place": last.get("place").and_then(Value::as_str).unwrap_or("")
-        });
+        let text = r.text.trim().to_string();
+        last_txt = text.clone();
+        let (nodes, saw_none) = parse_timeline_nodes(&text, chapter);
+        if nodes.is_empty() && !saw_none {
+            last_err = "没按「字段名=值｜…」格式返回可解析节点".to_string();
+            continue;
+        }
+        if let Err(e) = validate_node_fields(&nodes) {
+            last_err = e;
+            continue;
+        }
+        let nonflash: Vec<Value> = nodes
+            .iter()
+            .filter(|e| e.get("status").and_then(Value::as_str) != Some("flashback"))
+            .cloned()
+            .collect();
+        if let Err(e) = validate_monotonic_nodes(&nonflash, base_day) {
+            last_err = e;
+            continue;
+        }
+        // 通过：替换本章节点（包含旧的计划节点），更新 current。
+        let mut merged = tl["events"].as_array().cloned().unwrap_or_default();
+        merged.retain(|e| v_i64(e.get("chapter")) != chapter);
+        merged.extend(nodes.clone());
+        let mut next = tl.clone();
+        next["events"] = Value::Array(merged);
+        let mut cur_day = base_day;
+        if let Some(last) = nonflash.last() {
+            let d = v_i64(last.get("day")).max(base_day);
+            cur_day = d;
+            next["current"] = json!({
+                "day": d,
+                "time": last.get("time").and_then(Value::as_str).unwrap_or(""),
+                "place": last.get("place").and_then(Value::as_str).unwrap_or("")
+            });
+        }
+        let _ = cur_day;
+        let (ok, msg) = timeline_save(name, &next);
+        if ok && !nodes.is_empty() {
+            act_log(
+                "小说工坊",
+                &format!(
+                    "‖ 第 {} 章时间线：{} 条节点，当前第{}天 {}（{}）",
+                    chapter,
+                    nodes.len(),
+                    next["current"]["day"].as_i64().unwrap_or(base_day),
+                    next["current"]["time"].as_str().unwrap_or(""),
+                    tchars_local(&nonflash.iter().rev().take(1).map(ev_line).collect::<Vec<_>>().join("；"), 120)
+                ),
+            );
+        }
+        return (ok, if nodes.is_empty() { "时间线：本章无重要节点".to_string() } else { format!("时间线：{} 条节点", nodes.len()) });
     }
-    let (ok, msg) = timeline_save(name, &next);
-    if ok && !nodes.is_empty() {
-        act_log(
-            "小说工坊",
-            &format!(
-                "‖ 第 {} 章时间线：{} 条节点（{}）",
-                chapter,
-                nodes.len(),
-                tchars_local(&nodes.iter().map(ev_line).collect::<Vec<_>>().join("；"), 180)
-            ),
-        );
-    }
-    (ok, if nodes.is_empty() { "时间线：本章无重要节点".to_string() } else { format!("时间线：{} 条节点", nodes.len()) })
+    (false, if last_err.is_empty() { "时间线提取失败".to_string() } else { format!("时间线：{}", last_err) })
 }
 
 fn tchars_local(s: &str, n: usize) -> String {
     s.chars().take(n).collect()
 }
 
-/// 从头重建整本书的时间线（导入/重读/手动点重建）。
+fn parse_plan_timeline_nodes(text: &str, allowed: &HashSet<i64>, base_order: i64) -> Vec<Value> {
+    let mut out: Vec<Value> = Vec::new();
+    let num_re = Regex::new(r"-?\d+").unwrap();
+    for raw in text.lines() {
+        let ln = raw.trim().trim_start_matches('`').trim();
+        if ln.is_empty() || matches!(ln, "无" | "没有" | "无计划节点") {
+            continue;
+        }
+        let parts: Vec<&str> = ln.split(|c| c == '｜' || c == '|').map(|x| x.trim()).collect();
+        let mut chapter = 0i64;
+        let mut scene = 0i64;
+        let mut day: Option<i64> = None;
+        let mut time = String::new();
+        let mut place = String::new();
+        let mut who_raw = String::new();
+        let mut event = String::new();
+        let mut states_raw = String::new();
+        for part in &parts {
+            let Some((k, v)) = split_label(part) else { continue };
+            match k.as_str() {
+                "章" | "章节" | "第几章" => {
+                    chapter = num_re.find(&v).and_then(|m| m.as_str().parse::<i64>().ok()).unwrap_or(0)
+                }
+                "场" | "场次" | "第几场" => scene = parse_scene_no(&v),
+                "故事日" | "日" | "天" | "第几天" => day = parse_day(&v),
+                "时段" | "时间" => time = v,
+                "地点" | "位置" => place = v,
+                "人物" | "涉及人物" => who_raw = v,
+                "事件" | "最重要的事" | "重要的事" => event = v,
+                "状态变化" | "人物状态变化" | "状态" => states_raw = v,
+                _ => {}
+            }
+        }
+        if chapter <= 0 || !allowed.contains(&chapter) {
+            continue;
+        }
+        let Some(day) = day else { continue };
+        if day < 1 || event.trim().is_empty() {
+            continue;
+        }
+        if scene <= 0 {
+            scene = 1;
+        }
+        let who = clean_list(Some(&Value::String(who_raw)));
+        let state_changes = clean_list(Some(&Value::String(states_raw)))
+            .into_iter()
+            .filter(|x| x != "无" && x != "没有" && x != "无变化")
+            .collect::<Vec<_>>();
+        let idx = out.len() as i64;
+        out.push(json!({
+            "id": format!("P{:03}-{:02}", chapter, scene),
+            "day": day,
+            "time": time.trim().to_string(),
+            "order": base_order + idx + 1,
+            "chapter": chapter,
+            "scene": scene,
+            "place": place.trim().to_string(),
+            "who": who,
+            "event": event.trim().to_string(),
+            "state_changes": state_changes,
+            "status": "planned",
+            "locked": false,
+            "source": "计划",
+        }));
+    }
+    out
+}
+
+fn validate_plan_nodes(nodes: &[Value], base_day: i64, chapters: &[i64]) -> Result<(), String> {
+    let mut prev = base_day;
+    let mut seen: HashSet<i64> = HashSet::new();
+    for n in nodes {
+        let ch = v_i64(n.get("chapter"));
+        seen.insert(ch);
+        let d = v_i64(n.get("day"));
+        if d < base_day {
+            return Err(format!(
+                "计划故事日倒退：当前/上一批已到第{}天，这里却写成第{}天",
+                base_day, d
+            ));
+        }
+        if d < prev {
+            return Err(format!(
+                "计划故事日倒退：上一节点第{}天，后面节点却写成第{}天",
+                prev, d
+            ));
+        }
+        prev = d;
+    }
+    for ch in chapters {
+        if !seen.contains(ch) {
+            return Err(format!("第{}章计划没有排出任何时间线节点", ch));
+        }
+    }
+    Ok(())
+}
+
+/// 把未写章节的章节计划同步成 `[计划]` 时间线节点；已写章节的真实节点与作者锁定节点不动。
+pub fn novel_timeline_plan_sync(name: &str) -> (bool, String) {
+    if cur_port() == 0 {
+        return (false, "没有可用的文本模型服务".to_string());
+    }
+    let rows = novel_plan_rows(name);
+    let pending: Vec<Value> = rows
+        .into_iter()
+        .filter(|r| !r["written"].as_bool().unwrap_or(false))
+        .filter(|r| r["no"].as_i64().unwrap_or(0) > 0)
+        .collect();
+    if pending.is_empty() {
+        return (true, "计划里没有未写章节，时间线不用补计划节点".to_string());
+    }
+    let mut total_added = 0usize;
+    let mut last_day = v_i64(timeline_load(name).get("current").and_then(|c| c.get("day"))).max(1);
+    let mut last_tail = String::new();
+    let mut order_base = 0i64;
+    for batch in pending.chunks(8) {
+        let allowed: HashSet<i64> = batch.iter().filter_map(|r| r["no"].as_i64()).collect();
+        let chapters: Vec<i64> = batch.iter().filter_map(|r| r["no"].as_i64()).collect();
+        let plan_lines = batch
+            .iter()
+            .map(|r| {
+                let no = r["no"].as_i64().unwrap_or(0);
+                let title = r["title"].as_str().unwrap_or("");
+                let events: Vec<String> = r["events"]
+                    .as_array()
+                    .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
+                    .unwrap_or_default();
+                let line = r["line"].as_str().unwrap_or("");
+                if events.is_empty() {
+                    format!("第{}章 {}｜{}", no, title, line)
+                } else {
+                    let evs = events
+                        .iter()
+                        .enumerate()
+                        .map(|(i, x)| format!("{}（场{}）{}", i + 1, i + 1, x))
+                        .collect::<Vec<_>>()
+                        .join("；");
+                    format!("第{}章 {}｜{}场｜{}", no, title, events.len(), evs)
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+        let tl_now = timeline_load(name);
+        let cur = &tl_now["current"];
+        let cur_txt = format!(
+            "第{}天 {}｜{}",
+            v_i64(cur.get("day")).max(1),
+            cur.get("time").and_then(Value::as_str).unwrap_or(""),
+            cur.get("place").and_then(Value::as_str).unwrap_or("")
+        );
+        let base_q = format!(
+            "下面是《{name}》已发生时间线、上一批已排计划时间线和未写章节计划。请给这些未写章节生成「计划时间线」（只是计划，不写正文）。\n\
+要求：\n\
+1. 故事时间必须从【当前真实故事时间】和【上一批计划末段】往后顺排：不能倒退；同一章内按场次顺序；跨章要按计划内容合理推进（次日/几天后/同一天），**不要把所有章都卡在同一天**；\n\
+2. 每章按计划的事件/场数拆成对应行，每场一行；\n\
+3. **每条一行，必须带字段名，固定这 8 段，用全角竖线「｜」分隔，不要改字段名、不要少字段、不要 JSON**：\n\
+章=数字｜场=数字｜故事日=第X天｜时段=清晨/上午/中午/下午/傍晚/夜里｜地点=……｜人物=甲、乙｜事件=这一场要发生的核心事件（不超过40字）｜状态变化=人物：旧→新（多条用分号，没有写无）\n\
+4. 场次从 1 开始；人物只写本场在场角色标准姓名（顿号分隔）；地点按计划/上下文推断且只写场所（不要把人物名/事件写进地点或人物）；\n\
+5. 不要解释、不要标题、不要写正文；没有计划只输出「无」。\n\n\
+【当前真实故事时间】\n{cur_txt}\n\n\
+【上一批计划末段】\n{}\n\n\
+【本批未写章节计划】\n{}\n",
+            if last_tail.is_empty() { "（无）" } else { &last_tail },
+            plan_lines
+        );
+        let mut last_err = String::new();
+        let mut last_txt = String::new();
+        let mut nodes: Vec<Value> = Vec::new();
+        for attempt in 0..2 {
+            let q = if attempt == 0 {
+                base_q.clone()
+            } else {
+                format!(
+                    "{}\n\n【上一次输出不合格】{}\n请严格按「章=｜场=｜故事日=｜时段=｜地点=｜人物=｜事件=｜状态变化=」重新输出；上一次输出片段：{}",
+                    base_q,
+                    last_err,
+                    tchars_local(&last_txt, 500)
+                )
+            };
+            let r = match chat_auto(
+                &q,
+                "你是中文网络小说的细纲编辑，只输出计划时间线节点，不写正文，不解释，不用客套话。",
+                2200,
+                0.25,
+            ) {
+                Ok(r) => r,
+                Err(e) => { last_err = format!("调用失败：{}", e); continue; }
+            };
+            if r.think_only {
+                last_err = "只输出了思考块，没有计划节点".to_string();
+                continue;
+            }
+            let text = r.text.trim().to_string();
+            last_txt = text.clone();
+            let parsed = parse_plan_timeline_nodes(&text, &allowed, order_base);
+            if parsed.is_empty() {
+                last_err = "没按「字段名=值｜…」格式返回可解析计划节点".to_string();
+                continue;
+            }
+            if let Err(e) = validate_node_fields(&parsed) {
+                last_err = e;
+                continue;
+            }
+            if let Err(e) = validate_plan_nodes(&parsed, last_day, &chapters) {
+                last_err = e;
+                continue;
+            }
+            nodes = parsed;
+            break;
+        }
+        if nodes.is_empty() {
+            return (
+                false,
+                format!("计划时间线生成失败（第{}章起）：{}", chapters.first().copied().unwrap_or(0), last_err),
+            );
+        }
+        let mut tl = timeline_load(name);
+        let mut evs = tl["events"].as_array().cloned().unwrap_or_default();
+        let locked_ch: HashSet<i64> = evs
+            .iter()
+            .filter(|e| e.get("status").and_then(Value::as_str) == Some("planned"))
+            .filter(|e| e.get("locked").and_then(Value::as_bool).unwrap_or(false))
+            .filter_map(|e| e.get("chapter").and_then(Value::as_i64))
+            .collect();
+        evs.retain(|e| {
+            let is_planned = e.get("status").and_then(Value::as_str) == Some("planned");
+            let ch = e.get("chapter").and_then(Value::as_i64).unwrap_or(0);
+            !(is_planned && allowed.contains(&ch) && !locked_ch.contains(&ch))
+        });
+        let mut added = 0usize;
+        for n in nodes {
+            let ch = n.get("chapter").and_then(Value::as_i64).unwrap_or(0);
+            if locked_ch.contains(&ch) {
+                continue;
+            }
+            if let Some(d) = n.get("day").and_then(Value::as_i64) {
+                last_day = d;
+            }
+            last_tail = format!(
+                "第{}天 {}｜第{}章第{}场｜{}",
+                n["day"].as_i64().unwrap_or(1),
+                n["time"].as_str().unwrap_or(""),
+                n["chapter"].as_i64().unwrap_or(0),
+                n["scene"].as_i64().unwrap_or(0),
+                n["event"].as_str().unwrap_or("")
+            );
+            order_base += 1;
+            let mut node = n;
+            node["order"] = json!(order_base);
+            evs.push(node);
+            added += 1;
+        }
+        tl["events"] = Value::Array(evs);
+        let (ok, msg) = timeline_save(name, &tl);
+        if !ok {
+            return (false, msg);
+        }
+        total_added += added;
+    }
+    if total_added == 0 {
+        return (true, "计划时间线没有新增节点".to_string());
+    }
+    act_log(
+        "小说工坊",
+        &format!("‖ 《{}》计划时间线：已生成 {} 条计划节点", name, total_added),
+    );
+    (true, format!("已按计划补齐时间线：{} 条计划节点", total_added))
+}
+
+/// 从头重建整本书的时间线（导入/重读/手动点重建）；之后按未写章节计划补 [计划] 节点。
 pub fn novel_timeline_rebuild(
     name: &str,
     progress: &mut dyn FnMut(&str, f64),
@@ -431,9 +890,19 @@ pub fn novel_timeline_rebuild(
     if cur_port() == 0 {
         return (false, "没有可用的文本模型服务".to_string());
     }
+    let old_tl = timeline_load(name);
+    let written_set: HashSet<i64> = chs.iter().filter_map(|p| novel_chapter_no(p)).collect();
+    let old_planned: Vec<Value> = old_tl["events"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|e| e.get("status").and_then(Value::as_str) == Some("planned"))
+        .filter(|e| !written_set.contains(&e.get("chapter").and_then(Value::as_i64).unwrap_or(0)))
+        .collect();
     let _ = timeline_clear(name);
     let mut okn = 0usize;
-    let mut nodes_n = 0usize;
+    let mut fails: Vec<String> = Vec::new();
     for (i, p) in chs.iter().enumerate() {
         if stop() {
             return (false, format!("已取消：时间线只建到第 {} 章", i));
@@ -441,30 +910,48 @@ pub fn novel_timeline_rebuild(
         let no = novel_chapter_no(p).unwrap_or(0);
         progress(
             &format!("时间线：正在读第 {}/{} 章…", i + 1, chs.len()),
-            (i as f64) / (chs.len() as f64),
+            0.04 + 0.86 * (i as f64) / (chs.len() as f64),
         );
         let body = _read(p);
         let (ok, msg) = timeline_apply_chapter(name, no, &body);
         if ok {
             okn += 1;
-            if let Some(x) = msg.chars().find(|c| c.is_ascii_digit()) {
-                let _ = x;
-            }
+        } else if !msg.is_empty() {
+            fails.push(format!("第{}章：{}", no, msg));
         }
     }
-    if let Ok(tl) = serde_json::from_str::<Value>(&_read(&timeline_path(name))) {
-        nodes_n = tl["events"].as_array().map(|a| a.len()).unwrap_or(0);
+    if !old_planned.is_empty() {
+        let mut tl = timeline_load(name);
+        let mut evs = tl["events"].as_array().cloned().unwrap_or_default();
+        evs.extend(old_planned);
+        tl["events"] = Value::Array(evs);
+        let _ = timeline_save(name, &tl);
     }
+    progress("时间线：正在按未写章节计划补齐计划节点…", 0.93);
+    let (plan_ok, plan_msg) = novel_timeline_plan_sync(name);
     progress("时间线：已保存", 1.0);
-    let _ = nodes_n;
     if okn == 0 {
-        return (false, "时间线重建没有成功提取任何章节".to_string());
+        let extra = if plan_msg.is_empty() { String::new() } else { format!("；{}", plan_msg) };
+        return (false, format!("时间线重建没有成功提取任何章节{}{}", if fails.is_empty() { String::new() } else { format!("（{}）", fails.iter().take(2).cloned().collect::<Vec<_>>().join("；")) }, extra));
     }
     act_log(
         "小说工坊",
-        &format!("《{}》时间线重建完成：{} 章处理成功", name, okn),
+        &format!(
+            "《{}》时间线重建完成：{} 章处理成功{}",
+            name,
+            okn,
+            if plan_ok && !plan_msg.is_empty() { format!("；{}", plan_msg) } else { String::new() }
+        ),
     );
-    (true, format!("时间线已重建：{} 章处理成功", okn))
+    (
+        true,
+        format!(
+            "时间线已重建：{} 章处理成功{}{}",
+            okn,
+            if fails.is_empty() { String::new() } else { format!("（{} 章失败）", fails.len()) },
+            if plan_ok && !plan_msg.is_empty() { format!("；{}", plan_msg) } else { String::new() }
+        ),
+    )
 }
 
 #[cfg(test)]
@@ -485,6 +972,29 @@ mod timeline_tests {
         assert_eq!(tl["events"][0]["day"], 2);
         assert_eq!(tl["current"]["day"], 3);
         assert_eq!(tl["current"]["time"], "下午");
+    }
+
+    #[test]
+    fn 带字段名格式与串场纠正() {
+        let t = "故事日=第5天｜时段=傍晚｜场次=第5章第1场｜地点=书房｜人物=甲、乙｜事件=甲把钥匙交给乙｜状态变化=甲：怀疑→放心\n第5天｜第5章第2场｜走廊｜甲、乙｜争执结束｜无";
+        let (nodes, _) = parse_timeline_nodes(t, 5);
+        assert_eq!(nodes.len(), 2);
+        assert_eq!(nodes[0]["day"], 5);
+        assert_eq!(nodes[0]["scene"], 1);
+        assert_eq!(nodes[0]["time"], "傍晚");
+        assert_eq!(nodes[1]["scene"], 2);
+        assert_eq!(nodes[1]["time"], "");
+        assert_eq!(nodes[0]["event"], "甲把钥匙交给乙");
+    }
+
+    #[test]
+    fn 计划节点不推进当前故事时间() {
+        let tl = timeline_normalize(json!({"events": [
+            json!({"day": 3, "time": "傍晚", "chapter": 5, "event": "已发生"}),
+            json!({"day": 8, "time": "上午", "chapter": 9, "status": "planned", "event": "计划"})
+        ]}));
+        assert_eq!(tl["current"]["day"], 3);
+        assert_eq!(tl["events"][1]["status"], "planned");
     }
 
     #[test]

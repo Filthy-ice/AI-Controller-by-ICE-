@@ -1,0 +1,26 @@
+{
+  "baseline": {
+    "change": "QCK-124",
+    "version": "v0.1",
+    "spec_hash": "57fd0d5f61328e7d2ca94d4916045b8c73e0bbaa635ea6df43ead375e21a9d09"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "时间线解析纠错、字段校验与计划节点同步",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n21.rs",
+        "crates/saobing-core/src/novel/n08.rs",
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/index.html"
+      ]
+    }
+  ]
+}

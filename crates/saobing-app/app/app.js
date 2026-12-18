@@ -3525,8 +3525,14 @@ async function onNvTimelineAct(act) {
   if (act === 'refresh') { nvTimelineDirty = false; await loadNovelDetail(); return; }
   if (act === 'rebuild') {
     if (nvTimelineDirty && !(await confirmBox('有未保存改动', '时间线有未保存的改动，继续重建会覆盖它们。继续？'))) return;
-    if (!(await confirmBox('从全书重建时间线', '让模型逐章读正文，重新提取整本书的时间线节点（会调用模型较久，原有时间线先备份到回收站）。继续？'))) return;
+    if (!(await confirmBox('从全书重建时间线', '让模型逐章读正文，重新提取整本书的时间线节点，并按未写章节计划补齐计划节点（会调用模型较久，原有时间线先备份到回收站）。继续？'))) return;
     await startNovelJob('timeline_rebuild', { ...nvSrv() });
+    return;
+  }
+  if (act === 'plan') {
+    if (nvTimelineDirty && !(await saveTimelineTab())) return;
+    if (!(await confirmBox('按计划补齐时间线', '按未写章节的章节计划生成/更新 [计划] 时间线节点（已写章节和作者锁定节点不动）。继续？'))) return;
+    await startNovelJob('timeline_plan', { ...nvSrv() });
   }
 }
 

@@ -1504,10 +1504,17 @@ pub fn novel_rebuild_memory(
             return (false, format!("压到第 {} 章时出错：{}", i, msg));
         }
     }
+    let (plan_ok, plan_msg) = novel_timeline_plan_sync(name);
     act_log("小说工坊", &format!("《{}》重压记忆完成：{} 章全部重放", name, chs.len()));
     (
         true,
-        format!("《{}》的长期记忆已从头重压：{} 章全部重放过", name, chs.len()),
+        format!(
+            "《{}》的长期记忆已从头重压：{} 章全部重放过{}{}",
+            name,
+            chs.len(),
+            if plan_ok && !plan_msg.is_empty() { format!("；{}", plan_msg) } else { String::new() },
+            if !plan_ok && !plan_msg.is_empty() { format!("；⚠ 计划时间线：{}", plan_msg) } else { String::new() }
+        ),
     )
 }
 

@@ -132,3 +132,5 @@
 | [QCK-121](../quick/QCK-121/spec.md) | v0.1 | ACCEPTED | 草稿弹窗显式写入草稿文本并固定左栏宽度 |
 | [QCK-122](../quick/QCK-122/spec.md) | v0.1 | ACCEPTED | 草稿只改一轮且作者手动修改优先保留 |
 | [QCK-123](../quick/QCK-123/spec.md) | v0.1 | ACCEPTED | 新增独立结构化时间线标签与写章注入更新 |
+| [QCK-124](../quick/QCK-124/spec.md) | v0.1 | ACCEPTED | 修复时间线解析串栏并加入计划章节节点与字段校验 |
+| [QCK-125](../quick/QCK-125/spec.md) | v0.1 | ACCEPTED | 时间线标签改为左图右表对半布局 |
