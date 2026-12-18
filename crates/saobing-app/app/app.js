@@ -3337,12 +3337,15 @@ async function checkStyleJob() {
 
 function tlSortEvents(evs) {
   return [...(evs || [])].sort((a, b) => {
-    const da = Number(a.day || 1), db = Number(b.day || 1);
-    if (da !== db) return da - db;
+    const ca = Number(a.chapter || 0), cb = Number(b.chapter || 0);
+    const ma = ca > 0 ? ca : 1e9, mb = cb > 0 ? cb : 1e9;
+    if (ma !== mb) return ma - mb;
+    const sa = Number(a.scene || 0), sb = Number(b.scene || 0);
+    if (sa !== sb) return sa - sb;
     const oa = Number(a.order || 0), ob = Number(b.order || 0);
     if (oa !== ob) return oa - ob;
-    const ca = Number(a.chapter || 0), cb = Number(b.chapter || 0);
-    if (ca !== cb) return ca - cb;
+    const da = Number(a.day || 1), db = Number(b.day || 1);
+    if (da !== db) return da - db;
     return String(a.id || '').localeCompare(String(b.id || ''));
   });
 }
@@ -3369,12 +3372,19 @@ function renderTimelineGraph(evs) {
     return;
   }
   const byDay = new Map();
-  list.forEach((e) => {
+  const groups = [];
+  const groupKeyOf = (e) => {
+    const ch = Number(e.chapter || 0);
+    if (ch > 0) return 'c:' + ch;
     const d = Math.max(1, Number(e.day || 1));
-    if (!byDay.has(d)) byDay.set(d, []);
-    byDay.get(d).push(e);
+    return 'd:' + d;
+  };
+  list.forEach((e) => {
+    const k = groupKeyOf(e);
+    if (!byDay.has(k)) { byDay.set(k, []); groups.push(k); }
+    byDay.get(k).push(e);
   });
-  const days = [...byDay.keys()].sort((a, b) => a - b);
+  const days = groups;
   const left = 68, top = 52, colW = 264, cardW = 222, cardH = 82, rowGap = 94;
   const maxRows = Math.max(...days.map((d) => byDay.get(d).length), 1);
   const W = Math.max(860, left + days.length * colW + 24);
@@ -3383,12 +3393,18 @@ function renderTimelineGraph(evs) {
   let svg = `<svg id="tl-svg" data-w="${W}" data-h="${H}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
   const lineEnd = left + Math.max(days.length - 1, 0) * colW + cardW + 18;
   svg += `<line x1="${left - 34}" y1="26" x2="${lineEnd}" y2="26" class="tl-axis"/>`;
-  days.forEach((d, i) => {
+  days.forEach((key, i) => {
     const cx = left + i * colW;
-    svg += `<circle cx="${cx + 8}" cy="26" r="6" class="tl-dot"/><text x="${cx + 20}" y="31" class="tl-day">第 ${d} 天</text>`;
-    byDay.get(d).forEach((e, j) => {
+    const grp = byDay.get(key) || [];
+    const chNo = Number((grp[0] || {}).chapter || 0);
+    const daySet = [...new Set(grp.map((e) => Number(e.day || 1)))];
+    const dayLabel = daySet.length === 1 ? `第 ${daySet[0]} 天` : `第 ${daySet.join('/')} 天`;
+    const colTitle = chNo > 0 ? `第${chNo}章 · ${dayLabel}` : dayLabel;
+    svg += `<circle cx="${cx + 8}" cy="26" r="6" class="tl-dot"/><text x="${cx + 20}" y="31" class="tl-day">${esc(colTitle)}</text>`;
+    grp.forEach((e, j) => {
+      const d = Math.max(1, Number(e.day || 1));
       const x = cx, y = top + j * rowGap;
-      const status = e.status === 'planned' ? 'planned' : (e.status === 'flashback' ? 'flashback' : 'actual');
+      const status = e.status === 'planned' ? 'planned' : (e.status === 'flashback' ? 'flashback' : (e.status === 'jump' ? 'jump' : 'actual'));
       const ch = Number(e.chapter || 0), sc = Number(e.scene || 0);
       const head = `${e.time || ''}${ch ? ` · 第${ch}章${sc ? `第${sc}场` : ''}` : ''}`;
       const place = e.place ? `@${e.place}` : '';
@@ -3454,7 +3470,7 @@ function renderTimelineTab() {
           const ch = Number(e.chapter || 0), sc = Number(e.scene || 0);
           const who = Array.isArray(e.who) ? e.who.join('、') : (e.who || '');
           const states = Array.isArray(e.state_changes) ? e.state_changes.join('；') : (e.state_changes || '');
-          const badge = e.status === 'planned' ? ' <span class="badge dim">计划</span>' : (e.status === 'flashback' ? ' <span class="badge">回忆</span>' : '');
+          const badge = e.status === 'planned' ? ' <span class="badge dim">计划</span>' : (e.status === 'flashback' ? ' <span class="badge">回忆</span>' : (e.status === 'jump' ? ' <span class="badge warn">时间跳转</span>' : ''));
           return `<tr data-tli="${i}" data-tlid="${esc(String(e.id || ''))}">
             <td><input data-tlf="day" type="number" min="1" value="${Number(e.day || 1)}"></td>
             <td><input data-tlf="time" value="${esc(e.time || '')}" placeholder="傍晚"></td>

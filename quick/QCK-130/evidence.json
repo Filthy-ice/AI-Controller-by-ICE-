@@ -1,0 +1,30 @@
+{
+  "events": [
+    {
+      "at": "2026-12-18T19:16:15+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "07696dc1f7c7b9f96fc6802cfad5f3bd7c485c6f",
+        "tree_hash": "18a93cc769f882d2f63f5cb2d801c9f32b9e7f6d1a36733cf435b3954560c37d",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-130",
+        "version": "v0.1",
+        "spec_hash": "5d41e989a4fe64b62600c0d62c5663cdbf78bacbda84f55cbdf7d4c1c9700b41"
+      },
+      "plan_hash": "0fd2ac6b60c6c3daaceb66ac901294b0d47852a031d552bef1c8efcf6bb3b3a7",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "149c40530e118716b88b442425fb74297eb5c07bb45994b96e5e754d08712bd2"
+    }
+  ]
+}

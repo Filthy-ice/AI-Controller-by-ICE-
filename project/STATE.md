@@ -138,3 +138,4 @@
 | [QCK-127](../quick/QCK-127/spec.md) | v0.1 | ACCEPTED | 作者回答贯穿整章改稿复核验收与递归重写 |
 | [QCK-128](../quick/QCK-128/spec.md) | v0.1 | ACCEPTED | 回答回写计划后同步刷新当前章计划时间线 |
 | [QCK-129](../quick/QCK-129/spec.md) | v0.1 | ACCEPTED | 修复跨章场景转换生硬并加入简单时间跳转接口 |
+| [QCK-130](../quick/QCK-130/spec.md) | v0.1 | ACCEPTED | 时间线按叙事顺序固定节点并正确表示时间跳转 |

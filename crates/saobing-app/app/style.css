@@ -1008,6 +1008,7 @@ th, td { padding: 6px 8px; }
 #tl-graph .tl-card rect { fill: var(--panel-2); stroke: var(--line); stroke-width: 1.2; }
 #tl-graph .tl-card.planned rect { stroke: var(--warn); stroke-dasharray: 4 3; }
 #tl-graph .tl-card.flashback rect { stroke: var(--violet); stroke-dasharray: 3 3; opacity: .82; }
+#tl-graph .tl-card.jump rect { stroke: var(--warn); stroke-width: 2; }
 #tl-graph .tl-card.locked rect { stroke-width: 2; }
 #tl-graph .tl-card-head { fill: var(--cyan-2); font-size: 11px; font-weight: 600; }
 #tl-graph .tl-card-sub { fill: var(--dim); font-size: 10.5px; }

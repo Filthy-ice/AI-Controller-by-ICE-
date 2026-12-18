@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-130",
+  "title": "时间线按叙事顺序固定节点并正确表示时间跳转",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-18T19:16:11+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-18T19:16:11+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-18T19:16:11+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-18T19:16:12+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "5d41e989a4fe64b62600c0d62c5663cdbf78bacbda84f55cbdf7d4c1c9700b41",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 用户要求时间线按章顺序记录，穿越只记回到某天不改旧节点",
+        "at": "2026-12-18T19:16:12+00:00",
+        "snapshot": "approvals/v0.1-5d41e989a4fe64b62600c0d62c5663cdbf78bacbda84f55cbdf7d4c1c9700b41.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-18T19:16:12+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-130",
+        "version": "v0.1",
+        "spec_hash": "5d41e989a4fe64b62600c0d62c5663cdbf78bacbda84f55cbdf7d4c1c9700b41"
+      }
+    },
+    {
+      "at": "2026-12-18T19:16:12+00:00",
+      "action": "seal-plan",
+      "detail": "0fd2ac6b60c6c3daaceb66ac901294b0d47852a031d552bef1c8efcf6bb3b3a7"
+    },
+    {
+      "at": "2026-12-18T19:16:12+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-18T19:16:12+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-18T19:16:15+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-18T19:16:16+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-18T19:16:16+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-18T19:16:16+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验证通过并验收",
+        "baseline": {
+          "change": "QCK-130",
+          "version": "v0.1",
+          "spec_hash": "5d41e989a4fe64b62600c0d62c5663cdbf78bacbda84f55cbdf7d4c1c9700b41"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "5d41e989a4fe64b62600c0d62c5663cdbf78bacbda84f55cbdf7d4c1c9700b41",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 用户要求时间线按章顺序记录，穿越只记回到某天不改旧节点",
+    "at": "2026-12-18T19:16:12+00:00",
+    "snapshot": "approvals/v0.1-5d41e989a4fe64b62600c0d62c5663cdbf78bacbda84f55cbdf7d4c1c9700b41.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "0fd2ac6b60c6c3daaceb66ac901294b0d47852a031d552bef1c8efcf6bb3b3a7",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-18T19:16:16+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验证通过并验收",
+    "baseline": {
+      "change": "QCK-130",
+      "version": "v0.1",
+      "spec_hash": "5d41e989a4fe64b62600c0d62c5663cdbf78bacbda84f55cbdf7d4c1c9700b41"
+    }
+  }
+}
