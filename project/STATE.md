@@ -134,3 +134,4 @@
 | [QCK-123](../quick/QCK-123/spec.md) | v0.1 | ACCEPTED | 新增独立结构化时间线标签与写章注入更新 |
 | [QCK-124](../quick/QCK-124/spec.md) | v0.1 | ACCEPTED | 修复时间线解析串栏并加入计划章节节点与字段校验 |
 | [QCK-125](../quick/QCK-125/spec.md) | v0.1 | ACCEPTED | 时间线标签改为左图右表对半布局 |
+| [QCK-126](../quick/QCK-126/spec.md) | v0.1 | ACCEPTED | 写前问答与草稿回答回写章节计划并重载后续生成 |

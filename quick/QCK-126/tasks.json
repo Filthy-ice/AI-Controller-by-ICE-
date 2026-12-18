@@ -1,0 +1,22 @@
+{
+  "baseline": {
+    "change": "QCK-126",
+    "version": "v0.1",
+    "spec_hash": "2efefcbc72e44c6e26c72d420f300cb8fc62123535a4746c39a521f60f211c1c"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "写前问答/草稿回答回写章节计划并重载后续生成",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n14.rs"
+      ]
+    }
+  ]
+}

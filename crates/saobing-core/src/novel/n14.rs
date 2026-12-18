@@ -492,6 +492,110 @@ fn write_kept_draft_answers(name: &str, n: i64, issues: &[Value], answers: &[Val
     }
 }
 
+fn parse_updated_plan_line(text: &str, n: i64) -> Option<String> {
+    let re = Regex::new(&format!(r"(?m)^\s*(?:[-*•]\s*)?第\s*{}\s*章.*$", n)).unwrap();
+    for raw in text.lines() {
+        let ln = raw.trim().trim_matches('`').trim();
+        if let Some(m) = re.find(ln) {
+            let line = m.as_str().trim().to_string();
+            if let Some(t) = novel_task_parse(&line) {
+                if novel_task_ok(&t) {
+                    let title = t.get("title").and_then(Value::as_str).unwrap_or("").to_string();
+                    let events: Vec<String> = t
+                        .get("events")
+                        .and_then(Value::as_array)
+                        .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
+                        .unwrap_or_default();
+                    let moods = t.get("moods").cloned().unwrap_or(Value::Null);
+                    let mood_arg = if moods.as_array().map(|a| !a.is_empty()).unwrap_or(false) {
+                        moods
+                    } else {
+                        t.get("mood").cloned().unwrap_or(Value::Null)
+                    };
+                    let hook = t.get("hook").and_then(Value::as_str).unwrap_or("").to_string();
+                    return Some(novel_task_line(n as u64, &title, &events, &mood_arg, &hook, None));
+                }
+            }
+            return None;
+        }
+    }
+    None
+}
+
+/// 把作者对写前问答的回答按固定章节计划格式回写第 n 章计划行；失败保留旧行。
+pub fn sync_plan_with_answers(name: &str, n: i64, qa: &[(String, String)]) -> (bool, String) {
+    if qa.is_empty() {
+        return (false, String::new());
+    }
+    let rows = novel_plan_rows(name);
+    let cur = rows
+        .iter()
+        .find(|r| r["no"].as_i64() == Some(n))
+        .and_then(|r| r["line"].as_str())
+        .unwrap_or("")
+        .to_string();
+    if cur.trim().is_empty() {
+        return (false, "章节计划里没有这一章的行，回答只在本章生效".to_string());
+    }
+    let qa_txt = qa
+        .iter()
+        .enumerate()
+        .map(|(i, (q, a))| format!("{}. 问：{}\n   答：{}", i + 1, q, a))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let base_q = format!(
+        "下面是《{name}》第 {n} 章当前章节计划行，以及作者刚才对写前问题的回答。请把作者回答落实到这一行的固定格式里。\n\
+规则：\n\
+1. 只输出修改后的第{n}章这一行；禁止解释、禁止输出其他章节、禁止代码块。\n\
+2. 格式固定为：第{n}章 章名｜事件：1.谁做了什么 2.谁做了什么 3.谁做了什么｜情绪：1.人物甲：起始情绪→结束情绪；人物乙：… 2.…｜钩子：……\n\
+3. 作者回答改了什么就改对应的事件/场景/时间/地点/称呼/事实；回答没涉及的部分保持原样。\n\
+4. 若某场事件被改/被换，对应情绪也要按新事件重写；情绪按场编号、一场一条，用「人物：起→终」，多人用「；」隔开，条数与事件一一对应。\n\
+5. 章名默认不改；只有回答明确要求改章名才改。\n\
+6. 不要写正文。\n\n【当前章节计划行】\n{cur}\n\n【作者问答】\n{qa_txt}\n"
+    );
+    let sys = "你是中文网络小说的细纲编辑，只按固定格式输出修改后的章节计划行，不写正文，不解释，不用客套话。";
+    let mut last_err = String::new();
+    let mut last_txt = String::new();
+    for attempt in 0..2 {
+        let q = if attempt == 0 {
+            base_q.clone()
+        } else {
+            format!(
+                "{}\n\n【上一次格式不合格】{}\n请严格按固定格式重新输出第{}章这一行；上一次输出片段：{}",
+                base_q,
+                last_err,
+                n,
+                tchars(&last_txt, 400)
+            )
+        };
+        let r = match chat_auto(&q, sys, 900, 0.25) {
+            Ok(r) => r,
+            Err(e) => { last_err = format!("调用失败：{}", e); continue; }
+        };
+        if r.think_only {
+            last_err = "只输出了思考块，没有计划行".to_string();
+            continue;
+        }
+        let text = r.text.trim().to_string();
+        last_txt = text.clone();
+        let Some(line) = parse_updated_plan_line(&text, n) else {
+            last_err = "没有按「第N章 章名｜事件：…｜情绪：…｜钩子：…」格式返回".to_string();
+            continue;
+        };
+        let (ok, msg) = novel_plan_put_line(name, n, &line);
+        if !ok {
+            last_err = msg;
+            continue;
+        }
+        act_log(
+            "小说工坊",
+            &format!("‖ 写前问答已回写章节计划（第 {} 章）：{}", n, tchars(&line, 120)),
+        );
+        return (true, line);
+    }
+    (false, if last_err.is_empty() { "章节计划回写失败".to_string() } else { format!("章节计划回写失败：{}", last_err) })
+}
+
 fn draft_issue_prompt(issues: &[Value], answers: &[Value]) -> String {
     if issues.is_empty() {
         return "只做必要的轻微修改：逐场检查是否漏场、漏事件/人物情绪变化/本章钩子，是否两场重复同一件事或对白，是否把后面场的事件提前写进前面场，是否人物称呼/时间地点/事实矛盾；没有问题的场保持原样，不要重写整篇。".to_string();
@@ -866,6 +970,7 @@ fn write_chapter_impl(
         };
         let mut lines: Vec<String> = Vec::new();
         let mut to_card: Vec<String> = Vec::new();
+        let mut qa_pairs: Vec<(String, String)> = Vec::new();
         let re_ws = Regex::new(r"\s+").unwrap();
         for (i, qt) in qs.iter().enumerate() {
             let a = if i < ans.len() { Some(&ans[i]) } else { None };
@@ -912,6 +1017,7 @@ fn write_chapter_impl(
                     if prm { "（要写进卡）" } else { "" }
                 ),
             );
+            qa_pairs.push((qtxt.to_string(), atxt.clone()));
             if prm {
                 let (okp, pmsg) = novel_confirm_write(name, n, &atxt, &who);
                 ln += &format!("（{}）", pmsg);
@@ -922,17 +1028,37 @@ fn write_chapter_impl(
             lines.push(ln);
         }
         if !lines.is_empty() {
+            // 先把作者回答回写到本章章节计划行，再重载 plan/outline_hint，后续草稿/分镜/正文/验收都带新计划。
+            if !qa_pairs.is_empty() {
+                progress(
+                    &phase_stage("prepare", &format!("第 {} 章：正在把作者回答回写章节计划…", n)),
+                    0.68,
+                );
+                let (ok_plan, plan_msg) = sync_plan_with_answers(name, n, &qa_pairs);
+                if ok_plan {
+                    plan = novel_plan(name);
+                    outline_hint = novel_plan_hint(name, n, Some(&plan));
+                    act_log(
+                        "小说工坊",
+                        &format!("‖ 第 {} 章写前回答已同步到章节计划（后续生成用新计划）", n),
+                    );
+                    let _ = plan_msg;
+                } else if !plan_msg.is_empty() {
+                    act_log(
+                        "小说工坊",
+                        &format!("‖ 第 {} 章写前回答没回写章节计划：{}", n, plan_msg),
+                    );
+                }
+            }
             ask_blk = format!(
                 "\n\n【作者刚确认的口径·比计划和本章要求都高】\n\
 下面每一条都是你写这一章之前拿不准、作者当面答过的。正文按这个写；\
 上面【人物当前状态】和【大纲里这一章的计划】里跟它冲突的说法，以这里为准。\n{}\n",
                 lines.join("\n")
             );
-            // 勾了「写进卡」的那几条已经落盘了，提示词里那份卡要跟着换，
-            // 否则同一份提示词里卡说一套、口径说另一套
-            if !to_card.is_empty() {
-                c["人物状态"] = json!(_read(&_novel_dir(name).join("人物状态.md")));
-            }
+            // 写前回答和写进卡的条目都可能改过人物状态；重读一次，后续提示词用最新卡。
+            c["人物状态"] = json!(_read(&_novel_dir(name).join("人物状态.md")));
+            let _ = &to_card;
         }
     }
     if stop() {
@@ -1290,6 +1416,7 @@ fn write_chapter_impl(
         n: i64,
         task_title: &str,
         hint: &str,
+        extra: &str,
         hook_last: &str,
         words: u64,
         scene_draft: &str,
@@ -1415,6 +1542,10 @@ fn write_chapter_impl(
         let mut q = String::new();
         q.push_str(&ctx);
         q.push_str(hint);
+        if !extra.trim().is_empty() {
+            q.push_str("\n\n");
+            q.push_str(extra);
+        }
         q.push_str(&format!(
             "\n\n【改成按场写】这一章按分镜分 {} 场，现在只写第 {} 场。\n",
             k,
@@ -1544,6 +1675,7 @@ fn write_chapter_impl(
                 n,
                 task_title,
                 hint,
+                extra,
                 hook_last,
                 words,
                 scene_draft,
@@ -1678,6 +1810,54 @@ fn write_chapter_impl(
                 if action == "revise" {
                     if !edited.is_empty() && edited != cur {
                         cur = edited;
+                    }
+                    // 草稿问题回答也回写到章节计划，后续正文/验收以新计划为准。
+                    let qa_pairs: Vec<(String, String)> = issues
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(i, d)| {
+                            let chosen = draft_answer_text(d, answers.get(i));
+                            if chosen.is_empty() {
+                                None
+                            } else {
+                                Some((
+                                    d.get("text").and_then(Value::as_str).unwrap_or("").to_string(),
+                                    chosen,
+                                ))
+                            }
+                        })
+                        .collect();
+                    if !qa_pairs.is_empty() {
+                        progress(
+                            &phase_stage("draft_revise", &format!("第 {} 章：正在把草稿问题的修改口径回写章节计划…", n)),
+                            0.25,
+                        );
+                        let (ok_plan, plan_msg) = sync_plan_with_answers(name, n, &qa_pairs);
+                        if ok_plan {
+                            plan = novel_plan(name);
+                            outline_hint = novel_plan_hint(name, n, Some(&plan));
+                            let latest = novel_plan_rows(name)
+                                .iter()
+                                .find(|r| r["no"].as_i64() == Some(n))
+                                .and_then(|r| r["line"].as_str())
+                                .unwrap_or("")
+                                .to_string();
+                            if !latest.is_empty() {
+                                draft_hint = format!(
+                                    "\n\n【作者已确认并回写章节计划的最新计划（优先级最高；旧计划/旧分场表冲突以这里为准）】\n{}\n",
+                                    latest
+                                );
+                            }
+                            act_log(
+                                "小说工坊",
+                                &format!("‖ 第 {} 章草稿修改口径已同步到章节计划", n),
+                            );
+                        } else if !plan_msg.is_empty() {
+                            act_log(
+                                "小说工坊",
+                                &format!("‖ 第 {} 章草稿修改口径没回写章节计划：{}", n, plan_msg),
+                            );
+                        }
                     }
                     progress(
                         &phase_stage("draft_revise", &format!("第 {} 章：正在按问题和修改口径轻微修改草稿…", n)),
@@ -2837,6 +3017,19 @@ mod draft_tests {
         assert_eq!(v[1], "第2场：和第1场重复");
         assert_eq!(v[2], "第3场：钩子没落到本章钩子");
         assert!(parse_draft_issues("无\n没有问题").is_empty());
+    }
+
+    #[test]
+    fn 写前回答回写计划行按固定格式解析() {
+        let evs = vec!["甲把钥匙交给乙".to_string(), "乙夜里离开".to_string()];
+        let moods = json!(["1.甲：怀疑→放心", "2.甲：放心→担忧"]);
+        let raw = novel_task_line(7, "交接", &evs, &moods, "乙方消失", None);
+        let text = format!("解释一下\n{}\n多余", raw);
+        let out = parse_updated_plan_line(&text, 7).expect("parse plan line");
+        assert!(out.starts_with("第7章"));
+        assert!(out.contains("事件：1."));
+        assert!(out.contains("情绪：1."));
+        assert!(out.contains("钩子："));
     }
 
     #[test]
