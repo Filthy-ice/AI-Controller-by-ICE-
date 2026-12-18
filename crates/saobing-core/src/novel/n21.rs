@@ -530,6 +530,37 @@ fn validate_monotonic_nodes(nodes: &[Value], base_day: i64) -> Result<(), String
     Ok(())
 }
 
+fn parse_timeline_advance(text: &str) -> Option<i64> {
+    let re = Regex::new(r"时间推进\s*[=＝:：]\s*(-?\d+)").ok()?;
+    re.captures(text)
+        .and_then(|c| c.get(1))
+        .and_then(|m| m.as_str().parse::<i64>().ok())
+}
+
+fn apply_chapter_advance(nodes: &mut [Value], base_day: i64, advance: Option<i64>) {
+    let Some(adv) = advance.map(|x| x.max(0)) else { return };
+    let first_day = nodes
+        .iter()
+        .find(|n| n.get("status").and_then(Value::as_str).unwrap_or("actual") == "actual")
+        .map(|n| v_i64(n.get("day")));
+    let Some(first) = first_day else { return };
+    let expected = base_day + adv;
+    let delta = expected - first;
+    if delta == 0 {
+        return;
+    }
+    for n in nodes.iter_mut() {
+        let st = n.get("status").and_then(Value::as_str).unwrap_or("actual");
+        if st == "flashback" || st == "preview" {
+            continue;
+        }
+        let d = v_i64(n.get("day")) + delta;
+        if let Some(o) = n.as_object_mut() {
+            o.insert("day".to_string(), json!(d.max(1)));
+        }
+    }
+}
+
 /// 从一章正文提取/替换该章时间线节点，并更新当前故事时间。
 pub fn timeline_apply_chapter(name: &str, chapter: i64, body: &str) -> (bool, String) {
     if chapter <= 0 || body.trim().is_empty() {
@@ -562,14 +593,15 @@ pub fn timeline_apply_chapter(name: &str, chapter: i64, body: &str) -> (bool, St
     let base_q = format!(
         "下面是《{name}》已有时间线和第 {chapter} 章正文。请只提取本章最重要的时间线节点（最多 8 条）。\n\
 要求：\n\
+0. **第一行必须先写**：时间推进=X（X=本章开始距离【当前故事时间】过了多少天，整数）。换算必须按现实时间：同日=0；次日/第二天=1；几天按实际天数；一周=7；一个月=30；一年=365；十月怀胎≈280；孩子满月/周岁/上学/毕业/成年/年龄增长、人物长大多年、病情多年等必须按正文实际经过的月数/年数换算成天（1年≈365天），绝不能把几个月或十几年只写成几天/几十天；没有时间线索才写0或1。\n\
 1. 只记重要事件和会改变人物状态/关系/身份/地点的事，不要记闲聊和重复描写；\n\
-2. 本章必须从【当前故事时间】接着往后推进，**不能每章都重新从第2天开始**：正文里出现「次日/第二天/三天后/一周后/新的一天」等相对时间，必须按当前故事时间换算成绝对故事日；没有明确依据时默认同一天或顺延一天，不要乱跳；\n\
+2. 本章必须从【当前故事时间】接着往后推进，**不能每章都重新从起始日算**：正文里出现「次日/第二天/三天后/一周后/一个月后/几年后/新的一天」等时间，必须按当前故事时间 + 时间推进换算成绝对故事日；故事日=第X天必须等于「当前第{base_day}天 + 时间推进 + 本章内后续相对时间」；\n\
 3. 故事日只能是整数「第X天」，不要写日期或模糊词；普通推进不得早于当前第{base_day}天；章内普通推进后面节点不得比前面更早；\n\
 4. 普通回忆/倒叙在事件前加「【回忆】」，故事日可早于当前，但不改当前故事时间；如果剧情真的发生时间穿越/回到过去，在事件前加「【时间跳转】」并写跳到「第X天」——只在当前位置记录“回到第X天”，不要把节点插到前面；之后节点从跳到的日期继续；如果本章是序章/闪前/未来预告（发生在后面），事件前加「【闪前】」并把故事日写成未来那天，但当前故事时间不变，下一章可以回到起点继续；\n\
-5. **每条一行，必须带字段名，固定这 7 段，用全角竖线「｜」分隔，不要改字段名、不要少字段、不要 JSON**：\n\
+5. **每条节点一行，必须带字段名，固定这 7 段，用全角竖线「｜」分隔，不要改字段名、不要少字段、不要 JSON**：\n\
 故事日=第X天｜时段=清晨/上午/中午/下午/傍晚/夜里｜场次=数字｜地点=……｜人物=甲、乙｜事件=……（不超过60字）｜状态变化=人物：旧→新（多条用分号，没有写无）\n\
 6. 时段只写时段（如「傍晚」），场次只写数字（不要写成「第5章第1场」）；地点只写场所（不要把人物名/事件写进地点）；人物只写本场在场角色标准姓名、用顿号分隔（不要把地点/时间/事件写进人物）；\n\
-7. 本章没有任何值得记的重要节点，只输出「无」。\n\n\
+7. 本章没有任何值得记的重要节点，只输出第一行「时间推进=X」和下一行「无」。\n\n\
 【当前故事时间】\n{cur_txt}\n\n\
 【已有时间线（最近节点）】\n{}\n\n\
 【第 {chapter} 章正文】\n{}",
@@ -604,11 +636,13 @@ pub fn timeline_apply_chapter(name: &str, chapter: i64, body: &str) -> (bool, St
         }
         let text = r.text.trim().to_string();
         last_txt = text.clone();
-        let (nodes, saw_none) = parse_timeline_nodes(&text, chapter);
+        let adv = parse_timeline_advance(&text);
+        let (mut nodes, saw_none) = parse_timeline_nodes(&text, chapter);
         if nodes.is_empty() && !saw_none {
             last_err = "没按「字段名=值｜…」格式返回可解析节点".to_string();
             continue;
         }
+        apply_chapter_advance(&mut nodes, base_day, adv);
         if let Err(e) = validate_node_fields(&nodes) {
             last_err = e;
             continue;
@@ -1098,6 +1132,22 @@ mod timeline_tests {
         ]}));
         assert_eq!(tl["current"]["day"], 3);
         assert_eq!(tl["events"][1]["status"], "planned");
+    }
+
+    #[test]
+    fn 本章推进天数按现实换算校正节点() {
+        assert_eq!(parse_timeline_advance("时间推进=280\n故事日=第2天｜..."), Some(280));
+        let mut nodes = vec![
+            json!({"day": 2, "chapter": 10, "scene": 1, "status": "actual"}),
+            json!({"day": 3, "chapter": 10, "scene": 2, "status": "actual"}),
+        ];
+        apply_chapter_advance(&mut nodes, 100, Some(280));
+        assert_eq!(nodes[0]["day"], 380);
+        assert_eq!(nodes[1]["day"], 381);
+        let mut fb = vec![json!({"day": 5, "chapter": 10, "scene": 1, "status": "flashback"}), json!({"day": 2, "chapter": 10, "scene": 2, "status": "actual"})];
+        apply_chapter_advance(&mut fb, 10, Some(30));
+        assert_eq!(fb[0]["day"], 5);
+        assert_eq!(fb[1]["day"], 40);
     }
 
     #[test]

@@ -1,0 +1,22 @@
+{
+  "baseline": {
+    "change": "QCK-134",
+    "version": "v0.1",
+    "spec_hash": "3350750537364ba2eb7de8504490b25635e816e0ea9ebbb69ef8fc7fcacd1e67"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "时间线时间推进换算与节点日期校正",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n21.rs"
+      ]
+    }
+  ]
+}
