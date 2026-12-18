@@ -2262,6 +2262,25 @@ fn ask_blueprint(name: &str, draft: &str, idea: &str) -> Option<String> {
     }
 }
 
+fn ask_style(name: &str, data: &Value) -> Option<Value> {
+    let payload = json!({
+        "name": name,
+        "current": data["current"].as_str().unwrap_or(""),
+        "optimized": data["optimized"].as_str().unwrap_or(""),
+        "flaws": data["flaws"].clone(),
+    });
+    match ask_ui("style_profile", payload) {
+        Some(v) => {
+            if v == json!("cancel") || v["cancel"].as_bool().unwrap_or(false) {
+                None
+            } else {
+                Some(v)
+            }
+        }
+        None => None,
+    }
+}
+
 fn with_plan_timeline(name: &str, res: (bool, String)) -> (bool, String) {
     if !res.0 {
         return res;
@@ -2524,7 +2543,8 @@ fn novel_job(p: &Value) -> Value {
                 if port == 0 {
                     (false, "没有可用的文本模型服务：先在模型服务页起一个".into())
                 } else {
-                    novel::novel_style_profile_gen(&name, &mut prog)
+                    let style_cb = |data: &Value| ask_style(&name, data);
+                    novel::novel_style_profile_confirm(&name, &mut prog, Some(&style_cb))
                 }
             }
             "fsbackfill" => novel::novel_foreshadow_backfill(&name, a["lo"].as_str().unwrap_or(""), a["hi"].as_str().unwrap_or(""), &mut prog, &stop),
@@ -2533,13 +2553,21 @@ fn novel_job(p: &Value) -> Value {
                 let nm = a["name"].as_str().filter(|s| !s.is_empty());
                 let idea = a["idea"].as_str().unwrap_or("");
                 let bp_cb = |draft: &str, idea2: &str| ask_blueprint(&name, draft, idea2);
-                let (oke, msge) = novel::novel_import(path, nm, &mut prog, &stop, a["memory"].as_bool().unwrap_or(true), a["reread"].as_bool().unwrap_or(false), a["genre"].as_str().unwrap_or(""), a["cont"].as_bool().unwrap_or(true), idea, Some(&bp_cb));
-                if oke && a["styleprofile"].as_bool().unwrap_or(false) {
-                    let (ok2, msg2) = novel::novel_style_profile_gen(&name, &mut prog);
-                    (true, format!("{msge}\n{}", if ok2 { msg2 } else { format!("⚠ 文笔格式：{msg2}") }))
-                } else {
-                    (oke, msge)
-                }
+                let style_cb = |data: &Value| ask_style(&name, data);
+                novel::novel_import(
+                    path,
+                    nm,
+                    &mut prog,
+                    &stop,
+                    a["memory"].as_bool().unwrap_or(true),
+                    a["reread"].as_bool().unwrap_or(false),
+                    a["genre"].as_str().unwrap_or(""),
+                    a["cont"].as_bool().unwrap_or(true),
+                    idea,
+                    Some(&bp_cb),
+                    a["styleprofile"].as_bool().unwrap_or(true),
+                    Some(&style_cb),
+                )
             }
             "tidy" => {
                 let paths2: Vec<PathBuf> = a["paths"].as_array().map(|arr| arr.iter().filter_map(|x| x.as_str()).map(PathBuf::from).collect()).unwrap_or_default();

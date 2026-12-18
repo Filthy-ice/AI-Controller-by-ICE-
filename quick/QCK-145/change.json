@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "id": "QCK-145",
+  "title": "导入先提取原文笔与优化版并弹窗编辑选用后注入大纲计划",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-18T21:09:15+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-18T21:09:19+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-18T21:09:19+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-18T21:09:20+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "0da4caafcee0a0b3a2d7a255e5eaf50f465a4f0178b7a88e54ff859a92f3c63d",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 用户要求导入先提取原文笔与优化版弹窗编辑选用并用于排大纲",
+        "at": "2026-12-18T21:09:20+00:00",
+        "snapshot": "approvals/v0.1-0da4caafcee0a0b3a2d7a255e5eaf50f465a4f0178b7a88e54ff859a92f3c63d.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-18T21:09:20+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-145",
+        "version": "v0.1",
+        "spec_hash": "0da4caafcee0a0b3a2d7a255e5eaf50f465a4f0178b7a88e54ff859a92f3c63d"
+      }
+    },
+    {
+      "at": "2026-12-18T21:09:26+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-145",
+        "version": "v0.1",
+        "spec_hash": "0da4caafcee0a0b3a2d7a255e5eaf50f465a4f0178b7a88e54ff859a92f3c63d"
+      }
+    },
+    {
+      "at": "2026-12-18T21:09:27+00:00",
+      "action": "seal-plan",
+      "detail": "7e13128835f5aae8e2834cd16de8009fcceded82b87e84bf4bec545fe8d7c0ec"
+    },
+    {
+      "at": "2026-12-18T21:09:27+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-18T21:09:27+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-18T21:09:57+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-18T21:09:58+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-18T21:09:59+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-18T21:09:59+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收",
+        "baseline": {
+          "change": "QCK-145",
+          "version": "v0.1",
+          "spec_hash": "0da4caafcee0a0b3a2d7a255e5eaf50f465a4f0178b7a88e54ff859a92f3c63d"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "0da4caafcee0a0b3a2d7a255e5eaf50f465a4f0178b7a88e54ff859a92f3c63d",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 用户要求导入先提取原文笔与优化版弹窗编辑选用并用于排大纲",
+    "at": "2026-12-18T21:09:20+00:00",
+    "snapshot": "approvals/v0.1-0da4caafcee0a0b3a2d7a255e5eaf50f465a4f0178b7a88e54ff859a92f3c63d.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "7e13128835f5aae8e2834cd16de8009fcceded82b87e84bf4bec545fe8d7c0ec",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-18T21:09:59+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收",
+    "baseline": {
+      "change": "QCK-145",
+      "version": "v0.1",
+      "spec_hash": "0da4caafcee0a0b3a2d7a255e5eaf50f465a4f0178b7a88e54ff859a92f3c63d"
+    }
+  }
+}

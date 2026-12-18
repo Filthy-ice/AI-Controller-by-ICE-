@@ -1,0 +1,30 @@
+{
+  "baseline": {
+    "change": "QCK-145",
+    "version": "v0.1",
+    "spec_hash": "0da4caafcee0a0b3a2d7a255e5eaf50f465a4f0178b7a88e54ff859a92f3c63d"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "导入文笔提取对照编辑选用并注入大纲计划",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n10.rs",
+        "crates/saobing-core/src/novel/n08.rs",
+        "crates/saobing-core/src/novel/n06.rs",
+        "crates/saobing-core/src/novel/n04.rs",
+        "crates/saobing-core/src/novel/n05.rs",
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/dialog.js",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

@@ -153,3 +153,4 @@
 | [QCK-142](../quick/QCK-142/spec.md) | v0.1 | ACCEPTED | 剧情摘要按5章分层滚动归档并保护伏笔与其他事实 |
 | [QCK-143](../quick/QCK-143/spec.md) | v0.1 | ACCEPTED | 修复时间线长跨度天数换算并让图顶部显示故事日 |
 | [QCK-144](../quick/QCK-144/spec.md) | v0.1 | ACCEPTED | 时间线补齐到全书总章数并恢复章节号与第几年第几天 |
+| [QCK-145](../quick/QCK-145/spec.md) | v0.1 | ACCEPTED | 导入先提取原文笔与优化版并弹窗编辑选用后注入大纲计划 |

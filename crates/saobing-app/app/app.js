@@ -2546,6 +2546,29 @@ async function handleNovelAsk(ask) {
       } else {
         answer = res;
       }
+    } else if (k === 'style_profile') {
+      const cur = String(pl.current || '');
+      const opt = String(pl.optimized || '');
+      const flaws = Array.isArray(pl.flaws) ? pl.flaws : [];
+      const flawsHtml = flaws.length
+        ? `<details class="muted small"><summary>模型指出的原书文笔缺点（${flaws.length} 条）</summary><ul>${flaws.map((x) => `<li>${esc(String(x || ''))}</li>`).join('')}</ul></details>`
+        : '';
+      const html = `<p class="muted small">导入时先从原书切出的章节里提取了原文笔，并生成了一份优化版。左右两边都可以直接改；点「用原文笔」或「用优化后的文笔」，软件就保存你点的那一边编辑框里的当前内容，之后排大纲/计划、写章都会按它来。</p>` +
+        flawsHtml +
+        `<div class="style-split">` +
+        `<div class="style-col"><div class="style-col-title">原文笔（可编辑）</div><textarea id="style_orig" rows="18"></textarea><div id="style_orig_seed" hidden>${esc(cur)}</div></div>` +
+        `<div class="style-col"><div class="style-col-title">优化后的文笔（可编辑）</div><textarea id="style_opt" rows="18"></textarea><div id="style_opt_seed" hidden>${esc(opt)}</div></div>` +
+        `</div>`;
+      const res = await modal(`原书文笔 ·《${pl.name || curBook || ''}》`, html, [
+        { label: '取消', value: 'cancel', cls: 'btn-ghost' },
+        { label: '用原文笔', collectKind: 'style_orig', cls: 'btn-ghost' },
+        { label: '用优化后的文笔', collectKind: 'style_opt', cls: 'btn-primary' },
+      ], { width: 1120, height: 840 });
+      if (res === null || res === undefined || res === 'cancel' || res.cancel) {
+        answer = { cancel: true };
+      } else {
+        answer = res;
+      }
     } else if (k === 'blueprint') {
       const draft = String(pl.draft || '');
       const idea = String(pl.idea || '').trim();
@@ -2848,7 +2871,7 @@ async function onNvNewImport(act) {
       { key: 'idea', label: '续写想法（随便写：谁和谁结婚、孩子叫什么、谁引导谁、最终结局…可留空；模型会结合原书补全，生成前给你确认续写蓝图，可跳过）', type: 'textarea', rows: 4 },
       { key: 'memory', label: '导入时让模型逐章读一遍（推荐）', type: 'check', value: true },
       { key: 'cont', label: '导入后 AI 规划后续（由模型判断是否已完结；已完结就不排后续；不勾＝只反推已有记忆，大纲以后手动补）', type: 'check', value: true },
-      { key: 'styleprofile', label: '导入后总结文笔格式（写章自动按这本书的分段/断句）', type: 'check', value: true },
+      { key: 'styleprofile', label: '导入时先提取原文笔并生成优化版，弹窗对照编辑后选用（之后排大纲/写章都按它）', type: 'check', value: true },
     ]);
     if (!f || !f.path) return;
     const nm = f.name || f.path.split('/').pop().replace(/\.[^.]+$/, '');

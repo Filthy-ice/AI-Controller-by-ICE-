@@ -144,6 +144,11 @@ function collect(kind) {
     const el = body.querySelector('#bp_edit');
     return { text: el ? el.value : '' };
   }
+  if (kind === 'style_orig' || kind === 'style_opt') {
+    const original = kind === 'style_orig';
+    const el = body.querySelector(original ? '#style_orig' : '#style_opt');
+    return { choice: original ? 'original' : 'optimized', text: el ? el.value : '' };
+  }
   if (kind === 'remote_model') {
     const out = {};
     body.querySelectorAll('input[id^="rm_"], select[id^="rm_"], textarea[id^="rm_"]').forEach((el) => {
@@ -852,6 +857,14 @@ async function boot() {
     draftEdit.value = draftSeed.textContent || '';
     draftSeed.remove();
   }
+  [['style_orig', 'style_orig_seed'], ['style_opt', 'style_opt_seed']].forEach(([tid, sid]) => {
+    const ta = $('dlg-body').querySelector('#' + tid);
+    const seed = $('dlg-body').querySelector('#' + sid);
+    if (ta && seed) {
+      ta.value = seed.textContent || '';
+      seed.remove();
+    }
+  });
   const btns = $('dlg-btns');
   const btnList = d.buttons || [];
   if (!btnList.length) btns.style.display = 'none';

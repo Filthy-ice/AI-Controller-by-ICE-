@@ -1216,6 +1216,8 @@ pub fn novel_import(
     cont: bool,
     author_idea: &str,
     blueprint_cb: Option<BlueprintCb>,
+    styleprofile: bool,
+    style_cb: Option<StyleCb>,
 ) -> (bool, String) {
     if !Path::new(path).is_file() {
         return (false, format!("没有 {} 这个文件", path));
@@ -1361,15 +1363,27 @@ pub fn novel_import(
         }
     }
     let srv_on = cur_port() != 0;
+    let mut style_msg = String::new();
+    if styleprofile && srv_on {
+        let (sok, smsg) = {
+            let mut sprite = |st: &str, pc: f64| progress(st, 0.011 + 0.035 * pc.clamp(0.0, 1.0));
+            novel_style_profile_confirm(&name, &mut sprite, style_cb)
+        };
+        if !sok && smsg.contains("已取消") {
+            return (false, format!("{}{}", smsg, drop_half()));
+        }
+        style_msg = if sok { format!("\n{}", smsg) } else { format!("\n⚠ 文笔格式：{}", smsg) };
+    }
     if !(memory && srv_on) {
         let msg = format!(
-            "《{}》导入完成：{} 字 → {} 章（按{}切），在 {}\n{}",
+            "《{}》导入完成：{} 字 → {} 章（按{}切），在 {}\n{}{}",
             name,
             ch_len(&text),
             parts.len(),
             style_or,
             d.display(),
-            if !srv_on { ph } else { "没让模型生成记忆（没指定服务）" }
+            if !srv_on { ph } else { "没让模型生成记忆（没指定服务）" },
+            style_msg
         );
         let _ = std::fs::remove_file(d.join(".导入中"));
         return (true, _with_cast_in_import(&name, path, msg, progress, stop, genre));
@@ -1414,7 +1428,7 @@ pub fn novel_import(
             sb_msg = m;
         }
         let mut msg0 = format!(
-            "《{}》导入完成：{} 字 → {} 章（按{}切），在 {}\n长期记忆：{}{}\n{}",
+            "《{}》导入完成：{} 字 → {} 章（按{}切），在 {}\n长期记忆：{}{}\n{}{}",
             name,
             ch_len(&text),
             parts.len(),
@@ -1422,7 +1436,8 @@ pub fn novel_import(
             d.display(),
             msg,
             if ok { String::new() } else { "\n卡里先放着占位说明，可以点「重压记忆」再来一次".to_string() },
-            smsg
+            smsg,
+            style_msg
         );
         if !sb_msg.is_empty() {
             msg0.push_str(&format!("\n场景表：{}", sb_msg));
@@ -1446,13 +1461,14 @@ pub fn novel_import(
         &format!("《{}》导入后交给模型重读：{}", name, if ok { "成功" } else { "有缺" }),
     );
     let msg0 = format!(
-        "《{}》导入完成：{} 字 → {} 章（按{}切），在 {}\n{}",
+        "《{}》导入完成：{} 字 → {} 章（按{}切），在 {}\n{}{}",
         name,
         ch_len(&text),
         parts.len(),
         style_or,
         d.display(),
-        msg
+        msg,
+        style_msg
     );
     let _ = std::fs::remove_file(d.join(".导入中"));
     (true, _with_cast_in_import(&name, path, msg0, progress, stop, genre))

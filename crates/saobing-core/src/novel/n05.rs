@@ -539,6 +539,7 @@ pub fn novel_detail_volume(
             ],
         )
     };
+    let q = format!("{}{}", novel_style_prompt_block(name), q);
     let max_tokens = MAX_OUT.min(6144 + THINK_TOKENS);
     let r = match chat_opt_auto(&q, SYS_PROMPT, max_tokens, 0.6, Some(true), None, None, None) {
         Ok(r) => r,

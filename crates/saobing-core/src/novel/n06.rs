@@ -328,6 +328,7 @@ pub fn novel_extend_outline(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
             ("total_rule", total_rule),
         ],
     );
+    let prompt = format!("{}{}", novel_style_prompt_block(name), prompt);
     let r = match chat_opt_auto(&prompt, SYS_PROMPT, MAX_OUT.min(3072 + THINK_TOKENS), 0.7, Some(true), None, None, None) {
         Ok(r) => r,
         Err(e) => return (false, format!("模型调用失败：{}", e)),
@@ -1199,6 +1200,7 @@ pub fn generate_plan_from_blueprint(
             ("plan_fmt", plan_fmt),
         ],
     );
+    let prompt = format!("{}{}", novel_style_prompt_block(name), prompt);
     progress("正在按续写蓝图排大纲与章节计划…", 0.3);
     let r = chat_semantic_auto(&prompt, SYS_PROMPT, MAX_OUT, 0.5)
         .map_err(|e| format!("模型调用失败：{}", e))?;

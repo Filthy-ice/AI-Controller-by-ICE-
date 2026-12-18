@@ -440,6 +440,7 @@ pub fn novel_calibrate_plan(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
             ("future_rows", lst),
         ],
     );
+    let q = format!("{}{}", novel_style_prompt_block(name), q);
     let r = match chat_opt_auto(
         &q,
         SYS_PROMPT,

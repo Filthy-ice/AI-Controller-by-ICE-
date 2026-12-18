@@ -336,6 +336,25 @@ pub fn novel_style_para_rules(name: &str) -> String {
 
 // ---------------------------------------------------------------- 文笔格式
 
+/// 本书当前保存的文笔格式文本（文笔格式.md）；没有则返回空串。
+pub fn novel_style_text(name: &str) -> String {
+    let p = _novel_dir(name).join(NOVEL_STYLE_FILE);
+    if p.is_file() { _read(&p).trim().to_string() } else { String::new() }
+}
+
+/// 排大纲/章节计划时注入的本书文笔块；没有文笔格式时返回空串。
+pub fn novel_style_prompt_block(name: &str) -> String {
+    let t = novel_style_text(name);
+    if t.is_empty() {
+        String::new()
+    } else {
+        format!("【本书文笔格式（作者已确认；排大纲/章节计划的用词、句长、节奏也按这份来，不要改成通用模板）】\n{}\n\n", t)
+    }
+}
+
+/// 文笔确认弹窗回调：参数是 propose 的 data（current/optimized/flaws），返回 {choice:"original"|"optimized", text:"编辑后的内容"}；None=取消。
+pub type StyleCb<'a> = &'a dyn Fn(&Value) -> Option<Value>;
+
 /// 旧版 `novel_style_profile_propose`：读最近几章，产出三段，不写盘。→ (ok, data, msg)。
 pub fn novel_style_profile_propose(
     name: &str,
@@ -449,9 +468,17 @@ pub fn novel_style_profile_propose(
             para_len, max_para, optimized
         );
     }
+    let current_final = if current.trim().is_empty() {
+        format!(
+            "分段：段均约 {:.0} 字（最长 {} 字），碎段占比 {:.0}%\n句子：句均约 {:.1} 字\n统计来自最近章节样本 {} 字（模型没单独写出文字版原文笔，可直接在这份统计上补充/修改）",
+            para_len, max_para, short_para * 100.0, sent_len, ch_len(&sample)
+        )
+    } else {
+        current
+    };
     let data = json!({
         "stats": st,
-        "current": current,
+        "current": current_final,
         "flaws": flaws,
         "optimized": optimized,
         "sample_chars": ch_len(&sample)
@@ -464,24 +491,69 @@ pub fn novel_style_profile_propose(
     )
 }
 
-/// 旧版 `novel_style_profile_apply`：把优化后的文笔格式写进 <书>/文笔格式.md。
-pub fn novel_style_profile_apply(name: &str, optimized: &str) -> (bool, String) {
-    let optimized = optimized.trim();
-    if optimized.is_empty() {
-        return (false, "优化后的文笔格式是空的，没写".to_string());
+/// 按作者选用的原文笔/优化版（内容为作者编辑后的文本）写进 <书>/文笔格式.md。
+pub fn novel_style_profile_apply_chosen(name: &str, choice: &str, text: &str) -> (bool, String) {
+    let text = text.trim();
+    if text.is_empty() {
+        return (false, "所选的文笔内容是空的，没写".to_string());
     }
     let path = _novel_dir(name).join(NOVEL_STYLE_FILE);
-    let head = "# 文笔格式（优化版；每次写章/改章/润色自动注入，你可以直接改）\n\n\
-## 写作规范（优化后的文笔格式）\n";
-    let _ = _write(&path, &format!("{}{}\n", head, optimized));
+    if path.is_file() {
+        let bak_dir = _novel_dir(name).join("回收站/修改前/记忆卡");
+        let _ = std::fs::create_dir_all(&bak_dir);
+        let ts = stamp_short();
+        let _ = std::fs::copy(&path, bak_dir.join(format!("文笔格式.{}.md", ts)));
+    }
+    let (label, head) = if choice == "original" {
+        ("原文笔", "# 文笔格式（原文笔；每次写章/改章/润色自动注入，你可以直接改）\n\n## 写作规范（原文文笔格式）\n")
+    } else {
+        ("优化版", "# 文笔格式（优化版；每次写章/改章/润色自动注入，你可以直接改）\n\n## 写作规范（优化后的文笔格式）\n")
+    };
+    let _ = _write(&path, &format!("{}{}\n", head, text));
     act_log(
         "小说工坊",
-        &format!("《{}》应用文笔格式（优化版）→ {}", name, path.display()),
+        &format!("《{}》应用文笔格式（{}）→ {}", name, label, path.display()),
     );
     (
         true,
-        format!("已应用优化后的文笔格式：{}（下一章起生效）", path.display()),
+        format!("已应用{}文笔格式：{}（排大纲和写章都会按它来）", label, path.display()),
     )
+}
+
+/// 旧版 `novel_style_profile_apply`：把优化后的文笔格式写进 <书>/文笔格式.md。
+pub fn novel_style_profile_apply(name: &str, optimized: &str) -> (bool, String) {
+    novel_style_profile_apply_chosen(name, "optimized", optimized)
+}
+
+/// 生成原书文笔 + 优化版，弹窗让作者对照编辑并选用（cb=None 时兼容旧行为直接用优化版）。
+pub fn novel_style_profile_confirm(
+    name: &str,
+    progress: &mut dyn FnMut(&str, f64),
+    cb: Option<StyleCb>,
+) -> (bool, String) {
+    let (ok, data, msg) = novel_style_profile_propose(name, progress);
+    if !ok {
+        return (false, msg);
+    }
+    let data = data.unwrap_or_else(|| json!({}));
+    let (choice, text) = if let Some(cb) = cb {
+        let Some(ans) = cb(&data) else {
+            return (false, "已取消：文笔格式没确认，没有写盘".to_string());
+        };
+        let choice = ans.get("choice").and_then(|v| v.as_str()).unwrap_or("optimized").to_string();
+        let text = ans.get("text").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+        if text.is_empty() {
+            return (false, "已取消：所选的文笔内容是空的，没有写盘".to_string());
+        }
+        (choice, text)
+    } else {
+        let opt = data.get("optimized").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+        if opt.is_empty() {
+            return (false, "优化后的文笔格式是空的，没写".to_string());
+        }
+        ("optimized".to_string(), opt)
+    };
+    novel_style_profile_apply_chosen(name, &choice, &text)
 }
 
 /// 旧版 `novel_style_profile_gen`：兼容旧调用：propose + 直接应用优化版。
@@ -489,17 +561,7 @@ pub fn novel_style_profile_gen(
     name: &str,
     progress: &mut dyn FnMut(&str, f64),
 ) -> (bool, String) {
-    let (ok, data, msg) = novel_style_profile_propose(name, progress);
-    if !ok {
-        return (false, msg);
-    }
-    let optimized = data
-        .as_ref()
-        .and_then(|d| d.get("optimized"))
-        .and_then(|v| v.as_str())
-        .unwrap_or("")
-        .to_string();
-    novel_style_profile_apply(name, &optimized)
+    novel_style_profile_confirm(name, progress, None)
 }
 
 // ---------------------------------------------------------------- 写前核对报数
