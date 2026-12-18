@@ -130,3 +130,4 @@
 | [QCK-119](../quick/QCK-119/spec.md) | v0.1 | ACCEPTED | 任务失败时进度条显示红色渐变 |
 | [QCK-120](../quick/QCK-120/spec.md) | v0.1 | ACCEPTED | 修复草稿弹窗canRevise变量初始化顺序错误 |
 | [QCK-121](../quick/QCK-121/spec.md) | v0.1 | ACCEPTED | 草稿弹窗显式写入草稿文本并固定左栏宽度 |
+| [QCK-122](../quick/QCK-122/spec.md) | v0.1 | ACCEPTED | 草稿只改一轮且作者手动修改优先保留 |

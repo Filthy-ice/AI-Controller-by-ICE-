@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-122",
+    "version": "v0.1",
+    "spec_hash": "db514aa5056a72291c0f984c5d0f7b07742857094275230e45a2493867136f23"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "草稿改一轮上限与作者手动修改优先",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-core/src/novel/n14.rs"
+      ]
+    }
+  ]
+}
