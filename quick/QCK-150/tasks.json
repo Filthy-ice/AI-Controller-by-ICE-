@@ -1,0 +1,21 @@
+{
+  "baseline": {
+    "change": "QCK-150",
+    "version": "v0.1",
+    "spec_hash": "6f1b99769c5f8af812d74c954b803d2640dab0bbf75dbaf6f3a6a664c412bb44"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "排大纲输出校验与重试",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06.rs"
+      ]
+    }
+  ]
+}

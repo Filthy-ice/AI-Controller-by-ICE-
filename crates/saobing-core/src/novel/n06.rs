@@ -1257,15 +1257,58 @@ pub fn generate_plan_from_blueprint(
     );
     let prompt = format!("{}{}{}", novel_style_prompt_block(name), plan_mode, prompt);
     progress("正在按续写蓝图排大纲与章节计划…", 0.3);
-    let r = chat_semantic_auto(&prompt, SYS_PROMPT, MAX_OUT, 0.5)
-        .map_err(|e| format!("模型调用失败：{}", e))?;
-    if r.think_only || r.text.trim().is_empty() {
-        return Err(format!(
-            "模型没写出大纲（{}）",
-            novel_blank_reason(&r)
-        ));
+    let mut out = String::new();
+    let mut last_err = String::new();
+    for attempt in 0..2 {
+        let ask = if attempt == 0 {
+            prompt.clone()
+        } else {
+            format!(
+                "{}\n\n【上一次输出不合格：{}】请重新输出完整的【全书计划】和【章节计划】两段；章节计划必须从第 {} 章起，每章一行可解析的任务单行（「第N章 章名｜事件：…｜情绪：…｜钩子：…」），至少要有第 {} 章这一行；不要只写全书计划，也不能中途截断。",
+                prompt, last_err, start_no, start_no
+            )
+        };
+        let r = match chat_semantic_auto(&ask, SYS_PROMPT, MAX_OUT, 0.5) {
+            Ok(r) => r,
+            Err(e) => return Err(format!("模型调用失败：{}", e)),
+        };
+        if r.think_only || r.text.trim().is_empty() {
+            last_err = format!("模型没写出大纲（{}）", novel_blank_reason(&r));
+            continue;
+        }
+        if r.finish == "length" {
+            last_err = format!("输出到上限被截断（finish=length，{} token）", r.tokens);
+            continue;
+        }
+        let text = r.text.trim().to_string();
+        let sec_chk = sections(&text, &["全书计划", "章节计划"]);
+        let mut pm_chk = sec_chk.get("全书计划").cloned().unwrap_or_default();
+        if let Some(t) = forced_total {
+            let re_total = Regex::new(r"(?m)^(\s*总章数[:：])\s*\d+").unwrap();
+            if re_total.is_match(&pm_chk) {
+                pm_chk = re_total.replace(&pm_chk, format!("${{1}}{}", t)).into_owned();
+            } else {
+                pm_chk = format!("总章数：{}\n{}", t, pm_chk);
+            }
+        }
+        let cm_chk = sec_chk.get("章节计划").cloned().unwrap_or_default();
+        if pm_chk.trim().is_empty() || cm_chk.trim().is_empty() {
+            last_err = "缺少【全书计划】或【章节计划】段".to_string();
+            continue;
+        }
+        let test_cl = novel_plan_clean(&pm_chk, &cm_chk, floor_no);
+        let lines_ok = test_cl["lines"].as_array().map(|a| !a.is_empty()).unwrap_or(false);
+        if !lines_ok {
+            last_err = format!("没有可解析的章节计划行（必须从第 {} 章起逐章一行）", start_no);
+            continue;
+        }
+        out = text;
+        break;
     }
-    let sec = sections(&r.text, &["全书计划", "章节计划"]);
+    if out.is_empty() {
+        return Err(if last_err.is_empty() { "模型没交出可用的全书计划/章节计划".to_string() } else { last_err });
+    }
+    let sec = sections(&out, &["全书计划", "章节计划"]);
     let mut pm_str = sec.get("全书计划").cloned().unwrap_or_default();
     if let Some(t) = forced_total {
         let re_total = Regex::new(r"(?m)^(\s*总章数[:：])\s*\d+").unwrap();
