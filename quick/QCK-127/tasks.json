@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-127",
+    "version": "v0.1",
+    "spec_hash": "a05a718e25df2cef66296f06fa76d235cc0be26927fc33d81862f9d19cc66ef5"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "作者回答贯穿整章模型调用与递归重写",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n14.rs",
+        "crates/saobing-core/src/novel/n15.rs"
+      ]
+    }
+  ]
+}

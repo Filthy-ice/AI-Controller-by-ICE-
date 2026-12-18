@@ -1310,7 +1310,7 @@ pub fn novel_fix_sex_slip(
 }
 
 /// 旧版 `novel_fact_audit`：整章正文和整张人物状态卡一起交给模型查事实一致性 → (有无矛盾, 一句为什么)。
-pub fn novel_fact_audit(body: &str, state_text: &str) -> (bool, String) {
+pub fn novel_fact_audit(body: &str, state_text: &str, author_answers: &str) -> (bool, String) {
     let null = Value::Null;
 
     if body.trim().is_empty() || state_text.trim().is_empty() || cur_port() == 0 {
@@ -1353,6 +1353,10 @@ pub fn novel_fact_audit(body: &str, state_text: &str) -> (bool, String) {
 【人物状态卡】\n",
     );
     q.push_str(state_text);
+    if !author_answers.trim().is_empty() {
+        q.push_str("\n\n【作者已确认的口径（比状态卡/旧计划优先；正文与这些口径冲突才算矛盾，不能拿旧状态卡把它们反过来判错）】\n");
+        q.push_str(author_answers.trim());
+    }
     q.push_str("\n\n【本章正文】\n");
     q.push_str(body);
     q.push('\n');

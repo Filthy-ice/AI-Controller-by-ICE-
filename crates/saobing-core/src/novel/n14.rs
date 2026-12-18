@@ -721,6 +721,7 @@ fn revise_chapter_draft(
     note: &str,
     rows: &[Value],
     hook: &str,
+    author_answers: &str,
 ) -> String {
     let (k, rows_txt) = draft_scenes_text(rows, hook);
     let prob = if problems.trim().is_empty() {
@@ -733,10 +734,12 @@ fn revise_chapter_draft(
 **当前草稿里作者手动改过或已经拍板的内容优先级最高，必须保留；如果某个问题/口径和当前草稿里作者已改好的内容冲突，以当前草稿为准，只修仍未解决的部分，不要把内容恢复成旧版或分场表原样。**\n\
 只输出修改后的完整分场草稿，仍然严格以「第1场：」开头依次写到「第{}场：」，共 {} 场，每场一段；不要解释，不要写正文。\n\n\
 【必须修改的问题/口径（与作者当前草稿冲突的地方以当前草稿为准）】\n{prob}\n\n\
+【作者已确认的口径（整章全程必须遵守；旧计划/旧分场表冲突以这里为准）】\n{}\n\n\
 【本章要求】\n{}\n\n\
 【本章分场表（仅作补漏参考）】\n{rows_txt}\n\n\
 【当前草稿（作者手动修改优先）】\n{}",
         k, k,
+        if author_answers.trim().is_empty() { "（无）" } else { author_answers.trim() },
         if note.trim().is_empty() { "按大纲自然推进" } else { note.trim() },
         tchars(draft, 8000)
     );
@@ -771,7 +774,7 @@ pub fn _novel_write_chapter(
     revise: Option<&dyn Fn(&[Value]) -> Option<Vec<Value>>>,
     draft_review: Option<&dyn Fn(&Value) -> Option<Value>>,
 ) -> (bool, String) {
-    write_chapter_impl(name, note, words, progress, hint, style_ref, stop, confirm, ask, revise, draft_review, None)
+    write_chapter_impl(name, note, words, progress, hint, style_ref, stop, confirm, ask, revise, draft_review, None, "")
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -788,7 +791,9 @@ fn write_chapter_impl(
     revise: Option<&dyn Fn(&[Value]) -> Option<Vec<Value>>>,
     draft_review: Option<&dyn Fn(&Value) -> Option<Value>>,
     draft_seed: Option<&str>,
+    carried_answers: &str,
 ) -> (bool, String) {
+    let mut author_blk = carried_answers.trim().to_string();
     if stop() {
         return (false, "已中断，本章没有保存".to_string());
     }
@@ -939,7 +944,6 @@ fn write_chapter_impl(
     // 写前问一句（12-12 他提的）：模型把这一章拿不准的地方提出来，作者当面答，
     // 答完拼成【作者已确认的口径】注进提示词。没给 ask（别的调用方、回归夹具）就跳过，
     // 行为跟没这个功能一模一样；下面那两次整章重写带着 hint，也不会再问第二遍。
-    let mut ask_blk = String::new();
     if ask.is_some() && hint.is_empty() {
         let found: Vec<String> = [_cs_why.clone(), _pf_why.clone()]
             .into_iter()
@@ -1050,12 +1054,11 @@ fn write_chapter_impl(
                     );
                 }
             }
-            ask_blk = format!(
-                "\n\n【作者刚确认的口径·比计划和本章要求都高】\n\
-下面每一条都是你写这一章之前拿不准、作者当面答过的。正文按这个写；\
-上面【人物当前状态】和【大纲里这一章的计划】里跟它冲突的说法，以这里为准。\n{}\n",
-                lines.join("\n")
-            );
+            let raw = lines.join("\n");
+            if !author_blk.is_empty() {
+                author_blk.push_str("\n\n");
+            }
+            author_blk.push_str(&raw);
             // 写前回答和写进卡的条目都可能改过人物状态；重读一次，后续提示词用最新卡。
             c["人物状态"] = json!(_read(&_novel_dir(name).join("人物状态.md")));
             let _ = &to_card;
@@ -1339,6 +1342,14 @@ fn write_chapter_impl(
         "7. ".to_string()
     };
     let words_cap = (words as f64 * WORDS_SLACK) as u64;
+    let author_prompt_blk = if author_blk.trim().is_empty() {
+        String::new()
+    } else {
+        format!(
+            "\n\n【作者已确认的口径（整章全程必须遵守·比旧计划和状态卡高）】\n{}\n",
+            author_blk.trim()
+        )
+    };
     let prompt = crate::prompts::render(
         &crate::novel::novel_root(),
         "write_chapter",
@@ -1361,7 +1372,7 @@ fn write_chapter_impl(
             ("outline_hint", outline_hint.clone()),
             ("cs_block", cs_blk),
             ("scene_block", scene_blk.clone()),
-            ("ask_block", ask_blk),
+            ("ask_block", author_prompt_blk),
             ("note_block", note_blk),
             ("refs", ref_block),
             ("names", names_blk),
@@ -1730,12 +1741,12 @@ fn write_chapter_impl(
     if stop() {
         return (false, "已中断，本章没有保存".to_string());
     }
-    let draft_ctx = prompt.splitn(2, "写作规则：").next().unwrap_or("").to_string();
+    let mut draft_ctx = prompt.splitn(2, "写作规则：").next().unwrap_or("").to_string();
     let mut draft_full = if let Some(seed) = draft_seed {
         let seed = seed.to_string();
         if !hint.trim().is_empty() && !seed.trim().is_empty() {
             progress(&phase_stage("draft_revise", &format!("第 {} 章：正在按修改口径改分场草稿…", n)), 0.65);
-            revise_chapter_draft(name, n, &seed, hint, note, &rows, &hook_last)
+            revise_chapter_draft(name, n, &seed, hint, note, &rows, &hook_last, &author_blk)
         } else {
             seed
         }
@@ -1807,26 +1818,42 @@ fn write_chapter_impl(
                     .cloned()
                     .unwrap_or_default();
                 write_kept_draft_answers(name, n, &issues, &answers);
+                // 草稿问题的所有已选/自写口径都进入整章“作者已确认口径”，后续改稿/复核/正文/验收都带着。
+                let qa_pairs: Vec<(String, String)> = issues
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(i, d)| {
+                        let chosen = draft_answer_text(d, answers.get(i));
+                        if chosen.is_empty() {
+                            None
+                        } else {
+                            Some((
+                                d.get("text").and_then(Value::as_str).unwrap_or("").to_string(),
+                                chosen,
+                            ))
+                        }
+                    })
+                    .collect();
+                if !qa_pairs.is_empty() {
+                    let raw = qa_pairs
+                        .iter()
+                        .enumerate()
+                        .map(|(i, (q, a))| format!("{}. 问：{}\n   答：{}", i + 1, q, a))
+                        .collect::<Vec<_>>()
+                        .join("\n");
+                    let blk = format!("\n\n【作者对草稿问题的回答（已确认，必须遵守）】\n{}\n", raw);
+                    if !author_blk.is_empty() {
+                        author_blk.push_str("\n\n");
+                    }
+                    author_blk.push_str(&raw);
+                    draft_ctx.push_str(&blk);
+                    draft_hint.push_str(&blk);
+                }
                 if action == "revise" {
                     if !edited.is_empty() && edited != cur {
                         cur = edited;
                     }
                     // 草稿问题回答也回写到章节计划，后续正文/验收以新计划为准。
-                    let qa_pairs: Vec<(String, String)> = issues
-                        .iter()
-                        .enumerate()
-                        .filter_map(|(i, d)| {
-                            let chosen = draft_answer_text(d, answers.get(i));
-                            if chosen.is_empty() {
-                                None
-                            } else {
-                                Some((
-                                    d.get("text").and_then(Value::as_str).unwrap_or("").to_string(),
-                                    chosen,
-                                ))
-                            }
-                        })
-                        .collect();
                     if !qa_pairs.is_empty() {
                         progress(
                             &phase_stage("draft_revise", &format!("第 {} 章：正在把草稿问题的修改口径回写章节计划…", n)),
@@ -1864,7 +1891,7 @@ fn write_chapter_impl(
                         0.35,
                     );
                     let prob_txt = draft_issue_prompt(&issues, &answers);
-                    let revised = revise_chapter_draft(name, n, &cur, &prob_txt, note, &rows, &hook_last);
+                    let revised = revise_chapter_draft(name, n, &cur, &prob_txt, note, &rows, &hook_last, &author_blk);
                     if !revised.trim().is_empty() {
                         cur = revised;
                     }
@@ -1886,7 +1913,7 @@ fn write_chapter_impl(
                 return (false, "已中断，本章没有保存".to_string());
             }
             progress(&phase_stage("draft_revise", &format!("第 {} 章：正在按要求和问题修改分场草稿…", n)), 0.7);
-            revise_chapter_draft(name, n, &d0, hint, note, &rows, &hook_last)
+            revise_chapter_draft(name, n, &d0, hint, note, &rows, &hook_last, &author_blk)
         } else {
             String::new()
         }
@@ -2464,7 +2491,7 @@ fn write_chapter_impl(
     let mut _fact_why = String::new();
     if NOVEL_FACT_AUDIT && nws(&body) >= 1500 {
         let state_now = novel_state_fmt(c["人物状态"].as_str().unwrap_or(""));
-        let (fb, fw) = novel_fact_audit(&body, &state_now);
+        let (fb, fw) = novel_fact_audit(&body, &state_now, &author_blk);
         _fact_bad = fb;
         _fact_why = fw;
     }
@@ -2492,13 +2519,19 @@ fn write_chapter_impl(
             revise,
             draft_review,
             Some(&draft_full),
+            &author_blk,
         );
     }
     let plan_plan = plan["plan"].as_str().unwrap_or("").to_string();
     if stop() {
         return (false, "已中断，本章没有保存".to_string());
     }
-    let (items, cut, cut_why) = novel_req_set(name, note, &plan_plan, n);
+    let note_audit = if author_blk.trim().is_empty() {
+        note.to_string()
+    } else {
+        format!("{}\n{}", note, author_blk)
+    };
+    let (items, cut, cut_why) = novel_req_set(name, &note_audit, &plan_plan, n);
     let (audit, asecs) = novel_req_audit(&items, &body);
     let hard = novel_req_hard(&audit);
     let (score, ok_n, tot_n) = novel_req_score(&audit);
@@ -2543,6 +2576,7 @@ fn write_chapter_impl(
                         revise,
                         draft_review,
                         Some(&draft_full),
+                        &author_blk,
                     );
                 }
             }
@@ -2573,6 +2607,7 @@ fn write_chapter_impl(
             revise,
             draft_review,
             Some(&draft_full),
+            &author_blk,
         );
     }
     secs += asecs;
