@@ -136,3 +136,4 @@
 | [QCK-125](../quick/QCK-125/spec.md) | v0.1 | ACCEPTED | 时间线标签改为左图右表对半布局 |
 | [QCK-126](../quick/QCK-126/spec.md) | v0.1 | ACCEPTED | 写前问答与草稿回答回写章节计划并重载后续生成 |
 | [QCK-127](../quick/QCK-127/spec.md) | v0.1 | ACCEPTED | 作者回答贯穿整章改稿复核验收与递归重写 |
+| [QCK-128](../quick/QCK-128/spec.md) | v0.1 | ACCEPTED | 回答回写计划后同步刷新当前章计划时间线 |

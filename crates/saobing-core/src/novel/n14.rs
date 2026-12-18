@@ -591,6 +591,20 @@ pub fn sync_plan_with_answers(name: &str, n: i64, qa: &[(String, String)]) -> (b
             "小说工坊",
             &format!("‖ 写前问答已回写章节计划（第 {} 章）：{}", n, tchars(&line, 120)),
         );
+        if timeline_path(name).is_file() {
+            let (tl_ok, tl_msg) = novel_timeline_plan_sync_one(name, n);
+            if tl_ok && !tl_msg.is_empty() {
+                act_log(
+                    "小说工坊",
+                    &format!("‖ 第 {} 章计划时间线已随新计划刷新：{}", n, tl_msg),
+                );
+            } else if !tl_ok && !tl_msg.is_empty() {
+                act_log(
+                    "小说工坊",
+                    &format!("‖ 第 {} 章计划时间线没刷新：{}", n, tl_msg),
+                );
+            }
+        }
         return (true, line);
     }
     (false, if last_err.is_empty() { "章节计划回写失败".to_string() } else { format!("章节计划回写失败：{}", last_err) })

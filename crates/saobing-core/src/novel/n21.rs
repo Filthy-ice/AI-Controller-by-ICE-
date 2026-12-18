@@ -707,6 +707,15 @@ fn validate_plan_nodes(nodes: &[Value], base_day: i64, chapters: &[i64]) -> Resu
 
 /// 把未写章节的章节计划同步成 `[计划]` 时间线节点；已写章节的真实节点与作者锁定节点不动。
 pub fn novel_timeline_plan_sync(name: &str) -> (bool, String) {
+    novel_timeline_plan_sync_scope(name, None)
+}
+
+/// 只刷新某一章的计划时间线节点（写章回答回写计划后同步，避免旧计划时间继续冲突）。
+pub fn novel_timeline_plan_sync_one(name: &str, no: i64) -> (bool, String) {
+    novel_timeline_plan_sync_scope(name, Some(no))
+}
+
+fn novel_timeline_plan_sync_scope(name: &str, only: Option<i64>) -> (bool, String) {
     if cur_port() == 0 {
         return (false, "没有可用的文本模型服务".to_string());
     }
@@ -715,14 +724,28 @@ pub fn novel_timeline_plan_sync(name: &str) -> (bool, String) {
         .into_iter()
         .filter(|r| !r["written"].as_bool().unwrap_or(false))
         .filter(|r| r["no"].as_i64().unwrap_or(0) > 0)
+        .filter(|r| only.map_or(true, |no| r["no"].as_i64() == Some(no)))
         .collect();
     if pending.is_empty() {
-        return (true, "计划里没有未写章节，时间线不用补计划节点".to_string());
+        return (true, if only.is_some() { "这一章不需要补计划时间线".to_string() } else { "计划里没有未写章节，时间线不用补计划节点".to_string() });
     }
     let mut total_added = 0usize;
-    let mut last_day = v_i64(timeline_load(name).get("current").and_then(|c| c.get("day"))).max(1);
+    let base_tl = timeline_load(name);
+    let mut last_day = v_i64(base_tl.get("current").and_then(|c| c.get("day"))).max(1);
+    if let Some(no) = only {
+        for e in base_tl["events"].as_array().cloned().unwrap_or_default() {
+            if e.get("status").and_then(Value::as_str) == Some("planned")
+                && e.get("chapter").and_then(Value::as_i64).unwrap_or(0) < no
+            {
+                last_day = last_day.max(v_i64(e.get("day")));
+            }
+        }
+    }
     let mut last_tail = String::new();
-    let mut order_base = 0i64;
+    let mut order_base = base_tl["events"]
+        .as_array()
+        .map(|a| a.iter().filter_map(|e| e.get("order").and_then(Value::as_i64)).max().unwrap_or(0))
+        .unwrap_or(0);
     for batch in pending.chunks(8) {
         let allowed: HashSet<i64> = batch.iter().filter_map(|r| r["no"].as_i64()).collect();
         let chapters: Vec<i64> = batch.iter().filter_map(|r| r["no"].as_i64()).collect();

@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-128",
+    "version": "v0.1",
+    "spec_hash": "895464b3e8741aa90114b0197d5f0be7482211bd70b94a31805c06d2dc671938"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "计划回写后同步刷新当前章计划时间线",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n21.rs",
+        "crates/saobing-core/src/novel/n14.rs"
+      ]
+    }
+  ]
+}

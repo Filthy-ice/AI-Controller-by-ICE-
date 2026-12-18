@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-128",
+  "title": "回答回写计划后同步刷新当前章计划时间线",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-18T19:08:19+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-18T19:08:19+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-18T19:08:19+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-18T19:08:20+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "895464b3e8741aa90114b0197d5f0be7482211bd70b94a31805c06d2dc671938",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 用户要求回答更新计划后让后续使用新计划、临时回答写完丢弃",
+        "at": "2026-12-18T19:08:20+00:00",
+        "snapshot": "approvals/v0.1-895464b3e8741aa90114b0197d5f0be7482211bd70b94a31805c06d2dc671938.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-18T19:08:20+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-128",
+        "version": "v0.1",
+        "spec_hash": "895464b3e8741aa90114b0197d5f0be7482211bd70b94a31805c06d2dc671938"
+      }
+    },
+    {
+      "at": "2026-12-18T19:08:21+00:00",
+      "action": "seal-plan",
+      "detail": "23945531b1bc4df6dba97e3d797a3b462a529386bece8d62ae61ea748a489e37"
+    },
+    {
+      "at": "2026-12-18T19:08:21+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-18T19:08:21+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-18T19:08:23+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-18T19:08:24+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-18T19:08:25+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-18T19:08:25+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验证通过并验收",
+        "baseline": {
+          "change": "QCK-128",
+          "version": "v0.1",
+          "spec_hash": "895464b3e8741aa90114b0197d5f0be7482211bd70b94a31805c06d2dc671938"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "895464b3e8741aa90114b0197d5f0be7482211bd70b94a31805c06d2dc671938",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 用户要求回答更新计划后让后续使用新计划、临时回答写完丢弃",
+    "at": "2026-12-18T19:08:20+00:00",
+    "snapshot": "approvals/v0.1-895464b3e8741aa90114b0197d5f0be7482211bd70b94a31805c06d2dc671938.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "23945531b1bc4df6dba97e3d797a3b462a529386bece8d62ae61ea748a489e37",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-18T19:08:25+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验证通过并验收",
+    "baseline": {
+      "change": "QCK-128",
+      "version": "v0.1",
+      "spec_hash": "895464b3e8741aa90114b0197d5f0be7482211bd70b94a31805c06d2dc671938"
+    }
+  }
+}
