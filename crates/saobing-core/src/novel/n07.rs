@@ -29,7 +29,7 @@ const NOVEL_RESIDUE_CARDS: [&str; 7] = [
 ];
 
 /// 旧版 `NOVEL_MATERIAL_FEED_MAX`：整坨素材最多喂这么多字（≈39000 token）。
-const NOVEL_MATERIAL_FEED_MAX: usize = 60000;
+pub const NOVEL_MATERIAL_FEED_MAX: usize = 60000;
 
 // ---------------------------------------------------------------- 文本小工具
 

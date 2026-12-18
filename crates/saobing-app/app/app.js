@@ -2845,10 +2845,12 @@ async function onNvNewImport(act) {
     const f = await formBox('开新书', [
       { key: 'name', label: '书名' },
       { key: 'genre', label: '类型', placeholder: '都市 / 玄幻 / 家长里短…' },
+      { key: 'plan_total', label: '计划总章数（打算多少章完结，留空＝模型按类型定；超过 300 章按大书分卷分段规划）', type: 'number', value: '' },
       { key: 'idea', label: '点子 / 想要什么故事（随便写；模型会按类型补全人物成长、关键关系、最终结局，生成前给你确认续写蓝图，可跳过）', type: 'textarea', rows: 4 },
     ]);
     if (!f || !f.name) return;
-    const r = await call('novel_job', { kind: 'create', name: f.name, args: { genre: f.genre, idea: f.idea, ...s } });
+    const planTotal = parseInt(String(f.plan_total || '').trim(), 10);
+    const r = await call('novel_job', { kind: 'create', name: f.name, args: { genre: f.genre, idea: f.idea, plan_total: Number.isFinite(planTotal) && planTotal > 0 ? planTotal : 0, ...s } });
     toast(r.msg, r.ok);
     listSelBook = f.name;
     if (r.ok) {

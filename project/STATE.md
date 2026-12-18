@@ -157,3 +157,4 @@
 | [QCK-146](../quick/QCK-146/spec.md) | v0.1 | ACCEPTED | 文笔和文风统一命名并提取原作者文风 |
 | [QCK-147](../quick/QCK-147/spec.md) | v0.1 | ACCEPTED | 修复文笔和文风优化版输出被截断 |
 | [QCK-148](../quick/QCK-148/spec.md) | v0.1 | ACCEPTED | 文笔和文风总结改为分阶段调用并使用统一最大输出预算 |
+| [QCK-149](../quick/QCK-149/spec.md) | v0.1 | ACCEPTED | 大书导入分段滚动汇总并按总章数规划新书大小书 |

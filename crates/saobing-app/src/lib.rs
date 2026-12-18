@@ -2325,7 +2325,8 @@ fn novel_job(p: &Value) -> Value {
         let res: (bool, String) = match kind.as_str() {
             "create" => {
                 let bp_cb = |draft: &str, idea: &str| ask_blueprint(&name, draft, idea);
-                let r0 = novel::novel_create(&name, a["genre"].as_str().unwrap_or(""), a["idea"].as_str().unwrap_or(""), &mut prog, Some(&bp_cb));
+                let plan_total = a["plan_total"].as_u64().filter(|x| *x > 0);
+                let r0 = novel::novel_create(&name, a["genre"].as_str().unwrap_or(""), a["idea"].as_str().unwrap_or(""), plan_total, &mut prog, Some(&bp_cb));
                 with_plan_timeline(&name, r0)
             }
             "write" => {

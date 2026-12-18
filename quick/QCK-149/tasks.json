@@ -1,0 +1,26 @@
+{
+  "baseline": {
+    "change": "QCK-149",
+    "version": "v0.1",
+    "spec_hash": "3dc843e785943d5166872ad905bcb204072af85971a3ad9a747806c54d655db0"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "大书分段滚动导入与新书总章数大小书规划",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06.rs",
+        "crates/saobing-core/src/novel/n07.rs",
+        "crates/saobing-core/src/novel/n08.rs",
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

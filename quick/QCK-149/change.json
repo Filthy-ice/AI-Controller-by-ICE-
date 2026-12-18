@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-149",
+  "title": "大书导入分段滚动汇总并按总章数规划新书大小书",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-18T21:43:04+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-18T21:43:07+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-18T21:43:08+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-18T21:43:08+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "3dc843e785943d5166872ad905bcb204072af85971a3ad9a747806c54d655db0",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 用户要求大小书分开、大书分段滚动导入、新书按总章数规划",
+        "at": "2026-12-18T21:43:08+00:00",
+        "snapshot": "approvals/v0.1-3dc843e785943d5166872ad905bcb204072af85971a3ad9a747806c54d655db0.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-18T21:43:08+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-149",
+        "version": "v0.1",
+        "spec_hash": "3dc843e785943d5166872ad905bcb204072af85971a3ad9a747806c54d655db0"
+      }
+    },
+    {
+      "at": "2026-12-18T21:43:09+00:00",
+      "action": "seal-plan",
+      "detail": "0f54a1a986d6f1041702e16de1d749257e2beed700e5fdbfa31b7f7f9d492ee5"
+    },
+    {
+      "at": "2026-12-18T21:43:09+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-18T21:43:09+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-18T21:43:26+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-18T21:43:27+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-18T21:43:28+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-18T21:43:28+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收",
+        "baseline": {
+          "change": "QCK-149",
+          "version": "v0.1",
+          "spec_hash": "3dc843e785943d5166872ad905bcb204072af85971a3ad9a747806c54d655db0"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "3dc843e785943d5166872ad905bcb204072af85971a3ad9a747806c54d655db0",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 用户要求大小书分开、大书分段滚动导入、新书按总章数规划",
+    "at": "2026-12-18T21:43:08+00:00",
+    "snapshot": "approvals/v0.1-3dc843e785943d5166872ad905bcb204072af85971a3ad9a747806c54d655db0.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "0f54a1a986d6f1041702e16de1d749257e2beed700e5fdbfa31b7f7f9d492ee5",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-18T21:43:28+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收",
+    "baseline": {
+      "change": "QCK-149",
+      "version": "v0.1",
+      "spec_hash": "3dc843e785943d5166872ad905bcb204072af85971a3ad9a747806c54d655db0"
+    }
+  }
+}

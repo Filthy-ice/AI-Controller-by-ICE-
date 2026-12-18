@@ -34,6 +34,15 @@ pub const NOVEL_SUM_PATHS: usize = 1;
 /// 旧版 `NOVEL_SUM_NAME_CHARS`：章名最长多少字。
 pub const NOVEL_SUM_NAME_CHARS: usize = 28;
 
+/// 大书/小书分界：超过这个章数或逐章素材超过材料上限就走大书分段滚动。
+pub const NOVEL_BIG_BOOK_CHAPS: usize = 300;
+
+/// 大书分段滚动汇总每个窗口最多/最少多少章。
+pub const NOVEL_BIG_WINDOW_CHAPS: usize = 80;
+
+/// 大书分段滚动汇总每个窗口最多多少字素材。
+pub const NOVEL_BIG_WINDOW_CHARS: usize = 25000;
+
 /// 旧版 `NOVEL_ROLLBACK_CARDS`：删章回退要按章号抠的三张卡。
 pub const NOVEL_ROLLBACK_CARDS: [&str; 3] = ["大纲", "故事线", "前情摘要"];
 
@@ -532,6 +541,7 @@ pub fn novel_create(
     name: &str,
     genre: &str,
     idea: &str,
+    plan_total: Option<u64>,
     progress: &mut dyn FnMut(&str, f64),
     blueprint_cb: Option<BlueprintCb>,
 ) -> (bool, String) {
@@ -554,6 +564,18 @@ pub fn novel_create(
         "书名：《{}》\n类型：{}\n作者的一句话构想（可能很简略；明确写到的必须落实，没写到的由你结合类型补全）：{}\n\n",
         name, genre_show, idea_show
     ));
+    if let Some(t) = plan_total {
+        let big = t > 0 && t as usize > NOVEL_BIG_BOOK_CHAPS;
+        prompt.push_str(&format!(
+            "作者计划总章数：{} 章（第 {} 章完结）。续写蓝图里的建议总章数必须写 {}，结局必须落在第 {} 章；{}。\n\n",
+            t, t, t, t,
+            if big {
+                "这是大书：关键阶段/分卷按每卷约 50～100 章拆分，并标清每卷起止章与阶段/预计章序"
+            } else {
+                "这是小书：关键阶段按总章数紧凑安排，标清阶段/预计章序"
+            }
+        ));
+    }
     prompt.push_str(&names_blk);
     prompt.push_str(
         "严格按下面五个小标题输出，标题各占一行，不要输出别的内容：\n
@@ -651,12 +673,16 @@ pub fn novel_create(
         bp_raw
     };
     progress("正在确认续写蓝图…", 0.45);
-    let Some(final_bp) = blueprint_after_confirm(&bp_draft, idea, blueprint_cb) else {
+    let Some(final_bp0) = blueprint_after_confirm(&bp_draft, idea, blueprint_cb) else {
         let _ = std::fs::remove_dir_all(&d);
         return (false, "已取消：续写蓝图没确认".to_string());
     };
+    let final_bp = match plan_total {
+        Some(t) if t > 0 => blueprint_with_total(&final_bp0, t),
+        _ => final_bp0,
+    };
     let (_, bmsg) = novel_blueprint_save(&name, &final_bp);
-    let plan_msg = match generate_plan_from_blueprint(&name, &final_bp, 0, progress) {
+    let plan_msg = match generate_plan_from_blueprint(&name, &final_bp, 0, plan_total, progress) {
         Ok(s) => s,
         Err(e) => {
             let _ = novel_outline_write(
@@ -1148,11 +1174,22 @@ pub const NOVEL_BLUEPRINT_TEMPLATE: &str = "时间跨度：从原书结尾/开�
 const NOVEL_BLUEPRINT_NEW_FMT: &str = "【续写蓝图】\n时间跨度：从开书的时间/人物年龄起，到结局经过多久（例：3年/15年；主角从8岁到18岁）；关键阶段和章节必须按这个时间跨度推进，不能把大量章节挤在同一天。\n结局走向：一句话讲清楚最后要走向什么结局（主线怎么收尾、主角和重要人物最终落到什么结果）。\n重要人物成长：\n- 姓名：起止年龄/时间→成长/关键转折（和谁结婚、生了孩子叫什么、孩子成长、师承/引导者/关键遭遇等）→最终结果\n关键阶段：\n1. 时间/阶段/预计章序：地点｜涉及人物｜遇到谁/发生什么｜结果（推进哪条线）\n建议总章数：只写一个阿拉伯数字\n若是无限流/副本/单元剧：关键阶段按每个副本/世界分别写清世界规则、进入方式、主要人物、任务/冲突、时间跨度、离开时的收获与收束。\n说明：作者构想可能很简略；根据类型和构想补全主要人物成长、婚姻/子女、师承/关键遭遇、时间推进、阶段和最终结局；作者明确写到的必须落实，没写到的地点、人物、事件由你规划。";
 
 /// 按作者确认过的续写蓝图生成【全书计划】+【章节计划】并保存到 大纲.md。
-/// floor_no：已经写到的章号（新书=0，导入=原书章数）。
+fn blueprint_with_total(bp: &str, total: u64) -> String {
+    let re = Regex::new(r"(?m)^\s*建议总章数[:：].*$").unwrap();
+    let line = format!("建议总章数：{}", total);
+    if re.is_match(bp) {
+        re.replace(bp, line).into_owned()
+    } else {
+        format!("{}\n{}", bp.trim_end(), line)
+    }
+}
+
+/// floor_no：已经写到的章号（新书=0，导入=原书章数）；forced_total=作者指定总章数（可空）。
 pub fn generate_plan_from_blueprint(
     name: &str,
     blueprint: &str,
     floor_no: u64,
+    forced_total: Option<u64>,
     progress: &mut dyn FnMut(&str, f64),
 ) -> Result<String, String> {
     let bp = blueprint.trim();
@@ -1188,6 +1225,24 @@ pub fn generate_plan_from_blueprint(
         "从下一章开始往下排 10 章",
         &format!("从第 {} 章开始往下排 10 章", start_no),
     );
+    let hinted_total = forced_total.or_else(|| {
+        Regex::new(r"建议总章数[:：]\s*(\d+)")
+            .ok()
+            .and_then(|re| re.captures(bp))
+            .and_then(|c| c.get(1))
+            .and_then(|m| m.as_str().parse::<u64>().ok())
+    });
+    let plan_mode = match hinted_total {
+        Some(t) if t > 0 && t as usize > NOVEL_BIG_BOOK_CHAPS => format!(
+            "本书规划总章数 {} 章（第{}章完结），属于大书：全书计划/分卷请按每卷约 50～100 章拆分并标清起止章，关键阶段标注阶段/预计章序；本次仍只从第 {} 章起往下排 10 章，后续按卷分段继续细化，不要把全书塞进一次输出，但结局必须落在第 {} 章。\n\n",
+            t, t, start_no, t
+        ),
+        Some(t) if t > 0 => format!(
+            "本书规划总章数 {} 章（第{}章完结），属于小书：按总章数排，本次从第 {} 章起往下排 10 章（不足 10 章就排到第 {} 章），结局必须落在第 {} 章。\n\n",
+            t, t, start_no, t, t
+        ),
+        _ => String::new(),
+    };
     let prompt = crate::prompts::render(
         &crate::novel::novel_root(),
         "plan_from_blueprint",
@@ -1200,7 +1255,7 @@ pub fn generate_plan_from_blueprint(
             ("plan_fmt", plan_fmt),
         ],
     );
-    let prompt = format!("{}{}", novel_style_prompt_block(name), prompt);
+    let prompt = format!("{}{}{}", novel_style_prompt_block(name), plan_mode, prompt);
     progress("正在按续写蓝图排大纲与章节计划…", 0.3);
     let r = chat_semantic_auto(&prompt, SYS_PROMPT, MAX_OUT, 0.5)
         .map_err(|e| format!("模型调用失败：{}", e))?;
@@ -1211,7 +1266,15 @@ pub fn generate_plan_from_blueprint(
         ));
     }
     let sec = sections(&r.text, &["全书计划", "章节计划"]);
-    let pm_str = sec.get("全书计划").cloned().unwrap_or_default();
+    let mut pm_str = sec.get("全书计划").cloned().unwrap_or_default();
+    if let Some(t) = forced_total {
+        let re_total = Regex::new(r"(?m)^(\s*总章数[:：])\s*\d+").unwrap();
+        if re_total.is_match(&pm_str) {
+            pm_str = re_total.replace(&pm_str, format!("${{1}}{}", t)).into_owned();
+        } else {
+            pm_str = format!("总章数：{}\n{}", t, pm_str);
+        }
+    }
     let cm_str = sec.get("章节计划").cloned().unwrap_or_default();
     if pm_str.trim().is_empty() && cm_str.trim().is_empty() {
         return Err("模型没按【全书计划】【章节计划】输出".to_string());
@@ -1431,7 +1494,7 @@ pub fn _novel_import_memory(
             };
             let (_, bmsg) = novel_blueprint_save(name, &final_bp);
             got.push(bmsg);
-            match generate_plan_from_blueprint(name, &final_bp, parts.len() as u64, progress) {
+            match generate_plan_from_blueprint(name, &final_bp, parts.len() as u64, None, progress) {
                 Ok(s) => got.push(s),
                 Err(e) => got.push(format!("续写计划没排出来：{}", e)),
             }
