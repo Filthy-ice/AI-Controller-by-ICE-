@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-152",
+    "version": "v0.1",
+    "spec_hash": "ece591f1c1544b3226cd814375ac535dbf6c3f6a923b0b0aeb8d8fbe841d674c"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "否定约束贯穿蓝图/计划并审查改写",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06.rs",
+        "crates/saobing-core/src/novel/n04.rs",
+        "crates/saobing-core/src/novel/n05.rs"
+      ]
+    }
+  ]
+}

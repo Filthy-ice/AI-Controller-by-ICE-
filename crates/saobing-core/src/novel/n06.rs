@@ -337,7 +337,7 @@ pub fn novel_extend_outline(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
             ("total_rule", total_rule),
         ],
     );
-    let prompt = format!("{}{}", novel_style_prompt_block(name), prompt);
+    let prompt = format!("{}{}{}\n\n", novel_style_prompt_block(name), NOVEL_CONSTRAINT_RULE, prompt);
     let r = match chat_opt_auto(&prompt, SYS_PROMPT, MAX_OUT.min(3072 + THINK_TOKENS), 0.7, Some(true), None, None, None) {
         Ok(r) => r,
         Err(e) => return (false, format!("模型调用失败：{}", e)),
@@ -1166,12 +1166,15 @@ fn blueprint_after_confirm(draft: &str, idea: &str, cb: Option<BlueprintCb>) -> 
     }
 }
 
-const NOVEL_BLUEPRINT_IMPORT_FMT: &str = "【续写蓝图】\n先判断原书到结尾是否已经完结（主线已经收束、结局已经写出来）：\n· 已经完结：第一行只写「已完结：是」，然后停止，不要编后续剧情、不要排计划；\n· 还没完结 / 写断 / 烂尾：第一行写「已完结：否」，然后写续写蓝图：\n时间跨度：从原书结尾的时间/人物年龄起，到结局经过多久（例：3年/15年；主角从12岁到18岁）；后续关键阶段和章节必须按这个时间跨度推进，不能把大量章节挤在同一天。\n结局走向：一句话讲清楚最后要走向什么结局（最大的伏笔怎么揭晓、主角/这一家人/关键人物最终落到什么结果）。\n重要人物成长：\n- 姓名：起止年龄/时间→成长/关键转折（和谁结婚、生了孩子叫什么、孩子成长、师承/引导者/关键遭遇等）→最终结果\n关键阶段：\n1. 时间/阶段/预计章序：地点｜涉及人物｜遇到谁/发生什么｜结果（推进哪条线）\n建议总章数：只写一个阿拉伯数字（包含原书章数的总章数）\n若是无限流/副本/单元剧：关键阶段按每个副本/世界分别写清世界规则、进入方式、主要人物、任务/冲突、时间跨度、离开时的收获与收束。\n说明：作者想法里明确写到的人物、婚姻、子女姓名、师承、关键遭遇和结局必须原样落实；作者只给大概想法时，由你结合原书和类型补全具体地点、涉及人物、时间和年龄、遇到的事情和结果；蓝图没定死的细节留白，后续章节计划再展开。";
+const NOVEL_BLUEPRINT_IMPORT_FMT: &str = "【续写蓝图】\n先判断原书到结尾是否已经完结（主线已经收束、结局已经写出来）：\n· 已经完结：第一行只写「已完结：是」，然后停止，不要编后续剧情、不要排计划；\n· 还没完结 / 写断 / 烂尾：第一行写「已完结：否」，然后写续写蓝图：\n时间跨度：从原书结尾的时间/人物年龄起，到结局经过多久（例：3年/15年；主角从12岁到18岁）；后续关键阶段和章节必须按这个时间跨度推进，不能把大量章节挤在同一天。\n结局走向：一句话讲清楚最后要走向什么结局（最大的伏笔怎么揭晓、主角/这一家人/关键人物最终落到什么结果）。\n重要人物成长：\n- 姓名：起止年龄/时间→成长/关键转折（和谁结婚、生了孩子叫什么、孩子成长、师承/引导者/关键遭遇等）→最终结果\n关键阶段：\n1. 时间/阶段/预计章序：地点｜涉及人物｜遇到谁/发生什么｜结果（推进哪条线）\n建议总章数：只写一个阿拉伯数字（包含原书章数的总章数）\n若是无限流/副本/单元剧：关键阶段按每个副本/世界分别写清世界规则、进入方式、主要人物、任务/冲突、时间跨度、离开时的收获与收束。\n说明：作者想法里明确写到的人物、婚姻、子女姓名、师承、关键遭遇和结局必须原样落实；作者想法里的否定约束（没有/不出现/禁止/不要/不能/只能/不会/不许）必须原样保留进蓝图，不得删除或改成相反写法；作者只给大概想法时，由你结合原书和类型补全具体地点、涉及人物、时间和年龄、遇到的事情和结果；蓝图没定死的细节留白，后续章节计划再展开。";
+
+/// 作者/蓝图的否定约束是硬规则：所有排蓝图/计划的入口都要注入。
+pub const NOVEL_CONSTRAINT_RULE: &str = "作者/蓝图的禁止与限定是硬约束：作者想法或续写蓝图里明确写「没有/不出现/禁止/不要/只能/不能/不会/不许」的人物类型、身份、关系、事件，必须原样保留并落实到蓝图、全书计划和每一章计划；不得为了凑场面新增该类角色，也不得用路人、司机、医生、老师、同学等身份绕过；计划里只允许使用蓝图、设定卡、人物状态里已有的角色；蓝图没写到的地方可以补，但不得违反这些否定约束。";
 
 /// 没有蓝图时给作者/模型直接套用的固定格式与例子。
 pub const NOVEL_BLUEPRINT_TEMPLATE: &str = "时间跨度：从原书结尾/开书的时间与年龄起，到结局经过多久（例：从小满3岁到18岁，跨15年；修仙从入门到成帝跨300年）。\n结局走向：写最终结局（例：阿明接手家族事务，小满考上大学，一家人和好）。\n重要人物成长：\n- 人物名：起止年龄/时间→关键转折（婚姻：和谁结婚；子女：孩子叫什么、成长如何；师承/引导者/关键遭遇）→最终结果\n  （例：小满：3岁→在青云山遇到师父引导→考上大学→18岁成为家里主心骨）\n关键阶段：\n1. 时间/阶段/预计章序：地点｜涉及人物｜遇到谁/发生什么｜结果（推进哪条线）\n  （例：第6-10章·约半年后：县城｜阿明、小满｜阿明接店铺受挫、小满遇到师父｜阿明站稳脚跟、主角踏上修行线）\n建议总章数：只写一个阿拉伯数字（含原书章数的全书总章数）\n";
 
-const NOVEL_BLUEPRINT_NEW_FMT: &str = "【续写蓝图】\n时间跨度：从开书的时间/人物年龄起，到结局经过多久（例：3年/15年；主角从8岁到18岁）；关键阶段和章节必须按这个时间跨度推进，不能把大量章节挤在同一天。\n结局走向：一句话讲清楚最后要走向什么结局（主线怎么收尾、主角和重要人物最终落到什么结果）。\n重要人物成长：\n- 姓名：起止年龄/时间→成长/关键转折（和谁结婚、生了孩子叫什么、孩子成长、师承/引导者/关键遭遇等）→最终结果\n关键阶段：\n1. 时间/阶段/预计章序：地点｜涉及人物｜遇到谁/发生什么｜结果（推进哪条线）\n建议总章数：只写一个阿拉伯数字\n若是无限流/副本/单元剧：关键阶段按每个副本/世界分别写清世界规则、进入方式、主要人物、任务/冲突、时间跨度、离开时的收获与收束。\n说明：作者构想可能很简略；根据类型和构想补全主要人物成长、婚姻/子女、师承/关键遭遇、时间推进、阶段和最终结局；作者明确写到的必须落实，没写到的地点、人物、事件由你规划。";
+const NOVEL_BLUEPRINT_NEW_FMT: &str = "【续写蓝图】\n时间跨度：从开书的时间/人物年龄起，到结局经过多久（例：3年/15年；主角从8岁到18岁）；关键阶段和章节必须按这个时间跨度推进，不能把大量章节挤在同一天。\n结局走向：一句话讲清楚最后要走向什么结局（主线怎么收尾、主角和重要人物最终落到什么结果）。\n重要人物成长：\n- 姓名：起止年龄/时间→成长/关键转折（和谁结婚、生了孩子叫什么、孩子成长、师承/引导者/关键遭遇等）→最终结果\n关键阶段：\n1. 时间/阶段/预计章序：地点｜涉及人物｜遇到谁/发生什么｜结果（推进哪条线）\n建议总章数：只写一个阿拉伯数字\n若是无限流/副本/单元剧：关键阶段按每个副本/世界分别写清世界规则、进入方式、主要人物、任务/冲突、时间跨度、离开时的收获与收束。\n说明：作者构想可能很简略；根据类型和构想补全主要人物成长、婚姻/子女、师承/关键遭遇、时间推进、阶段和最终结局；作者明确写到的必须落实，作者写明的否定约束（没有/不出现/禁止/不要/只能/不能/不会/不许）必须原样保留进蓝图，不得删除或改反，没写到的地点、人物、事件由你规划。";
 
 /// 按作者确认过的续写蓝图生成【全书计划】+【章节计划】并保存到 大纲.md。
 fn blueprint_with_total(bp: &str, total: u64) -> String {
@@ -1182,6 +1185,78 @@ fn blueprint_with_total(bp: &str, total: u64) -> String {
     } else {
         format!("{}\n{}", bp.trim_end(), line)
     }
+}
+
+/// 生成章节计划后，对照续写蓝图和现有设定/人物状态做一次硬约束审查，只改写违规章节行。
+fn audit_plan_against_blueprint(
+    name: &str,
+    blueprint: &str,
+    lines: &mut Vec<String>,
+) -> Result<usize, String> {
+    if lines.is_empty() {
+        return Ok(0);
+    }
+    let d = _novel_dir(name);
+    let state_ref = format!(
+        "【设定卡】\n{}\n\n【人物状态】\n{}",
+        first_n(&_read(&d.join("设定卡.md")), 4000),
+        first_n(&_read(&d.join("人物状态.md")), 6000)
+    );
+    let plan_txt = lines.join("\n");
+    let base = format!(
+        "下面是一部小说的【续写蓝图】、现有设定/人物状态和刚生成的【章节计划】。请对照蓝图审查章节计划并只改写有问题的章节行：\n\
+检查两类问题：1) 计划里出现蓝图/作者明确禁止、限定或写明“没有/不出现/不要/不能/只能/不会/不许”的人物类型、身份、关系、事件；2) 为了凑场面新增了蓝图+现有设定/人物状态里都没有的角色（包括路人、司机、医生、老师、同学等）。\n\
+改写要求：只能用蓝图或现有设定/人物状态里已有的角色；删掉违规角色或换成已有角色/改成不需要该角色的写法；没问题章节不要改；不要改章节号。\n\
+只输出需要改写的章节行，每行一条，格式照原样：「第N章 章名｜事件：…｜情绪：…｜钩子：…」；没有任何需要改写就只输出「无」。不要解释、不要正文。\n\n【续写蓝图】\n{}\n\n{}\n\n【章节计划】\n{}",
+        blueprint.trim(), state_ref, plan_txt
+    );
+    let existing_nos: HashSet<u64> = lines.iter().filter_map(|l| lead_num(l.trim())).collect();
+    let mut last_err = String::new();
+    for attempt in 0..2 {
+        let q = if attempt == 0 {
+            base.clone()
+        } else {
+            format!("{}\n\n【上一次输出不合格：{}】请重新只输出需要改写的章节行，或输出「无」。", base, last_err)
+        };
+        let r = match chat_semantic_auto(&q, SYS_PROMPT, MAX_OUT, 0.2) {
+            Ok(r) => r,
+            Err(e) => { last_err = format!("模型调用失败：{}", e); continue; }
+        };
+        if r.think_only || r.text.trim().is_empty() {
+            last_err = format!("模型没吐出内容（finish={}）", r.finish);
+            continue;
+        }
+        if r.finish == "length" {
+            last_err = "审查输出被截断（finish=length）".to_string();
+            continue;
+        }
+        let txt = r.text.trim();
+        if txt == "无" || txt.starts_with("无\n") || txt.starts_with("无。") {
+            return Ok(0);
+        }
+        let mut fixes: HashMap<u64, String> = HashMap::new();
+        for raw in txt.lines() {
+            let ln = raw.trim().trim_start_matches(['-', '*', '·', '、', ' ']);
+            let Some(no) = lead_num(ln) else { continue };
+            if existing_nos.contains(&no) && (ln.contains('｜') || ln.contains('|')) && ln.contains('章') {
+                fixes.insert(no, ln.to_string());
+            }
+        }
+        if fixes.is_empty() {
+            last_err = "没有返回可解析的章节计划修正行".to_string();
+            continue;
+        }
+        let n = fixes.len();
+        for line in lines.iter_mut() {
+            if let Some(no) = lead_num(line.trim()) {
+                if let Some(fix) = fixes.get(&no) {
+                    *line = fix.clone();
+                }
+            }
+        }
+        return Ok(n);
+    }
+    Err(format!("章节计划对照蓝图校验失败：{}", if last_err.is_empty() { "模型没有返回可用结果".to_string() } else { last_err }))
 }
 
 /// floor_no：已经写到的章号（新书=0，导入=原书章数）；forced_total=作者指定总章数（可空）。
@@ -1255,7 +1330,7 @@ pub fn generate_plan_from_blueprint(
             ("plan_fmt", plan_fmt),
         ],
     );
-    let prompt = format!("{}{}{}", novel_style_prompt_block(name), plan_mode, prompt);
+    let prompt = format!("{}{}{}{}\n\n", novel_style_prompt_block(name), plan_mode, NOVEL_CONSTRAINT_RULE, prompt);
     progress("正在按续写蓝图排大纲与章节计划…", 0.3);
     let mut out = String::new();
     let mut last_err = String::new();
@@ -1338,13 +1413,17 @@ pub fn generate_plan_from_blueprint(
             });
         }
     }
-    let cl_lines: Vec<String> = cl["lines"]
+    let mut cl_lines: Vec<String> = cl["lines"]
         .as_array()
         .map(|a| a.iter().map(|v| v.as_str().unwrap_or("").to_string()).collect())
         .unwrap_or_default();
     let cl_block = cl["block"].as_str().unwrap_or("").to_string();
     if cl_lines.is_empty() && cl_block.trim().is_empty() {
         return Err("模型没给出可用的全书计划和章节计划".to_string());
+    }
+    if !cl_lines.is_empty() {
+        progress("正在对照蓝图检查章节计划硬约束…", 0.42);
+        audit_plan_against_blueprint(name, bp, &mut cl_lines)?;
     }
     let extra = cl_lines.join("\n");
     let pb = if cl_block.trim().is_empty() { None } else { Some(cl_block.as_str()) };
@@ -1414,8 +1493,8 @@ pub fn _novel_memory_prompt(
             author_idea.trim()
         };
         out.push_str(&format!(
-            "【作者对续写的大概想法（可能很简略；明确写到的必须落实，没写到的地方由你结合原书和类型补全）】\n{}\n\n",
-            idea_s
+            "【作者对续写的大概想法（可能很简略；明确写到的必须落实，没写到的地方由你结合原书和类型补全）】\n{}\n\n{}\n\n",
+            idea_s, NOVEL_CONSTRAINT_RULE
         ));
     }
     let n_sections = if cont { 5 } else { 4 };

@@ -160,3 +160,4 @@
 | [QCK-149](../quick/QCK-149/spec.md) | v0.1 | ACCEPTED | 大书导入分段滚动汇总并按总章数规划新书大小书 |
 | [QCK-150](../quick/QCK-150/spec.md) | v0.1 | ACCEPTED | 排大纲缺章节计划时重试并明确报错 |
 | [QCK-151](../quick/QCK-151/spec.md) | v0.1 | ACCEPTED | 修复计划时间线批次截断并明确报告补齐失败 |
+| [QCK-152](../quick/QCK-152/spec.md) | v0.1 | ACCEPTED | 作者否定约束落实到蓝图和章节计划并做计划审查改写 |
