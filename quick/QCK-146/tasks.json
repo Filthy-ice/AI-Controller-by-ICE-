@@ -1,0 +1,26 @@
+{
+  "baseline": {
+    "change": "QCK-146",
+    "version": "v0.1",
+    "spec_hash": "5bc16ee2898447868c602f2f6f628b8e24f7f5c5d7671fdbe1c8644532a0b91b"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "统一文笔和文风并提取原作者文风",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n10.rs",
+        "crates/saobing-core/src/novel/n08.rs",
+        "crates/saobing-core/src/novel/n19.rs",
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

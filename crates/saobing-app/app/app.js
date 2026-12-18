@@ -135,7 +135,7 @@ const ICONS = {
 };
 const BTN_META = {
   'nv:new': ['new', '新建作品', '新建一本书：填类型和点子，模型搭设定卡和大纲'],
-  'nv:import': ['import', '导入小说…', '把现成的 txt 切章导进工坊并反推长期记忆；可选逐章让模型读一遍、总结文笔格式'],
+  'nv:import': ['import', '导入小说…', '把现成的 txt 切章导进工坊并反推长期记忆；可选逐章让模型读一遍、提取文笔和文风'],
   'nv:root': ['root', '作品目录…', '改作品根目录（所有书都放这里）'],
   'nv:enter': ['open', '进入这本书', '打开选中这本书的详细操作页（写作台/记忆卡/章节/计划/大纲），也可以直接双击那一行'],
   'nv:dir': ['dir', '打开这本书的文件夹', '在文件管理器里打开选中这本书的目录'],
@@ -154,7 +154,7 @@ const BTN_META = {
   'nvact:blueprint': ['blueprint', '续写蓝图…', '导入/新建时模型补全并让你确认（可跳过）的续写蓝图；这里可回看/修改（结局走向、重要人物成长/婚姻/子女/师承、关键阶段）'],
   'nvact:plan_form': ['plan_form', '全书计划…', '用表单填计划结束章节数/结局/分卷：起始章与最后一卷结束章自动算，结束章留空按自动（灰）；没填的按默认保存'],
   'nvact:detail_volume': ['detail_volume', '细化本卷…', '把某一卷的计划细化成逐章任务单'],
-  'nvact:style_profile_view': ['style_profile_view', '查看风格档案', '查看/直接编辑这本书的文笔格式（文笔格式.md）'],
+  'nvact:style_profile_view': ['style_profile_view', '查看风格档案', '查看/直接编辑这本书的文笔和文风（文笔和文风.md）'],
   'nvact:styleprofile': ['styleprofile', '生成风格档案', '按这本书的正文总结分段/断句写法，写章自动照着来'],
   'nvact:snaps': ['snaps', '保存点…', '存取保存点（正文/记忆卡/大纲，可回滚）'],
   'nvact:cast': ['cast', '人物表', '查看/编辑这本书的人物表与关系表（本页「人物表」子标签）'],
@@ -1730,8 +1730,8 @@ function openBookCtxMenu(x, y, book) {
   const items = [
     { act: 'enter', icon: 'open', label: '进入这本书' },
     { sep: true },
-    { act: 'style_view', icon: 'view', label: '查看/编辑文笔格式…' },
-    { act: 'style_gen', icon: 'styleprofile', label: '总结/重新总结文笔格式…' },
+    { act: 'style_view', icon: 'view', label: '查看/编辑文笔和文风…' },
+    { act: 'style_gen', icon: 'styleprofile', label: '总结/重新总结文笔和文风…' },
     { sep: true },
     { act: 'dir', icon: 'dir', label: '打开这本书的文件夹' },
     { act: 'export', icon: 'export', label: '导出…' },
@@ -1805,13 +1805,13 @@ async function viewBookStyle(book) {
   const nm = book || activeBook();
   if (!nm) return toast('先选中一本书', false);
   const r = await call('novel_sync', { op: 'style_profile_read', name: nm });
-  if (!r || !r.ok) return toast((r && r.msg) || '读不到文笔格式', false);
+  if (!r || !r.ok) return toast((r && r.msg) || '读不到文笔和文风', false);
   const txt = r.msg || '';
   if (!txt.trim()) {
-    return toast(`《${nm}》还没有文笔格式文件：右键这本书点「总结/重新总结文笔格式…」`, false);
+    return toast(`《${nm}》还没有文笔和文风文件：右键这本书点「总结/重新总结文笔和文风…」`, false);
   }
-  const f = await formBox(`文笔格式 ·《${nm}》`, [
-    { key: 'text', label: '内容（可直接改并保存，下一章起按这份写）', type: 'textarea', rows: 16, value: txt },
+  const f = await formBox(`文笔和文风 ·《${nm}》`, [
+    { key: 'text', label: '内容（文笔+文风，可直接改并保存；排大纲和下一章起都按这份写）', type: 'textarea', rows: 16, value: txt },
   ]);
   if (!f) return;
   const w = await call('novel_sync', { op: 'style_profile_write', name: nm, text: f.text });
@@ -1821,7 +1821,7 @@ async function viewBookStyle(book) {
 async function generateBookStyle(book) {
   const nm = book || activeBook();
   if (!nm) return toast('先选中一本书', false);
-  if (!(await confirmBox('总结文笔格式', `读《${nm}》最近几章正文，总结分段/断句/用词，生成这本书的《文笔格式.md》（写章时自动注入）。继续？`))) return;
+  if (!(await confirmBox('总结文笔和文风', `读《${nm}》最近几章正文，提取文笔和原作者文风并生成优化版，弹窗对照编辑后选用，写入这本书的《文笔和文风.md》（排大纲和写章都自动注入）。继续？`))) return;
   await startNovelJob('styleprofile', {}, nm);
 }
 
@@ -2179,7 +2179,7 @@ async function openNovelSkills() {
     .map((x) => rowOf(x.it, x.i))
     .join('') || `<tr><td colspan="5" class="empty">没有${remote ? '远程' : '本地'}模型的 Skill / 提示词文件</td></tr>`;
   const tableHtml = (remote) => `<div class="table-wrap skill-tbl"><table id="skill-list-table-${remote ? 'remote' : 'local'}"><thead><tr><th style="width:90px">类型</th><th style="width:260px">名称 / 文件</th><th>路径</th><th class="ctr" style="width:120px">状态</th><th class="ctr" style="width:70px">操作</th></tr></thead><tbody>${rowsFor(remote)}</tbody></table></div>`;
-  const html = `<p class="muted small">这里列软件级写作 Skill 和功能提示词，本地模型和远程模型用标签页分开；每本书自己只有「文笔格式.md」，不在这里列。功能提示词里的 {{占位符}} 由程序插入文件内容，必须原样保留，周边提示词可自由修改。</p>
+  const html = `<p class="muted small">这里列软件级写作 Skill 和功能提示词，本地模型和远程模型用标签页分开；每本书自己只有「文笔和文风.md」，不在这里列。功能提示词里的 {{占位符}} 由程序插入文件内容，必须原样保留，周边提示词可自由修改。</p>
     <div class="subtabs skill-tabs" id="skill-tabs">
       <button type="button" class="subtab on" data-skill-tab="local">本地模型</button>
       <button type="button" class="subtab" data-skill-tab="remote">远程模型 <span class="badge warn">未调试</span></button>
@@ -2551,18 +2551,18 @@ async function handleNovelAsk(ask) {
       const opt = String(pl.optimized || '');
       const flaws = Array.isArray(pl.flaws) ? pl.flaws : [];
       const flawsHtml = flaws.length
-        ? `<details class="muted small"><summary>模型指出的原书文笔缺点（${flaws.length} 条）</summary><ul>${flaws.map((x) => `<li>${esc(String(x || ''))}</li>`).join('')}</ul></details>`
+        ? `<details class="muted small"><summary>模型指出的原书文笔和文风缺点（${flaws.length} 条）</summary><ul>${flaws.map((x) => `<li>${esc(String(x || ''))}</li>`).join('')}</ul></details>`
         : '';
-      const html = `<p class="muted small">导入时先从原书切出的章节里提取了原文笔，并生成了一份优化版。左右两边都可以直接改；点「用原文笔」或「用优化后的文笔」，软件就保存你点的那一边编辑框里的当前内容，之后排大纲/计划、写章都会按它来。</p>` +
+      const html = `<p class="muted small">导入时先从原书切出的章节里提取了原文笔和原作者文风，并生成了一份优化版。左右两边都可以直接改；点「用原文笔和文风」或「用优化后的文笔和文风」，软件就保存你点的那一边编辑框里的当前内容，之后排大纲/计划、写章都会按它来。</p>` +
         flawsHtml +
         `<div class="style-split">` +
-        `<div class="style-col"><div class="style-col-title">原文笔（可编辑）</div><textarea id="style_orig" rows="18"></textarea><div id="style_orig_seed" hidden>${esc(cur)}</div></div>` +
-        `<div class="style-col"><div class="style-col-title">优化后的文笔（可编辑）</div><textarea id="style_opt" rows="18"></textarea><div id="style_opt_seed" hidden>${esc(opt)}</div></div>` +
+        `<div class="style-col"><div class="style-col-title">原文笔和文风（可编辑）</div><textarea id="style_orig" rows="18"></textarea><div id="style_orig_seed" hidden>${esc(cur)}</div></div>` +
+        `<div class="style-col"><div class="style-col-title">优化后的文笔和文风（可编辑）</div><textarea id="style_opt" rows="18"></textarea><div id="style_opt_seed" hidden>${esc(opt)}</div></div>` +
         `</div>`;
-      const res = await modal(`原书文笔 ·《${pl.name || curBook || ''}》`, html, [
+      const res = await modal(`原书文笔和文风 ·《${pl.name || curBook || ''}》`, html, [
         { label: '取消', value: 'cancel', cls: 'btn-ghost' },
-        { label: '用原文笔', collectKind: 'style_orig', cls: 'btn-ghost' },
-        { label: '用优化后的文笔', collectKind: 'style_opt', cls: 'btn-primary' },
+        { label: '用原文笔和文风', collectKind: 'style_orig', cls: 'btn-ghost' },
+        { label: '用优化后的文笔和文风', collectKind: 'style_opt', cls: 'btn-primary' },
       ], { width: 1120, height: 840 });
       if (res === null || res === undefined || res === 'cancel' || res.cancel) {
         answer = { cancel: true };
@@ -2871,7 +2871,7 @@ async function onNvNewImport(act) {
       { key: 'idea', label: '续写想法（随便写：谁和谁结婚、孩子叫什么、谁引导谁、最终结局…可留空；模型会结合原书补全，生成前给你确认续写蓝图，可跳过）', type: 'textarea', rows: 4 },
       { key: 'memory', label: '导入时让模型逐章读一遍（推荐）', type: 'check', value: true },
       { key: 'cont', label: '导入后 AI 规划后续（由模型判断是否已完结；已完结就不排后续；不勾＝只反推已有记忆，大纲以后手动补）', type: 'check', value: true },
-      { key: 'styleprofile', label: '导入时先提取原文笔并生成优化版，弹窗对照编辑后选用（之后排大纲/写章都按它）', type: 'check', value: true },
+      { key: 'styleprofile', label: '导入时先提取原文笔和原作者文风并生成优化版，弹窗对照编辑后选用（之后排大纲/写章都按它）', type: 'check', value: true },
     ]);
     if (!f || !f.path) return;
     const nm = f.name || f.path.split('/').pop().replace(/\.[^.]+$/, '');

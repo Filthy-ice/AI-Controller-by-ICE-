@@ -2228,17 +2228,11 @@ fn novel_sync(p: &Value) -> Value {
                 Err(e) => fail(e),
             }
         }
-        "style_profile_read" => {
-            let fp = novel::book_dir(&root, name).join("文笔格式.md");
-            ok(novel::read(&fp))
-        }
-        "style_profile_write" => {
-            let fp = novel::book_dir(&root, name).join("文笔格式.md");
-            match novel::write(&fp, p["text"].as_str().unwrap_or("")) {
-                Ok(_) => ok("文笔格式已保存"),
-                Err(e) => fail(e),
-            }
-        }
+        "style_profile_read" => ok(novel::novel_style_text(name)),
+        "style_profile_write" => match novel::novel_style_save_text(name, p["text"].as_str().unwrap_or("")) {
+            Ok(_) => ok("文笔和文风已保存"),
+            Err(e) => fail(e),
+        },
         "plan_put_line" => {
             let no = p["no"].as_i64().unwrap_or(0);
             from_pair(novel::novel_plan_put_line(name, no, p["line"].as_str().unwrap_or("")))

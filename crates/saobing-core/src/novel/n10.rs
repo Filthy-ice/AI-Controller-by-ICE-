@@ -14,8 +14,9 @@ const NOVEL_SKILL_FILE: &str = "写作技能.md";
 /// 远程模型专用写作技能文件名（与本地分开，默认模板未针对远程调试）。
 const NOVEL_SKILL_FILE_REMOTE: &str = "写作技能-远程.md";
 
-/// 旧版 `NOVEL_STYLE_FILE`：本书文笔格式文件名。
-const NOVEL_STYLE_FILE: &str = "文笔格式.md";
+/// 本书文笔和文风文件名（兼容旧名「文笔格式.md」）。
+const NOVEL_STYLE_FILE: &str = "文笔和文风.md";
+const NOVEL_STYLE_FILE_LEGACY: &str = "文笔格式.md";
 
 /// 旧版 `NOVEL_SKILL_DEFAULT`：默认的全局写作技能。
 const NOVEL_SKILL_DEFAULT: &str = r#"# 写作技能（工坊每次动笔都读这一份，你可以直接改）
@@ -180,7 +181,7 @@ fn ensure_remote_skill_default() -> String {
 }
 
 /// 写作技能是软件级全局 Skill：远程模型走独立的「写作技能-远程.md」，不跟本地 Skill 混用。
-/// 每本书自己的只有「文笔格式.md」，不再从书目录覆盖写作技能。
+/// 每本书自己的只有「文笔和文风.md」（旧「文笔格式.md」兼容读取），不再从书目录覆盖写作技能。
 pub fn novel_skill_path_for(_name: &str, remote: bool) -> (PathBuf, String) {
     let file = skill_file_name(remote);
     (novel_root().join(file), "全局".to_string())
@@ -228,11 +229,10 @@ pub fn novel_skill_block(name: &str, create: bool) -> (String, Value) {
         );
     }
     if !name.is_empty() {
-        let sp = _novel_dir(name).join(NOVEL_STYLE_FILE);
-        let sty = if sp.is_file() { _read(&sp).trim().to_string() } else { String::new() };
+        let sty = novel_style_text(name);
         if !sty.is_empty() {
             txt = format!(
-                "{}\n\n【本书文笔格式——这一本书自己的分段/断句/用词，必须照它】\n{}",
+                "{}\n\n【本书文笔和文风——这一本书自己的文笔格式（分段/断句/用词）与原作者文风（叙事腔调/气质/节奏/对话味道），必须照它】\n{}",
                 txt, sty
             );
         }
@@ -251,7 +251,7 @@ pub fn novel_skill_block(name: &str, create: bool) -> (String, Value) {
     )
 }
 
-/// 列出小说工坊会用到的全部 Skill / 文笔格式文件（全局 + 每本书；本地/远程分开）。
+/// 列出小说工坊会用到的全部 Skill / 文笔和文风文件（全局 + 每本书；本地/远程分开）。
 pub fn skill_files_list() -> Vec<Value> {
     let root = novel_root();
     let _ = std::fs::create_dir_all(&root);
@@ -284,11 +284,11 @@ fn skill_path_checked(path: &str) -> Result<PathBuf, String> {
     let p = PathBuf::from(path);
     let root = novel_root();
     if p.components().any(|c| matches!(c, Component::ParentDir)) || !p.starts_with(&root) {
-        return Err("只能在小说目录内操作 Skill/文笔文件".to_string());
+        return Err("只能在小说目录内操作 Skill/文笔和文风文件".to_string());
     }
     let fname = p.file_name().and_then(|x| x.to_str()).unwrap_or("");
-    if !matches!(fname, NOVEL_SKILL_FILE | NOVEL_SKILL_FILE_REMOTE | NOVEL_STYLE_FILE) {
-        return Err("不是允许的 Skill/文笔文件".to_string());
+    if !matches!(fname, NOVEL_SKILL_FILE | NOVEL_SKILL_FILE_REMOTE | NOVEL_STYLE_FILE | NOVEL_STYLE_FILE_LEGACY) {
+        return Err("不是允许的 Skill/文笔和文风文件".to_string());
     }
     let rel: Vec<_> = p.strip_prefix(&root).map(|x| x.components().collect()).unwrap_or_default();
     if rel.is_empty() || rel.len() > 2 {
@@ -314,13 +314,9 @@ pub fn skill_file_write(path: &str, text: &str) -> Result<String, String> {
     Ok(format!("已保存 {}（{} 字）", p.display(), nws(text)))
 }
 
-/// 旧版 `novel_style_para_rules`：只取 文笔格式.md 里「## 分段与断句（整理专用）」那一节。
+/// 旧版 `novel_style_para_rules`：只取 文笔和文风.md 里「## 分段与断句（整理专用）」那一节。
 pub fn novel_style_para_rules(name: &str) -> String {
-    let path = _novel_dir(name).join(NOVEL_STYLE_FILE);
-    if !path.is_file() {
-        return String::new();
-    }
-    let txt = _read(&path);
+    let txt = novel_style_text(name);
     if txt.is_empty() {
         return String::new();
     }
@@ -334,21 +330,51 @@ pub fn novel_style_para_rules(name: &str) -> String {
     rest[..cut].trim().to_string()
 }
 
-// ---------------------------------------------------------------- 文笔格式
+// ---------------------------------------------------------------- 文笔和文风
 
-/// 本书当前保存的文笔格式文本（文笔格式.md）；没有则返回空串。
-pub fn novel_style_text(name: &str) -> String {
-    let p = _novel_dir(name).join(NOVEL_STYLE_FILE);
-    if p.is_file() { _read(&p).trim().to_string() } else { String::new() }
+/// 本书文笔和文风的读写路径（新文件不存在时兼容读取旧「文笔格式.md」）。
+pub fn novel_style_existing_path(name: &str) -> Option<std::path::PathBuf> {
+    let d = _novel_dir(name);
+    let np = d.join(NOVEL_STYLE_FILE);
+    if np.is_file() {
+        return Some(np);
+    }
+    let lp = d.join(NOVEL_STYLE_FILE_LEGACY);
+    if lp.is_file() {
+        return Some(lp);
+    }
+    None
 }
 
-/// 排大纲/章节计划时注入的本书文笔块；没有文笔格式时返回空串。
+/// 写入本书文笔和文风，写前备份当前文件（新/旧路径都算）。
+pub fn novel_style_save_text(name: &str, text: &str) -> Result<std::path::PathBuf, String> {
+    let d = _novel_dir(name);
+    if let Some(old) = novel_style_existing_path(name) {
+        let bak_dir = d.join("回收站/修改前/记忆卡");
+        let _ = std::fs::create_dir_all(&bak_dir);
+        let ts = stamp_short();
+        let _ = std::fs::copy(&old, bak_dir.join(format!("文笔和文风.{}.md", ts)));
+    }
+    let path = d.join(NOVEL_STYLE_FILE);
+    _write(&path, text)?;
+    Ok(path)
+}
+
+/// 本书当前保存的文笔和文风文本；兼容旧「文笔格式.md」，没有则返回空串。
+pub fn novel_style_text(name: &str) -> String {
+    match novel_style_existing_path(name) {
+        Some(p) => _read(&p).trim().to_string(),
+        None => String::new(),
+    }
+}
+
+/// 排大纲/章节计划时注入的本书文笔和文风块；没有时返回空串。
 pub fn novel_style_prompt_block(name: &str) -> String {
     let t = novel_style_text(name);
     if t.is_empty() {
         String::new()
     } else {
-        format!("【本书文笔格式（作者已确认；排大纲/章节计划的用词、句长、节奏也按这份来，不要改成通用模板）】\n{}\n\n", t)
+        format!("【本书文笔和文风（作者已确认；排大纲/章节计划的用词、句长、叙述腔调、节奏和题材味道也按这份来，不要改成通用模板）】\n{}\n\n", t)
     }
 }
 
@@ -366,10 +392,10 @@ pub fn novel_style_profile_propose(
         return (
             false,
             None,
-            format!("《{}》还没有章节，没法总结文笔格式", name),
+            format!("《{}》还没有章节，没法总结文笔和文风", name),
         );
     }
-    progress("正在读这本书最近的章节，总结文笔格式…", 0.2);
+    progress("正在读这本书最近的章节，总结文笔和文风…", 0.2);
     let start = chs.len().saturating_sub(5);
     let joined = chs[start..]
         .iter()
@@ -412,23 +438,28 @@ pub fn novel_style_profile_propose(
     if simile >= 8.0 {
         mech.push(format!("比喻 {:.1}/千字，密度偏高", simile));
     }
+    let genre = novel_meta(name)["genre"].as_str().unwrap_or("").trim().to_string();
+    let genre_line = if genre.is_empty() {
+        "（作者没填类型；从原文实际写法自己判断，不要套通用类型刻板印象）".to_string()
+    } else {
+        format!("（作者填的类型：{}；只作参考，具体特征必须从原文提取，不能用通用类型印象覆盖原文）", genre)
+    };
     let prompt = format!(
-        "下面是《{}》已经写好的章节原文（最近几章）。请做三件事，只谈文笔格式，不谈剧情。\n\n\
-第一，如实总结**当前文笔格式**：分段（段均/最长/对白是否独立成段/一段几个镜头）、\
-句子（句均/长短句/标点习惯）、叙述（人称/视角/时态/旁白语气）、\
-用词（口语度/称谓/比喻和四字词密度）、章节开头结尾习惯。\n\
-第二，指出这份格式作为**续写规范**的缺点（3～6 条，具体到规则，不评价内容好坏）。\n\
-第三，给出**优化后的文笔格式**：只修这些缺点（分段、标点、重复、视角混乱、用词堆砌等），\
-保留这本书的题材、人称、视角、口语程度和用词习惯，不要改成通用模板，也不要另加固定字数/句数阈值；\
-写成可以直接当写章规范的条目。\n\
-优化后的格式必须分成两节，标题各占一行、按这个顺序：\n\
-「## 分段与断句（整理专用）」——只写段落长度、对白是否独立成段、换镜头/地点/时间怎么断、标点习惯；\
-这一节会被拿去整理已写章节，**不许写用词、称谓、人物或剧情内容**；\n\
-「## 其他文笔规则（写章用）」——用词、叙述视角、语气、章节开头结尾等。\n\n\
-严格按三个小标题输出，标题各占一行：\n\
-【当前文笔格式】\n…\n【缺点】\n…\n【优化后的文笔格式】\n…\n\
+        "下面是《{}》已经写好的章节原文（最近几章）。本书{}。请做三件事，同时分别说清「文笔」和「文风」，只谈写法，不谈剧情。\n\n\
+第一，如实总结**当前文笔和文风**，必须从原文提取具体特征，不能写通用模板：\n\
+- 文笔：分段（段均/最长/对白是否独立成段/一段几个镜头）、句子（句均/长短句/标点习惯）、对白格式、章节开头结尾习惯；\n\
+- 文风：原作者独有的叙述口吻与腔调、视角距离、语气和情绪基调、用词气质（口语/书面/年代感/圈层用语等）、比喻和意象习惯、节奏与留白方式、对话语气、题材类型在本书里的具体味道（不要只写类型名称，要写原文实际呈现出来的特征）。\n\
+第二，指出这份写法作为**续写规范**的缺点（3～6 条，具体到规则，不评价内容好坏）。\n\
+第三，给出**优化后的文笔和文风**：只修这些缺点（分段、标点、重复、视角混乱、用词堆砌等），必须保留原作者文风、题材气质、人称、视角、口语程度和用词习惯，不要改成通用模板，也不要把作者文风磨平；写成可以直接当续写规范的条目。\n\
+优化后的格式必须分成三节，标题各占一行、按这个顺序：\n\
+「## 分段与断句（整理专用）」——只写段落长度、对白是否独立成段、换镜头/地点/时间怎么断、标点习惯；\n\
+这一节会被拿去整理已写章节，**不许写用词、称谓、人物、剧情或文风内容**；\n\
+「## 其他文笔规则（写章用）」——用词、叙述视角、语气、章节开头结尾等；\n\
+「## 作者文风（写章用）」——这本书/原作者独有的文风：叙述腔调、用词气质、意象/比喻习惯、节奏与留白、对话语气、题材味道，续写必须保持。\n\n\
+严格按三个小标题输出（标题必须照抄）：\n\
+【当前文笔和文风】\n…\n【缺点】\n…\n【优化后的文笔和文风】\n…\n\
 不要输出正文、不要解释。\n\n【原文样本】\n{}",
-        name, sample
+        name, genre_line, sample
     );
     let r = match chat_semantic_auto(&prompt, SYS_PROMPT, 1800, 0.3) {
         Ok(r) => r,
@@ -438,16 +469,18 @@ pub fn novel_style_profile_propose(
         return (
             false,
             None,
-            format!("模型没吐出内容（finish={}），文笔格式没生成", r.finish),
+            format!("模型没吐出内容（finish={}），文笔和文风没生成", r.finish),
         );
     }
     let out = r.text.trim().to_string();
-    let cm = section_between(&out, "【当前文笔格式】", &["【缺点】"]);
-    let fm = section_between(&out, "【缺点】", &["【优化后的文笔格式】"]);
-    let om = section_between(&out, "【优化后的文笔格式】", &[]);
+    let cm = section_between(&out, "【当前文笔和文风】", &["【缺点】"])
+        .or_else(|| section_between(&out, "【当前文笔格式】", &["【缺点】"]));
+    let fm = section_between(&out, "【缺点】", &["【优化后的文笔和文风】", "【优化后的文笔格式】"]);
+    let om = section_between(&out, "【优化后的文笔和文风】", &[])
+        .or_else(|| section_between(&out, "【优化后的文笔格式】", &[]));
     let optimized_raw = om.clone().unwrap_or_default();
     if !om.is_some() || optimized_raw.trim().is_empty() {
-        return (false, None, "模型没按「当前/缺点/优化后」三段输出，没生成".to_string());
+        return (false, None, "模型没按「当前/缺点/优化后」三段输出，文笔和文风没生成".to_string());
     }
     let current = cm.unwrap_or_default();
     let flaws_m: Vec<String> = fm
@@ -468,6 +501,9 @@ pub fn novel_style_profile_propose(
             para_len, max_para, optimized
         );
     }
+    if !optimized.contains("## 作者文风") {
+        optimized.push_str("\n\n## 作者文风（写章用）\n续写保持原文作者的叙述腔调、用词气质、意象/比喻习惯、节奏留白与对话语气，不改成通用模板。");
+    }
     let current_final = if current.trim().is_empty() {
         format!(
             "分段：段均约 {:.0} 字（最长 {} 字），碎段占比 {:.0}%\n句子：句均约 {:.1} 字\n统计来自最近章节样本 {} 字（模型没单独写出文字版原文笔，可直接在这份统计上补充/修改）",
@@ -487,40 +523,36 @@ pub fn novel_style_profile_propose(
     (
         true,
         Some(data),
-        format!("已生成：当前格式 + 缺点 {} 条 + 优化版（未写盘）", n),
+        format!("已生成：当前文笔和文风 + 缺点 {} 条 + 优化版（未写盘）", n),
     )
 }
 
-/// 按作者选用的原文笔/优化版（内容为作者编辑后的文本）写进 <书>/文笔格式.md。
+/// 按作者选用的原文笔和文风/优化版（内容为作者编辑后的文本）写进 <书>/文笔和文风.md。
 pub fn novel_style_profile_apply_chosen(name: &str, choice: &str, text: &str) -> (bool, String) {
     let text = text.trim();
     if text.is_empty() {
-        return (false, "所选的文笔内容是空的，没写".to_string());
-    }
-    let path = _novel_dir(name).join(NOVEL_STYLE_FILE);
-    if path.is_file() {
-        let bak_dir = _novel_dir(name).join("回收站/修改前/记忆卡");
-        let _ = std::fs::create_dir_all(&bak_dir);
-        let ts = stamp_short();
-        let _ = std::fs::copy(&path, bak_dir.join(format!("文笔格式.{}.md", ts)));
+        return (false, "所选的文笔和文风内容是空的，没写".to_string());
     }
     let (label, head) = if choice == "original" {
-        ("原文笔", "# 文笔格式（原文笔；每次写章/改章/润色自动注入，你可以直接改）\n\n## 写作规范（原文文笔格式）\n")
+        ("原文笔和文风", "# 文笔和文风（原文笔和文风；每次写章/改章/润色/排大纲自动注入，你可以直接改）\n\n## 写作规范（原文文笔和文风）\n")
     } else {
-        ("优化版", "# 文笔格式（优化版；每次写章/改章/润色自动注入，你可以直接改）\n\n## 写作规范（优化后的文笔格式）\n")
+        ("优化版", "# 文笔和文风（优化版；每次写章/改章/润色/排大纲自动注入，你可以直接改）\n\n## 写作规范（优化后的文笔和文风）\n")
     };
-    let _ = _write(&path, &format!("{}{}\n", head, text));
+    let path = match novel_style_save_text(name, &format!("{}{}\n", head, text)) {
+        Ok(p) => p,
+        Err(e) => return (false, format!("文笔和文风没写成：{}", e)),
+    };
     act_log(
         "小说工坊",
-        &format!("《{}》应用文笔格式（{}）→ {}", name, label, path.display()),
+        &format!("《{}》应用文笔和文风（{}）→ {}", name, label, path.display()),
     );
     (
         true,
-        format!("已应用{}文笔格式：{}（排大纲和写章都会按它来）", label, path.display()),
+        format!("已应用{}：{}（排大纲和写章都会按它来）", label, path.display()),
     )
 }
 
-/// 旧版 `novel_style_profile_apply`：把优化后的文笔格式写进 <书>/文笔格式.md。
+/// 旧版 `novel_style_profile_apply`：把优化后的文笔和文风写进 <书>/文笔和文风.md。
 pub fn novel_style_profile_apply(name: &str, optimized: &str) -> (bool, String) {
     novel_style_profile_apply_chosen(name, "optimized", optimized)
 }
@@ -538,18 +570,18 @@ pub fn novel_style_profile_confirm(
     let data = data.unwrap_or_else(|| json!({}));
     let (choice, text) = if let Some(cb) = cb {
         let Some(ans) = cb(&data) else {
-            return (false, "已取消：文笔格式没确认，没有写盘".to_string());
+            return (false, "已取消：文笔和文风没确认，没有写盘".to_string());
         };
         let choice = ans.get("choice").and_then(|v| v.as_str()).unwrap_or("optimized").to_string();
         let text = ans.get("text").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
         if text.is_empty() {
-            return (false, "已取消：所选的文笔内容是空的，没有写盘".to_string());
+            return (false, "已取消：所选的文笔和文风内容是空的，没有写盘".to_string());
         }
         (choice, text)
     } else {
         let opt = data.get("optimized").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
         if opt.is_empty() {
-            return (false, "优化后的文笔格式是空的，没写".to_string());
+            return (false, "优化后的文笔和文风是空的，没写".to_string());
         }
         ("optimized".to_string(), opt)
     };

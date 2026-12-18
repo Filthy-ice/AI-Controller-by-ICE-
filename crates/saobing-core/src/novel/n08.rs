@@ -1372,7 +1372,7 @@ pub fn novel_import(
         if !sok && smsg.contains("已取消") {
             return (false, format!("{}{}", smsg, drop_half()));
         }
-        style_msg = if sok { format!("\n{}", smsg) } else { format!("\n⚠ 文笔格式：{}", smsg) };
+        style_msg = if sok { format!("\n{}", smsg) } else { format!("\n⚠ 文笔和文风：{}", smsg) };
     }
     if !(memory && srv_on) {
         let msg = format!(
