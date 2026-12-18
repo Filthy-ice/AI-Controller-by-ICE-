@@ -2465,6 +2465,26 @@ async function handleNovelAsk(ask) {
       } else {
         answer = res === 'skip' ? { answers: qs.map(() => [null, false]) } : res;
       }
+    } else if (k === 'draft') {
+      const probs = pl.problems || [];
+      const probHtml = probs.length
+        ? probs.map((d, i) => `<div class="qa-item"><div class="qa-q"><b>${i + 1}. ${esc(String(d))}</b></div></div>`).join('')
+        : `<p class="muted small">这一轮没检查出明显问题；可以直接改草稿，或点「轻微修改草稿」按固定清单再轻修一遍。</p>`;
+      const roundTxt = pl.round ? `（第 ${pl.round + 1} 轮）` : '';
+      const html = `<p class="muted small">这是第 ${pl.no} 章初版分场草稿。草稿和下面检查出的问题一起给你：可以直接改上面的草稿；也可以点「轻微修改草稿」让模型按问题轻微修正，改完会把新草稿和新问题再摆给你检查。点「确认草稿，写正文」后才开始写正文。</p>` +
+        `<textarea id="draft_edit" class="qa-body" rows="18">${esc(pl.draft || '')}</textarea>` +
+        `<div class="draft-probs"><div class="muted small">草稿问题（${probs.length}）</div>${probHtml}</div>`;
+      const res = await modal(`第 ${pl.no} 章·检查草稿${roundTxt}`, html, [
+        { label: '取消本章', value: 'cancel', cls: 'btn-ghost' },
+        { label: '轻微修改草稿', cls: 'btn-ghost', collectKind: 'draft_revise' },
+        { label: '确认草稿，写正文', cls: 'btn-primary', collectKind: 'draft_use' },
+      ], { width: 940, height: 820 });
+      if (res === null || res === undefined || res === 'cancel' || (res && res.action === 'cancel')) {
+        await call('novel_job_cancel', {});
+        answer = { cancel: true };
+      } else {
+        answer = res;
+      }
     } else if (k === 'revise') {
       const probs = pl.problems || [];
       const html = `<p class="muted small">下面每一条都是这一章没通过验收的（硬缺口或事实矛盾）。点一个候选修改口径，或者选「其他」自己写；\

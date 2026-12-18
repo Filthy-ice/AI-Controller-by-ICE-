@@ -90,6 +90,10 @@ function collect(kind) {
     });
     return { answers };
   }
+  if (kind === 'draft_use' || kind === 'draft_revise') {
+    const el = body.querySelector('#draft_edit');
+    return { action: kind === 'draft_use' ? 'use' : 'revise', draft: el ? el.value : '' };
+  }
   if (kind === 'revise') {
     const items = [...body.querySelectorAll('.qa-item')];
     const answers = items.map((it, i) => {

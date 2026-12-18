@@ -77,6 +77,13 @@ impl StageMeter {
 
     /// 进入/更新某个阶段。`stage` 是给用户看的阶段文字，`frac` 是该阶段内 0～1 进度。
     pub fn enter(&mut self, phase: &str, stage: &str, frac: f64) -> (String, f64) {
+        if phase == "wait" {
+            // 等作者检查/编辑的时间不计入任何阶段耗时，也不污染下一轮的进度权重。
+            self.record_current();
+            self.cur = None;
+            self.cur_start = None;
+            return (stage.to_string(), self.max_progress);
+        }
         if self.cur.as_deref() != Some(phase) {
             self.record_current();
             self.cur = Some(phase.to_string());
@@ -179,6 +186,23 @@ mod tests {
         m.finish(&dir);
         let back = read_all(&dir);
         assert!(back["write|remote"]["weights"]["prose"].as_f64().unwrap() >= 1.0);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn 等作者看草稿的时间不计入阶段耗时() {
+        let dir = std::env::temp_dir().join(format!("sb-progress-wait-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let plan = ["draft", "prose"];
+        let mut m = StageMeter::load(&dir, "write|local", &plan, 0.0, 1.0);
+        let (_, p1) = m.enter("draft", "写草稿", 1.0);
+        let (lab, p2) = m.enter("wait", "等作者检查草稿", 0.0);
+        assert_eq!(lab, "等作者检查草稿");
+        assert_eq!(p1, p2);
+        assert!(m.cur.is_none(), "wait 后不应继续计时之前的阶段");
+        let (_, _) = m.enter("prose", "写正文", 0.0);
+        assert_eq!(m.cur.as_deref(), Some("prose"));
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

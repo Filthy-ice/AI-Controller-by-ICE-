@@ -2350,6 +2350,10 @@ fn novel_job(p: &Value) -> Value {
                                 None => None,
                             }
                         };
+                        // 草稿审阅：初稿和问题一起摆到界面，作者可自己改或让模型轻微修改，确认后再写正文
+                        let draft_review_cb = |payload: &Value| -> Option<Value> {
+                            ask_ui("draft", payload.clone())
+                        };
                         // 界面「写作提示词」只拼进本章要求，不能占内部重试通道 hint（否则写前核对/问答/验收重写全被跳过）
                         let note = if user_hint.trim().is_empty() {
                             note
@@ -2373,7 +2377,7 @@ fn novel_job(p: &Value) -> Value {
                                 };
                                 job_progress(&lab, p);
                             };
-                            novel::novel_write_chapter(&name, &note, words, &mut wprog, "", style_ref, &stop, Some(&confirm_cb), ask_opt, Some(&revise_cb))
+                            novel::novel_write_chapter(&name, &note, words, &mut wprog, "", style_ref, &stop, Some(&confirm_cb), ask_opt, Some(&revise_cb), Some(&draft_review_cb))
                         };
                         if !okw {
                             msgs.push(msg);
@@ -2620,7 +2624,7 @@ fn novel_job(p: &Value) -> Value {
                             let (_, label) = progress::split_phase(st);
                             job_progress(&label.replace("写下一章", &format!("写《{n1}》")), pc);
                         };
-                        novel::novel_write_chapter(&n1, &note, words, &mut pr, "", style_ref, &|| JOB_CANCEL.load(Ordering::SeqCst), Some(&|_b: &str, _t: &str, _w: &str| (true, String::new())), None, None)
+                        novel::novel_write_chapter(&n1, &note, words, &mut pr, "", style_ref, &|| JOB_CANCEL.load(Ordering::SeqCst), Some(&|_b: &str, _t: &str, _w: &str| (true, String::new())), None, None, None)
                     });
                     let h2 = std::thread::spawn(move || {
                         set_env(&p2, port, &m2, ctx);
@@ -2628,7 +2632,7 @@ fn novel_job(p: &Value) -> Value {
                             let (_, label) = progress::split_phase(st);
                             job_progress(&label.replace("写下一章", &format!("写《{n2}》")), pc);
                         };
-                        novel::novel_write_chapter(&n2, &note2, words, &mut pr, "", style_ref, &|| JOB_CANCEL.load(Ordering::SeqCst), Some(&|_b: &str, _t: &str, _w: &str| (true, String::new())), None, None)
+                        novel::novel_write_chapter(&n2, &note2, words, &mut pr, "", style_ref, &|| JOB_CANCEL.load(Ordering::SeqCst), Some(&|_b: &str, _t: &str, _w: &str| (true, String::new())), None, None, None)
                     });
                     let r1 = h1.join().unwrap_or((false, "线程异常".into()));
                     let r2 = h2.join().unwrap_or((false, "线程异常".into()));

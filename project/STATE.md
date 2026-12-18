@@ -120,3 +120,4 @@
 | [QCK-109](../quick/QCK-109/spec.md) | v0.1 | ACCEPTED | 取消提示清理文案合并一行并修复长文本换行 |
 | [QCK-110](../quick/QCK-110/spec.md) | v0.1 | ACCEPTED | 小说详情子标签默认把写作台放到章节计划与已写章节之间 |
 | [QCK-111](../quick/QCK-111/spec.md) | v0.1 | ACCEPTED | 写章进度拆分草稿生成与改稿阶段 |
+| [QCK-112](../quick/QCK-112/spec.md) | v0.1 | ACCEPTED | 写正文前展示分场草稿并支持用户编辑和轻微修改 |

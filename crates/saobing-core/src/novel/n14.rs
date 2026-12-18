@@ -184,11 +184,11 @@ fn draft_scenes_text(rows: &[Value], hook: &str) -> (usize, String) {
     (k, out)
 }
 
-fn draft_call(q: &str, max_out: u64, temp: f64) -> Option<String> {
+fn draft_call_with(sys: &str, q: &str, max_out: u64, temp: f64) -> Option<String> {
     let (t, sp) = novel_sampling_env(temp, None);
     match chat_opt_auto(
         q,
-        DRAFT_SYS,
+        sys,
         max_out,
         t,
         sp.think,
@@ -204,6 +204,96 @@ fn draft_call(q: &str, max_out: u64, temp: f64) -> Option<String> {
             if txt.is_empty() { None } else { Some(txt) }
         }
         Err(_) => None,
+    }
+}
+
+fn draft_call(q: &str, max_out: u64, temp: f64) -> Option<String> {
+    draft_call_with(DRAFT_SYS, q, max_out, temp)
+}
+
+const DRAFT_CHECK_SYS: &str =
+    "你是中文网络小说的细纲编辑。只逐条列出草稿问题，不改写草稿，不写正文，不解释，不用客套话。";
+
+fn parse_draft_issues(text: &str) -> Vec<String> {
+    let re = Regex::new(r"^\s*(?:[-*•·]|\d+\s*[.、)）]|[（(]\s*\d+\s*[)）])\s*").unwrap();
+    let mut out = Vec::new();
+    for raw in text.lines() {
+        let ln = re.replace(raw.trim(), "").trim().to_string();
+        if ln.is_empty() {
+            continue;
+        }
+        let plain: String = ln.chars().filter(|c| !c.is_whitespace()).collect();
+        if matches!(plain.as_str(), "无" | "无问题" | "没有问题" | "暂无" | "暂无问题")
+            || plain.starts_with("没有发现明显问题")
+            || plain.starts_with("未发现明显问题")
+        {
+            continue;
+        }
+        if !out.contains(&ln) {
+            out.push(ln);
+        }
+        if out.len() >= 8 {
+            break;
+        }
+    }
+    out
+}
+
+#[allow(clippy::too_many_arguments)]
+fn check_chapter_draft(
+    name: &str,
+    n: i64,
+    ctx: &str,
+    note: &str,
+    hint: &str,
+    draft: &str,
+    rows: &[Value],
+    hook: &str,
+) -> Vec<String> {
+    let (k, rows_txt) = draft_scenes_text(rows, hook);
+    let q = format!(
+        "下面是《{name}》第 {n} 章的**分场情节草稿**、分场表和本章要求。请检查草稿，只列出真正需要修改的问题，最多 6 条。
+检查项：漏场/漏事件/漏人物情绪变化/漏本章钩子；两场重复同一件事或对白；把后面场的事件提前写进前面场；与上下文、人物状态、时间地点、称呼或身份关系矛盾；违反本章要求或修改口径。
+每条一行，格式严格为「第X场：具体问题」；如果确实没有明显问题，只输出「无」。
+不要改写草稿，不要写正文，不要解释。
+
+【本章分场表（共 {k} 场）】
+{rows_txt}
+【本章要求】
+{}
+【必须解决的问题/修改口径】
+{}
+
+【分场草稿】
+{}
+
+【上下文】
+{}",
+        if note.trim().is_empty() { "按大纲自然推进" } else { note.trim() },
+        if hint.trim().is_empty() { "（无）" } else { hint.trim() },
+        tchars(draft, 8000),
+        tchars(ctx, 10000)
+    );
+    draft_call_with(DRAFT_CHECK_SYS, &q, 700, 0.15)
+        .map(|t| parse_draft_issues(&t))
+        .unwrap_or_default()
+}
+
+fn draft_issue_prompt(issues: &[String]) -> String {
+    if issues.is_empty() {
+        "只做必要的轻微修改：逐场检查是否漏场、漏事件/人物情绪变化/本章钩子，是否两场重复同一件事或对白，是否把后面场的事件提前写进前面场，是否人物称呼/时间地点/事实矛盾；没有问题的场保持原样，不要重写整篇。".to_string()
+    } else {
+        format!(
+            "作者已检查草稿和下列问题。只做必要的小改，逐条修掉这些问题；作者手动改过但没被点名的内容保持原样，不要重写整篇：
+{}",
+            issues
+                .iter()
+                .enumerate()
+                .map(|(i, x)| format!("{}. {}", i + 1, x))
+                .collect::<Vec<_>>()
+                .join("
+")
+        )
     }
 }
 
@@ -330,8 +420,9 @@ pub fn _novel_write_chapter(
     confirm: Option<&dyn Fn(&str, &str, &str) -> (bool, String)>,
     ask: Option<&dyn Fn(i64, &[Value]) -> Vec<Value>>,
     revise: Option<&dyn Fn(&[Value]) -> Option<Vec<Value>>>,
+    draft_review: Option<&dyn Fn(&Value) -> Option<Value>>,
 ) -> (bool, String) {
-    write_chapter_impl(name, note, words, progress, hint, style_ref, stop, confirm, ask, revise, None)
+    write_chapter_impl(name, note, words, progress, hint, style_ref, stop, confirm, ask, revise, draft_review, None)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -346,6 +437,7 @@ fn write_chapter_impl(
     confirm: Option<&dyn Fn(&str, &str, &str) -> (bool, String)>,
     ask: Option<&dyn Fn(i64, &[Value]) -> Vec<Value>>,
     revise: Option<&dyn Fn(&[Value]) -> Option<Vec<Value>>>,
+    draft_review: Option<&dyn Fn(&Value) -> Option<Value>>,
     draft_seed: Option<&str>,
 ) -> (bool, String) {
     if stop() {
@@ -1269,6 +1361,81 @@ fn write_chapter_impl(
         } else {
             seed
         }
+    } else if let Some(review) = draft_review {
+        progress(&phase_stage("draft", &format!("第 {} 章：正在写分场草稿…", n)), 0.15);
+        let d0 = make_chapter_draft(name, n, &draft_ctx, note, hint, &rows, &hook_last).unwrap_or_default();
+        if d0.trim().is_empty() {
+            String::new()
+        } else {
+            let mut cur = d0;
+            let mut round = 0usize;
+            loop {
+                if stop() {
+                    return (false, "已中断，本章没有保存".to_string());
+                }
+                progress(&phase_stage("draft", &format!("第 {} 章：正在检查草稿问题…", n)), 0.85);
+                let issues = check_chapter_draft(name, n, &draft_ctx, note, hint, &cur, &rows, &hook_last);
+                act_log(
+                    "小说工坊",
+                    &format!(
+                        "‖ 第 {} 章草稿检查：{} 个问题；等你检查/修改{}",
+                        n,
+                        issues.len(),
+                        if round > 0 { format!("（改稿第 {} 轮）", round) } else { String::new() }
+                    ),
+                );
+                progress(
+                    &phase_stage("draft", &format!("第 {} 章：草稿已生成，等你检查/修改后写正文…", n)),
+                    1.0,
+                );
+                progress(&phase_stage("wait", &format!("第 {} 章：等你检查/修改草稿…", n)), 0.0);
+                let payload = json!({
+                    "no": n,
+                    "draft": cur,
+                    "problems": issues,
+                    "round": round,
+                });
+                let ans = match review(&payload) {
+                    Some(v) => v,
+                    None => return (false, "已取消，本章没有保存".to_string()),
+                };
+                if stop()
+                    || ans.get("cancel").and_then(Value::as_bool).unwrap_or(false)
+                    || ans.get("action").and_then(Value::as_str) == Some("cancel")
+                {
+                    return (false, "已取消，本章没有保存".to_string());
+                }
+                let action = ans.get("action").and_then(Value::as_str).unwrap_or("use");
+                let edited = ans.get("draft").and_then(Value::as_str).unwrap_or("").trim().to_string();
+                if action == "revise" {
+                    let changed = !edited.is_empty() && edited != cur;
+                    if changed {
+                        cur = edited;
+                    }
+                    let issues_now = if changed {
+                        check_chapter_draft(name, n, &draft_ctx, note, hint, &cur, &rows, &hook_last)
+                    } else {
+                        issues
+                    };
+                    progress(
+                        &phase_stage("draft_revise", &format!("第 {} 章：正在按问题和修改口径轻微修改草稿…", n)),
+                        0.35,
+                    );
+                    let prob_txt = draft_issue_prompt(&issues_now);
+                    let revised = revise_chapter_draft(name, n, &cur, &prob_txt, note, &rows, &hook_last);
+                    if !revised.trim().is_empty() {
+                        cur = revised;
+                    }
+                    round += 1;
+                    continue;
+                }
+                if !edited.is_empty() {
+                    cur = edited;
+                }
+                act_log("小说工坊", &format!("‖ 第 {} 章草稿已确认，开始写正文", n));
+                break cur;
+            }
+        }
     } else {
         progress(&phase_stage("draft", &format!("第 {} 章：正在写分场草稿…", n)), 0.15);
         let d0 = make_chapter_draft(name, n, &draft_ctx, note, hint, &rows, &hook_last).unwrap_or_default();
@@ -1881,6 +2048,7 @@ fn write_chapter_impl(
             confirm,
             None,
             revise,
+            draft_review,
             Some(&draft_full),
         );
     }
@@ -1931,6 +2099,7 @@ fn write_chapter_impl(
                         confirm,
                         ask,
                         revise,
+                        draft_review,
                         Some(&draft_full),
                     );
                 }
@@ -1960,6 +2129,7 @@ fn write_chapter_impl(
             confirm,
             None,
             revise,
+            draft_review,
             Some(&draft_full),
         );
     }
@@ -2395,5 +2565,15 @@ mod draft_tests {
         assert!(missing[0].contains("第一场"));
         assert!(missing[1].is_empty());
         assert!(missing[2].is_empty());
+    }
+
+    #[test]
+    fn 草稿问题逐行解析() {
+        let v = parse_draft_issues("1. 第1场：漏了父子争执\n- 第2场：和第1场重复\n无\n2、第3场：钩子没落到本章钩子");
+        assert_eq!(v.len(), 3);
+        assert_eq!(v[0], "第1场：漏了父子争执");
+        assert_eq!(v[1], "第2场：和第1场重复");
+        assert_eq!(v[2], "第3场：钩子没落到本章钩子");
+        assert!(parse_draft_issues("无\n没有问题").is_empty());
     }
 }

@@ -1,0 +1,29 @@
+{
+  "baseline": {
+    "change": "QCK-112",
+    "version": "v0.1",
+    "spec_hash": "dac974130d422b06e360907a294ee119bc4e6bfc1cf03acf68517439d303d88d"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "交互写章增加草稿审阅、编辑、轻微修改和确认后写正文",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n14.rs",
+        "crates/saobing-core/src/novel/n12.rs",
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-app/src/progress.rs",
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/dialog.js",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

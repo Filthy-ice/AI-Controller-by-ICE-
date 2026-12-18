@@ -1092,6 +1092,7 @@ pub fn novel_write_chapter(
     confirm: Option<&dyn Fn(&str, &str, &str) -> (bool, String)>,
     ask: Option<&dyn Fn(i64, &[Value]) -> Vec<Value>>,
     revise: Option<&dyn Fn(&[Value]) -> Option<Vec<Value>>>,
+    draft_review: Option<&dyn Fn(&Value) -> Option<Value>>,
 ) -> (bool, String) {
     let guard = match novel_book_lock(name, false) {
         Ok(g) => g,
@@ -1108,7 +1109,7 @@ pub fn novel_write_chapter(
         act_log("小说工坊", &format!("‖ 开写前{}", _rm));
     }
     let out = _novel_write_chapter(
-        name, note, words, progress, hint, style_ref, stop, confirm, ask, revise,
+        name, note, words, progress, hint, style_ref, stop, confirm, ask, revise, draft_review,
     );
     drop(guard);
     out
