@@ -143,3 +143,4 @@
 | [QCK-132](../quick/QCK-132/spec.md) | v0.1 | ACCEPTED | 时间线支持序章闪前节点且不改主线当前时间 |
 | [QCK-133](../quick/QCK-133/spec.md) | v0.1 | ACCEPTED | 补强章内场景转换与对白对象连续性 |
 | [QCK-134](../quick/QCK-134/spec.md) | v0.1 | ACCEPTED | 时间线按现实时间换算推进天数并校正节点日期 |
+| [QCK-135](../quick/QCK-135/spec.md) | v0.1 | ACCEPTED | 时间线表格可收起并裁剪图节点文字不溢出 |

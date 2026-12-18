@@ -1,0 +1,24 @@
+{
+  "baseline": {
+    "change": "QCK-135",
+    "version": "v0.1",
+    "spec_hash": "5f1e557047b42b110a42d8b6ba1f63a0011c51bcf36e0a2dbb72731b4842d09f"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "时间线表格可收起和图节点文字裁剪",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

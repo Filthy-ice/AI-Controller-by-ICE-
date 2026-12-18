@@ -994,8 +994,13 @@ th, td { padding: 6px 8px; }
 
 
 /* 时间线标签页：左图右表 50/50 */
-.tl-split { flex: 1 1 auto; min-height: 0; display: flex; gap: 8px; margin-top: 6px; }
+.tl-split { flex: 1 1 auto; min-height: 0; display: flex; gap: 6px; margin-top: 6px; }
 .tl-graph-pane, .tl-table-pane { flex: 1 1 50%; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.tl-split.table-collapsed .tl-table-pane { display: none; }
+.tl-split.table-collapsed .tl-graph-pane { flex: 1 1 auto; }
+.tl-table-toggle { flex: 0 0 22px; width: 22px; padding: 0; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line-soft); border-radius: 8px; background: rgba(13, 21, 40, 0.68); color: var(--cyan-2); font-size: 18px; line-height: 1; cursor: pointer; }
+.tl-table-toggle:hover { border-color: var(--cyan); background: rgba(34, 211, 238, 0.16); }
+html[data-theme="light"] .tl-table-toggle { background: #f8fafc; color: #0e7490; }
 .tl-table-pane .table-wrap.tall { flex: 1 1 auto; min-height: 0; max-height: none; overflow: auto; }
 #tl-table { min-width: 560px; }
 #tl-graph { flex: 1 1 auto; height: auto; min-height: 0; overflow: auto; margin: 0; padding: 8px 10px; border: 1px solid var(--line-soft); border-radius: 10px; background: rgba(5, 9, 19, 0.72); cursor: grab; user-select: none; }

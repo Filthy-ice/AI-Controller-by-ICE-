@@ -460,6 +460,8 @@ let nvDetailOpen = false;
 let nvTimeline = null;
 let nvTimelineDirty = false;
 let nvTlZoom = 1;
+let nvTlTableOpen = false;
+try { nvTlTableOpen = localStorage.getItem('sb_tl_table_open') === '1'; } catch (e) {}
 let nvJobWasBusy = false;
 let nvJobWatchSeq = 0;
 let nvAsking = false;
@@ -3350,6 +3352,18 @@ function tlSortEvents(evs) {
   });
 }
 
+function applyTlTableOpen() {
+  const sp = $('tl-split');
+  const btn = $('tl-table-toggle');
+  if (sp) sp.classList.toggle('table-collapsed', !nvTlTableOpen);
+  if (btn) {
+    btn.textContent = nvTlTableOpen ? '‹' : '›';
+    const tip = nvTlTableOpen ? '收起表格' : '展开表格';
+    btn.title = tip;
+    btn.setAttribute('aria-label', tip);
+  }
+}
+
 function applyTlZoom() {
   const svg = document.querySelector('#tl-graph svg');
   const stage = $('tl-graph-stage');
@@ -3391,6 +3405,7 @@ function renderTimelineGraph(evs) {
   const H = Math.max(250, top + maxRows * rowGap + 20);
   const trunc = (s, n) => ([...String(s || '')].length > n ? [...String(s || '')].slice(0, n - 1).join('') + '…' : String(s || ''));
   let svg = `<svg id="tl-svg" data-w="${W}" data-h="${H}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  let defs = '';
   const lineEnd = left + Math.max(days.length - 1, 0) * colW + cardW + 18;
   svg += `<line x1="${left - 34}" y1="26" x2="${lineEnd}" y2="26" class="tl-axis"/>`;
   days.forEach((key, i) => {
@@ -3411,17 +3426,20 @@ function renderTimelineGraph(evs) {
       const who = Array.isArray(e.who) ? e.who.join('、') : String(e.who || '');
       const st = Array.isArray(e.state_changes) ? e.state_changes.join('；') : String(e.state_changes || '');
       const tip = `第${d}天 ${e.time || ''}｜${e.place || ''}｜${who}｜${e.event || ''}${st ? '｜状态：' + st : ''}`;
+      const cid = `tlclip_${i}_${j}`;
+      defs += `<clipPath id="${cid}"><rect x="${x + 4}" y="${y + 2}" width="${cardW - 8}" height="${cardH - 4}"/></clipPath>`;
       svg += `<g class="tl-card ${status}${e.locked ? ' locked' : ''}" data-tlid="${esc(String(e.id || ''))}"><title>${esc(tip)}</title>`;
       svg += `<rect x="${x}" y="${y}" width="${cardW}" height="${cardH}" rx="8"/>`;
-      svg += `<text x="${x + 10}" y="${y + 17}" class="tl-card-head">${esc(trunc(head, 24))}</text>`;
-      svg += `<text x="${x + 10}" y="${y + 35}" class="tl-card-sub">${esc(trunc(`${place} ${who}`, 28))}</text>`;
-      svg += `<text x="${x + 10}" y="${y + 56}" class="tl-card-ev">${esc(trunc(e.event || '', 20))}</text>`;
-      if (st) svg += `<text x="${x + 10}" y="${y + 73}" class="tl-card-state">状态：${esc(trunc(st, 22))}</text>`;
-      svg += '</g>';
+      svg += `<g clip-path="url(#${cid})">`;
+      svg += `<text x="${x + 10}" y="${y + 17}" class="tl-card-head">${esc(trunc(head, 17))}</text>`;
+      svg += `<text x="${x + 10}" y="${y + 35}" class="tl-card-sub">${esc(trunc(`${place} ${who}`, 18))}</text>`;
+      svg += `<text x="${x + 10}" y="${y + 56}" class="tl-card-ev">${esc(trunc(e.event || '', 16))}</text>`;
+      if (st) svg += `<text x="${x + 10}" y="${y + 73}" class="tl-card-state">状态：${esc(trunc(st, 16))}</text>`;
+      svg += '</g></g>';
     });
   });
-  svg += '</svg>';
-  box.innerHTML = `<div class="tl-graph-stage" id="tl-graph-stage" style="width:${W}px;height:${H}px">${svg}</div>`;
+  const fullSvg = `<svg id="tl-svg" data-w="${W}" data-h="${H}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs>${svg.slice(svg.indexOf('>') + 1)}</svg>`;
+  box.innerHTML = `<div class="tl-graph-stage" id="tl-graph-stage" style="width:${W}px;height:${H}px">${fullSvg}</div>`;
   applyTlZoom();
 }
 
@@ -3499,6 +3517,7 @@ function renderTimelineTab() {
     });
   }
   renderTimelineGraph(evs);
+  applyTlTableOpen();
   setTimeout(ensureTableResize, 0);
 }
 
@@ -3553,6 +3572,14 @@ async function onNvTimelineAct(act) {
 }
 
 (function initTimelineGraphPan() {
+  const tbtn = $('tl-table-toggle');
+  if (tbtn) {
+    tbtn.addEventListener('click', () => {
+      nvTlTableOpen = !nvTlTableOpen;
+      try { localStorage.setItem('sb_tl_table_open', nvTlTableOpen ? '1' : '0'); } catch (e) {}
+      applyTlTableOpen();
+    });
+  }
   const box = $('tl-graph');
   if (!box) return;
   let drag = false, sx = 0, sy = 0, sl = 0, st = 0;
