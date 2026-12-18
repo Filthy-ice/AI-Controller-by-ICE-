@@ -1,0 +1,21 @@
+{
+  "baseline": {
+    "change": "QCK-147",
+    "version": "v0.1",
+    "spec_hash": "fffc47a615df973dbbe7f7a93179bcf4feed36035114421faccb6d8f869534b7"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "文笔和文风输出预算与截断重试",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n10.rs"
+      ]
+    }
+  ]
+}

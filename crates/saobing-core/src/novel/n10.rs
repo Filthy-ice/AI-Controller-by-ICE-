@@ -461,18 +461,55 @@ pub fn novel_style_profile_propose(
 不要输出正文、不要解释。\n\n【原文样本】\n{}",
         name, genre_line, sample
     );
-    let r = match chat_semantic_auto(&prompt, SYS_PROMPT, 1800, 0.3) {
-        Ok(r) => r,
-        Err(e) => return (false, None, e),
-    };
-    if r.think_only || r.text.trim().is_empty() {
+    let mut out = String::new();
+    let mut last_err = String::new();
+    for attempt in 0..2 {
+        let ask = if attempt == 0 {
+            prompt.clone()
+        } else {
+            format!(
+                "{}\n\n【上一次输出不合格：{}】请重新输出完整的三段（当前文笔和文风 / 缺点 / 优化后的文笔和文风），内容更精炼但必须完整，尤其优化后的三节必须写到收尾，不能中途截断。",
+                prompt, last_err
+            )
+        };
+        let r = match chat_semantic_auto(&ask, SYS_PROMPT, MAX_OUT.min(6144), 0.3) {
+            Ok(r) => r,
+            Err(e) => { last_err = format!("模型调用失败：{}", e); continue; }
+        };
+        if r.think_only || r.text.trim().is_empty() {
+            last_err = format!("模型没吐出内容（finish={}）", r.finish);
+            continue;
+        }
+        if r.finish == "length" {
+            last_err = "模型输出到上限被截断（finish=length）".to_string();
+            continue;
+        }
+        let text = r.text.trim().to_string();
+        let cm_chk = section_between(&text, "【当前文笔和文风】", &["【缺点】"])
+            .or_else(|| section_between(&text, "【当前文笔格式】", &["【缺点】"]));
+        let om_chk = section_between(&text, "【优化后的文笔和文风】", &[])
+            .or_else(|| section_between(&text, "【优化后的文笔格式】", &[]));
+        if cm_chk.as_deref().unwrap_or("").trim().is_empty() {
+            last_err = "缺少【当前文笔和文风】段".to_string();
+            continue;
+        }
+        if om_chk.as_deref().unwrap_or("").trim().is_empty() {
+            last_err = "缺少【优化后的文笔和文风】段".to_string();
+            continue;
+        }
+        out = text;
+        break;
+    }
+    if out.is_empty() {
         return (
             false,
             None,
-            format!("模型没吐出内容（finish={}），文笔和文风没生成", r.finish),
+            format!(
+                "文笔和文风没生成：{}",
+                if last_err.is_empty() { "模型没有返回完整的三段内容".to_string() } else { last_err }
+            ),
         );
     }
-    let out = r.text.trim().to_string();
     let cm = section_between(&out, "【当前文笔和文风】", &["【缺点】"])
         .or_else(|| section_between(&out, "【当前文笔格式】", &["【缺点】"]));
     let fm = section_between(&out, "【缺点】", &["【优化后的文笔和文风】", "【优化后的文笔格式】"]);
