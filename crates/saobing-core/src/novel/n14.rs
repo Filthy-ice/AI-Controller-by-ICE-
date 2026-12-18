@@ -1102,7 +1102,8 @@ fn write_chapter_impl(
     );
     // 前情时间线（他 12-04 批的）：紧挨【上一章全文】块之后注入；没有可用分镜是空串，
     // 一个字不多注。
-    let tl_blk = novel_timeline_block(name, n, 10);
+    let tl_canon = timeline_block(name, n);
+    let tl_blk = if tl_canon.is_empty() { novel_timeline_block(name, n, 10) } else { tl_canon };
     let tl_n = Regex::new(r"(?m)^第\d+章｜")
         .unwrap()
         .find_iter(&tl_blk)

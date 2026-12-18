@@ -182,6 +182,7 @@
             <button class="subtab" data-sub="outline">大纲全文</button>
             <button class="subtab" data-sub="cards">记忆卡</button>
             <button class="subtab" data-sub="cast">人物表</button>
+            <button class="subtab" data-sub="timeline">时间线</button>
             <button class="subtab" data-sub="plan">章节计划</button>
             <button class="subtab on" data-sub="write">写作台</button>
             <button class="subtab" data-sub="chapters">已写章节</button>
@@ -258,6 +259,21 @@
               <button class="btn-danger small" data-nvch="del">删除</button>
             </div>
             <div class="table-wrap tall"><table id="nv-chapters"><thead><tr><th class="num">章号</th><th>章节</th><th class="num">字数</th><th>写入时间</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </div>
+
+        <div class="tabpane hidden" data-pane="nv" data-val="timeline">
+          <div class="panel">
+            <div class="panel-head"><h2>时间线</h2><span id="tl-note" class="hint"></span></div>
+            <div class="btn-row wrap">
+              <button class="btn-ghost small" data-nvtl="add">加一个节点</button>
+              <button class="btn-primary small" data-nvtl="save">保存时间线</button>
+              <button class="btn-ghost small" data-nvtl="rebuild">从全书重建时间线…</button>
+              <button class="btn-ghost small" data-nvtl="refresh">刷新</button>
+              <span class="hint small">故事日填整数（第几天）；改完单元格点保存。下图可横向滚动、按住拖动、Ctrl+滚轮缩放。</span>
+            </div>
+            <div id="tl-graph" class="tl-graph"></div>
+            <div class="table-wrap tall"><table id="tl-table" class="edit-tbl"><thead><tr><th style="width:62px">故事日</th><th style="width:66px">时段</th><th style="width:52px">章</th><th style="width:46px">场</th><th style="width:110px">地点</th><th style="width:130px">人物</th><th>最重要的事</th><th style="width:170px">人物状态变化</th><th style="width:44px">锁定</th><th style="width:48px">操作</th></tr></thead><tbody></tbody></table></div>
           </div>
         </div>
 

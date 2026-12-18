@@ -2081,6 +2081,7 @@ fn novel_detail(p: &Value) -> Value {
         "gap_warn": novel::novel_plan_gap_warn(name, None),
         "blueprint_txt": novel::novel_blueprint_read(name),
         "blueprint_tpl": novel::NOVEL_BLUEPRINT_TEMPLATE,
+        "timeline": novel::timeline_load(name),
     })
 }
 
@@ -2107,7 +2108,7 @@ fn novel_sync(p: &Value) -> Value {
     }
     let read_only = matches!(
         op,
-        "plan_health" | "plan_audit" | "snap_list" | "chapter_read" | "export" | "storyboard_view" | "residue" | "style_profile_read"
+        "plan_health" | "plan_audit" | "snap_list" | "chapter_read" | "export" | "storyboard_view" | "residue" | "style_profile_read" | "timeline_get"
     );
     if !read_only && !name.is_empty() && novel::is_archived(name) {
         return fail(format!("《{name}》已归档收官；先在「归档列表」里回档解压后再操作"));
@@ -2118,6 +2119,8 @@ fn novel_sync(p: &Value) -> Value {
             let (items, note) = novel::novel_plan_health(name);
             json!({"ok": true, "items": items, "msg": note})
         }
+        "timeline_get" => json!({"ok": true, "timeline": novel::timeline_load(name)}),
+        "timeline_save" => from_pair(novel::timeline_save(name, p.get("timeline").unwrap_or(&json!({})))),
         "plan_text_save" => from_pair(novel::novel_plan_set_text(name, p["text"].as_str().unwrap_or(""))),
         "blueprint_save" => from_pair(novel::novel_blueprint_save(name, p["text"].as_str().unwrap_or(""))),
         "plan_full_save" => {
@@ -2432,6 +2435,7 @@ fn novel_job(p: &Value) -> Value {
                 }
             }
             "rebuild" => novel::novel_rebuild_memory(&name, &mut prog, &stop),
+            "timeline_rebuild" => novel::novel_timeline_rebuild(&name, &mut prog, &stop),
             "reread" => novel::novel_model_reread(&name, &mut prog, &stop, None, None, "", None),
             "plan_extend" => novel::novel_extend_outline(&name, &mut prog),
             "plan_calibrate" => {

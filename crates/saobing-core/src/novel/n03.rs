@@ -67,6 +67,7 @@ pub fn novel_task_ask(name: &str, asks: &[(i64, String, String)]) -> (bool, BTre
             t
         }
     };
+    let tl_blk = timeline_block(name, asks.first().map(|x| x.0).unwrap_or(1));
     let prompt = format!(
         "《{}》要按下面的清单逐章写正文。现在把每一章排成一张任务单，\
 供程序逐条核对写出来的正文有没有照计划写。\n\n\
@@ -74,6 +75,7 @@ pub fn novel_task_ask(name: &str, asks: &[(i64, String, String)]) -> (bool, BTre
 【人物当前状态】\n{}\n\n\
 {}【前情摘要】\n{}\n\n\
 【故事线】\n{}\n\n\
+【时间线（唯一时间真源；新排任务单必须接在它后面，不许让故事日倒退）】\n{}\n\n\
 {}\n\n\
 每一章输出一行，严格按这个格式，不要解释、不要正文、不要代码块：\n\
 （序号）｜事件：1.谁做了什么 2.谁做了什么 3.谁做了什么｜\
@@ -94,6 +96,7 @@ pub fn novel_task_ask(name: &str, asks: &[(i64, String, String)]) -> (bool, BTre
         cast_part,
         take_chars(&_read(&d.join("前情摘要.md")), 1200),
         plot,
+        if tl_blk.trim().is_empty() { "（暂无时间线）" } else { tl_blk.trim() },
         blocks.join("\n\n")
     );
     // 只回前缀：think_only／一个字没吐／被 max_tokens 截了——这三种以前全都算"没答出来"。

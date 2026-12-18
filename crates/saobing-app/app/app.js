@@ -457,6 +457,9 @@ let nvBooksCache = [];
 let listSelBook = '';
 let pendingCastBook = '';
 let nvDetailOpen = false;
+let nvTimeline = null;
+let nvTimelineDirty = false;
+let nvTlZoom = 1;
 let nvJobWasBusy = false;
 let nvJobWatchSeq = 0;
 let nvAsking = false;
@@ -753,6 +756,7 @@ function showSub(key, val) {
   const ca = document.getElementById('nv-sub-actions');
   if (ca) ca.classList.toggle('hidden', !(key === 'nv' && val === 'cast'));
   if (key === 'nv' && val === 'cast') loadNovelCastTab();
+  if (key === 'nv' && val === 'timeline') { if (!nvTimeline) loadNovelDetail(); else renderTimelineTab(); }
   setTimeout(ensureTableResize, 30);
 }
 
@@ -2200,6 +2204,9 @@ function openBookDetail(name) {
   nvCardChecked = new Set();
   nvSelCh = '';
   nvSelPlanNo = null;
+  nvTimeline = null;
+  nvTimelineDirty = false;
+  nvTlZoom = 1;
   $('nv-list-view').classList.add('hidden');
   $('nv-detail').classList.remove('hidden');
   setTimeout(ensureTableResize, 30);
@@ -2329,6 +2336,10 @@ async function loadNovelDetail() {
   $('nv-plan-note').textContent = `总章数 ${pl.total ?? '—'} · 已排到第 ${pl.planned_max ?? 0} 章 · 结局：${pl.ending || '—'}${prow_win}`;
   $('nv-gap-warn').textContent = d.gap_warn || ((d.gap || []).length ? `有 ${d.gap.length} 章缺任务单` : '');
   $('nv-plan-text').value = d.outline_txt || '';
+  if (!nvTimelineDirty || !nvTimeline) {
+    nvTimeline = d.timeline || { version: 1, current: { day: 1, time: '', place: '' }, events: [] };
+    renderTimelineTab();
+  }
   applyNvArchiveLock(nvArchived);
   setTimeout(ensureTableResize, 0);
 }
@@ -2346,7 +2357,7 @@ function applyNvArchiveLock(locked) {
     'data-nvplan': ['health'],
     'data-nvcard': ['view'],
   };
-  detail.querySelectorAll('[data-nvact],[data-nvch],[data-nvplan],[data-nvcard],[data-cast],[data-castrow]').forEach((b) => {
+  detail.querySelectorAll('[data-nvact],[data-nvch],[data-nvplan],[data-nvcard],[data-cast],[data-castrow],[data-nvtl]').forEach((b) => {
     if (!locked) {
       if (b.dataset.arcLocked === '1') { b.disabled = false; delete b.dataset.arcLocked; }
       return;
@@ -3321,6 +3332,226 @@ async function checkStyleJob() {
   }
   stJobWasBusy = js.busy;
 }
+
+// ---------- 时间线标签页 ----------
+
+function tlSortEvents(evs) {
+  return [...(evs || [])].sort((a, b) => {
+    const da = Number(a.day || 1), db = Number(b.day || 1);
+    if (da !== db) return da - db;
+    const oa = Number(a.order || 0), ob = Number(b.order || 0);
+    if (oa !== ob) return oa - ob;
+    const ca = Number(a.chapter || 0), cb = Number(b.chapter || 0);
+    if (ca !== cb) return ca - cb;
+    return String(a.id || '').localeCompare(String(b.id || ''));
+  });
+}
+
+function applyTlZoom() {
+  const svg = document.querySelector('#tl-graph svg');
+  const stage = $('tl-graph-stage');
+  if (!svg || !stage) return;
+  const w = Number(svg.dataset.w || 800), h = Number(svg.dataset.h || 300);
+  const z = Math.max(0.5, Math.min(2, nvTlZoom || 1));
+  svg.setAttribute('width', String(Math.round(w * z)));
+  svg.setAttribute('height', String(Math.round(h * z)));
+  svg.style.maxWidth = 'none';
+  stage.style.width = Math.round(w * z) + 'px';
+  stage.style.height = Math.round(h * z) + 'px';
+}
+
+function renderTimelineGraph(evs) {
+  const box = $('tl-graph');
+  if (!box) return;
+  const list = tlSortEvents(evs);
+  if (!list.length) {
+    box.innerHTML = '<p class="muted small">还没有时间线节点。写章后会自动提取，也可以点「从全书重建时间线…」。</p>';
+    return;
+  }
+  const byDay = new Map();
+  list.forEach((e) => {
+    const d = Math.max(1, Number(e.day || 1));
+    if (!byDay.has(d)) byDay.set(d, []);
+    byDay.get(d).push(e);
+  });
+  const days = [...byDay.keys()].sort((a, b) => a - b);
+  const left = 68, top = 52, colW = 264, cardW = 222, cardH = 82, rowGap = 94;
+  const maxRows = Math.max(...days.map((d) => byDay.get(d).length), 1);
+  const W = Math.max(860, left + days.length * colW + 24);
+  const H = Math.max(250, top + maxRows * rowGap + 20);
+  const trunc = (s, n) => ([...String(s || '')].length > n ? [...String(s || '')].slice(0, n - 1).join('') + '…' : String(s || ''));
+  let svg = `<svg id="tl-svg" data-w="${W}" data-h="${H}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  const lineEnd = left + Math.max(days.length - 1, 0) * colW + cardW + 18;
+  svg += `<line x1="${left - 34}" y1="26" x2="${lineEnd}" y2="26" class="tl-axis"/>`;
+  days.forEach((d, i) => {
+    const cx = left + i * colW;
+    svg += `<circle cx="${cx + 8}" cy="26" r="6" class="tl-dot"/><text x="${cx + 20}" y="31" class="tl-day">第 ${d} 天</text>`;
+    byDay.get(d).forEach((e, j) => {
+      const x = cx, y = top + j * rowGap;
+      const status = e.status === 'planned' ? 'planned' : (e.status === 'flashback' ? 'flashback' : 'actual');
+      const ch = Number(e.chapter || 0), sc = Number(e.scene || 0);
+      const head = `${e.time || ''}${ch ? ` · 第${ch}章${sc ? `第${sc}场` : ''}` : ''}`;
+      const place = e.place ? `@${e.place}` : '';
+      const who = Array.isArray(e.who) ? e.who.join('、') : String(e.who || '');
+      const st = Array.isArray(e.state_changes) ? e.state_changes.join('；') : String(e.state_changes || '');
+      const tip = `第${d}天 ${e.time || ''}｜${e.place || ''}｜${who}｜${e.event || ''}${st ? '｜状态：' + st : ''}`;
+      svg += `<g class="tl-card ${status}${e.locked ? ' locked' : ''}" data-tlid="${esc(String(e.id || ''))}"><title>${esc(tip)}</title>`;
+      svg += `<rect x="${x}" y="${y}" width="${cardW}" height="${cardH}" rx="8"/>`;
+      svg += `<text x="${x + 10}" y="${y + 17}" class="tl-card-head">${esc(trunc(head, 24))}</text>`;
+      svg += `<text x="${x + 10}" y="${y + 35}" class="tl-card-sub">${esc(trunc(`${place} ${who}`, 28))}</text>`;
+      svg += `<text x="${x + 10}" y="${y + 56}" class="tl-card-ev">${esc(trunc(e.event || '', 20))}</text>`;
+      if (st) svg += `<text x="${x + 10}" y="${y + 73}" class="tl-card-state">状态：${esc(trunc(st, 22))}</text>`;
+      svg += '</g>';
+    });
+  });
+  svg += '</svg>';
+  box.innerHTML = `<div class="tl-graph-stage" id="tl-graph-stage" style="width:${W}px;height:${H}px">${svg}</div>`;
+  applyTlZoom();
+}
+
+function collectTimelineRows() {
+  const rows = [...document.querySelectorAll('#tl-table tbody tr[data-tli]')];
+  return rows.map((tr, i) => {
+    const val = (k) => ((tr.querySelector(`[data-tlf="${k}"]`) || {}).value || '').trim();
+    const old = (nvTimeline && nvTimeline.events && nvTimeline.events[Number(tr.dataset.tli)]) || {};
+    const num = (k, d) => {
+      const n = parseInt(val(k), 10);
+      return Number.isFinite(n) ? n : d;
+    };
+    const split = (s) => String(s || '').split(/[、,，;；]/).map((x) => x.trim()).filter(Boolean);
+    return {
+      id: old.id || `T${Date.now()}-${i + 1}`,
+      day: Math.max(1, num('day', 1)),
+      time: val('time'),
+      order: i + 1,
+      chapter: Math.max(0, num('chapter', 0)),
+      scene: Math.max(0, num('scene', 0)),
+      place: val('place'),
+      who: split(val('who')),
+      event: val('event'),
+      state_changes: String(val('states') || '').split('；').map((x) => x.trim()).filter(Boolean),
+      status: old.status || 'actual',
+      locked: !!(tr.querySelector('[data-tlck]') || {}).checked,
+      source: old.source || '手动',
+    };
+  });
+}
+
+function renderTimelineTab() {
+  if (!nvTimeline) nvTimeline = { version: 1, current: { day: 1, time: '', place: '' }, events: [] };
+  const evs = tlSortEvents(nvTimeline.events || []);
+  nvTimeline.events = evs;
+  const cur = nvTimeline.current || {};
+  const last = evs.length ? evs[evs.length - 1] : null;
+  const day = cur.day || (last ? last.day : 1) || 1;
+  const tm = cur.time || (last && last.time) || '';
+  const pl = cur.place || (last && last.place) || '';
+  if ($('tl-note')) $('tl-note').textContent = `当前故事时间：第 ${day} 天${tm ? ' ' + tm : ''}${pl ? ' · ' + pl : ''} · 共 ${evs.length} 条节点`;
+  const tb = $('tl-table') && $('tl-table').querySelector('tbody');
+  if (tb) {
+    tb.innerHTML = evs.length
+      ? evs.map((e, i) => {
+          const ch = Number(e.chapter || 0), sc = Number(e.scene || 0);
+          const who = Array.isArray(e.who) ? e.who.join('、') : (e.who || '');
+          const states = Array.isArray(e.state_changes) ? e.state_changes.join('；') : (e.state_changes || '');
+          const badge = e.status === 'planned' ? ' <span class="badge dim">计划</span>' : (e.status === 'flashback' ? ' <span class="badge">回忆</span>' : '');
+          return `<tr data-tli="${i}" data-tlid="${esc(String(e.id || ''))}">
+            <td><input data-tlf="day" type="number" min="1" value="${Number(e.day || 1)}"></td>
+            <td><input data-tlf="time" value="${esc(e.time || '')}" placeholder="傍晚"></td>
+            <td><input data-tlf="chapter" type="number" min="0" value="${ch}"></td>
+            <td><input data-tlf="scene" type="number" min="0" value="${sc}"></td>
+            <td><input data-tlf="place" value="${esc(e.place || '')}"></td>
+            <td><input data-tlf="who" value="${esc(who)}"></td>
+            <td><input data-tlf="event" value="${esc(e.event || '')}">${badge}</td>
+            <td><input data-tlf="states" value="${esc(states)}"></td>
+            <td class="ctr"><input data-tlck type="checkbox" ${e.locked ? 'checked' : ''}></td>
+            <td><button type="button" class="btn-danger small" data-tldel="${i}">删</button></td>
+          </tr>`;
+        }).join('')
+      : '<tr><td colspan="10" class="empty">还没有时间线节点：写章后会自动提取，也可以点「从全书重建时间线…」</td></tr>';
+    tb.querySelectorAll('input[data-tlf],input[data-tlck]').forEach((el) => {
+      el.addEventListener('input', () => { nvTimelineDirty = true; });
+      el.addEventListener('change', () => { nvTimelineDirty = true; });
+    });
+    tb.querySelectorAll('[data-tldel]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        nvTimeline.events = collectTimelineRows();
+        nvTimeline.events.splice(Number(btn.dataset.tldel), 1);
+        nvTimelineDirty = true;
+        renderTimelineTab();
+      });
+    });
+  }
+  renderTimelineGraph(evs);
+  setTimeout(ensureTableResize, 0);
+}
+
+async function saveTimelineTab() {
+  if (!curBook) return false;
+  nvTimeline = nvTimeline || { version: 1, current: { day: 1, time: '', place: '' }, events: [] };
+  nvTimeline.events = collectTimelineRows();
+  const r = await call('novel_sync', { op: 'timeline_save', name: curBook, timeline: nvTimeline });
+  toast(r.msg, r.ok);
+  if (!r.ok) return false;
+  nvTimelineDirty = false;
+  const d = await call('novel_detail', { name: curBook });
+  nvDetail = d;
+  nvTimeline = d.timeline || { version: 1, current: { day: 1, time: '', place: '' }, events: [] };
+  renderTimelineTab();
+  return true;
+}
+
+async function onNvTimelineAct(act) {
+  if (!curBook) return;
+  if (nvArchived && act !== 'refresh') return toast('《' + curBook + '》已归档收官，先回档再改时间线', false);
+  if (act === 'add') {
+    nvTimeline = nvTimeline || { version: 1, current: { day: 1, time: '', place: '' }, events: [] };
+    nvTimeline.events = collectTimelineRows();
+    const cur = nvTimeline.current || {};
+    const last = nvTimeline.events.length ? nvTimeline.events[nvTimeline.events.length - 1] : null;
+    nvTimeline.events.push({
+      id: `T${Date.now()}`,
+      day: Number(cur.day || (last && last.day) || 1),
+      time: cur.time || '',
+      order: nvTimeline.events.length + 1,
+      chapter: 0, scene: 0, place: '', who: [], event: '', state_changes: [],
+      status: 'actual', locked: true, source: '手动',
+    });
+    nvTimelineDirty = true;
+    renderTimelineTab();
+    return;
+  }
+  if (act === 'save') { await saveTimelineTab(); return; }
+  if (act === 'refresh') { nvTimelineDirty = false; await loadNovelDetail(); return; }
+  if (act === 'rebuild') {
+    if (nvTimelineDirty && !(await confirmBox('有未保存改动', '时间线有未保存的改动，继续重建会覆盖它们。继续？'))) return;
+    if (!(await confirmBox('从全书重建时间线', '让模型逐章读正文，重新提取整本书的时间线节点（会调用模型较久，原有时间线先备份到回收站）。继续？'))) return;
+    await startNovelJob('timeline_rebuild', { ...nvSrv() });
+  }
+}
+
+(function initTimelineGraphPan() {
+  const box = $('tl-graph');
+  if (!box) return;
+  let drag = false, sx = 0, sy = 0, sl = 0, st = 0;
+  box.addEventListener('mousedown', (ev) => {
+    if (ev.button !== 0 || ev.target.closest('.tl-card')) return;
+    drag = true; sx = ev.clientX; sy = ev.clientY; sl = box.scrollLeft; st = box.scrollTop;
+    box.classList.add('dragging');
+  });
+  window.addEventListener('mouseup', () => { if (drag) { drag = false; box.classList.remove('dragging'); } });
+  window.addEventListener('mousemove', (ev) => {
+    if (!drag) return;
+    box.scrollLeft = sl - (ev.clientX - sx);
+    box.scrollTop = st - (ev.clientY - sy);
+  });
+  box.addEventListener('wheel', (ev) => {
+    if (!ev.ctrlKey) return;
+    ev.preventDefault();
+    nvTlZoom = Math.max(0.5, Math.min(2, (nvTlZoom || 1) * (ev.deltaY < 0 ? 1.1 : 0.9)));
+    applyTlZoom();
+  }, { passive: false });
+})();
 
 // ---------- 人物表标签页 ----------
 
@@ -4376,6 +4607,7 @@ document.querySelectorAll('[data-nvplan]').forEach((b) => b.addEventListener('cl
 document.querySelectorAll('[data-st]').forEach((b) => b.addEventListener('click', () => onStyleAct(b.dataset.st)));
 document.querySelectorAll('[data-cast]').forEach((b) => b.addEventListener('click', () => onCastAct(b.dataset.cast)));
 document.querySelectorAll('[data-castrow]').forEach((b) => b.addEventListener('click', () => onCastRowAct(b.dataset.castrow)));
+document.querySelectorAll('[data-nvtl]').forEach((b) => b.addEventListener('click', () => onNvTimelineAct(b.dataset.nvtl)));
 document.querySelectorAll('[data-cm]').forEach((b) => b.addEventListener('click', () => onComfyAct(b.dataset.cm)));
 document.querySelectorAll('[data-oc]').forEach((b) => b.addEventListener('click', () => onOpencodeAct(b.dataset.oc)));
 document.querySelectorAll('[data-sta]').forEach((b) => b.addEventListener('click', () => onStAct(b.dataset.sta)));

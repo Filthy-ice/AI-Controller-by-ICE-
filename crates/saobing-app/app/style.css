@@ -992,6 +992,28 @@ th, td { padding: 6px 8px; }
 #nv-detail .tabpane .col-stack > .panel.inner { flex: 1 1 0; min-height: 120px; display: flex; flex-direction: column; }
 #nv-detail .table-wrap.tall.cast-tbl { flex: 1 1 auto; min-height: 0; max-height: none; overflow: auto; }
 
+
+/* 时间线标签页 */
+#tl-graph { flex: 0 0 300px; height: 300px; overflow: auto; margin: 6px 0 8px; padding: 8px 10px; border: 1px solid var(--line-soft); border-radius: 10px; background: rgba(5, 9, 19, 0.72); cursor: grab; user-select: none; }
+#tl-graph.dragging { cursor: grabbing; }
+#tl-graph .tl-graph-stage { position: relative; }
+#tl-graph svg { display: block; margin: 0; max-width: none; height: auto; }
+#tl-graph .tl-axis { stroke: var(--line); stroke-width: 2; }
+#tl-graph .tl-dot { fill: var(--cyan); stroke: var(--panel); stroke-width: 2; }
+#tl-graph .tl-day { fill: var(--cyan-2); font-size: 12px; font-weight: 600; }
+#tl-graph .tl-card rect { fill: var(--panel-2); stroke: var(--line); stroke-width: 1.2; }
+#tl-graph .tl-card.planned rect { stroke: var(--warn); stroke-dasharray: 4 3; }
+#tl-graph .tl-card.flashback rect { stroke: var(--violet); stroke-dasharray: 3 3; opacity: .82; }
+#tl-graph .tl-card.locked rect { stroke-width: 2; }
+#tl-graph .tl-card-head { fill: var(--cyan-2); font-size: 11px; font-weight: 600; }
+#tl-graph .tl-card-sub { fill: var(--dim); font-size: 10.5px; }
+#tl-graph .tl-card-ev { fill: var(--txt); font-size: 11.5px; }
+#tl-graph .tl-card-state { fill: #fbbf24; font-size: 10px; }
+#tl-table td { vertical-align: middle; }
+#tl-table td input:not([type=checkbox]) { width: 100%; min-width: 36px; box-sizing: border-box; }
+#tl-table td:nth-child(1) input, #tl-table td:nth-child(3) input, #tl-table td:nth-child(4) input { text-align: center; }
+html[data-theme="light"] #tl-graph { background: #f8fafc; }
+
 /* 关系图 SVG 渲染区 */
 #cast-detail { flex: 0 0 auto; max-height: 320px; overflow: auto; margin: 6px 0 0; padding: 8px 10px; border: 1px solid var(--line-soft); border-radius: 10px; background: rgba(5, 9, 19, 0.85); }
 #cast-detail svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }

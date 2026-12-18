@@ -265,10 +265,12 @@ pub fn novel_extend_outline(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
     } else {
         format!("【人物关系（只列相关）】\n{}\n\n", _cast_blk)
     };
+    let tl_blk_plan = timeline_block(name, n as i64);
     let summary_blk = format!(
-        "【前情摘要】\n{}\n\n【故事线】\n{}\n\n",
+        "【前情摘要】\n{}\n\n【故事线】\n{}\n\n【时间线（唯一时间真源；新排章节必须接在它后面，不许倒退）】\n{}\n\n",
         _read(&d.join("前情摘要.md")),
-        _novel_plot_card(&d, 4000)
+        _novel_plot_card(&d, 4000),
+        if tl_blk_plan.trim().is_empty() { "（暂无时间线；按上一章结尾与人物状态自然推进）" } else { tl_blk_plan.trim() }
     );
     let archive_blk = novel_archive_block(name, 8);
     let plan_sections = format!(

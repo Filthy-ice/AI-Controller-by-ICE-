@@ -356,7 +356,8 @@ pub fn novel_expand_whole(
         .unwrap_or("")
         .to_string();
     let (sb_blk, _sb_info) = novel_storyboard_block(&sb, &task_events, &task_moods, &task_hook);
-    let tl_blk = novel_timeline_block(name, n, 10); // 前情时间线：挨着【上一章全文】注入
+    let tl_canon = timeline_block(name, n);
+    let tl_blk = if tl_canon.is_empty() { novel_timeline_block(name, n, 10) } else { tl_canon }; // 时间线：挨着【上一章全文】注入
     let (scene_blk0, _scene_info) = novel_scene_block(name, n, task_now.as_ref(), &c);
     let scene_blk = if !sb_blk.is_empty() { sb_blk } else { scene_blk0 };
     let hook_last = novel_hook_last_line(task_now.as_ref());

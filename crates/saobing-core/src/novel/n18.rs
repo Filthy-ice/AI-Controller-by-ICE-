@@ -1705,6 +1705,15 @@ pub fn _novel_update_memory(
         }
         notes.push(format!("{}{}", _cf.replace(".md", ""), _sm));
     }
+    // 本章时间线节点：只替换本章的节点，旧章节点与作者锁定节点不动。
+    let _tl_no = _chapter_no(chapter_path);
+    if _tl_no > 0 {
+        progress("时间线：正在提取本章重要节点…", 0.97);
+        let (_tl_ok, _tl_msg) = timeline_apply_chapter(name, _tl_no, &body);
+        if !_tl_msg.is_empty() {
+            notes.push(_tl_msg);
+        }
+    }
     if !fails.is_empty() && notes.is_empty() {
         return (false, format!("{}{}", fails.join("；"), stale));
     }

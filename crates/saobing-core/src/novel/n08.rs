@@ -1112,7 +1112,7 @@ fn _with_cast_in_import(
             say += &format!("；{}", notes.join("；"));
         }
         act_log("小说工坊", &format!("《{}》导入：人物表已有，{}", name, say));
-        return format!("{}\n人物关系表：{}", msg, say);
+        return _timeline_import_tail(name, format!("{}\n人物关系表：{}", msg, say), progress, stop);
     }
     progress("正在建人物关系表（写作时按表锁人名和辈分；整本书再过一遍）…", 0.54);
     let mut adapt = |s2: &str, f: f64| progress(&format!("建人物关系表：{}", s2), 0.54 + 0.085 * 1.0f64.min(f));
@@ -1170,10 +1170,35 @@ fn _with_cast_in_import(
             progress("人物关系表：正在入库…", 0.985);
         }
         act_log("小说工坊", &format!("《{}》导入后建人物关系表：{}", name, cmsg));
-        return format!("{}\n人物关系表：{}", msg, cmsg);
+        return _timeline_import_tail(name, format!("{}\n人物关系表：{}", msg, cmsg), progress, stop);
     }
     act_log("小说工坊", &format!("《{}》导入后建人物关系表失败：{}", name, cmsg));
-    format!("{}\n⚠ 人物关系表没建成（{}）；文笔库 → 人物表 可以单独补建", msg, cmsg)
+    _timeline_import_tail(
+        name,
+        format!("{}\n⚠ 人物关系表没建成（{}）；文笔库 → 人物表 可以单独补建", msg, cmsg),
+        progress,
+        stop,
+    )
+}
+
+fn _timeline_import_tail(
+    name: &str,
+    msg: String,
+    progress: &mut dyn FnMut(&str, f64),
+    stop: &dyn Fn() -> bool,
+) -> String {
+    if cur_port() == 0 || stop() {
+        return msg;
+    }
+    let mut p2 = |st: &str, pc: f64| {
+        progress(&format!("时间线：{}", st), 0.985 + 0.01 * pc.clamp(0.0, 1.0));
+    };
+    let (ok, m) = novel_timeline_rebuild(name, &mut p2, stop);
+    if ok {
+        format!("{}\n时间线：{}", msg, m)
+    } else {
+        format!("{}\n⚠ 时间线没建成：{}", msg, m)
+    }
 }
 
 /// 旧版 `novel_import`：把一本现成的小说导入工坊当自己的书：切章落盘 ＋ 反推长期记忆。
@@ -1460,6 +1485,11 @@ pub fn novel_rebuild_memory(
     ] {
         let _ = _write(&d.join(fn_), &format!("# {}\n\n（正在从头重压）\n", key));
     }
+    let tl_old = d.join(TIMELINE_FILE);
+    if tl_old.is_file() {
+        let _ = std::fs::copy(&tl_old, bak_dir.join(TIMELINE_FILE));
+    }
+    let _ = timeline_clear(name);
     for (i, p) in chs.iter().enumerate() {
         let i = i + 1;
         if stop() {
