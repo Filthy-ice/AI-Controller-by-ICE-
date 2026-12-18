@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-139",
+    "version": "v0.1",
+    "spec_hash": "629fc1f74d569d6af353050e6e8c3dda64c44f06a0ebce85189192f60d5700b4"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "导入提料和续写蓝图按人名归属",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08.rs",
+        "crates/saobing-core/src/novel/n06.rs"
+      ]
+    }
+  ]
+}

@@ -147,3 +147,4 @@
 | [QCK-136](../quick/QCK-136/spec.md) | v0.1 | ACCEPTED | 修复时间线表格展开收起箭头方向 |
 | [QCK-137](../quick/QCK-137/spec.md) | v0.1 | ACCEPTED | 时间线显示第几年第几天并支持滚轮左右滚动 |
 | [QCK-138](../quick/QCK-138/spec.md) | v0.1 | ACCEPTED | 时间线时长规则改为通用持续与周期状态 |
+| [QCK-139](../quick/QCK-139/spec.md) | v0.1 | ACCEPTED | 修复导入提料与续写蓝图中多角色事件串人 |
