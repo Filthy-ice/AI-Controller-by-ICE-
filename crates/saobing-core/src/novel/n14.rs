@@ -255,7 +255,7 @@ fn check_chapter_draft(
         "下面是《{name}》第 {n} 章的**分场情节草稿**、分场表和本章要求。请检查草稿，只列出真正需要修改的问题，最多 6 条。\n\
 检查项：漏掉本场关键事件/人物情绪变化/本章钩子；两场重复同一件事或对白；把后面场的事件提前写进前面场；与上下文、人物状态、时间地点、称呼或身份关系矛盾；违反本章要求或修改口径；**场景转换缺过场/缺时间地点跳转或人物凭空换场；对白对象突然切换（上一段还在和甲说话，下一段突然变成和乙已经说过话，中间没有切换交代）**。\n\
 **作者已在当前草稿里手动修改或已拍板过的内容以当前草稿为准；分场表只作补漏参考，不要因为草稿与分场表措辞/安排不同就要求改回原样，也不要把作者改好的地方再列成问题。**\n\
-每条一行，格式严格为「第X场：具体问题」；如果确实没有明显问题，只输出「无」。\n\
+每条一行，格式严格为「第X场：具体问题」，必须写清这一场具体哪里有问题/缺什么/和什么冲突（不能只写人物名或一个词）；如果确实没有明显问题，只输出「无」。\n\
 不要改写草稿，不要写正文，不要解释。\n\n\
 【本章分场表（共 {k} 场，仅作补漏参考；作者改过的地方以当前草稿为准）】\n{rows_txt}\n\
 【本章要求】\n{}\n\
@@ -272,7 +272,60 @@ fn check_chapter_draft(
         .unwrap_or_default();
     let raw_state = _read(&_novel_dir(name).join("人物状态.md"));
     let names = cast_mod::card_blocks(&novel_state_fmt(&raw_state)).order;
+    let issues: Vec<String> = issues
+        .into_iter()
+        .filter(|x| !issue_looks_names_only(x, &names))
+        .collect();
     draft_issue_objects(&issues, draft, &names)
+}
+
+fn issue_looks_names_only(issue: &str, names: &[String]) -> bool {
+    let t = issue
+        .split(|c| c == '：' || c == ':')
+        .last()
+        .unwrap_or(issue)
+        .trim();
+    let mut rest = t.to_string();
+    for n in names {
+        if !n.trim().is_empty() {
+            rest = rest.replace(n.trim(), "");
+        }
+    }
+    let rest: String = rest
+        .chars()
+        .filter(|c| !matches!(c, ' ' | '、' | ',' | '，' | '。' | '；' | ';' | '和' | '与' | '、'))
+        .collect();
+    rest.is_empty()
+}
+
+fn clean_draft_options(opts: &[String], names: &[String]) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for o in opts {
+        let t = o.trim();
+        let ol = t.chars().count();
+        if !(4..=50).contains(&ol) || out.contains(&t.to_string()) {
+            continue;
+        }
+        // 只写了一串人名的“选项”不算修复口径
+        let mut rest = t.to_string();
+        for n in names {
+            if !n.trim().is_empty() {
+                rest = rest.replace(n.trim(), "");
+            }
+        }
+        let rest: String = rest
+            .chars()
+            .filter(|c| !matches!(c, ' ' | '、' | ',' | '，' | '。' | '；' | ';' | '和' | '与'))
+            .collect();
+        if rest.is_empty() {
+            continue;
+        }
+        out.push(t.to_string());
+        if out.len() >= 3 {
+            break;
+        }
+    }
+    out
 }
 
 const DRAFT_OPTIONS_SYS: &str =
@@ -303,20 +356,40 @@ fn parse_issue_option_lines(text: &str, n: usize) -> Vec<(String, Vec<String>)> 
         if parts.is_empty() {
             continue;
         }
-        let first = parts[0].as_str();
-        let is_who = matches!(first, "无" | "无人物" | "没人" | "不涉及人物")
-            || first.chars().count() <= 8 && !first.chars().any(|c| {
-                matches!(c, '，' | ',' | '。' | '：' | ':' | '改' | '删' | '补' | '按' | '把' | '让' | '写' | '留')
-            });
-        let (who, opts) = if is_who && parts.len() >= 2 {
-            (first.to_string(), parts[1..].to_vec())
+        let mut labeled_who: Option<String> = None;
+        let mut labeled_opts: Vec<String> = Vec::new();
+        for part in &parts {
+            let p = part.trim();
+            let mut got_who = false;
+            for pre in ["人物=", "涉及人物=", "人物：", "人物:"] {
+                if let Some(rest) = p.strip_prefix(pre) {
+                    labeled_who = Some(rest.trim().to_string());
+                    got_who = true;
+                    break;
+                }
+            }
+            if !got_who {
+                labeled_opts.push(p.to_string());
+            }
+        }
+        let (who, opts) = if let Some(w) = labeled_who {
+            (w, labeled_opts)
         } else {
-            (String::new(), parts)
+            let first = parts[0].as_str();
+            let is_who = matches!(first, "无" | "无人物" | "没人" | "不涉及人物")
+                || first.chars().count() <= 8 && !first.chars().any(|c| {
+                    matches!(c, '，' | ',' | '。' | '：' | ':' | '改' | '删' | '补' | '按' | '把' | '让' | '写' | '留')
+                });
+            if is_who && parts.len() >= 2 {
+                (first.to_string(), parts[1..].to_vec())
+            } else {
+                (String::new(), parts)
+            }
         };
         let mut clean: Vec<String> = Vec::new();
         for o in opts {
             let ol = o.chars().count();
-            if ol > 30 || clean.contains(&o) {
+            if ol > 50 || clean.contains(&o) {
                 continue;
             }
             if ol > 0 {
@@ -368,10 +441,10 @@ fn draft_issue_objects(issues: &[String], draft: &str, names: &[String]) -> Vec<
         names.join("、")
     };
     let base_q = format!(
-        "下面是分场草稿的问题清单和人物名单。给每一条问题列 2~3 个候选短口径，供作者点选；作者也可以自己写。\
-每个口径不超过 20 字，互相排斥、能直接当选，第一个写你建议的那个；说清怎么改就行，不要用引号，不要 JSON，不要解释。\n\
-严格按下面格式输出：每条问题独占一行，行首用「1.」「2.」按问题编号；先写涉及人物（必须从【人物名单】照抄一个，牵涉不到具体人就写「无」），后面每个口径用全角竖线「｜」分隔，不要把多个口径拆成多行。\n\
-格式示例：\n1. 张三｜改成傍晚发生｜保留原时间｜删掉这一场\n2. 无｜按分场表重写这一场｜只改重复的句子\n\n\
+        "下面是分场草稿的问题清单和人物名单。给每一条问题列 2~3 个候选修改口径，供作者点选；作者也可以自己写。\n\
+每个口径必须是一句**具体可执行的修改办法**（6~40字，针对这条问题说明改哪里、改成什么），互相排斥，第一个写你建议的那个；禁止只写人名/称谓/两三个字/“保留/删除/修改”这种空话，不要用引号、JSON、解释。\n\
+严格按下面格式输出：每条问题独占一行，行首用「1.」「2.」按问题编号；第一段固定写「人物=涉及人物」（必须从【人物名单】照抄一个，牵涉不到具体人就写「人物=无」），后面每个口径用全角竖线「｜」分隔，不要把多个口径拆成多行。\n\
+格式示例：\n1. 人物=张三｜把第1场改成傍晚在书房发生｜按分场表补上漏掉的事件｜删掉与第2场重复的句子\n2. 人物=无｜重写这一场的开头并交代怎么从上一场过来｜只改重复的那几句\n\n\
 == 人物名单 ==\n{}\n\n\
 == 问题清单（共 {} 条，必须输出 {} 行，编号 1 到 {}） ==\n{}\n\n\
 == 当前分场草稿（节选） ==\n{}\n",
@@ -380,7 +453,7 @@ fn draft_issue_objects(issues: &[String], draft: &str, names: &[String]) -> Vec<
         issues.len(),
         issues.len(),
         lines,
-        tchars(draft, 3000)
+        tchars(draft, 8000)
     );
     let mut groups = vec![(String::new(), Vec::<String>::new()); issues.len()];
     let mut last_txt = String::new();
@@ -389,7 +462,7 @@ fn draft_issue_objects(issues: &[String], draft: &str, names: &[String]) -> Vec<
             base_q.clone()
         } else {
             format!(
-                "{}\n\n【上一次格式不合格】上次没有按「编号. 人物｜短口径1｜短口径2」给全 {} 条问题，或口径太长（每个不能超过 20 字）。请重新输出，只输出 {} 行编号 1 到 {}、每行人物＋2~3 个短口径用｜分隔，不要解释。\n上一次输出：{}",
+                "{}\n\n【上一次格式不合格】上次没有按「编号. 人物=xxx｜口径1｜口径2」给全 {} 条问题，或某个口径只是人名/空话/太短/超过50字。请重新输出，只输出 {} 行编号 1 到 {}，每行第一段「人物=姓名或人物=无」，后面跟 2~3 个具体可执行口径（6~40字）用｜分隔，不要解释。\n上一次输出：{}",
                 base_q,
                 issues.len(),
                 issues.len(),
@@ -401,8 +474,11 @@ fn draft_issue_objects(issues: &[String], draft: &str, names: &[String]) -> Vec<
             let parsed = parse_issue_option_lines(&t, issues.len());
             let mut all = true;
             for (i, g) in groups.iter_mut().enumerate() {
-                if g.1.is_empty() && parsed[i].1.len() >= 2 {
-                    *g = (normalize_draft_who(&parsed[i].0, names), parsed[i].1.clone());
+                if g.1.is_empty() {
+                    let clean = clean_draft_options(&parsed[i].1, names);
+                    if clean.len() >= 2 {
+                        *g = (normalize_draft_who(&parsed[i].0, names), clean);
+                    }
                 }
                 if g.1.len() < 2 {
                     all = false;
@@ -3166,6 +3242,20 @@ mod draft_tests {
         assert_eq!(v[1], "第2场：和第1场重复");
         assert_eq!(v[2], "第3场：钩子没落到本章钩子");
         assert!(parse_draft_issues("无\n没有问题").is_empty());
+    }
+
+    #[test]
+    fn 草稿选项带人物字段且拒绝纯人名() {
+        let names = vec!["张三".to_string(), "李四".to_string()];
+        assert!(issue_looks_names_only("第1场：张三、李四", &names));
+        assert!(!issue_looks_names_only("第1场：漏了父子争执", &names));
+        let parsed = parse_issue_option_lines("1. 人物=张三｜把第1场改成傍晚在书房发生｜删掉与第2场重复的句子\n2. 人物=无｜按分场表补上漏掉的事件｜只改重复的那几句", 2);
+        assert_eq!(parsed[0].0, "张三");
+        assert_eq!(parsed[0].1[0], "把第1场改成傍晚在书房发生");
+        assert_eq!(parsed[1].0, "无");
+        let cleaned = clean_draft_options(&["张三".to_string(), "李四、张三".to_string(), "删掉重复的句子".to_string(), "按分场表补上漏掉的事件".to_string()], &names);
+        assert_eq!(cleaned.len(), 2);
+        assert!(cleaned.iter().all(|x| !x.contains("张三") && !x.contains("李四")));
     }
 
     #[test]
