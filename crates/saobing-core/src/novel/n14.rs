@@ -1504,6 +1504,16 @@ fn write_chapter_impl(
                     1.0,
                 );
                 progress(&phase_stage("wait", &format!("第 {} 章：等你检查/修改草稿…", n)), 0.0);
+                act_log(
+                    "小说工坊",
+                    &format!(
+                        "‖ 第 {} 章草稿审阅：草稿 {} 字 / {} 个问题（第 {} 轮）",
+                        n,
+                        nws(&cur),
+                        issues.len(),
+                        round + 1
+                    ),
+                );
                 let payload = json!({
                     "no": n,
                     "draft": cur,

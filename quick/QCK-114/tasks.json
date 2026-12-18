@@ -1,0 +1,24 @@
+{
+  "baseline": {
+    "change": "QCK-114",
+    "version": "v0.1",
+    "spec_hash": "a3144f7a36d142b0da88acc423f2d9a699756f9506d5de799b03228201bf7c9f"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "修复草稿左栏可见高度和问答回话竞态",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/style.css",
+        "crates/saobing-core/src/novel/n14.rs"
+      ]
+    }
+  ]
+}

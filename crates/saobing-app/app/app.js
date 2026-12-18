@@ -2484,7 +2484,7 @@ async function handleNovelAsk(ask) {
         : `这是第 ${pl.no} 章分场草稿，复查没发现明显问题。你看一下草稿：可以直接改，也可以直接点「确认草稿，写正文」开始写。`;
       const html = `<p class="muted small">${esc(tip)}</p>` +
         `<div class="draft-split${hasProbs ? '' : ' no-probs'}">` +
-          `<div class="draft-left"><div class="muted small">分场草稿（可直接修改）</div><textarea id="draft_edit" class="qa-body">${esc(pl.draft || '')}</textarea></div>` +
+          `<div class="draft-left"><div class="muted small">分场草稿（可直接修改）</div><textarea id="draft_edit" class="qa-body" rows="18">${esc(pl.draft || '')}</textarea></div>` +
           (hasProbs
             ? `<div class="draft-right"><div class="muted small">草稿问题（${probs.length}）与修改口径</div><div id="draft_probs" class="draft-probs">${probHtml}</div></div>`
             : '') +
@@ -2555,11 +2555,11 @@ async function handleNovelAsk(ask) {
     } else {
       answer = {};
     }
+    await call('novel_job_answer', { answer });
+    nvAskCooldown = Date.now() + 1800;
   } finally {
     nvAsking = false;
   }
-  await call('novel_job_answer', { answer });
-  nvAskCooldown = Date.now() + 1800;
 }
 
 let nvLiveRefreshAt = 0;
