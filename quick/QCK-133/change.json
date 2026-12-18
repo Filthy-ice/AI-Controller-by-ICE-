@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-133",
+  "title": "补强章内场景转换与对白对象连续性",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-18T19:34:22+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-18T19:34:22+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-18T19:34:22+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-18T19:34:23+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "ffe538e91595d5f0d7753583566b494e7f30efedd4899945da81255771d2c6fd",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 用户要求修复章内场景转换与对白对象突变",
+        "at": "2026-12-18T19:34:23+00:00",
+        "snapshot": "approvals/v0.1-ffe538e91595d5f0d7753583566b494e7f30efedd4899945da81255771d2c6fd.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-18T19:34:23+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-133",
+        "version": "v0.1",
+        "spec_hash": "ffe538e91595d5f0d7753583566b494e7f30efedd4899945da81255771d2c6fd"
+      }
+    },
+    {
+      "at": "2026-12-18T19:34:24+00:00",
+      "action": "seal-plan",
+      "detail": "7d05cc9abccd2f190fdd12bda1b02fb76afbf3274fbf2cb13a9baf44dee6ad3e"
+    },
+    {
+      "at": "2026-12-18T19:34:24+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-18T19:34:24+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-18T19:34:26+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-18T19:34:27+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-18T19:34:28+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-18T19:34:28+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验证通过并验收",
+        "baseline": {
+          "change": "QCK-133",
+          "version": "v0.1",
+          "spec_hash": "ffe538e91595d5f0d7753583566b494e7f30efedd4899945da81255771d2c6fd"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "ffe538e91595d5f0d7753583566b494e7f30efedd4899945da81255771d2c6fd",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 用户要求修复章内场景转换与对白对象突变",
+    "at": "2026-12-18T19:34:23+00:00",
+    "snapshot": "approvals/v0.1-ffe538e91595d5f0d7753583566b494e7f30efedd4899945da81255771d2c6fd.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "7d05cc9abccd2f190fdd12bda1b02fb76afbf3274fbf2cb13a9baf44dee6ad3e",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-18T19:34:28+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验证通过并验收",
+    "baseline": {
+      "change": "QCK-133",
+      "version": "v0.1",
+      "spec_hash": "ffe538e91595d5f0d7753583566b494e7f30efedd4899945da81255771d2c6fd"
+    }
+  }
+}

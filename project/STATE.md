@@ -141,3 +141,4 @@
 | [QCK-130](../quick/QCK-130/spec.md) | v0.1 | ACCEPTED | 时间线按叙事顺序固定节点并正确表示时间跳转 |
 | [QCK-131](../quick/QCK-131/spec.md) | v0.1 | ACCEPTED | 重新细化某卷时只重排该卷及后续计划时间线 |
 | [QCK-132](../quick/QCK-132/spec.md) | v0.1 | ACCEPTED | 时间线支持序章闪前节点且不改主线当前时间 |
+| [QCK-133](../quick/QCK-133/spec.md) | v0.1 | ACCEPTED | 补强章内场景转换与对白对象连续性 |

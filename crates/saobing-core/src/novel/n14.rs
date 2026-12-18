@@ -253,7 +253,7 @@ fn check_chapter_draft(
     let (k, rows_txt) = draft_scenes_text(rows, hook);
     let q = format!(
         "下面是《{name}》第 {n} 章的**分场情节草稿**、分场表和本章要求。请检查草稿，只列出真正需要修改的问题，最多 6 条。\n\
-检查项：漏掉本场关键事件/人物情绪变化/本章钩子；两场重复同一件事或对白；把后面场的事件提前写进前面场；与上下文、人物状态、时间地点、称呼或身份关系矛盾；违反本章要求或修改口径。\n\
+检查项：漏掉本场关键事件/人物情绪变化/本章钩子；两场重复同一件事或对白；把后面场的事件提前写进前面场；与上下文、人物状态、时间地点、称呼或身份关系矛盾；违反本章要求或修改口径；**场景转换缺过场/缺时间地点跳转或人物凭空换场；对白对象突然切换（上一段还在和甲说话，下一段突然变成和乙已经说过话，中间没有切换交代）**。\n\
 **作者已在当前草稿里手动修改或已拍板过的内容以当前草稿为准；分场表只作补漏参考，不要因为草稿与分场表措辞/安排不同就要求改回原样，也不要把作者改好的地方再列成问题。**\n\
 每条一行，格式严格为「第X场：具体问题」；如果确实没有明显问题，只输出「无」。\n\
 不要改写草稿，不要写正文，不要解释。\n\n\
@@ -772,7 +772,7 @@ fn revise_chapter_draft(
 ) -> String {
     let (k, rows_txt) = draft_scenes_text(rows, hook);
     let prob = if problems.trim().is_empty() {
-        "按下面逐条检查并修草稿：\n1. 有没有漏掉某一场事件、人物情绪或作者要求？\n2. 有没有同一事件/提问/对白/动作在两场重复？\n3. 有没有把后面场的事件提前写进前面场？\n4. 每场结尾是否自然接下一场，最后一场是否落到本章钩子？\n5. 人物称呼/时间/地点/事实是否和上下文及人物状态一致？\n没有问题的场保持原样，有问题的改掉。"
+        "按下面逐条检查并修草稿：\n1. 有没有漏掉某一场事件、人物情绪或作者要求？\n2. 有没有同一事件/提问/对白/动作在两场重复？\n3. 有没有把后面场的事件提前写进前面场？\n4. 每场结尾是否自然接下一场，最后一场是否落到本章钩子？换场是否缺简短时间跳转/过场接口，人物是否凭空换场？\n5. 对白对象是否突然切换：上一段还在和甲说话，下一段突然变成和乙已经说过话，中间没有交代？\n6. 人物称呼/时间/地点/事实是否和上下文及人物状态一致？\n没有问题的场保持原样，有问题的改掉。"
     } else {
         problems.trim()
     };
@@ -1434,6 +1434,13 @@ fn write_chapter_impl(
             ("en_line", EN_LINE.to_string()),
         ],
     );
+    let prompt = format!(
+        "{}\n\n【场景转换与对白衔接规则（硬规则）】\n\
+1. 章内换场：如果本场时间或地点与上一场不同，开头用一句简短时间/地点跳转或过场句作接口（如「半小时后，客厅」「第二天上午，…」），不能直接硬切；同一地点同一刻就紧接上一场结尾写。\n\
+2. 换场时在场人物变化：交代谁离开、谁怎么到场/加入，人物不能凭空出现在新场景。\n\
+3. 对白对象连续：上一段在跟甲说话，想转去跟乙说话，必须先写清甲的话收尾/甲离开/乙过来/喊话等过渡；不能上一段还在和甲说话，下一段突然变成和乙已经说过话。\n",
+        prompt
+    );
     // 第一版两条路（2026-12-05）：
     // ① 按场写（NOVEL_DRAFT_PER_SCENE，分镜 ≥2 场时）：一场一趟写，每场带字数目标，上一场的结尾递给
     //    下一场，最后一场落在钩子上。治的是"整章一口气写，模型提前收尾，第一版就短"——按场写时
@@ -1508,6 +1515,27 @@ fn write_chapter_impl(
         let sc_time = row.get("time").and_then(Value::as_str).unwrap_or("").trim().to_string();
         let sc_place = row.get("place").and_then(Value::as_str).unwrap_or("").trim().to_string();
         let sc_tr = row.get("transition").and_then(Value::as_str).unwrap_or("").trim().to_string();
+        let who_of = |r: &Value| -> String {
+            r.get("who")
+                .and_then(Value::as_array)
+                .map(|a| a.iter().filter_map(|x| x.as_str()).collect::<Vec<_>>().join("、"))
+                .unwrap_or_default()
+        };
+        let cur_who = who_of(row);
+        let prev_row_ref = if idx > 0 { rows.get(idx - 1) } else { None };
+        let prev_who = prev_row_ref.map(who_of).unwrap_or_default();
+        let prev_time_s = prev_row_ref
+            .and_then(|r| r.get("time"))
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .trim()
+            .to_string();
+        let prev_place_s = prev_row_ref
+            .and_then(|r| r.get("place"))
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .trim()
+            .to_string();
         // 按场写时曾出现第2场把第3场才要写的场面提前写了、第3场又写一遍，
         // 同一件事在一章里出现两次。原来只告诉它「下一场要发生什么」——它知道下一场
         // 要写什么，还是提前写了。整张分场表都给它，标清哪场是本场、哪些已经写过、
@@ -1590,6 +1618,10 @@ fn write_chapter_impl(
         rules.push_str(
             "人物姓名、称呼、性格必须和【人物当前状态】完全一致；新出场的人按上面【人名池】起名。\n",
         );
+        if idx > 0 && !prev_who.is_empty() && !cur_who.is_empty() && prev_who != cur_who {
+            rules.push_str("本场在场人物和上一场不同：开头要交代谁离开、谁怎么到/加入，不能凭空换人。\n");
+        }
+        rules.push_str("对白连续性：本场对白只能在【本场在场】人物之间进行；如果要换对话对象，必须先写清上一段对话收尾/对方离开/新人怎么过来或喊话，不能上一段还在和甲说话，下一段突然变成和乙已经说过话。\n");
         rules.push_str(NAME_LINE);
         rules.push_str("时间必须按分镜/计划往前走：跨章要体现时间流逝（几小时/几天/几个月/几年），人物年龄随故事时间变化，不能把多章压缩在同一天。\n");
         rules.push_str("多用对话和具体动作推进，少写大段心理独白和设定说明。\n");
@@ -1629,6 +1661,17 @@ fn write_chapter_impl(
                 if sc_time.is_empty() { "（按分镜）" } else { &sc_time },
                 if sc_place.is_empty() { "（按分镜）" } else { &sc_place }
             ));
+        }
+        if idx > 0 {
+            q.push_str(&format!(
+                "上一场（时间：{}｜地点：{}｜在场：{}）\n",
+                if prev_time_s.is_empty() { "（未写）" } else { &prev_time_s },
+                if prev_place_s.is_empty() { "（未写）" } else { &prev_place_s },
+                if prev_who.is_empty() { "（未写）" } else { &prev_who }
+            ));
+        }
+        if !cur_who.is_empty() {
+            q.push_str(&format!("本场在场：{}\n", cur_who));
         }
         if !sc_tr.is_empty() && sc_tr != "直接接" {
             q.push_str(&format!("本场转场：{}\n", sc_tr));

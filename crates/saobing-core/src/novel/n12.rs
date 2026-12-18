@@ -783,6 +783,25 @@ pub fn novel_break_scan(
                         "quotes": [q],
                     }));
                 }
+                let who_vec = |r: &Value| -> Vec<String> {
+                    r.get("who")
+                        .and_then(Value::as_array)
+                        .map(|a| a.iter().filter_map(|x| x.as_str()).map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect())
+                        .unwrap_or_default()
+                };
+                let prev_who = who_vec(prev_row);
+                let cur_who = who_vec(r);
+                let new_who: Vec<String> = cur_who.into_iter().filter(|nm| !prev_who.contains(nm)).collect();
+                if !new_who.is_empty() {
+                    let named = new_who.iter().any(|nm| win.contains(nm.as_str()) || tr.contains(nm.as_str()));
+                    if !named {
+                        out.push(json!({
+                            "kind": "转场",
+                            "msg": format!("场景转换缺人物进出线索：本场新出现『{}』，开头没有交代怎么到场/加入", new_who.join("、")),
+                            "quotes": [take_chars(&_novel_sent(txt, sp.0), 40)],
+                        }));
+                    }
+                }
             }
             prev_idx = Some(idx);
         }

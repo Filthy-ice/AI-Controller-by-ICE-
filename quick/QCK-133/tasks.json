@@ -1,0 +1,24 @@
+{
+  "baseline": {
+    "change": "QCK-133",
+    "version": "v0.1",
+    "spec_hash": "ffe538e91595d5f0d7753583566b494e7f30efedd4899945da81255771d2c6fd"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "章内场景转换与对白连续性规则及检查",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n11.rs",
+        "crates/saobing-core/src/novel/n12.rs",
+        "crates/saobing-core/src/novel/n14.rs"
+      ]
+    }
+  ]
+}
