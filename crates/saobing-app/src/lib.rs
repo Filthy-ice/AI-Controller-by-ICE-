@@ -2080,6 +2080,7 @@ fn novel_detail(p: &Value) -> Value {
         "plan_health": {"items": healthy.0, "note": healthy.1},
         "gap_warn": novel::novel_plan_gap_warn(name, None),
         "blueprint_txt": novel::novel_blueprint_read(name),
+        "requirements_txt": novel::novel_requirements_read(name),
         "blueprint_tpl": novel::NOVEL_BLUEPRINT_TEMPLATE,
         "timeline": novel::timeline_load(name),
     })
@@ -2108,7 +2109,7 @@ fn novel_sync(p: &Value) -> Value {
     }
     let read_only = matches!(
         op,
-        "plan_health" | "plan_audit" | "snap_list" | "chapter_read" | "export" | "storyboard_view" | "residue" | "style_profile_read" | "timeline_get"
+        "plan_health" | "plan_audit" | "snap_list" | "chapter_read" | "export" | "storyboard_view" | "residue" | "style_profile_read" | "requirements_read" | "timeline_get"
     );
     if !read_only && !name.is_empty() && novel::is_archived(name) {
         return fail(format!("《{name}》已归档收官；先在「归档列表」里回档解压后再操作"));
@@ -2233,6 +2234,11 @@ fn novel_sync(p: &Value) -> Value {
             Ok(_) => ok("文笔和文风已保存"),
             Err(e) => fail(e),
         },
+        "requirements_read" => ok(novel::novel_requirements_read(name)),
+        "requirements_write" => match novel::novel_requirements_save(name, p["text"].as_str().unwrap_or("")) {
+            Ok(msg) => ok(msg),
+            Err(e) => fail(e),
+        },
         "plan_put_line" => {
             let no = p["no"].as_i64().unwrap_or(0);
             from_pair(novel::novel_plan_put_line(name, no, p["line"].as_str().unwrap_or("")))
@@ -2326,7 +2332,8 @@ fn novel_job(p: &Value) -> Value {
             "create" => {
                 let bp_cb = |draft: &str, idea: &str| ask_blueprint(&name, draft, idea);
                 let plan_total = a["plan_total"].as_u64().filter(|x| *x > 0);
-                let r0 = novel::novel_create(&name, a["genre"].as_str().unwrap_or(""), a["idea"].as_str().unwrap_or(""), plan_total, &mut prog, Some(&bp_cb));
+                let requirements = a["requirements"].as_str().unwrap_or("");
+                let r0 = novel::novel_create(&name, a["genre"].as_str().unwrap_or(""), a["idea"].as_str().unwrap_or(""), plan_total, requirements, &mut prog, Some(&bp_cb));
                 with_plan_timeline(&name, r0)
             }
             "write" => {
@@ -2562,6 +2569,7 @@ fn novel_job(p: &Value) -> Value {
                     Some(&bp_cb),
                     a["styleprofile"].as_bool().unwrap_or(true),
                     Some(&style_cb),
+                    a["requirements"].as_str().unwrap_or(""),
                 )
             }
             "tidy" => {

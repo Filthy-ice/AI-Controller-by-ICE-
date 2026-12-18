@@ -1381,6 +1381,7 @@ pub fn novel_import(
     blueprint_cb: Option<BlueprintCb>,
     styleprofile: bool,
     style_cb: Option<StyleCb>,
+    requirements: &str,
 ) -> (bool, String) {
     if !Path::new(path).is_file() {
         return (false, format!("没有 {} 这个文件", path));
@@ -1436,6 +1437,9 @@ pub fn novel_import(
         })
         .collect();
     let _ = std::fs::create_dir_all(d.join("章节"));
+    if !requirements.trim().is_empty() {
+        let _ = novel_requirements_save(&name, requirements);
+    }
     if made_dir {
         let _ = _write(&d.join(".导入中"), &format!("{}\n", now_ts()));
     }

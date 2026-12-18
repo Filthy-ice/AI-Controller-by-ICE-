@@ -337,7 +337,7 @@ pub fn novel_extend_outline(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
             ("total_rule", total_rule),
         ],
     );
-    let prompt = format!("{}{}{}\n\n", novel_style_prompt_block(name), NOVEL_CONSTRAINT_RULE, prompt);
+    let prompt = format!("{}{}{}{}\n\n", novel_style_prompt_block(name), novel_requirements_block(name), NOVEL_CONSTRAINT_RULE, prompt);
     let r = match chat_opt_auto(&prompt, SYS_PROMPT, MAX_OUT.min(3072 + THINK_TOKENS), 0.7, Some(true), None, None, None) {
         Ok(r) => r,
         Err(e) => return (false, format!("模型调用失败：{}", e)),
@@ -542,6 +542,7 @@ pub fn novel_create(
     genre: &str,
     idea: &str,
     plan_total: Option<u64>,
+    requirements: &str,
     progress: &mut dyn FnMut(&str, f64),
     blueprint_cb: Option<BlueprintCb>,
 ) -> (bool, String) {
@@ -554,6 +555,9 @@ pub fn novel_create(
         return (false, format!("《{}》已经存在，换个书名，或直接续写它", name));
     }
     let _ = std::fs::create_dir_all(d.join("章节"));
+    if !requirements.trim().is_empty() {
+        let _ = novel_requirements_save(&name, requirements);
+    }
     progress("正在生成设定卡 / 人物 / 大纲…", 0.1);
     let names_blk = names_block(None, 2, 1500, None, None);
     let genre_show = if genre.is_empty() { "不限" } else { genre };
@@ -576,6 +580,7 @@ pub fn novel_create(
             }
         ));
     }
+    prompt.push_str(&novel_requirements_block(&name));
     prompt.push_str(&names_blk);
     prompt.push_str(
         "严格按下面五个小标题输出，标题各占一行，不要输出别的内容：\n
@@ -1171,6 +1176,39 @@ const NOVEL_BLUEPRINT_IMPORT_FMT: &str = "【续写蓝图】\n先判断原书到
 /// 作者/蓝图的否定约束是硬规则：所有排蓝图/计划的入口都要注入。
 pub const NOVEL_CONSTRAINT_RULE: &str = "作者/蓝图的禁止与限定是硬约束：作者想法或续写蓝图里明确写「没有/不出现/禁止/不要/只能/不能/不会/不许」的人物类型、身份、关系、事件，必须原样保留并落实到蓝图、全书计划和每一章计划；不得为了凑场面新增该类角色，也不得用路人、司机、医生、老师、同学等身份绕过；计划里只允许使用蓝图、设定卡、人物状态里已有的角色；蓝图没写到的地方可以补，但不得违反这些否定约束。";
 
+/// 每本书独立的「必须遵守的要求」文件名。
+pub const NOVEL_REQUIREMENTS_FILE: &str = "必须遵守.md";
+
+/// 读本书必须遵守的要求（原样文本）。
+pub fn novel_requirements_read(name: &str) -> String {
+    let p = _novel_dir(name).join(NOVEL_REQUIREMENTS_FILE);
+    if p.is_file() { _read(&p).trim().to_string() } else { String::new() }
+}
+
+/// 保存本书必须遵守的要求；空内容清除文件。
+pub fn novel_requirements_save(name: &str, text: &str) -> Result<String, String> {
+    let p = _novel_dir(name).join(NOVEL_REQUIREMENTS_FILE);
+    let t = text.trim();
+    if t.is_empty() {
+        if p.is_file() {
+            let _ = std::fs::remove_file(&p);
+        }
+        return Ok("必须遵守的要求已清空".to_string());
+    }
+    _write(&p, &format!("{}\n", t))?;
+    Ok("必须遵守的要求已保存（之后蓝图/计划/写章/改章都会按它执行）".to_string())
+}
+
+/// 注入提示词的本书硬性要求块；没有时返回空串。
+pub fn novel_requirements_block(name: &str) -> String {
+    let t = novel_requirements_read(name);
+    if t.is_empty() {
+        String::new()
+    } else {
+        format!("【本书必须遵守的硬性要求（作者明确指定；蓝图、章节计划、写章、改章、验收全程必须遵守，不能忽略、不能改写成相反意思）】\n{}\n\n", t)
+    }
+}
+
 /// 没有蓝图时给作者/模型直接套用的固定格式与例子。
 pub const NOVEL_BLUEPRINT_TEMPLATE: &str = "时间跨度：从原书结尾/开书的时间与年龄起，到结局经过多久（例：从小满3岁到18岁，跨15年；修仙从入门到成帝跨300年）。\n结局走向：写最终结局（例：阿明接手家族事务，小满考上大学，一家人和好）。\n重要人物成长：\n- 人物名：起止年龄/时间→关键转折（婚姻：和谁结婚；子女：孩子叫什么、成长如何；师承/引导者/关键遭遇）→最终结果\n  （例：小满：3岁→在青云山遇到师父引导→考上大学→18岁成为家里主心骨）\n关键阶段：\n1. 时间/阶段/预计章序：地点｜涉及人物｜遇到谁/发生什么｜结果（推进哪条线）\n  （例：第6-10章·约半年后：县城｜阿明、小满｜阿明接店铺受挫、小满遇到师父｜阿明站稳脚跟、主角踏上修行线）\n建议总章数：只写一个阿拉伯数字（含原书章数的全书总章数）\n";
 
@@ -1203,12 +1241,13 @@ fn audit_plan_against_blueprint(
         first_n(&_read(&d.join("人物状态.md")), 6000)
     );
     let plan_txt = lines.join("\n");
+    let req_blk = novel_requirements_block(name);
     let base = format!(
-        "下面是一部小说的【续写蓝图】、现有设定/人物状态和刚生成的【章节计划】。请对照蓝图审查章节计划并只改写有问题的章节行：\n\
+        "下面是一部小说的【续写蓝图】、现有设定/人物状态、本书必须遵守的硬性要求和刚生成的【章节计划】。请对照蓝图和硬性要求审查章节计划并只改写有问题的章节行：\n\
 检查两类问题：1) 计划里出现蓝图/作者明确禁止、限定或写明“没有/不出现/不要/不能/只能/不会/不许”的人物类型、身份、关系、事件；2) 为了凑场面新增了蓝图+现有设定/人物状态里都没有的角色（包括路人、司机、医生、老师、同学等）。\n\
 改写要求：只能用蓝图或现有设定/人物状态里已有的角色；删掉违规角色或换成已有角色/改成不需要该角色的写法；没问题章节不要改；不要改章节号。\n\
-只输出需要改写的章节行，每行一条，格式照原样：「第N章 章名｜事件：…｜情绪：…｜钩子：…」；没有任何需要改写就只输出「无」。不要解释、不要正文。\n\n【续写蓝图】\n{}\n\n{}\n\n【章节计划】\n{}",
-        blueprint.trim(), state_ref, plan_txt
+只输出需要改写的章节行，每行一条，格式照原样：「第N章 章名｜事件：…｜情绪：…｜钩子：…」；没有任何需要改写就只输出「无」。不要解释、不要正文。\n\n{}\n\n【续写蓝图】\n{}\n\n{}\n\n【章节计划】\n{}",
+        req_blk.trim(), blueprint.trim(), state_ref, plan_txt
     );
     let existing_nos: HashSet<u64> = lines.iter().filter_map(|l| lead_num(l.trim())).collect();
     let mut last_err = String::new();
@@ -1330,7 +1369,7 @@ pub fn generate_plan_from_blueprint(
             ("plan_fmt", plan_fmt),
         ],
     );
-    let prompt = format!("{}{}{}{}\n\n", novel_style_prompt_block(name), plan_mode, NOVEL_CONSTRAINT_RULE, prompt);
+    let prompt = format!("{}{}{}{}{}\n\n", novel_style_prompt_block(name), plan_mode, novel_requirements_block(name), NOVEL_CONSTRAINT_RULE, prompt);
     progress("正在按续写蓝图排大纲与章节计划…", 0.3);
     let mut out = String::new();
     let mut last_err = String::new();
@@ -1475,6 +1514,7 @@ pub fn _novel_memory_prompt(
 下面是它的原文摘录，请反推出这本书的长期记忆，供续写时使用。\n\n",
         name
     ));
+    out.push_str(&novel_requirements_block(name));
     if !material.is_empty() {
         out.push_str(&format!(
             "【逐章素材（多线程一本一本问回来的，没整理过，重复和矛盾都在里面）】\n{}\n\n",

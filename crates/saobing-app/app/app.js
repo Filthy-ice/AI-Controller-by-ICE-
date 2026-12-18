@@ -1730,6 +1730,7 @@ function openBookCtxMenu(x, y, book) {
   const items = [
     { act: 'enter', icon: 'open', label: '进入这本书' },
     { sep: true },
+    { act: 'requirements_view', icon: 'view', label: '编辑必须遵守的要求…' },
     { act: 'style_view', icon: 'view', label: '查看/编辑文笔和文风…' },
     { act: 'style_gen', icon: 'styleprofile', label: '总结/重新总结文笔和文风…' },
     { sep: true },
@@ -1756,6 +1757,7 @@ function openBookCtxMenu(x, y, book) {
       closeCtxMenu();
       listSelBook = book;
       if (act === 'enter') return openBookDetail(book);
+      if (act === 'requirements_view') return editBookRequirements(book);
       if (act === 'style_view') return viewBookStyle(book);
       if (act === 'style_gen') return generateBookStyle(book);
       onNvButton(act);
@@ -1799,6 +1801,20 @@ function openChapterCtxMenu(x, y, chPath) {
       onNvChAct(act);
     })
   );
+}
+
+async function editBookRequirements(book) {
+  const nm = book || activeBook();
+  if (!nm) return toast('先选中一本书', false);
+  const r = await call('novel_sync', { op: 'requirements_read', name: nm });
+  if (!r || !r.ok) return toast((r && r.msg) || '读不到必须遵守的要求', false);
+  const f = await formBox(`必须遵守的要求 ·《${nm}》`, [
+    { key: 'text', label: '这些是作者硬性要求：人物之后的性格走向、禁止出现的人物/关系/情节、必须遵守的设定等；保存后蓝图、章节计划、写章、改章、验收都会作为必须遵守的硬约束注入；留空＝清除', type: 'textarea', rows: 12, value: r.msg || '' },
+  ]);
+  if (!f) return;
+  const w = await call('novel_sync', { op: 'requirements_write', name: nm, text: f.text || '' });
+  toast(w.msg, w.ok);
+  if (w.ok && nvDetail && curBook === nm) loadNovelDetail();
 }
 
 async function viewBookStyle(book) {
@@ -2846,11 +2862,12 @@ async function onNvNewImport(act) {
       { key: 'name', label: '书名' },
       { key: 'genre', label: '类型', placeholder: '都市 / 玄幻 / 家长里短…' },
       { key: 'plan_total', label: '计划总章数（打算多少章完结，留空＝模型按类型定；超过 300 章按大书分卷分段规划）', type: 'number', value: '' },
+      { key: 'requirements', label: '必须遵守的要求（作者硬性规定：人物之后的性格走向、禁止出现的人物/关系/情节等；蓝图、章节计划、写章、改章全程都会注入，留空＝不额外指定）', type: 'textarea', rows: 4 },
       { key: 'idea', label: '点子 / 想要什么故事（随便写；模型会按类型补全人物成长、关键关系、最终结局，生成前给你确认续写蓝图，可跳过）', type: 'textarea', rows: 4 },
     ]);
     if (!f || !f.name) return;
     const planTotal = parseInt(String(f.plan_total || '').trim(), 10);
-    const r = await call('novel_job', { kind: 'create', name: f.name, args: { genre: f.genre, idea: f.idea, plan_total: Number.isFinite(planTotal) && planTotal > 0 ? planTotal : 0, ...s } });
+    const r = await call('novel_job', { kind: 'create', name: f.name, args: { genre: f.genre, idea: f.idea, plan_total: Number.isFinite(planTotal) && planTotal > 0 ? planTotal : 0, requirements: f.requirements || '', ...s } });
     toast(r.msg, r.ok);
     listSelBook = f.name;
     if (r.ok) {
@@ -2871,13 +2888,14 @@ async function onNvNewImport(act) {
       { key: 'name', label: '书名（留空=取文件名）', value: base },
       { key: 'genre', label: '类型（可选）' },
       { key: 'idea', label: '续写想法（随便写：谁和谁结婚、孩子叫什么、谁引导谁、最终结局…可留空；模型会结合原书补全，生成前给你确认续写蓝图，可跳过）', type: 'textarea', rows: 4 },
+      { key: 'requirements', label: '必须遵守的要求（作者硬性规定：人物之后的性格走向、禁止出现的人物/关系/情节等；蓝图、章节计划、写章、改章全程都会注入，留空＝不额外指定）', type: 'textarea', rows: 4 },
       { key: 'memory', label: '导入时让模型逐章读一遍（推荐）', type: 'check', value: true },
       { key: 'cont', label: '导入后 AI 规划后续（由模型判断是否已完结；已完结就不排后续；不勾＝只反推已有记忆，大纲以后手动补）', type: 'check', value: true },
       { key: 'styleprofile', label: '导入时先提取原文笔和原作者文风并生成优化版，弹窗对照编辑后选用（之后排大纲/写章都按它）', type: 'check', value: true },
     ]);
     if (!f || !f.path) return;
     const nm = f.name || f.path.split('/').pop().replace(/\.[^.]+$/, '');
-    const r = await call('novel_job', { kind: 'import', name: nm, args: { path: f.path, name: f.name, genre: f.genre, idea: f.idea || '', memory: f.memory, reread: f.memory, cont: f.cont, styleprofile: f.styleprofile, ...s } });
+    const r = await call('novel_job', { kind: 'import', name: nm, args: { path: f.path, name: f.name, genre: f.genre, idea: f.idea || '', requirements: f.requirements || '', memory: f.memory, reread: f.memory, cont: f.cont, styleprofile: f.styleprofile, ...s } });
     toast(r.msg, r.ok);
     listSelBook = nm;
     if (r.ok) {

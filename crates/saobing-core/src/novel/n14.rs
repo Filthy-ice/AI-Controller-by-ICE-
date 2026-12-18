@@ -917,6 +917,15 @@ fn write_chapter_impl(
     carried_answers: &str,
 ) -> (bool, String) {
     let mut author_blk = carried_answers.trim().to_string();
+    let req_txt = novel_requirements_read(name);
+    if !req_txt.is_empty() && !author_blk.contains(&req_txt) {
+        let req_block = novel_requirements_block(name);
+        author_blk = if author_blk.is_empty() {
+            req_block.trim().to_string()
+        } else {
+            format!("{}\n\n{}", req_block.trim(), author_blk)
+        };
+    }
     if stop() {
         return (false, "已中断，本章没有保存".to_string());
     }

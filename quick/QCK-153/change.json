@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-153",
+  "title": "新增每本书必须遵守的要求并全链路注入模型",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-18T22:33:22+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-18T22:33:27+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-18T22:33:27+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-18T22:33:28+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "c895301d1d7b9ae83e3b356a48242a9034eb28ee565a87bd348fcb28610a6a36",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 用户要求每本书独立的必须遵守要求输入框并全链路遵守",
+        "at": "2026-12-18T22:33:28+00:00",
+        "snapshot": "approvals/v0.1-c895301d1d7b9ae83e3b356a48242a9034eb28ee565a87bd348fcb28610a6a36.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-18T22:33:28+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-153",
+        "version": "v0.1",
+        "spec_hash": "c895301d1d7b9ae83e3b356a48242a9034eb28ee565a87bd348fcb28610a6a36"
+      }
+    },
+    {
+      "at": "2026-12-18T22:33:29+00:00",
+      "action": "seal-plan",
+      "detail": "a093d08ac50e42389b565759783d5c330e3d4cbd6fb3890cfea6533d97e5bbc4"
+    },
+    {
+      "at": "2026-12-18T22:33:29+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-18T22:33:29+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-18T22:33:31+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-18T22:33:32+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-18T22:33:33+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-18T22:33:33+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收",
+        "baseline": {
+          "change": "QCK-153",
+          "version": "v0.1",
+          "spec_hash": "c895301d1d7b9ae83e3b356a48242a9034eb28ee565a87bd348fcb28610a6a36"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "c895301d1d7b9ae83e3b356a48242a9034eb28ee565a87bd348fcb28610a6a36",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 用户要求每本书独立的必须遵守要求输入框并全链路遵守",
+    "at": "2026-12-18T22:33:28+00:00",
+    "snapshot": "approvals/v0.1-c895301d1d7b9ae83e3b356a48242a9034eb28ee565a87bd348fcb28610a6a36.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "a093d08ac50e42389b565759783d5c330e3d4cbd6fb3890cfea6533d97e5bbc4",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-18T22:33:33+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收",
+    "baseline": {
+      "change": "QCK-153",
+      "version": "v0.1",
+      "spec_hash": "c895301d1d7b9ae83e3b356a48242a9034eb28ee565a87bd348fcb28610a6a36"
+    }
+  }
+}
