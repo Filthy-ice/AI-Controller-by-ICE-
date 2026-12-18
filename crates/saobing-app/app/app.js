@@ -3357,7 +3357,7 @@ function applyTlTableOpen() {
   const btn = $('tl-table-toggle');
   if (sp) sp.classList.toggle('table-collapsed', !nvTlTableOpen);
   if (btn) {
-    btn.textContent = nvTlTableOpen ? '‹' : '›';
+    btn.textContent = nvTlTableOpen ? '›' : '‹';
     const tip = nvTlTableOpen ? '收起表格' : '展开表格';
     btn.title = tip;
     btn.setAttribute('aria-label', tip);

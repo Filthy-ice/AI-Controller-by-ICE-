@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-136",
+  "title": "修复时间线表格展开收起箭头方向",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-18T19:56:42+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-18T19:56:42+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-18T19:56:42+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-18T19:56:43+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "484be5542fbecc12ef61b10d5f9c797ea01729a21f9847d2bddc9f9089f7aa5d",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 用户指出时间线表格箭头方向反了",
+        "at": "2026-12-18T19:56:43+00:00",
+        "snapshot": "approvals/v0.1-484be5542fbecc12ef61b10d5f9c797ea01729a21f9847d2bddc9f9089f7aa5d.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-18T19:56:43+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-136",
+        "version": "v0.1",
+        "spec_hash": "484be5542fbecc12ef61b10d5f9c797ea01729a21f9847d2bddc9f9089f7aa5d"
+      }
+    },
+    {
+      "at": "2026-12-18T19:56:44+00:00",
+      "action": "seal-plan",
+      "detail": "39ac2a322f091821fa2d067f1437dbafdcd447e6e7849402c8d029f0af2415f2"
+    },
+    {
+      "at": "2026-12-18T19:56:44+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-18T19:56:44+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-18T19:56:44+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-18T19:56:45+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-18T19:56:45+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-18T19:56:45+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收",
+        "baseline": {
+          "change": "QCK-136",
+          "version": "v0.1",
+          "spec_hash": "484be5542fbecc12ef61b10d5f9c797ea01729a21f9847d2bddc9f9089f7aa5d"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "484be5542fbecc12ef61b10d5f9c797ea01729a21f9847d2bddc9f9089f7aa5d",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 用户指出时间线表格箭头方向反了",
+    "at": "2026-12-18T19:56:43+00:00",
+    "snapshot": "approvals/v0.1-484be5542fbecc12ef61b10d5f9c797ea01729a21f9847d2bddc9f9089f7aa5d.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "39ac2a322f091821fa2d067f1437dbafdcd447e6e7849402c8d029f0af2415f2",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-18T19:56:45+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收",
+    "baseline": {
+      "change": "QCK-136",
+      "version": "v0.1",
+      "spec_hash": "484be5542fbecc12ef61b10d5f9c797ea01729a21f9847d2bddc9f9089f7aa5d"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "baseline": {
+    "change": "QCK-136",
+    "version": "v0.1",
+    "spec_hash": "484be5542fbecc12ef61b10d5f9c797ea01729a21f9847d2bddc9f9089f7aa5d"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "交换时间线表格把手箭头方向",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}
