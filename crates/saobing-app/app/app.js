@@ -3404,7 +3404,7 @@ function renderTimelineGraph(evs) {
     grp.forEach((e, j) => {
       const d = Math.max(1, Number(e.day || 1));
       const x = cx, y = top + j * rowGap;
-      const status = e.status === 'planned' ? 'planned' : (e.status === 'flashback' ? 'flashback' : (e.status === 'jump' ? 'jump' : 'actual'));
+      const status = e.status === 'planned' ? 'planned' : (e.status === 'flashback' ? 'flashback' : (e.status === 'jump' ? 'jump' : (e.status === 'preview' ? 'preview' : 'actual')));
       const ch = Number(e.chapter || 0), sc = Number(e.scene || 0);
       const head = `${e.time || ''}${ch ? ` · 第${ch}章${sc ? `第${sc}场` : ''}` : ''}`;
       const place = e.place ? `@${e.place}` : '';
@@ -3470,7 +3470,7 @@ function renderTimelineTab() {
           const ch = Number(e.chapter || 0), sc = Number(e.scene || 0);
           const who = Array.isArray(e.who) ? e.who.join('、') : (e.who || '');
           const states = Array.isArray(e.state_changes) ? e.state_changes.join('；') : (e.state_changes || '');
-          const badge = e.status === 'planned' ? ' <span class="badge dim">计划</span>' : (e.status === 'flashback' ? ' <span class="badge">回忆</span>' : (e.status === 'jump' ? ' <span class="badge warn">时间跳转</span>' : ''));
+          const badge = e.status === 'planned' ? ' <span class="badge dim">计划</span>' : (e.status === 'flashback' ? ' <span class="badge">回忆</span>' : (e.status === 'jump' ? ' <span class="badge warn">时间跳转</span>' : (e.status === 'preview' ? ' <span class="badge">闪前/序章</span>' : '')));
           return `<tr data-tli="${i}" data-tlid="${esc(String(e.id || ''))}">
             <td><input data-tlf="day" type="number" min="1" value="${Number(e.day || 1)}"></td>
             <td><input data-tlf="time" value="${esc(e.time || '')}" placeholder="傍晚"></td>

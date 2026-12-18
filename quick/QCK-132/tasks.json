@@ -1,0 +1,24 @@
+{
+  "baseline": {
+    "change": "QCK-132",
+    "version": "v0.1",
+    "spec_hash": "3f2a47de65b44add4351877dfa2e5c2870f9d86030d814deab434a75c5590169"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "时间线preview序章闪前状态与主线时间隔离",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n21.rs",
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

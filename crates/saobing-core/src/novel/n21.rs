@@ -65,6 +65,7 @@ pub fn timeline_normalize(mut v: Value) -> Value {
             "planned" | "计划" => "planned",
             "flashback" | "回忆" => "flashback",
             "jump" | "time_jump" | "时间跳转" | "穿越" => "jump",
+            "preview" | "flashforward" | "闪前" | "序章" | "预告" => "preview",
             _ => "actual",
         };
         let mut o = json!({
@@ -107,7 +108,7 @@ pub fn timeline_normalize(mut v: Value) -> Value {
     // 当前故事时间：优先取最后一个已发生（非回忆）节点；没有就从已有 current 兜底。
     let last_actual = events.iter().rev().find(|e| {
         let st = e.get("status").and_then(Value::as_str).unwrap_or("actual");
-        st != "flashback" && st != "planned"
+        st != "flashback" && st != "planned" && st != "preview"
     });
     let cur_raw = v.get("current").cloned().unwrap_or(json!({}));
     let mut day = v_i64(cur_raw.get("day"));
@@ -195,6 +196,9 @@ fn ev_line(e: &Value) -> String {
     if e["status"].as_str() == Some("jump") {
         tag.push_str("[时间跳转] ");
     }
+    if e["status"].as_str() == Some("preview") {
+        tag.push_str("[闪前/序章] ");
+    }
     if e["locked"].as_bool().unwrap_or(false) {
         tag.push_str("[作者锁定] ");
     }
@@ -236,7 +240,7 @@ pub fn timeline_block(name: &str, _n: i64) -> String {
         "【时间线（唯一时间真源；写章必须遵守）】\n\
 当前故事时间：第{}天{}{}\n\
 最近节点（按时间顺序）：\n{}\n\
-规则：下一章默认从当前故事时间往后推进；正文里的「次日/三天后/一周后」等相对时间必须按当前故事时间换算成绝对故事日；普通叙述不得让故事日倒退；回忆标「【回忆】」不改当前时间，时间穿越/回到过去标「【时间跳转】」并在当前位置记录跳到第几天，之后从该天继续，旧节点不重排不改写。\n\n",
+规则：下一章默认从当前故事时间往后推进；正文里的「次日/三天后/一周后」等相对时间必须按当前故事时间换算成绝对故事日；普通叙述不得让故事日倒退；回忆标「【回忆】」不改当前时间；时间穿越/回到过去标「【时间跳转】」并在当前位置记录跳到第几天，之后从该天继续；序章/闪前/未来预告标「【闪前】」，仍记在它出现的章节位置并把故事日写成未来那天，但**不改变当前故事时间**，之后主线可以回到更早的起点继续；旧节点不重排不改写。\n\n",
         cur_day,
         if cur_time.is_empty() { String::new() } else { format!(" {}", cur_time) },
         if cur_place.is_empty() { String::new() } else { format!("｜{}", cur_place) },
@@ -369,7 +373,26 @@ fn parse_timeline_line(ln: &str, chapter: i64, idx: usize) -> Option<Value> {
         return None;
     }
     let mut status = "actual";
-    if event.contains("【时间跳转】")
+    if event.contains("【闪前】")
+        || event.contains("[闪前]")
+        || event.contains("【序章】")
+        || event.contains("[序章]")
+        || event.contains("【未来预告】")
+        || event.contains("[未来预告]")
+    {
+        status = "preview";
+        event = event
+            .replace("【闪前】", "")
+            .replace("[闪前]", "")
+            .replace("【序章】", "")
+            .replace("[序章]", "")
+            .replace("【未来预告】", "")
+            .replace("[未来预告]", "")
+            .trim()
+            .trim_start_matches(['：', ':'])
+            .trim()
+            .to_string();
+    } else if event.contains("【时间跳转】")
         || event.contains("[时间跳转]")
         || event.contains("【穿越】")
         || event.contains("[穿越]")
@@ -480,7 +503,7 @@ fn validate_monotonic_nodes(nodes: &[Value], base_day: i64) -> Result<(), String
     let mut jumped = false;
     for n in nodes {
         let st = n.get("status").and_then(Value::as_str).unwrap_or("actual");
-        if st == "flashback" {
+        if st == "flashback" || st == "preview" {
             continue;
         }
         let d = v_i64(n.get("day"));
@@ -542,7 +565,7 @@ pub fn timeline_apply_chapter(name: &str, chapter: i64, body: &str) -> (bool, St
 1. 只记重要事件和会改变人物状态/关系/身份/地点的事，不要记闲聊和重复描写；\n\
 2. 本章必须从【当前故事时间】接着往后推进，**不能每章都重新从第2天开始**：正文里出现「次日/第二天/三天后/一周后/新的一天」等相对时间，必须按当前故事时间换算成绝对故事日；没有明确依据时默认同一天或顺延一天，不要乱跳；\n\
 3. 故事日只能是整数「第X天」，不要写日期或模糊词；普通推进不得早于当前第{base_day}天；章内普通推进后面节点不得比前面更早；\n\
-4. 普通回忆/倒叙在事件前加「【回忆】」，故事日可早于当前，但不改当前故事时间；如果剧情真的发生时间穿越/回到过去，在事件前加「【时间跳转】」并写跳到「第X天」——只在当前位置记录“回到第X天”，不要把节点插到前面；之后节点从跳到的日期继续；\n\
+4. 普通回忆/倒叙在事件前加「【回忆】」，故事日可早于当前，但不改当前故事时间；如果剧情真的发生时间穿越/回到过去，在事件前加「【时间跳转】」并写跳到「第X天」——只在当前位置记录“回到第X天”，不要把节点插到前面；之后节点从跳到的日期继续；如果本章是序章/闪前/未来预告（发生在后面），事件前加「【闪前】」并把故事日写成未来那天，但当前故事时间不变，下一章可以回到起点继续；\n\
 5. **每条一行，必须带字段名，固定这 7 段，用全角竖线「｜」分隔，不要改字段名、不要少字段、不要 JSON**：\n\
 故事日=第X天｜时段=清晨/上午/中午/下午/傍晚/夜里｜场次=数字｜地点=……｜人物=甲、乙｜事件=……（不超过60字）｜状态变化=人物：旧→新（多条用分号，没有写无）\n\
 6. 时段只写时段（如「傍晚」），场次只写数字（不要写成「第5章第1场」）；地点只写场所（不要把人物名/事件写进地点）；人物只写本场在场角色标准姓名、用顿号分隔（不要把地点/时间/事件写进人物）；\n\
@@ -592,7 +615,10 @@ pub fn timeline_apply_chapter(name: &str, chapter: i64, body: &str) -> (bool, St
         }
         let nonflash: Vec<Value> = nodes
             .iter()
-            .filter(|e| e.get("status").and_then(Value::as_str) != Some("flashback"))
+            .filter(|e| {
+                let st = e.get("status").and_then(Value::as_str).unwrap_or("actual");
+                st != "flashback" && st != "preview"
+            })
             .cloned()
             .collect();
         if let Err(e) = validate_monotonic_nodes(&nonflash, base_day) {
@@ -1072,6 +1098,20 @@ mod timeline_tests {
         ]}));
         assert_eq!(tl["current"]["day"], 3);
         assert_eq!(tl["events"][1]["status"], "planned");
+    }
+
+    #[test]
+    fn 序章闪前节点不改主线当前时间() {
+        let (nodes, _) = parse_timeline_nodes("故事日=第100天｜时段=夜里｜场次=1｜地点=战场｜人物=甲｜事件=【闪前】大战｜状态变化=无", 1);
+        assert_eq!(nodes[0]["status"], "preview");
+        assert!(!nodes[0]["event"].as_str().unwrap_or("").contains("闪前"));
+        let tl = timeline_normalize(json!({"events": [
+            json!({"day":100,"chapter":1,"scene":1,"event":"序章大战","status":"preview"}),
+            json!({"day":1,"chapter":2,"scene":1,"event":"回到起点","status":"actual"})
+        ], "current": {}}));
+        assert_eq!(tl["current"]["day"], 1);
+        assert_eq!(tl["events"][0]["chapter"], 1);
+        assert_eq!(tl["events"][1]["chapter"], 2);
     }
 
     #[test]
