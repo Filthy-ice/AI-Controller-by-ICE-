@@ -2469,6 +2469,8 @@ async function handleNovelAsk(ask) {
     } else if (k === 'draft') {
       const probs = (pl.problems || []).map((d) => (typeof d === 'string' ? { text: d, opts: [] } : d));
       const hasProbs = probs.length > 0;
+      const round = Number(pl.round || 0);
+      const canRevise = hasProbs && round < 2;
       const probHtml = probs.map((d, i) => {
         const text = String(d.text || '');
         if (!canRevise) return `<div class="qa-item"><div class="qa-q"><b>${i + 1}. ${esc(text)}</b></div></div>`;
@@ -2482,8 +2484,6 @@ async function handleNovelAsk(ask) {
           `<label class="qa-opt check"><input type="checkbox" data-qkeep="${i}"> 这一条顺手写进人物状态卡${who ? ' · ' + esc(who) : ''}（只这一章用就别勾）</label>` +
           `</div>`;
       }).join('');
-      const round = Number(pl.round || 0);
-      const canRevise = hasProbs && round < 2;
       const roundTxt = round ? `（第 ${round + 1} 轮）` : '';
       const tip = canRevise
         ? `这是第 ${pl.no} 章分场草稿。左边可直接改草稿；右边每条问题有短口径（默认选中建议口径），点一个或自己写，勾了「顺手写进人物状态卡」的那几条会记进卡里；选好后点「按我选的改一遍草稿」——模型会再改一遍草稿并把复查结果再摆给你（最多改 2 轮，之后不再强制修改）。`

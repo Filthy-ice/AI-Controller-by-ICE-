@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-120",
+  "title": "修复草稿弹窗canRevise变量初始化顺序错误",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-18T17:48:39+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-18T17:48:40+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-18T17:48:40+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-18T17:48:40+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "a9ae37da361dffcfc2a0a403428d68ec0ccacb47545a4584180f228228ea9545",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 用户报告草稿弹窗卡住并报错",
+        "at": "2026-12-18T17:48:40+00:00",
+        "snapshot": "approvals/v0.1-a9ae37da361dffcfc2a0a403428d68ec0ccacb47545a4584180f228228ea9545.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-18T17:48:40+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-120",
+        "version": "v0.1",
+        "spec_hash": "a9ae37da361dffcfc2a0a403428d68ec0ccacb47545a4584180f228228ea9545"
+      }
+    },
+    {
+      "at": "2026-12-18T17:48:41+00:00",
+      "action": "seal-plan",
+      "detail": "55de56e0246455a7d85244b1fbcaa21d8635195141239402f7fd13c0a4b773f6"
+    },
+    {
+      "at": "2026-12-18T17:48:41+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-18T17:48:41+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-18T17:48:44+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-18T17:48:44+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-18T17:48:45+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-18T17:48:45+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验证通过并验收",
+        "baseline": {
+          "change": "QCK-120",
+          "version": "v0.1",
+          "spec_hash": "a9ae37da361dffcfc2a0a403428d68ec0ccacb47545a4584180f228228ea9545"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "a9ae37da361dffcfc2a0a403428d68ec0ccacb47545a4584180f228228ea9545",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 用户报告草稿弹窗卡住并报错",
+    "at": "2026-12-18T17:48:40+00:00",
+    "snapshot": "approvals/v0.1-a9ae37da361dffcfc2a0a403428d68ec0ccacb47545a4584180f228228ea9545.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "55de56e0246455a7d85244b1fbcaa21d8635195141239402f7fd13c0a4b773f6",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-18T17:48:45+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验证通过并验收",
+    "baseline": {
+      "change": "QCK-120",
+      "version": "v0.1",
+      "spec_hash": "a9ae37da361dffcfc2a0a403428d68ec0ccacb47545a4584180f228228ea9545"
+    }
+  }
+}

@@ -128,3 +128,4 @@
 | [QCK-117](../quick/QCK-117/spec.md) | v0.1 | ACCEPTED | 草稿有问题必须先按选择改稿复查再确认写正文 |
 | [QCK-118](../quick/QCK-118/spec.md) | v0.1 | ACCEPTED | 草稿审阅最多修改两轮后允许直接写正文 |
 | [QCK-119](../quick/QCK-119/spec.md) | v0.1 | ACCEPTED | 任务失败时进度条显示红色渐变 |
+| [QCK-120](../quick/QCK-120/spec.md) | v0.1 | ACCEPTED | 修复草稿弹窗canRevise变量初始化顺序错误 |

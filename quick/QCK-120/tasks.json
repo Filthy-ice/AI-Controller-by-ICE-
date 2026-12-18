@@ -1,0 +1,21 @@
+{
+  "baseline": {
+    "change": "QCK-120",
+    "version": "v0.1",
+    "spec_hash": "a9ae37da361dffcfc2a0a403428d68ec0ccacb47545a4584180f228228ea9545"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "修复草稿弹窗canRevise初始化顺序",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}
