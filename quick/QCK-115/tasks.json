@@ -1,0 +1,22 @@
+{
+  "baseline": {
+    "change": "QCK-115",
+    "version": "v0.1",
+    "spec_hash": "498d306a689a4ab36ddb2ad0f2a37b0409d33d068fc821a9bfc3de5e2be0fe4c"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "草稿问题候选口径逐行生成与纠错解析",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n14.rs"
+      ]
+    }
+  ]
+}
