@@ -1713,6 +1713,10 @@ pub fn _novel_update_memory(
         if !_tl_msg.is_empty() {
             notes.push(_tl_msg);
         }
+        let _ar_msg = novel_archive_maybe(name, _tl_no, progress);
+        if !_ar_msg.is_empty() {
+            notes.push(_ar_msg);
+        }
     }
     if !fails.is_empty() && notes.is_empty() {
         return (false, format!("{}{}", fails.join("；"), stale));

@@ -869,7 +869,8 @@ pub fn novel_split_chapters(
 pub type BlueprintCb<'a> = &'a dyn Fn(&str, &str) -> Option<String>;
 
 pub const NOVEL_ARCHIVE_FILE: &str = "摘要归档.md";
-pub const NOVEL_ARCHIVE_CHUNK: usize = 25;
+pub const NOVEL_ARCHIVE_CHUNK: usize = 5;
+const NOVEL_ARCHIVE_LEVEL_MAX: usize = 20;
 
 pub fn novel_archive_path(name: &str) -> PathBuf {
     _novel_dir(name).join(NOVEL_ARCHIVE_FILE)
@@ -883,93 +884,206 @@ pub fn novel_archive_read(name: &str) -> String {
     _read(&p).trim().to_string()
 }
 
-/// 长篇/无限流用：旧的阶段摘要归档，只取最近几块注入提示词。
+fn archive_parse_entries(txt: &str) -> Vec<(i64, i64, String)> {
+    let re = Regex::new(r"^\s*第\s*(\d+)\s*[-~—到至]\s*(\d+)\s*章\s*[｜|]\s*(.+)$").unwrap();
+    let mut out: Vec<(i64, i64, String)> = Vec::new();
+    for ln in txt.lines() {
+        let t = ln.trim();
+        let Some(c) = re.captures(t) else { continue };
+        let a: i64 = c.get(1).and_then(|m| m.as_str().parse().ok()).unwrap_or(0);
+        let b: i64 = c.get(2).and_then(|m| m.as_str().parse().ok()).unwrap_or(0);
+        let sm = c.get(3).map(|m| m.as_str().trim().to_string()).unwrap_or_default();
+        if a > 0 && b >= a && !sm.is_empty() {
+            out.push((a, b, sm));
+        }
+    }
+    out.sort_by_key(|x| (x.0, x.1));
+    out
+}
+
+fn archive_write_entries(name: &str, entries: &[(i64, i64, String)]) {
+    let mut out = String::from("# 摘要归档\n\n");
+    let mut sorted = entries.to_vec();
+    sorted.sort_by_key(|x| (x.0, x.1));
+    for (a, b, sm) in sorted {
+        out.push_str(&format!("第{}-{}章｜{}\n", a, b, sm.trim()));
+    }
+    let _ = _write(&novel_archive_path(name), &out);
+}
+
+/// 长篇/无限流用：旧的阶段摘要归档，全部按范围顺序注入（层级合并后条数受控）。
 pub fn novel_archive_block(name: &str, _max_chunks: usize) -> String {
     let t = novel_archive_read(name);
-    let lines: Vec<&str> = t
-        .lines()
-        .map(|l| l.trim())
-        .filter(|l| !l.is_empty() && !l.starts_with('#'))
-        .collect();
-    if lines.is_empty() {
+    let entries = archive_parse_entries(&t);
+    if entries.is_empty() {
         return String::new();
     }
+    let lines: Vec<String> = entries
+        .iter()
+        .map(|(a, b, sm)| format!("第{}-{}章｜{}", a, b, sm))
+        .collect();
     format!(
         "【历史阶段摘要（旧章已归档摘要；完整保留，不得省略，且不得与最近正文/人物状态冲突）】\n{}\n\n",
         lines.join("\n")
     )
 }
 
-/// 每写完 NOVEL_ARCHIVE_CHUNK 章，把这一块逐章摘要压成一条阶段摘要追加到 摘要归档.md。
-pub fn novel_archive_maybe(name: &str, n: i64, progress: &mut dyn FnMut(&str, f64)) -> String {
-    if n <= 0 {
-        return String::new();
-    }
-    let chunk = NOVEL_ARCHIVE_CHUNK as i64;
-    if n % chunk != 0 {
-        return String::new();
-    }
-    let start_no = n - chunk + 1;
-    let label = format!("第{}-{}章｜", start_no, n);
-    let old = novel_archive_read(name);
-    if old.lines().any(|l| l.trim().starts_with(&label)) {
-        return String::new();
-    }
+fn archive_chapter_summary_lines(name: &str, upto: i64) -> BTreeMap<i64, String> {
     let outline = _read(&_novel_dir(name).join("大纲.md"));
     let sec = _outline_cut(&outline, "已写章节");
     let re_no = Regex::new(r"^\s*第\s*(\d+)\s*章").unwrap();
-    let lines: Vec<String> = sec
-        .lines()
-        .filter_map(|l| {
-            let l = l.trim();
-            let m = re_no.captures(l)?;
-            let no: i64 = m.get(1)?.as_str().parse().ok()?;
-            if start_no <= no && no <= n { Some(l.to_string()) } else { None }
-        })
-        .collect();
-    if lines.len() < 5 {
-        return String::new();
+    let mut map = BTreeMap::new();
+    for l in sec.lines() {
+        let l = l.trim();
+        let Some(m) = re_no.captures(l) else { continue };
+        let no: i64 = m.get(1).and_then(|x| x.as_str().parse().ok()).unwrap_or(0);
+        if no > 0 && no <= upto {
+            map.insert(no, l.to_string());
+        }
+    }
+    map
+}
+
+fn archive_summarize_text(name: &str, label: &str, lines: &[String], prev_children: bool) -> Option<String> {
+    if lines.is_empty() {
+        return None;
     }
     let bp = novel_blueprint_read(name);
-    let prompt = format!(
-        "把下面 {} 章的小说摘要压缩成一条阶段摘要，尽量精炼但不得遗漏关键事实，也不许截断。只保留：主线进展、重要人物成长/关系/婚姻/子女/师承变化、关键伏笔或物品、时间推进。不要编造，不要分点，只输出一行摘要正文。\n\n【续写蓝图（背景，可参考）】\n{}\n\n【第{}～{}章摘要】\n{}",
-        lines.len(),
-        bp.trim(),
-        start_no,
-        n,
-        lines.join("\n")
-    );
-    progress(&format!("正在归档阶段摘要：第{}～{}章…", start_no, n), 0.97);
-    let r = match chat_auto(&prompt, SYS_PROMPT, 256, 0.2) {
-        Ok(r) => r,
-        Err(_) => return String::new(),
+    let prompt = if prev_children {
+        format!(
+            "把下面这组相邻阶段摘要合并压缩成一条更粗的阶段摘要（{}），不得遗漏主线推进、重要人物成长/关系/婚姻/子女/师承变化、关键伏笔/物品、时间推进；保留人物标准姓名，不能把不同角色的事串人；不要编造、不要截断、不要分点，只输出一行摘要正文。\\n\\n【续写蓝图（背景，可参考）】\\n{}\\n\\n【要合并的阶段摘要】\\n{}",
+            label,
+            bp.trim(),
+            lines.join("\n")
+        )
+    } else {
+        format!(
+            "把下面这些章的小说摘要压缩成一条阶段摘要（{}），不得遗漏主线推进、重要人物成长/关系/婚姻/子女/师承变化、关键伏笔/物品、时间推进；保留人物标准姓名，不能把不同角色的事串人；不要编造、不要截断、不要分点，只输出一行摘要正文。\\n\\n【续写蓝图（背景，可参考）】\\n{}\\n\\n【章节摘要】\\n{}",
+            label,
+            bp.trim(),
+            lines.join("\n")
+        )
     };
+    let r = chat_auto(&prompt, SYS_PROMPT, 360, 0.2).ok()?;
     if r.think_only || r.text.trim().is_empty() {
-        return String::new();
+        return None;
     }
-    let summary: String = r
+    let summary = r
         .text
         .lines()
         .map(|x| x.trim())
         .find(|x| !x.is_empty())
         .unwrap_or("")
-        .trim_start_matches(&label)
+        .trim()
         .to_string();
-    if summary.is_empty() {
+    if summary.is_empty() { None } else { Some(summary) }
+}
+
+/// 分层剧情归档：每 5 章一条基础概述；某一层超过 20 条时把最旧相邻两条合并成上一级
+/// （5→10→20→40…，层级自动滚动，上下文随章数对数增长）。不碰伏笔/人物/时间线。
+pub fn novel_archive_sync(
+    name: &str,
+    upto: i64,
+    progress: &mut dyn FnMut(&str, f64),
+) -> (usize, String) {
+    if upto < 1 {
+        return (0, String::new());
+    }
+    let old = novel_archive_read(name);
+    let mut entries = archive_parse_entries(&old);
+    let summary_lines = archive_chapter_summary_lines(name, upto);
+    let base = NOVEL_ARCHIVE_CHUNK as i64;
+    let mut added = 0usize;
+    let blocks: Vec<(i64, i64)> = (1..=upto)
+        .step_by(base as usize)
+        .filter_map(|st| {
+            let en = st + base - 1;
+            if en <= upto { Some((st, en)) } else { None }
+        })
+        .collect();
+    let total_steps = blocks.len().max(1) as f64;
+    for (bi, (st, en)) in blocks.iter().enumerate() {
+        // 已有任意摘要覆盖该块就不再重复生成
+        if entries.iter().any(|(a, b, _)| *a <= *st && *b >= *en) {
+            continue;
+        }
+        let lines: Vec<String> = (*st..=*en)
+            .filter_map(|no| summary_lines.get(&no).cloned())
+            .collect();
+        if lines.is_empty() {
+            continue;
+        }
+        let label = format!("第{}-{}章", st, en);
+        progress(&format!("剧情归档：正在压缩{}…", label), 0.05 + 0.5 * bi as f64 / total_steps);
+        if let Some(sm) = archive_summarize_text(name, &label, &lines, false) {
+            entries.push((*st, *en, sm));
+            added += 1;
+        }
+    }
+    // 层级滚动：每层最多 20 条，超出把最旧相邻两条合并为上一级
+    let mut guard = 0usize;
+    loop {
+        guard += 1;
+        if guard > 64 { break; }
+        let mut spans: Vec<i64> = entries
+            .iter()
+            .map(|(a, b, _)| b - a + 1)
+            .filter(|x| *x >= base)
+            .collect();
+        spans.sort_unstable();
+        spans.dedup();
+        let mut changed = false;
+        for span in spans {
+            let mut idxs: Vec<usize> = entries
+                .iter()
+                .enumerate()
+                .filter(|(_, (a, b, _))| b - a + 1 == span)
+                .map(|(i, _)| i)
+                .collect();
+            if idxs.len() <= NOVEL_ARCHIVE_LEVEL_MAX {
+                continue;
+            }
+            idxs.sort_by_key(|i| entries[*i].0);
+            let mut pair: Option<(usize, usize)> = None;
+            for w in idxs.windows(2) {
+                if entries[w[0]].1 + 1 == entries[w[1]].0 {
+                    pair = Some((w[0], w[1]));
+                    break;
+                }
+            }
+            let Some((i0, i1)) = pair else { continue };
+            let label = format!("第{}-{}章", entries[i0].0, entries[i1].1);
+            progress(&format!("剧情归档：正在合并旧概述{}…", label), 0.6);
+            let children = vec![entries[i0].2.clone(), entries[i1].2.clone()];
+            if let Some(sm) = archive_summarize_text(name, &label, &children, true) {
+                let a = entries[i0].0;
+                let b = entries[i1].1;
+                // 删除大索引先，避免位移
+                let (hi, lo) = if i0 > i1 { (i0, i1) } else { (i1, i0) };
+                entries.remove(hi);
+                entries.remove(lo);
+                entries.push((a, b, sm));
+                added += 1;
+                changed = true;
+                break;
+            }
+        }
+        if !changed { break; }
+    }
+    if added > 0 {
+        archive_write_entries(name, &entries);
+        return (added, format!("剧情归档已更新：新增/合并 {} 条概述", added));
+    }
+    (0, String::new())
+}
+
+/// 每写完一章调用：只在完成一个 5 章块（或层级滚动时）才生成归档；兼容旧调用。
+pub fn novel_archive_maybe(name: &str, n: i64, progress: &mut dyn FnMut(&str, f64)) -> String {
+    if n < NOVEL_ARCHIVE_CHUNK as i64 || n % NOVEL_ARCHIVE_CHUNK as i64 != 0 {
         return String::new();
     }
-    let mut out = String::new();
-    if old.is_empty() {
-        out.push_str("# 摘要归档\n\n");
-    } else {
-        out.push_str(old.trim_end());
-        out.push('\n');
-    }
-    out.push_str(&label);
-    out.push_str(&summary);
-    out.push('\n');
-    let _ = _write(&novel_archive_path(name), &out);
-    format!("阶段摘要已归档（第{}～{}章）", start_no, n)
+    let (_, msg) = novel_archive_sync(name, n, progress);
+    msg
 }
 
 pub fn novel_blueprint_path(name: &str) -> PathBuf {

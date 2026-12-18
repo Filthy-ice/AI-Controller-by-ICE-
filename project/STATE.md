@@ -150,3 +150,4 @@
 | [QCK-139](../quick/QCK-139/spec.md) | v0.1 | ACCEPTED | 修复导入提料与续写蓝图中多角色事件串人 |
 | [QCK-140](../quick/QCK-140/spec.md) | v0.1 | ACCEPTED | 导入人物状态卡与人物表扫描补全角色归属规则 |
 | [QCK-141](../quick/QCK-141/spec.md) | v0.1 | ACCEPTED | 修复草稿问题选项串成人名并补全草稿上下文 |
+| [QCK-142](../quick/QCK-142/spec.md) | v0.1 | ACCEPTED | 剧情摘要按5章分层滚动归档并保护伏笔与其他事实 |

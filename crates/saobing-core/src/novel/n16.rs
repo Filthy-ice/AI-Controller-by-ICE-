@@ -1779,6 +1779,29 @@ fn validate_compressed_card(card: &str, old: &str, new_txt: &str, future_hits: &
     Ok(())
 }
 
+fn other_protected_lines(txt: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    let mut in_sec = false;
+    for ln in txt.lines() {
+        let t = ln.trim();
+        let is_head = ["在跑的线索：", "在跑的线索:", "下一章接点：", "下一章接点:", "物品与资源：", "物品与资源:", "时间线：", "时间线:"]
+            .iter()
+            .any(|k| t.starts_with(k));
+        if is_head {
+            in_sec = true;
+            continue;
+        }
+        if t.starts_with("其他：") || t.starts_with("其他:") || t.starts_with("主线：") || t.starts_with("主线:") || t.starts_with('#') {
+            in_sec = false;
+            continue;
+        }
+        if in_sec && !t.is_empty() {
+            out.push(t.to_string());
+        }
+    }
+    out
+}
+
 /// 手动压缩记忆卡：模型压缩到更短，但不允许截断/省略未回收线索和关键事实；改前留底。
 pub fn novel_compress_memory(
     name: &str,
@@ -1803,6 +1826,20 @@ pub fn novel_compress_memory(
     let mut notes: Vec<String> = Vec::new();
     let mut okn = 0usize;
     let mut failed: Vec<String> = Vec::new();
+    if targets.iter().any(|c| matches!(c.as_str(), "前情摘要" | "故事线" | "其他")) {
+        let max_ch = novel_chapters(name)
+            .iter()
+            .filter_map(|p| novel_chapter_no(p))
+            .max()
+            .unwrap_or(0);
+        if max_ch > 0 {
+            progress("压缩记忆：正在按每5章整理/滚动剧情归档…", 0.03);
+            let (_ac, amsg) = novel_archive_sync(name, max_ch, progress);
+            if !amsg.is_empty() {
+                notes.push(amsg);
+            }
+        }
+    }
     for (i, card) in targets.iter().enumerate() {
         let p = d.join(format!("{}.md", card));
         if !p.is_file() {
@@ -1836,12 +1873,17 @@ pub fn novel_compress_memory(
         } else {
             String::new()
         };
+        let other_extra = if card == "其他" {
+            "\n\n【「其他」卡压缩硬规则】「在跑的线索」「下一章接点」「物品与资源」「时间线」四节必须原样保留，不得改写、删改、合并或压缩；只允许压缩「其他」里的杂项/叙述性内容。伏笔/线索/时间线/物品都不能压掉。"
+        } else {
+            ""
+        };
         let prompt = format!(
             "下面是小说《{}》的「{}」记忆卡。请把它压缩：只删掉重复、过时、可合并的枝节和重复解释；\
 必须完整保留所有未回收伏笔/约定/悬念、人物状态/关系/称呼/年龄、时间线/日期、物品与资源、关键事实和因果。\
 不许编造、不许改事实、不许截断、不许用省略号省略内容。\
-只输出压缩后的完整「{}」卡片全文，第一行写「# {}」，不要解释。{}\n\n{}",
-            name, card, card, card, state_extra, old_show
+只输出压缩后的完整「{}」卡片全文，第一行写「# {}」，不要解释。{}{}\n\n{}",
+            name, card, card, card, state_extra, other_extra, old_show
         );
         let r = match chat_auto(&prompt, SYS_PROMPT, MAX_OUT, 0.3) {
             Ok(r) => r,
@@ -1886,6 +1928,19 @@ pub fn novel_compress_memory(
         if !lost_open.is_empty() {
             failed.push(format!("{}：压缩后丢了未回收线索（{}），未保存", card, lost_open.len()));
             continue;
+        }
+        if card == "其他" {
+            let missing: Vec<String> = other_protected_lines(old_show)
+                .into_iter()
+                .filter(|l| !new_txt.contains(l.as_str()))
+                .collect();
+            if !missing.is_empty() {
+                failed.push(format!(
+                    "其他：压缩后改动了必须原样保留的线索/物品/时间线内容（{}），未保存",
+                    missing.iter().take(2).cloned().collect::<Vec<_>>().join("；")
+                ));
+                continue;
+            }
         }
         if card == "人物状态" {
             let must_keep: Vec<String> = state_blocks(old_show)

@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-142",
+  "title": "剧情摘要按5章分层滚动归档并保护伏笔与其他事实",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-18T20:23:55+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-18T20:23:55+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-18T20:23:55+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-18T20:23:55+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "4b87f10959cb90fe1b1b104d3d95fc5f2de1864f8afc2f3aa81aebdb1e39518f",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 用户要求剧情摘要按5章分层滚动压缩且不压伏笔",
+        "at": "2026-12-18T20:23:55+00:00",
+        "snapshot": "approvals/v0.1-4b87f10959cb90fe1b1b104d3d95fc5f2de1864f8afc2f3aa81aebdb1e39518f.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-18T20:23:55+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-142",
+        "version": "v0.1",
+        "spec_hash": "4b87f10959cb90fe1b1b104d3d95fc5f2de1864f8afc2f3aa81aebdb1e39518f"
+      }
+    },
+    {
+      "at": "2026-12-18T20:23:56+00:00",
+      "action": "seal-plan",
+      "detail": "9bb072252b954a71cc63d232b837c350970dc068a20d4b3b4e6a260617fb1636"
+    },
+    {
+      "at": "2026-12-18T20:23:56+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-18T20:23:56+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-18T20:23:59+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-18T20:24:00+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-18T20:24:00+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-18T20:24:00+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收",
+        "baseline": {
+          "change": "QCK-142",
+          "version": "v0.1",
+          "spec_hash": "4b87f10959cb90fe1b1b104d3d95fc5f2de1864f8afc2f3aa81aebdb1e39518f"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "4b87f10959cb90fe1b1b104d3d95fc5f2de1864f8afc2f3aa81aebdb1e39518f",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 用户要求剧情摘要按5章分层滚动压缩且不压伏笔",
+    "at": "2026-12-18T20:23:55+00:00",
+    "snapshot": "approvals/v0.1-4b87f10959cb90fe1b1b104d3d95fc5f2de1864f8afc2f3aa81aebdb1e39518f.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "9bb072252b954a71cc63d232b837c350970dc068a20d4b3b4e6a260617fb1636",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-18T20:24:00+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收",
+    "baseline": {
+      "change": "QCK-142",
+      "version": "v0.1",
+      "spec_hash": "4b87f10959cb90fe1b1b104d3d95fc5f2de1864f8afc2f3aa81aebdb1e39518f"
+    }
+  }
+}
