@@ -1,0 +1,24 @@
+{
+  "baseline": {
+    "change": "QCK-129",
+    "version": "v0.1",
+    "spec_hash": "4e6ad916c1bcf753ce5cf74e2b1b610dd369adfc1d6d00c77ebef5f93c3471aa"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "跨章场景转换衔接规则与断裂核对",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n11.rs",
+        "crates/saobing-core/src/novel/n14.rs",
+        "crates/saobing-core/src/novel/n12.rs"
+      ]
+    }
+  ]
+}

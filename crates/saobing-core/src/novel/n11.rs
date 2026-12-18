@@ -1252,6 +1252,21 @@ pub fn novel_storyboard(
     } else {
         "（第 1 章，没有上一章）".to_string()
     };
+    let prev_end_scene: Option<(String, String)> = if no > 1 {
+        let (psec, _pf, _pk) = _novel_storyboard_load(name, no - 1);
+        let prs = _novel_storyboard_parse_table(&psec);
+        prs.last().map(|r| {
+            (
+                vstr(r.get("time").unwrap_or(&Value::Null)).trim().to_string(),
+                vstr(r.get("place").unwrap_or(&Value::Null)).trim().to_string(),
+            )
+        })
+    } else {
+        None
+    };
+    if let Some((pt, pp)) = &prev_end_scene {
+        prompt.push_str(&format!("【上一章结尾场景】时间：{}｜地点：{}\n\n", pt, pp));
+    }
     prompt.push_str(&format!("【上一章最后 600 字】\n{}\n\n", prev_tail));
     prompt.push_str(&novel_style_std_line(&prev_txt));
     let evlen = events.len() as i64;
@@ -1265,7 +1280,8 @@ pub fn novel_storyboard(
 - 场数跟任务单「事件」的条数一样多、顺序一样；一场都不许加、不许少。\n\
 - time 只许从上一章结尾、任务单、故事线里找依据，并在括号里写明「依据：…」；找不到依据就只写「紧接着」。\n\
 - emotions 写**这一场里每个人物的情绪变化**：格式「人物：起始情绪→结束情绪」，多个人物用「；」隔开，必须用→写出从什么过渡到什么（例：周伯：平静→严肃；小陈：轻松→紧张）；人物和方向照着任务单这一场的情绪栏，也可按这一场场景调整；不要只写一个固定心情；推不出情绪就写「看不出来」。\n\
-- transition 只写一句：跳了时间或换了地方，要写清楚「过了几天」「几点」「怎么到的那里」；同一地同一刻直接接，就写「直接接」。\n\
+- transition 只写一句：同一地同一刻直接接，写「直接接」；换了地点或时间，写一句简短的时间跳转/过场句作接口（如「第二天傍晚」「半小时后到家」「回到卧室时」），不用长篇解释路上经过。\n\
+- **第 1 场衔接【上一章结尾场景】和【上一章最后 600 字】**：同一地点/相邻场景就直接接着上一章结尾写，transition 写「直接接」，不用硬加过场；如果换了时间或地点，就用一句简短的时间跳转或过场句作接口，transition 写清这个接口，不要长篇写路途，也绝不许毫无过渡直接切到新地点（time/place 与上一章结尾不同却写「直接接」）。\n\
 - words 是这一场大约写多少字；{} 场加起来要约等于这一章目标 {} 字。\n",
         evlen, evlen, per, evlen, target_chars
     ));
@@ -1297,7 +1313,7 @@ pub fn novel_storyboard(
             prompt, why, evlen
         );
     }
-    let rows = match rows {
+    let mut rows = match rows {
         Some(r) if !r.is_empty() => r,
         _ => {
             let why_s = if why.is_empty() { "原因没记下来" } else { &why };
@@ -1316,6 +1332,22 @@ pub fn novel_storyboard(
             });
         }
     };
+    // 跨章第一场转场兜底：上一章结尾与第 1 场时间/地点不同却写了“直接接”，改成明确的过场要求。
+    if let Some((pt, pp)) = &prev_end_scene {
+        if let Some(first) = rows.first_mut() {
+            let t1 = first.get("time").and_then(Value::as_str).unwrap_or("").trim().to_string();
+            let p1 = first.get("place").and_then(Value::as_str).unwrap_or("").trim().to_string();
+            let clean = |x: &str| x.split('（').next().unwrap_or("").split('(').next().unwrap_or("").trim().to_string();
+            let tr = first.get("transition").and_then(Value::as_str).unwrap_or("").trim().to_string();
+            let changed = clean(&t1) != clean(pt) || (!p1.is_empty() && p1 != *pp);
+            if changed && (tr.is_empty() || tr == "直接接") {
+                first["transition"] = json!(format!(
+                    "从上一章结尾（{}／{}）到本场（{}／{}）：用一句简短时间跳转或过场句作接口（如「第二天傍晚」「半小时后…」），不用长篇写路途，但不能直接硬切",
+                    pt, pp, t1, p1
+                ));
+            }
+        }
+    }
     let hook = task
         .get("hook")
         .and_then(|v| v.as_str())

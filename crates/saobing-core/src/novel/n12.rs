@@ -841,6 +841,67 @@ pub fn novel_break_scan(
     out
 }
 
+fn novel_cross_chapter_breaks(name: &str, n: i64, body: &str, rows: &[Value]) -> Vec<Value> {
+    if n <= 1 || rows.is_empty() {
+        return Vec::new();
+    }
+    let (psec, _pfp, _pk) = _novel_storyboard_load(name, n - 1);
+    let prs = _novel_storyboard_parse_table(&psec);
+    let Some(prev) = prs.last() else {
+        return Vec::new();
+    };
+    let cur = &rows[0];
+    let clean_t = |s: &str| s.split('（').next().unwrap_or("").split('(').next().unwrap_or("").trim().to_string();
+    let t0 = clean_t(prev.get("time").and_then(Value::as_str).unwrap_or(""));
+    let p0 = prev.get("place").and_then(Value::as_str).unwrap_or("").trim().to_string();
+    let raw_t1 = cur.get("time").and_then(Value::as_str).unwrap_or("").trim().to_string();
+    let t1 = clean_t(&raw_t1);
+    let p1 = cur.get("place").and_then(Value::as_str).unwrap_or("").trim().to_string();
+    let same_t = t0 == t1 && t0 != "紧接着";
+    let same_p = p0 == p1 || p1.is_empty() || p1 == "（没定）";
+    if same_t && same_p {
+        return Vec::new();
+    }
+    let txt = body.trim_start();
+    let after_title = match txt.find('\n') {
+        Some(i) => &txt[i + 1..],
+        None => txt,
+    };
+    let win = take_chars(after_title.trim_start(), 240);
+    let has_time = _novel_time_clue(&win, &raw_t1) || trans_near_re().is_match(&win);
+    let p_chars: String = p1.chars().filter(|c| ('\u{4e00}'..='\u{9fff}').contains(c)).collect();
+    let mut p_hit = false;
+    let pc: Vec<char> = p_chars.chars().collect();
+    for w in [2usize, 3, 4] {
+        if pc.len() >= w {
+            for i in 0..=(pc.len() - w) {
+                let s: String = pc[i..i + w].iter().collect();
+                if win.contains(&s) {
+                    p_hit = true;
+                    break;
+                }
+            }
+        }
+        if p_hit {
+            break;
+        }
+    }
+    if has_time || p_hit {
+        return Vec::new();
+    }
+    vec![json!({
+        "kind": "跨章转场",
+        "msg": format!(
+            "跨章转场缺接口：上一章结尾『{}／{}』，本章第1场『{}／{}』，开头没有用简短时间跳转或过场句作接口，像是直接硬切场景",
+            if t0.is_empty() { "时间未定" } else { &t0 },
+            if p0.is_empty() { "地点未定" } else { &p0 },
+            if t1.is_empty() { "时间未定" } else { &t1 },
+            if p1.is_empty() { "地点未定" } else { &p1 }
+        ),
+        "quotes": [_novel_sent(txt, 0)],
+    })]
+}
+
 /// 旧版 `novel_break_report`：断裂核对结果 → 给作者看的那段报告。
 pub fn novel_break_report(breaks: &[Value]) -> String {
     if breaks.is_empty() {
@@ -959,7 +1020,7 @@ pub fn novel_break_note(
         .unwrap_or_default();
     let events_opt = if events_vec.is_empty() { None } else { Some(events_vec.as_slice()) };
     let people = state_people(c_ref.get("人物状态").and_then(|v| v.as_str()).unwrap_or(""));
-    let br = novel_break_scan(
+    let mut br = novel_break_scan(
         body,
         &people,
         hook,
@@ -968,6 +1029,9 @@ pub fn novel_break_note(
         events_opt,
         segs,
     );
+    if let Some(Value::Array(rows)) = rows_val.as_ref() {
+        br.extend(novel_cross_chapter_breaks(name, n, body, rows));
+    }
     // 文风偏移（2026-12-04）：有上一章全文才量一遍，只提醒不拦。
     let (prev_txt, _drift_prev_note): (String, String) = novel_prev_chapter_block(name, n, 8000);
     let drift: Vec<String> = if !prev_txt.is_empty() {

@@ -492,6 +492,39 @@ fn write_kept_draft_answers(name: &str, n: i64, issues: &[Value], answers: &[Val
     }
 }
 
+fn prev_chapter_end_scene(name: &str, n: i64) -> String {
+    if n <= 1 {
+        return String::new();
+    }
+    let tl = timeline_load(name);
+    let evs = tl["events"].as_array().cloned().unwrap_or_default();
+    if let Some(last) = evs
+        .iter()
+        .rev()
+        .find(|e| {
+            e.get("status").and_then(Value::as_str).unwrap_or("actual") == "actual"
+                && e.get("chapter").and_then(Value::as_i64).unwrap_or(0) < n
+        })
+    {
+        return format!(
+            "第{}天 {}｜{}",
+            last["day"].as_i64().unwrap_or(1),
+            last["time"].as_str().unwrap_or(""),
+            last["place"].as_str().unwrap_or("")
+        );
+    }
+    let (sec, _fp, _k) = _novel_storyboard_load(name, n - 1);
+    let rows = _novel_storyboard_parse_table(&sec);
+    if let Some(r) = rows.last() {
+        return format!(
+            "{}｜{}",
+            r.get("time").and_then(Value::as_str).unwrap_or(""),
+            r.get("place").and_then(Value::as_str).unwrap_or("")
+        );
+    }
+    String::new()
+}
+
 fn parse_updated_plan_line(text: &str, n: i64) -> Option<String> {
     let re = Regex::new(&format!(r"(?m)^\s*(?:[-*•]\s*)?第\s*{}\s*章.*$", n)).unwrap();
     for raw in text.lines() {
@@ -1334,8 +1367,11 @@ fn write_chapter_impl(
             fores
         )
     };
+    let prev_end_scene = prev_chapter_end_scene(name, n);
     let prev_blk = format!(
-        "下面是上一章的全文，接它的结尾往下写，文风、称呼、场景以此为准。\n【上一章全文】\n{}\n\n{}",
+        "下面是上一章的全文，接它的结尾往下写，文风、称呼、场景以此为准。\n{}\n【上一章全文】\n{}\n\n{}\n\
+【跨章衔接规则】同一地点/相邻场景就直接接着上一章结尾写；如果换了时间或地点，开头用一句简短的时间跳转或过场句作接口（如「第二天傍晚，…」「半小时后，…」），不用长篇解释路上经过，但不能毫无过渡直接切到新地点。\n",
+        if prev_end_scene.is_empty() { String::new() } else { format!("【上一章结尾场景】{}\n", prev_end_scene) },
         if prev_txt.is_empty() { "（这是第一章，没有上文）" } else { prev_txt.as_str() },
         novel_style_std_line(&prev_txt)
     );
@@ -1469,6 +1505,9 @@ fn write_chapter_impl(
         };
         let md = md_raw.trim().to_string();
         let last = idx + 1 == k;
+        let sc_time = row.get("time").and_then(Value::as_str).unwrap_or("").trim().to_string();
+        let sc_place = row.get("place").and_then(Value::as_str).unwrap_or("").trim().to_string();
+        let sc_tr = row.get("transition").and_then(Value::as_str).unwrap_or("").trim().to_string();
         // 按场写时曾出现第2场把第3场才要写的场面提前写了、第3场又写一遍，
         // 同一件事在一章里出现两次。原来只告诉它「下一场要发生什么」——它知道下一场
         // 要写什么，还是提前写了。整张分场表都给它，标清哪场是本场、哪些已经写过、
@@ -1537,8 +1576,16 @@ fn write_chapter_impl(
         ));
         if !prev_seg.is_empty() {
             rules.push_str("开头接住上一场的结尾（下面给出最后一段），只写这一场的事。\n");
+            if !sc_tr.is_empty() && sc_tr != "直接接" {
+                rules.push_str(&format!("本场转场要求：{}；开头自然写出来，不能硬切。\n", sc_tr));
+            } else {
+                rules.push_str("同一地点/同一刻就顺着上一场结尾写；换地点或时间用一句简短时间跳转/过场句作接口。\n");
+            }
         } else {
-            rules.push_str("开头接住上一章结尾的时间、地点和正在做的那件事。\n");
+            rules.push_str("【跨章衔接】同一地点/相邻场景就直接接着上一章结尾写；如果本场时间或地点与上一章结尾不同，开头用一句简短的时间跳转或过场句作接口（如「第二天傍晚，…」「半小时后，…」），不用长篇写路途，但不能毫无过渡直接切到新地点。\n");
+            if !sc_tr.is_empty() && sc_tr != "直接接" {
+                rules.push_str(&format!("本场转场要求：{}；开头按它自然过渡。\n", sc_tr));
+            }
         }
         rules.push_str(
             "人物姓名、称呼、性格必须和【人物当前状态】完全一致；新出场的人按上面【人名池】起名。\n",
@@ -1576,6 +1623,16 @@ fn write_chapter_impl(
             k,
             idx + 1
         ));
+        if !sc_time.is_empty() || !sc_place.is_empty() {
+            q.push_str(&format!(
+                "本场时间：{}｜地点：{}\n",
+                if sc_time.is_empty() { "（按分镜）" } else { &sc_time },
+                if sc_place.is_empty() { "（按分镜）" } else { &sc_place }
+            ));
+        }
+        if !sc_tr.is_empty() && sc_tr != "直接接" {
+            q.push_str(&format!("本场转场：{}\n", sc_tr));
+        }
         if !ev.is_empty() {
             q.push_str(&format!("这一场的事件：{}\n", ev));
         }
