@@ -3,8 +3,235 @@ use super::*;
 
 // ---------------------------------------------------------------- 6674
 
-/// 旧版 `novel_extend_outline`：续排大纲，往后再接 10 章计划。
+/// 旧版 `novel_extend_outline`：自动分批续排章节计划，直到全书总章数（每批 10 章，带断点）。
 pub fn novel_extend_outline(name: &str, progress: &mut dyn FnMut(&str, f64)) -> (bool, String) {
+    novel_extend_outline_stop(name, progress, &|| false)
+}
+
+/// 可取消的自动续排入口：软件循环调用模型，每批经程序托管工具层校验/合并/落盘。
+pub fn novel_extend_outline_stop(
+    name: &str,
+    progress: &mut dyn FnMut(&str, f64),
+    stop: &dyn Fn() -> bool,
+) -> (bool, String) {
+    if stop() {
+        return (false, "已取消：章节计划续排未开始".to_string());
+    }
+    let plan0 = novel_plan(name);
+    let mut pmax0 = plan0["planned_max"].as_u64().unwrap_or(0);
+    let total0 = plan0["total"].as_u64();
+    if let Some(t) = total0 {
+        if pmax0 > t {
+            let dropped = novel_plan_trim_after_total(name, t);
+            let now = novel_plan(name)["planned_max"].as_u64().unwrap_or(0);
+            return (
+                true,
+                format!(
+                    "《{}》章节计划原已超过全书总章数 {}（已清掉 {} 行超界计划），当前排到第 {} 章；没有可续排的章节，要写更多请先改总章数。",
+                    name, t, dropped, now
+                ),
+            );
+        }
+        if pmax0 >= t {
+            novel_plan_checkpoint_clear(name);
+            return (
+                true,
+                format!(
+                    "《{}》全书计划共 {} 章，章节计划已排到第 {} 章，已排满，不再往后排；要写更多请先改总章数。",
+                    name, t, pmax0
+                ),
+            );
+        }
+    }
+    let mut resumed_hint = String::new();
+    if let Some(cp) = novel_plan_checkpoint_read(name) {
+        let st = cp["status"].as_str().unwrap_or("");
+        if st != "done" && st != "completed" {
+            let planned = cp["planned_max"].as_u64().unwrap_or(0);
+            resumed_hint = format!(
+                "检测到上次续排断点（已排到第 {} 章），从第 {} 章继续。\n",
+                planned,
+                pmax0 + 1
+            );
+        }
+    }
+    let mut batches = 0usize;
+    let mut last_msg = String::new();
+    let mut last_err = String::new();
+    loop {
+        if stop() {
+            break;
+        }
+        let plan = novel_plan(name);
+        pmax0 = plan["planned_max"].as_u64().unwrap_or(0);
+        let total = plan["total"].as_u64();
+        if let Some(t) = total {
+            if pmax0 > t {
+                let dropped = novel_plan_trim_after_total(name, t);
+                if dropped > 0 {
+                    last_msg = format!("已清掉 {} 行超过总章数 {} 的超界计划", dropped, t);
+                }
+                break;
+            }
+            if pmax0 >= t {
+                break;
+            }
+        }
+        let before_txt = novel_outline_read(name);
+        let mut ok_batch = false;
+        let mut fail_msg = String::new();
+        for attempt in 0..2 {
+            if stop() {
+                break;
+            }
+            let base_pmax = pmax0;
+            let total_est = total;
+            let (ok, msg) = {
+                let mut bprog = |st: &str, pc: f64| {
+                    let frac = match total_est {
+                        Some(t) if t > 0 => {
+                            let est =
+                                (base_pmax as f64 + pc * NOVEL_PLAN_BATCH_SIZE as f64) / t as f64;
+                            (0.08 + 0.85 * est.clamp(0.0, 1.0)).clamp(0.0, 0.96)
+                        }
+                        _ => (0.1 + pc * 0.55).clamp(0.0, 0.8),
+                    };
+                    progress(st, frac);
+                };
+                extend_plan_one_batch(name, &mut bprog, stop)
+            };
+            if ok {
+                ok_batch = true;
+                last_msg = msg;
+                break;
+            }
+            fail_msg = msg;
+            if stop() {
+                break;
+            }
+            if fail_msg.contains("已排满")
+                || fail_msg.contains("没有可续排")
+                || fail_msg.contains("超过全书总章数")
+            {
+                break;
+            }
+            progress(
+                &format!(
+                    "本批未成功，重试当前批（第 {} 次）：{}",
+                    attempt + 1,
+                    first_n(&fail_msg, 80)
+                ),
+                0.15,
+            );
+        }
+        if !ok_batch {
+            if !fail_msg.is_empty() {
+                last_err = fail_msg;
+            }
+            break;
+        }
+        batches += 1;
+        let plan1 = novel_plan(name);
+        let pmax1 = plan1["planned_max"].as_u64().unwrap_or(0);
+        if pmax1 <= pmax0 && novel_outline_read(name).trim() == before_txt.trim() {
+            last_err = "模型没有交出新的章节计划行，自动续排已停止".to_string();
+            break;
+        }
+        if let Some(t) = plan1["total"].as_u64() {
+            if pmax1 >= t {
+                break;
+            }
+        } else {
+            break;
+        }
+    }
+    let new = novel_plan(name);
+    let pmax = new["planned_max"].as_u64().unwrap_or(0);
+    let total = new["total"].as_u64();
+    let complete = total.map(|t| pmax >= t).unwrap_or(false);
+    if complete {
+        novel_plan_checkpoint_clear(name);
+    } else {
+        let written_floor = novel_chapters(name)
+            .iter()
+            .filter_map(|p| novel_chapter_no(p).map(|x| x as u64))
+            .max()
+            .unwrap_or(0);
+        let status = if stop() { "stopped" } else { "paused" };
+        novel_plan_checkpoint_write(
+            name,
+            written_floor,
+            total,
+            pmax + 1,
+            pmax,
+            status,
+            if last_err.is_empty() {
+                None
+            } else {
+                Some(last_err.as_str())
+            },
+        );
+    }
+    if complete {
+        let batch_note = if batches > 1 {
+            format!("（本次自动续排 {} 批）", batches)
+        } else {
+            String::new()
+        };
+        let msg = if last_msg.is_empty() {
+            format!("《{}》章节计划已排满（第 {} 章）", name, pmax)
+        } else {
+            format!("{}{}{}", last_msg, batch_note, "")
+        };
+        return (true, format!("{}{}", resumed_hint, msg));
+    }
+    if stop() {
+        if batches > 0 {
+            return (
+                true,
+                format!(
+                    "{}已取消：本次自动续排 {} 批，当前已排到第 {} 章；再点「细化章节计划…」会从断点继续。",
+                    resumed_hint, batches, pmax
+                ),
+            );
+        }
+        return (false, "已取消：章节计划没有继续续排".to_string());
+    }
+    if !last_err.is_empty() {
+        if batches > 0 {
+            return (
+                true,
+                format!(
+                    "{}⚠ 自动续排中断：本次已续排 {} 批，当前排到第 {} 章；原因：{}\n已排部分已保存，再点「细化章节计划…」会从断点继续。\n{}",
+                    resumed_hint, batches, pmax, last_err, last_msg
+                ),
+            );
+        }
+        return (
+            false,
+            format!("{}章节计划续排失败：{}", resumed_hint, last_err),
+        );
+    }
+    let total_part = total
+        .map(|t| format!("，全书计划 {} 章", t))
+        .unwrap_or_default();
+    (
+        true,
+        format!(
+            "{}《{}》章节计划当前排到第 {} 章{}；再点「细化章节计划…」可继续。",
+            resumed_hint, name, pmax, total_part
+        ),
+    )
+}
+
+fn extend_plan_one_batch(
+    name: &str,
+    progress: &mut dyn FnMut(&str, f64),
+    stop: &dyn Fn() -> bool,
+) -> (bool, String) {
+    if stop() {
+        return (false, "已取消".to_string());
+    }
     let d = _novel_dir(name);
     let plan = novel_plan(name);
     let chs = novel_chapters(name);
@@ -207,16 +434,10 @@ pub fn novel_extend_outline(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
         NOVEL_CONSTRAINT_RULE,
         prompt
     );
-    let r = match chat_opt_auto(
-        &prompt,
-        SYS_PROMPT,
-        MAX_OUT.min(3072 + THINK_TOKENS),
-        0.7,
-        Some(true),
-        None,
-        None,
-        None,
-    ) {
+    if stop() {
+        return (false, "已取消".to_string());
+    }
+    let r = match chat_semantic_auto(&prompt, SYS_PROMPT, MAX_OUT, 0.7) {
         Ok(r) => r,
         Err(e) => return (false, format!("模型调用失败：{}", e)),
     };
@@ -264,6 +485,11 @@ pub fn novel_extend_outline(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
         }
     };
     let mut cl = novel_plan_clean(pm.as_deref().unwrap_or(""), &chapters, n - 1);
+    let total_hint = cl["total"].as_u64().or(total_opt);
+    let want_end = total_hint
+        .map(|t| t.min(n + NOVEL_PLAN_BATCH_SIZE - 1))
+        .unwrap_or(n + NOVEL_PLAN_BATCH_SIZE - 1);
+    let want: Vec<u64> = (n..=want_end).collect();
     {
         let mut seen: HashSet<u64> = HashSet::new();
         if let Some(arr) = cl["lines"].as_array_mut() {
@@ -271,10 +497,10 @@ pub fn novel_extend_outline(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
                 let Some(no) = lead_num(v.as_str().unwrap_or("")) else {
                     return false;
                 };
-                if no < n {
+                if no < n || no > want_end {
                     return false;
                 }
-                if let Some(total) = total_opt {
+                if let Some(total) = total_hint {
                     if no > total {
                         return false;
                     }
@@ -293,8 +519,6 @@ pub fn novel_extend_outline(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
             ),
         );
     }
-    let want_end = total_opt.unwrap_or(n + 9);
-    let want: Vec<u64> = (n..=want_end).take(10).collect();
     let mut got_nos: HashSet<u64> = HashSet::new();
     for ln in cl["lines"].as_array().unwrap() {
         if let Some(no) = lead_num(ln.as_str().unwrap_or("")) {
@@ -307,6 +531,9 @@ pub fn novel_extend_outline(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
         .filter(|x| !got_nos.contains(x))
         .collect();
     if !miss.is_empty() {
+        if stop() {
+            return (false, "已取消".to_string());
+        }
         progress(
             &format!(
                 "还缺第 {} 章，正在补问…",
@@ -342,26 +569,24 @@ pub fn novel_extend_outline(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
 不许和已排行冲突，不许超出这本书。只输出这几章的行，不要解释。",
             miss.iter().map(|x| x.to_string()).collect::<Vec<_>>().join("、")
         ));
-        if let Ok(r2) = chat_auto(&q2, SYS_PROMPT, 3072, 0.5) {
-            let tx2 = if !r2.think_only {
+        if let Ok(r2) = chat_semantic_auto(&q2, SYS_PROMPT, MAX_OUT, 0.5) {
+            let tx2 = if !r2.think_only && r2.finish != "length" {
                 r2.text.trim().to_string()
             } else {
                 String::new()
             };
             let cl2 = novel_plan_clean("", &tx2, n - 1);
-            let mut add: Vec<String> = Vec::new();
+            let mut all = cur_lines;
             if let Some(arr) = cl2["lines"].as_array() {
                 for ln in arr {
                     let s = ln.as_str().unwrap_or("");
                     if let Some(no) = lead_num(s) {
                         if miss.contains(&no) {
-                            add.push(s.to_string());
+                            all.push(s.to_string());
                         }
                     }
                 }
             }
-            let mut all = cur_lines;
-            all.extend(add);
             cl["lines"] = json!(all);
         }
         let mut arr: Vec<(u64, String)> = cl["lines"]
@@ -377,11 +602,34 @@ pub fn novel_extend_outline(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
         let mut seen: HashSet<u64> = HashSet::new();
         let mut u5: Vec<String> = Vec::new();
         for (no, s) in arr {
-            if seen.insert(no) {
+            if no >= n && no <= want_end && seen.insert(no) {
                 u5.push(s);
             }
         }
         cl["lines"] = json!(u5);
+        let got2: HashSet<u64> = cl["lines"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|v| lead_num(v.as_str().unwrap_or("")))
+            .collect();
+        let still_miss: Vec<u64> = want.iter().copied().filter(|x| !got2.contains(x)).collect();
+        if !still_miss.is_empty() {
+            return (
+                false,
+                format!(
+                    "补问后仍缺第 {} 章的计划行，本批未写入",
+                    still_miss
+                        .iter()
+                        .map(|x| x.to_string())
+                        .collect::<Vec<_>>()
+                        .join("、")
+                ),
+            );
+        }
+    }
+    if stop() {
+        return (false, "已取消".to_string());
     }
     let mut fb = String::new();
     if cl["total"].is_null() && plan["total"].is_null() {
@@ -394,6 +642,7 @@ pub fn novel_extend_outline(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
             t
         );
     }
+    let effective_total = cl["total"].as_u64().or(total_opt);
     let block_str = cl["block"].as_str().unwrap_or("").to_string();
     let extra_lines: Vec<String> = cl["lines"]
         .as_array()
@@ -403,18 +652,25 @@ pub fn novel_extend_outline(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
                 .collect()
         })
         .unwrap_or_default();
-    let extra_str = extra_lines.join("\n");
-    let plan_block = if block_str.is_empty() {
+    let plan_block = if block_str.trim().is_empty() {
         None
     } else {
         Some(block_str.as_str())
     };
-    let extra = if extra_str.is_empty() {
-        None
-    } else {
-        Some(extra_str.as_str())
-    };
-    novel_outline_set(name, plan_block, extra);
+    if let Err(e) = novel_plan_tool(
+        name,
+        &json!({
+            "op": "append_plan_chunk",
+            "plan_block": plan_block,
+            "lines": extra_lines,
+            "start_no": n,
+            "end_no": want_end,
+            "floor_no": have,
+            "total": effective_total
+        }),
+    ) {
+        return (false, e);
+    }
     let new = novel_plan(name);
     act_log(
         "小说工坊",

@@ -1,0 +1,37 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "实现程序托管章节计划分段写入工具",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/plan_chunk.rs",
+        "crates/saobing-core/src/novel/n06.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "章节计划自动分批续排到总章数并接入口",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/novel_extend_outline.rs",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs",
+        "crates/saobing-app/src/novel_ui.rs",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-164",
+    "version": "v0.1",
+    "spec_hash": "71d413467a5cb58c28afac453594c6b25e169790324f1949b4cbe60f2d65d6d2"
+  }
+}

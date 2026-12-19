@@ -62,7 +62,7 @@ pub fn _outline_cut(txt: &str, key: &str) -> String {
 }
 
 /// 旧版 `novel_outline_set` / `outline_splice` 用的：把 `keys` 里那几段（含标题）从文字里整段删掉。
-pub(super) fn strip_sections(txt: &str, keys: &[&str]) -> String {
+pub fn strip_sections(txt: &str, keys: &[&str]) -> String {
     let mut kept: Vec<&str> = Vec::new();
     let mut skipping = false;
     for line in txt.split('\n') {

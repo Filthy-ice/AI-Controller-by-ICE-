@@ -582,9 +582,24 @@ pub fn generate_plan_from_blueprint(
             .as_array()
             .map(|a| !a.is_empty())
             .unwrap_or(false);
-        if !lines_ok {
+        let limit = test_cl["total"].as_u64().or(forced_total);
+        let mut nos: std::collections::BTreeSet<u64> = std::collections::BTreeSet::new();
+        if let Some(arr) = test_cl["lines"].as_array() {
+            for v in arr {
+                if let Some(no) = lead_num(v.as_str().unwrap_or("")) {
+                    if no > floor_no && limit.map(|t| no <= t).unwrap_or(true) {
+                        nos.insert(no);
+                    }
+                }
+            }
+        }
+        let has_start = nos.contains(&start_no);
+        let max_no = nos.iter().copied().max().unwrap_or(0);
+        let contiguous =
+            has_start && max_no >= start_no && nos.len() as u64 == max_no - start_no + 1;
+        if !lines_ok || !has_start || !contiguous {
             last_err = format!(
-                "没有可解析的章节计划行（必须从第 {} 章起逐章一行）",
+                "没有可解析的章节计划行（必须从第 {} 章起连续逐章一行，不能跳号/缺章）",
                 start_no
             );
             continue;
@@ -623,13 +638,14 @@ pub fn generate_plan_from_blueprint(
         cl["block"] = json!(format!("总章数：{}\n{}", t, blk_old));
     }
     if let Some(total) = cl["total"].as_u64() {
+        let first_end = (floor_no + NOVEL_PLAN_BATCH_SIZE).min(total);
         let mut seen: HashSet<u64> = HashSet::new();
         if let Some(arr) = cl["lines"].as_array_mut() {
             arr.retain(|v| {
                 let Some(no) = lead_num(v.as_str().unwrap_or("")) else {
                     return false;
                 };
-                no > floor_no && no <= total && seen.insert(no)
+                no > floor_no && no <= first_end && seen.insert(no)
             });
         }
     }
@@ -661,6 +677,40 @@ pub fn generate_plan_from_blueprint(
         Some(extra.as_str())
     };
     novel_outline_set(name, pb, ec);
+    let initial = novel_plan(name);
+    let initial_max = initial["planned_max"].as_u64().unwrap_or(0);
+    let total = initial["total"].as_u64();
+    if let Some(t) = total {
+        if initial_max < t {
+            progress(
+                &format!(
+                    "首批已排到第 {} 章，正在自动分批续排到第 {} 章…",
+                    initial_max, t
+                ),
+                0.55,
+            );
+            let mut mapped = |st: &str, pc: f64| progress(st, 0.55 + pc * 0.4);
+            let (ok, msg) = novel_extend_outline_stop(name, &mut mapped, &|| false);
+            let after = novel_plan(name);
+            let pmax = after["planned_max"].as_u64().unwrap_or(0);
+            if !ok {
+                return Err(format!(
+                    "续写计划首批已排到第 {} 章（共 {} 章），但后续自动续排失败：{}",
+                    initial_max, t, msg
+                ));
+            }
+            if pmax < t {
+                return Err(format!(
+                    "续写计划已排到第 {} 章（共 {} 章），后续自动续排未完成：{}",
+                    pmax, t, msg
+                ));
+            }
+            return Ok(format!(
+                "续写计划（总章数 {}，已自动分批排到第 {} 章）",
+                t, pmax
+            ));
+        }
+    }
     let new = novel_plan(name);
     Ok(format!(
         "续写计划（总章数 {}，排到第 {} 章）",

@@ -796,7 +796,7 @@ pub(super) fn novel_job(p: &Value) -> Value {
                         novel::novel_model_reread(&name, &mut prog, &stop, None, None, "", None)
                     }
                     "plan_extend" => {
-                        let r0 = novel::novel_extend_outline(&name, &mut prog);
+                        let r0 = novel::novel_extend_outline_stop(&name, &mut prog, &stop);
                         with_plan_timeline(&name, r0)
                     }
                     "plan_align_blueprint" => {
