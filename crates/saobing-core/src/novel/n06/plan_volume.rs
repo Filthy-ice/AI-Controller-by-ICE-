@@ -1,0 +1,343 @@
+//! n06::plan_volume
+//! 全书分卷固化：用户写了卷就沿用其章节范围，没有卷或卷没覆盖到总章数时让模型按剧情阶段补分成卷。
+use super::*;
+
+#[derive(Clone, Debug)]
+pub struct PlanVol {
+    pub start: u64,
+    pub end: u64,
+    pub content: String,
+}
+
+pub fn parse_volume_lines(text: &str) -> Vec<PlanVol> {
+    let re = Regex::new(r"第\s*(\d+)\s*[-~—到至]\s*(\d+)\s*章\s*[)）]?\s*[:：]?\s*(.*)$").unwrap();
+    let mut out: Vec<PlanVol> = Vec::new();
+    for raw in text.lines() {
+        let ln = raw.trim().trim_start_matches(['-', '*', '·', '、', ' ']);
+        let Some(c) = re.captures(ln) else { continue };
+        let a: u64 = c.get(1).and_then(|m| m.as_str().parse().ok()).unwrap_or(0);
+        let b: u64 = c.get(2).and_then(|m| m.as_str().parse().ok()).unwrap_or(0);
+        let content = c.get(3).map(|m| m.as_str().trim()).unwrap_or("");
+        if a > 0 && b >= a {
+            out.push(PlanVol {
+                start: a,
+                end: b,
+                content: content.trim().to_string(),
+            });
+        }
+    }
+    out.sort_by_key(|v| (v.start, v.end));
+    out
+}
+
+/// 从 start 起连续被卷覆盖到的最大章号；有缺口就停在那里。
+pub fn volumes_covered_end(vols: &[PlanVol], start: u64, total: u64) -> u64 {
+    if vols.is_empty() || start == 0 || start > total {
+        return start.saturating_sub(1);
+    }
+    let mut cur = start;
+    while cur <= total {
+        let hit = vols.iter().find(|v| v.start <= cur && cur <= v.end);
+        match hit {
+            Some(v) => cur = v.end.saturating_add(1),
+            None => break,
+        }
+    }
+    cur.saturating_sub(1)
+}
+
+pub fn plan_volumes_struct(name: &str) -> Vec<PlanVol> {
+    novel_plan_volumes(name)
+        .into_iter()
+        .filter_map(|v| {
+            Some(PlanVol {
+                start: v["start"].as_u64()?,
+                end: v["end"].as_u64()?,
+                content: v["content"].as_str().unwrap_or("").to_string(),
+            })
+        })
+        .collect()
+}
+
+fn volumes_block(vols: &[PlanVol]) -> String {
+    let mut out = String::new();
+    out.push_str("分卷：\n");
+    for (i, v) in vols.iter().enumerate() {
+        let content = if v.content.trim().is_empty() {
+            "（待补）"
+        } else {
+            v.content.trim()
+        };
+        out.push_str(&format!(
+            "第{}卷（第{}-{}章）：{}\n",
+            i + 1,
+            v.start,
+            v.end,
+            content
+        ));
+    }
+    out
+}
+
+/// 把分卷写回全书计划正文（保持其他行，只替换/追加 分卷 段）。
+pub fn apply_volumes_to_block(block: &str, vols: &[PlanVol]) -> String {
+    let mut kept: Vec<String> = Vec::new();
+    for line in block.lines() {
+        let t = line.trim();
+        if t.is_empty() {
+            continue;
+        }
+        if t.starts_with("分卷") {
+            continue;
+        }
+        if parse_volume_lines(t).first().is_some() && t.contains('章') {
+            continue;
+        }
+        kept.push(line.trim_end().to_string());
+    }
+    let mut out = kept.join("\n");
+    if !out.is_empty() {
+        out.push('\n');
+    }
+    out.push_str(&volumes_block(vols));
+    out.trim_end().to_string()
+}
+
+fn ask_volumes(
+    name: &str,
+    total: u64,
+    ending: &str,
+    block_body: &str,
+    blueprint: &str,
+    existing: &[PlanVol],
+    start: u64,
+    end: u64,
+    progress: &mut dyn FnMut(&str, f64),
+    stop: &dyn Fn() -> bool,
+) -> Result<Vec<PlanVol>, String> {
+    if stop() {
+        return Err("已取消".to_string());
+    }
+    let req = novel_requirements_block(name);
+    let existing_txt = if existing.is_empty() {
+        "（还没有分卷）".to_string()
+    } else {
+        existing
+            .iter()
+            .map(|v| format!("第{}-{}章：{}", v.start, v.end, v.content))
+            .collect::<Vec<_>>()
+            .join("\n")
+    };
+    let plan_txt = first_n(block_body.trim(), 6000);
+    let next_idx = existing.len() + 1;
+    let base = format!(
+        "你是《{}》的章节计划分卷规划员。请为全书第 {}～{} 章补出分卷规划，只输出分卷行，每行一条：\n第N卷（第A-B章）：本卷剧情阶段、关键事件、人物成长与结果（1～2 句）\n\n规则：\n1. 必须连续覆盖第 {} 到第 {} 章，不重叠、不断档、不超过总章数 {}；\n2. 每卷章数按剧情阶段/蓝图阶段合理拆分，不要机械按每卷 10 章；\n3. 如果下面已有分卷，必须原样沿用已有分卷的章节范围，只补缺口，卷号从第 {} 卷开始；\n4. 用户已在续写蓝图/全书计划里写出的分卷阶段、结局走向、人物成长和禁止项必须遵守，不能改写、不能新增禁止的人物/关系/事件；\n5. 只输出分卷行，不要输出章节行、解释、正文、代码块。\n\n【全书总章数】{}\n【结局】{}\n【全书计划】\n{}\n{}\n【续写蓝图】\n{}\n【已有分卷（必须保留）】\n{}",
+        name,
+        start,
+        end,
+        start,
+        end,
+        total,
+        next_idx,
+        total,
+        ending,
+        plan_txt,
+        req.trim(),
+        blueprint.trim(),
+        existing_txt
+    );
+    progress(
+        &format!("正在让模型规划分卷（第 {}～{} 章）…", start, end),
+        0.04,
+    );
+    let mut last_err = String::new();
+    let mut last_txt = String::new();
+    for attempt in 0..2 {
+        if stop() {
+            return Err("已取消".to_string());
+        }
+        let q = if attempt == 0 {
+            base.clone()
+        } else {
+            format!(
+                "{}\n\n【上一次输出不合格：{}】请严格输出连续覆盖第 {}～{} 章的分卷行；上一次输出片段：{}",
+                base,
+                last_err,
+                start,
+                end,
+                first_n(&last_txt, 400)
+            )
+        };
+        let r = match chat_semantic_auto(&q, SYS_PROMPT, MAX_OUT, 0.3) {
+            Ok(r) => r,
+            Err(e) => {
+                last_err = format!("模型调用失败：{}", e);
+                continue;
+            }
+        };
+        if r.think_only || r.text.trim().is_empty() {
+            last_err = format!("模型没吐出分卷（finish={}）", r.finish);
+            continue;
+        }
+        if r.finish == "length" {
+            last_err = "分卷输出被截断（finish=length）".to_string();
+            continue;
+        }
+        last_txt = r.text.trim().to_string();
+        let parsed_all = parse_volume_lines(&last_txt);
+        let parsed: Vec<PlanVol> = parsed_all
+            .into_iter()
+            .filter(|v| v.start >= start && v.end <= end)
+            .collect();
+        let covered = volumes_covered_end(&parsed, start, end);
+        if covered < end || parsed.is_empty() {
+            last_err = format!(
+                "没有连续覆盖第 {}～{} 章（只覆盖到第 {} 章）",
+                start, end, covered
+            );
+            continue;
+        }
+        return Ok(parsed);
+    }
+    Err(format!(
+        "分卷规划失败：{}",
+        if last_err.is_empty() {
+            "模型没有返回可用分卷".to_string()
+        } else {
+            last_err
+        }
+    ))
+}
+
+/// 校正全书计划正文里的分卷：有用户分卷且覆盖后续范围就沿用，缺尾/没有分卷时让模型拆卷。
+/// floor_no：已写章节数（导入书>0）；返回 (新全书计划正文, 分卷列表)。
+pub fn ensure_volumes_in_block(
+    name: &str,
+    total: u64,
+    ending: &str,
+    block_body: &str,
+    blueprint: &str,
+    floor_no: u64,
+    progress: &mut dyn FnMut(&str, f64),
+    stop: &dyn Fn() -> bool,
+) -> Result<(String, Vec<PlanVol>), String> {
+    if total == 0 {
+        return Ok((block_body.to_string(), Vec::new()));
+    }
+    let existing = parse_volume_lines(block_body);
+    let check_from = if existing.is_empty() { 1 } else { floor_no + 1 };
+    let covered = volumes_covered_end(&existing, check_from, total);
+    if covered >= total {
+        return Ok((block_body.to_string(), existing));
+    }
+    let missing_start = covered.saturating_add(1);
+    let keep: Vec<PlanVol> = existing
+        .into_iter()
+        .filter(|v| v.end < missing_start)
+        .collect();
+    let add = ask_volumes(
+        name,
+        total,
+        ending,
+        block_body,
+        blueprint,
+        &keep,
+        missing_start,
+        total,
+        progress,
+        stop,
+    )?;
+    let mut all = keep;
+    all.extend(add);
+    let new_block = apply_volumes_to_block(block_body, &all);
+    Ok((new_block, all))
+}
+
+/// 对已有书：确保 大纲.md 的【全书计划】有可用的分卷；有就沿用，没有就用模型补。
+pub fn ensure_plan_volumes_for_book(
+    name: &str,
+    blueprint: &str,
+    progress: &mut dyn FnMut(&str, f64),
+    stop: &dyn Fn() -> bool,
+) -> Result<String, String> {
+    let plan = novel_plan(name);
+    let Some(total) = plan["total"].as_u64().filter(|t| *t > 0) else {
+        return Ok("还没有总章数，暂不拆卷".to_string());
+    };
+    let floor_no = novel_chapters(name)
+        .iter()
+        .filter_map(|p| novel_chapter_no(p).map(|x| x as u64))
+        .max()
+        .unwrap_or(0);
+    let ending = plan["ending"].as_str().unwrap_or("");
+    let old_txt = novel_outline_read(name);
+    let sec = _outline_cut(&old_txt, "全书计划");
+    let body = if sec.is_empty() {
+        format!("总章数：{}\n结局：{}", total, ending)
+    } else {
+        let first_nl = sec.find('\n').map(|i| i + 1).unwrap_or(sec.len());
+        sec[first_nl..].trim().to_string()
+    };
+    let (new_body, vols) = ensure_volumes_in_block(
+        name, total, ending, &body, blueprint, floor_no, progress, stop,
+    )?;
+    if new_body.trim() == body.trim() {
+        return Ok(format!("沿用已有分卷：{} 卷", vols.len()));
+    }
+    let d = _novel_dir(name);
+    let ts = stamp_short();
+    let bak_dir = d.join("回收站").join("修改前").join("记忆卡");
+    let _ = std::fs::create_dir_all(&bak_dir);
+    let _ = _write(&bak_dir.join(format!("大纲.{}.md", ts)), &old_txt);
+    novel_outline_set(name, Some(&new_body), None);
+    act_log(
+        "小说工坊",
+        &format!(
+            "《{}》全书计划分卷固化：{} 卷（沿用作者已有分卷范围，缺失部分由模型补齐）",
+            name,
+            vols.len()
+        ),
+    );
+    Ok(format!("已固化分卷：{} 卷", vols.len()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_and_cover_existing_volume_ranges() {
+        let t = "总章数：45\n结局：收束\n分卷：\n第一卷（第1-8章）：开局\n分卷：第二卷（第9-15章）：推进\n第三卷（第16-23章）：转折\n";
+        let vs = parse_volume_lines(t);
+        assert_eq!(vs.len(), 3);
+        assert_eq!((vs[0].start, vs[0].end), (1, 8));
+        assert_eq!((vs[1].start, vs[1].end), (9, 15));
+        assert_eq!((vs[2].start, vs[2].end), (16, 23));
+        assert_eq!(volumes_covered_end(&vs, 16, 30), 23);
+        assert_eq!(volumes_covered_end(&vs, 1, 23), 23);
+    }
+
+    #[test]
+    fn apply_volumes_replaces_old_volume_lines_only() {
+        let block = "总章数：30\n结局：收束\n分卷：\n第一卷（第1-8章）：旧\n备注：保留";
+        let vols = vec![
+            PlanVol {
+                start: 1,
+                end: 10,
+                content: "新".into(),
+            },
+            PlanVol {
+                start: 11,
+                end: 30,
+                content: "收尾".into(),
+            },
+        ];
+        let out = apply_volumes_to_block(block, &vols);
+        assert!(out.contains("总章数：30"));
+        assert!(out.contains("结局：收束"));
+        assert!(out.contains("备注：保留"));
+        assert!(!out.contains("第1-8章"));
+        assert!(out.contains("第1卷（第1-10章）：新"));
+        assert!(out.contains("第2卷（第11-30章）：收尾"));
+    }
+}

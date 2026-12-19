@@ -181,3 +181,4 @@
 | [QCK-170](../quick/QCK-170/spec.md) | v0.1 | ACCEPTED | 双击编辑入口、时间线面板拖宽/整行展开与缺失时段模型校验 |
 | [QCK-171](../quick/QCK-171/spec.md) | v0.1 | ACCEPTED | 分批章节计划连续性：全量前文上下文与模型重复/倒退审查 |
 | [QCK-172](../quick/QCK-172/spec.md) | v0.1 | ACCEPTED | 分批计划滚动临时记忆卡副本与临时件清理 |
+| [QCK-173](../quick/QCK-173/spec.md) | v0.1 | ACCEPTED | 章节计划按卷固化与每批蓝图/连续性双重校验 |

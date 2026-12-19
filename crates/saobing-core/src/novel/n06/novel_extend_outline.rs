@@ -114,6 +114,12 @@ pub fn novel_extend_outline_stop(
         if stop() {
             break;
         }
+        if let Err(e) =
+            ensure_plan_volumes_for_book(name, &novel_blueprint_read(name), progress, stop)
+        {
+            last_err = format!("分卷固化失败：{}", e);
+            break;
+        }
         let plan = novel_plan(name);
         pmax0 = plan["planned_max"].as_u64().unwrap_or(0);
         let total = plan["total"].as_u64();
@@ -329,6 +335,26 @@ fn extend_plan_one_batch(
     let have: u64 = written_nos.iter().copied().max().unwrap_or(0);
     let pmax: u64 = plan["planned_max"].as_u64().unwrap_or(0);
     let n: u64 = have.max(pmax) + 1;
+    let cur_vol = plan_volumes_struct(name)
+        .into_iter()
+        .find(|v| v.start <= n && n <= v.end);
+    let context_floor = cur_vol.as_ref().map(|v| v.start).unwrap_or(1);
+    let want_end = plan["total"]
+        .as_u64()
+        .map(|t| {
+            cur_vol
+                .as_ref()
+                .map(|v| v.end)
+                .unwrap_or(n + NOVEL_PLAN_BATCH_SIZE - 1)
+                .min(t)
+        })
+        .unwrap_or_else(|| {
+            cur_vol
+                .as_ref()
+                .map(|v| v.end)
+                .unwrap_or(n + NOVEL_PLAN_BATCH_SIZE - 1)
+        });
+    let batch_len = want_end.saturating_sub(n) + 1;
     if let Some(total) = plan["total"].as_u64() {
         if pmax > total {
             let dropped = novel_plan_trim_after_total(name, total);
@@ -360,8 +386,13 @@ fn extend_plan_one_batch(
     let row_line = |r: &Value| -> String { r["line"].as_str().unwrap_or("").to_string() };
     let anchor: String = rows
         .iter()
-        .skip(rows.len().saturating_sub(3))
-        .map(row_line)
+        .filter(|r| r["no"].as_u64().unwrap_or(0) >= context_floor)
+        .collect::<Vec<_>>()
+        .iter()
+        .rev()
+        .take(3)
+        .rev()
+        .map(|r| row_line(r))
         .collect::<Vec<_>>()
         .join("\n");
     let wrows_all: Vec<&Value> = rows
@@ -412,7 +443,10 @@ fn extend_plan_one_batch(
     let prior_all: Vec<String> = {
         let mut rs: Vec<(i64, String)> = rows
             .iter()
-            .filter(|r| r["no"].as_i64().unwrap_or(0) < n as i64)
+            .filter(|r| {
+                let no = r["no"].as_i64().unwrap_or(0);
+                no >= context_floor as i64 && no < n as i64
+            })
             .map(|r| (r["no"].as_i64().unwrap_or(0), row_line(r)))
             .collect();
         rs.sort_by_key(|x| x.0);
@@ -421,7 +455,11 @@ fn extend_plan_one_batch(
     let recent_plan: Vec<String> = prior_all.clone();
     let truncated_prior = false;
     let recent_plan_txt = if recent_plan.is_empty() {
-        "（空的）".to_string()
+        if n > 1 {
+            "（上一卷的章节计划不再重复喂；更早的既定事实看临时记忆卡副本；新排的章接在本卷/上一章之后）".to_string()
+        } else {
+            "（空的）".to_string()
+        }
     } else if truncated_prior {
         format!(
             "（前文计划共 {} 行，这里列出最近 {} 行；更早的同样是既定事实，不能重复/倒退，原有行不许改，新排的章接在最后一行后面）\n{}",
@@ -490,9 +528,22 @@ fn extend_plan_one_batch(
         }
     );
     let archive_blk = novel_archive_block(name, 8);
+    let vol_rule = if let Some(v) = &cur_vol {
+        format!(
+            "【本批分卷范围（按卷固化，必须严格遵守）】第{}-{}章这一卷：{}\n",
+            v.start,
+            v.end,
+            v.content.trim()
+        )
+    } else if let Some(v) = plan_volumes_struct(name).first() {
+        let _ = v;
+        String::new()
+    } else {
+        String::new()
+    };
     let plan_sections = format!(
-        "【全书计划】（总章数、结局、分卷，不许改）\n{}\n\n【章节计划】\n{}\n\n",
-        full_plan, recent_plan_txt
+        "【全书计划】（总章数、结局、分卷，不许改）\n{}\n\n{}【章节计划】\n{}\n\n",
+        full_plan, vol_rule, recent_plan_txt
     );
     let written_rows_blk = if wlst == "（没有）" {
         String::new()
@@ -517,16 +568,18 @@ fn extend_plan_one_batch(
             "这本书还没有全书计划（没人定过写到第几章、怎么收尾），先补上：\n{}\n\n",
             NOVEL_PLAN_FMT.replace(
                 "从下一章开始往下排 10 章",
-                &format!("从第 {} 章开始往下排 10 章", n),
+                &format!(
+                    "从第 {} 章开始往下排 {} 章（第 {}–{} 章）",
+                    n, batch_len, n, want_end
+                ),
             )
         )
     } else {
         let total = total_opt.unwrap_or(0);
         let ending = plan["ending"].as_str().unwrap_or("");
         format!(
-            "已有全书计划：总章数 {}，结局是「{}」。\n只输出【章节计划】这一个标题和它下面的内容：从第 {} 章开始往下排 10 章，\n每章一行任务单：\n「第N章 章名｜事件：1.谁做了什么 2.谁做了什么 3.谁做了什么｜情绪：1.人物甲：平静→紧张；人物乙：轻松→担心 2.人物甲：紧张→缓和；人物乙：担心→安心 3.…｜\n钩子：结尾留什么悬念」（事件 3～5 场、每场不超过 20 字，只写谁做了什么；情绪按场编号、一场一条、编号跟事件一一对应，每条写本场各人物「人物：起始情绪→结束情绪」（用→表示变化，多人用「；」隔开，不超过 100 字）。离总章数不足 10 章就只排到第 {} 章，最后一章那行末尾加「（结局章）」，内容要正好收回上面那个结局。\n**按卷摊开，不许一章吞一卷**：分卷说明写的是一整卷（10 章甚至更多）的事，要先按这几章的章数拆阶段（每章 1～2 个，比如 10 章就拆 10～20 个：铺垫、试探、受阻、代价、反转、爆点、收束……），再把阶段按顺序分给这几章——一章只推进 1～2 个阶段/剧情点。\n**不许超出这本书**：只用现有设定卡/人物状态里的人、地点和规则；新人物只能当次要配角且不与设定冲突；不写这几章范围之外的时间/地点；不提前写下一卷的事，不提前把结局写掉。\n卷说明给的点不够这几章用，就补过渡、阻碍、代价、支线（只能在本卷主线内补），让每章都有具体的事发生；但不许跳到下一卷，也不许把整卷的核心冲突/结局塞进一章。\n每章 3～5 场，场场写具体的人、地点和动作，不许写成概括。\n剧情必须接着【章节计划】最后几行往后排：时间、地点、人物状态都要能接上，不许和已经排过的行冲突，也不许推翻已经发生过的事；【章节计划】还是空的才用【故事线】的「下一章接点」。\n已经写到第 {} 章：新排的第一章必须**直接接着【上一章正文结尾】**那一刻往下（时间、地点、人物处境、谁知道什么）；\n**已经发生过的事实和人物状态一律不许倒退**，新章不能表现得像它们还没发生。\n\
-**连续性硬规则**：先读完上面【章节计划】的全部前文行（不只是最后几行）和【已经写完的章·计划行】；前文已经确认/完成的事实与人物状态是既定状态，后面的章节不能再写成「尚未发生/未确认/初次确认/再次确认/还在怀疑」；**本批 10 章内部也必须前后连续**，前面章节已经确认或发生的事，后面章节不能重复当作首次；每章必须有新的推进，不能把同一件事拆成多章重复确认。\n事实优先级：上一章正文结尾 ＞ 已写章的计划行/人物状态 ＞ 故事线 ＞ 分卷说明。\n分卷说明跟前面的事实冲突时，忽略它冲突的部分，不要照着旧卷把剧情拉回去。\n【分卷】说明只是写作方向；如果它跟已经写完的章/已经排过的行对不上，一律以事实为准，不要照着旧的分卷描述把剧情拉回去。\n",
-            total, ending, n, total, have
+            "已有全书计划：总章数 {total}，结局是「{ending}」。\n只输出【章节计划】这一个标题和它下面的内容：从第 {n} 章开始往下排 {batch_len} 章（第 {n}–{want_end} 章），\n每章一行任务单：\n「第N章 章名｜事件：1.谁做了什么 2.谁做了什么 3.谁做了什么｜情绪：1.人物甲：平静→紧张；人物乙：轻松→担心 2.人物甲：紧张→缓和；人物乙：担心→安心 3.…｜\n钩子：结尾留什么悬念」（事件 3～5 场、每场不超过 20 字，只写谁做了什么；情绪按场编号、一场一条、编号跟事件一一对应，每条写本场各人物「人物：起始情绪→结束情绪」（用→表示变化，多人用「；」隔开，不超过 100 字）。本批固定第 {n}～{want_end} 章（共 {batch_len} 章），排到第 {want_end} 章就停，不要多排少排；如果 {want_end} 等于全书总章数 {total}，最后一章那行末尾加「（结局章）」，内容要正好收回上面那个结局。\n**按卷摊开，不许一章吞一卷**：分卷说明写的是一整卷（10 章甚至更多）的事，要先按这几章的章数拆阶段（每章 1～2 个，比如 10 章就拆 10～20 个：铺垫、试探、受阻、代价、反转、爆点、收束……），再把阶段按顺序分给这几章——一章只推进 1～2 个阶段/剧情点。\n**不许超出这本书**：只用现有设定卡/人物状态里的人、地点和规则；新人物只能当次要配角且不与设定冲突；不写这几章范围之外的时间/地点；不提前写下一卷的事，不提前把结局写掉。\n卷说明给的点不够这几章用，就补过渡、阻碍、代价、支线（只能在本卷主线内补），让每章都有具体的事发生；但不许跳到下一卷，也不许把整卷的核心冲突/结局塞进一章。\n每章 3～5 场，场场写具体的人、地点和动作，不许写成概括。\n剧情必须接着【章节计划】最后几行往后排：时间、地点、人物状态都要能接上，不许和已经排过的行冲突，也不许推翻已经发生过的事；【章节计划】还是空的才用【故事线】的「下一章接点」。\n已经写到第 {have} 章：新排的第一章必须**直接接着【上一章正文结尾】**那一刻往下（时间、地点、人物处境、谁知道什么）；\n**已经发生过的事实和人物状态一律不许倒退**，新章不能表现得像它们还没发生。\n\
+**连续性硬规则**：先读完上面【章节计划】的全部前文行（不只是最后几行）和【已经写完的章·计划行】；前文已经确认/完成的事实与人物状态是既定状态，后面的章节不能再写成「尚未发生/未确认/初次确认/再次确认/还在怀疑」；**本批 {batch_len} 章内部也必须前后连续**，前面章节已经确认或发生的事，后面章节不能重复当作首次；每章必须有新的推进，不能把同一件事拆成多章重复确认。\n事实优先级：上一章正文结尾 ＞ 已写章的计划行/人物状态 ＞ 故事线 ＞ 分卷说明。\n分卷说明跟前面的事实冲突时，忽略它冲突的部分，不要照着旧卷把剧情拉回去。\n【分卷】说明只是写作方向；如果它跟已经写完的章/已经排过的行对不上，一律以事实为准，不要照着旧的分卷描述把剧情拉回去。\n",
         )
     };
     let prompt = crate::prompts::render(
@@ -604,11 +657,14 @@ fn extend_plan_one_batch(
         }
     };
     let mut cl = novel_plan_clean(pm.as_deref().unwrap_or(""), &chapters, n - 1);
-    let total_hint = cl["total"].as_u64().or(total_opt);
-    let want_end = total_hint
-        .map(|t| t.min(n + NOVEL_PLAN_BATCH_SIZE - 1))
+    let total_hint = cl["total"].as_u64().or(plan["total"].as_u64());
+    let base_end = cur_vol
+        .as_ref()
+        .map(|v| v.end)
         .unwrap_or(n + NOVEL_PLAN_BATCH_SIZE - 1);
+    let want_end = total_hint.map(|t| base_end.min(t)).unwrap_or(base_end);
     let want: Vec<u64> = (n..=want_end).collect();
+    let batch_len = want_end.saturating_sub(n) + 1;
     {
         let mut seen: HashSet<u64> = HashSet::new();
         if let Some(arr) = cl["lines"].as_array_mut() {
@@ -781,6 +837,29 @@ fn extend_plan_one_batch(
                         first_n(&e, 120)
                     ),
                 );
+            }
+        }
+    }
+    let bp_txt = novel_blueprint_read(name);
+    if !bp_txt.trim().is_empty() {
+        if let Some(arr) = cl["lines"].as_array() {
+            let mut bl: Vec<String> = arr
+                .iter()
+                .map(|v| v.as_str().unwrap_or("").to_string())
+                .collect();
+            match audit_plan_against_blueprint(name, &bp_txt, &mut bl) {
+                Ok(_) => {
+                    let check = validate_plan_chunk(&bl, n, want_end, have, total_hint);
+                    if check.is_ok() {
+                        cl["lines"] = json!(bl);
+                    }
+                }
+                Err(e) => {
+                    return (
+                        false,
+                        format!("本批计划对照续写蓝图/必须遵守要求校验失败：{}", e),
+                    );
+                }
             }
         }
     }

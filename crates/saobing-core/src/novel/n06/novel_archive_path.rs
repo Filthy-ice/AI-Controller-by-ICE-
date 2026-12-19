@@ -637,8 +637,47 @@ pub fn generate_plan_from_blueprint(
         let blk_old = cl["block"].as_str().unwrap_or("").to_string();
         cl["block"] = json!(format!("总章数：{}\n{}", t, blk_old));
     }
+    let mut first_vol_end: Option<u64> = None;
     if let Some(total) = cl["total"].as_u64() {
-        let first_end = (floor_no + NOVEL_PLAN_BATCH_SIZE).min(total);
+        let ending = cl["ending"].as_str().unwrap_or("").to_string();
+        let block0 = cl["block"].as_str().unwrap_or("").to_string();
+        match ensure_volumes_in_block(
+            name,
+            total,
+            &ending,
+            &block0,
+            bp,
+            floor_no,
+            progress,
+            &|| false,
+        ) {
+            Ok((nb, vols)) => {
+                if nb.trim() != block0.trim() {
+                    cl["block"] = json!(nb);
+                }
+                let start_no = floor_no + 1;
+                if let Some(v) = vols
+                    .iter()
+                    .find(|v| v.start <= start_no && start_no <= v.end)
+                    .or_else(|| vols.iter().find(|v| v.end >= start_no))
+                {
+                    first_vol_end = Some(v.end.min(total));
+                }
+            }
+            Err(e) => {
+                act_log(
+                    "小说工坊",
+                    &format!(
+                        "《{}》首批计划分卷固化未生效，稍后按固定批次继续：{}",
+                        name,
+                        first_n(&e, 120)
+                    ),
+                );
+            }
+        }
+    }
+    if let Some(total) = cl["total"].as_u64() {
+        let first_end = first_vol_end.unwrap_or((floor_no + NOVEL_PLAN_BATCH_SIZE).min(total));
         let mut seen: HashSet<u64> = HashSet::new();
         if let Some(arr) = cl["lines"].as_array_mut() {
             arr.retain(|v| {

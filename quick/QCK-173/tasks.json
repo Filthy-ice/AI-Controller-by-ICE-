@@ -1,0 +1,36 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "分卷固化与按卷生成批次",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/plan_volume.rs",
+        "crates/saobing-core/src/novel/n06.rs",
+        "crates/saobing-core/src/novel/n06/novel_extend_outline.rs",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "每批蓝图硬约束校验",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/novel_extend_outline.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-173",
+    "version": "v0.1",
+    "spec_hash": "cafa138b7ec0c2622569b9e1ed0344228ff49fcafc8bd1730f056648e7c3ed79"
+  }
+}
