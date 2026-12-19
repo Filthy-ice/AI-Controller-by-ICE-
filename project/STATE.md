@@ -212,3 +212,4 @@
 | [QCK-201](../quick/QCK-201/spec.md) | v0.1 | ACCEPTED | 蓝图只保留章节阶段并按章节阶段优先拆卷 |
 | [QCK-202](../quick/QCK-202/spec.md) | v0.1 | ACCEPTED | 移除蓝图校对里保留分卷字段的残留提示 |
 | [QCK-203](../quick/QCK-203/spec.md) | v0.1 | ACCEPTED | 计划事件截断修复、缺章名兜底与导入计划失败回退 |
+| [QCK-204](../quick/QCK-204/spec.md) | v0.1 | ACCEPTED | 移除章节计划内容截断并按提示控制模型精简 |

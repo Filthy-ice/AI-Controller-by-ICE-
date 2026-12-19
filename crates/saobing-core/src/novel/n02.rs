@@ -318,7 +318,7 @@ pub const NOVEL_TASK_SEP: &str = "｜";
 // 一章最多排这几场，再多验收就装不下
 pub const NOVEL_TASK_EVENT_MAX: usize = 5;
 // 单场事件给模型看的长度（也是验收条度的上限）
-pub const NOVEL_TASK_EVENT_CHARS: usize = 300;
+pub const NOVEL_TASK_EVENT_CHARS: usize = 30;
 // 一次问这么多章的任务单（实测 12 条 × 1200 token 够答）
 pub const NOVEL_TASK_BATCH: usize = 12;
 // 整批一章都没答出来就按这个梯子拆小重问
@@ -557,12 +557,7 @@ pub fn novel_task_parse(line: &str) -> Option<Value> {
     let (arc, moods): (String, Vec<String>) = if mood_vals.iter().any(|v| num_re.is_match(v)) {
         novel_mood_split(&mood_vals.join(" "))
     } else if flat.len() >= 2 {
-        (
-            String::new(),
-            flat.iter()
-                .map(|m| m.chars().take(NOVEL_TASK_MOOD_CHARS).collect::<String>())
-                .collect(),
-        )
+        (String::new(), flat.iter().map(|m| m.to_string()).collect())
     } else {
         (
             flat.first()
@@ -597,7 +592,7 @@ pub fn novel_task_parse(line: &str) -> Option<Value> {
             .next()
             .unwrap_or("")
             .trim();
-        title = t0.chars().take(NOVEL_PLAN_TITLE_MAX).collect();
+        title = t0.to_string();
     }
     Some(json!({
         "no": no,
@@ -645,10 +640,7 @@ pub fn novel_mood_split(v: &str) -> (String, Vec<String>) {
         {
             return (String::new(), parts);
         }
-        return (
-            txt.chars().take(NOVEL_TASK_MOOD_CHARS * 3).collect(),
-            Vec::new(),
-        );
+        return (txt, Vec::new());
     }
     let items = split_before_num(&txt);
     let seg_re = Regex::new(r"^(\d+)[.、．)](.*)$").unwrap();
@@ -661,7 +653,7 @@ pub fn novel_mood_split(v: &str) -> (String, Vec<String>) {
         while moods.len() <= idx {
             moods.push(String::new());
         }
-        moods[idx] = m[2].trim().chars().take(NOVEL_TASK_MOOD_CHARS).collect();
+        moods[idx] = m[2].trim().to_string();
     }
     (String::new(), moods)
 }
@@ -692,9 +684,7 @@ pub fn novel_mood_join(mood: &str, moods: &[String]) -> String {
     String::new()
 }
 
-/// 拼成一行。事件超过 NOVEL_TASK_EVENT_MAX 场就只留前几场（验收装不下，
-/// 排多了等于没排）；每条压到 chars 字（不给就压到 NOVEL_TASK_EVENT_CHARS；
-/// 「按原话拆」那条给 60，因为那是作者原话，压到 30 等于替人改字）。
+/// 拼成一行。不截断事件、标题、情绪或钩子内容；内容过长由提示词要求模型自行精简。
 /// mood 给字符串＝整章一条弧线；给数组（["松","空"]）＝按场编号，存成「情绪：1.松 2.空」。
 /// （旧版 `isinstance(mood, (list, tuple))` 的两种形状，这里用 Value 的 String / Array 表示。）
 pub fn novel_task_line(
@@ -705,13 +695,13 @@ pub fn novel_task_line(
     hook: &str,
     chars: Option<usize>,
 ) -> String {
-    let chars = chars.unwrap_or(NOVEL_TASK_EVENT_CHARS);
+    let _ = chars;
     let ws = Regex::new(r"\s+").unwrap();
     let mut ev: Vec<String> = Vec::new();
-    for e in events.iter().take(NOVEL_TASK_EVENT_MAX) {
+    for e in events.iter() {
         let cleaned = ws.replace_all(e, "").into_owned();
         if !cleaned.is_empty() {
-            ev.push(cleaned.chars().take(chars).collect());
+            ev.push(cleaned);
         }
     }
     let (mood_s, moods): (String, Vec<String>) = match mood {
@@ -723,11 +713,7 @@ pub fn novel_task_line(
                         Value::String(s) => s.clone(),
                         other => other.to_string(),
                     };
-                    ws.replace_all(&s, "")
-                        .into_owned()
-                        .chars()
-                        .take(NOVEL_TASK_MOOD_CHARS)
-                        .collect::<String>()
+                    ws.replace_all(&s, "").into_owned()
                 })
                 .collect();
             (String::new(), ms)
@@ -743,7 +729,7 @@ pub fn novel_task_line(
         ),
     };
     let mut parts: Vec<String> = Vec::new();
-    let title_s: String = title.trim().chars().take(NOVEL_PLAN_TITLE_MAX).collect();
+    let title_s: String = title.trim().to_string();
     parts.push(format!("第{}章 {}", no, title_s));
     if !ev.is_empty() {
         let items: Vec<String> = ev
@@ -758,12 +744,7 @@ pub fn novel_task_line(
         parts.push(mk);
     }
     if !hook.is_empty() {
-        let h: String = ws
-            .replace_all(hook, "")
-            .into_owned()
-            .chars()
-            .take(120)
-            .collect();
+        let h: String = ws.replace_all(hook, "").into_owned();
         parts.push(format!("钩子：{}", h));
     }
     parts.join(NOVEL_TASK_SEP).trim().to_string()
