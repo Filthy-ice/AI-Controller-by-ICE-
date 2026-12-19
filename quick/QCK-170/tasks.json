@@ -1,0 +1,35 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "双击编辑入口与时间线面板拖宽/整行展开",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/style.css",
+        "crates/saobing-app/app/index.html"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "缺失时段与跨夜由模型校验并防丢章",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n21.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-170",
+    "version": "v0.1",
+    "spec_hash": "de9ea63a47b285ebbf5d4d3d18391ee00936aa7455def8eaec426cfa5d03ddd8"
+  }
+}

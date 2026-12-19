@@ -178,3 +178,4 @@
 | [QCK-167](../quick/QCK-167/spec.md) | v0.1 | ACCEPTED | 导入人物表与时间线内部异常自动容错不中断导入 |
 | [QCK-168](../quick/QCK-168/spec.md) | v0.1 | ACCEPTED | 时间线跨夜自动顺延第二天（夜里→清晨） |
 | [QCK-169](../quick/QCK-169/spec.md) | v0.1 | ACCEPTED | 撤回时间线程序直改数据，改为模型校验重写 |
+| [QCK-170](../quick/QCK-170/spec.md) | v0.1 | ACCEPTED | 双击编辑入口、时间线面板拖宽/整行展开与缺失时段模型校验 |

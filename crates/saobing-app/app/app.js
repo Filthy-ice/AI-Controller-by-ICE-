@@ -463,6 +463,11 @@ let nvTimelineDirty = false;
 let nvTlZoom = 1;
 let nvTlTableOpen = false;
 try { nvTlTableOpen = localStorage.getItem('sb_tl_table_open') === '1'; } catch (e) {}
+let tlSplitPct = 50;
+try {
+  const v = parseFloat(localStorage.getItem('sb_tl_split_pct') || '50');
+  if (Number.isFinite(v)) tlSplitPct = Math.max(20, Math.min(80, v));
+} catch (e) {}
 let nvJobWasBusy = false;
 let nvJobWatchSeq = 0;
 let nvAsking = false;
@@ -2281,7 +2286,7 @@ async function loadNovelDetail() {
       $('nv-card-sel').textContent = '选中：' + nvSelCard + (nvCardChecked.size ? ` ｜ 勾选 ${nvCardChecked.size}` : '');
     })
   );
-  ctb.querySelectorAll('tr').forEach((tr) => tr.addEventListener('dblclick', () => { nvSelCard = tr.dataset.card; onNvCardAct('view'); }));
+  ctb.querySelectorAll('tr').forEach((tr) => tr.addEventListener('dblclick', () => { nvSelCard = tr.dataset.card; onNvCardAct('edit'); }));
   ctb.querySelectorAll('input[data-cardck]').forEach((cb) =>
     cb.addEventListener('change', () => {
       if (cb.checked) nvCardChecked.add(cb.dataset.cardck);
@@ -2311,7 +2316,7 @@ async function loadNovelDetail() {
       htb.querySelectorAll('tr').forEach((x) => x.classList.toggle('sel', x === tr));
     })
   );
-  htb.querySelectorAll('tr').forEach((tr) => tr.addEventListener('dblclick', () => { nvSelCh = tr.dataset.ch; onNvChAct('view'); }));
+  htb.querySelectorAll('tr').forEach((tr) => tr.addEventListener('dblclick', () => { nvSelCh = tr.dataset.ch; onNvChAct('edit'); }));
   htb.querySelectorAll('tr[data-ch]').forEach((tr) => tr.addEventListener('contextmenu', (ev) => {
     ev.preventDefault();
     nvSelCh = tr.dataset.ch;
@@ -2344,12 +2349,18 @@ async function loadNovelDetail() {
         })
         .join('')
     : '<tr><td colspan="6" class="empty">章节计划还是空的（点「细化章节计划…」「写计划全文…」或「插一行」）</td></tr>';
-  ptb.querySelectorAll('tr').forEach((tr) =>
+  ptb.querySelectorAll('tr').forEach((tr) => {
     tr.addEventListener('click', () => {
       nvSelPlanNo = Number(tr.dataset.plan);
       ptb.querySelectorAll('tr').forEach((x) => x.classList.toggle('sel', x === tr));
-    })
-  );
+    });
+    tr.addEventListener('dblclick', () => {
+      if (!tr.dataset.plan) return;
+      nvSelPlanNo = Number(tr.dataset.plan);
+      ptb.querySelectorAll('tr').forEach((x) => x.classList.toggle('sel', x === tr));
+      onNvPlanAct('edit');
+    });
+  });
   const pl = d.plan || {};
   const prow_win = prow_pack.total > prows.length ? ` · 显示第 ${(prow_pack.start || 0) + 1}–${(prow_pack.start || 0) + prows.length} / ${prow_pack.total} 行（长篇按进度滚动）` : '';
   $('nv-plan-note').textContent = `总章数 ${pl.total ?? '—'} · 已排到第 ${pl.planned_max ?? 0} 章 · 结局：${pl.ending || '—'}${prow_win}`;
@@ -3417,7 +3428,10 @@ function tlSortEvents(evs) {
 function applyTlTableOpen() {
   const sp = $('tl-split');
   const btn = $('tl-table-toggle');
-  if (sp) sp.classList.toggle('table-collapsed', !nvTlTableOpen);
+  if (sp) {
+    sp.classList.toggle('table-collapsed', !nvTlTableOpen);
+    sp.style.setProperty('--tl-graph-pct', tlSplitPct.toFixed(1) + '%');
+  }
   if (btn) {
     btn.textContent = nvTlTableOpen ? '›' : '‹';
     const tip = nvTlTableOpen ? '收起表格' : '展开表格';
@@ -3503,6 +3517,14 @@ function renderTimelineGraph(evs) {
   const fullSvg = `<svg id="tl-svg" data-w="${W}" data-h="${H}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs>${svg.slice(svg.indexOf('>') + 1)}</svg>`;
   box.innerHTML = `<div class="tl-graph-stage" id="tl-graph-stage" style="width:${W}px;height:${H}px">${fullSvg}</div>`;
   applyTlZoom();
+  box.querySelectorAll('.tl-card').forEach((g) => {
+    g.addEventListener('dblclick', (ev) => {
+      ev.stopPropagation();
+      const id = String(g.dataset.tlid || '');
+      const idx = (nvTimeline && nvTimeline.events ? nvTimeline.events : []).findIndex((e) => String(e.id || '') === id);
+      if (idx >= 0) openTimelineRowEditor(idx);
+    });
+  });
 }
 
 function collectTimelineRows() {
@@ -3533,6 +3555,45 @@ function collectTimelineRows() {
   });
 }
 
+function openTimelineRowEditor(idx) {
+  if (!nvTimeline) return;
+  nvTimeline.events = collectTimelineRows();
+  const e = (nvTimeline.events || [])[Number(idx)];
+  if (!e) return;
+  const who = Array.isArray(e.who) ? e.who.join('、') : e.who || '';
+  const states = Array.isArray(e.state_changes) ? e.state_changes.join('；') : e.state_changes || '';
+  formBox('时间线节点 · 查看/编辑整行', [
+    { key: 'day', label: '故事日（第几天，整数）', type: 'number', value: e.day || 1 },
+    { key: 'time', label: '时段（清晨/上午/中午/下午/傍晚/夜里）', value: e.time || '' },
+    { key: 'chapter', label: '章号（0＝不挂章）', type: 'number', value: e.chapter || 0 },
+    { key: 'scene', label: '场次', type: 'number', value: e.scene || 0 },
+    { key: 'place', label: '地点', value: e.place || '' },
+    { key: 'who', label: '人物（顿号分隔）', value: who },
+    { key: 'event', label: '最重要的事', type: 'textarea', rows: 4, value: e.event || '' },
+    { key: 'states', label: '人物状态变化（分号分隔）', type: 'textarea', rows: 3, value: states },
+    { key: 'status', label: '状态', type: 'select', options: [
+      { value: 'actual', label: '正文' }, { value: 'planned', label: '计划' },
+      { value: 'flashback', label: '回忆' }, { value: 'jump', label: '时间跳转' },
+      { value: 'preview', label: '闪前/序章' },
+    ], value: e.status || 'actual' },
+    { key: 'locked', label: '锁定（重建时间线时不动这条）', type: 'check', value: !!e.locked },
+  ]).then((f) => {
+    if (!f) return;
+    e.day = Math.max(1, parseInt(f.day, 10) || 1);
+    e.time = String(f.time || '').trim();
+    e.chapter = Math.max(0, parseInt(f.chapter, 10) || 0);
+    e.scene = Math.max(0, parseInt(f.scene, 10) || 0);
+    e.place = String(f.place || '').trim();
+    e.who = splitList(f.who);
+    e.event = String(f.event || '').trim();
+    e.state_changes = String(f.states || '').split(/[;；]/).map((x) => x.trim()).filter(Boolean);
+    e.status = f.status || 'actual';
+    e.locked = !!f.locked;
+    nvTimelineDirty = true;
+    renderTimelineTab();
+  });
+}
+
 function renderTimelineTab() {
   if (!nvTimeline) nvTimeline = { version: 1, current: { day: 1, time: '', place: '' }, events: [] };
   const evs = tlSortEvents(nvTimeline.events || []);
@@ -3553,15 +3614,15 @@ function renderTimelineTab() {
           const badge = e.status === 'planned' ? ' <span class="badge dim">计划</span>' : (e.status === 'flashback' ? ' <span class="badge">回忆</span>' : (e.status === 'jump' ? ' <span class="badge warn">时间跳转</span>' : (e.status === 'preview' ? ' <span class="badge">闪前/序章</span>' : '')));
           return `<tr data-tli="${i}" data-tlid="${esc(String(e.id || ''))}">
             <td><input data-tlf="day" type="number" min="1" value="${Number(e.day || 1)}" title="${tlDayLabel(e.day || 1)}"><div class="tl-dayfmt">${esc(tlDayLabel(e.day || 1))}</div></td>
-            <td><input data-tlf="time" value="${esc(e.time || '')}" placeholder="傍晚"></td>
-            <td><input data-tlf="chapter" type="number" min="0" value="${ch}"></td>
-            <td><input data-tlf="scene" type="number" min="0" value="${sc}"></td>
-            <td><input data-tlf="place" value="${esc(e.place || '')}"></td>
-            <td><input data-tlf="who" value="${esc(who)}"></td>
-            <td><input data-tlf="event" value="${esc(e.event || '')}">${badge}</td>
-            <td><input data-tlf="states" value="${esc(states)}"></td>
+            <td><input data-tlf="time" value="${esc(e.time || '')}" placeholder="傍晚" title="${esc(e.time || '')}"></td>
+            <td><input data-tlf="chapter" type="number" min="0" value="${ch}" title="第${ch}章"></td>
+            <td><input data-tlf="scene" type="number" min="0" value="${sc}" title="第${sc}场"></td>
+            <td><input data-tlf="place" value="${esc(e.place || '')}" title="${esc(e.place || '')}"></td>
+            <td><input data-tlf="who" value="${esc(who)}" title="${esc(who)}"></td>
+            <td><input data-tlf="event" value="${esc(e.event || '')}" title="${esc(e.event || '')}">${badge}</td>
+            <td><input data-tlf="states" value="${esc(states)}" title="${esc(states)}"></td>
             <td class="ctr"><input data-tlck type="checkbox" ${e.locked ? 'checked' : ''}></td>
-            <td><button type="button" class="btn-danger small" data-tldel="${i}">删</button></td>
+            <td><div class="tl-rowbtns"><button type="button" class="btn-ghost tl-rowview" data-tlrow="${i}" title="展开查看/编辑整行">全</button><button type="button" class="btn-danger small" data-tldel="${i}">删</button></div></td>
           </tr>`;
         }).join('')
       : '<tr><td colspan="10" class="empty">还没有时间线节点：写章后会自动提取，也可以点「从全书重建时间线…」</td></tr>';
@@ -3575,6 +3636,18 @@ function renderTimelineTab() {
         nvTimeline.events.splice(Number(btn.dataset.tldel), 1);
         nvTimelineDirty = true;
         renderTimelineTab();
+      });
+    });
+    tb.querySelectorAll('[data-tlrow]').forEach((btn) => {
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        openTimelineRowEditor(Number(btn.dataset.tlrow));
+      });
+    });
+    tb.querySelectorAll('tr[data-tli]').forEach((tr) => {
+      tr.addEventListener('dblclick', (ev) => {
+        if (ev.target.closest('button,input[type=checkbox]')) return;
+        openTimelineRowEditor(Number(tr.dataset.tli));
       });
     });
   }
@@ -3636,7 +3709,41 @@ async function onNvTimelineAct(act) {
 (function initTimelineGraphPan() {
   const tbtn = $('tl-table-toggle');
   if (tbtn) {
+    let suppressToggle = false;
+    tbtn.addEventListener('mousedown', (ev) => {
+      if (!nvTlTableOpen) return;
+      const sp = $('tl-split');
+      if (!sp) return;
+      ev.preventDefault();
+      const gp = sp.querySelector('.tl-graph-pane');
+      if (!gp) return;
+      const total = Math.max(400, sp.getBoundingClientRect().width - tbtn.offsetWidth - 12);
+      const startX = ev.clientX;
+      const startW = gp.getBoundingClientRect().width;
+      let moved = false;
+      tbtn.classList.add('dragging');
+      const move = (e) => {
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 2) moved = true;
+        const w = Math.max(180, Math.min(total - 180, startW + dx));
+        tlSplitPct = Math.max(20, Math.min(80, (w / total) * 100));
+        sp.style.setProperty('--tl-graph-pct', tlSplitPct.toFixed(1) + '%');
+      };
+      const up = () => {
+        document.removeEventListener('mousemove', move);
+        document.removeEventListener('mouseup', up);
+        tbtn.classList.remove('dragging');
+        if (moved) {
+          suppressToggle = true;
+          try { localStorage.setItem('sb_tl_split_pct', tlSplitPct.toFixed(1)); } catch (e) {}
+          setTimeout(() => { suppressToggle = false; }, 0);
+        }
+      };
+      document.addEventListener('mousemove', move);
+      document.addEventListener('mouseup', up);
+    });
     tbtn.addEventListener('click', () => {
+      if (suppressToggle) return;
       nvTlTableOpen = !nvTlTableOpen;
       try { localStorage.setItem('sb_tl_table_open', nvTlTableOpen ? '1' : '0'); } catch (e) {}
       applyTlTableOpen();

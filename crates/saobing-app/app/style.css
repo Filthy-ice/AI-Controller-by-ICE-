@@ -994,12 +994,15 @@ th, td { padding: 6px 8px; }
 
 
 /* 时间线标签页：左图右表 50/50 */
-.tl-split { flex: 1 1 auto; min-height: 0; display: flex; gap: 6px; margin-top: 6px; }
-.tl-graph-pane, .tl-table-pane { flex: 1 1 50%; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.tl-split { --tl-graph-pct: 50%; flex: 1 1 auto; min-height: 0; display: flex; gap: 6px; margin-top: 6px; }
+.tl-graph-pane { flex: 0 0 var(--tl-graph-pct, 50%); min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.tl-table-pane { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .tl-split.table-collapsed .tl-table-pane { display: none; }
 .tl-split.table-collapsed .tl-graph-pane { flex: 1 1 auto; }
-.tl-table-toggle { flex: 0 0 22px; width: 22px; padding: 0; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line-soft); border-radius: 8px; background: rgba(13, 21, 40, 0.68); color: var(--cyan-2); font-size: 18px; line-height: 1; cursor: pointer; }
+.tl-table-toggle { flex: 0 0 22px; align-self: stretch; width: 22px; padding: 0; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line-soft); border-radius: 8px; background: rgba(13, 21, 40, 0.68); color: var(--cyan-2); font-size: 18px; line-height: 1; cursor: col-resize; user-select: none; }
+.tl-split.table-collapsed .tl-table-toggle { cursor: pointer; }
 .tl-table-toggle:hover { border-color: var(--cyan); background: rgba(34, 211, 238, 0.16); }
+.tl-table-toggle.dragging { border-color: var(--cyan); background: rgba(34, 211, 238, 0.22); }
 html[data-theme="light"] .tl-table-toggle { background: #f8fafc; color: #0e7490; }
 .tl-table-pane .table-wrap.tall { flex: 1 1 auto; min-height: 0; max-height: none; overflow: auto; }
 #tl-table { min-width: 560px; }
@@ -1021,6 +1024,8 @@ html[data-theme="light"] .tl-table-toggle { background: #f8fafc; color: #0e7490;
 #tl-graph .tl-card-ev { fill: var(--txt); font-size: 11.5px; }
 #tl-graph .tl-card-state { fill: #fbbf24; font-size: 10px; }
 #tl-table td { vertical-align: middle; }
+#tl-table .tl-rowbtns { display: flex; gap: 4px; align-items: center; }
+#tl-table .tl-rowview { padding: 2px 6px; font-size: 11px; }
 #tl-table td input:not([type=checkbox]) { width: 100%; min-width: 36px; box-sizing: border-box; }
 #tl-table td:nth-child(1) input, #tl-table td:nth-child(3) input, #tl-table td:nth-child(4) input { text-align: center; }
 .tl-dayfmt { margin-top: 2px; font-size: 10px; line-height: 1.3; color: var(--faint); text-align: center; white-space: nowrap; }

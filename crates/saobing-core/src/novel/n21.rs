@@ -557,6 +557,32 @@ pub fn parse_timeline_nodes(text: &str, chapter: i64) -> (Vec<Value>, bool) {
     (out, saw_none)
 }
 
+fn validate_node_times(nodes: &[Value]) -> Option<String> {
+    let mut first_actual = true;
+    for n in nodes {
+        let st = n.get("status").and_then(Value::as_str).unwrap_or("actual");
+        if st != "actual" {
+            continue;
+        }
+        let t = n.get("time").and_then(Value::as_str).unwrap_or("").trim();
+        if first_actual {
+            if time_slot_index(t).is_none() {
+                return Some(format!(
+                    "时间线时段校验未过：本章开头时段「{}」无效，必须写清晨/上午/中午/下午/傍晚/夜里之一；正文没写时根据上一章结尾与本章事件推断，不能留空或写数字",
+                    t
+                ));
+            }
+            first_actual = false;
+        } else if !t.is_empty() && time_slot_index(t).is_none() {
+            return Some(format!(
+                "时间线时段校验未过：节点时段「{}」无效，必须写清晨/上午/中午/下午/傍晚/夜里之一",
+                t
+            ));
+        }
+    }
+    None
+}
+
 fn validate_node_fields(nodes: &[Value]) -> Result<(), String> {
     for n in nodes {
         let time = n.get("time").and_then(Value::as_str).unwrap_or("").trim();
@@ -720,6 +746,64 @@ fn apply_chapter_advance(nodes: &mut [Value], base_day: i64, advance: Option<i64
     }
 }
 
+fn canonical_period(t: &str) -> &'static str {
+    match time_slot_index(t) {
+        Some(0) => "清晨",
+        Some(1) => "上午",
+        Some(2) => "中午",
+        Some(3) => "下午",
+        Some(4) => "傍晚",
+        _ => "夜里",
+    }
+}
+
+fn parse_review_period(text: &str) -> Option<String> {
+    let re = Regex::new(
+        r#"时段\s*[=＝:：]\s*[「\"']?\s*(凌晨|黎明|拂晓|清晨|早晨|早上|上午|中午|正午|下午|傍晚|黄昏|晚上|夜里|夜晚|深夜|半夜|夜间)"#,
+    )
+    .ok()?;
+    let caps = re.captures(text)?;
+    Some(canonical_period(caps.get(1)?.as_str()).to_string())
+}
+
+/// 让模型专门校验“本章开头相对上一章最后过了几天、是哪个时段”，
+/// 尤其是正文没写时间、或提取结果时段为空/数字/跨夜没顺延时。
+fn timeline_review_time(
+    name: &str,
+    chapter: i64,
+    base_day: i64,
+    base_time: &str,
+    prev_tail: &str,
+    body: &str,
+    draft_time: &str,
+    draft_adv: Option<i64>,
+) -> Option<(i64, String)> {
+    let q = format!(
+        "你是《{name}》的时间线时间校验员。请根据上一章结尾和本章正文，判断第 {chapter} 章开头相对上一章最后过了几天、开头是什么时段。\n\
+上一章结束：第{base_day}天 {base_time}\n\
+上一章提取结果的开头时段是「{draft_time}」，时间推进={draft_adv:?}。\n\
+规则：时间推进是从上一章最后到本章开头过了多少天（整数，同日=0，跨夜/次日至少=1）；时段只能选 清晨/上午/中午/下午/傍晚/夜里 之一。\n\
+即使本章正文没有明确写时段，也要根据上一章结尾和本章事件连续性推断一个合理时段（例如上一章夜里结束、本章天亮/上学/白天活动，就是次日清晨或上午），不能留空或写数字。\n\
+上一章结尾：\n{}\n\n本章正文节选：\n{}\n\n\
+只输出两行，不要解释：\n时间推进=X\n时段=……",
+        prev_tail.trim(),
+        tchars_local(body.trim(), 4000),
+    );
+    let r = chat_auto(
+        &q,
+        "你是中文小说时间线时间校验员，只输出指定的两行，不写正文，不解释。",
+        200,
+        0.1,
+    )
+    .ok()?;
+    if r.think_only || r.text.trim().is_empty() {
+        return None;
+    }
+    let adv = parse_timeline_advance(&r.text)?.max(0);
+    let period = parse_review_period(&r.text)?;
+    Some((adv, period))
+}
+
 /// 从一章正文提取/替换该章时间线节点，并更新当前故事时间。
 pub fn timeline_apply_chapter(name: &str, chapter: i64, body: &str) -> (bool, String) {
     if chapter <= 0 || body.trim().is_empty() {
@@ -747,6 +831,23 @@ pub fn timeline_apply_chapter(name: &str, chapter: i64, body: &str) -> (bool, St
         }
     };
     let hist = existing.iter().map(ev_line).collect::<Vec<_>>().join("\n");
+    let prev_tail = if chapter > 1 {
+        novel_chapters(name)
+            .into_iter()
+            .find(|p| novel_chapter_no(p) == Some(chapter - 1))
+            .map(|p| last_n(_read(&p).trim(), 1200))
+            .unwrap_or_default()
+    } else {
+        String::new()
+    };
+    let prev_blk = if prev_tail.trim().is_empty() {
+        String::new()
+    } else {
+        format!(
+            "【上一章结尾（用于判断跨夜和本章开头时间）】\n{}\n\n",
+            prev_tail.trim()
+        )
+    };
     let cur_txt = format!(
         "第{}天 {}｜{}",
         base_day,
@@ -760,7 +861,7 @@ pub fn timeline_apply_chapter(name: &str, chapter: i64, body: &str) -> (bool, St
     let base_q = format!(
         "下面是《{name}》已有时间线和第 {chapter} 章正文。请只提取本章最重要的时间线节点（最多 8 条）。\n\
 要求：\n\
-0. **第一行必须先写**：时间推进=X（X=从上一章最后节点到本章**开头**过了多少天，整数；本章开头之后发生的事只体现在节点故事日里，不要算进 X）。**第二行写**：时间依据=正文中决定本章开头时间的那句原文和换算过程（只给作者核对，不写成节点）。先把正文里的时间词、年龄、时长逐项换算再相加减（年×365、月×30、周×7、日×1），最后只取整数天；同日=0；次日/第二天=1；几天按实际天数。换算参考：孕育/十月怀胎≈280天；满月≈30；周岁=365；从2岁长到10岁=8×365=2920；闭关/沉睡/衰老/成长/恢复期/周期循环等任何持续或周期状态，都按正文写明的时长或周期换算（几百年=年数×365，几千年=年数×365，一个月=30，一周=7），并按每次发生/结束记录，不能把一次性/周期性状态写成永久状态；正文明确写了持续多久或过了多久就按该时长换算（年数×365、月数×30），绝不能把多月/多年/几百年压缩成几天或几十天；正文没有依据时不要编造精确时长；没有任何时间线索才写0或1。**跨夜规则**：上一章最后时段是夜里/深夜/晚上，而本章开头是清晨/早上/上午/下午等更早时段时，视为跨到第二天，时间推进至少=1（夜里→清晨不能记成同一天清晨）。\n\
+0. **第一行必须先写**：时间推进=X（X=从上一章最后节点到本章**开头**过了多少天，整数；本章开头之后发生的事只体现在节点故事日里，不要算进 X）。**第二行写**：时间依据=正文中决定本章开头时间的那句原文和换算过程（只给作者核对，不写成节点）。先把正文里的时间词、年龄、时长逐项换算再相加减（年×365、月×30、周×7、日×1），最后只取整数天；同日=0；次日/第二天=1；几天按实际天数。换算参考：孕育/十月怀胎≈280天；满月≈30；周岁=365；从2岁长到10岁=8×365=2920；闭关/沉睡/衰老/成长/恢复期/周期循环等任何持续或周期状态，都按正文写明的时长或周期换算（几百年=年数×365，几千年=年数×365，一个月=30，一周=7），并按每次发生/结束记录，不能把一次性/周期性状态写成永久状态；正文明确写了持续多久或过了多久就按该时长换算（年数×365、月数×30），绝不能把多月/多年/几百年压缩成几天或几十天；正文没有依据时不要编造精确时长；没有任何时间线索才写0或1。**跨夜规则**：上一章最后时段是夜里/深夜/晚上，而本章开头是清晨/早上/上午/下午等更早时段时，视为跨到第二天，时间推进至少=1（夜里→清晨不能记成同一天清晨）。**缺时段规则**：本章正文没写时段时，必须根据上一章结尾和本章事件连续性推断时段，只能写清晨/上午/中午/下午/傍晚/夜里之一，不能留空或写数字；上一章夜里结束后本章出现天亮/次日活动，故事日必须顺延到下一天。\n\
 1. 只记重要事件和会改变人物状态/关系/身份/地点的事，不要记闲聊和重复描写；\n\
 2. 本章必须从【当前故事时间】接着往后推进，**不能每章都重新从起始日算**：正文里出现「次日/第二天/三天后/一周后/一个月后/几年后/新的一天」等时间，必须按当前故事时间 + 时间推进换算成绝对故事日；故事日=第X天必须等于「当前第{base_day}天 + 时间推进 + 本章内后续相对时间」；\n\
 3. 故事日只能是整数「第X天」，不要写日期或模糊词；普通推进不得早于当前第{base_day}天；章内普通推进后面节点不得比前面更早；\n\
@@ -771,17 +872,19 @@ pub fn timeline_apply_chapter(name: &str, chapter: i64, body: &str) -> (bool, St
 7. 本章没有任何值得记的重要节点，只输出第一行「时间推进=X」和下一行「无」。\n\n\
 【当前故事时间】\n{cur_txt}\n\n\
 【已有时间线（最近节点）】\n{}\n\n\
-【第 {chapter} 章正文】\n{}",
+{}{}【第 {chapter} 章正文】\n{}",
         if hist.is_empty() {
             "（暂无）"
         } else {
             &hist
         },
+        prev_blk,
+        "",
         tchars_local(body, 12000)
     );
     let mut last_err = String::new();
     let mut last_txt = String::new();
-    for attempt in 0..3 {
+    for attempt in 0..4 {
         let q = if attempt == 0 {
             base_q.clone()
         } else {
@@ -810,18 +913,67 @@ pub fn timeline_apply_chapter(name: &str, chapter: i64, body: &str) -> (bool, St
         }
         let text = r.text.trim().to_string();
         last_txt = text.clone();
-        let adv = parse_timeline_advance(&text);
+        let mut adv = parse_timeline_advance(&text);
         let (mut nodes, saw_none) = parse_timeline_nodes(&text, chapter);
-        if nodes.is_empty() && !saw_none {
-            last_err = "没按「字段名=值｜…」格式返回可解析节点".to_string();
-            continue;
+        if nodes.is_empty() {
+            if saw_none && body.chars().count() > 80 {
+                last_err =
+                    "本章正文有实际事件，不能输出「无」；请至少提取 1 条重要时间线节点".to_string();
+                continue;
+            }
+            if !saw_none {
+                last_err = "没按「字段名=值｜…」格式返回可解析节点".to_string();
+                continue;
+            }
         }
-        let first_time = nodes
+        let mut first_time = nodes
             .iter()
             .find(|n| n.get("status").and_then(Value::as_str).unwrap_or("actual") == "actual")
             .and_then(|n| n.get("time").and_then(Value::as_str))
-            .unwrap_or("");
-        if needs_time_rollover_review(adv, &base_time, first_time) {
+            .unwrap_or("")
+            .to_string();
+        let time_bad = validate_node_times(&nodes).is_some();
+        let need_roll = needs_time_rollover_review(adv, &base_time, &first_time);
+        if time_bad || need_roll {
+            if let Some((radv, rperiod)) = timeline_review_time(
+                name,
+                chapter,
+                base_day,
+                &base_time,
+                &prev_tail,
+                body,
+                &first_time,
+                adv,
+            ) {
+                for n in nodes.iter_mut() {
+                    let st = n.get("status").and_then(Value::as_str).unwrap_or("actual");
+                    if st != "actual" {
+                        continue;
+                    }
+                    let t = n.get("time").and_then(Value::as_str).unwrap_or("").trim();
+                    if t.is_empty() || time_slot_index(t).is_none() {
+                        if let Some(o) = n.as_object_mut() {
+                            o.insert("time".to_string(), json!(rperiod));
+                        }
+                    }
+                }
+                adv = Some(radv);
+                apply_chapter_advance(&mut nodes, base_day, adv);
+                first_time = nodes
+                    .iter()
+                    .find(|n| {
+                        n.get("status").and_then(Value::as_str).unwrap_or("actual") == "actual"
+                    })
+                    .and_then(|n| n.get("time").and_then(Value::as_str))
+                    .unwrap_or("")
+                    .to_string();
+            }
+        }
+        if let Some(err) = validate_node_times(&nodes) {
+            last_err = err;
+            continue;
+        }
+        if needs_time_rollover_review(adv, &base_time, &first_time) {
             last_err = format!(
                 "时间线跨夜校验未过：上一章最后时段是「{}」，本章开头是「{}」，已经跨到第二天；但你给的时间推进是 0/缺失，节点故事日仍写成第{}天。请把时间推进改为至少 1，并把本章节点故事日改成第{}天或更晚，再重新输出完整节点",
                 base_time,
@@ -897,14 +1049,16 @@ pub fn timeline_apply_chapter(name: &str, chapter: i64, body: &str) -> (bool, St
             },
         );
     }
-    (
-        false,
-        if last_err.is_empty() {
-            "时间线提取失败".to_string()
-        } else {
-            format!("时间线：{}", last_err)
-        },
-    )
+    let err = if last_err.is_empty() {
+        "时间线提取失败".to_string()
+    } else {
+        format!("时间线：{}", last_err)
+    };
+    act_log(
+        "小说工坊",
+        &format!("‖ 第 {} 章时间线提取失败：{}", chapter, err),
+    );
+    (false, err)
 }
 
 fn tchars_local(s: &str, n: usize) -> String {
@@ -1324,17 +1478,17 @@ pub fn novel_timeline_rebuild(
     }
     let old_tl = timeline_load(name);
     let written_set: HashSet<i64> = chs.iter().filter_map(|p| novel_chapter_no(p)).collect();
-    let old_planned: Vec<Value> = old_tl["events"]
-        .as_array()
+    let old_events = old_tl["events"].as_array().cloned().unwrap_or_default();
+    let old_planned: Vec<Value> = old_events
+        .iter()
         .cloned()
-        .unwrap_or_default()
-        .into_iter()
         .filter(|e| e.get("status").and_then(Value::as_str) == Some("planned"))
         .filter(|e| !written_set.contains(&e.get("chapter").and_then(Value::as_i64).unwrap_or(0)))
         .collect();
     let _ = timeline_clear(name);
     let mut okn = 0usize;
     let mut fails: Vec<String> = Vec::new();
+    let mut keep_failed: Vec<Value> = Vec::new();
     for (i, p) in chs.iter().enumerate() {
         if stop() {
             return (false, format!("已取消：时间线只建到第 {} 章", i));
@@ -1350,11 +1504,19 @@ pub fn novel_timeline_rebuild(
             okn += 1;
         } else if !msg.is_empty() {
             fails.push(format!("第{}章：{}", no, msg));
+            for e in &old_events {
+                if v_i64(e.get("chapter")) == no
+                    && e.get("status").and_then(Value::as_str) != Some("planned")
+                {
+                    keep_failed.push(e.clone());
+                }
+            }
         }
     }
-    if !old_planned.is_empty() {
+    if !old_planned.is_empty() || !keep_failed.is_empty() {
         let mut tl = timeline_load(name);
         let mut evs = tl["events"].as_array().cloned().unwrap_or_default();
+        evs.extend(keep_failed);
         evs.extend(old_planned);
         tl["events"] = Value::Array(evs);
         let _ = timeline_save(name, &tl);
@@ -1476,6 +1638,39 @@ mod timeline_tests {
         assert_eq!(story_day_label(366), "第2年 第1天");
         assert_eq!(story_day_label(731), "第3年 第1天");
         assert_eq!(story_day_label(3650000), "第10000年 第365天");
+    }
+
+    #[test]
+    fn 时间校验解析只认有效时段() {
+        assert_eq!(
+            parse_review_period("时间推进=1\n时段=清晨").as_deref(),
+            Some("清晨")
+        );
+        assert_eq!(parse_review_period("时段：夜里").as_deref(), Some("夜里"));
+        assert!(parse_review_period("时段=3").is_none());
+        assert!(parse_review_period("时段=").is_none());
+    }
+
+    #[test]
+    fn 缺时段或数字时段会被模型校验打回() {
+        let bad_missing = parse_timeline_nodes(
+            "时间推进=0\n故事日=第2天｜时段=｜场次=1｜地点=车内｜人物=甲｜事件=甲开车｜状态变化=无",
+            14,
+        )
+        .0;
+        assert!(validate_node_times(&bad_missing).is_some());
+        let bad_num = parse_timeline_nodes(
+            "故事日=第2天｜时段=3｜场次=1｜地点=车内｜人物=甲｜事件=甲开车｜状态变化=无",
+            14,
+        )
+        .0;
+        assert!(validate_node_times(&bad_num).is_some());
+        let good = parse_timeline_nodes(
+            "故事日=第3天｜时段=上午｜场次=1｜地点=车内｜人物=甲｜事件=甲开车｜状态变化=无",
+            14,
+        )
+        .0;
+        assert!(validate_node_times(&good).is_none());
     }
 
     #[test]
