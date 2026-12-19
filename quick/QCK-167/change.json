@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-167",
+  "title": "导入人物表与时间线内部异常自动容错不中断导入",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-19T08:55:31+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-19T08:55:37+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-19T08:55:38+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-19T08:55:38+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "7a9c73449dcdc0faf49bdc89cd5e9c585ff2aa490036db0442737d9766a3aad2",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 内部异常应自动修复而不是只报失败",
+        "at": "2026-12-19T08:55:38+00:00",
+        "snapshot": "approvals/v0.1-7a9c73449dcdc0faf49bdc89cd5e9c585ff2aa490036db0442737d9766a3aad2.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-19T08:55:38+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-167",
+        "version": "v0.1",
+        "spec_hash": "7a9c73449dcdc0faf49bdc89cd5e9c585ff2aa490036db0442737d9766a3aad2"
+      }
+    },
+    {
+      "at": "2026-12-19T08:55:39+00:00",
+      "action": "seal-plan",
+      "detail": "364a0dc6f4f6354dbafc6096a49c90c8459a91d61d04a0e7b92bde4a349a72f6"
+    },
+    {
+      "at": "2026-12-19T08:55:39+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-19T08:55:39+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-19T08:55:42+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-19T08:55:43+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-19T08:55:44+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-19T08:55:44+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收：导入后处理自动容错通过",
+        "baseline": {
+          "change": "QCK-167",
+          "version": "v0.1",
+          "spec_hash": "7a9c73449dcdc0faf49bdc89cd5e9c585ff2aa490036db0442737d9766a3aad2"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "7a9c73449dcdc0faf49bdc89cd5e9c585ff2aa490036db0442737d9766a3aad2",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 内部异常应自动修复而不是只报失败",
+    "at": "2026-12-19T08:55:38+00:00",
+    "snapshot": "approvals/v0.1-7a9c73449dcdc0faf49bdc89cd5e9c585ff2aa490036db0442737d9766a3aad2.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "364a0dc6f4f6354dbafc6096a49c90c8459a91d61d04a0e7b92bde4a349a72f6",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-19T08:55:44+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收：导入后处理自动容错通过",
+    "baseline": {
+      "change": "QCK-167",
+      "version": "v0.1",
+      "spec_hash": "7a9c73449dcdc0faf49bdc89cd5e9c585ff2aa490036db0442737d9766a3aad2"
+    }
+  }
+}

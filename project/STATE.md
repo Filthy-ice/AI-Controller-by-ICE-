@@ -175,3 +175,4 @@
 | [QCK-164](../quick/QCK-164/spec.md) | v0.1 | ACCEPTED | 章节计划自动分批续排与托管分段写入工具 |
 | [QCK-165](../quick/QCK-165/spec.md) | v0.1 | ACCEPTED | 修复导入人物关系全角括号崩溃、测试日志污染与失败阶段显示 |
 | [QCK-166](../quick/QCK-166/spec.md) | v0.1 | ACCEPTED | 日志统一加本地时间戳（活动/软件/引擎/外部进程日志） |
+| [QCK-167](../quick/QCK-167/spec.md) | v0.1 | ACCEPTED | 导入人物表与时间线内部异常自动容错不中断导入 |

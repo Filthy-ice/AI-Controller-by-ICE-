@@ -1,0 +1,21 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "导入人物表和时间线内部异常自动容错",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-167",
+    "version": "v0.1",
+    "spec_hash": "7a9c73449dcdc0faf49bdc89cd5e9c585ff2aa490036db0442737d9766a3aad2"
+  }
+}

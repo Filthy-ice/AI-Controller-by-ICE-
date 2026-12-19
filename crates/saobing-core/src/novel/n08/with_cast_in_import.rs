@@ -1,6 +1,64 @@
 //! n08::with_cast_in_import
 use super::*;
 
+fn cast_panic_text(e: Box<dyn std::any::Any + Send>) -> String {
+    if let Some(s) = e.downcast_ref::<&str>() {
+        (*s).to_string()
+    } else if let Some(s) = e.downcast_ref::<String>() {
+        s.clone()
+    } else {
+        "未知内部错误".to_string()
+    }
+}
+
+/// 人物表后处理的单步容错：模型/软件内部异常不让整本导入失败，记一条说明后继续下一步。
+fn guarded_cast_step<F>(label: &str, f: F) -> (bool, String)
+where
+    F: FnOnce() -> (bool, String),
+{
+    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)) {
+        Ok(v) => v,
+        Err(e) => (
+            false,
+            format!(
+                "⚠ 人物关系表「{}」内部异常，软件已自动容错跳过该步并继续：{}",
+                label,
+                cast_panic_text(e)
+            ),
+        ),
+    }
+}
+
+fn _with_cast_in_import_guarded(
+    name: &str,
+    path: &str,
+    msg: String,
+    progress: &mut dyn FnMut(&str, f64),
+    stop: &dyn Fn() -> bool,
+    genre: &str,
+) -> String {
+    let base_msg = msg.clone();
+    let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        _with_cast_in_import(name, path, msg, &mut *progress, stop, genre)
+    }));
+    match res {
+        Ok(s) => s,
+        Err(e) => {
+            let why = cast_panic_text(e);
+            let line = format!(
+                "《{}》导入：人物关系表阶段内部异常，软件已自动容错继续完成导入：{}",
+                name, why
+            );
+            act_log("小说工坊", &line);
+            let warn = format!(
+                "{}\n⚠ 人物关系表阶段内部异常，软件已自动容错继续完成导入：{}；关系表可在导入后再点「清洗」补一次",
+                base_msg, why
+            );
+            _timeline_import_tail(name, warn, progress, stop)
+        }
+    }
+}
+
 // ---------------------------------------------------------------- 8510
 
 /// 旧版 `novel_import` 里的嵌套 `_with_cast`：导入完顺手把人物表接上。
@@ -55,75 +113,87 @@ pub(super) fn _with_cast_in_import(
         let pt = cur_port();
         if pt != 0 {
             progress("人物关系表：正在用人物状态卡对账关系和档案…", 0.80);
-            let (_, rmsg) = crate::cast::novel_cast_reconcile_card(
-                &novel_root(),
-                &style_root(),
-                name,
-                pt,
-                &cur_model(),
-            );
+            let (_, rmsg) = guarded_cast_step("用人物状态卡对账关系", || {
+                crate::cast::novel_cast_reconcile_card(
+                    &novel_root(),
+                    &style_root(),
+                    name,
+                    pt,
+                    &cur_model(),
+                )
+            });
             if !rmsg.is_empty() {
                 notes.push(rmsg);
             }
             progress("人物关系表：正在按原文补缺失关系…", 0.83);
-            let (_, fmsg) = crate::cast::novel_cast_fill_relations(
-                &novel_root(),
-                &style_root(),
-                name,
-                pt,
-                &cur_model(),
-            );
+            let (_, fmsg) = guarded_cast_step("按原文补缺失关系", || {
+                crate::cast::novel_cast_fill_relations(
+                    &novel_root(),
+                    &style_root(),
+                    name,
+                    pt,
+                    &cur_model(),
+                )
+            });
             if !fmsg.is_empty() {
                 notes.push(fmsg);
             }
             progress("人物关系表：正在按状态卡/蓝图补全年龄性别…", 0.845);
             let mut pprog = |st: &str, pc: f64| progress(st, 0.845 + 0.01 * pc.clamp(0.0, 1.0));
-            let (_, pfmsg) = crate::cast::novel_cast_fill_profiles(
-                &novel_root(),
-                &style_root(),
-                name,
-                pt,
-                &cur_model(),
-                &mut pprog,
-            );
+            let (_, pfmsg) = guarded_cast_step("按状态卡/蓝图补全年龄性别", || {
+                crate::cast::novel_cast_fill_profiles(
+                    &novel_root(),
+                    &style_root(),
+                    name,
+                    pt,
+                    &cur_model(),
+                    &mut pprog,
+                )
+            });
             if !pfmsg.is_empty() {
                 notes.push(pfmsg);
             }
             progress("人物关系表：正在多轮完善关系和称呼（2 轮）…", 0.86);
             let mut rprog = |st: &str, pc: f64| progress(st, 0.86 + 0.09 * pc.clamp(0.0, 1.0));
-            let (_, rnmsg) = crate::cast::novel_cast_refine_p(
-                &novel_root(),
-                &style_root(),
-                name,
-                pt,
-                &cur_model(),
-                2,
-                &mut rprog,
-            );
+            let (_, rnmsg) = guarded_cast_step("多轮完善关系和称呼", || {
+                crate::cast::novel_cast_refine_p(
+                    &novel_root(),
+                    &style_root(),
+                    name,
+                    pt,
+                    &cur_model(),
+                    2,
+                    &mut rprog,
+                )
+            });
             if !rnmsg.is_empty() {
                 notes.push(rnmsg);
             }
             progress("人物关系表：正在核对关系里的称呼…", 0.96);
-            let (_, amsg) = crate::cast::novel_cast_fill_calls(
-                &novel_root(),
-                &style_root(),
-                name,
-                pt,
-                &cur_model(),
-            );
+            let (_, amsg) = guarded_cast_step("核对关系里的称呼", || {
+                crate::cast::novel_cast_fill_calls(
+                    &novel_root(),
+                    &style_root(),
+                    name,
+                    pt,
+                    &cur_model(),
+                )
+            });
             if !amsg.is_empty() {
                 notes.push(amsg);
             }
             progress("人物关系表：正在自动补全空称呼…", 0.97);
             let mut iprog = |st: &str, pc: f64| progress(st, 0.97 + 0.025 * pc.clamp(0.0, 1.0));
-            let (_, imsg) = crate::cast::novel_cast_infer_calls(
-                &novel_root(),
-                &style_root(),
-                name,
-                pt,
-                &cur_model(),
-                &mut iprog,
-            );
+            let (_, imsg) = guarded_cast_step("自动补全空称呼", || {
+                crate::cast::novel_cast_infer_calls(
+                    &novel_root(),
+                    &style_root(),
+                    name,
+                    pt,
+                    &cur_model(),
+                    &mut iprog,
+                )
+            });
             if !imsg.is_empty() {
                 notes.push(imsg);
             }
@@ -152,15 +222,26 @@ pub(super) fn _with_cast_in_import(
             0.54 + 0.085 * 1.0f64.min(f),
         )
     };
-    let (cok, mut cmsg, _c) = style_cast_scan(
-        Path::new(&abspath(path)),
-        &mut adapt,
-        stop,
-        true,
-        true,
-        None,
-        genre.trim(),
-    );
+    let (cok, mut cmsg) = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        style_cast_scan(
+            Path::new(&abspath(path)),
+            &mut adapt,
+            stop,
+            true,
+            true,
+            None,
+            genre.trim(),
+        )
+    })) {
+        Ok((a, b, _)) => (a, b),
+        Err(e) => (
+            false,
+            format!(
+                "⚠ 建人物关系表内部异常，软件已自动容错继续：{}",
+                cast_panic_text(e)
+            ),
+        ),
+    };
     if cok {
         // 把人物状态卡里的性别补进人物表并落盘（novel_cast_load 只在内存补）
         if let (Some(a_opt), Some(c_opt)) =
@@ -174,75 +255,87 @@ pub(super) fn _with_cast_in_import(
         let pt = cur_port();
         if pt != 0 {
             progress("人物关系表：正在用人物状态卡对账关系…", 0.63);
-            let (_, rmsg) = crate::cast::novel_cast_reconcile_card(
-                &novel_root(),
-                &style_root(),
-                name,
-                pt,
-                &cur_model(),
-            );
+            let (_, rmsg) = guarded_cast_step("用人物状态卡对账关系", || {
+                crate::cast::novel_cast_reconcile_card(
+                    &novel_root(),
+                    &style_root(),
+                    name,
+                    pt,
+                    &cur_model(),
+                )
+            });
             if !rmsg.is_empty() {
                 cmsg = format!("{}；卡对账：{}", cmsg, rmsg);
             }
             progress("人物关系表：正在按原文补缺失关系…", 0.67);
-            let (_, fmsg) = crate::cast::novel_cast_fill_relations(
-                &novel_root(),
-                &style_root(),
-                name,
-                pt,
-                &cur_model(),
-            );
+            let (_, fmsg) = guarded_cast_step("按原文补缺失关系", || {
+                crate::cast::novel_cast_fill_relations(
+                    &novel_root(),
+                    &style_root(),
+                    name,
+                    pt,
+                    &cur_model(),
+                )
+            });
             if !fmsg.is_empty() {
                 cmsg = format!("{}；{}", cmsg, fmsg);
             }
             progress("人物关系表：正在按状态卡/蓝图补全年龄性别…", 0.685);
             let mut pprog = |st: &str, pc: f64| progress(st, 0.685 + 0.02 * pc.clamp(0.0, 1.0));
-            let (_, pfmsg) = crate::cast::novel_cast_fill_profiles(
-                &novel_root(),
-                &style_root(),
-                name,
-                pt,
-                &cur_model(),
-                &mut pprog,
-            );
+            let (_, pfmsg) = guarded_cast_step("按状态卡/蓝图补全年龄性别", || {
+                crate::cast::novel_cast_fill_profiles(
+                    &novel_root(),
+                    &style_root(),
+                    name,
+                    pt,
+                    &cur_model(),
+                    &mut pprog,
+                )
+            });
             if !pfmsg.is_empty() {
                 cmsg = format!("{}；{}", cmsg, pfmsg);
             }
             progress("人物关系表：正在多轮完善关系和称呼（2 轮）…", 0.71);
             let mut rprog = |st: &str, pc: f64| progress(st, 0.71 + 0.22 * pc.clamp(0.0, 1.0));
-            let (_, rnmsg) = crate::cast::novel_cast_refine_p(
-                &novel_root(),
-                &style_root(),
-                name,
-                pt,
-                &cur_model(),
-                2,
-                &mut rprog,
-            );
+            let (_, rnmsg) = guarded_cast_step("多轮完善关系和称呼", || {
+                crate::cast::novel_cast_refine_p(
+                    &novel_root(),
+                    &style_root(),
+                    name,
+                    pt,
+                    &cur_model(),
+                    2,
+                    &mut rprog,
+                )
+            });
             if !rnmsg.is_empty() {
                 cmsg = format!("{}；{}", cmsg, rnmsg);
             }
             progress("人物关系表：正在核对关系里的称呼…", 0.94);
-            let (_, amsg) = crate::cast::novel_cast_fill_calls(
-                &novel_root(),
-                &style_root(),
-                name,
-                pt,
-                &cur_model(),
-            );
+            let (_, amsg) = guarded_cast_step("核对关系里的称呼", || {
+                crate::cast::novel_cast_fill_calls(
+                    &novel_root(),
+                    &style_root(),
+                    name,
+                    pt,
+                    &cur_model(),
+                )
+            });
             if !amsg.is_empty() {
                 cmsg = format!("{}；{}", cmsg, amsg);
             }
             progress("人物关系表：正在自动补全空称呼…", 0.945);
             let mut iprog = |st: &str, pc: f64| progress(st, 0.945 + 0.035 * pc.clamp(0.0, 1.0));
-            let (_, imsg) = crate::cast::novel_cast_infer_calls(
-                &novel_root(),
-                &style_root(),
-                name,
-                pt,
-                &cur_model(),
-                &mut iprog,
-            );
+            let (_, imsg) = guarded_cast_step("自动补全空称呼", || {
+                crate::cast::novel_cast_infer_calls(
+                    &novel_root(),
+                    &style_root(),
+                    name,
+                    pt,
+                    &cur_model(),
+                    &mut iprog,
+                )
+            });
             if !imsg.is_empty() {
                 cmsg = format!("{}；{}", cmsg, imsg);
             }
@@ -289,7 +382,18 @@ pub(super) fn _timeline_import_tail(
             0.985 + 0.01 * pc.clamp(0.0, 1.0),
         );
     };
-    let (ok, m) = novel_timeline_rebuild(name, &mut p2, stop);
+    let (ok, m) = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        novel_timeline_rebuild(name, &mut p2, stop)
+    })) {
+        Ok(v) => v,
+        Err(e) => (
+            false,
+            format!(
+                "⚠ 时间线阶段内部异常，软件已自动容错继续：{}",
+                cast_panic_text(e)
+            ),
+        ),
+    };
     if ok {
         format!("{}\n时间线：{}", msg, m)
     } else {
@@ -525,7 +629,7 @@ pub fn novel_import(
             },
             style_msg
         );
-        let out_msg = _with_cast_in_import(&name, path, msg, progress, stop, genre);
+        let out_msg = _with_cast_in_import_guarded(&name, path, msg, progress, stop, genre);
         let _ = std::fs::remove_file(d.join(".导入中"));
         return (true, out_msg);
     }
@@ -583,7 +687,7 @@ pub fn novel_import(
         if !sb_msg.is_empty() {
             msg0.push_str(&format!("\n场景表：{}", sb_msg));
         }
-        let out_msg = _with_cast_in_import(&name, path, msg0, progress, stop, genre);
+        let out_msg = _with_cast_in_import_guarded(&name, path, msg0, progress, stop, genre);
         let _ = std::fs::remove_file(d.join(".导入中"));
         return (true, out_msg);
     }
@@ -624,7 +728,20 @@ pub fn novel_import(
         msg,
         style_msg
     );
-    let out_msg = _with_cast_in_import(&name, path, msg0, progress, stop, genre);
+    let out_msg = _with_cast_in_import_guarded(&name, path, msg0, progress, stop, genre);
     let _ = std::fs::remove_file(d.join(".导入中"));
     (true, out_msg)
+}
+
+#[cfg(test)]
+mod guard_tests {
+    use super::*;
+
+    #[test]
+    fn cast_step_panic_is_caught_and_returns_note() {
+        let (ok, msg) = guarded_cast_step("测试步骤", || panic!("boom"));
+        assert!(!ok);
+        assert!(msg.contains("内部异常"), "{msg}");
+        assert!(msg.contains("boom"), "{msg}");
+    }
 }
