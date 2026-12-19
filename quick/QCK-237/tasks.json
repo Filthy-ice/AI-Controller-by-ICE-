@@ -1,0 +1,21 @@
+{
+  "baseline": {
+    "change": "QCK-237",
+    "version": "v0.1",
+    "spec_hash": "d1617d19218bac6878cd56c6a306de1d1af7a87469bf350edf26acd19ed692af"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "原生弹窗初始定位改为主窗口几何中心并保留可拖动与置顶焦点",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/main.rs"
+      ]
+    }
+  ]
+}

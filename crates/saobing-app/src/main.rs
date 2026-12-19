@@ -34,22 +34,25 @@ fn cur_dialog_label() -> Option<String> {
         .and_then(|g| g.as_ref().map(|s| s.label.clone()))
 }
 
-/// 把弹框放到主窗口所在显示器的屏幕中心。
-/// Wayland/XWayland 下 `outer_position()` 常拿不到全局坐标（返 (0,0)），故不再以主窗口位置为基准；
-/// 绝对定位仍可能被合成器忽略，最后再 `center()` 相对当前显示器兜一次，父窗 transient 关系保留。
-fn place_dialog_on_screen(app: &tauri::AppHandle, w: &tauri::WebviewWindow, fallback: (f64, f64)) {
+/// 把弹框放到主窗口的几何中心（用户要求的基准），主窗位置/尺寸不可得时回退主窗所在显示器中心。
+/// 会话环境 GDK_BACKEND=x11（XWayland），绝对定位可用；`set_position` 成功后不再调 `center()`，
+/// 避免覆盖成屏幕中心。父窗 transient 关系与置顶保留，弹窗仍可拖动。
+fn place_dialog_over_main(app: &tauri::AppHandle, w: &tauri::WebviewWindow, fallback: (f64, f64)) {
     let main = app.get_webview_window("main");
-    let monitor = main
-        .as_ref()
-        .and_then(|m| m.current_monitor().ok().flatten())
-        .or_else(|| w.current_monitor().ok().flatten());
-    let Some(mon) = monitor else {
+    let Some(main) = main else {
         let _ = w.center();
         return;
     };
-    let mp = mon.position();
-    let ms = mon.size();
-    let scale = mon.scale_factor().max(1.0);
+    let main_monitor = main.current_monitor().ok().flatten();
+    let scale = match main_monitor.as_ref() {
+        Some(m) => m.scale_factor().max(1.0),
+        None => w
+            .current_monitor()
+            .ok()
+            .flatten()
+            .map(|m| m.scale_factor().max(1.0))
+            .unwrap_or(1.0),
+    };
     // 窗口尚未 realize 时 outer_size 可能是 0，用 dialog_open 的逻辑尺寸换算成物理像素兜底
     let dsize = w
         .outer_size()
@@ -61,14 +64,35 @@ fn place_dialog_on_screen(app: &tauri::AppHandle, w: &tauri::WebviewWindow, fall
                 (fallback.1 * scale).round().max(1.0) as u32,
             )
         });
-    let min_x = mp.x;
-    let min_y = mp.y;
-    let max_x = (mp.x + ms.width as i32 - dsize.width as i32).max(min_x);
-    let max_y = (mp.y + ms.height as i32 - dsize.height as i32).max(min_y);
-    let x = (mp.x + (ms.width as i64 - dsize.width as i64) as i32 / 2).clamp(min_x, max_x);
-    let y = (mp.y + (ms.height as i64 - dsize.height as i64) as i32 / 2).clamp(min_y, max_y);
+    if let (Ok(mpos), Ok(msize)) = (main.outer_position(), main.outer_size()) {
+        if msize.width > 0 && msize.height > 0 {
+            let mut x = mpos.x + (msize.width as i32 - dsize.width as i32) / 2;
+            let mut y = mpos.y + (msize.height as i32 - dsize.height as i32) / 2;
+            // clamp 只是防出屏（下界=显示器原点，上界=显示器尺寸−弹窗尺寸），不改变“主窗中心”基准
+            if let Some(mon) = main_monitor.as_ref() {
+                let mp = mon.position();
+                let ms = mon.size();
+                let min_x = mp.x;
+                let min_y = mp.y;
+                let max_x = (mp.x + ms.width as i32 - dsize.width as i32).max(min_x);
+                let max_y = (mp.y + ms.height as i32 - dsize.height as i32).max(min_y);
+                x = x.clamp(min_x, max_x);
+                y = y.clamp(min_y, max_y);
+            }
+            let _ = w.set_position(tauri::PhysicalPosition::new(x, y));
+            return;
+        }
+    }
+    // 回退：主窗所在显示器中心；再拿不到用弹窗自身显示器；都没有则 center() 兜底
+    let Some(mon) = main_monitor.or_else(|| w.current_monitor().ok().flatten()) else {
+        let _ = w.center();
+        return;
+    };
+    let mp = mon.position();
+    let ms = mon.size();
+    let x = mp.x + (ms.width as i32 - dsize.width as i32) / 2;
+    let y = mp.y + (ms.height as i32 - dsize.height as i32) / 2;
     let _ = w.set_position(tauri::PhysicalPosition::new(x, y));
-    let _ = w.center();
 }
 
 fn dialog_cmd(app: &tauri::AppHandle, name: &str, p: serde_json::Value) -> serde_json::Value {
@@ -155,10 +179,10 @@ fn dialog_cmd(app: &tauri::AppHandle, name: &str, p: serde_json::Value) -> serde
             match built {
                 Ok(w) => {
                     let fallback = (width, height);
-                    // show 前先按兜底尺寸定位一次，避免闪现角落；show 后已 realize 再精确定位一次
-                    place_dialog_on_screen(app, &w, fallback);
+                    // show 前先按兜底尺寸定位到主窗中心一次，避免闪现角落；show 后已 realize 再精确定位一次
+                    place_dialog_over_main(app, &w, fallback);
                     let _ = w.show();
-                    place_dialog_on_screen(app, &w, fallback);
+                    place_dialog_over_main(app, &w, fallback);
                     let _ = w.set_icon(window_icon());
                     #[cfg(target_os = "linux")]
                     {
