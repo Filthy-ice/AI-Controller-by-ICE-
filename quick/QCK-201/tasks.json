@@ -1,0 +1,22 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "蓝图只保留章节阶段并优先按章节阶段拆卷",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs",
+        "crates/saobing-core/src/novel/n06/plan_volume.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-201",
+    "version": "v0.1",
+    "spec_hash": "f52d2589fd2947c63befe4c75c73abc4b04609c98996dd8dc46ebb2e808872d0"
+  }
+}

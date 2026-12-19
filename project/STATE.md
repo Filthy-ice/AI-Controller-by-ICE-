@@ -209,3 +209,4 @@
 | [QCK-198](../quick/QCK-198/spec.md) | v0.1 | ACCEPTED | 导入流程结果缓存复用 |
 | [QCK-199](../quick/QCK-199/spec.md) | v0.1 | ACCEPTED | 蓝图关键阶段章号范围直接拆卷回退 |
 | [QCK-200](../quick/QCK-200/spec.md) | v0.1 | ACCEPTED | 移除蓝图固定格式解析改由模型拆分并分段注入 |
+| [QCK-201](../quick/QCK-201/spec.md) | v0.1 | ACCEPTED | 蓝图只保留章节阶段并按章节阶段优先拆卷 |
