@@ -205,3 +205,4 @@
 | [QCK-194](../quick/QCK-194/spec.md) | v0.1 | ACCEPTED | 强制采用作者明确分卷范围并按卷校验事件归属 |
 | [QCK-195](../quick/QCK-195/spec.md) | v0.1 | ACCEPTED | 开书写续写规划的按卷录入与自由文本卷解析 |
 | [QCK-196](../quick/QCK-196/spec.md) | v0.1 | ACCEPTED | 全计划时间线年龄与重复事件复核 |
+| [QCK-197](../quick/QCK-197/spec.md) | v0.1 | ACCEPTED | 分卷只从续写蓝图拆分注入而非拆作者想法 |

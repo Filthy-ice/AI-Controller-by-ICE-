@@ -589,32 +589,11 @@ function confirmDeleteBox(title, msg) {
   ], { width: 560, height: 310 });
 }
 
-function planIdeaHtml(mode) {
-  const prefix = mode === 'create' ? '新书' : '续写';
-  return `<div class="plan-idea" data-prefix="${prefix}">
-    <div class="pi-tabs">
-      <label class="pi-tab"><input type="radio" name="pi_mode" value="text" checked><span>直接写想法 / 规划</span></label>
-      <label class="pi-tab"><input type="radio" name="pi_mode" value="volumes"><span>按卷填写</span></label>
-    </div>
-    <div class="pi-pane" data-pane="text">
-      <label class="mf"><span>续写想法 / 剧情规划（可整段写；如果写到分卷，先生成时会让模型按你的卷拆分并注入）</span>
-        <textarea id="pi_idea" rows="5" placeholder="想怎么写就怎么写；生成前会先给你确认续写蓝图"></textarea></label>
-    </div>
-    <div class="pi-pane hidden" data-pane="volumes">
-      <div class="pi-hint">每行写一卷，行首自动标「${prefix}第X卷」；章号范围可留空，由模型按总章数安排。</div>
-      <div id="pi_vols"></div>
-      <button type="button" class="btn-ghost pi-add" id="pi_add">＋ 添加卷</button>
-    </div>
-    <input type="hidden" id="mf_idea" value="">
-  </div>`;
-}
-
 function formBox(title, fields) {
   const singleText = fields.length === 1 && fields[0].type === 'textarea';
   const html = fields
     .map((f) => {
       const id = 'mf_' + f.key;
-      if (f.type === 'plan_idea') return planIdeaHtml(f.mode || 'import');
       if (f.type === 'textarea')
         return `<label class="mf${singleText ? ' fill-edit' : ''}"><span>${esc(f.label)}</span><textarea id="${id}" rows="${f.rows || 4}" placeholder="${esc(f.placeholder || '')}">${esc(f.value || '')}</textarea></label>`;
       if (f.type === 'check')
@@ -632,16 +611,15 @@ function formBox(title, fields) {
       return `<label class="mf"><span>${esc(f.label)}</span><input id="${id}" type="${f.type || 'text'}" value="${esc(f.value || '')}" placeholder="${esc(f.placeholder || '')}"></label>`;
     })
     .join('');
-  const hasTextarea = fields.some((f) => f.type === 'textarea' || f.type === 'plan_idea');
-  const hasPlanIdea = fields.some((f) => f.type === 'plan_idea');
+  const hasTextarea = fields.some((f) => f.type === 'textarea');
   const rows = singleText ? Math.max(6, Number(fields[0].rows || 16)) : 0;
   const height = singleText
     ? Math.max(360, Math.min(800, 240 + rows * 22))
-    : Math.min(820, 260 + fields.length * 64 + (hasTextarea ? 140 : 0) + (hasPlanIdea ? 120 : 0));
+    : Math.min(760, 260 + fields.length * 64 + (hasTextarea ? 140 : 0));
   return modal(title, html, [
     { label: '取消', value: null, cls: 'btn-ghost' },
     { label: '确定', cls: 'btn-primary', collectKind: 'mf' },
-  ], { width: hasPlanIdea ? 840 : 760, height, script: hasPlanIdea ? 'plan_idea' : '' });
+  ], { width: 760, height });
 }
 
 function renderNav() {
@@ -2915,7 +2893,7 @@ async function onNvNewImport(act) {
       { key: 'genre', label: '类型', placeholder: '都市 / 玄幻 / 家长里短…' },
       { key: 'plan_total', label: '计划总章数（打算多少章完结，留空＝模型按类型定；超过 300 章按大书分卷分段规划）', type: 'number', value: '' },
       { key: 'requirements', label: '必须遵守的要求（作者硬性规定：人物之后的性格走向、禁止出现的人物/关系/情节等；蓝图、章节计划、写章、改章全程都会注入，留空＝不额外指定）', type: 'textarea', rows: 4 },
-      { key: 'idea', type: 'plan_idea', mode: 'create' },
+      { key: 'idea', label: '点子 / 想要什么故事（随便写；模型会补全成续写蓝图，生成前给你确认；之后按蓝图拆分卷/段交给计划模型，可跳过）', type: 'textarea', rows: 4 },
     ]);
     if (!f || !f.name) return;
     const planTotal = parseInt(String(f.plan_total || '').trim(), 10);
@@ -2939,7 +2917,7 @@ async function onNvNewImport(act) {
       { key: 'path', label: '已选文本文件', value: pick.path },
       { key: 'name', label: '书名（留空=取文件名）', value: base },
       { key: 'genre', label: '类型（可选）' },
-      { key: 'idea', type: 'plan_idea', mode: 'import' },
+      { key: 'idea', label: '续写想法（随便写你的想法和规划，可留空；模型会结合原书补全成续写蓝图，生成前给你确认；之后按蓝图拆分卷/段交给计划模型，可跳过）', type: 'textarea', rows: 4 },
       { key: 'requirements', label: '必须遵守的要求（作者硬性规定：人物之后的性格走向、禁止出现的人物/关系/情节等；蓝图、章节计划、写章、改章全程都会注入，留空＝不额外指定）', type: 'textarea', rows: 4 },
       { key: 'memory', label: '导入时让模型逐章读一遍（推荐）', type: 'check', value: true },
       { key: 'cont', label: '导入后 AI 规划后续（由模型判断是否已完结；已完结就不排后续；不勾＝只反推已有记忆，大纲以后手动补）', type: 'check', value: true },

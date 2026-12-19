@@ -22,14 +22,14 @@ pub fn normalize_author_volumes_by_model(
     }
     let start = floor_no + 1;
     let q = format!(
-        "你是小说续写计划的分卷解析员。请从【作者续写规划/想法】中解析并整理出分卷划分，只输出 JSON，第一个字符就得是 {{。\n\
+        "你是小说续写计划的分卷解析员。请从【续写蓝图】中解析并整理出分卷划分，只输出 JSON，第一个字符就得是 {{。\n\
 规则：\n\
-1. 作者已写明的卷数、卷号、卷名、章号范围和每卷内容必须原样保留，不得增删改卷数或改范围；\n\
-2. 作者写了每卷内容但没写章号范围时，按作者卷顺序和续写范围第{}到第{}章合理分配连续、不重叠、不断档的起止章，并完整覆盖第{}到第{}章；\n\
-3. 作者只写了零散想法、没有明确分卷时，按内容的自然阶段整理为分卷并完整覆盖第{}到第{}章；\n\
-4. 每卷内容保留作者原意和原话要点，不要编造成别的剧情；\n\
+1. 蓝图已写明的分卷卷数、卷号、章号范围和每卷内容必须原样保留，不得增删改卷数或改范围；\n\
+2. 蓝图写了关键阶段/每卷内容但没写分卷章号范围时，按蓝图阶段顺序和续写范围第{}到第{}章合理分配连续、不重叠、不断档的起止章，并完整覆盖第{}到第{}章；\n\
+3. 蓝图没有明确分卷时，按关键阶段的自然分段整理为分卷并完整覆盖第{}到第{}章；\n\
+4. 每卷内容保留蓝图的原意和要点，不要编造成别的剧情；\n\
 5. 只输出 JSON：{{\"卷\":[{{\"起\":{}, \"止\":{}, \"内容\":\"\"}}]}}；不要解释，JSON 外不要有任何字。\n\n\
-【作者续写规划/想法】\n{}",
+【续写蓝图】\n{}",
         start, total, start, total, start, total, start, total, text
     );
     let sys = "你是小说续写计划的分卷解析员。只输出分卷 JSON，不写解释、不写正文。";
@@ -223,6 +223,7 @@ fn is_blueprint_section_after_stage(t: &str) -> bool {
         "结局",
         "时间跨度",
         "重要人物成长",
+        "分卷",
         "【",
     ]
     .iter()
@@ -284,14 +285,29 @@ pub fn blueprint_branch_text(blueprint: &str, start: u64, end: u64) -> String {
     if picked.is_empty() {
         return bp.to_string();
     }
+    let keep_other = |line: &str| {
+        if stage_text_overlaps(line, 0, u64::MAX) {
+            stage_text_overlaps(line, start, end)
+        } else {
+            true
+        }
+    };
     let mut out: Vec<String> = Vec::new();
-    out.extend(lines[..stage_i].iter().map(|x| x.to_string()));
+    for x in &lines[..stage_i] {
+        if keep_other(x) {
+            out.push((*x).to_string());
+        }
+    }
     out.push(format!(
         "关键阶段（仅注入与第 {}-{} 章重叠的本卷分支）：",
         start, end
     ));
     out.push(picked.join("\n"));
-    out.extend(lines[stage_end..].iter().map(|x| x.to_string()));
+    for x in &lines[stage_end..] {
+        if keep_other(x) {
+            out.push((*x).to_string());
+        }
+    }
     out.join("\n").trim().to_string()
 }
 
@@ -367,18 +383,9 @@ pub fn parse_volume_count_hint(text: &str) -> Option<u64> {
     None
 }
 
-fn planning_hint_text(name: &str, blueprint: &str) -> String {
-    let meta = novel_meta(name);
-    let mut out = blueprint.to_string();
-    for key in ["author_idea", "idea"] {
-        if let Some(v) = meta.get(key).and_then(Value::as_str) {
-            if !v.trim().is_empty() {
-                out.push('\n');
-                out.push_str(v);
-            }
-        }
-    }
-    out
+fn planning_hint_text(_name: &str, blueprint: &str) -> String {
+    // 分卷只从已经生成/确认的续写蓝图里解析或拆分；作者原始想法只作为生成蓝图的输入，不再直接拆成卷。
+    blueprint.trim().to_string()
 }
 
 fn volume_breaks_stage(vols: &[PlanVol], ranges: &[(u64, u64)]) -> Option<String> {
@@ -599,7 +606,6 @@ pub fn ensure_volumes_in_block(
     let mut explicit = parse_author_volumes(&hint, total);
     if floor_no < total
         && (explicit.is_empty() || volumes_covered_end(&explicit, start, total) < total)
-        && hint.contains('卷')
     {
         if let Some(vs) = normalize_author_volumes_by_model(&hint, total, floor_no) {
             explicit = vs;
