@@ -1,0 +1,21 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "草稿直接嵌入草稿框",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-229",
+    "version": "v0.1",
+    "spec_hash": "44ff83fc3a6dd2ecc06bb59831937ad4e0a2cf7898b041c90afbee3ae1656a00"
+  }
+}

@@ -237,3 +237,4 @@
 | [QCK-226](../quick/QCK-226/spec.md) | v0.1 | ACCEPTED | 验收清单不再混入跨章问答与其他章节点 |
 | [QCK-227](../quick/QCK-227/spec.md) | v0.1 | ACCEPTED | 写章直接出草稿并按两轮问题流程处理 |
 | [QCK-228](../quick/QCK-228/spec.md) | v0.1 | ACCEPTED | 验收清单只核对本章计划和要求 |
+| [QCK-229](../quick/QCK-229/spec.md) | v0.1 | ACCEPTED | 草稿弹框直接嵌入草稿文本确保显示 |
