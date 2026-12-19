@@ -124,45 +124,13 @@ pub fn novel_card_items(name: &str, n: i64) -> Vec<Value> {
         );
         out.extend(cast_kin_dangling(&state_txt, &cast_v));
     }
-    // 物品/资源与时间线：这两节在「其他.md」里，和人物状态一样是已经写定的事实。
-    // 不把整节塞进检查点：只取最近几条，要求模型按卡核对，别让一张卡挤掉作者要求。
-    let other_txt = _read(&d.join("其他.md"));
-    let strip_re = Regex::new(r"^\s*[-*·、]\s*").unwrap();
-    let chap_re = Regex::new(r"第\s*(\d+)\s*章").unwrap();
-    for key in ["物品与资源", "时间线"] {
-        let sec = plot_section(&other_txt, key);
-        let mut lines: Vec<String> = sec
-            .split('\n')
-            .filter(|x| !x.trim().is_empty())
-            .map(|x| strip_re.replace(x, "").trim().to_string())
-            .collect();
-        lines.retain(|x| !matches!(x.as_str(), "（没有）" | "（空的）" | "（暂无）"));
-        if key == "时间线" {
-            // 只保留已经写完的旧章记录，避免把当前章/后续章误当成旧历史。
-            lines.retain(|x| {
-                chap_re
-                    .captures(x)
-                    .and_then(|c| c.get(1))
-                    .and_then(|m| m.as_str().parse::<i64>().ok())
-                    .map(|no| no < n)
-                    .unwrap_or(true)
-            });
-        }
-        if !lines.is_empty() {
-            let tail: Vec<String> = lines[lines.len().saturating_sub(4)..].to_vec();
-            let text = if key == "时间线" {
-                format!(
-                    "【旧章时间线·只防倒退】{}。核对口径：这些是前面章节已经发生的时间/地点记录，不是本章要重写的场景，也不要求本章沿用这些时间地点；本章推进到新时间、新地点、新场景都正常，只有时间倒回更早、重复已发生的旧事或与已发生事实矛盾才算违反。",
-                    tail.join("；")
-                )
-            } else {
-                format!(
-                    "【旧章物品与资源·只防倒退】{}。核对口径：这些是前面章节已经写定的事实，不是要求本章重写或照搬；本章正常使用/消耗/新增物品正常，只有凭空恢复已丢/已用/送人的物品或和旧事实矛盾才算违反。",
-                    tail.join("；")
-                )
-            };
-            out.push(text);
-        }
+    // 校验清单只放通用连续性约束，不把「其他.md」里其他章节的具体时间线/物品行抄进来，
+    // 避免本章校验规则里出现别的章节内容；跨章细节由写后事实复核携带人物状态卡和上一章结尾核对。
+    if !out.is_empty() {
+        out.push(
+            "前面已经写过的章节发生过的事件、时间线、物品/资源状态、人物关系等既定事实不能倒退、重复发生或凭空恢复；本章只按本章计划和本章要求验收，不要求重写、照搬或核对其他章节的内容"
+                .to_string(),
+        );
     }
     // 不再过 novel_req_items 的标点切分：接点整段能切出 8 条碎句（实测），
     // 人名行更是被顿号切成"小夏"这种 2 字碎片直接丢掉——那样记忆卡这两条反而把
