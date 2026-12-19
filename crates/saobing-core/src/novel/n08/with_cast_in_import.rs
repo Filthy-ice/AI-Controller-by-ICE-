@@ -513,6 +513,7 @@ pub fn novel_import(
     styleprofile: bool,
     style_cb: Option<StyleCb>,
     requirements: &str,
+    allow_same_day: bool,
 ) -> (bool, String) {
     if !Path::new(path).is_file() {
         return (false, format!("没有 {} 这个文件", path));
@@ -667,6 +668,7 @@ pub fn novel_import(
         "src": abspath(path),
         "idea": format!("导入自 {}（{} 编码，{} 字，{} 章，按{}切）", base_name, enc, ch_len(&text), parts.len(), style_or),
         "author_idea": author_idea.trim(),
+        "allow_same_day_start": allow_same_day,
         "created": now_ts(),
         "history": []
     });

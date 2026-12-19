@@ -2457,7 +2457,6 @@ async function loadNovelDetail() {
   const pl = d.plan || {};
   const prow_win = prow_pack.total > prows.length ? ` · 显示第 ${(prow_pack.start || 0) + 1}–${(prow_pack.start || 0) + prows.length} / ${prow_pack.total} 行（长篇按进度滚动）` : '';
   $('nv-plan-note').textContent = `总章数 ${pl.total ?? '—'} · 已排到第 ${pl.planned_max ?? 0} 章 · 结局：${pl.ending || '—'}${prow_win}`;
-  if ($('nv-plan-same-day')) $('nv-plan-same-day').checked = !!pl.allow_same_day_start;
   $('nv-gap-warn').textContent = d.gap_warn || ((d.gap || []).length ? `有 ${d.gap.length} 章缺任务单` : '');
   $('nv-plan-text').value = d.outline_txt || '';
   if (!nvTimelineDirty || !nvTimeline) {
@@ -3010,11 +3009,12 @@ async function onNvNewImport(act) {
       { key: 'requirements', label: '必须遵守的要求（作者硬性规定：人物之后的性格走向、禁止出现的人物/关系/情节等；蓝图、章节计划、写章、改章全程都会注入，留空＝不额外指定）', type: 'textarea', rows: 4 },
       { key: 'memory', label: '导入时让模型逐章读一遍（推荐）', type: 'check', value: true },
       { key: 'cont', label: '导入后 AI 规划后续（由模型判断是否已完结；已完结就不排后续；不勾＝只反推已有记忆，大纲以后手动补）', type: 'check', value: true },
+      { key: 'allow_same_day', label: '首章计划允许与已写内容同一天（不勾＝衔接已写内容的第一个计划章节必须从次日或更晚开始；勾选＝由模型按剧情决定，可同一天也可更晚）', type: 'check', value: false },
       { key: 'styleprofile', label: '导入时先提取原文笔和原作者文风并生成优化版，弹窗对照编辑后选用（之后排大纲/写章都按它）', type: 'check', value: true },
     ]);
     if (!f || !f.path) return;
     const nm = f.name || f.path.split('/').pop().replace(/\.[^.]+$/, '');
-    const r = await call('novel_job', { kind: 'import', name: nm, args: { path: f.path, name: f.name, genre: f.genre, idea: f.idea || '', requirements: f.requirements || '', memory: f.memory, reread: f.memory, cont: f.cont, styleprofile: f.styleprofile, ...s } });
+    const r = await call('novel_job', { kind: 'import', name: nm, args: { path: f.path, name: f.name, genre: f.genre, idea: f.idea || '', requirements: f.requirements || '', memory: f.memory, reread: f.memory, cont: f.cont, allow_same_day: f.allow_same_day, styleprofile: f.styleprofile, ...s } });
     toast(r.msg, r.ok);
     listSelBook = nm;
     if (r.ok) {
@@ -4970,13 +4970,6 @@ document.querySelectorAll('[data-nvact]').forEach((b) => b.addEventListener('cli
 document.querySelectorAll('[data-nvcard]').forEach((b) => b.addEventListener('click', () => onNvCardAct(b.dataset.nvcard)));
 document.querySelectorAll('[data-nvch]').forEach((b) => b.addEventListener('click', () => onNvChAct(b.dataset.nvch)));
 document.querySelectorAll('[data-nvplan]').forEach((b) => b.addEventListener('click', () => onNvPlanAct(b.dataset.nvplan)));
-if ($('nv-plan-same-day')) $('nv-plan-same-day').addEventListener('change', async () => {
-  if (!curBook) return;
-  const allow = $('nv-plan-same-day').checked;
-  const r = await call('novel_sync', { op: 'plan_same_day_set', name: curBook, allow });
-  toast(r.msg, r.ok);
-  if (nvDetail && nvDetail.plan) nvDetail.plan.allow_same_day_start = allow;
-});
 document.querySelectorAll('[data-st]').forEach((b) => b.addEventListener('click', () => onStyleAct(b.dataset.st)));
 document.querySelectorAll('[data-cast]').forEach((b) => b.addEventListener('click', () => onCastAct(b.dataset.cast)));
 document.querySelectorAll('[data-castrow]').forEach((b) => b.addEventListener('click', () => onCastRowAct(b.dataset.castrow)));

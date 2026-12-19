@@ -284,7 +284,7 @@
           <div class="panel">
             <div class="panel-head"><h2>章节计划</h2><span id="nv-plan-note" class="hint"></span></div>
             <div class="btn-row wrap">
-              <button class="btn-ghost small" data-nvplan="view" title="以纯文本查看全部章节计划（只读）">看计划文本…</button>
+              <button class="ibtn ibtn-sm" data-nvplan="view" data-tip="查看全部章节计划文本&#10;&#10;以纯文本只读查看完整章节计划，不受表格窗口限制" title="查看全部章节计划文本（只读）" aria-label="查看全部章节计划文本"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 11h6M9 15h6M9 19h4"/></svg></button>
               <button class="btn-ghost small" data-nvplan="full">写计划全文…</button>
               <button class="btn-ghost small" data-nvplan="edit">手动编辑</button>
               <button class="btn-primary small" data-nvplan="ask">让模型改…</button>
@@ -293,7 +293,6 @@
               <button class="btn-ghost small" data-nvplan="health">计划体检…</button>
               <button class="btn-ghost small" data-nvplan="ins">插一行</button>
               <button class="btn-danger small" data-nvplan="del">删除</button>
-              <label class="check inline" title="不勾选（默认）：已写内容之后的第一个计划章节必须从次日或更晚开始，不能和上一章同一天；勾选后由模型按剧情决定，可以同一天也可以更晚"><input type="checkbox" id="nv-plan-same-day"> 首章计划允许与上一章同一天</label>
             </div>
             <div id="nv-gap-warn" class="warn-line"></div>
             <div class="table-wrap tall"><table id="nv-plan-table"><thead><tr><th class="num">章号</th><th>章名</th><th>事件</th><th>情绪</th><th>钩子</th><th>状态</th></tr></thead><tbody></tbody></table></div>

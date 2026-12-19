@@ -913,6 +913,7 @@ pub(super) fn novel_job(p: &Value) -> Value {
                             a["styleprofile"].as_bool().unwrap_or(true),
                             Some(&style_cb),
                             a["requirements"].as_str().unwrap_or(""),
+                            a["allow_same_day"].as_bool().unwrap_or(false),
                         )
                     }
                     "tidy" => {

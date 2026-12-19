@@ -1,0 +1,37 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "首章同日选项移入导入弹框并传参保存",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/src/novel_ui.rs",
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "计划文本图标按钮与面板标题收缩",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-218",
+    "version": "v0.1",
+    "spec_hash": "1b5e68d2c158d2135433506419cd1c757b827a5de46ad3800aa251adea54d900"
+  }
+}

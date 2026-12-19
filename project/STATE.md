@@ -226,3 +226,4 @@
 | [QCK-215](../quick/QCK-215/spec.md) | v0.1 | ACCEPTED | 草稿检查改为只报明确问题不硬找问题 |
 | [QCK-216](../quick/QCK-216/spec.md) | v0.1 | ACCEPTED | 修复控制器重启后模型进程日志管道断开导致写章失败 |
 | [QCK-217](../quick/QCK-217/spec.md) | v0.1 | ACCEPTED | 首章计划起始日可勾选同一天并加强跨章事实核对 |
+| [QCK-218](../quick/QCK-218/spec.md) | v0.1 | ACCEPTED | 首章同日选项移入导入弹框并修正计划按钮与标题收缩 |
