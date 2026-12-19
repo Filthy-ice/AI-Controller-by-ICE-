@@ -1,0 +1,21 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "弹框贴主窗口定位",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/main.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-193",
+    "version": "v0.1",
+    "spec_hash": "ba1ea98993f971ab5aa353336978a4dc2119bba9ceea4b24b18594eb1185e825"
+  }
+}

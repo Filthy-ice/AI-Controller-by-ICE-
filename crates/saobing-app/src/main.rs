@@ -34,6 +34,33 @@ fn cur_dialog_label() -> Option<String> {
         .and_then(|g| g.as_ref().map(|s| s.label.clone()))
 }
 
+/// 把弹框放到主窗口中间；X11 可直接定位，Wayland 依靠 transient_for 由合成器贴父窗。
+fn place_dialog_over_main(app: &tauri::AppHandle, w: &tauri::WebviewWindow) {
+    let Some(main) = app.get_webview_window("main") else {
+        let _ = w.center();
+        return;
+    };
+    let (Ok(mpos), Ok(msize), Ok(dsize)) =
+        (main.outer_position(), main.outer_size(), w.outer_size())
+    else {
+        let _ = w.center();
+        return;
+    };
+    let mut x = mpos.x + (msize.width as i32 - dsize.width as i32) / 2;
+    let mut y = mpos.y + (msize.height as i32 - dsize.height as i32) / 2;
+    if let Ok(Some(mon)) = main.current_monitor() {
+        let mp = mon.position();
+        let ms = mon.size();
+        let min_x = mp.x;
+        let max_x = (mp.x + ms.width as i32 - dsize.width as i32).max(min_x);
+        let min_y = mp.y;
+        let max_y = (mp.y + ms.height as i32 - dsize.height as i32).max(min_y);
+        x = x.clamp(min_x, max_x);
+        y = y.clamp(min_y, max_y);
+    }
+    let _ = w.set_position(tauri::PhysicalPosition::new(x, y));
+}
+
 fn dialog_cmd(app: &tauri::AppHandle, name: &str, p: serde_json::Value) -> serde_json::Value {
     use serde_json::json;
     match name {
@@ -79,20 +106,46 @@ fn dialog_cmd(app: &tauri::AppHandle, name: &str, p: serde_json::Value) -> serde
                     events: VecDeque::new(),
                 });
             }
-            let built = tauri::WebviewWindowBuilder::new(
-                app,
-                &label,
-                tauri::WebviewUrl::App(format!("dialog.html?id={safe}").into()),
-            )
-            .title(title)
-            .inner_size(width, height)
-            .min_inner_size(340.0, 220.0)
-            .resizable(true)
-            .decorations(false)
-            .always_on_top(true)
-            .build();
+            let build_with = |parent: Option<&tauri::WebviewWindow>| -> Result<_, String> {
+                let wb = tauri::WebviewWindowBuilder::new(
+                    app,
+                    &label,
+                    tauri::WebviewUrl::App(format!("dialog.html?id={safe}").into()),
+                )
+                .title(title.as_str())
+                .inner_size(width, height)
+                .min_inner_size(340.0, 220.0)
+                .resizable(true)
+                .decorations(false)
+                .always_on_top(true)
+                .visible(false);
+                match parent {
+                    // 作为主窗口的 transient 子窗：Wayland 不能绝对定位，交给合成器贴到父窗上
+                    Some(main) => wb.parent(main).map_err(|e| e.to_string()),
+                    None => Ok(wb),
+                }
+            };
+            let main_win = app.get_webview_window("main");
+            let built = if let Some(main) = main_win.as_ref() {
+                match build_with(Some(main)) {
+                    Ok(wb) => wb.build(),
+                    Err(_) => match build_with(None) {
+                        Ok(wb) => wb.build(),
+                        Err(e) => {
+                            return json!({"ok": false, "msg": format!("建弹框窗口失败：{e}")});
+                        }
+                    },
+                }
+            } else {
+                match build_with(None) {
+                    Ok(wb) => wb.build(),
+                    Err(e) => return json!({"ok": false, "msg": format!("建弹框窗口失败：{e}")}),
+                }
+            };
             match built {
                 Ok(w) => {
+                    place_dialog_over_main(app, &w);
+                    let _ = w.show();
                     let _ = w.set_icon(window_icon());
                     #[cfg(target_os = "linux")]
                     {
