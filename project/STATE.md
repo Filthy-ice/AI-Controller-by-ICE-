@@ -196,3 +196,4 @@
 | [QCK-185](../quick/QCK-185/spec.md) | v0.1 | ACCEPTED | 关系链路全分支读取注入与清理顺序兜底 |
 | [QCK-186](../quick/QCK-186/spec.md) | v0.1 | ACCEPTED | 关系表按人物表与原文证据逐条复核 |
 | [QCK-187](../quick/QCK-187/spec.md) | v0.1 | ACCEPTED | 夫妻与父母子女关系互斥及未完成导入彻底删除 |
+| [QCK-188](../quick/QCK-188/spec.md) | v0.1 | ACCEPTED | 关系互斥规则通用化不写特例 |

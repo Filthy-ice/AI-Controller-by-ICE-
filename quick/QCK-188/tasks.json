@@ -1,0 +1,27 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "关系互斥提示词通用化并移除特例硬编码",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/scan_core.rs",
+        "crates/saobing-core/src/cast/update.rs",
+        "crates/saobing-core/src/cast/prompt_graph.rs",
+        "crates/saobing-core/src/cast/card_relations.rs",
+        "crates/saobing-core/src/cast/refine.rs",
+        "crates/saobing-core/src/cast/relation_audit.rs",
+        "crates/saobing-core/src/cast/merge.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-188",
+    "version": "v0.1",
+    "spec_hash": "0426be2818007ed2a3796bce595eefe4be8ad7599a57a7a541aac99350fb89cf"
+  }
+}
