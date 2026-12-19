@@ -1,0 +1,23 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "时间线表格固定列与均分可拖动",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-209",
+    "version": "v0.1",
+    "spec_hash": "3047ce6d8b28fbeb95221f86ddc5a8e0d1090cb5270b693bc2497da9ece1e8d8"
+  }
+}

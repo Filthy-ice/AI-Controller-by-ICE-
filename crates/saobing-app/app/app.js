@@ -1018,6 +1018,10 @@ function setupTableResize(table) {
   // 固定列（如人物表「照字面」）：宽度固定成表头文字宽度，不参与拖动缩放
   const fixedPx = new Map();
   for (let i = 0; i < n; i++) {
+    if (ths[i].classList.contains('col-fixed')) {
+      fixedPx.set(i, Math.max(28, Number(ths[i].dataset.w) || ths[i].offsetWidth || 44));
+      continue;
+    }
     if (!ths[i].classList.contains('col-fixed-text')) continue;
     const cs = getComputedStyle(ths[i]);
     const fs = parseFloat(cs.fontSize) || 12;
@@ -1041,9 +1045,14 @@ function setupTableResize(table) {
     }
   } catch (e) {}
   if (!pcts) {
-    const ws = ths.map((th, i) => Math.max(20, fixedPx.get(i) || th.offsetWidth || 0));
-    const sum = ws.reduce((a, b) => a + b, 0) || 1;
-    pcts = ws.map((w) => w / sum * 100);
+    if (table.dataset.equalCols === '1') {
+      const flexN = Math.max(1, ths.filter((_th, i) => !fixedPx.has(i)).length);
+      pcts = ths.map((_th, i) => (fixedPx.has(i) ? 0 : 100 / flexN));
+    } else {
+      const ws = ths.map((th, i) => Math.max(20, fixedPx.get(i) || th.offsetWidth || 0));
+      const sum = ws.reduce((a, b) => a + b, 0) || 1;
+      pcts = ws.map((w) => w / sum * 100);
+    }
   }
   if (fixedPx.size) {
     const twAll = table.offsetWidth || 1;
@@ -1081,8 +1090,16 @@ function setupTableResize(table) {
       rz.classList.add('drag');
       const move = (e) => {
         const d = (e.clientX - startX) / tw2 * 100;
-        const j = i < n - 1 ? i + 1 : i - 1;
-        if (fixedPx.has(j)) return;
+        let j = -1;
+        for (let k = i + 1; k < n; k++) {
+          if (!fixedPx.has(k)) { j = k; break; }
+        }
+        if (j < 0) {
+          for (let k = i - 1; k >= 0; k--) {
+            if (!fixedPx.has(k)) { j = k; break; }
+          }
+        }
+        if (j < 0) return;
         let wi = start[i] + d;
         let wj = start[j] - d;
         const mi = minPctOf(i, tw2);

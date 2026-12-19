@@ -1006,6 +1006,7 @@ th, td { padding: 6px 8px; }
 html[data-theme="light"] .tl-table-toggle { background: #f8fafc; color: #0e7490; }
 .tl-table-pane .table-wrap.tall { flex: 1 1 auto; min-height: 0; max-height: none; overflow: auto; }
 #tl-table { min-width: 640px; }
+#tl-table th.col-fixed { padding-left: 4px; padding-right: 4px; }
 #tl-graph { flex: 1 1 auto; height: auto; min-height: 0; overflow: auto; margin: 0; padding: 8px 10px; border: 1px solid var(--line-soft); border-radius: 10px; background: rgba(5, 9, 19, 0.72); cursor: grab; user-select: none; }
 #tl-graph.dragging { cursor: grabbing; }
 #tl-graph .tl-graph-stage { position: relative; }

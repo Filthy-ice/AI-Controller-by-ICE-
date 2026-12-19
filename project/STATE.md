@@ -217,3 +217,4 @@
 | [QCK-206](../quick/QCK-206/spec.md) | v0.1 | ACCEPTED | 修正时间线表格填写框垂直错位 |
 | [QCK-207](../quick/QCK-207/spec.md) | v0.1 | ACCEPTED | 章节计划增加全部文本查看按钮 |
 | [QCK-208](../quick/QCK-208/spec.md) | v0.1 | ACCEPTED | 时间线故事日改为直接显示和编辑第几年第几天 |
+| [QCK-209](../quick/QCK-209/spec.md) | v0.1 | ACCEPTED | 时间线表格固定锁定操作列其余均分可拖动 |
