@@ -1,0 +1,21 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "关系证据称谓指代规则修正",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/relation_audit.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-191",
+    "version": "v0.1",
+    "spec_hash": "df38521aa56170cbcf2166a84f879706b98defce57e103c0accbe8a43a4f3b36"
+  }
+}
