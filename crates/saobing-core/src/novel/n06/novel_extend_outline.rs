@@ -339,21 +339,14 @@ fn extend_plan_one_batch(
         .into_iter()
         .find(|v| v.start <= n && n <= v.end);
     let context_floor = cur_vol.as_ref().map(|v| v.start).unwrap_or(1);
+    let chunk_end = cur_vol
+        .as_ref()
+        .map(|v| v.end.min(n + NOVEL_PLAN_BATCH_SIZE - 1))
+        .unwrap_or(n + NOVEL_PLAN_BATCH_SIZE - 1);
     let want_end = plan["total"]
         .as_u64()
-        .map(|t| {
-            cur_vol
-                .as_ref()
-                .map(|v| v.end)
-                .unwrap_or(n + NOVEL_PLAN_BATCH_SIZE - 1)
-                .min(t)
-        })
-        .unwrap_or_else(|| {
-            cur_vol
-                .as_ref()
-                .map(|v| v.end)
-                .unwrap_or(n + NOVEL_PLAN_BATCH_SIZE - 1)
-        });
+        .map(|t| chunk_end.min(t))
+        .unwrap_or(chunk_end);
     let batch_len = want_end.saturating_sub(n) + 1;
     if let Some(total) = plan["total"].as_u64() {
         if pmax > total {
@@ -529,15 +522,21 @@ fn extend_plan_one_batch(
     );
     let archive_blk = novel_archive_block(name, 8);
     let vol_rule = if let Some(v) = &cur_vol {
+        let vol_len = v.end.saturating_sub(v.start) + 1;
+        let in_vol_from = n.saturating_sub(v.start) + 1;
+        let in_vol_to = want_end.saturating_sub(v.start) + 1;
         format!(
-            "【本批分卷范围（按卷固化，必须严格遵守）】第{}-{}章这一卷：{}\n",
+            "【本卷固定范围（按卷固化，必须严格遵守）】第{}-{}章（共 {} 章）：{}\n【本批范围】只排第 {}-{} 章（本卷第 {}–{} 章，共 {} 章）；本卷后续章节由下一批用更新后的临时记忆卡副本继续，本批不要跳过本批范围去写后面的章、不要提前写完整卷或下一卷。\n",
             v.start,
             v.end,
-            v.content.trim()
+            vol_len,
+            v.content.trim(),
+            n,
+            want_end,
+            in_vol_from,
+            in_vol_to,
+            batch_len
         )
-    } else if let Some(v) = plan_volumes_struct(name).first() {
-        let _ = v;
-        String::new()
     } else {
         String::new()
     };
@@ -660,7 +659,7 @@ fn extend_plan_one_batch(
     let total_hint = cl["total"].as_u64().or(plan["total"].as_u64());
     let base_end = cur_vol
         .as_ref()
-        .map(|v| v.end)
+        .map(|v| v.end.min(n + NOVEL_PLAN_BATCH_SIZE - 1))
         .unwrap_or(n + NOVEL_PLAN_BATCH_SIZE - 1);
     let want_end = total_hint.map(|t| base_end.min(t)).unwrap_or(base_end);
     let want: Vec<u64> = (n..=want_end).collect();

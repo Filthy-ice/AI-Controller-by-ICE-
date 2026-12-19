@@ -1,0 +1,22 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "大卷内分批最多10章与提示范围限制",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/novel_extend_outline.rs",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-175",
+    "version": "v0.1",
+    "spec_hash": "a8f10a071029b02a2f70121b419ab19f7ee5d9fb096a6e0f9c6fdf8284051e0d"
+  }
+}

@@ -494,7 +494,7 @@ pub fn generate_plan_from_blueprint(
     let plan_fmt = NOVEL_PLAN_FMT.replace(
         "从下一章开始排本卷的章节计划",
         &format!(
-            "从第 {} 章开始排当前卷（第一/下一卷）的章节计划；没有分卷时先按剧情阶段和总章数分卷、不要固定每卷 10 章，再按卷排",
+            "从第 {} 章开始排当前卷（第一/下一卷）的开头一批章节计划（卷内每批最多 10 章，后续按批继续，不跨卷）；没有分卷时先按剧情阶段和总章数分卷、不要固定每卷 10 章，再按卷排",
             start_no
         ),
     );
@@ -680,7 +680,9 @@ pub fn generate_plan_from_blueprint(
         }
     }
     if let Some(total) = cl["total"].as_u64() {
-        let first_end = first_vol_end.unwrap_or((floor_no + NOVEL_PLAN_BATCH_SIZE).min(total));
+        let start_no = floor_no + 1;
+        let chunk_cap = (start_no + NOVEL_PLAN_BATCH_SIZE - 1).min(total);
+        let first_end = first_vol_end.map(|e| e.min(chunk_cap)).unwrap_or(chunk_cap);
         let mut seen: HashSet<u64> = HashSet::new();
         if let Some(arr) = cl["lines"].as_array_mut() {
             arr.retain(|v| {

@@ -183,3 +183,4 @@
 | [QCK-172](../quick/QCK-172/spec.md) | v0.1 | ACCEPTED | 分批计划滚动临时记忆卡副本与临时件清理 |
 | [QCK-173](../quick/QCK-173/spec.md) | v0.1 | ACCEPTED | 章节计划按卷固化与每批蓝图/连续性双重校验 |
 | [QCK-174](../quick/QCK-174/spec.md) | v0.1 | ACCEPTED | 清理剩余固定10章的计划提示词与按钮说明 |
+| [QCK-175](../quick/QCK-175/spec.md) | v0.1 | ACCEPTED | 大卷内按每批最多10章推进并滚动临时记忆卡 |
