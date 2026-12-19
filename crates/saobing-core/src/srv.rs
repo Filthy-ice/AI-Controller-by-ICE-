@@ -22,6 +22,11 @@ pub const WALLPAPER_MARK: &str = "linux-wallpaper";
 pub const KOBOLD_VER_PLACEHOLDER: &str = "";
 
 /// 旧版 `ENGINES`
+fn svc_state_lock() -> &'static std::sync::Mutex<()> {
+    static LOCK: std::sync::OnceLock<std::sync::Mutex<()>> = std::sync::OnceLock::new();
+    LOCK.get_or_init(|| std::sync::Mutex::new(()))
+}
+
 pub const ENGINES: [(&str, &str); 4] = [
     ("llama", "llama.cpp（llama-server）"),
     ("kobold", "KoboldCpp"),
@@ -1283,9 +1288,12 @@ pub fn start(paths: &Paths, spec: &StartSpec) -> Result<StartOut, String> {
             None
         },
     };
-    let mut st = store::load_state(&paths.state()).0;
-    st.servers.insert(port.to_string(), record.clone());
-    prune_and_save(paths, &mut st)?;
+    {
+        let _g = svc_state_lock().lock().unwrap_or_else(|e| e.into_inner());
+        let mut st = store::load_state(&paths.state()).0;
+        st.servers.insert(port.to_string(), record.clone());
+        prune_and_save(paths, &mut st)?;
+    }
     if engine == Engine::Strata {
         let (mid, waited) = strata_wait_ready(port, 420);
         if !mid.is_empty() {
@@ -1293,6 +1301,8 @@ pub fn start(paths: &Paths, spec: &StartSpec) -> Result<StartOut, String> {
             if let Some(live) = strata_server_pid(port) {
                 record.pid = live;
             }
+            let _g = svc_state_lock().lock().unwrap_or_else(|e| e.into_inner());
+            let mut st = store::load_state(&paths.state()).0;
             st.servers.insert(port.to_string(), record.clone());
             prune_and_save(paths, &mut st)?;
         } else {
@@ -1306,6 +1316,8 @@ pub fn start(paths: &Paths, spec: &StartSpec) -> Result<StartOut, String> {
         let (mid, waited) = strata_wait_ready(port, 300);
         if !mid.is_empty() {
             record.model_id = Some(mid);
+            let _g = svc_state_lock().lock().unwrap_or_else(|e| e.into_inner());
+            let mut st = store::load_state(&paths.state()).0;
             st.servers.insert(port.to_string(), record.clone());
             prune_and_save(paths, &mut st)?;
         } else {
@@ -1377,9 +1389,15 @@ pub fn stop(paths: &Paths, port: u16) -> (bool, String) {
         return (true, "远程模型不是本地进程，不需要停止；可在「本地模型」页的远程模型列表里删除".into());
     }
     let home = paths.home.clone();
-    let mut st = store::load_state(&paths.state()).0;
-    let Some(s) = st.servers.get(&port.to_string()).cloned() else {
-        return (false, "没有这个服务".into());
+    let s = {
+        let _g = svc_state_lock().lock().unwrap_or_else(|e| e.into_inner());
+        let mut st = store::load_state(&paths.state()).0;
+        let Some(s) = st.servers.get(&port.to_string()).cloned() else {
+            return (false, "没有这个服务".into());
+        };
+        st.servers.remove(&port.to_string());
+        let _ = prune_and_save(paths, &mut st);
+        s
     };
     let mut extra = String::new();
     let is_strata = s.engine == "strata";
@@ -1406,11 +1424,13 @@ pub fn stop(paths: &Paths, port: u16) -> (bool, String) {
             extra += &format!("（端口 {} 还没释放，去日志页看 srv-{}.log）", s.port, s.port);
         }
     }
-    st.servers.remove(&port.to_string());
-    let _ = prune_and_save(paths, &mut st);
     if is_strata {
         let apps = s.stopped_apps.clone().unwrap_or_default();
-        let others_alive = st.servers.values().any(|x| x.engine == "strata" && pid_alive(x.pid));
+        let others_alive = {
+            let _g = svc_state_lock().lock().unwrap_or_else(|e| e.into_inner());
+            let st = store::load_state(&paths.state()).0;
+            st.servers.values().any(|x| x.engine == "strata" && pid_alive(x.pid))
+        };
         if apps.iter().any(|x| x == "wallpaper") && !others_alive {
             let (_ok2, msg2) = wallpaper_restore(&home);
             extra += &format!("；{msg2}");
@@ -1440,7 +1460,10 @@ pub struct ServerRow {
 /// 旧版 `server_status`：清死进程、探 `/v1/models` 与 `/slots`、按引擎算真实显存。
 pub fn server_status(paths: &Paths) -> Vec<ServerRow> {
     let mem = compute_apps();
-    let mut st = store::load_state(&paths.state()).0;
+    let mut st = {
+        let _g = svc_state_lock().lock().unwrap_or_else(|e| e.into_inner());
+        store::load_state(&paths.state()).0
+    };
     let mut dirty = false;
     let keys: Vec<String> = st.servers.keys().cloned().collect();
     let mut rows: Vec<ServerRow> = Vec::new();
@@ -1515,7 +1538,9 @@ pub fn server_status(paths: &Paths) -> Vec<ServerRow> {
         });
     }
     if dirty {
-        let _ = prune_and_save(paths, &mut st);
+        let _g = svc_state_lock().lock().unwrap_or_else(|e| e.into_inner());
+        let mut fresh = store::load_state(&paths.state()).0;
+        let _ = prune_and_save(paths, &mut fresh);
     }
     for rm in crate::remote::list(paths) {
         let pname = crate::remote::provider_name(&rm.provider);

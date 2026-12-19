@@ -1,0 +1,21 @@
+{
+  "baseline": {
+    "change": "QCK-154",
+    "version": "v0.1",
+    "spec_hash": "e3a680d8e7fe2213a8a20d8145c8f47326f47beca2441568836c9a1663d6b344"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "模型服务状态并发锁与顺序修复",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/srv.rs"
+      ]
+    }
+  ]
+}

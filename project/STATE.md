@@ -162,3 +162,4 @@
 | [QCK-151](../quick/QCK-151/spec.md) | v0.1 | ACCEPTED | 修复计划时间线批次截断并明确报告补齐失败 |
 | [QCK-152](../quick/QCK-152/spec.md) | v0.1 | ACCEPTED | 作者否定约束落实到蓝图和章节计划并做计划审查改写 |
 | [QCK-153](../quick/QCK-153/spec.md) | v0.1 | ACCEPTED | 新增每本书必须遵守的要求并全链路注入模型 |
+| [QCK-154](../quick/QCK-154/spec.md) | v0.1 | ACCEPTED | 修复并发启停模型服务丢失服务记录导致8089假占用 |

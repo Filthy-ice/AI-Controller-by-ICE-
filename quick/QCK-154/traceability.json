@@ -1,0 +1,31 @@
+{
+  "baseline": {
+    "change": "QCK-154",
+    "version": "v0.1",
+    "spec_hash": "e3a680d8e7fe2213a8a20d8145c8f47326f47beca2441568836c9a1663d6b344"
+  },
+  "design": [
+    {
+      "requirement": "REQ-001",
+      "section": "## 实现与验证"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--workspace"
+      ]
+    }
+  ]
+}
