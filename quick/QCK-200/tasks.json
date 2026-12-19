@@ -1,0 +1,23 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "模型拆分蓝图分卷并移除固定格式解析",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/plan_volume.rs",
+        "crates/saobing-core/src/novel/n06/novel_extend_outline.rs",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-200",
+    "version": "v0.1",
+    "spec_hash": "f2c05e54c99ca590d35747b178ff46e4ab63a777a4086d7e54ee2f0b4c3821f5"
+  }
+}

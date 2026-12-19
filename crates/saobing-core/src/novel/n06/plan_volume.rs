@@ -9,28 +9,27 @@ pub struct PlanVol {
     pub content: String,
 }
 
-/// 用模型把作者的自由文本/按卷行整理成带起止章的分卷划分；只在文本包含“卷”时才调用。
+/// 让模型读取任意格式的续写蓝图并按语义拆成分卷；代码只校验结果范围和连续覆盖。
 pub fn normalize_author_volumes_by_model(
     text: &str,
     total: u64,
     floor_no: u64,
 ) -> Option<Vec<PlanVol>> {
     let text = text.trim();
-    if text.is_empty() || total == 0 || floor_no >= total || !text.contains('卷') || cur_port() == 0
-    {
+    if text.is_empty() || total == 0 || floor_no >= total || cur_port() == 0 {
         return None;
     }
     let start = floor_no + 1;
     let q = format!(
-        "你是小说续写计划的分卷解析员。请从【续写蓝图】中解析并整理出分卷划分，只输出 JSON，第一个字符就得是 {{。\n\
+        "你是小说续写计划的分卷解析员。请从【续写蓝图】中按语义理解并整理出分卷划分，只输出 JSON，第一个字符就得是 {{。\n\
 规则：\n\
-1. 蓝图已写明的分卷卷数、卷号、章号范围和每卷内容必须原样保留，不得增删改卷数或改范围；\n\
-2. 蓝图写了关键阶段/每卷内容但没写分卷章号范围时，按蓝图阶段顺序和续写范围第{}到第{}章合理分配连续、不重叠、不断档的起止章，并完整覆盖第{}到第{}章；\n\
-3. 蓝图没有明确分卷时，按关键阶段的自然分段整理为分卷并完整覆盖第{}到第{}章；\n\
-4. 每卷内容保留蓝图的原意和要点，不要编造成别的剧情；\n\
+1. 蓝图可能是模型生成或用户手改的任意自由文本，不要求固定标题、固定格式或固定字段名；按语义理解全文，不要因为格式不工整就拒绝或漏读；\n\
+2. 蓝图里已写明的卷数、卷号、章号范围、每卷内容和关键阶段必须原样保留，不得增删改卷数或改范围；\n\
+3. 蓝图没写章号范围时，按蓝图内容顺序和续写范围第{}到第{}章合理分配连续、不重叠、不断档的起止章，并完整覆盖第{}到第{}章；\n\
+4. 每卷的「内容」要从蓝图提取该卷对应的完整要点（剧情阶段、人物与事件、时间/年龄推进、关键约束），供后续单独喂给章节计划模型；不要漏关键点，不要编造别的剧情；\n\
 5. 只输出 JSON：{{\"卷\":[{{\"起\":{}, \"止\":{}, \"内容\":\"\"}}]}}；不要解释，JSON 外不要有任何字。\n\n\
 【续写蓝图】\n{}",
-        start, total, start, total, start, total, start, total, text
+        start, total, start, total, start, total, text
     );
     let sys = "你是小说续写计划的分卷解析员。只输出分卷 JSON，不写解释、不写正文。";
     let mut last_err = String::new();
@@ -120,89 +119,6 @@ pub fn normalize_author_volumes_by_model(
     None
 }
 
-/// 蓝图没有显式「分卷」行时，按「关键阶段」里每条的章号范围直接拆成卷（纯代码，不调模型）。
-/// 支持 第16-25章 / 第16～25章 / 第16到25章 / 第16—25章 等写法；只有范围连续覆盖续写区间时调用方才会采用。
-pub fn parse_blueprint_stage_volumes(blueprint: &str, total: u64) -> Vec<PlanVol> {
-    let lines: Vec<&str> = blueprint.lines().collect();
-    let Some(mut i) = lines
-        .iter()
-        .position(|l| l.trim_start().starts_with("关键阶段"))
-    else {
-        return Vec::new();
-    };
-    i += 1;
-    let mut blocks: Vec<Vec<String>> = Vec::new();
-    while i < lines.len() {
-        let t = lines[i].trim_start();
-        if is_blueprint_section_after_stage(t) && !stage_text_overlaps(t, 0, u64::MAX) {
-            break;
-        }
-        if t.is_empty() {
-            i += 1;
-            continue;
-        }
-        if blocks.is_empty() || is_stage_item_start(lines[i]) {
-            blocks.push(vec![lines[i].trim().to_string()]);
-        } else if let Some(last) = blocks.last_mut() {
-            last.push(lines[i].trim().to_string());
-        }
-        i += 1;
-    }
-    let re = Regex::new(r"第\s*(\d+)\s*[~～—\-–到至]\s*(\d+)\s*章").unwrap();
-    let mut out: Vec<PlanVol> = Vec::new();
-    for b in blocks {
-        let txt = b.join(" ");
-        let Some(c) = re.captures(&txt) else { continue };
-        let a: u64 = c.get(1).and_then(|m| m.as_str().parse().ok()).unwrap_or(0);
-        let bb: u64 = c.get(2).and_then(|m| m.as_str().parse().ok()).unwrap_or(0);
-        if a == 0 || bb < a || (total > 0 && bb > total) {
-            continue;
-        }
-        if out.iter().any(|v| v.start == a && v.end == bb) {
-            continue;
-        }
-        out.push(PlanVol {
-            start: a,
-            end: bb,
-            content: txt,
-        });
-    }
-    out.sort_by_key(|v| (v.start, v.end));
-    out
-}
-
-/// 解析作者规划里明确写出的分卷行（如「续写第一卷（第16-25章）：…」），连同每卷内容原样保留。
-pub fn parse_author_volumes(text: &str, total: u64) -> Vec<PlanVol> {
-    let re = Regex::new(
-        r"第\s*[0-9一二两三四五六七八九十百]+\s*卷\s*[（(]?\s*第?\s*(\d+)\s*[-~—～到至]\s*(\d+)\s*章\s*[）)]?\s*[:：]?\s*(.*)$",
-    )
-    .unwrap();
-    let mut out: Vec<PlanVol> = Vec::new();
-    for line in text.lines() {
-        let Some(c) = re.captures(line) else { continue };
-        let a: u64 = c.get(1).and_then(|m| m.as_str().parse().ok()).unwrap_or(0);
-        let b: u64 = c.get(2).and_then(|m| m.as_str().parse().ok()).unwrap_or(0);
-        if a == 0 || b < a || (total > 0 && b > total) {
-            continue;
-        }
-        if out.iter().any(|v| v.start == a && v.end == b) {
-            continue;
-        }
-        let content = c
-            .get(3)
-            .map(|m| m.as_str().trim())
-            .unwrap_or("")
-            .to_string();
-        out.push(PlanVol {
-            start: a,
-            end: b,
-            content,
-        });
-    }
-    out.sort_by_key(|v| (v.start, v.end));
-    out
-}
-
 pub fn parse_volume_lines(text: &str) -> Vec<PlanVol> {
     let re = Regex::new(r"第\s*(\d+)\s*[-~—到至]\s*(\d+)\s*章\s*[)）]?\s*[:：]?\s*(.*)$").unwrap();
     let mut out: Vec<PlanVol> = Vec::new();
@@ -238,128 +154,6 @@ pub fn volumes_covered_end(vols: &[PlanVol], start: u64, total: u64) -> u64 {
         }
     }
     cur.saturating_sub(1)
-}
-
-/// 从蓝图/全书计划的关键阶段文本里提取明确的章号范围（如 第16～25章）。
-pub fn parse_stage_ranges(text: &str, total: u64) -> Vec<(u64, u64)> {
-    let re = Regex::new(r"第\s*(\d+)\s*[~～—\-–到至]\s*(\d+)\s*章").unwrap();
-    let mut out: Vec<(u64, u64)> = Vec::new();
-    for c in re.captures_iter(text) {
-        let a: u64 = c.get(1).and_then(|m| m.as_str().parse().ok()).unwrap_or(0);
-        let b: u64 = c.get(2).and_then(|m| m.as_str().parse().ok()).unwrap_or(0);
-        if a > 0 && b >= a && (total == 0 || b <= total) && !out.iter().any(|x| *x == (a, b)) {
-            out.push((a, b));
-        }
-    }
-    out.sort_by_key(|x| (x.0, x.1));
-    out
-}
-
-fn stage_text_overlaps(text: &str, start: u64, end: u64) -> bool {
-    let re = Regex::new(r"第\s*(\d+)\s*[~～—\-–到至]\s*(\d+)\s*章").unwrap();
-    re.captures_iter(text).any(|c| {
-        let a: u64 = c.get(1).and_then(|m| m.as_str().parse().ok()).unwrap_or(0);
-        let b: u64 = c.get(2).and_then(|m| m.as_str().parse().ok()).unwrap_or(0);
-        a > 0 && b >= a && a <= end && b >= start
-    })
-}
-
-fn is_blueprint_section_after_stage(t: &str) -> bool {
-    [
-        "建议总章数",
-        "说明：",
-        "说明:",
-        "作者",
-        "必须遵守",
-        "结局",
-        "时间跨度",
-        "重要人物成长",
-        "分卷",
-        "【",
-    ]
-    .iter()
-    .any(|k| t.starts_with(k))
-}
-
-fn is_stage_item_start(line: &str) -> bool {
-    let t = line.trim_start();
-    let mut chars = t.chars();
-    if let Some(c) = chars.next() {
-        if c.is_ascii_digit() || c == '第' || c == '-' || c == '*' || c == '·' {
-            return true;
-        }
-    }
-    false
-}
-
-/// 按当前卷章号范围，从续写蓝图里只取出全局约束和与本卷重叠的关键阶段分支。
-/// 蓝图没有关键阶段或没有可识别章号时原样返回整份蓝图，避免丢信息。
-pub fn blueprint_branch_text(blueprint: &str, start: u64, end: u64) -> String {
-    let bp = blueprint.trim();
-    if bp.is_empty() || start == 0 || end < start {
-        return bp.to_string();
-    }
-    let lines: Vec<&str> = bp.lines().collect();
-    let Some(stage_i) = lines
-        .iter()
-        .position(|l| l.trim_start().starts_with("关键阶段"))
-    else {
-        return bp.to_string();
-    };
-    let mut stage_end = lines.len();
-    for (i, line) in lines.iter().enumerate().skip(stage_i + 1) {
-        let t = line.trim_start();
-        if is_blueprint_section_after_stage(t) && !stage_text_overlaps(t, 0, u64::MAX) {
-            stage_end = i;
-            break;
-        }
-    }
-    let stage_lines: Vec<&str> = lines[stage_i..stage_end].to_vec();
-    let mut blocks: Vec<Vec<String>> = Vec::new();
-    for line in &stage_lines {
-        if blocks.is_empty() || is_stage_item_start(line) {
-            blocks.push(vec![line.to_string()]);
-        } else if let Some(last) = blocks.last_mut() {
-            last.push(line.to_string());
-        }
-    }
-    let mut picked: Vec<String> = Vec::new();
-    for b in &blocks {
-        let txt = b.join("\n");
-        if stage_text_overlaps(&txt, start, end) {
-            picked.push(txt);
-        }
-    }
-    if picked.is_empty() {
-        picked = blocks.iter().map(|b| b.join("\n")).collect();
-    }
-    if picked.is_empty() {
-        return bp.to_string();
-    }
-    let keep_other = |line: &str| {
-        if stage_text_overlaps(line, 0, u64::MAX) {
-            stage_text_overlaps(line, start, end)
-        } else {
-            true
-        }
-    };
-    let mut out: Vec<String> = Vec::new();
-    for x in &lines[..stage_i] {
-        if keep_other(x) {
-            out.push((*x).to_string());
-        }
-    }
-    out.push(format!(
-        "关键阶段（仅注入与第 {}-{} 章重叠的本卷分支）：",
-        start, end
-    ));
-    out.push(picked.join("\n"));
-    for x in &lines[stage_end..] {
-        if keep_other(x) {
-            out.push((*x).to_string());
-        }
-    }
-    out.join("\n").trim().to_string()
 }
 
 fn cn_num(s: &str) -> Option<u64> {
@@ -437,21 +231,6 @@ pub fn parse_volume_count_hint(text: &str) -> Option<u64> {
 fn planning_hint_text(_name: &str, blueprint: &str) -> String {
     // 分卷只从已经生成/确认的续写蓝图里解析或拆分；作者原始想法只作为生成蓝图的输入，不再直接拆成卷。
     blueprint.trim().to_string()
-}
-
-fn volume_breaks_stage(vols: &[PlanVol], ranges: &[(u64, u64)]) -> Option<String> {
-    for v in vols {
-        for (a, b) in ranges {
-            let merges = (v.start < *a && *a <= v.end) || (v.start <= *b && *b < v.end);
-            if merges {
-                return Some(format!(
-                    "第{}-{}章的卷跨越/合并了蓝图阶段第{}-{}章的范围",
-                    v.start, v.end, a, b
-                ));
-            }
-        }
-    }
-    None
 }
 
 pub fn plan_volumes_struct(name: &str) -> Vec<PlanVol> {
@@ -654,24 +433,12 @@ pub fn ensure_volumes_in_block(
     }
     let hint = planning_hint_text(name, blueprint);
     let start = floor_no.saturating_add(1);
-    let mut explicit = parse_author_volumes(&hint, total);
-    if explicit.is_empty() {
-        let staged = parse_blueprint_stage_volumes(&hint, total);
-        if volumes_covered_end(&staged, start, total) >= total {
-            explicit = staged;
-        }
-    }
-    if floor_no < total
-        && (explicit.is_empty() || volumes_covered_end(&explicit, start, total) < total)
-    {
+    if floor_no < total {
         if let Some(vs) = normalize_author_volumes_by_model(&hint, total, floor_no) {
-            explicit = vs;
-        }
-    }
-    if !explicit.is_empty() && floor_no < total {
-        if volumes_covered_end(&explicit, start, total) >= total {
-            let new_block = apply_volumes_to_block(block_body, &explicit);
-            return Ok((new_block, explicit));
+            if volumes_covered_end(&vs, start, total) >= total {
+                let new_block = apply_volumes_to_block(block_body, &vs);
+                return Ok((new_block, vs));
+            }
         }
     }
     let want_count = parse_volume_count_hint(&hint);
@@ -778,77 +545,6 @@ mod tests {
     }
 
     #[test]
-    fn blueprint_stage_ranges_are_not_merged_by_volume() {
-        let bp = "关键阶段：\n1. 第16～25章：A\n2. 第26～30章：B\n3. 第31～35章：C\n4. 第36～41章：D\n5. 第42～45章：E";
-        let ranges = parse_stage_ranges(bp, 45);
-        assert_eq!(
-            ranges,
-            vec![(16, 25), (26, 30), (31, 35), (36, 41), (42, 45)]
-        );
-        let good = vec![
-            PlanVol {
-                start: 1,
-                end: 15,
-                content: String::new(),
-            },
-            PlanVol {
-                start: 16,
-                end: 25,
-                content: String::new(),
-            },
-            PlanVol {
-                start: 26,
-                end: 30,
-                content: String::new(),
-            },
-            PlanVol {
-                start: 31,
-                end: 35,
-                content: String::new(),
-            },
-            PlanVol {
-                start: 36,
-                end: 41,
-                content: String::new(),
-            },
-            PlanVol {
-                start: 42,
-                end: 45,
-                content: String::new(),
-            },
-        ];
-        assert!(volume_breaks_stage(&good, &ranges).is_none());
-        let bad = vec![
-            PlanVol {
-                start: 1,
-                end: 15,
-                content: String::new(),
-            },
-            PlanVol {
-                start: 16,
-                end: 25,
-                content: String::new(),
-            },
-            PlanVol {
-                start: 26,
-                end: 30,
-                content: String::new(),
-            },
-            PlanVol {
-                start: 31,
-                end: 35,
-                content: String::new(),
-            },
-            PlanVol {
-                start: 36,
-                end: 45,
-                content: String::new(),
-            },
-        ];
-        assert!(volume_breaks_stage(&bad, &ranges).is_some());
-    }
-
-    #[test]
     fn parse_explicit_volume_count_from_blueprint_or_idea() {
         assert_eq!(parse_volume_count_hint("作者想法：这本书按三卷写"), Some(3));
         assert_eq!(
@@ -860,45 +556,6 @@ mod tests {
             parse_volume_count_hint("第一卷（第1-10章）：开局\n第二卷（第11-20章）：收尾"),
             None
         );
-    }
-
-    #[test]
-    fn blueprint_branch_keeps_global_and_current_stage_only() {
-        let bp = "时间跨度：3年\n结局走向：收束\n重要人物成长：\n- 甲：12岁→15岁\n关键阶段：\n1. 第1～10章：开局\n2. 第11～20章：推进\n3. 第21～30章：收尾\n建议总章数：30\n说明：保留约束";
-        let b = blueprint_branch_text(bp, 11, 20);
-        assert!(b.contains("时间跨度：3年"));
-        assert!(b.contains("结局走向：收束"));
-        assert!(b.contains("建议总章数：30"));
-        assert!(b.contains("第11～20章"));
-        assert!(!b.contains("第1～10章"));
-        assert!(!b.contains("第21～30章"));
-        let fallback = blueprint_branch_text("自由蓝图：没有阶段章号", 11, 20);
-        assert_eq!(fallback, "自由蓝图：没有阶段章号");
-    }
-
-    #[test]
-    fn blueprint_stage_ranges_split_into_volumes_without_model() {
-        let bp = "续写蓝图\n关键阶段：\n1. 第16-25章/ 本卷内容A\n2. 第26-35章/ 本卷内容B\n3. 第36-41章/ 本卷内容C\n4. 第42-45章/ 本卷内容D\n建议总章数：45";
-        let vs = parse_blueprint_stage_volumes(bp, 45);
-        assert_eq!(vs.len(), 4);
-        assert_eq!((vs[0].start, vs[0].end), (16, 25));
-        assert_eq!((vs[3].start, vs[3].end), (42, 45));
-        assert_eq!(volumes_covered_end(&vs, 16, 45), 45);
-        let b = blueprint_branch_text(bp, 36, 41);
-        assert!(b.contains("第36-41章"));
-        assert!(!b.contains("第16-25章"));
-    }
-
-    #[test]
-    fn parse_author_explicit_volumes_with_ranges_and_content() {
-        let txt = "续写第一卷（第16-25章）：第一卷剧情要点A\n续写第二卷（第26-35章）：第二卷剧情要点B\n续写第三卷（第36-41章）：第三卷剧情要点C\n续写第四卷（第42-45章）：第四卷剧情要点D";
-        let vs = parse_author_volumes(txt, 45);
-        assert_eq!(vs.len(), 4);
-        assert_eq!((vs[0].start, vs[0].end), (16, 25));
-        assert!(vs[0].content.contains("剧情要点A"));
-        assert_eq!((vs[3].start, vs[3].end), (42, 45));
-        assert!(vs[3].content.contains("剧情要点D"));
-        assert!(parse_author_volumes("普通说明，没有分卷", 45).is_empty());
     }
 
     #[test]

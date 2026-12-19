@@ -1138,9 +1138,8 @@ pub fn novel_plan_align_blueprint(
                     let last = total_opt
                         .map(|t| v.end >= t)
                         .unwrap_or(vi + 1 == vols.len());
-                    let branch = blueprint_branch_text(&bp, v.start, v.end);
                     let desc = format!(
-                        "本卷：第{}卷（第{}-{}章），全书共{}卷；{}　本卷不是最后一卷：本卷不能提前写后续卷或全书结局\n【作者本卷内容/要求】\n{}\n【续写蓝图对应本卷阶段】\n{}",
+                        "本卷：第{}卷（第{}-{}章），全书共{}卷；{}　本卷不是最后一卷：本卷不能提前写后续卷或全书结局\n【本卷蓝图分段内容/要求】\n{}",
                         vi + 1,
                         v.start,
                         v.end,
@@ -1150,8 +1149,7 @@ pub fn novel_plan_align_blueprint(
                         } else {
                             ""
                         },
-                        v.content.trim(),
-                        branch.trim()
+                        v.content.trim()
                     );
                     match audit_plan_volume_scope(name, &desc, &mut vl) {
                         Ok(0) => {}

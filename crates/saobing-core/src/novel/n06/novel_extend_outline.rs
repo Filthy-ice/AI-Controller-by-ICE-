@@ -446,12 +446,10 @@ fn extend_plan_one_batch(
     let plan_str = plan["plan"].as_str().unwrap_or("").to_string();
     let cast_plan = format!("{}\n{}", plan_str, wlst);
     let _cast_blk = novel_cast_block(name, "", &cast_plan, &_state, &last_n(&last_tail, 200), "").0;
-    let bp_all = novel_blueprint_read(name);
-    let bp_for_batch = match &cur_vol {
-        Some(v) => blueprint_branch_text(&bp_all, v.start, v.end),
-        None => bp_all.clone(),
+    let bp_blk = match &cur_vol {
+        Some(_) => String::new(),
+        None => novel_blueprint_block(name),
     };
-    let bp_blk = novel_blueprint_block_text(&bp_for_batch);
     let prior_all: Vec<String> = {
         let mut rs: Vec<(i64, String)> = rows
             .iter()
@@ -889,7 +887,6 @@ fn extend_plan_one_batch(
                 .map(|v| v.as_str().unwrap_or("").to_string())
                 .collect();
             let is_last = plan["total"].as_u64().map(|t| v.end >= t).unwrap_or(false);
-            let branch = blueprint_branch_text(&bp_all, v.start, v.end);
             let all_vols_desc = plan_volumes_struct(name)
                 .iter()
                 .enumerate()
@@ -905,7 +902,7 @@ fn extend_plan_one_batch(
                 .collect::<Vec<_>>()
                 .join("\n");
             let vdesc = format!(
-                "【作者全卷划分（硬约束：各卷事件只在对应卷出现）】\n{}\n【本卷：第{}-{}章】{}　本卷不是最后一卷：本卷不能提前写后续卷或全书结局\n【作者本卷内容/要求】\n{}\n【续写蓝图对应本卷阶段】\n{}",
+                "【作者全卷划分（硬约束：各卷事件只在对应卷出现）】\n{}\n【本卷：第{}-{}章】{}　本卷不是最后一卷：本卷不能提前写后续卷或全书结局\n【本卷蓝图分段内容/要求】\n{}",
                 all_vols_desc,
                 v.start,
                 v.end,
@@ -914,8 +911,7 @@ fn extend_plan_one_batch(
                 } else {
                     ""
                 },
-                v.content.trim(),
-                branch.trim()
+                v.content.trim()
             );
             match audit_plan_volume_scope(name, &vdesc, &mut vl) {
                 Ok(0) => {}
