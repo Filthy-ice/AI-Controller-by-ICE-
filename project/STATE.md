@@ -216,3 +216,4 @@
 | [QCK-205](../quick/QCK-205/spec.md) | v0.1 | ACCEPTED | 时间线卡片表格序号关联与按蓝图时间跨度生成计划时间线 |
 | [QCK-206](../quick/QCK-206/spec.md) | v0.1 | ACCEPTED | 修正时间线表格填写框垂直错位 |
 | [QCK-207](../quick/QCK-207/spec.md) | v0.1 | ACCEPTED | 章节计划增加全部文本查看按钮 |
+| [QCK-208](../quick/QCK-208/spec.md) | v0.1 | ACCEPTED | 时间线故事日改为直接显示和编辑第几年第几天 |

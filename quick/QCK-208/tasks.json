@@ -1,0 +1,23 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "时间线故事日按年/日直接显示和编辑",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-208",
+    "version": "v0.1",
+    "spec_hash": "3c7be2514c9335144beb566c1687629e0dd24d855973b560fc7fe02e1a12844d"
+  }
+}

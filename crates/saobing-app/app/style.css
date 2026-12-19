@@ -1005,7 +1005,7 @@ th, td { padding: 6px 8px; }
 .tl-table-toggle.dragging { border-color: var(--cyan); background: rgba(34, 211, 238, 0.22); }
 html[data-theme="light"] .tl-table-toggle { background: #f8fafc; color: #0e7490; }
 .tl-table-pane .table-wrap.tall { flex: 1 1 auto; min-height: 0; max-height: none; overflow: auto; }
-#tl-table { min-width: 560px; }
+#tl-table { min-width: 640px; }
 #tl-graph { flex: 1 1 auto; height: auto; min-height: 0; overflow: auto; margin: 0; padding: 8px 10px; border: 1px solid var(--line-soft); border-radius: 10px; background: rgba(5, 9, 19, 0.72); cursor: grab; user-select: none; }
 #tl-graph.dragging { cursor: grabbing; }
 #tl-graph .tl-graph-stage { position: relative; }
@@ -1030,6 +1030,9 @@ html[data-theme="light"] .tl-table-toggle { background: #f8fafc; color: #0e7490;
 #tl-table .tl-rowview { padding: 2px 6px; font-size: 11px; }
 #tl-table td input:not([type=checkbox]) { width: 100%; min-width: 36px; box-sizing: border-box; }
 #tl-table td:nth-child(2) input, #tl-table td:nth-child(4) input, #tl-table td:nth-child(5) input { text-align: center; }
+#tl-table .tl-ymd { display: flex; align-items: center; gap: 2px; white-space: nowrap; }
+#tl-table .tl-ymd input[type=number] { width: 38px; min-width: 34px; flex: 0 0 38px; padding-left: 2px; padding-right: 2px; }
+#tl-table .tl-ymd span { color: var(--dim); font-size: 11px; flex: none; }
 #tl-table .tl-seq { text-align: center; color: var(--warn); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 28px; }
 .tl-dayfmt { margin-top: 2px; font-size: 10px; line-height: 1.3; color: var(--faint); text-align: center; white-space: nowrap; }
 html[data-theme="light"] #tl-graph { background: #f8fafc; }

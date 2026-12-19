@@ -3551,10 +3551,15 @@ function collectTimelineRows() {
       const n = parseInt(val(k), 10);
       return Number.isFinite(n) ? n : d;
     };
+    const oldDay = Math.max(1, Number(old.day || 1));
+    const oldYear = Math.floor((oldDay - 1) / 365) + 1;
+    const oldDoy = ((oldDay - 1) % 365) + 1;
+    const year = Math.max(1, num('year', oldYear));
+    const doy = Math.min(365, Math.max(1, num('doy', oldDoy)));
     const split = (s) => String(s || '').split(/[、,，;；]/).map((x) => x.trim()).filter(Boolean);
     return {
       id: old.id || `T${Date.now()}-${i + 1}`,
-      day: Math.max(1, num('day', 1)),
+      day: (year - 1) * 365 + doy,
       time: val('time'),
       order: i + 1,
       chapter: Math.max(0, num('chapter', 0)),
@@ -3577,8 +3582,12 @@ function openTimelineRowEditor(idx) {
   if (!e) return;
   const who = Array.isArray(e.who) ? e.who.join('、') : e.who || '';
   const states = Array.isArray(e.state_changes) ? e.state_changes.join('；') : e.state_changes || '';
+  const edDay = Math.max(1, Number(e.day || 1));
+  const edYear = Math.floor((edDay - 1) / 365) + 1;
+  const edDoy = ((edDay - 1) % 365) + 1;
   formBox('时间线节点 · 查看/编辑整行', [
-    { key: 'day', label: '故事日（第几天，整数）', type: 'number', value: e.day || 1 },
+    { key: 'year', label: '第几年', type: 'number', value: edYear },
+    { key: 'doy', label: '该年第几天（1～365）', type: 'number', value: edDoy },
     { key: 'time', label: '时段（清晨/上午/中午/下午/傍晚/夜里）', value: e.time || '' },
     { key: 'chapter', label: '章号（0＝不挂章）', type: 'number', value: e.chapter || 0 },
     { key: 'scene', label: '场次', type: 'number', value: e.scene || 0 },
@@ -3594,7 +3603,9 @@ function openTimelineRowEditor(idx) {
     { key: 'locked', label: '锁定（重建时间线时不动这条）', type: 'check', value: !!e.locked },
   ]).then((f) => {
     if (!f) return;
-    e.day = Math.max(1, parseInt(f.day, 10) || 1);
+    const yy = Math.max(1, parseInt(f.year, 10) || 1);
+    const dd = Math.min(365, Math.max(1, parseInt(f.doy, 10) || 1));
+    e.day = (yy - 1) * 365 + dd;
     e.time = String(f.time || '').trim();
     e.chapter = Math.max(0, parseInt(f.chapter, 10) || 0);
     e.scene = Math.max(0, parseInt(f.scene, 10) || 0);
@@ -3627,9 +3638,17 @@ function renderTimelineTab() {
           const who = Array.isArray(e.who) ? e.who.join('、') : (e.who || '');
           const states = Array.isArray(e.state_changes) ? e.state_changes.join('；') : (e.state_changes || '');
           const badge = e.status === 'planned' ? ' <span class="badge dim">计划</span>' : (e.status === 'flashback' ? ' <span class="badge">回忆</span>' : (e.status === 'jump' ? ' <span class="badge warn">时间跳转</span>' : (e.status === 'preview' ? ' <span class="badge">闪前/序章</span>' : '')));
+          const dayNo = Math.max(1, Number(e.day || 1));
+          const dayYear = Math.floor((dayNo - 1) / 365) + 1;
+          const dayDoy = ((dayNo - 1) % 365) + 1;
           return `<tr data-tli="${i}" data-tlid="${esc(String(e.id || ''))}" data-tlseq="${i + 1}">
             <td class="tl-seq" title="与左侧时间线卡片序号对应">#${i + 1}</td>
-            <td><input data-tlf="day" type="number" min="1" value="${Number(e.day || 1)}" title="${tlDayLabel(e.day || 1)}"><div class="tl-dayfmt">${esc(tlDayLabel(e.day || 1))}</div></td>
+            <td class="tl-daycell" title="${esc(tlDayLabel(dayNo))}（合计第${dayNo}天）">
+              <div class="tl-ymd">
+                <input data-tlf="year" type="number" min="1" value="${dayYear}" title="第几年"><span>年</span>
+                <input data-tlf="doy" type="number" min="1" max="365" value="${dayDoy}" title="该年第几天（1～365）"><span>日</span>
+              </div>
+            </td>
             <td><input data-tlf="time" value="${esc(e.time || '')}" placeholder="傍晚" title="${esc(e.time || '')}"></td>
             <td><input data-tlf="chapter" type="number" min="0" value="${ch}" title="第${ch}章"></td>
             <td><input data-tlf="scene" type="number" min="0" value="${sc}" title="第${sc}场"></td>
