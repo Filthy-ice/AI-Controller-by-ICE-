@@ -780,7 +780,8 @@ pub(super) fn draft_issue_prompt(issues: &[Value], answers: &[Value]) -> String 
             String::new()
         };
         let how = if chosen.is_empty() {
-            "按你的判断把这一条改掉".to_string()
+            "按最优方式解决本条（优先与上下文、人物状态和作者已确认口径一致，不引入新矛盾）"
+                .to_string()
         } else {
             chosen
         };
@@ -794,7 +795,9 @@ pub(super) fn draft_issue_prompt(issues: &[Value], answers: &[Value]) -> String 
     }
     format!(
         "作者已检查草稿并对下面的问题给出了修改口径。只做必要的小改，逐条按口径修掉这些问题；作者手动改过但没被点名的内容保持原样，不要重写整篇：
-{}",
+{}
+
+最后一句：上面列出的所有问题都要逐一解决；没有特别指定修改口径的，按你认为最优、最稳妥且不破坏作者已确认内容的方式解决，不要遗漏，不要引入新矛盾。",
         lines.join("
 ")
     )
@@ -901,7 +904,8 @@ pub(super) fn revise_chapter_draft(
 【作者已确认的口径（整章全程必须遵守；旧计划/旧分场表冲突以这里为准）】\n{}\n\n\
 【本章要求】\n{}\n\n\
 【本章分场表（仅作补漏参考）】\n{rows_txt}\n\n\
-【当前草稿（作者手动修改优先）】\n{}",
+【当前草稿（作者手动修改优先）】\n{}\n\n\
+【最后一句】请把上面列出的所有问题逐一解决；没有指定修改口径的问题，按最优、最稳妥且不破坏作者已确认内容与当前草稿的方式解决，不要遗漏，不要引入新矛盾。",
         k,
         k,
         if author_answers.trim().is_empty() {

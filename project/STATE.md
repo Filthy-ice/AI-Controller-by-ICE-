@@ -221,3 +221,4 @@
 | [QCK-210](../quick/QCK-210/spec.md) | v0.1 | ACCEPTED | 时间线年份输入框自适应并居中固定内容列 |
 | [QCK-211](../quick/QCK-211/spec.md) | v0.1 | ACCEPTED | 时间线年份输入实时按位数撑列 |
 | [QCK-212](../quick/QCK-212/spec.md) | v0.1 | ACCEPTED | 修复草稿改后复核重复报告已处理问题 |
+| [QCK-213](../quick/QCK-213/spec.md) | v0.1 | ACCEPTED | 草稿改后仍有问题可让模型按最优方式再改 |

@@ -1262,10 +1262,7 @@ fn write_chapter_impl(
                 {
                     return (false, "已取消，本章没有保存".to_string());
                 }
-                let mut action = ans.get("action").and_then(Value::as_str).unwrap_or("use");
-                if action == "revise" && round >= 1 {
-                    action = "use";
-                }
+                let action = ans.get("action").and_then(Value::as_str).unwrap_or("use");
                 let edited = ans
                     .get("draft")
                     .and_then(Value::as_str)
@@ -2655,7 +2652,8 @@ mod draft_tests {
         );
         assert!(custom.contains("改成夜里发生"));
         let none = draft_issue_prompt(&issues, &[]);
-        assert!(none.contains("按你的判断把这一条改掉"));
+        assert!(none.contains("按最优方式解决本条"));
+        assert!(none.contains("最后一句"));
     }
 
     #[test]
