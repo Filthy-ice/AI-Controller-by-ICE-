@@ -34,31 +34,41 @@ fn cur_dialog_label() -> Option<String> {
         .and_then(|g| g.as_ref().map(|s| s.label.clone()))
 }
 
-/// 把弹框放到主窗口中间；X11 可直接定位，Wayland 依靠 transient_for 由合成器贴父窗。
-fn place_dialog_over_main(app: &tauri::AppHandle, w: &tauri::WebviewWindow) {
-    let Some(main) = app.get_webview_window("main") else {
+/// 把弹框放到主窗口所在显示器的屏幕中心。
+/// Wayland/XWayland 下 `outer_position()` 常拿不到全局坐标（返 (0,0)），故不再以主窗口位置为基准；
+/// 绝对定位仍可能被合成器忽略，最后再 `center()` 相对当前显示器兜一次，父窗 transient 关系保留。
+fn place_dialog_on_screen(app: &tauri::AppHandle, w: &tauri::WebviewWindow, fallback: (f64, f64)) {
+    let main = app.get_webview_window("main");
+    let monitor = main
+        .as_ref()
+        .and_then(|m| m.current_monitor().ok().flatten())
+        .or_else(|| w.current_monitor().ok().flatten());
+    let Some(mon) = monitor else {
         let _ = w.center();
         return;
     };
-    let (Ok(mpos), Ok(msize), Ok(dsize)) =
-        (main.outer_position(), main.outer_size(), w.outer_size())
-    else {
-        let _ = w.center();
-        return;
-    };
-    let mut x = mpos.x + (msize.width as i32 - dsize.width as i32) / 2;
-    let mut y = mpos.y + (msize.height as i32 - dsize.height as i32) / 2;
-    if let Ok(Some(mon)) = main.current_monitor() {
-        let mp = mon.position();
-        let ms = mon.size();
-        let min_x = mp.x;
-        let max_x = (mp.x + ms.width as i32 - dsize.width as i32).max(min_x);
-        let min_y = mp.y;
-        let max_y = (mp.y + ms.height as i32 - dsize.height as i32).max(min_y);
-        x = x.clamp(min_x, max_x);
-        y = y.clamp(min_y, max_y);
-    }
+    let mp = mon.position();
+    let ms = mon.size();
+    let scale = mon.scale_factor().max(1.0);
+    // 窗口尚未 realize 时 outer_size 可能是 0，用 dialog_open 的逻辑尺寸换算成物理像素兜底
+    let dsize = w
+        .outer_size()
+        .ok()
+        .filter(|s| s.width > 0 && s.height > 0)
+        .unwrap_or_else(|| {
+            tauri::PhysicalSize::new(
+                (fallback.0 * scale).round().max(1.0) as u32,
+                (fallback.1 * scale).round().max(1.0) as u32,
+            )
+        });
+    let min_x = mp.x;
+    let min_y = mp.y;
+    let max_x = (mp.x + ms.width as i32 - dsize.width as i32).max(min_x);
+    let max_y = (mp.y + ms.height as i32 - dsize.height as i32).max(min_y);
+    let x = (mp.x + (ms.width as i64 - dsize.width as i64) as i32 / 2).clamp(min_x, max_x);
+    let y = (mp.y + (ms.height as i64 - dsize.height as i64) as i32 / 2).clamp(min_y, max_y);
     let _ = w.set_position(tauri::PhysicalPosition::new(x, y));
+    let _ = w.center();
 }
 
 fn dialog_cmd(app: &tauri::AppHandle, name: &str, p: serde_json::Value) -> serde_json::Value {
@@ -144,8 +154,11 @@ fn dialog_cmd(app: &tauri::AppHandle, name: &str, p: serde_json::Value) -> serde
             };
             match built {
                 Ok(w) => {
-                    place_dialog_over_main(app, &w);
+                    let fallback = (width, height);
+                    // show 前先按兜底尺寸定位一次，避免闪现角落；show 后已 realize 再精确定位一次
+                    place_dialog_on_screen(app, &w, fallback);
                     let _ = w.show();
+                    place_dialog_on_screen(app, &w, fallback);
                     let _ = w.set_icon(window_icon());
                     #[cfg(target_os = "linux")]
                     {

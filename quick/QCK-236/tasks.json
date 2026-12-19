@@ -1,0 +1,21 @@
+{
+  "baseline": {
+    "change": "QCK-236",
+    "version": "v0.1",
+    "spec_hash": "ccffd10db13c28193ac97c5b2652594770669bee1b50b8511c358438a886cdfd"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "原生弹窗定位改为所在显示器屏幕中心并保留置顶焦点",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/main.rs"
+      ]
+    }
+  ]
+}
