@@ -173,3 +173,4 @@
 | [QCK-162](../quick/QCK-162/spec.md) | v0.1 | ACCEPTED | Rust代码整理第四阶段：剩余小说大模块按章节拆分并回归 |
 | [QCK-163](../quick/QCK-163/spec.md) | v0.1 | ACCEPTED | Rust代码整理收尾：计划模块n05拆分并回归 |
 | [QCK-164](../quick/QCK-164/spec.md) | v0.1 | ACCEPTED | 章节计划自动分批续排与托管分段写入工具 |
+| [QCK-165](../quick/QCK-165/spec.md) | v0.1 | ACCEPTED | 修复导入人物关系全角括号崩溃、测试日志污染与失败阶段显示 |

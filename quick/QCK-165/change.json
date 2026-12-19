@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "id": "QCK-165",
+  "title": "修复导入人物关系全角括号崩溃、测试日志污染与失败阶段显示",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-19T08:51:14+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-19T08:51:23+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-19T08:51:23+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-19T08:51:24+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "9c7766e2da1a761756c89a1b67d18115ea5592577620f1fc23b22879c34458df",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 修复重新导入失败与测试日志污染",
+        "at": "2026-12-19T08:51:24+00:00",
+        "snapshot": "approvals/v0.1-9c7766e2da1a761756c89a1b67d18115ea5592577620f1fc23b22879c34458df.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-19T08:51:24+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-165",
+        "version": "v0.1",
+        "spec_hash": "9c7766e2da1a761756c89a1b67d18115ea5592577620f1fc23b22879c34458df"
+      }
+    },
+    {
+      "at": "2026-12-19T08:51:24+00:00",
+      "action": "seal-plan",
+      "detail": "60c6a0f725b00310cb35a4667a20038bb3d7d9aafe9f8f8d35d15fcc0bf95462"
+    },
+    {
+      "at": "2026-12-19T08:51:24+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-19T08:51:25+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-19T08:51:25+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-19T08:51:25+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-19T08:51:27+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-19T08:51:28+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-19T08:51:29+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-19T08:51:29+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收：单测与日志隔离回归通过",
+        "baseline": {
+          "change": "QCK-165",
+          "version": "v0.1",
+          "spec_hash": "9c7766e2da1a761756c89a1b67d18115ea5592577620f1fc23b22879c34458df"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "9c7766e2da1a761756c89a1b67d18115ea5592577620f1fc23b22879c34458df",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 修复重新导入失败与测试日志污染",
+    "at": "2026-12-19T08:51:24+00:00",
+    "snapshot": "approvals/v0.1-9c7766e2da1a761756c89a1b67d18115ea5592577620f1fc23b22879c34458df.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "60c6a0f725b00310cb35a4667a20038bb3d7d9aafe9f8f8d35d15fcc0bf95462",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-19T08:51:29+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收：单测与日志隔离回归通过",
+    "baseline": {
+      "change": "QCK-165",
+      "version": "v0.1",
+      "spec_hash": "9c7766e2da1a761756c89a1b67d18115ea5592577620f1fc23b22879c34458df"
+    }
+  }
+}

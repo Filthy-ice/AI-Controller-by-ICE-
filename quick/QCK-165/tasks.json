@@ -1,0 +1,47 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "修复人物称呼全角括号截取崩溃",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/card_relations.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "隔离测试活动日志并保留未完成导入标记",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/rt.rs",
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "失败阶段写入消息与界面回显",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/novel_ui.rs",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-165",
+    "version": "v0.1",
+    "spec_hash": "9c7766e2da1a761756c89a1b67d18115ea5592577620f1fc23b22879c34458df"
+  }
+}

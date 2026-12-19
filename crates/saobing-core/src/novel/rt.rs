@@ -124,20 +124,28 @@ pub fn novel_chapters(name: &str) -> Vec<PathBuf> {
 }
 
 pub fn act_log(kind: &str, text: &str) {
-    let fname = match kind {
-        "小说工坊" => "act-novel.log",
-        "文笔库" => "act-style.log",
-        _ => return,
-    };
-    let e = env();
-    let _ = std::fs::create_dir_all(&e.logs_dir);
-    if let Ok(mut f) = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(e.logs_dir.join(fname))
+    #[cfg(test)]
     {
-        use std::io::Write;
-        let _ = writeln!(f, "{text}");
+        let _ = (kind, text);
+        return;
+    }
+    #[cfg(not(test))]
+    {
+        let fname = match kind {
+            "小说工坊" => "act-novel.log",
+            "文笔库" => "act-style.log",
+            _ => return,
+        };
+        let e = env();
+        let _ = std::fs::create_dir_all(&e.logs_dir);
+        if let Ok(mut f) = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(e.logs_dir.join(fname))
+        {
+            use std::io::Write;
+            let _ = writeln!(f, "{text}");
+        }
     }
 }
 

@@ -1172,6 +1172,23 @@ pub(super) fn novel_job(p: &Value) -> Value {
             Ok(r) => r,
             Err(e) => (false, format!("任务内部出错，已中断：{}", panic_text(e))),
         };
+        if !res.0 {
+            let failed_stage = job_state()
+                .lock()
+                .ok()
+                .map(|j| j.stage.trim().to_string())
+                .unwrap_or_default();
+            if !failed_stage.is_empty() && !failed_stage.starts_with("失败") {
+                let prefix = format!("失败阶段：{}", failed_stage);
+                if !res.1.contains("失败阶段") {
+                    res.1 = if res.1.trim().is_empty() {
+                        prefix
+                    } else {
+                        format!("{}\n{}", prefix, res.1)
+                    };
+                }
+            }
+        }
         if !res.0 || JOB_CANCEL.load(Ordering::SeqCst) {
             let note = match cleanup_kind.as_str() {
                 "create" => novel::novel_drop_empty_book(&cleanup_name),

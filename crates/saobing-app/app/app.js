@@ -2659,6 +2659,9 @@ async function checkNovelJob() {
   const stTxt = js.busy ? `${js.stage}  ${Math.round((js.pct || 0) * 100)}%` : (js.last.ok == null ? '空闲' : (js.last.ok ? '上次完成' : '上次失败'));
   $('nv-job-stage').textContent = stTxt;
   $('nv-job-stage').title = stTxt;
+  if (!js.busy && js.last && js.last.ok != null) {
+    $('nv-job-last').textContent = js.last.msg || '';
+  }
   if (js.busy && js.ask && !_modalActive) {
     handleNovelAsk(js.ask);
   }

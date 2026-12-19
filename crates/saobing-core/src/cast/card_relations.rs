@@ -58,8 +58,12 @@ pub(super) fn clean_role_label(raw: &str, nm: &str) -> String {
     if x.is_empty() || x == nm {
         return String::new();
     }
-    if let Some(i) = x.find('(').or_else(|| x.find('（')) {
-        let rest = &x[i + 1..];
+    if let Some(cut) = x
+        .char_indices()
+        .find(|(_, c)| *c == '(' || *c == '（')
+        .map(|(i, c)| i + c.len_utf8())
+    {
+        let rest = &x[cut..];
         let inner = rest.trim_end_matches([')', '）']).trim().to_string();
         if !inner.is_empty() {
             x = inner;
@@ -510,3 +514,16 @@ pub(super) const REL_FILL_Q: &str = "你在核对小说《__FNAME__》人物表�
 7. 「A的弟弟B留下一个儿子C」→ B 与 C 是父子/父女，不是叔侄（A 与 C 才是叔侄）；堂兄妹/表兄妹按人物表年龄写清谁兄谁姐、谁弟谁妹：年纪大的当哥/姐。\n\
 只输出 JSON，第一个字符就得是 {：{\"结果\":[{\"甲\":\"\",\"乙\":\"\",\"有\":true,\"关系\":\"\",\"甲是\":\"\",\"乙是\":\"\",\"依据\":\"\"}]}。没有关系的项写 {\"甲\":\"\",\"乙\":\"\",\"有\":false}。不要解释。\n\n\
 【人物表】\n__PEOPLE__\n\n【已有关系】\n__EDGES__\n\n【候选人物对与原文】\n__PAIRS__";
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn clean_role_label_handles_fullwidth_parens() {
+        assert_eq!(clean_role_label("爸爸（继父）", "某人"), "继父");
+        assert_eq!(clean_role_label("周伯(小周)", "周伯"), "小周");
+        assert_eq!(clean_role_label("（养母）", "某人"), "养母");
+        assert_eq!(clean_role_label("伯公", "伯公"), "");
+    }
+}

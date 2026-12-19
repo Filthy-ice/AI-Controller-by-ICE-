@@ -525,11 +525,9 @@ pub fn novel_import(
             },
             style_msg
         );
+        let out_msg = _with_cast_in_import(&name, path, msg, progress, stop, genre);
         let _ = std::fs::remove_file(d.join(".导入中"));
-        return (
-            true,
-            _with_cast_in_import(&name, path, msg, progress, stop, genre),
-        );
+        return (true, out_msg);
     }
     if !reread {
         // 老路子留着：只反推四张卡 + 逐章补摘要，不动章名、不出场表和伏笔清单。
@@ -585,11 +583,9 @@ pub fn novel_import(
         if !sb_msg.is_empty() {
             msg0.push_str(&format!("\n场景表：{}", sb_msg));
         }
+        let out_msg = _with_cast_in_import(&name, path, msg0, progress, stop, genre);
         let _ = std::fs::remove_file(d.join(".导入中"));
-        return (
-            true,
-            _with_cast_in_import(&name, path, msg0, progress, stop, genre),
-        );
+        return (true, out_msg);
     }
     progress(
         &format!(
@@ -628,9 +624,7 @@ pub fn novel_import(
         msg,
         style_msg
     );
+    let out_msg = _with_cast_in_import(&name, path, msg0, progress, stop, genre);
     let _ = std::fs::remove_file(d.join(".导入中"));
-    (
-        true,
-        _with_cast_in_import(&name, path, msg0, progress, stop, genre),
-    )
+    (true, out_msg)
 }
