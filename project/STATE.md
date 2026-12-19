@@ -177,3 +177,4 @@
 | [QCK-166](../quick/QCK-166/spec.md) | v0.1 | ACCEPTED | 日志统一加本地时间戳（活动/软件/引擎/外部进程日志） |
 | [QCK-167](../quick/QCK-167/spec.md) | v0.1 | ACCEPTED | 导入人物表与时间线内部异常自动容错不中断导入 |
 | [QCK-168](../quick/QCK-168/spec.md) | v0.1 | ACCEPTED | 时间线跨夜自动顺延第二天（夜里→清晨） |
+| [QCK-169](../quick/QCK-169/spec.md) | v0.1 | ACCEPTED | 撤回时间线程序直改数据，改为模型校验重写 |

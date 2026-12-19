@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-169",
+  "title": "撤回时间线程序直改数据，改为模型校验重写",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-19T09:11:38+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-19T09:11:46+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-19T09:11:46+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-19T09:11:47+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "4f5653c33c56ef19582f41aa526da83576d85a6d8d9c4981f88f6f0dbfaef9b3",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 时间线跨夜应由模型校验，不允许程序直改数据",
+        "at": "2026-12-19T09:11:47+00:00",
+        "snapshot": "approvals/v0.1-4f5653c33c56ef19582f41aa526da83576d85a6d8d9c4981f88f6f0dbfaef9b3.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-19T09:11:47+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-169",
+        "version": "v0.1",
+        "spec_hash": "4f5653c33c56ef19582f41aa526da83576d85a6d8d9c4981f88f6f0dbfaef9b3"
+      }
+    },
+    {
+      "at": "2026-12-19T09:11:47+00:00",
+      "action": "seal-plan",
+      "detail": "72ba6d2acb2b93e1d627628433b10d5baa4f33aba9da3b472de6d3f75fd74650"
+    },
+    {
+      "at": "2026-12-19T09:11:47+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-19T09:11:48+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-19T09:11:50+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-19T09:11:51+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-19T09:11:52+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-19T09:11:52+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收：已还原数据且改为模型校验重写",
+        "baseline": {
+          "change": "QCK-169",
+          "version": "v0.1",
+          "spec_hash": "4f5653c33c56ef19582f41aa526da83576d85a6d8d9c4981f88f6f0dbfaef9b3"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "4f5653c33c56ef19582f41aa526da83576d85a6d8d9c4981f88f6f0dbfaef9b3",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 时间线跨夜应由模型校验，不允许程序直改数据",
+    "at": "2026-12-19T09:11:47+00:00",
+    "snapshot": "approvals/v0.1-4f5653c33c56ef19582f41aa526da83576d85a6d8d9c4981f88f6f0dbfaef9b3.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "72ba6d2acb2b93e1d627628433b10d5baa4f33aba9da3b472de6d3f75fd74650",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-19T09:11:52+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收：已还原数据且改为模型校验重写",
+    "baseline": {
+      "change": "QCK-169",
+      "version": "v0.1",
+      "spec_hash": "4f5653c33c56ef19582f41aa526da83576d85a6d8d9c4981f88f6f0dbfaef9b3"
+    }
+  }
+}

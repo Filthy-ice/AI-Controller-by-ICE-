@@ -1,0 +1,22 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "跨夜校验改为模型重试并撤回程序改数",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n21.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-169",
+    "version": "v0.1",
+    "spec_hash": "4f5653c33c56ef19582f41aa526da83576d85a6d8d9c4981f88f6f0dbfaef9b3"
+  }
+}
