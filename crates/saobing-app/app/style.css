@@ -1231,3 +1231,5 @@ html[data-theme="light"] .ph-chip.is-present .ph-desc { color: #64748b; }
 .pi-add { align-self: flex-start; }
 html[data-theme="light"] .pi-tab:has(input:checked) { color: #0f172a; }
 html[data-theme="light"] .pi-vol-label { color: #0f172a; }
+
+.plan-text-view { font-size: 13px; line-height: 1.7; word-break: break-word; }

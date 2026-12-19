@@ -2391,7 +2391,7 @@ function applyNvArchiveLock(locked) {
   const readOnly = {
     'data-nvact': ['cast', 'blueprint', 'snaps', 'cancel'],
     'data-nvch': ['view', 'sbview', 'last'],
-    'data-nvplan': ['health'],
+    'data-nvplan': ['health', 'view'],
     'data-nvcard': ['view'],
   };
   detail.querySelectorAll('[data-nvact],[data-nvch],[data-nvplan],[data-nvcard],[data-cast],[data-castrow],[data-nvtl]').forEach((b) => {
@@ -3083,6 +3083,11 @@ async function onNvPlanAct(op) {
     toast(r.msg, r.ok);
     loadNovelDetail();
     return;
+  }
+  if (op === 'view') {
+    const cur = (nvDetail && nvDetail.plan && (nvDetail.plan.plan || nvDetail.plan.txt)) || (nvDetail && nvDetail.outline_txt) || '';
+    const text = cur.trim() ? cur.trim() : '（章节计划为空）';
+    return modal('章节计划 · 文本全文', `<pre class="logbox tall plan-text-view">${esc(text)}</pre>`, [{ label: '关闭', value: 1, cls: 'btn-ghost' }], { width: 1000, height: 800 });
   }
   if (op === 'full') {
     const cur = (nvDetail && nvDetail.plan && nvDetail.plan.plan) || '';

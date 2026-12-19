@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-207",
+  "title": "章节计划增加全部文本查看按钮",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-19T14:31:17+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-19T14:31:17+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-19T14:31:17+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-19T14:31:21+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "e999152b60befb888af581acd2514e1a72fd61d266f1ce95fe3a5fbf04659105",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 章节计划查看全部文本",
+        "at": "2026-12-19T14:31:21+00:00",
+        "snapshot": "approvals/v0.1-e999152b60befb888af581acd2514e1a72fd61d266f1ce95fe3a5fbf04659105.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-19T14:31:21+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-207",
+        "version": "v0.1",
+        "spec_hash": "e999152b60befb888af581acd2514e1a72fd61d266f1ce95fe3a5fbf04659105"
+      }
+    },
+    {
+      "at": "2026-12-19T14:31:22+00:00",
+      "action": "seal-plan",
+      "detail": "cf82e2f0fc5ba69fdb704aef3e547a9fbe1cdefc1fb53aca283f20ab5109ec99"
+    },
+    {
+      "at": "2026-12-19T14:31:22+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-19T14:31:23+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-19T14:31:23+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-19T14:31:24+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-19T14:31:25+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-19T14:31:25+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收：章节计划全部文本查看通过",
+        "baseline": {
+          "change": "QCK-207",
+          "version": "v0.1",
+          "spec_hash": "e999152b60befb888af581acd2514e1a72fd61d266f1ce95fe3a5fbf04659105"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "e999152b60befb888af581acd2514e1a72fd61d266f1ce95fe3a5fbf04659105",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 章节计划查看全部文本",
+    "at": "2026-12-19T14:31:21+00:00",
+    "snapshot": "approvals/v0.1-e999152b60befb888af581acd2514e1a72fd61d266f1ce95fe3a5fbf04659105.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "cf82e2f0fc5ba69fdb704aef3e547a9fbe1cdefc1fb53aca283f20ab5109ec99",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-19T14:31:25+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收：章节计划全部文本查看通过",
+    "baseline": {
+      "change": "QCK-207",
+      "version": "v0.1",
+      "spec_hash": "e999152b60befb888af581acd2514e1a72fd61d266f1ce95fe3a5fbf04659105"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "章节计划全部文本只读查看",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-207",
+    "version": "v0.1",
+    "spec_hash": "e999152b60befb888af581acd2514e1a72fd61d266f1ce95fe3a5fbf04659105"
+  }
+}
