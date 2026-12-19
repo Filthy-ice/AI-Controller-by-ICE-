@@ -214,3 +214,4 @@
 | [QCK-203](../quick/QCK-203/spec.md) | v0.1 | ACCEPTED | 计划事件截断修复、缺章名兜底与导入计划失败回退 |
 | [QCK-204](../quick/QCK-204/spec.md) | v0.1 | ACCEPTED | 移除章节计划内容截断并按提示控制模型精简 |
 | [QCK-205](../quick/QCK-205/spec.md) | v0.1 | ACCEPTED | 时间线卡片表格序号关联与按蓝图时间跨度生成计划时间线 |
+| [QCK-206](../quick/QCK-206/spec.md) | v0.1 | ACCEPTED | 修正时间线表格填写框垂直错位 |

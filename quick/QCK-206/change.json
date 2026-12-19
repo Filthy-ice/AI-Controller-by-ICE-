@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-206",
+  "title": "修正时间线表格填写框垂直错位",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-19T14:30:18+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-19T14:30:18+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-19T14:30:18+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-19T14:30:22+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "2b46120dd3b451f75e2eccdd6ad4169adef07fd3747568ce6dec41c5dd5d2d1b",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 修复时间线表格输入框错位",
+        "at": "2026-12-19T14:30:22+00:00",
+        "snapshot": "approvals/v0.1-2b46120dd3b451f75e2eccdd6ad4169adef07fd3747568ce6dec41c5dd5d2d1b.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-19T14:30:22+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-206",
+        "version": "v0.1",
+        "spec_hash": "2b46120dd3b451f75e2eccdd6ad4169adef07fd3747568ce6dec41c5dd5d2d1b"
+      }
+    },
+    {
+      "at": "2026-12-19T14:30:23+00:00",
+      "action": "seal-plan",
+      "detail": "c71004b29aa706cc2ec73705aa45ecfb9bac1c95d6f8b44abce5dee2afe44198"
+    },
+    {
+      "at": "2026-12-19T14:30:23+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-19T14:30:23+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-19T14:30:23+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-19T14:30:25+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-19T14:30:26+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-19T14:30:26+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收：时间线表格输入框对齐通过",
+        "baseline": {
+          "change": "QCK-206",
+          "version": "v0.1",
+          "spec_hash": "2b46120dd3b451f75e2eccdd6ad4169adef07fd3747568ce6dec41c5dd5d2d1b"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "2b46120dd3b451f75e2eccdd6ad4169adef07fd3747568ce6dec41c5dd5d2d1b",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 修复时间线表格输入框错位",
+    "at": "2026-12-19T14:30:22+00:00",
+    "snapshot": "approvals/v0.1-2b46120dd3b451f75e2eccdd6ad4169adef07fd3747568ce6dec41c5dd5d2d1b.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "c71004b29aa706cc2ec73705aa45ecfb9bac1c95d6f8b44abce5dee2afe44198",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-19T14:30:26+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收：时间线表格输入框对齐通过",
+    "baseline": {
+      "change": "QCK-206",
+      "version": "v0.1",
+      "spec_hash": "2b46120dd3b451f75e2eccdd6ad4169adef07fd3747568ce6dec41c5dd5d2d1b"
+    }
+  }
+}
