@@ -1352,16 +1352,18 @@ pub fn novel_fix_sex_slip(text: &str, sex_of: Option<&Vec<(String, String)>>) ->
 }
 
 /// 旧版 `novel_fact_audit`：整章正文和整张人物状态卡一起交给模型查事实一致性 →
-/// (有无非重复事实矛盾, 非重复矛盾 why 拼接, 重复问题 why 拼接)。
+/// (非重复事实矛盾逐条, 重复问题逐条)，每条是 `{"why":…,"quote":…}`。
+/// 模型报几处就返回几条，不再合并成一个字符串——问答弹窗要按条拆开。
 /// 重复类问题由模型分类进「重复」数组，不进问答，交给整章重写自动消除。
+/// 失败／没跑（正文空、状态卡空、没起服务）返回两个空数组。
 pub fn novel_fact_audit(
     body: &str,
     state_text: &str,
     author_answers: &str,
     prev_text: &str,
-) -> (bool, String, String) {
+) -> (Vec<Value>, Vec<Value>) {
     if body.trim().is_empty() || state_text.trim().is_empty() || cur_port() == 0 {
-        return (false, String::new(), String::new());
+        return (Vec::new(), Vec::new());
     }
     let mut q = String::new();
     q.push_str(
@@ -1416,7 +1418,7 @@ pub fn novel_fact_audit(
     q.push_str(body);
     q.push('\n');
     let Ok(r) = chat_auto(&q, SYS_PROMPT, 2048, 0.1) else {
-        return (false, String::new(), String::new());
+        return (Vec::new(), Vec::new());
     };
     let t = if r.think_only {
         String::new()
@@ -1424,19 +1426,42 @@ pub fn novel_fact_audit(
         r.text.trim().to_string()
     };
     let Some(d) = n15_json_obj(&t) else {
-        return (false, String::new(), String::new());
+        return (Vec::new(), Vec::new());
     };
     if !d.is_object() {
-        return (false, String::new(), String::new());
+        return (Vec::new(), Vec::new());
     }
     fact_audit_split(&d)
 }
 
-/// 把复核模型的 JSON 输出切成（有无非重复矛盾, 非重复矛盾 why 拼接, 重复 why 拼接）。
-/// 分类由模型给出：「矛盾」里 type=="duplicate" 的旧输出项移入重复列表，代码不做重复语义判断。
-fn fact_audit_split(d: &Value) -> (bool, String, String) {
+/// 一条事实问题的 `{"why","quote"}` 渲染成一行说明：有正文引用写「why（正文：quote）」，
+/// 没有就只留 why；why 空时用兜底文案。quote 沿用 40 字截断。
+pub fn fact_item_text(item: &Value) -> String {
     let null = Value::Null;
-    let fmt_item = |x: &Value, fallback: &str| -> String {
+    let w = n15_py_str(item.get("why").unwrap_or(&null))
+        .trim()
+        .to_string();
+    let w = if w.is_empty() {
+        "本章与人物状态卡有矛盾".to_string()
+    } else {
+        w
+    };
+    let q = n15_py_str(item.get("quote").unwrap_or(&null))
+        .trim()
+        .to_string();
+    if q.is_empty() {
+        w
+    } else {
+        format!("{}（正文：{}）", w, n15_tchars(&q, 40))
+    }
+}
+
+/// 把复核模型的 JSON 输出按条切结构化（非重复矛盾条目, 重复条目），
+/// 每条 `{"why","quote"}`：why 去掉首尾空白，空白时用兜底文案；quote 截 40 字。
+/// 分类由模型给出：「矛盾」里 type=="duplicate" 的旧输出项移入重复列表，代码不做重复语义判断。
+fn fact_audit_split(d: &Value) -> (Vec<Value>, Vec<Value>) {
+    let null = Value::Null;
+    let clean_item = |x: &Value, fallback: &str| -> Value {
         let w_raw = n15_py_str(x.get("why").unwrap_or(&null));
         let w = if w_raw.trim().is_empty() {
             fallback.to_string()
@@ -1445,11 +1470,7 @@ fn fact_audit_split(d: &Value) -> (bool, String, String) {
         };
         let q_raw = n15_py_str(x.get("quote").unwrap_or(&null));
         let qq = q_raw.trim().to_string();
-        if qq.is_empty() {
-            w
-        } else {
-            format!("{}（正文：{}）", w, n15_tchars(&qq, 40))
-        }
+        json!({"why": w, "quote": qq})
     };
     let raw: Vec<Value> = d
         .get("矛盾")
@@ -1460,29 +1481,24 @@ fn fact_audit_split(d: &Value) -> (bool, String, String) {
     let mut repeats: Vec<Value> = d
         .get("重复")
         .and_then(|v| v.as_array())
-        .map(|a| a.iter().filter(|x| x.is_object()).cloned().collect())
-        .unwrap_or_default();
+        .map(|a| {
+            a.iter()
+                .filter(|x| x.is_object())
+                .cloned()
+                .collect::<Vec<_>>()
+        })
+        .unwrap_or_default()
+        .iter()
+        .map(|x| clean_item(x, "本章有重复内容"))
+        .collect();
     for x in raw {
         if x.get("type").and_then(|v| v.as_str()) == Some("duplicate") {
-            repeats.push(x);
+            repeats.push(clean_item(&x, "本章有重复内容"));
         } else {
-            conflicts.push(x);
+            conflicts.push(clean_item(&x, "本章与人物状态卡有矛盾"));
         }
     }
-    if conflicts.is_empty() && repeats.is_empty() {
-        return (false, String::new(), String::new());
-    }
-    let conflict_why = conflicts
-        .iter()
-        .map(|x| fmt_item(x, "本章与人物状态卡有矛盾"))
-        .collect::<Vec<_>>()
-        .join("；");
-    let repeat_why = repeats
-        .iter()
-        .map(|x| fmt_item(x, "本章有重复内容"))
-        .collect::<Vec<_>>()
-        .join("；");
-    (!conflicts.is_empty(), conflict_why, repeat_why)
+    (conflicts, repeats)
 }
 
 #[cfg(test)]
@@ -1493,20 +1509,48 @@ mod fact_audit_split_tests {
     fn 只有重复_不进矛盾() {
         let d =
             json!({"矛盾": [], "重复": [{"why": "人物甲的台词写了两遍", "quote": "剧情要点A"}]});
-        let (bad, conflict, repeat) = fact_audit_split(&d);
-        assert!(!bad);
-        assert!(conflict.is_empty());
-        assert!(repeat.contains("人物甲的台词写了两遍"));
-        assert!(repeat.contains("剧情要点A"));
+        let (conflicts, repeats) = fact_audit_split(&d);
+        assert!(conflicts.is_empty());
+        assert_eq!(repeats.len(), 1);
+        assert_eq!(repeats[0]["why"].as_str(), Some("人物甲的台词写了两遍"));
+        assert_eq!(repeats[0]["quote"].as_str(), Some("剧情要点A"));
     }
 
     #[test]
     fn 只有矛盾_不进重复() {
         let d = json!({"矛盾": [{"type": "quantity", "why": "数量对不上", "quote": "三件"}], "重复": []});
-        let (bad, conflict, repeat) = fact_audit_split(&d);
-        assert!(bad);
-        assert!(conflict.contains("数量对不上"));
-        assert!(repeat.is_empty());
+        let (conflicts, repeats) = fact_audit_split(&d);
+        assert_eq!(conflicts.len(), 1);
+        assert_eq!(conflicts[0]["why"].as_str(), Some("数量对不上"));
+        assert_eq!(conflicts[0]["quote"].as_str(), Some("三件"));
+        assert!(repeats.is_empty());
+    }
+
+    #[test]
+    fn 多处矛盾_逐条保留不合并() {
+        let d = json!({
+            "矛盾": [
+                {"type": "address", "why": "人物甲的称呼安给了人物乙", "quote": "剧情要点A"},
+                {"type": "quantity", "why": "婴儿重量前后不一致", "quote": "剧情要点B"},
+                {"type": "fact", "why": "人物乙已终结又出场", "quote": "剧情要点C"},
+            ],
+            "重复": [],
+        });
+        let (conflicts, repeats) = fact_audit_split(&d);
+        assert_eq!(conflicts.len(), 3);
+        assert!(repeats.is_empty());
+        let whys: Vec<&str> = conflicts
+            .iter()
+            .map(|x| x["why"].as_str().unwrap_or(""))
+            .collect();
+        assert_eq!(
+            whys,
+            vec![
+                "人物甲的称呼安给了人物乙",
+                "婴儿重量前后不一致",
+                "人物乙已终结又出场"
+            ]
+        );
     }
 
     #[test]
@@ -1515,38 +1559,59 @@ mod fact_audit_split_tests {
             "矛盾": [{"type": "fact", "why": "人物乙状态倒退", "quote": "剧情要点B"}],
             "重复": [{"why": "同一件事交代两次", "quote": "剧情要点A"}],
         });
-        let (bad, conflict, repeat) = fact_audit_split(&d);
-        assert!(bad);
-        assert!(conflict.contains("人物乙状态倒退"));
-        assert!(repeat.contains("同一件事交代两次"));
+        let (conflicts, repeats) = fact_audit_split(&d);
+        assert_eq!(conflicts.len(), 1);
+        assert_eq!(conflicts[0]["why"].as_str(), Some("人物乙状态倒退"));
+        assert_eq!(repeats.len(), 1);
+        assert_eq!(repeats[0]["why"].as_str(), Some("同一件事交代两次"));
     }
 
     #[test]
     fn 旧输出type为duplicate_移入重复() {
         let d =
             json!({"矛盾": [{"type": "duplicate", "why": "同一句对白出现两遍", "quote": "台词"}]});
-        let (bad, conflict, repeat) = fact_audit_split(&d);
-        assert!(!bad);
-        assert!(conflict.is_empty());
-        assert!(repeat.contains("同一句对白出现两遍"));
+        let (conflicts, repeats) = fact_audit_split(&d);
+        assert!(conflicts.is_empty());
+        assert_eq!(repeats.len(), 1);
+        assert_eq!(repeats[0]["why"].as_str(), Some("同一句对白出现两遍"));
     }
 
     #[test]
     fn 空对象_全空() {
         let d = json!({});
-        let (bad, conflict, repeat) = fact_audit_split(&d);
-        assert!(!bad);
-        assert!(conflict.is_empty());
-        assert!(repeat.is_empty());
+        let (conflicts, repeats) = fact_audit_split(&d);
+        assert!(conflicts.is_empty());
+        assert!(repeats.is_empty());
     }
 
     #[test]
-    fn 空白why_用兜底文案拼接() {
+    fn 空白why_用兜底文案() {
         let d = json!({"矛盾": [], "重复": [{"why": "  ", "quote": ""}]});
-        let (bad, conflict, repeat) = fact_audit_split(&d);
-        assert!(!bad);
-        assert!(conflict.is_empty());
-        assert_eq!(repeat, "本章有重复内容");
+        let (conflicts, repeats) = fact_audit_split(&d);
+        assert!(conflicts.is_empty());
+        assert_eq!(repeats.len(), 1);
+        assert_eq!(repeats[0]["why"].as_str(), Some("本章有重复内容"));
+        assert_eq!(repeats[0]["quote"].as_str(), Some(""));
+        assert_eq!(fact_item_text(&repeats[0]), "本章有重复内容");
+    }
+
+    #[test]
+    fn 条目文本_带正文引用并截断() {
+        let long = "剧".repeat(60);
+        let d = json!({
+            "矛盾": [{"type": "fact", "why": "数量对不上", "quote": long.as_str()}],
+            "重复": [],
+        });
+        let (conflicts, _) = fact_audit_split(&d);
+        let line = fact_item_text(&conflicts[0]);
+        assert!(line.starts_with("数量对不上（正文：剧"));
+        assert!(line.ends_with('）'));
+        // why 缺项时 fact_item_text 用兜底文案，不会只剩半个括号
+        assert_eq!(
+            fact_item_text(&json!({"quote": "剧情要点A"})),
+            "本章与人物状态卡有矛盾（正文：剧情要点A）"
+        );
+        assert_eq!(fact_item_text(&json!({"why": "称呼写错"})), "称呼写错");
     }
 }
 

@@ -1,0 +1,21 @@
+{
+  "baseline": {
+    "change": "QCK-235",
+    "version": "v0.1",
+    "spec_hash": "6d7a869e8c52ff9919e98a0a2325f7d1910f8a6af71fe896fc74b6a6422b31b9"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "事实复核结构化逐条返回、事实矛盾逐条进问答并为候选口径加重试与兜底",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n14.rs"
+      ]
+    }
+  ]
+}

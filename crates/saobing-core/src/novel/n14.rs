@@ -2119,17 +2119,27 @@ fn write_chapter_impl(
     if stop() {
         return (false, "已中断，本章没有保存".to_string());
     }
-    let mut _fact_bad = false;
-    let mut _fact_why = String::new();
-    let mut _repeat_why = String::new();
+    let mut _fact_items: Vec<Value> = Vec::new();
+    let mut _repeat_items: Vec<Value> = Vec::new();
     if NOVEL_FACT_AUDIT && nws(&body) >= 1500 {
         let state_now = novel_state_fmt(c["人物状态"].as_str().unwrap_or(""));
         let prev_audit = tail_chars(&prev_txt, 1600);
-        let (fb, fw, rw) = novel_fact_audit(&body, &state_now, &author_blk, &prev_audit);
-        _fact_bad = fb;
-        _fact_why = fw;
-        _repeat_why = rw;
+        let (fi, ri) = novel_fact_audit(&body, &state_now, &author_blk, &prev_audit);
+        _fact_items = fi;
+        _repeat_items = ri;
     }
+    // 矛盾逐条保留给问答；静默重写／进度条仍用拼接后的一行说明
+    let _fact_bad = !_fact_items.is_empty();
+    let _fact_why = _fact_items
+        .iter()
+        .map(fact_item_text)
+        .collect::<Vec<_>>()
+        .join("；");
+    let _repeat_why = _repeat_items
+        .iter()
+        .map(fact_item_text)
+        .collect::<Vec<_>>()
+        .join("；");
     // 修订闭环（CHG-001）：交互写章（给了 revise）不再静默重写，硬缺口与非重复事实矛盾
     // 汇成问题清单走问答；重复类问题不进问答，自动按最优解整章重写。
     // 没给 revise 的调用方（改章/双书等）保持旧的一轮静默重写。
@@ -2192,7 +2202,7 @@ fn write_chapter_impl(
     // 修订闭环（CHG-001）：硬缺口＋非重复事实矛盾汇成问题清单，模型给候选口径，问答后整章重写再验；
     // 循环无次数上限，直到通过或取消。软缺口与实现度分数不进循环。
     // 重复类问题不进问答弹窗：不进 problems，重写口径自动合并"按最优解消除重复"的要求。
-    let problems = novel_revise_problems(&hard, _fact_bad, &_fact_why);
+    let problems = novel_revise_problems(&hard, &_fact_items);
     if stop() {
         return (false, "已中断，本章没有保存".to_string());
     }

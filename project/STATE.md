@@ -243,3 +243,4 @@
 | [QCK-232](../quick/QCK-232/spec.md) | v0.1 | ACCEPTED | 校验重复问题自动按最优解重写不再问答 |
 | [QCK-233](../quick/QCK-233/spec.md) | v0.1 | ACCEPTED | 改后复核弹窗恢复按改后草稿写正文与取消按钮 |
 | [QCK-234](../quick/QCK-234/spec.md) | v0.1 | ACCEPTED | 草稿问题解析剥掉Markdown场号标题并补场号前缀 |
+| [QCK-235](../quick/QCK-235/spec.md) | v0.1 | ACCEPTED | 事实矛盾逐条进问答并保证候选口径 |

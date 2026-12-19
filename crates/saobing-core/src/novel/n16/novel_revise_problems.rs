@@ -3,9 +3,11 @@ use super::*;
 
 // ---------------------------------------------------------------- 修订闭环（CHG-001）
 
-/// 把硬缺口与事实矛盾汇成修订问题清单：硬缺口在前逐条，事实矛盾汇总一条。
+/// 把硬缺口与事实矛盾汇成修订问题清单：硬缺口在前逐条，事实矛盾**逐条独立成问**。
+/// 每条事实矛盾的标题用模型给的具体问题句（why），判词放正文引用（quote），
+/// 不再合并成一条「事实一致性复核」——否则弹窗里多条矛盾挤在小字里且没法逐条选口径。
 /// 软缺口（写得不够等）不进清单——只有硬缺口和事实矛盾触发问答循环。
-pub fn novel_revise_problems(hard: &[Value], fact_bad: bool, fact_why: &str) -> Vec<Value> {
+pub fn novel_revise_problems(hard: &[Value], fact_items: &[Value]) -> Vec<Value> {
     let mut out: Vec<Value> = hard
         .iter()
         .map(|d| {
@@ -16,18 +18,57 @@ pub fn novel_revise_problems(hard: &[Value], fact_bad: bool, fact_why: &str) -> 
             })
         })
         .collect();
-    if fact_bad {
+    for item in fact_items {
+        let why = item
+            .get("why")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .trim()
+            .to_string();
+        let quote = item
+            .get("quote")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .trim()
+            .to_string();
         out.push(json!({
             "src": "事实矛盾",
-            "text": "事实一致性复核",
-            "why": fact_why,
+            "text": if why.is_empty() { "事实一致性复核" } else { &why },
+            "why": if quote.is_empty() { "事实一致性复核".to_string() } else { format!("正文：{}", quote) },
         }));
     }
     out
 }
 
+/// 模型两轮都没给够候选口径时的兜底选项：保证弹窗每条都有可点项，不只剩「其他（自己写）」。
+/// 兜底不替作者做语义判断，只给两种通用处理方向。
+const REVISE_FALLBACK_OPTS: [&str; 2] = [
+    "按最优解修复这一条（不引入新矛盾）",
+    "只改有问题的那几句，保留其余内容",
+];
+
+/// 清洗模型给的候选口径：去空白、去重、丢掉空串/纯标点/短于 4 字的空话，每条最多留 3 个。
+fn clean_revise_opts(items: Option<&[Value]>) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for x in items.unwrap_or_default() {
+        let s = x.as_str().unwrap_or("").trim().to_string();
+        if s.chars().count() < 4 || !s.chars().any(|c| c.is_alphanumeric()) {
+            continue;
+        }
+        if out.iter().any(|y| y == &s) {
+            continue;
+        }
+        out.push(s);
+        if out.len() >= 3 {
+            break;
+        }
+    }
+    out
+}
+
 /// 让模型为每条问题现给候选修改口径（每条 2–3 个），供作者点选或自写。
-/// 解析失败或条数不齐时该条 opts 留空，界面仍允许自写；不替作者选择。
+/// 最多两轮：第一轮后仍不足 2 条口径的问题，第二轮把上次输出和格式不合格反馈一起再要一次；
+/// 两轮后仍不足 2 条的填兜底口径，保证界面每条至少有 2 个可点选项（模型整体失败时同样兜底）。
 pub fn novel_revise_options(problems: &[Value], body: &str) -> Vec<Value> {
     if problems.is_empty() {
         return problems.to_vec();
@@ -46,7 +87,7 @@ pub fn novel_revise_options(problems: &[Value], body: &str) -> Vec<Value> {
         })
         .collect::<Vec<_>>()
         .join("\n");
-    let q = format!(
+    let base_q = format!(
         "下面是一章正文没通过验收的问题清单。给每一条问题列 2–3 个候选修改口径：\
 每条口径说清“改哪里、改成什么口径”，一句话，供作者点选；作者也可以不选、自己写。\
 不要解释、不要判对错。\n\
@@ -57,31 +98,122 @@ pub fn novel_revise_options(problems: &[Value], body: &str) -> Vec<Value> {
         tchars(body, 3000)
     );
     let mut out = problems.to_vec();
-    if let Ok(r) = chat_auto(&q, SYS_PROMPT, 2048, 0.2) {
+    // 调用方可能已带候选口径（例如上一轮残留）：先清洗，免得空串/占位项混进弹窗
+    for o in out.iter_mut() {
+        let Some(m) = o.as_object_mut() else { continue };
+        if m.contains_key("opts") {
+            let cleaned = clean_revise_opts(
+                m.get("opts")
+                    .and_then(|v| v.as_array())
+                    .map(|a| a.as_slice()),
+            );
+            if cleaned.is_empty() {
+                m.remove("opts");
+            } else {
+                m.insert("opts".to_string(), json!(cleaned));
+            }
+        }
+    }
+    let mut last_txt = String::new();
+    for attempt in 0..2 {
+        let short: Vec<String> = out
+            .iter()
+            .enumerate()
+            .filter(|(_, d)| {
+                d.get("opts")
+                    .and_then(|v| v.as_array())
+                    .map(|a| a.len())
+                    .unwrap_or(0)
+                    < 2
+            })
+            .map(|(i, _)| (i + 1).to_string())
+            .collect();
+        if short.is_empty() {
+            break;
+        }
+        let q = if attempt == 0 {
+            base_q.clone()
+        } else {
+            format!(
+                "{}\n\n【上一次不合格】第 {} 条问题的候选口径不足 2 个（或格式不对、组数和问题条数不齐）。\
+请重新只输出 JSON {{\"口径\":[[\"…\",\"…\"],[\"…\"]]}}：组数必须等于问题条数（共 {} 组）、按顺序排、\
+每组 2–3 个具体口径（说清改哪里、改成什么），不要解释、不要在 JSON 前后加说明。\n上一次输出：{}",
+                base_q,
+                short.join("、"),
+                problems.len(),
+                tchars(&last_txt, 700)
+            )
+        };
+        let Ok(r) = chat_auto(&q, SYS_PROMPT, 2048, 0.2) else {
+            continue;
+        };
         let t = if r.think_only {
             String::new()
         } else {
             r.text.trim().to_string()
         };
-        if let Some(d) = n15_json_obj(&t) {
-            if let Some(arr) = d.get("口径").and_then(|v| v.as_array()) {
-                for (i, o) in out.iter_mut().enumerate() {
-                    let picks: Vec<String> = arr
-                        .get(i)
-                        .and_then(|v| v.as_array())
-                        .map(|a| {
-                            a.iter()
-                                .filter_map(|x| x.as_str().map(|s| s.to_string()))
-                                .collect()
-                        })
-                        .unwrap_or_default();
-                    if !picks.is_empty() {
-                        if let Some(m) = o.as_object_mut() {
-                            m.insert("opts".to_string(), json!(picks));
-                        }
-                    }
+        last_txt = t.clone();
+        let Some(d) = n15_json_obj(&t) else {
+            continue;
+        };
+        let Some(arr) = d.get("口径").and_then(|v| v.as_array()) else {
+            continue;
+        };
+        for (i, o) in out.iter_mut().enumerate() {
+            let picks =
+                clean_revise_opts(arr.get(i).and_then(|v| v.as_array()).map(|a| a.as_slice()));
+            if picks.is_empty() {
+                continue;
+            }
+            let old: Vec<String> = o
+                .get("opts")
+                .and_then(|v| v.as_array())
+                .map(|a| {
+                    a.iter()
+                        .filter_map(|x| x.as_str().map(|s| s.to_string()))
+                        .collect()
+                })
+                .unwrap_or_default();
+            let mut merged = old;
+            for p in picks {
+                if merged.iter().any(|x| x == &p) {
+                    continue;
+                }
+                merged.push(p);
+                if merged.len() >= 3 {
+                    break;
                 }
             }
+            if let Some(m) = o.as_object_mut() {
+                m.insert("opts".to_string(), json!(merged));
+            }
+        }
+    }
+    for o in out.iter_mut() {
+        let have: Vec<String> = o
+            .get("opts")
+            .and_then(|v| v.as_array())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|x| x.as_str().map(|s| s.to_string()))
+                    .collect()
+            })
+            .unwrap_or_default();
+        if have.len() >= 2 {
+            continue;
+        }
+        let mut merged = have;
+        for fb in REVISE_FALLBACK_OPTS {
+            if merged.iter().any(|x| x == fb) {
+                continue;
+            }
+            merged.push(fb.to_string());
+            if merged.len() >= 2 {
+                break;
+            }
+        }
+        if let Some(m) = o.as_object_mut() {
+            m.insert("opts".to_string(), json!(merged));
         }
     }
     out
@@ -675,18 +807,40 @@ mod revise_tests {
             hard_item("甲必须发生", "没写"),
             hard_item("乙必须发生", "写得不够"),
         ];
-        let p = novel_revise_problems(&hard, true, "双胞胎叫错");
+        let facts = vec![json!({"why": "人物甲的称呼写错", "quote": "剧情要点A"})];
+        let p = novel_revise_problems(&hard, &facts);
         assert_eq!(p.len(), 3);
         assert_eq!(p[0]["src"].as_str(), Some("硬缺口"));
         assert_eq!(p[1]["src"].as_str(), Some("硬缺口"));
         assert_eq!(p[2]["src"].as_str(), Some("事实矛盾"));
-        assert_eq!(p[2]["why"].as_str(), Some("双胞胎叫错"));
+        assert_eq!(p[2]["text"].as_str(), Some("人物甲的称呼写错"));
+        assert_eq!(p[2]["why"].as_str(), Some("正文：剧情要点A"));
+    }
+
+    #[test]
+    fn problems_split_each_fact_item() {
+        // 多处矛盾逐条成问：各有各的标题与判词，不再合并成一条「事实一致性复核」
+        let facts = vec![
+            json!({"why": "人物甲称呼写错", "quote": "剧情要点A"}),
+            json!({"why": "物品件数对不上", "quote": "剧情要点B"}),
+            json!({"why": "人物乙已终结又出场", "quote": ""}),
+        ];
+        let p = novel_revise_problems(&[], &facts);
+        assert_eq!(p.len(), 3);
+        assert!(p.iter().all(|x| x["src"].as_str() == Some("事实矛盾")
+            && x["text"].as_str() != Some("事实一致性复核")));
+        assert_eq!(p[0]["text"].as_str(), Some("人物甲称呼写错"));
+        assert_eq!(p[1]["text"].as_str(), Some("物品件数对不上"));
+        assert_eq!(p[2]["text"].as_str(), Some("人物乙已终结又出场"));
+        assert_eq!(p[2]["why"].as_str(), Some("事实一致性复核"));
+        assert_eq!(p[0]["why"].as_str(), Some("正文：剧情要点A"));
+        assert_eq!(p[1]["why"].as_str(), Some("正文：剧情要点B"));
     }
 
     #[test]
     fn problems_only_hard_when_no_fact_conflict() {
         let hard = vec![hard_item("甲必须发生", "没写")];
-        let p = novel_revise_problems(&hard, false, "");
+        let p = novel_revise_problems(&hard, &[]);
         assert_eq!(p.len(), 1);
         assert_eq!(p[0]["src"].as_str(), Some("硬缺口"));
     }
@@ -694,7 +848,7 @@ mod revise_tests {
     #[test]
     fn problems_empty_when_only_soft_gaps() {
         // 软缺口不进清单：hard 为空且无事实矛盾 → 不触发问答循环
-        let p = novel_revise_problems(&[], false, "");
+        let p = novel_revise_problems(&[], &[]);
         assert!(p.is_empty());
     }
 
@@ -739,13 +893,56 @@ mod revise_tests {
     }
 
     #[test]
-    fn options_without_service_leave_opts_empty() {
-        // 离线（无模型服务）：候选口径留空，问题清单原样返回，不 panic
-        let problems = novel_revise_problems(&[hard_item("甲", "没写")], false, "");
+    fn options_without_service_fallback_opts() {
+        // 离线（无模型服务）：两轮都拿不到候选口径 → 填兜底口径，每条至少 2 个可点选项
+        let facts = vec![json!({"why": "人物甲的称呼写错", "quote": "剧情要点A"})];
+        let problems = novel_revise_problems(&[hard_item("甲", "没写")], &facts);
         let out = novel_revise_options(&problems, "正文");
-        assert_eq!(out.len(), 1);
+        assert_eq!(out.len(), 2);
         assert_eq!(out[0]["src"].as_str(), Some("硬缺口"));
-        assert!(out[0].get("opts").is_none());
+        assert_eq!(out[1]["src"].as_str(), Some("事实矛盾"));
+        for d in &out {
+            let opts = d["opts"].as_array().cloned().unwrap_or_default();
+            assert!(
+                opts.len() >= 2,
+                "问题「{}」没有 2 个以上候选口径",
+                d["text"].as_str().unwrap_or("")
+            );
+            assert!(
+                opts.iter()
+                    .any(|x| x.as_str().unwrap_or("").contains("按最优解修复这一条"))
+            );
+            assert!(
+                opts.iter()
+                    .any(|x| x.as_str().unwrap_or("").contains("只改有问题的那几句"))
+            );
+        }
+        // 兜底口径不改变问题本身：作者点了「按最优解修复这一条」仍由 hint 落成重写要求
+        let answers = vec![json!({"pick": 0}), json!({"pick": 1})];
+        let h = novel_revise_hint(&out, &answers);
+        assert!(h.contains("按最优解修复这一条"));
+        assert!(h.contains("只改有问题的那几句"));
+    }
+
+    #[test]
+    fn options_keeps_model_picks_and_pads_short_groups() {
+        // 清洗与补齐逻辑离线可测：直接喂构造好的模型输出不可行，这里验证合并分支不丢已有口径
+        let problems = vec![
+            json!({"src": "硬缺口", "text": "甲必须发生", "why": "没写", "opts": ["把剧情要点A补写成一场戏"]}),
+            json!({"src": "事实矛盾", "text": "人物甲称呼写错", "why": "正文：剧情要点A", "opts": ["把称呼改回人物甲的姐姐",""]}),
+        ];
+        let out = novel_revise_options(&problems, "正文");
+        assert_eq!(out.len(), 2);
+        for d in &out {
+            let opts: Vec<&str> = d["opts"]
+                .as_array()
+                .map(|a| a.iter().filter_map(|x| x.as_str()).collect())
+                .unwrap_or_default();
+            assert!(opts.len() >= 2, "{:?}", opts);
+            assert!(opts.iter().all(|x| !x.trim().is_empty()), "{:?}", opts);
+        }
+        assert_eq!(out[0]["opts"][0].as_str(), Some("把剧情要点A补写成一场戏"));
+        assert_eq!(out[1]["opts"][0].as_str(), Some("把称呼改回人物甲的姐姐"));
     }
 
     #[test]
