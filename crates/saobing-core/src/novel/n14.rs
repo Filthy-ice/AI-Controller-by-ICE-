@@ -2162,7 +2162,7 @@ fn write_chapter_impl(
     // 验收只提取本章章节计划这一行传给验收清单，不把整份章节计划/大纲/全书要求交给验收模型；
     // 清单由本章计划 + 本章要求 + 通用人物/关系约束组成。
     let plan_line = novel_outline_line(&plan_plan, n as u64);
-    let (items, cut, cut_why) = novel_req_set(name, note, &plan_line, n);
+    let (items, cut, cut_why) = novel_req_set(name, note, &plan_line, n, &body);
     let (audit, asecs) = novel_req_audit(&items, &body);
     let hard = novel_req_hard(&audit);
     let (score, ok_n, tot_n) = novel_req_score(&audit);

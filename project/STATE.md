@@ -239,3 +239,4 @@
 | [QCK-228](../quick/QCK-228/spec.md) | v0.1 | ACCEPTED | 验收清单只核对本章计划和要求 |
 | [QCK-229](../quick/QCK-229/spec.md) | v0.1 | ACCEPTED | 草稿弹框直接嵌入草稿文本确保显示 |
 | [QCK-230](../quick/QCK-230/spec.md) | v0.1 | ACCEPTED | 验收只传当前章计划行并保留通用人物关系约束 |
+| [QCK-231](../quick/QCK-231/spec.md) | v0.1 | ACCEPTED | 验收通用人物关系约束只保留本章出现者 |

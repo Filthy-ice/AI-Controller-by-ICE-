@@ -63,6 +63,74 @@ pub fn novel_req_score(audit: &[Value]) -> (f64, usize, usize) {
 // `_cast_kin_words` 已在 cast.rs 实现（cast_mod::cast_kin_words），此处按约定跳过。
 // `cast_kin_dangling` 已在 novel/rt.rs 有 shim（super::cast_kin_dangling），此处按约定跳过。
 
+fn scope_has_any(scope: &str, words: &[&str]) -> bool {
+    words.iter().any(|w| !w.is_empty() && scope.contains(w))
+}
+
+fn cast_person_in_scope(cast: &Value, scope: &str) -> bool {
+    let Some(people) = cast["people"].as_array() else {
+        return false;
+    };
+    people.iter().any(|p| {
+        let name = p["name"].as_str().unwrap_or("").trim();
+        if !name.is_empty() && scope.contains(name) {
+            return true;
+        }
+        p["aliases"].as_array().into_iter().flatten().any(|a| {
+            let a = a.as_str().unwrap_or("").trim();
+            a.chars().count() >= 2 && scope.contains(a)
+        })
+    })
+}
+
+/// 只把本章正文/计划/要求里确实出现的人物交给验收：整份人物状态里没出场的人不占提示词。
+fn state_people_in_scope(state_txt: &str, cast: &Value, scope_text: &str) -> Vec<String> {
+    let scope = scope_text.trim();
+    if scope.is_empty() {
+        return Vec::new();
+    }
+    state_people(state_txt)
+        .iter()
+        .filter_map(|p| {
+            let nm = disp(&p["name"]).trim().to_string();
+            if nm.is_empty() {
+                return None;
+            }
+            let mut hit = scope.contains(&nm);
+            if !hit {
+                if let Some(people) = cast["people"].as_array() {
+                    hit = people.iter().any(|cp| {
+                        cp["name"].as_str().unwrap_or("").trim() == nm
+                            && cp["aliases"]
+                                .as_array()
+                                .into_iter()
+                                .flatten()
+                                .filter_map(|a| a.as_str())
+                                .filter(|a| a.trim().chars().count() >= 2)
+                                .any(|a| scope.contains(a.trim()))
+                    });
+                }
+            }
+            if !hit {
+                return None;
+            }
+            let sex0 = p["sex"].as_str().unwrap_or("").trim().to_string();
+            let sex = if sex0.is_empty() {
+                "性别不明".to_string()
+            } else {
+                sex0
+            };
+            let role0 = p["role"].as_str().unwrap_or("").trim().to_string();
+            let role = if role0.is_empty() {
+                "身份不明".to_string()
+            } else {
+                role0
+            };
+            Some(format!("{}（{}；{}）", nm, sex, role))
+        })
+        .collect()
+}
+
 /// 旧版 `novel_card_items`：把记忆卡里已经定死的事实也切成检查点，跟作者点名的要求走同一道验收
 /// （2026-10-29 他的原话："写完/让模型改某个章节后，让其核对内容是否和记忆卡及计划章节的
 /// 概述是否对的上，对不上就让其修改"）。只挑当得了事实核的两类：
@@ -70,40 +138,29 @@ pub fn novel_req_score(audit: &[Value]) -> (f64, usize, usize) {
 /// 故事线的「下一章接点」不再进验收：它是可能过期的锚，曾让连续几章都从
 /// "端着果盘走进来"那一幕开头（2026-12-06）。开头由模型看上一章正文结尾自己判断。
 /// 设定卡那种腔调/世界观描述没法逐条判"有没有写出来"，不进来凑数分母。
-pub fn novel_card_items(name: &str, n: i64) -> Vec<Value> {
+pub fn novel_card_items(name: &str, n: i64, scope_text: &str) -> Vec<Value> {
     let d = _novel_dir(name);
     let mut out: Vec<String> = Vec::new();
     let state_txt = _read(&d.join("人物状态.md"));
     // 关系表要一起查：婆媳那条边只活在表里，人物状态里没有（2026-12-10 实测）
     let (_anchor, cast) = novel_cast_load(name);
     let cast_v: Value = cast.unwrap_or_else(|| json!({}));
+    let scope = scope_text.trim();
+    let who = state_people_in_scope(&state_txt, &cast_v, scope);
+    let kin_scope = scope_has_any(scope, &cast_mod::KIN_COMPOUND)
+        || scope_has_any(scope, &cast_mod::KIN_NEEDS_SON)
+        || scope_has_any(scope, &cast_mod::KIN_NEEDS_DAUGHTER)
+        || scope.contains("儿子")
+        || scope.contains("女儿");
+    let cast_scope = !who.is_empty() || kin_scope || cast_person_in_scope(&cast_v, scope);
     // 性别要跟着名字一起交出去：验收模型手里没有性别，就判不出「父女」被写成「父子」
-    let who: Vec<String> = state_people(&state_txt)
-        .iter()
-        .filter(|p| py_truthy(&p["name"]))
-        .map(|p| {
-            let sex0 = p["sex"].as_str().unwrap_or("").trim().to_string();
-            let sex = if sex0.is_empty() {
-                "性别不明".to_string()
-            } else {
-                sex0
-            };
-            let role0 = p["role"].as_str().unwrap_or("").to_string();
-            let role = if role0.is_empty() {
-                "身份不明".to_string()
-            } else {
-                role0
-            };
-            format!("{}（{}；{}）", disp(&p["name"]), sex, role)
-        })
-        .collect();
     if !who.is_empty() {
         out.push(format!(
             "这几个人还是这几个人，名字和身份都不许换：{}",
             who.iter().take(5).cloned().collect::<Vec<_>>().join(" ")
         ));
     }
-    if !state_txt.trim().is_empty() {
+    if !state_txt.trim().is_empty() && cast_scope {
         out.push(
             "称呼只能按关系表的「甲称乙」，且只给甲本人用；外人提到某人时要用关系里的身份称呼，\
 不许把私称套给外人；身份词/亲属称谓不能当成新人物，不能因此多出一个人"
@@ -122,11 +179,27 @@ pub fn novel_card_items(name: &str, n: i64) -> Vec<Value> {
 但称谓跟人物状态里的性别直接矛盾时才判违反了"
                 .to_string(),
         );
-        out.extend(cast_kin_dangling(&state_txt, &cast_v));
+    }
+    if cast_scope {
+        let son_scope = scope_has_any(scope, &cast_mod::KIN_NEEDS_SON) || scope.contains("儿子");
+        let daughter_scope =
+            scope_has_any(scope, &cast_mod::KIN_NEEDS_DAUGHTER) || scope.contains("女儿");
+        for line in cast_kin_dangling(&state_txt, &cast_v) {
+            let relevant = if line.contains("「儿子」") {
+                son_scope
+            } else if line.contains("「女儿」") {
+                daughter_scope
+            } else {
+                true
+            };
+            if relevant {
+                out.push(line);
+            }
+        }
     }
     // 校验清单只放通用连续性约束，不把「其他.md」里其他章节的具体时间线/物品行抄进来，
     // 避免本章校验规则里出现别的章节内容；跨章细节由写后事实复核携带人物状态卡和上一章结尾核对。
-    if !out.is_empty() {
+    if !out.is_empty() || !state_txt.trim().is_empty() {
         out.push(
             "前面已经写过的章节发生过的事件、时间线、物品/资源状态、人物关系等既定事实不能倒退、重复发生或凭空恢复；本章只按本章计划和本章要求验收，不要求重写、照搬或核对其他章节的内容"
                 .to_string(),
@@ -199,9 +272,17 @@ pub fn novel_req_set(
     note: &str,
     plan_txt: &str,
     n: i64,
+    body: &str,
 ) -> (Vec<Value>, Vec<Value>, String) {
     let nu = n as u64;
     let tl = novel_plan_title_only(plan_txt, nu);
+    let cur_line = novel_outline_line(plan_txt, nu);
+    let scope_line = if cur_line.is_empty() {
+        plan_txt
+    } else {
+        cur_line.as_str()
+    };
+    let scope_text = format!("{}\n{}\n{}", note, scope_line, body);
     let beats: Vec<Value> = if !tl.is_empty() {
         Vec::new()
     } else {
@@ -234,9 +315,10 @@ pub fn novel_req_set(
         .filter_map(|i| i["text"].as_str().map(|s| s.to_string()))
         .collect();
     pln.retain(|i| !have.contains(i["text"].as_str().unwrap_or("")));
-    // 保留人物状态/关系这类通用约束（只含约束口径，不抄具体旧章/后续章内容）；
-    // 旧章时间线/物品的具体片段不进来，跨章细节交给写后事实复核。
-    let mut cards: Vec<Value> = novel_card_items(name, n)
+    // 保留人物状态/关系这类通用约束（只含本章真正出现的人物与关系口径，
+    // 不抄具体旧章/后续章内容）；旧章时间线/物品的具体片段不进来，
+    // 跨章细节交给写后事实复核。
+    let mut cards: Vec<Value> = novel_card_items(name, n, &scope_text)
         .into_iter()
         .map(|mut c| {
             c["src"] = json!("卡");
@@ -1499,4 +1581,34 @@ pub fn novel_revise_cards(
             tip
         ),
     )
+}
+
+#[cfg(test)]
+mod scope_tests {
+    use super::*;
+
+    #[test]
+    fn card_people_only_keep_current_chapter_names() {
+        let state = "## 人物甲\n- 性别：男\n- 身份：父亲\n\n## 人物乙\n- 性别：女\n- 身份：女儿\n\n## 人物丙\n- 性别：男\n- 身份：路人\n";
+        let cast = json!({"people": [{"name": "人物甲", "aliases": ["甲哥"]}]});
+        let got = state_people_in_scope(state, &cast, "人物甲走进屋里，甲哥开口。");
+        assert_eq!(got.len(), 1);
+        assert!(got[0].starts_with("人物甲（男；"));
+        assert!(
+            !got.iter()
+                .any(|x| x.contains("人物乙") || x.contains("人物丙"))
+        );
+    }
+
+    #[test]
+    fn card_people_match_alias_but_not_unseen() {
+        let state = "## 人物甲\n- 性别：男\n- 身份：父亲\n\n## 人物乙\n- 性别：女\n- 身份：女儿\n";
+        let cast = json!({"people": [
+            {"name": "人物甲", "aliases": ["甲哥"]},
+            {"name": "人物乙", "aliases": ["乙姐"]}
+        ]});
+        let got = state_people_in_scope(state, &cast, "乙姐看着窗外。");
+        assert_eq!(got.len(), 1);
+        assert!(got[0].starts_with("人物乙（女；"));
+    }
 }
