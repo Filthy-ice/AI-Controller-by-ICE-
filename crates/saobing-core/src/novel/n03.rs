@@ -12,11 +12,6 @@ pub const NOVEL_PLAN_ROWS_MAX: usize = 400;
 
 
 
-fn vstrs(v: &Value) -> Vec<String> {
-    v.as_array()
-        .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
-        .unwrap_or_default()
-}
 
 fn moods_any(v: &Value) -> bool {
     v.as_array()

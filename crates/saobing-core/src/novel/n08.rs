@@ -74,32 +74,6 @@ fn expanduser(p: &str) -> String {
 }
 
 /// 目录搬移：先试 rename，跨设备就递归拷贝再删源（旧版 `shutil.move`）。
-fn fs_move(src: &Path, dst: &Path) -> std::io::Result<()> {
-    if std::fs::rename(src, dst).is_ok() {
-        return Ok(());
-    }
-    fn copy_tree(src: &Path, dst: &Path) -> std::io::Result<()> {
-        if src.is_dir() {
-            std::fs::create_dir_all(dst)?;
-            for e in std::fs::read_dir(src)? {
-                let e = e?;
-                copy_tree(&e.path(), &dst.join(e.file_name()))?;
-            }
-            Ok(())
-        } else {
-            if let Some(p) = dst.parent() {
-                std::fs::create_dir_all(p)?;
-            }
-            std::fs::copy(src, dst).map(|_| ())
-        }
-    }
-    copy_tree(src, dst)?;
-    if src.is_dir() {
-        std::fs::remove_dir_all(src)
-    } else {
-        std::fs::remove_file(src)
-    }
-}
 
 /// 旧版 `hashlib.sha1(...).hexdigest()[:8]`（n07 那份是私有的，这里自带一份）。
 fn sha1_hex8(data: &[u8]) -> String {

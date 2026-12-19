@@ -10,11 +10,6 @@ use std::path::{Path, PathBuf};
 
 
 
-fn vstrs(v: &Value) -> Vec<String> {
-    v.as_array()
-        .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
-        .unwrap_or_default()
-}
 
 /// Python `str(x)` 的味道：None→""，字符串原样，别的按 JSON 文本。
 fn py_str(v: Option<&Value>) -> String {

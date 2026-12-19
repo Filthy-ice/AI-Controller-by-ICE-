@@ -24,25 +24,10 @@ const NOVEL_STORYBOARD_TEXT_TAG: &str = "【拆已有章节的场景表】";
 
 
 
-fn tail_n(s: &str, n: usize) -> String {
-    let c: Vec<char> = s.chars().collect();
-    let start = c.len().saturating_sub(n);
-    c[start..].iter().collect()
-}
-
-fn ws_re() -> &'static Regex {
-    static RE: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"\s").unwrap())
-}
 
 
 
-fn vi(v: &Value) -> i64 {
-    v.as_i64()
-        .or_else(|| v.as_u64().map(|x| x as i64))
-        .or_else(|| v.as_f64().map(|x| x as i64))
-        .unwrap_or(0)
-}
+
 
 fn partition<'a>(s: &'a str, sep: &'a str) -> (&'a str, &'a str, &'a str) {
     match s.find(sep) {

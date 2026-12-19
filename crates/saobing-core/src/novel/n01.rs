@@ -26,41 +26,8 @@ fn os_err(exc: &std::io::Error) -> String {
     format!("{}: {}", name, exc)
 }
 
-fn copy_tree(src: &Path, dst: &Path) -> std::io::Result<()> {
-    if src.is_dir() {
-        std::fs::create_dir_all(dst)?;
-        for e in std::fs::read_dir(src)? {
-            let e = e?;
-            copy_tree(&e.path(), &dst.join(e.file_name()))?;
-        }
-        Ok(())
-    } else {
-        if let Some(p) = dst.parent() {
-            std::fs::create_dir_all(p)?;
-        }
-        std::fs::copy(src, dst).map(|_| ())
-    }
-}
 
 /// 旧版 `shutil.move(src, dst)`：目标是已存在的目录就挪进去，否则改名；跨盘失败时复制再删。
-fn move_path(src: &Path, dst: &Path) -> std::io::Result<()> {
-    let target = if dst.is_dir() {
-        dst.join(src.file_name().unwrap_or_default())
-    } else {
-        dst.to_path_buf()
-    };
-    match std::fs::rename(src, &target) {
-        Ok(_) => Ok(()),
-        Err(_) => {
-            copy_tree(src, &target)?;
-            if src.is_dir() {
-                std::fs::remove_dir_all(src)
-            } else {
-                std::fs::remove_file(src)
-            }
-        }
-    }
-}
 
 // ---------------------------------------------------------------- 删书
 

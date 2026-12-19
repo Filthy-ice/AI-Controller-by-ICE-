@@ -1,0 +1,26 @@
+{
+  "baseline": {
+    "change": "QCK-158",
+    "version": "v0.1",
+    "spec_hash": "3d387b2c15b73225d1cd520dddda141bc3f8b96b6f3a8ddd77f416ba2e6717de"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "app UI模块拆分与common工具收敛",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-app/src/remote_ui.rs",
+        "crates/saobing-app/src/style_ui.rs",
+        "crates/saobing-app/src/cast_ui.rs",
+        "crates/saobing-app/src/logs_ui.rs",
+        "crates/saobing-core/src/novel/common.rs"
+      ]
+    }
+  ]
+}

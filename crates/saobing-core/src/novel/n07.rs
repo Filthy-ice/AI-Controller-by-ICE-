@@ -37,20 +37,6 @@ pub const NOVEL_MATERIAL_FEED_MAX: usize = 60000;
 
 
 /// 旧版 `re.split(r"(?<=[…])", s)`：在每个分隔字之后断开、分隔字留在前一段。
-fn split_after_chars(s: &str, delims: &str) -> Vec<String> {
-    let mut out: Vec<String> = Vec::new();
-    let mut cur = String::new();
-    for ch in s.chars() {
-        cur.push(ch);
-        if delims.contains(ch) && !cur.is_empty() {
-            out.push(std::mem::take(&mut cur));
-        }
-    }
-    if !cur.is_empty() {
-        out.push(cur);
-    }
-    out
-}
 
 fn placeholder_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();

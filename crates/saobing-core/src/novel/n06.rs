@@ -71,20 +71,6 @@ fn drop_last_n(s: &str, n: usize) -> String {
 }
 
 /// 旧版 `re.split(r"(?<=[…])", s)`：在每个分隔字之后断开、分隔字留在前一段。
-fn split_after_chars(s: &str, delims: &str) -> Vec<String> {
-    let mut out: Vec<String> = Vec::new();
-    let mut cur = String::new();
-    for ch in s.chars() {
-        cur.push(ch);
-        if delims.contains(ch) && !cur.is_empty() {
-            out.push(std::mem::take(&mut cur));
-        }
-    }
-    if !cur.is_empty() {
-        out.push(cur);
-    }
-    out
-}
 
 /// `re.match(r"^第\s*(\d+)", ln)` 的章号。
 fn lead_num(ln: &str) -> Option<u64> {
@@ -105,32 +91,6 @@ fn find_section_between(text: &str, start_tag: &str, end_tag: &str) -> Option<St
 }
 
 /// 目录搬移：先试 rename，跨设备就递归拷贝再删源。
-fn fs_move(src: &Path, dst: &Path) -> std::io::Result<()> {
-    if std::fs::rename(src, dst).is_ok() {
-        return Ok(());
-    }
-    fn copy_tree(src: &Path, dst: &Path) -> std::io::Result<()> {
-        if src.is_dir() {
-            std::fs::create_dir_all(dst)?;
-            for e in std::fs::read_dir(src)? {
-                let e = e?;
-                copy_tree(&e.path(), &dst.join(e.file_name()))?;
-            }
-            Ok(())
-        } else {
-            if let Some(p) = dst.parent() {
-                std::fs::create_dir_all(p)?;
-            }
-            std::fs::copy(src, dst).map(|_| ())
-        }
-    }
-    copy_tree(src, dst)?;
-    if src.is_dir() {
-        std::fs::remove_dir_all(src)
-    } else {
-        std::fs::remove_file(src)
-    }
-}
 
 fn copy2(src: &Path, dst: &Path) {
     if let Some(p) = dst.parent() {

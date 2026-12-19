@@ -88,3 +88,104 @@ pub fn py_truthy(v: &Value) -> bool {
         Value::Object(o) => !o.is_empty(),
     }
 }
+
+pub fn ws_re() -> &'static Regex {
+    static RE: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
+    RE.get_or_init(|| Regex::new(r"\s").unwrap())
+}
+
+pub fn vi(v: &Value) -> i64 {
+    v.as_i64()
+        .or_else(|| v.as_u64().map(|x| x as i64))
+        .or_else(|| v.as_f64().map(|x| x as i64))
+        .unwrap_or(0)
+}
+
+pub fn vstrs(v: &Value) -> Vec<String> {
+    v.as_array()
+        .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
+        .unwrap_or_default()
+}
+
+pub fn tail_n(s: &str, n: usize) -> String {
+    let c: Vec<char> = s.chars().collect();
+    let start = c.len().saturating_sub(n);
+    c[start..].iter().collect()
+}
+
+pub fn split_after_chars(s: &str, delims: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    let mut cur = String::new();
+    for ch in s.chars() {
+        cur.push(ch);
+        if delims.contains(ch) && !cur.is_empty() {
+            out.push(std::mem::take(&mut cur));
+        }
+    }
+    if !cur.is_empty() {
+        out.push(cur);
+    }
+    out
+}
+
+pub fn move_path(src: &Path, dst: &Path) -> std::io::Result<()> {
+    let target = if dst.is_dir() {
+        dst.join(src.file_name().unwrap_or_default())
+    } else {
+        dst.to_path_buf()
+    };
+    match std::fs::rename(src, &target) {
+        Ok(_) => Ok(()),
+        Err(_) => {
+            copy_tree(src, &target)?;
+            if src.is_dir() {
+                std::fs::remove_dir_all(src)
+            } else {
+                std::fs::remove_file(src)
+            }
+        }
+    }
+}
+
+pub fn copy_tree(src: &Path, dst: &Path) -> std::io::Result<()> {
+    if src.is_dir() {
+        std::fs::create_dir_all(dst)?;
+        for e in std::fs::read_dir(src)? {
+            let e = e?;
+            copy_tree(&e.path(), &dst.join(e.file_name()))?;
+        }
+        Ok(())
+    } else {
+        if let Some(p) = dst.parent() {
+            std::fs::create_dir_all(p)?;
+        }
+        std::fs::copy(src, dst).map(|_| ())
+    }
+}
+
+pub fn fs_move(src: &Path, dst: &Path) -> std::io::Result<()> {
+    if std::fs::rename(src, dst).is_ok() {
+        return Ok(());
+    }
+    fn copy_tree(src: &Path, dst: &Path) -> std::io::Result<()> {
+        if src.is_dir() {
+            std::fs::create_dir_all(dst)?;
+            for e in std::fs::read_dir(src)? {
+                let e = e?;
+                copy_tree(&e.path(), &dst.join(e.file_name()))?;
+            }
+            Ok(())
+        } else {
+            if let Some(p) = dst.parent() {
+                std::fs::create_dir_all(p)?;
+            }
+            std::fs::copy(src, dst).map(|_| ())
+        }
+    }
+    copy_tree(src, dst)?;
+    if src.is_dir() {
+        std::fs::remove_dir_all(src)
+    } else {
+        std::fs::remove_file(src)
+    }
+}
