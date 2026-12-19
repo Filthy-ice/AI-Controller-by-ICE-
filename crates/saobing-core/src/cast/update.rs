@@ -274,6 +274,18 @@ pub fn apply_cast_patch(base: &Value, patch: &Value, text: &str) -> (Value, Vec<
         }
         let ar = cast_short(&s(&ent, "甲是"), 8);
         let br = cast_short(&s(&ent, "乙是"), 8);
+        let mut sex_of: HashMap<String, String> = HashMap::new();
+        for p in &people {
+            let nm = cast_short(&s(p, "name"), 12);
+            let sx = s(p, "sex");
+            if !nm.is_empty() && (sx == "男" || sx == "女") {
+                sex_of.insert(nm, sx);
+            }
+        }
+        if !relation_gender_ok(&a, &b, &ar, &br, &rel, &sex_of) {
+            notes.push(format!("跳过关系 {}-{}-{}（性别或方向对不上）", a, rel, b));
+            continue;
+        }
         let gb2: Option<&'static str> = role_gender(&br).or_else(|| {
             people
                 .iter()

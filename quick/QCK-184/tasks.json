@@ -1,0 +1,35 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "人物档案先于关系轮次",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/reconcile.rs",
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "更新补丁新增关系按完整人物表校验",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/update.rs",
+        "crates/saobing-core/src/cast.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-184",
+    "version": "v0.1",
+    "spec_hash": "a0a5212da1ea2a2fb5c686faa40f02fc91ffddc7c604be26699ef4bcb3d68a3b"
+  }
+}

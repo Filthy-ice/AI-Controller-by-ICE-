@@ -144,17 +144,7 @@ pub fn novel_cast_reconcile_card(
         notes.push(m1);
     }
     let _ = held;
-    let (crm, crc) = fill_card_relations(&cast, &card_txt, port, model);
-    cast = crc;
-    if !crm.is_empty() {
-        notes.push(crm);
-    }
-    let mut ef = arr(&cast, "edges").to_vec();
-    let n = fix_aa_dir(&mut ef, &cast);
-    cast["edges"] = json!(ef);
-    if !n.is_empty() {
-        notes.push(format!("称呼方向摆正：{}", n.join("；")));
-    }
+    // 先把人物表的性别/年龄/身份和卡补齐，再让关系轮次在全人物表注入下重走。
     cast = fill_sex_from_card(&cast, &card_txt);
     let (pm, cpm) = fill_profile_from_card(&cast, &card_txt);
     cast = cpm;
@@ -165,6 +155,17 @@ pub fn novel_cast_reconcile_card(
     cast = ckg;
     if !kg.is_empty() {
         notes.push(kg.join("；"));
+    }
+    let (crm, crc) = fill_card_relations(&cast, &card_txt, port, model);
+    cast = crc;
+    if !crm.is_empty() {
+        notes.push(crm);
+    }
+    let mut ef = arr(&cast, "edges").to_vec();
+    let n = fix_aa_dir(&mut ef, &cast);
+    cast["edges"] = json!(ef);
+    if !n.is_empty() {
+        notes.push(format!("称呼方向摆正：{}", n.join("；")));
     }
     let (sg, cleaned) = sanitize_relation_gender(&cast);
     cast = cleaned;
@@ -292,6 +293,26 @@ pub fn novel_cast_update(
                 };
             }
             let _ = &held;
+            progress("人物表：正在先补齐人物性别/年龄/身份…", 0.46);
+            merged = fill_sex_from_card(&merged, &card_txt);
+            let (pm0, pmv0) = fill_profile_from_card(&merged, &card_txt);
+            merged = pmv0;
+            for m in pm0 {
+                cs = if cs.is_empty() {
+                    m
+                } else {
+                    format!("{cs}；{m}")
+                };
+            }
+            let (kg0, ckg0) = fix_kinds_gender(&merged);
+            merged = ckg0;
+            if !kg0.is_empty() {
+                cs = if cs.is_empty() {
+                    kg0.join("；")
+                } else {
+                    format!("{cs}；{}", kg0.join("；"))
+                };
+            }
             progress("人物表：正在用人物状态卡补关系…", 0.48);
             let (rs, m4) = fill_card_relations(&merged, &card_txt, pt, model);
             merged = m4;
@@ -329,26 +350,6 @@ pub fn novel_cast_update(
                 part
             } else {
                 format!("{cs}；{part}")
-            };
-        }
-        progress("人物表：正在补齐性别/身份等档案…", 0.54);
-        merged = fill_sex_from_card(&merged, &card_txt);
-        let (pm, pmv) = fill_profile_from_card(&merged, &card_txt);
-        merged = pmv;
-        for m in pm {
-            cs = if cs.is_empty() {
-                m
-            } else {
-                format!("{cs}；{m}")
-            };
-        }
-        let (kg, ckg) = fix_kinds_gender(&merged);
-        merged = ckg;
-        if !kg.is_empty() {
-            cs = if cs.is_empty() {
-                kg.join("；")
-            } else {
-                format!("{cs}；{}", kg.join("；"))
             };
         }
         {

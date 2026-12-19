@@ -650,6 +650,29 @@ mod cast_patch_tests {
     }
 
     #[test]
+    fn patch_skips_same_sex_or_reversed_direction_relation() {
+        let base = json!({
+            "people": [
+                {"name": "甲", "sex": "女", "aliases": [], "kinds": [], "age": "", "n": 1},
+                {"name": "乙", "sex": "男", "aliases": [], "kinds": [], "age": "", "n": 1},
+                {"name": "丙", "sex": "女", "aliases": [], "kinds": [], "age": "", "n": 1}
+            ],
+            "edges": []
+        });
+        let text = "甲是丙的母亲，乙是甲的父亲。";
+        let patch = json!({
+            "更新人物": [], "新增人物": [],
+            "新增关系": [
+                {"甲": "丙", "甲是": "女儿", "乙": "甲", "乙是": "母亲", "关系": "父女", "甲叫乙": [], "原文": "甲是丙的母亲"},
+                {"甲": "甲", "甲是": "女儿", "乙": "乙", "乙是": "父亲", "关系": "父女", "甲叫乙": [], "原文": "乙是甲的父亲"}
+            ]
+        });
+        let (out, notes) = apply_cast_patch(&base, &patch, text);
+        assert!(out["edges"].as_array().unwrap().is_empty());
+        assert!(notes.iter().any(|x| x.contains("性别或方向对不上")));
+    }
+
+    #[test]
     fn fill_sex_from_card_only_fills_empty() {
         let mut base = base_cast();
         base["people"][0]["sex"] = json!("男");

@@ -125,21 +125,8 @@ pub(super) fn _with_cast_in_import(
             if !rmsg.is_empty() {
                 notes.push(rmsg);
             }
-            progress("人物关系表：正在按原文补缺失关系…", 0.83);
-            let (_, fmsg) = guarded_cast_step("按原文补缺失关系", || {
-                crate::cast::novel_cast_fill_relations(
-                    &novel_root(),
-                    &style_root(),
-                    name,
-                    pt,
-                    &cur_model(),
-                )
-            });
-            if !fmsg.is_empty() {
-                notes.push(fmsg);
-            }
-            progress("人物关系表：正在按状态卡/蓝图补全年龄性别…", 0.845);
-            let mut pprog = |st: &str, pc: f64| progress(st, 0.845 + 0.01 * pc.clamp(0.0, 1.0));
+            progress("人物关系表：正在按状态卡/蓝图补全年龄性别…", 0.825);
+            let mut pprog = |st: &str, pc: f64| progress(st, 0.825 + 0.01 * pc.clamp(0.0, 1.0));
             let (_, pfmsg) = guarded_cast_step("按状态卡/蓝图补全年龄性别", || {
                 crate::cast::novel_cast_fill_profiles(
                     &novel_root(),
@@ -152,6 +139,19 @@ pub(super) fn _with_cast_in_import(
             });
             if !pfmsg.is_empty() {
                 notes.push(pfmsg);
+            }
+            progress("人物关系表：正在按完整人物表补缺失关系…", 0.84);
+            let (_, fmsg) = guarded_cast_step("按原文补缺失关系", || {
+                crate::cast::novel_cast_fill_relations(
+                    &novel_root(),
+                    &style_root(),
+                    name,
+                    pt,
+                    &cur_model(),
+                )
+            });
+            if !fmsg.is_empty() {
+                notes.push(fmsg);
             }
             progress("人物关系表：正在多轮完善关系和称呼（2 轮）…", 0.86);
             let mut rprog = |st: &str, pc: f64| progress(st, 0.86 + 0.09 * pc.clamp(0.0, 1.0));
@@ -267,21 +267,8 @@ pub(super) fn _with_cast_in_import(
             if !rmsg.is_empty() {
                 cmsg = format!("{}；卡对账：{}", cmsg, rmsg);
             }
-            progress("人物关系表：正在按原文补缺失关系…", 0.67);
-            let (_, fmsg) = guarded_cast_step("按原文补缺失关系", || {
-                crate::cast::novel_cast_fill_relations(
-                    &novel_root(),
-                    &style_root(),
-                    name,
-                    pt,
-                    &cur_model(),
-                )
-            });
-            if !fmsg.is_empty() {
-                cmsg = format!("{}；{}", cmsg, fmsg);
-            }
-            progress("人物关系表：正在按状态卡/蓝图补全年龄性别…", 0.685);
-            let mut pprog = |st: &str, pc: f64| progress(st, 0.685 + 0.02 * pc.clamp(0.0, 1.0));
+            progress("人物关系表：正在按状态卡/蓝图补全年龄性别…", 0.665);
+            let mut pprog = |st: &str, pc: f64| progress(st, 0.665 + 0.02 * pc.clamp(0.0, 1.0));
             let (_, pfmsg) = guarded_cast_step("按状态卡/蓝图补全年龄性别", || {
                 crate::cast::novel_cast_fill_profiles(
                     &novel_root(),
@@ -294,6 +281,19 @@ pub(super) fn _with_cast_in_import(
             });
             if !pfmsg.is_empty() {
                 cmsg = format!("{}；{}", cmsg, pfmsg);
+            }
+            progress("人物关系表：正在按完整人物表补缺失关系…", 0.68);
+            let (_, fmsg) = guarded_cast_step("按原文补缺失关系", || {
+                crate::cast::novel_cast_fill_relations(
+                    &novel_root(),
+                    &style_root(),
+                    name,
+                    pt,
+                    &cur_model(),
+                )
+            });
+            if !fmsg.is_empty() {
+                cmsg = format!("{}；{}", cmsg, fmsg);
             }
             progress("人物关系表：正在多轮完善关系和称呼（2 轮）…", 0.71);
             let mut rprog = |st: &str, pc: f64| progress(st, 0.71 + 0.22 * pc.clamp(0.0, 1.0));
