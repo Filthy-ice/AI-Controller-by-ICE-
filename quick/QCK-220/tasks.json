@@ -1,0 +1,22 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "首次草稿检查平衡明确问题",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n14/draft.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-220",
+    "version": "v0.1",
+    "spec_hash": "80a536e5b25968d354116fff05c9fb464167c63a0693dc7be402d265fcfd027c"
+  }
+}
