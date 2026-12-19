@@ -2064,10 +2064,15 @@ fn write_chapter_impl(
     if stop() {
         return (false, "已中断，本章没有保存".to_string());
     }
-    let note_audit = if author_blk.trim().is_empty() {
+    // 验收清单只放本章要求、本书硬性要求和本章计划；author_blk 里的写前/草稿/验收问答
+    // 中有对白问句和跨章澄清，不是本章检查点，不能拆成规则去验收本章。
+    let req_txt = novel_requirements_read(name);
+    let note_audit = if req_txt.trim().is_empty() {
         note.to_string()
+    } else if note.trim().is_empty() {
+        req_txt
     } else {
-        format!("{}\n{}", note, author_blk)
+        format!("{}\n{}", note, req_txt)
     };
     let (items, cut, cut_why) = novel_req_set(name, &note_audit, &plan_plan, n);
     let (audit, asecs) = novel_req_audit(&items, &body);
