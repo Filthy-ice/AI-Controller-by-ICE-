@@ -1,0 +1,35 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "年份输入框自适应与故事日列最小宽度",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "时间线固定内容列居中",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-210",
+    "version": "v0.1",
+    "spec_hash": "0f9e3d8d5785685b0f01ea4dda00c3c8e0db7c4d7adf16df4b17c4220398b250"
+  }
+}

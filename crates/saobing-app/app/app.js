@@ -1031,6 +1031,12 @@ function setupTableResize(table) {
     const padR = parseFloat(cs.paddingRight) || 0;
     fixedPx.set(i, Math.max(44, Math.ceil(tw + padL + padR + 2)));
   }
+  const minPx = new Map();
+  for (let i = 0; i < n; i++) {
+    if (fixedPx.has(i)) continue;
+    const m = Number(ths[i].dataset.min || 0);
+    if (m > 0) minPx.set(i, m);
+  }
   // 初始比例：优先上次保存的比例；旧版 px 记录折算成比例；否则按当前渲染宽度归一化到 100%
   let pcts = null;
   try {
@@ -1046,8 +1052,17 @@ function setupTableResize(table) {
   } catch (e) {}
   if (!pcts) {
     if (table.dataset.equalCols === '1') {
-      const flexN = Math.max(1, ths.filter((_th, i) => !fixedPx.has(i)).length);
-      pcts = ths.map((_th, i) => (fixedPx.has(i) ? 0 : 100 / flexN));
+      const tw0 = table.offsetWidth || 1;
+      const flexIdx = ths.map((_th, i) => i).filter((i) => !fixedPx.has(i));
+      let fixedTotal = 0;
+      fixedPx.forEach((px) => (fixedTotal += px));
+      let minTotal = 0;
+      minPx.forEach((px) => (minTotal += px));
+      const free = Math.max(1, tw0 - fixedTotal);
+      const base = flexIdx.length ? Math.max(1, (free - minTotal) / flexIdx.length) : 0;
+      const ws = ths.map((_th, i) => (fixedPx.has(i) ? 0 : (minPx.get(i) || 0) + base));
+      const sum = ws.reduce((a, b) => a + b, 0) || 1;
+      pcts = ws.map((w) => w / sum * 100);
     } else {
       const ws = ths.map((th, i) => Math.max(20, fixedPx.get(i) || th.offsetWidth || 0));
       const sum = ws.reduce((a, b) => a + b, 0) || 1;
@@ -1066,6 +1081,25 @@ function setupTableResize(table) {
       else if (otherSum > 0) pcts[i] = (pcts[i] / otherSum) * avail;
     }
   }
+  if (minPx.size) {
+    const twAll = table.offsetWidth || 1;
+    for (const [i, px] of minPx) {
+      if (fixedPx.has(i)) continue;
+      const need = Math.min(100, px / twAll * 100);
+      if (pcts[i] >= need - 0.001) continue;
+      const deficit = need - pcts[i];
+      pcts[i] = need;
+      const donors = [];
+      for (let k = 0; k < n; k++) if (k !== i && !fixedPx.has(k)) donors.push(k);
+      const spare = donors.reduce((a, k) => a + Math.max(0, pcts[k] - (minPx.get(k) || 0) / twAll * 100), 0);
+      if (spare > 0) {
+        for (const k of donors) {
+          const s = Math.max(0, pcts[k] - (minPx.get(k) || 0) / twAll * 100);
+          pcts[k] -= deficit * s / spare;
+        }
+      }
+    }
+  }
   const cg = document.createElement('colgroup');
   table.insertBefore(cg, table.firstChild);
   const cols = ths.map((th, i) => {
@@ -1080,7 +1114,10 @@ function setupTableResize(table) {
     rz.className = 'col-resizer';
     rz.title = '拖动改列宽，双击恢复自动';
     th.appendChild(rz);
-    const minPctOf = (idx, tw) => ((idx === 0 || ths[idx].querySelector('input[type=checkbox]')) ? 26 : 42) / (tw || 1) * 100;
+    const minPctOf = (idx, tw) => {
+      const base = (idx === 0 || ths[idx].querySelector('input[type=checkbox]')) ? 26 : 42;
+      return Math.max(base, minPx.get(idx) || 0) / (tw || 1) * 100;
+    };
     rz.addEventListener('mousedown', (ev) => {
       ev.preventDefault();
       ev.stopPropagation();
@@ -3641,6 +3678,26 @@ function renderTimelineTab() {
   if (!nvTimeline) nvTimeline = { version: 1, current: { day: 1, time: '', place: '' }, events: [] };
   const evs = tlSortEvents(nvTimeline.events || []);
   nvTimeline.events = evs;
+  const tlTbl = $('tl-table');
+  const dayTh = tlTbl && tlTbl.querySelector('thead th:nth-child(2)');
+  if (dayTh) {
+    const maxYearDigits = evs.reduce((m, e) => {
+      const d = Math.max(1, Number(e.day || 1));
+      const y = Math.floor((d - 1) / 365) + 1;
+      return Math.max(m, String(y).length);
+    }, 1);
+    const needMin = String(Math.max(112, Math.ceil(92 + maxYearDigits * 8)));
+    if (dayTh.dataset.min !== needMin) {
+      dayTh.dataset.min = needMin;
+      if (tlTbl.dataset.resized === '1') {
+        tlTbl.querySelectorAll('.col-resizer').forEach((x) => x.remove());
+        const oldCg = tlTbl.querySelector('colgroup');
+        if (oldCg) oldCg.remove();
+        tlTbl.classList.remove('resizable');
+        delete tlTbl.dataset.resized;
+      }
+    }
+  }
   const cur = nvTimeline.current || {};
   const last = evs.length ? evs[evs.length - 1] : null;
   const day = cur.day || (last ? last.day : 1) || 1;

@@ -1027,12 +1027,15 @@ html[data-theme="light"] .tl-table-toggle { background: #f8fafc; color: #0e7490;
 #tl-graph .tl-card-state { fill: #fbbf24; font-size: 10px; }
 #tl-table td { vertical-align: top; }
 #tl-table td.ctr { padding-top: 8px; }
-#tl-table .tl-rowbtns { display: flex; gap: 4px; align-items: center; }
+#tl-table th, #tl-table th:first-child { text-align: center; }
+#tl-table .tl-rowbtns { display: flex; gap: 4px; align-items: center; justify-content: center; }
 #tl-table .tl-rowview { padding: 2px 6px; font-size: 11px; }
+#tl-table td:last-child { text-align: center; }
 #tl-table td input:not([type=checkbox]) { width: 100%; min-width: 36px; box-sizing: border-box; }
-#tl-table td:nth-child(2) input, #tl-table td:nth-child(4) input, #tl-table td:nth-child(5) input { text-align: center; }
+#tl-table td:nth-child(2) input, #tl-table td:nth-child(3) input, #tl-table td:nth-child(4) input, #tl-table td:nth-child(5) input { text-align: center; }
 #tl-table .tl-ymd { display: flex; align-items: center; gap: 2px; white-space: nowrap; }
-#tl-table .tl-ymd input[type=number] { width: 38px; min-width: 34px; flex: 0 0 38px; padding-left: 2px; padding-right: 2px; }
+#tl-table td.tl-daycell .tl-ymd input[data-tlf="year"] { flex: 1 1 36px; width: auto; min-width: 36px; max-width: none; padding-left: 2px; padding-right: 2px; }
+#tl-table td.tl-daycell .tl-ymd input[data-tlf="doy"] { flex: 0 0 34px; width: 34px; min-width: 34px; padding-left: 2px; padding-right: 2px; }
 #tl-table .tl-ymd span { color: var(--dim); font-size: 11px; flex: none; }
 #tl-table .tl-seq { text-align: center; color: var(--warn); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 28px; }
 .tl-dayfmt { margin-top: 2px; font-size: 10px; line-height: 1.3; color: var(--faint); text-align: center; white-space: nowrap; }
