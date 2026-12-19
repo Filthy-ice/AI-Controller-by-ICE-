@@ -1,0 +1,21 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "移除蓝图校对提示中分卷字段残留",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-202",
+    "version": "v0.1",
+    "spec_hash": "39c1d40332ca5a5c4db6947cf12fdfd0e1501878fdf2a1d399e1bddd63862b3d"
+  }
+}
