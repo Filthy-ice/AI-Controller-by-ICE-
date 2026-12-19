@@ -9,6 +9,38 @@ pub struct PlanVol {
     pub content: String,
 }
 
+/// 解析作者规划里明确写出的分卷行（如「续写第一卷（第16-25章）：…」），连同每卷内容原样保留。
+pub fn parse_author_volumes(text: &str, total: u64) -> Vec<PlanVol> {
+    let re = Regex::new(
+        r"第\s*[0-9一二两三四五六七八九十百]+\s*卷\s*[（(]?\s*第?\s*(\d+)\s*[-~—～到至]\s*(\d+)\s*章\s*[）)]?\s*[:：]?\s*(.*)$",
+    )
+    .unwrap();
+    let mut out: Vec<PlanVol> = Vec::new();
+    for line in text.lines() {
+        let Some(c) = re.captures(line) else { continue };
+        let a: u64 = c.get(1).and_then(|m| m.as_str().parse().ok()).unwrap_or(0);
+        let b: u64 = c.get(2).and_then(|m| m.as_str().parse().ok()).unwrap_or(0);
+        if a == 0 || b < a || (total > 0 && b > total) {
+            continue;
+        }
+        if out.iter().any(|v| v.start == a && v.end == b) {
+            continue;
+        }
+        let content = c
+            .get(3)
+            .map(|m| m.as_str().trim())
+            .unwrap_or("")
+            .to_string();
+        out.push(PlanVol {
+            start: a,
+            end: b,
+            content,
+        });
+    }
+    out.sort_by_key(|v| (v.start, v.end));
+    out
+}
+
 pub fn parse_volume_lines(text: &str) -> Vec<PlanVol> {
     let re = Regex::new(r"第\s*(\d+)\s*[-~—到至]\s*(\d+)\s*章\s*[)）]?\s*[:：]?\s*(.*)$").unwrap();
     let mut out: Vec<PlanVol> = Vec::new();
@@ -452,6 +484,14 @@ pub fn ensure_volumes_in_block(
         return Ok((block_body.to_string(), Vec::new()));
     }
     let hint = planning_hint_text(name, blueprint);
+    let explicit = parse_author_volumes(&hint, total);
+    if !explicit.is_empty() && floor_no < total {
+        let start = floor_no.saturating_add(1);
+        if volumes_covered_end(&explicit, start, total) >= total {
+            let new_block = apply_volumes_to_block(block_body, &explicit);
+            return Ok((new_block, explicit));
+        }
+    }
     let want_count = parse_volume_count_hint(&hint);
     let existing0 = parse_volume_lines(block_body);
     let count_bad = want_count
@@ -652,6 +692,18 @@ mod tests {
         assert!(!b.contains("第21～30章"));
         let fallback = blueprint_branch_text("自由蓝图：没有阶段章号", 11, 20);
         assert_eq!(fallback, "自由蓝图：没有阶段章号");
+    }
+
+    #[test]
+    fn parse_author_explicit_volumes_with_ranges_and_content() {
+        let txt = "续写第一卷（第16-25章）：第一卷剧情要点A\n续写第二卷（第26-35章）：第二卷剧情要点B\n续写第三卷（第36-41章）：第三卷剧情要点C\n续写第四卷（第42-45章）：第四卷剧情要点D";
+        let vs = parse_author_volumes(txt, 45);
+        assert_eq!(vs.len(), 4);
+        assert_eq!((vs[0].start, vs[0].end), (16, 25));
+        assert!(vs[0].content.contains("剧情要点A"));
+        assert_eq!((vs[3].start, vs[3].end), (42, 45));
+        assert!(vs[3].content.contains("剧情要点D"));
+        assert!(parse_author_volumes("普通说明，没有分卷", 45).is_empty());
     }
 
     #[test]

@@ -882,6 +882,66 @@ fn extend_plan_one_batch(
             }
         }
     }
+    if let Some(v) = &cur_vol {
+        if let Some(arr) = cl["lines"].as_array() {
+            let mut vl: Vec<String> = arr
+                .iter()
+                .map(|v| v.as_str().unwrap_or("").to_string())
+                .collect();
+            let is_last = plan["total"].as_u64().map(|t| v.end >= t).unwrap_or(false);
+            let branch = blueprint_branch_text(&bp_all, v.start, v.end);
+            let all_vols_desc = plan_volumes_struct(name)
+                .iter()
+                .enumerate()
+                .map(|(i, x)| {
+                    format!(
+                        "第{}卷（第{}-{}章）：{}",
+                        i + 1,
+                        x.start,
+                        x.end,
+                        x.content.trim()
+                    )
+                })
+                .collect::<Vec<_>>()
+                .join("\n");
+            let vdesc = format!(
+                "【作者全卷划分（硬约束：各卷事件只在对应卷出现）】\n{}\n【本卷：第{}-{}章】{}　本卷不是最后一卷：本卷不能提前写后续卷或全书结局\n【作者本卷内容/要求】\n{}\n【续写蓝图对应本卷阶段】\n{}",
+                all_vols_desc,
+                v.start,
+                v.end,
+                if is_last {
+                    "本卷是最后一卷：最后一章必须收束全书结局"
+                } else {
+                    ""
+                },
+                v.content.trim(),
+                branch.trim()
+            );
+            match audit_plan_volume_scope(name, &vdesc, &mut vl) {
+                Ok(0) => {}
+                Ok(fixed_n) => {
+                    let check = validate_plan_chunk(&vl, n, want_end, have, total_hint);
+                    if check.is_ok() {
+                        cl["lines"] = json!(vl);
+                        progress(
+                            &format!("本卷范围自查：模型修正 {} 章错位/提前事件", fixed_n),
+                            0.80,
+                        );
+                    }
+                }
+                Err(e) => {
+                    act_log(
+                        "小说工坊",
+                        &format!(
+                            "《{}》章节计划分卷范围审查未生效，保留原批：{}",
+                            name,
+                            first_n(&e, 120)
+                        ),
+                    );
+                }
+            }
+        }
+    }
     if let Some(arr) = cl["lines"].as_array() {
         let mut bl: Vec<String> = arr
             .iter()

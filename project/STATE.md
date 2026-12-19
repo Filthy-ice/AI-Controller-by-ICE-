@@ -202,3 +202,4 @@
 | [QCK-191](../quick/QCK-191/spec.md) | v0.1 | ACCEPTED | 关系证据称谓指代规则修正 |
 | [QCK-192](../quick/QCK-192/spec.md) | v0.1 | ACCEPTED | 人物表界面读取兜底与第三人称谓指代规则 |
 | [QCK-193](../quick/QCK-193/spec.md) | v0.1 | ACCEPTED | 弹框窗口贴主窗口居中显示 |
+| [QCK-194](../quick/QCK-194/spec.md) | v0.1 | ACCEPTED | 强制采用作者明确分卷范围并按卷校验事件归属 |

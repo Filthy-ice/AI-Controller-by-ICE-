@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "id": "QCK-194",
+  "title": "强制采用作者明确分卷范围并按卷校验事件归属",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-19T12:41:57+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-19T12:41:57+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-19T12:41:57+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-19T12:41:58+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "c385d3d30ad421d693c2f832e464c39b683521da1c335bc9b84c0f0af2100fe6",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 作者分卷范围与按卷校验",
+        "at": "2026-12-19T12:41:58+00:00",
+        "snapshot": "approvals/v0.1-c385d3d30ad421d693c2f832e464c39b683521da1c335bc9b84c0f0af2100fe6.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-19T12:41:59+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-194",
+        "version": "v0.1",
+        "spec_hash": "c385d3d30ad421d693c2f832e464c39b683521da1c335bc9b84c0f0af2100fe6"
+      }
+    },
+    {
+      "at": "2026-12-19T12:42:00+00:00",
+      "action": "seal-plan",
+      "detail": "902a4464d8dab4c14d99350fb7d2a964e2e5c72090436c74076677ceabf4798c"
+    },
+    {
+      "at": "2026-12-19T12:42:00+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-19T12:42:00+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-19T12:42:00+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-19T12:42:02+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-19T12:42:03+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-19T12:42:04+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-19T12:42:04+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收：作者分卷与按卷校验通过",
+        "baseline": {
+          "change": "QCK-194",
+          "version": "v0.1",
+          "spec_hash": "c385d3d30ad421d693c2f832e464c39b683521da1c335bc9b84c0f0af2100fe6"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "c385d3d30ad421d693c2f832e464c39b683521da1c335bc9b84c0f0af2100fe6",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 作者分卷范围与按卷校验",
+    "at": "2026-12-19T12:41:58+00:00",
+    "snapshot": "approvals/v0.1-c385d3d30ad421d693c2f832e464c39b683521da1c335bc9b84c0f0af2100fe6.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "902a4464d8dab4c14d99350fb7d2a964e2e5c72090436c74076677ceabf4798c",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-19T12:42:04+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收：作者分卷与按卷校验通过",
+    "baseline": {
+      "change": "QCK-194",
+      "version": "v0.1",
+      "spec_hash": "c385d3d30ad421d693c2f832e464c39b683521da1c335bc9b84c0f0af2100fe6"
+    }
+  }
+}

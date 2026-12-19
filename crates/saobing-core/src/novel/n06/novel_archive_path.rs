@@ -521,7 +521,7 @@ pub(super) fn audit_plan_against_blueprint(
     let req_blk = novel_requirements_block(name);
     let base = format!(
         "下面是一部小说的【续写蓝图】、现有设定/人物状态、本书必须遵守的硬性要求和刚生成的【章节计划】。请对照蓝图和硬性要求审查章节计划并只改写有问题的章节行：\n\
-逐章对照蓝图和硬性要求检查所有偏差：1) 蓝图里的结局走向、重要人物成长/婚姻/子女/师承/关键转折、关键阶段（顺序、预计章序、时间跨度、地点、人物、结果）是否逐条落实；2) 计划是否与蓝图矛盾、擅自改成别的剧情/阶段/结局/人物成长、跳过或挤压阶段、时间或年龄倒退；3) 是否出现蓝图/作者明确禁止、限定或写明“没有/不出现/不要/不能/只能/不会/不许”的人物类型、身份、关系、事件；4) 是否为了凑场面新增了蓝图+现有设定/人物状态里都没有的角色（包括路人、司机、医生、老师、同学等）。\n\
+逐章对照蓝图和硬性要求检查所有偏差：1) 蓝图里的结局走向、重要人物成长/婚姻/子女/师承/关键转折、关键阶段（顺序、预计章序、时间跨度、地点、人物、结果）是否逐条落实；每个阶段和结局必须落在蓝图规定的时间与章序范围内，后续阶段或结局的事件不得提前到更早章节，前面阶段的事件不得推迟到后续章节；2) 计划是否与蓝图矛盾、擅自改成别的剧情/阶段/结局/人物成长、跳过或挤压阶段、时间或年龄倒退；3) 是否出现蓝图/作者明确禁止、限定或写明“没有/不出现/不要/不能/只能/不会/不许”的人物类型、身份、关系、事件；4) 是否为了凑场面新增了蓝图+现有设定/人物状态里都没有的角色（包括路人、司机、医生、老师、同学等）。\n\
 优先级：本书必须遵守的硬性要求最高；其次是作者最终覆盖保存的续写蓝图；设定卡/人物状态里与蓝图冲突的旧走向、旧阶段、旧结局一律以蓝图为准，不得沿用。\n\
 改写要求：凡有上述偏差的章节行都改写，使计划严格对齐蓝图；只能用蓝图或现有设定/人物状态里已有的角色，删掉违规角色或换成已有角色/改成不需要该角色的写法；没问题章节不要改；不要改章节号。\n\
 只输出需要改写的章节行，每行一条，格式照原样：「第N章 原标题｜事件：…｜情绪：…｜钩子：…」（原标题照抄输入行，不要写字面「章名」或「原标题」）；没有任何需要改写就只输出「无」。不要解释、不要正文。\n\n{}\n\n【续写蓝图】\n{}\n\n{}\n\n【章节计划】\n{}",
@@ -1013,6 +1013,67 @@ pub fn novel_plan_align_blueprint(
                 Ok(n) => cont_note.push_str(&format!("；现实常识修正 {} 章", n)),
                 Err(e) => {
                     cont_note.push_str(&format!("；⚠ 现实常识审查未生效：{}", first_n(&e, 80)));
+                }
+            }
+            let vols = plan_volumes_struct(name);
+            if !vols.is_empty() {
+                let total_opt = novel_plan(name)["total"].as_u64();
+                let mut vfixed = 0usize;
+                for (vi, v) in vols.iter().enumerate() {
+                    let mut vl: Vec<String> = lines
+                        .iter()
+                        .filter(|l| {
+                            lead_num(l.trim())
+                                .map(|n| n >= v.start && n <= v.end)
+                                .unwrap_or(false)
+                        })
+                        .cloned()
+                        .collect();
+                    if vl.is_empty() {
+                        continue;
+                    }
+                    let last = total_opt
+                        .map(|t| v.end >= t)
+                        .unwrap_or(vi + 1 == vols.len());
+                    let branch = blueprint_branch_text(&bp, v.start, v.end);
+                    let desc = format!(
+                        "本卷：第{}卷（第{}-{}章），全书共{}卷；{}　本卷不是最后一卷：本卷不能提前写后续卷或全书结局\n【作者本卷内容/要求】\n{}\n【续写蓝图对应本卷阶段】\n{}",
+                        vi + 1,
+                        v.start,
+                        v.end,
+                        vols.len(),
+                        if last {
+                            "本卷是最后一卷：最后一章必须收束全书结局"
+                        } else {
+                            ""
+                        },
+                        v.content.trim(),
+                        branch.trim()
+                    );
+                    match audit_plan_volume_scope(name, &desc, &mut vl) {
+                        Ok(0) => {}
+                        Ok(n) => vfixed += n,
+                        Err(e) => cont_note.push_str(&format!(
+                            "；⚠ 分卷范围审查未生效（第{}-{}章）：{}",
+                            v.start,
+                            v.end,
+                            first_n(&e, 60)
+                        )),
+                    }
+                    for line in lines.iter_mut() {
+                        if let Some(no) = lead_num(line.trim()) {
+                            if no >= v.start && no <= v.end {
+                                if let Some(nl) =
+                                    vl.iter().find(|x| lead_num(x.trim()) == Some(no)).cloned()
+                                {
+                                    *line = nl;
+                                }
+                            }
+                        }
+                    }
+                }
+                if vfixed > 0 {
+                    cont_note.push_str(&format!("；分卷范围修正 {} 章", vfixed));
                 }
             }
             let mut changed = 0usize;

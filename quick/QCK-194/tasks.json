@@ -1,0 +1,35 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "作者明确分卷解析与直接采用",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/plan_volume.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "按全卷划分逐卷校验事件归属",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/plan_audit.rs",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs",
+        "crates/saobing-core/src/novel/n06/novel_extend_outline.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-194",
+    "version": "v0.1",
+    "spec_hash": "c385d3d30ad421d693c2f832e464c39b683521da1c335bc9b84c0f0af2100fe6"
+  }
+}
