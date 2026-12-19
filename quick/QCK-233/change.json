@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-233",
+  "title": "改后复核弹窗恢复按改后草稿写正文与取消按钮",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-19T17:55:33+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-19T17:56:08+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-19T17:56:08+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-19T17:56:09+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "9ad8b247504ccaa86f03d8055c199c1ab3844fd4ab4eda7d9413c900cc68a049",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-20 改后复核恢复按改后草稿写正文与取消按钮",
+        "at": "2026-12-19T17:56:09+00:00",
+        "snapshot": "approvals/v0.1-9ad8b247504ccaa86f03d8055c199c1ab3844fd4ab4eda7d9413c900cc68a049.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-19T17:56:09+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-233",
+        "version": "v0.1",
+        "spec_hash": "9ad8b247504ccaa86f03d8055c199c1ab3844fd4ab4eda7d9413c900cc68a049"
+      }
+    },
+    {
+      "at": "2026-12-19T17:56:19+00:00",
+      "action": "seal-plan",
+      "detail": "77a85017af945c634559dbf1c6086f0e0ebcbc00b44c40af1e6fe6b0592f87cf"
+    },
+    {
+      "at": "2026-12-19T17:56:19+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-19T17:56:19+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-19T17:56:22+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-19T17:56:23+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-19T17:56:24+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-19T17:56:24+00:00",
+        "by": "user",
+        "reference": "2026-12-20 验收：改后复核恢复按改后草稿写正文与取消按钮通过",
+        "baseline": {
+          "change": "QCK-233",
+          "version": "v0.1",
+          "spec_hash": "9ad8b247504ccaa86f03d8055c199c1ab3844fd4ab4eda7d9413c900cc68a049"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "9ad8b247504ccaa86f03d8055c199c1ab3844fd4ab4eda7d9413c900cc68a049",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-20 改后复核恢复按改后草稿写正文与取消按钮",
+    "at": "2026-12-19T17:56:09+00:00",
+    "snapshot": "approvals/v0.1-9ad8b247504ccaa86f03d8055c199c1ab3844fd4ab4eda7d9413c900cc68a049.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "77a85017af945c634559dbf1c6086f0e0ebcbc00b44c40af1e6fe6b0592f87cf",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-19T17:56:24+00:00",
+    "by": "user",
+    "reference": "2026-12-20 验收：改后复核恢复按改后草稿写正文与取消按钮通过",
+    "baseline": {
+      "change": "QCK-233",
+      "version": "v0.1",
+      "spec_hash": "9ad8b247504ccaa86f03d8055c199c1ab3844fd4ab4eda7d9413c900cc68a049"
+    }
+  }
+}

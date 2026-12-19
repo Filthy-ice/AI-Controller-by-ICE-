@@ -1,0 +1,21 @@
+{
+  "baseline": {
+    "change": "QCK-233",
+    "version": "v0.1",
+    "spec_hash": "9ad8b247504ccaa86f03d8055c199c1ab3844fd4ab4eda7d9413c900cc68a049"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "改后复核弹窗恢复取消本章与按改后草稿写正文两按钮并移除draft_revise_opt",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/dialog.js"
+      ]
+    }
+  ]
+}

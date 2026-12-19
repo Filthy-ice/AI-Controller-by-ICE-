@@ -2619,7 +2619,7 @@ async function handleNovelAsk(ask) {
           `</div>`;
       }).join('');
       const tip = round >= 1
-        ? `这是第 ${pl.no} 章按上一轮答案改完后的分场草稿，仍有剩余问题。这次不再让你逐条选答案，点唯一按钮「让模型按最优解写正文」——模型按最优解把剩余问题解决后直接写正文，不会再弹草稿框。`
+        ? `这是第 ${pl.no} 章按上一轮答案改完后的分场草稿，仍有剩余问题。左边可直接改草稿（你手动改的地方优先保留）；改好后点「按改后的草稿写正文」直接写正文，不想写了点「取消本章」。`
         : hasProbs
           ? `这是第 ${pl.no} 章按计划直接写的分场草稿。左边可直接改草稿（你手动改的地方优先保留）；右边是本章问题和候选答案，选好后点「按我选的改一遍草稿」——模型按你的答案改一版，然后再检查一次。`
           : `这是第 ${pl.no} 章分场草稿，复查没发现明显问题。`;
@@ -2632,7 +2632,10 @@ async function handleNovelAsk(ask) {
         `</div>`;
       let btns;
       if (round >= 1) {
-        btns = [{ label: '让模型按最优解写正文', cls: 'btn-primary', collectKind: 'draft_revise_opt' }];
+        btns = [
+          { label: '取消本章', value: 'cancel', cls: 'btn-ghost' },
+          { label: '按改后的草稿写正文', cls: 'btn-primary', collectKind: 'draft_use' },
+        ];
       } else if (hasProbs) {
         btns = [
           { label: '取消本章', value: 'cancel', cls: 'btn-ghost' },
