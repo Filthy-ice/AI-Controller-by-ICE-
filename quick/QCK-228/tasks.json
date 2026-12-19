@@ -1,0 +1,21 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "验收清单只保留本章计划和要求",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n16/novel_req_hard.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-228",
+    "version": "v0.1",
+    "spec_hash": "1f3f508433924b6b2352b4ff2511c0ff6ca12fdb4affd25c61679dc45f39cbf1"
+  }
+}

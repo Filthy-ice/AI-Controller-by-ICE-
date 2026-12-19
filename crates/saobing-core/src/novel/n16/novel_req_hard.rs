@@ -234,20 +234,9 @@ pub fn novel_req_set(
         .filter_map(|i| i["text"].as_str().map(|s| s.to_string()))
         .collect();
     pln.retain(|i| !have.contains(i["text"].as_str().unwrap_or("")));
-    let mut cards: Vec<Value> = novel_card_items(name, n)
-        .into_iter()
-        .map(|mut c| {
-            c["src"] = json!("卡");
-            c
-        })
-        .collect();
-    let mut have2 = have.clone();
-    for i in &pln {
-        if let Some(s) = i["text"].as_str() {
-            have2.insert(s.to_string());
-        }
-    }
-    cards.retain(|c| !have2.contains(c["text"].as_str().unwrap_or("")));
+    // 验收清单只核本章计划和作者要求；人物状态/关系/旧章连续事实交给写后事实复核
+    // （它会带人物状态卡和上一章结尾），避免把全书通用约束或旧章内容拿来验收本章。
+    let cards: Vec<Value> = Vec::new();
     // 情绪、钩子那两条排在事件前面进清单：它们最容易被条数上限砍掉，而它们正是
     // "写出来跟计划对不上"里最敏感的那部分。事件按原来的先后顺序跟在后面。
     let must: Vec<Value> = pln
