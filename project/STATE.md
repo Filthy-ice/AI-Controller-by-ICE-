@@ -200,3 +200,4 @@
 | [QCK-189](../quick/QCK-189/spec.md) | v0.1 | ACCEPTED | 续写蓝图生成后对照作者规划校对 |
 | [QCK-190](../quick/QCK-190/spec.md) | v0.1 | ACCEPTED | 关系层类别相容兜底与导入前复核已有关系表 |
 | [QCK-191](../quick/QCK-191/spec.md) | v0.1 | ACCEPTED | 关系证据称谓指代规则修正 |
+| [QCK-192](../quick/QCK-192/spec.md) | v0.1 | ACCEPTED | 人物表界面读取兜底与第三人称谓指代规则 |

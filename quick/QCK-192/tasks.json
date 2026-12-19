@@ -1,0 +1,24 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "界面读取兜底与称谓指代规则",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/cast_ui.rs",
+        "crates/saobing-core/src/cast/scan_core.rs",
+        "crates/saobing-core/src/cast/update.rs",
+        "crates/saobing-core/src/cast/relation_audit.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-192",
+    "version": "v0.1",
+    "spec_hash": "e2963bb732d5d2ed7e8455b250ed2be81eb54bb05889250ef8f29928218cad31"
+  }
+}

@@ -7,6 +7,7 @@ pub(super) fn cast_view(p: &Value) -> Value {
     let fp = PathBuf::from(p["file"].as_str().unwrap_or(""));
     match cast::load_file(&fp) {
         Some(c) => {
+            let c = cast::sanitize_relation_gender(&c).1;
             let (mm, dot, note) = cast::graph_render(&c);
             json!({"ok": true, "cast": c, "mermaid": mm, "dot": dot, "graph_note": note})
         }
