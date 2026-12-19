@@ -72,8 +72,9 @@ pub fn audit_plan_continuity(
         for line in batch_lines.iter_mut() {
             if let Some(no) = lead_num(line.trim()) {
                 if let Some(fix) = fixes.get(&no) {
-                    if line.trim() != fix.trim() {
-                        *line = fix.clone();
+                    let merged = ensure_plan_title(line, fix);
+                    if line.trim() != merged.trim() {
+                        *line = merged;
                         changed += 1;
                     }
                 }
@@ -147,10 +148,52 @@ pub(crate) fn extract_fix_lines(txt: &str, known: &HashMap<u64, String>) -> Hash
     fixes
 }
 
+pub(crate) fn plan_line_title(ln: &str) -> String {
+    let Some(no) = lead_num(ln.trim()) else {
+        return String::new();
+    };
+    let head = ln.trim().split(['｜', '|']).next().unwrap_or("").trim();
+    head.trim_start_matches(&format!("第{}章", no))
+        .trim()
+        .trim_matches(['"', '“', '”', '「', '」'])
+        .trim()
+        .to_string()
+}
+
+fn ensure_plan_title(old: &str, new: &str) -> String {
+    let new_t = new.trim();
+    if !plan_line_title(new_t).is_empty() {
+        return new_t.to_string();
+    }
+    let old_t = plan_line_title(old);
+    if old_t.is_empty() {
+        return new_t.to_string();
+    }
+    let Some(no) = lead_num(new_t) else {
+        return new_t.to_string();
+    };
+    let prefix = format!("第{}章", no);
+    let rest = new_t
+        .strip_prefix(&prefix)
+        .unwrap_or("")
+        .trim()
+        .trim_start_matches(['｜', '|'])
+        .trim();
+    if rest.is_empty() {
+        format!("{} {}", prefix, old_t)
+    } else {
+        format!("{} {}｜{}", prefix, old_t, rest)
+    }
+}
+
 fn is_plan_fix_line(ln: &str) -> bool {
     let Some(no) = lead_num(ln) else {
         return false;
     };
+    let title = plan_line_title(ln);
+    if title.is_empty() || title == "章名" || title == "原标题" {
+        return false;
+    }
     let body = ln.replacen(&format!("第{no}章"), "", 1);
     let has_event = body.contains("｜事件：")
         || body.contains("｜ 事件：")
@@ -374,7 +417,7 @@ pub fn audit_plan_chronology(
             ));
         }
     }
-    let dup_hint = if dup_notes.is_empty() {
+    let mut dup_hint = if dup_notes.is_empty() {
         String::new()
     } else {
         format!(
@@ -382,13 +425,33 @@ pub fn audit_plan_chronology(
             dup_notes.join("\n")
         )
     };
+    let mut missing_titles: Vec<u64> = Vec::new();
+    for l in lines.iter() {
+        let t = l.trim();
+        let Some(no) = lead_num(t) else { continue };
+        if plan_line_title(t).is_empty() {
+            missing_titles.push(no);
+        }
+    }
+    missing_titles.sort();
+    missing_titles.dedup();
+    if !missing_titles.is_empty() {
+        let nos: Vec<String> = missing_titles
+            .iter()
+            .map(|x| format!("第{}章", x))
+            .collect();
+        dup_hint.push_str(&format!(
+            "【程序标记的缺少章名章节（必须补标题）】\n{}\n这些章节行第N章后没有章名，必须根据该章事件/情绪/钩子补一个简短章名（不超过20字），输出完整改写行。\n\n",
+            nos.join("、")
+        ));
+    }
     let base = format!(
         "你是《{}》的章节计划时间线、人物年龄与事件去重校对员。请对照【作者分卷/续写蓝图时间与人物成长】【人物状态/前情】逐章检查【章节计划】，只改写有矛盾的章节行。\n\
 规则：\n\
 1. 逐章核对时间标记和人物年龄：同一人物年龄随故事时间只增不减；任何时间跳跃（小时/天/月/年后）都必须同步推进所有相关人物的年龄；不得出现时间跳跃后人物年龄不变或倒退；年龄与成长节点必须符合作者分卷/蓝图规定的阶段范围；\n\
 2. 同一事件、生日、仪式、初次经历等里程碑在全计划中只能作为实际发生章出现一次：不能在前面章节提前写成已发生，也不能在后面章节重复作为首次发生；同一章名/同一事件重复出现在两章时，后出现的重复章节必须改写为本卷其他应有内容；后续卷的里程碑及其倒计时/预告不得出现在前面卷；发现重复/错位时，以最符合作者分卷与蓝图时间线的那一章为锚，改写违规章节行；\n\
 3. 按作者分卷划分，各卷章节只写本卷内容；改写违规行时换成该卷应写的事件/进展，不要编造违反分卷或时间线的新事件；\n\
-4. 保留章节号、原标题和原格式；但被改写章节应换一个能概括新事件的新标题（不要保留与别章重复的旧标题）；逐章列出所有章节，必须完整不能省略：没有问题的写「第N章｜无问题」；有问题的直接写出改写后的完整行「第N章 新标题｜事件：…｜情绪：…｜钩子：…」（标题照新内容写，不要写字面「章名」或「原标题」）；不要解释、不要正文。\n\n\
+4. 保留章节号、原标题和原格式；每章第N章后必须有非空章名，缺少章名的必须按本章内容补简短章名（不超过20字）；被改写章节应换一个能概括新事件的新标题（不要保留与别章重复的旧标题）；逐章列出所有章节，必须完整不能省略：没有问题的写「第N章｜无问题」；有问题的直接写出改写后的完整行「第N章 新标题｜事件：…｜情绪：…｜钩子：…」（标题照新内容写，不要写字面「章名」或「原标题」）；不要解释、不要正文。\n\n\
 {}【作者分卷/续写蓝图时间与人物成长】\n{}\n\n【章节计划】\n{}",
         name,
         dup_hint,

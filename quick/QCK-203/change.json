@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "id": "QCK-203",
+  "title": "计划事件截断修复、缺章名兜底与导入计划失败回退",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-19T14:02:24+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-19T14:02:24+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-19T14:02:25+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-19T14:02:26+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "49783d9a941d8066204b8137c0c27edb353d9e2718626d592ec3a4342b8f359c",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 计划截断、缺章名与导入回退",
+        "at": "2026-12-19T14:02:26+00:00",
+        "snapshot": "approvals/v0.1-49783d9a941d8066204b8137c0c27edb353d9e2718626d592ec3a4342b8f359c.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-19T14:02:26+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-203",
+        "version": "v0.1",
+        "spec_hash": "49783d9a941d8066204b8137c0c27edb353d9e2718626d592ec3a4342b8f359c"
+      }
+    },
+    {
+      "at": "2026-12-19T14:02:27+00:00",
+      "action": "seal-plan",
+      "detail": "0720f446d60b258c3aa65844e765299882514550e2c8bd41fea781e5d68dc7cc"
+    },
+    {
+      "at": "2026-12-19T14:02:27+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-19T14:02:27+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-19T14:02:27+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-19T14:02:29+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-19T14:02:30+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-19T14:02:31+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-19T14:02:31+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收：计划截断/缺章名/导入回退通过",
+        "baseline": {
+          "change": "QCK-203",
+          "version": "v0.1",
+          "spec_hash": "49783d9a941d8066204b8137c0c27edb353d9e2718626d592ec3a4342b8f359c"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "49783d9a941d8066204b8137c0c27edb353d9e2718626d592ec3a4342b8f359c",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 计划截断、缺章名与导入回退",
+    "at": "2026-12-19T14:02:26+00:00",
+    "snapshot": "approvals/v0.1-49783d9a941d8066204b8137c0c27edb353d9e2718626d592ec3a4342b8f359c.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "0720f446d60b258c3aa65844e765299882514550e2c8bd41fea781e5d68dc7cc",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-19T14:02:31+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收：计划截断/缺章名/导入回退通过",
+    "baseline": {
+      "change": "QCK-203",
+      "version": "v0.1",
+      "spec_hash": "49783d9a941d8066204b8137c0c27edb353d9e2718626d592ec3a4342b8f359c"
+    }
+  }
+}

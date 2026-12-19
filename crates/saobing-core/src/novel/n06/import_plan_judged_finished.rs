@@ -129,9 +129,32 @@ pub fn _novel_import_memory(
                 Err(e) => {
                     act_log(
                         "小说工坊",
-                        &format!("《{}》续写计划自动续排未完成：{}", name, e),
+                        &format!(
+                            "《{}》续写计划首次按蓝图生成失败，自动改用分批续排重试：{}",
+                            name, e
+                        ),
                     );
-                    got.push(format!("续写计划没排出来：{}", e));
+                    progress("首次按蓝图排计划失败，正在自动改用分批续排补齐…", 0.42);
+                    let (ok2, msg2) = novel_extend_outline_stop(name, progress, &|| false);
+                    if ok2 {
+                        act_log(
+                            "小说工坊",
+                            &format!("《{}》续写计划分批续排补齐成功：{}", name, msg2),
+                        );
+                        got.push(format!(
+                            "续写计划首次生成未成功（{}），已自动改用分批续排补齐：{}",
+                            e, msg2
+                        ));
+                    } else {
+                        act_log(
+                            "小说工坊",
+                            &format!("《{}》续写计划自动续排未完成：{}；重试：{}", name, e, msg2),
+                        );
+                        got.push(format!(
+                            "续写计划没排出来：{}（分批续排重试也失败：{}）",
+                            e, msg2
+                        ));
+                    }
                 }
             }
         }

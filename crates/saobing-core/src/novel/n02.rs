@@ -305,7 +305,7 @@ pub fn novel_outline_line(plan_txt: &str, n: u64) -> String {
 }
 
 // 「第N章 标题：概述」里章名最长这么长
-pub const NOVEL_PLAN_TITLE_MAX: usize = 20;
+pub const NOVEL_PLAN_TITLE_MAX: usize = 60;
 
 // 「任务单」：【章节计划】那一行从"一句话概述"改成能逐条核的清单。
 // 为什么要改：2026-11-04 他问"写出来的剧情和人物要表达的情感怎么跟章节计划对不上"，
@@ -318,7 +318,7 @@ pub const NOVEL_TASK_SEP: &str = "｜";
 // 一章最多排这几场，再多验收就装不下
 pub const NOVEL_TASK_EVENT_MAX: usize = 5;
 // 单场事件给模型看的长度（也是验收条度的上限）
-pub const NOVEL_TASK_EVENT_CHARS: usize = 30;
+pub const NOVEL_TASK_EVENT_CHARS: usize = 300;
 // 一次问这么多章的任务单（实测 12 条 × 1200 token 够答）
 pub const NOVEL_TASK_BATCH: usize = 12;
 // 整批一章都没答出来就按这个梯子拆小重问
@@ -762,7 +762,7 @@ pub fn novel_task_line(
             .replace_all(hook, "")
             .into_owned()
             .chars()
-            .take(40)
+            .take(120)
             .collect();
         parts.push(format!("钩子：{}", h));
     }
