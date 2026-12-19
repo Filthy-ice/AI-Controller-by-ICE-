@@ -1,0 +1,22 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "全计划时间线年龄与重复事件复核及重复章名修复",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/plan_audit.rs",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-196",
+    "version": "v0.1",
+    "spec_hash": "abab8ab9bddc3e138ca46fe548ddc2d671e443715564032d220cad77a40d4eff"
+  }
+}

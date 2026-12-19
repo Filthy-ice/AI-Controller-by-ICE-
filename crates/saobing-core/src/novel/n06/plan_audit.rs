@@ -335,9 +335,206 @@ pub fn audit_plan_volume_scope(
     run_fix_audit(&base, PLAN_VOLUME_SYS, lines)
 }
 
+const PLAN_CHRONO_SYS: &str = "你是小说章节计划的时间线、人物年龄与事件去重校对员。只逐章核对并改写有矛盾、重复或提前的章节行；保持章节号、原标题和格式；不写解释、不写正文。";
+
+/// 全计划时间线/年龄/里程碑去重校对：时间跳跃必须同步推进年龄，同一里程碑只能在一个卷/章实际发生，不得提前或重复。
+pub fn audit_plan_chronology(
+    name: &str,
+    facts: &str,
+    lines: &mut Vec<String>,
+) -> Result<usize, String> {
+    if lines.is_empty() {
+        return Ok(0);
+    }
+    let batch = lines.join("\n");
+    let mut titles: HashMap<String, Vec<u64>> = HashMap::new();
+    for l in lines.iter() {
+        let t = l.trim();
+        let Some(no) = lead_num(t) else { continue };
+        let head = t.split(['｜', '|']).next().unwrap_or("").trim();
+        let mut title = head
+            .trim_start_matches(&format!("第{}章", no))
+            .trim()
+            .trim_matches(['"', '“', '”', '「', '」'])
+            .trim()
+            .to_string();
+        if title.is_empty() {
+            continue;
+        }
+        titles.entry(title).or_default().push(no);
+    }
+    let mut dup_notes: Vec<String> = Vec::new();
+    for (title, nos) in &titles {
+        if nos.len() > 1 {
+            let nums: Vec<String> = nos.iter().map(|x| x.to_string()).collect();
+            dup_notes.push(format!(
+                "第{}章标题完全相同（{}）",
+                nums.join("、第"),
+                title
+            ));
+        }
+    }
+    let dup_hint = if dup_notes.is_empty() {
+        String::new()
+    } else {
+        format!(
+            "【程序标记的重复章名（只是线索，请核对是否重复事件）】\n{}\n以下重复章名中，如属同一事件/里程碑重复出现，保留最符合分卷时间线的一次，把后面重复的章节行改成本卷应有的其他新推进，不能只换说法仍写同一事件。\n\n",
+            dup_notes.join("\n")
+        )
+    };
+    let base = format!(
+        "你是《{}》的章节计划时间线、人物年龄与事件去重校对员。请对照【作者分卷/续写蓝图时间与人物成长】【人物状态/前情】逐章检查【章节计划】，只改写有矛盾的章节行。\n\
+规则：\n\
+1. 逐章核对时间标记和人物年龄：同一人物年龄随故事时间只增不减；任何时间跳跃（小时/天/月/年后）都必须同步推进所有相关人物的年龄；不得出现时间跳跃后人物年龄不变或倒退；年龄与成长节点必须符合作者分卷/蓝图规定的阶段范围；\n\
+2. 同一事件、生日、仪式、初次经历等里程碑在全计划中只能作为实际发生章出现一次：不能在前面章节提前写成已发生，也不能在后面章节重复作为首次发生；同一章名/同一事件重复出现在两章时，后出现的重复章节必须改写为本卷其他应有内容；后续卷的里程碑及其倒计时/预告不得出现在前面卷；发现重复/错位时，以最符合作者分卷与蓝图时间线的那一章为锚，改写违规章节行；\n\
+3. 按作者分卷划分，各卷章节只写本卷内容；改写违规行时换成该卷应写的事件/进展，不要编造违反分卷或时间线的新事件；\n\
+4. 保留章节号、原标题和原格式；但被改写章节应换一个能概括新事件的新标题（不要保留与别章重复的旧标题）；逐章列出所有章节，必须完整不能省略：没有问题的写「第N章｜无问题」；有问题的直接写出改写后的完整行「第N章 新标题｜事件：…｜情绪：…｜钩子：…」（标题照新内容写，不要写字面「章名」或「原标题」）；不要解释、不要正文。\n\n\
+{}【作者分卷/续写蓝图时间与人物成长】\n{}\n\n【章节计划】\n{}",
+        name,
+        dup_hint,
+        clip_facts(facts.trim(), 24000),
+        batch
+    );
+    run_fix_audit(&base, PLAN_CHRONO_SYS, lines)
+}
+
+pub fn duplicate_title_groups(lines: &[String]) -> Vec<Vec<u64>> {
+    let mut groups: HashMap<String, Vec<u64>> = HashMap::new();
+    for l in lines {
+        let t = l.trim();
+        let Some(no) = lead_num(t) else { continue };
+        let head = t.split(['｜', '|']).next().unwrap_or("").trim();
+        let title = head
+            .trim_start_matches(&format!("第{}章", no))
+            .trim()
+            .trim_matches(['"', '“', '”', '「', '」'])
+            .trim()
+            .to_string();
+        if title.is_empty() {
+            continue;
+        }
+        groups.entry(title).or_default().push(no);
+    }
+    let mut out: Vec<Vec<u64>> = groups.into_values().filter(|v| v.len() > 1).collect();
+    out.sort();
+    out
+}
+
+const PLAN_DUP_SYS: &str = "你是小说章节计划的重复事件校对员。只改写重复章节里的后续行，使每章有独立新推进且标题不重复；保持章节号与原格式；不写解释、不写正文。";
+
+/// 专门修复同名/重复章节：结合作者分卷与蓝图，把重复的后续章节改为本卷其他应有内容。
+pub fn repair_plan_duplicate_lines(
+    name: &str,
+    facts: &str,
+    lines: &mut Vec<String>,
+) -> Result<usize, String> {
+    let groups = duplicate_title_groups(lines);
+    if groups.is_empty() {
+        return Ok(0);
+    }
+    let group_txt = groups
+        .iter()
+        .map(|g| {
+            g.iter()
+                .map(|x| format!("第{}章", x))
+                .collect::<Vec<_>>()
+                .join(" 与 ")
+        })
+        .collect::<Vec<_>>()
+        .join("；");
+    let batch = lines.join("\n");
+    let base = format!(
+        "你是《{}》的章节计划重复事件校对员。程序发现以下章节标题完全相同（可能重复同一事件/里程碑）：{}。\n\
+请对照【作者分卷/续写蓝图时间与人物成长】【章节计划】核对并改写重复的后续章节行：\n\
+规则：\n\
+1. 同一事件、生日、仪式、初次经历、结局等里程碑在全计划中只能作为实际发生章出现一次；同名/重复的后续章节必须改写成本卷应有的其他不同事件/进展，不能只换说法仍写同一件事；\n\
+2. 按作者分卷划分，各卷章节只写本卷内容；如果某个重复章其实是别的卷事件错放，要改回本卷应有内容；\n\
+3. 每章必须有独立新推进；改写后的标题必须能概括新事件且不能与任何章节标题重复；\n\
+4. 保留章节号；只输出需要改写的完整章节行「第N章 新标题｜事件：…｜情绪：…｜钩子：…」，不要输出无问题行、不要解释、不要正文。\n\n\
+【作者分卷/续写蓝图时间与人物成长】\n{}\n\n【章节计划】\n{}",
+        name,
+        group_txt,
+        clip_facts(facts.trim(), 24000),
+        batch
+    );
+    let known: HashMap<u64, String> = lines
+        .iter()
+        .filter_map(|l| lead_num(l.trim()).map(|n| (n, l.trim().to_string())))
+        .collect();
+    let mut last_err = String::new();
+    for attempt in 0..2 {
+        let q = if attempt == 0 {
+            base.clone()
+        } else {
+            format!(
+                "{}\n\n【上一次输出不合格：{}】请重新只输出需要改写的完整章节行。",
+                base, last_err
+            )
+        };
+        let r = match chat_semantic_auto(&q, PLAN_DUP_SYS, MAX_OUT, 0.1) {
+            Ok(r) => r,
+            Err(e) => {
+                last_err = format!("模型调用失败：{e}");
+                continue;
+            }
+        };
+        if r.think_only || r.text.trim().is_empty() {
+            last_err = format!("模型没吐出内容（finish={}）", r.finish);
+            continue;
+        }
+        if r.finish == "length" {
+            last_err = "审查输出被截断（finish=length）".to_string();
+            continue;
+        }
+        let fixes = extract_fix_lines(r.text.trim(), &known);
+        if fixes.is_empty() {
+            last_err = "没有返回可解析的章节计划修正行".to_string();
+            continue;
+        }
+        let mut changed = 0usize;
+        for line in lines.iter_mut() {
+            if let Some(no) = lead_num(line.trim()) {
+                if let Some(fix) = fixes.get(&no) {
+                    if line.trim() != fix.trim() {
+                        *line = fix.clone();
+                        changed += 1;
+                    }
+                }
+            }
+        }
+        if changed > 0 {
+            return Ok(changed);
+        }
+        last_err = "修正行与原文相同".to_string();
+    }
+    Err(format!(
+        "重复章节修复失败：{}",
+        if last_err.is_empty() {
+            "模型没有返回可用结果".to_string()
+        } else {
+            last_err
+        }
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn duplicate_titles_are_grouped() {
+        let lines = vec![
+            "第1章 重逢｜事件：1.甲见乙 2.丙加入 3.丁离开｜情绪：1.甲：平静→紧张｜钩子：甲回头"
+                .to_string(),
+            "第2章 远行｜事件：1.甲出发 2.乙送行 3.丙回来｜情绪：1.甲：紧张→平静｜钩子：乙挥手"
+                .to_string(),
+            "第3章 重逢｜事件：1.甲回来 2.乙迎接 3.丙沉默｜情绪：1.甲：平静→高兴｜钩子：丙皱眉"
+                .to_string(),
+        ];
+        let g = duplicate_title_groups(&lines);
+        assert_eq!(g, vec![vec![1, 3]]);
+        assert!(duplicate_title_groups(&lines[..2]).is_empty());
+    }
 
     #[test]
     fn normalizes_literal_title_placeholder_and_markdown() {

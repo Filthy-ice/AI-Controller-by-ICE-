@@ -588,6 +588,93 @@ pub(super) fn audit_plan_against_blueprint(
     ))
 }
 
+fn plan_chronology_facts(name: &str, lines: &[String]) -> String {
+    let bp = novel_blueprint_read(name);
+    let vols = plan_volumes_struct(name);
+    let vol_txt = vols
+        .iter()
+        .enumerate()
+        .map(|(i, v)| {
+            format!(
+                "第{}卷（第{}-{}章）：{}",
+                i + 1,
+                v.start,
+                v.end,
+                v.content.trim()
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    let cast_facts = novel_cast_block(name, "", &lines.join("\n"), "", "", "").0;
+    let state_txt = _read(&_novel_dir(name).join("人物状态.md"));
+    format!(
+        "【续写蓝图】\n{}\n\n【作者分卷/续写要求】\n{}\n\n【人物与关系事实】\n{}\n\n【人物状态】\n{}",
+        first_n(bp.trim(), 7000),
+        first_n(vol_txt.trim(), 7000),
+        cast_facts.trim(),
+        first_n(&state_txt, 6000)
+    )
+}
+
+fn finalize_plan_chronology(name: &str, progress: &mut dyn FnMut(&str, f64)) -> usize {
+    let rows = novel_plan_rows(name);
+    let mut lines: Vec<String> = rows
+        .iter()
+        .filter(|r| !r["written"].as_bool().unwrap_or(false))
+        .filter_map(|r| r["line"].as_str().map(|x| normalize_plan_line(x)))
+        .filter(|x| lead_num(x).is_some())
+        .collect();
+    if lines.is_empty() {
+        return 0;
+    }
+    let before = lines.clone();
+    let facts = plan_chronology_facts(name, &lines);
+    progress("正在核对全计划时间线、人物年龄与事件重复…", 0.97);
+    match audit_plan_chronology(name, &facts, &mut lines) {
+        Ok(0) => {}
+        Ok(n) => {
+            act_log(
+                "小说工坊",
+                &format!("《{}》全计划时间线/年龄/重复事件修正 {} 章", name, n),
+            );
+        }
+        Err(e) => {
+            act_log(
+                "小说工坊",
+                &format!(
+                    "《{}》全计划时间线/年龄复核未生效：{}",
+                    name,
+                    first_n(&e, 120)
+                ),
+            );
+        }
+    }
+    for _ in 0..2 {
+        if duplicate_title_groups(&lines).is_empty() {
+            break;
+        }
+        match repair_plan_duplicate_lines(name, &facts, &mut lines) {
+            Ok(n) if n > 0 => {
+                act_log("小说工坊", &format!("《{}》重复章节改写 {} 章", name, n));
+            }
+            _ => break,
+        }
+    }
+    let mut changed = 0usize;
+    for (old, new) in before.iter().zip(lines.iter()) {
+        if old.trim() == new.trim() {
+            continue;
+        }
+        if let Some(no) = lead_num(old.trim()) {
+            let (ok, _) = novel_plan_put_line(name, no as i64, new);
+            if ok {
+                changed += 1;
+            }
+        }
+    }
+    changed
+}
+
 /// floor_no：已经写到的章号（新书=0，导入=原书章数）；forced_total=作者指定总章数（可空）。
 pub fn generate_plan_from_blueprint(
     name: &str,
@@ -921,20 +1008,36 @@ pub fn generate_plan_from_blueprint(
                     pmax, t, msg
                 ));
             }
+            let fixed = finalize_plan_chronology(name, progress);
+            let note = if fixed > 0 {
+                format!("；时间线/年龄/重复事件修正 {} 章", fixed)
+            } else {
+                String::new()
+            };
             return Ok(format!(
-                "续写计划（总章数 {}，已自动分批排到第 {} 章）",
-                t, pmax
+                "续写计划（总章数 {}，已自动分批排到第 {} 章）{}",
+                t, pmax, note
             ));
         }
     }
+    let fixed = if initial_max > 0 && total.is_some() {
+        finalize_plan_chronology(name, progress)
+    } else {
+        0
+    };
     let new = novel_plan(name);
     Ok(format!(
-        "续写计划（总章数 {}，排到第 {} 章）",
+        "续写计划（总章数 {}，排到第 {} 章）{}",
         new["total"]
             .as_u64()
             .map(|x| x.to_string())
             .unwrap_or_else(|| "未定".to_string()),
-        new["planned_max"].as_u64().unwrap_or(0)
+        new["planned_max"].as_u64().unwrap_or(0),
+        if fixed > 0 {
+            format!("；时间线/年龄/重复事件修正 {} 章", fixed)
+        } else {
+            String::new()
+        }
     ))
 }
 
@@ -1074,6 +1177,23 @@ pub fn novel_plan_align_blueprint(
                 }
                 if vfixed > 0 {
                     cont_note.push_str(&format!("；分卷范围修正 {} 章", vfixed));
+                }
+            }
+            let chrono_facts = plan_chronology_facts(name, &lines);
+            match audit_plan_chronology(name, &chrono_facts, &mut lines) {
+                Ok(0) => {}
+                Ok(n) => cont_note.push_str(&format!("；时间线/年龄/重复事件修正 {} 章", n)),
+                Err(e) => {
+                    cont_note.push_str(&format!("；⚠ 时间线/年龄复核未生效：{}", first_n(&e, 60)))
+                }
+            }
+            for _ in 0..2 {
+                if duplicate_title_groups(&lines).is_empty() {
+                    break;
+                }
+                match repair_plan_duplicate_lines(name, &chrono_facts, &mut lines) {
+                    Ok(n) if n > 0 => cont_note.push_str(&format!("；重复章节改写 {} 章", n)),
+                    _ => break,
                 }
             }
             let mut changed = 0usize;
