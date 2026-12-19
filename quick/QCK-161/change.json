@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-161",
+  "title": "脱敏远程模型测试夹具中的假密钥字面量",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-19T07:33:09+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-19T07:33:13+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-19T07:33:13+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-19T07:33:14+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "382beb29f87e28a60a75f1d4146c9634e44e3b6d0a9c12b7db16372ac4066cd3",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 用户要求检查脱敏",
+        "at": "2026-12-19T07:33:14+00:00",
+        "snapshot": "approvals/v0.1-382beb29f87e28a60a75f1d4146c9634e44e3b6d0a9c12b7db16372ac4066cd3.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-19T07:33:14+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-161",
+        "version": "v0.1",
+        "spec_hash": "382beb29f87e28a60a75f1d4146c9634e44e3b6d0a9c12b7db16372ac4066cd3"
+      }
+    },
+    {
+      "at": "2026-12-19T07:33:15+00:00",
+      "action": "seal-plan",
+      "detail": "c4ffbe372af578908ba08ae1f901e7ec846dfe2ea749b7cebbdc316f23538a59"
+    },
+    {
+      "at": "2026-12-19T07:33:15+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-19T07:33:15+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-19T07:33:17+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-19T07:33:18+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-19T07:33:19+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-19T07:33:19+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收",
+        "baseline": {
+          "change": "QCK-161",
+          "version": "v0.1",
+          "spec_hash": "382beb29f87e28a60a75f1d4146c9634e44e3b6d0a9c12b7db16372ac4066cd3"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "382beb29f87e28a60a75f1d4146c9634e44e3b6d0a9c12b7db16372ac4066cd3",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 用户要求检查脱敏",
+    "at": "2026-12-19T07:33:14+00:00",
+    "snapshot": "approvals/v0.1-382beb29f87e28a60a75f1d4146c9634e44e3b6d0a9c12b7db16372ac4066cd3.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "c4ffbe372af578908ba08ae1f901e7ec846dfe2ea749b7cebbdc316f23538a59",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-19T07:33:19+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收",
+    "baseline": {
+      "change": "QCK-161",
+      "version": "v0.1",
+      "spec_hash": "382beb29f87e28a60a75f1d4146c9634e44e3b6d0a9c12b7db16372ac4066cd3"
+    }
+  }
+}

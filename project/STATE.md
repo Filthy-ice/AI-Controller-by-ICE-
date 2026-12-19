@@ -169,3 +169,4 @@
 | [QCK-158](../quick/QCK-158/spec.md) | v0.1 | ACCEPTED | Rust代码整理第二阶段：应用层按子系统分模块并补齐公共工具 |
 | [QCK-159](../quick/QCK-159/spec.md) | v0.1 | ACCEPTED | Rust代码整理第三阶段：核心大模块按领域拆分并测试书回归 |
 | [QCK-160](../quick/QCK-160/spec.md) | v0.1 | ACCEPTED | Rust代码整理收尾：全仓rustfmt统一格式 |
+| [QCK-161](../quick/QCK-161/spec.md) | v0.1 | ACCEPTED | 脱敏远程模型测试夹具中的假密钥字面量 |

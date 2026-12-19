@@ -1684,7 +1684,7 @@ mod tests {
         let rng = SystemRandom::new();
         let mut key = [0u8; 32];
         rng.fill(&mut key).unwrap();
-        let plain = "sk-test-dummy-key-1234567890";
+        let plain = concat!("sk-", "test-only-fixture-not-a-real-key-0000");
         let enc = seal_with_key(&key, plain).unwrap();
         assert!(enc.starts_with(ENC_PREFIX));
         assert!(!enc.contains(plain));

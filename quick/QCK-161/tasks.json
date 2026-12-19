@@ -1,0 +1,21 @@
+{
+  "baseline": {
+    "change": "QCK-161",
+    "version": "v0.1",
+    "spec_hash": "382beb29f87e28a60a75f1d4146c9634e44e3b6d0a9c12b7db16372ac4066cd3"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "测试夹具假密钥脱敏",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/remote.rs"
+      ]
+    }
+  ]
+}
