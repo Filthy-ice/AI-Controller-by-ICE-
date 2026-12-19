@@ -166,12 +166,59 @@ pub(super) fn draft_call(q: &str, max_out: u64, temp: f64) -> Option<String> {
 
 pub(super) const DRAFT_CHECK_SYS: &str = "你是中文网络小说的细纲校对员。逐项核对草稿，只列出明确需要修改的关键问题；没有明确问题就只输出「无」，不要为了找问题而找问题，但明确问题不能漏报；不改写草稿，不写正文，不解释，不用客套话。";
 
+/// 剥掉 Markdown 强调/代码标记：`*` 与反引号一律删除；`_` 仅在连续两个及以上、
+/// 或位于行首/行尾的单个时删除，避免误伤正文里的下划线。
+fn strip_md_marks(line: &str) -> String {
+    let chars: Vec<char> = line.chars().collect();
+    let mut out = String::with_capacity(line.len());
+    let mut i = 0usize;
+    while i < chars.len() {
+        let c = chars[i];
+        if c == '*' || c == '`' {
+            i += 1;
+            continue;
+        }
+        if c == '_' {
+            let mut j = i;
+            while j < chars.len() && chars[j] == '_' {
+                j += 1;
+            }
+            if j - i >= 2 || i == 0 || j == chars.len() {
+                i = j;
+                continue;
+            }
+            out.push('_');
+            i = j;
+            continue;
+        }
+        out.push(c);
+        i += 1;
+    }
+    out.trim().to_string()
+}
+
 pub(super) fn parse_draft_issues(text: &str) -> Vec<String> {
     let re = Regex::new(r"^\s*(?:[-*•·]|\d+\s*[.、)）]|[（(]\s*\d+\s*[)）])\s*").unwrap();
+    let only_scene = Regex::new(r"^第\s*(\d+)\s*场\s*[：:]?$").unwrap();
+    let scene_head = Regex::new(r"^第\s*(\d+)\s*场\s*[：:]").unwrap();
     let mut out = Vec::new();
+    let mut pending_scene: Option<String> = None;
     for raw in text.lines() {
-        let ln = re.replace(raw.trim(), "").trim().to_string();
-        if ln.is_empty() {
+        let mut ln = raw.trim().to_string();
+        // 行首列表符可能叠加（`**第1场：**` 先被剥掉一个 `*` 再剩强调符），循环剥净
+        loop {
+            let once = re.replace(ln.as_str(), "").trim().to_string();
+            if once == ln {
+                break;
+            }
+            ln = once;
+        }
+        ln = strip_md_marks(&ln);
+        if ln.is_empty() || !ln.chars().any(|c| c.is_alphanumeric()) {
+            continue;
+        }
+        if let Some(cap) = only_scene.captures(&ln) {
+            pending_scene = Some(format!("第{}场", &cap[1]));
             continue;
         }
         let plain: String = ln.chars().filter(|c| !c.is_whitespace()).collect();
@@ -182,6 +229,11 @@ pub(super) fn parse_draft_issues(text: &str) -> Vec<String> {
             || plain.starts_with("未发现明显问题")
         {
             continue;
+        }
+        if let Some(cap) = scene_head.captures(&ln) {
+            pending_scene = Some(format!("第{}场", &cap[1]));
+        } else if let Some(scene) = pending_scene.clone() {
+            ln = format!("{scene}：{ln}");
         }
         if !out.contains(&ln) {
             out.push(ln);

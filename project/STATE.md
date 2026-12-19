@@ -242,3 +242,4 @@
 | [QCK-231](../quick/QCK-231/spec.md) | v0.1 | ACCEPTED | 验收通用人物关系约束只保留本章出现者 |
 | [QCK-232](../quick/QCK-232/spec.md) | v0.1 | ACCEPTED | 校验重复问题自动按最优解重写不再问答 |
 | [QCK-233](../quick/QCK-233/spec.md) | v0.1 | ACCEPTED | 改后复核弹窗恢复按改后草稿写正文与取消按钮 |
+| [QCK-234](../quick/QCK-234/spec.md) | v0.1 | ACCEPTED | 草稿问题解析剥掉Markdown场号标题并补场号前缀 |

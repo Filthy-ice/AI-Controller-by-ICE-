@@ -1,0 +1,21 @@
+{
+  "baseline": {
+    "change": "QCK-234",
+    "version": "v0.1",
+    "spec_hash": "e94bce7c7a9a35476622f03e38d1a29cde799b80936c952c0e72f294a8801465"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "草稿问题解析循环剥列表符与Markdown强调符、跳过仅场号标题并为下层问题补场号前缀",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n14.rs"
+      ]
+    }
+  ]
+}

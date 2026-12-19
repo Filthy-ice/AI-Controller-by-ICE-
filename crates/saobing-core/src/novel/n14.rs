@@ -2761,6 +2761,43 @@ mod draft_tests {
     }
 
     #[test]
+    fn 草稿问题解析跳过markdown场号标题并补前缀() {
+        let v = parse_draft_issues(
+            "**第1场：**\n- 漏了剧情要点A\n**第2场：**\n- 与第1场重复同一句对白",
+        );
+        assert_eq!(
+            v,
+            vec!["第1场：漏了剧情要点A", "第2场：与第1场重复同一句对白"]
+        );
+        assert!(parse_draft_issues("*第1场：**").is_empty());
+        assert_eq!(
+            parse_draft_issues("**第1场：**漏了剧情要点A"),
+            vec!["第1场：漏了剧情要点A"]
+        );
+        let v = parse_draft_issues("第1场：\n漏了剧情要点A\n情绪没写人物甲的过渡");
+        assert_eq!(
+            v,
+            vec!["第1场：漏了剧情要点A", "第1场：情绪没写人物甲的过渡"]
+        );
+    }
+
+    #[test]
+    fn 草稿问题解析剥反引号下划线不误伤正文下划线() {
+        assert_eq!(
+            parse_draft_issues("`第1场`：漏了剧情要点A"),
+            vec!["第1场：漏了剧情要点A"]
+        );
+        assert_eq!(
+            parse_draft_issues("__第2场：__与第1场重复同一句对白"),
+            vec!["第2场：与第1场重复同一句对白"]
+        );
+        assert_eq!(
+            parse_draft_issues("第1场：字段 scene_2 没交代"),
+            vec!["第1场：字段 scene_2 没交代"]
+        );
+    }
+
+    #[test]
     fn 草稿选项带人物字段且拒绝纯人名() {
         let names = vec!["张三".to_string(), "李四".to_string()];
         assert!(issue_looks_names_only("第1场：张三、李四", &names));
