@@ -1,0 +1,29 @@
+{
+  "events": [
+    {
+      "at": "2026-12-19T09:53:34+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "755ef82ceb97699aa7d8f91a68bf262fb1ad8200",
+        "tree_hash": "b971787cbc2008bf57071188dd9bb9646ca8a3c726abc2c817b2b86cc6842810",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-171",
+        "version": "v0.1",
+        "spec_hash": "9ba9bd0820d18a70a46e5cd8157fdfd3800adcb4ca5cc6a6e52606bfbaec23dd"
+      },
+      "plan_hash": "de9c466c1ab42730eddf788774f835485bf85f621797e989cc73833262c2a585",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "337dfcbc4f9cef43859fbe70c1e9bae2588a8f9df6c79311146dd665d95357b9"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "计划连续性模型审查与全量前文上下文",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/plan_audit.rs",
+        "crates/saobing-core/src/novel/n06.rs",
+        "crates/saobing-core/src/novel/n06/novel_extend_outline.rs",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-171",
+    "version": "v0.1",
+    "spec_hash": "9ba9bd0820d18a70a46e5cd8157fdfd3800adcb4ca5cc6a6e52606bfbaec23dd"
+  }
+}

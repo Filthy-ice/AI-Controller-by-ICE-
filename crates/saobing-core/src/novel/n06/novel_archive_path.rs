@@ -664,6 +664,16 @@ pub fn generate_plan_from_blueprint(
     if !cl_lines.is_empty() {
         progress("正在对照蓝图检查章节计划硬约束…", 0.42);
         audit_plan_against_blueprint(name, bp, &mut cl_lines)?;
+        if let Err(e) = audit_plan_continuity(name, "", &mut cl_lines) {
+            act_log(
+                "小说工坊",
+                &format!(
+                    "《{}》首批章节计划连续性审查未生效，保留原批：{}",
+                    name,
+                    first_n(&e, 120)
+                ),
+            );
+        }
     }
     let extra = cl_lines.join("\n");
     let pb = if cl_block.trim().is_empty() {
@@ -751,6 +761,28 @@ pub fn novel_plan_align_blueprint(
     let before = lines.clone();
     match audit_plan_against_blueprint(name, &bp, &mut lines) {
         Ok(_) => {
+            let prior_ctx = rows
+                .iter()
+                .filter(|r| r["written"].as_bool().unwrap_or(false))
+                .filter_map(|r| r["line"].as_str().map(|x| x.trim().to_string()))
+                .collect::<Vec<_>>()
+                .join("\n");
+            let mut cont_note = String::new();
+            match audit_plan_continuity(name, &prior_ctx, &mut lines) {
+                Ok(0) => {}
+                Ok(n) => cont_note = format!("；连续性修正 {} 章", n),
+                Err(e) => {
+                    cont_note = format!("；⚠ 连续性审查未生效：{}", e);
+                    act_log(
+                        "小说工坊",
+                        &format!(
+                            "《{}》计划按蓝图校准的连续性审查未生效：{}",
+                            name,
+                            first_n(&e, 120)
+                        ),
+                    );
+                }
+            }
             let mut changed = 0usize;
             let mut errs: Vec<String> = Vec::new();
             for (old, new) in before.iter().zip(lines.iter()) {
@@ -779,14 +811,14 @@ pub fn novel_plan_align_blueprint(
             if changed == 0 {
                 (
                     true,
-                    "章节计划与当前续写蓝图一致，没有需要改的章节".to_string(),
+                    format!("章节计划与当前续写蓝图一致，没有需要改的章节{}", cont_note),
                 )
             } else {
                 (
                     true,
                     format!(
-                        "已按当前续写蓝图校准 {} 章章节计划（只改未写章节行）",
-                        changed
+                        "已按当前续写蓝图校准 {} 章章节计划（只改未写章节行）{}",
+                        changed, cont_note
                     ),
                 )
             }

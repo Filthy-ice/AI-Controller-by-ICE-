@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-171",
+  "title": "分批章节计划连续性：全量前文上下文与模型重复/倒退审查",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-19T09:53:22+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-19T09:53:29+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-19T09:53:29+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-19T09:53:30+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "9ba9bd0820d18a70a46e5cd8157fdfd3800adcb4ca5cc6a6e52606bfbaec23dd",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 分批计划前文上下文与模型连续性审查",
+        "at": "2026-12-19T09:53:30+00:00",
+        "snapshot": "approvals/v0.1-9ba9bd0820d18a70a46e5cd8157fdfd3800adcb4ca5cc6a6e52606bfbaec23dd.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-19T09:53:30+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-171",
+        "version": "v0.1",
+        "spec_hash": "9ba9bd0820d18a70a46e5cd8157fdfd3800adcb4ca5cc6a6e52606bfbaec23dd"
+      }
+    },
+    {
+      "at": "2026-12-19T09:53:31+00:00",
+      "action": "seal-plan",
+      "detail": "de9c466c1ab42730eddf788774f835485bf85f621797e989cc73833262c2a585"
+    },
+    {
+      "at": "2026-12-19T09:53:31+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-19T09:53:31+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-19T09:53:34+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-19T09:53:34+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-19T09:53:35+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-19T09:53:35+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收：计划连续性模型审查接入通过",
+        "baseline": {
+          "change": "QCK-171",
+          "version": "v0.1",
+          "spec_hash": "9ba9bd0820d18a70a46e5cd8157fdfd3800adcb4ca5cc6a6e52606bfbaec23dd"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "9ba9bd0820d18a70a46e5cd8157fdfd3800adcb4ca5cc6a6e52606bfbaec23dd",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 分批计划前文上下文与模型连续性审查",
+    "at": "2026-12-19T09:53:30+00:00",
+    "snapshot": "approvals/v0.1-9ba9bd0820d18a70a46e5cd8157fdfd3800adcb4ca5cc6a6e52606bfbaec23dd.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "de9c466c1ab42730eddf788774f835485bf85f621797e989cc73833262c2a585",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-19T09:53:35+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收：计划连续性模型审查接入通过",
+    "baseline": {
+      "change": "QCK-171",
+      "version": "v0.1",
+      "spec_hash": "9ba9bd0820d18a70a46e5cd8157fdfd3800adcb4ca5cc6a6e52606bfbaec23dd"
+    }
+  }
+}
