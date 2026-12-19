@@ -2621,7 +2621,7 @@ async function handleNovelAsk(ask) {
       }).join('');
       const roundTxt = round ? `（第 ${round + 1} 轮）` : '';
       const tip = round >= 1 && hasProbs
-        ? `这是第 ${pl.no} 章按上一轮口径改完后的分场草稿（第 ${round + 1} 轮）。右边剩余问题不再让你逐条选口径；可以直接改左边草稿，或点「按最优方式改完并写正文」让模型统一按最优方式解决这些剩余问题——改完就直接写正文，不再弹第三次确认；确认当前稿没问题就点「确认草稿，写正文」。`
+        ? `这是第 ${pl.no} 章按上一轮口径改完后的分场草稿（第 ${round + 1} 轮）。右边剩余问题不再让你逐条选口径；可以直接改左边草稿，或点「让模型按最优解重写并写正文」让模型统一按最优方式解决这些剩余问题——改完就直接写正文，不再弹第三次确认；确认当前稿没问题就点「确认草稿，写正文」。`
         : hasProbs
           ? `这是第 ${pl.no} 章分场草稿。左边可直接改草稿（你手动改的地方优先保留）；右边每条问题有短口径（默认选中建议口径），点一个或自己写，勾了「顺手写进人物状态卡」的那几条会记进卡里；选好后点「按我选的改一遍草稿」，改完把新草稿给你看，确认后再写正文。`
           : `这是第 ${pl.no} 章分场草稿，复查没发现明显问题。你看一下草稿：可以直接改，也可以直接点「确认草稿，写正文」开始写。`;
@@ -2634,7 +2634,7 @@ async function handleNovelAsk(ask) {
         `</div>`;
       const btns = [{ label: '取消本章', value: 'cancel', cls: 'btn-ghost' }];
       if (canRevise) {
-        btns.push({ label: round >= 1 ? '按最优方式改完并写正文' : '按我选的改一遍草稿', cls: 'btn-primary', collectKind: 'draft_revise' });
+        btns.push({ label: round >= 1 ? '让模型按最优解重写并写正文' : '按我选的改一遍草稿', cls: 'btn-primary', collectKind: 'draft_revise' });
       }
       if (!hasProbs || round >= 1) {
         btns.push({ label: '确认草稿，写正文', cls: hasProbs ? 'btn-ghost' : 'btn-primary', collectKind: 'draft_use' });
@@ -2648,16 +2648,19 @@ async function handleNovelAsk(ask) {
       }
     } else if (k === 'revise') {
       const probs = pl.problems || [];
-      const html = `<p class="muted small">下面每一条都是这一章没通过验收的（硬缺口或事实矛盾）。这次不再让你逐条选口径；点「让模型按最优解重写」，模型会按最优、最稳妥且不破坏已写内容的方式把所有问题一起改掉，改完会再验一次，直到通过或你取消本章。</p>` +
+      const html = `<p class="muted small">下面每一条都是这一章没通过验收的（硬缺口或事实矛盾）。点一个候选修改口径，或者选「其他」自己写；你回答的问题会一直保留到后续修改、写正文和复核里，不会忘记。</p>` +
         probs.map((d, i) => {
+          const opts = (d.opts || []).map((o, j) => `<label class="qa-opt"><input type="radio" name="q${i}_r" value="${j}" ${j === 0 ? 'checked' : ''}> ${esc(o)}</label>`).join('');
           return `<div class="qa-item"><div class="qa-q"><b>${i + 1}. [${esc(d.src || '')}] ${esc(d.text || '')}</b></div>` +
             `<div class="qa-why">判词：${esc((d.why || '').slice(0, 240))}</div>` +
+            `${opts}<label class="qa-opt"><input type="radio" name="q${i}_r" value="__other__"> 其他（自己写）</label>` +
+            `<input class="qa-other" data-qi="${i}" placeholder="自己写一句修改口径——会一直带着用于重写与复核">` +
             `</div>`;
         }).join('');
-      const res = await modal(`第 ${pl.no} 章·校验没通过 ${probs.length} 处`, html, [
+      const res = await modal(`第 ${pl.no} 章·校验没通过 ${probs.length} 处 · 选修改口径`, html, [
         { label: '取消本章', value: 'cancel', cls: 'btn-ghost' },
-        { label: '让模型按最优解重写', cls: 'btn-primary', collectKind: 'revise' },
-      ], { width: 880, height: 680 });
+        { label: '按我答的整章重写', cls: 'btn-primary', collectKind: 'revise' },
+      ], { width: 880, height: 720 });
       if (res === null || res === undefined || res === 'cancel') {
         // 关闭弹框等同于取消这次写章，本章不落盘
         await call('novel_job_cancel', {});

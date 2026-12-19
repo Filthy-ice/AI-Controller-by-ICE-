@@ -140,6 +140,53 @@ pub fn novel_revise_hint(problems: &[Value], answers: &[Value]) -> String {
     )
 }
 
+/// 把正文校验问题清单和作者回答整理成可跨轮保留的记录（每一轮都追加进 author_blk）。
+pub fn novel_revise_qa_records(problems: &[Value], answers: &[Value]) -> String {
+    let mut lines = Vec::new();
+    for (i, d) in problems.iter().enumerate() {
+        let a = answers.get(i);
+        let pick = a
+            .and_then(|v| v.get("pick"))
+            .and_then(|n| n.as_i64())
+            .unwrap_or(-1);
+        let custom = a
+            .and_then(|v| v.get("text"))
+            .and_then(|s| s.as_str())
+            .unwrap_or("")
+            .trim()
+            .to_string();
+        let opts = d
+            .get("opts")
+            .and_then(|v| v.as_array())
+            .cloned()
+            .unwrap_or_default();
+        let chosen = if !custom.is_empty() {
+            custom
+        } else if pick >= 0 {
+            opts.get(pick as usize)
+                .and_then(|s| s.as_str())
+                .unwrap_or("")
+                .to_string()
+        } else {
+            String::new()
+        };
+        let how = if chosen.is_empty() {
+            "按最优方式解决这一条（不引入新矛盾）".to_string()
+        } else {
+            chosen
+        };
+        lines.push(format!(
+            "{}. 问题：[{}] {}（判词：{}）\n   作者回答：{}",
+            i + 1,
+            d.get("src").and_then(|v| v.as_str()).unwrap_or(""),
+            d.get("text").and_then(|v| v.as_str()).unwrap_or(""),
+            d.get("why").and_then(|v| v.as_str()).unwrap_or(""),
+            how
+        ));
+    }
+    lines.join("\n")
+}
+
 /// 人物状态卡按「## 姓名」切块：返回 [(姓名, 块正文)]。
 pub(super) fn state_blocks(txt: &str) -> Vec<(String, String)> {
     let mut out: Vec<(String, String)> = Vec::new();
@@ -651,6 +698,22 @@ mod revise_tests {
         assert!(h.contains("补写这一场"));
         assert!(h.contains("以正文为准，改状态卡里的数量"));
         assert!(h.contains("整章重写必须逐条改掉"));
+    }
+
+    #[test]
+    fn qa_records_carry_answers_for_followup_rounds() {
+        let problems = vec![
+            json!({"src": "硬缺口", "text": "剧情要点A", "why": "没写", "opts": ["按计划补写", "换一种写法"]}),
+            json!({"src": "事实矛盾", "text": "事实一致性复核", "why": "数量不一致"}),
+        ];
+        let answers = vec![
+            json!({"pick": 0}),
+            json!({"pick": -1, "text": "以正文为准"}),
+        ];
+        let rec = novel_revise_qa_records(&problems, &answers);
+        assert!(rec.contains("按计划补写"));
+        assert!(rec.contains("以正文为准"));
+        assert!(rec.contains("剧情要点A"));
     }
 
     #[test]

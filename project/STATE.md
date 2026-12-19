@@ -230,3 +230,4 @@
 | [QCK-219](../quick/QCK-219/spec.md) | v0.1 | ACCEPTED | 章节验收清单不再带入其他章节内容 |
 | [QCK-220](../quick/QCK-220/spec.md) | v0.1 | ACCEPTED | 草稿首次检查平衡明确问题并保持两轮弹框流程 |
 | [QCK-221](../quick/QCK-221/spec.md) | v0.1 | ACCEPTED | 校验未通过弹框只展示问题并让模型按最优解重写 |
+| [QCK-222](../quick/QCK-222/spec.md) | v0.1 | ACCEPTED | 校验未通过恢复候选答案并保留整章写作问答与草稿 |

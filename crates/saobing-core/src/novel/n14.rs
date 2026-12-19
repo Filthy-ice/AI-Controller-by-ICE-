@@ -2110,6 +2110,17 @@ fn write_chapter_impl(
                     if stop() {
                         return (false, "已中断，本章没有保存".to_string());
                     }
+                    let qa_raw = novel_revise_qa_records(&with_opts, &answers);
+                    let mut next_author = author_blk.clone();
+                    if !qa_raw.is_empty() && !next_author.contains(&qa_raw) {
+                        if !next_author.is_empty() {
+                            next_author.push_str("\n\n");
+                        }
+                        next_author.push_str(&format!(
+                            "【作者对正文校验问题的回答（整章重写与后续复核必须遵守；已按此改好的旧问题不得再重复报）】\n{}",
+                            qa_raw
+                        ));
+                    }
                     let new_hint = novel_revise_hint(&with_opts, &answers);
                     return write_chapter_impl(
                         name,
@@ -2124,7 +2135,7 @@ fn write_chapter_impl(
                         revise,
                         draft_review,
                         Some(&draft_full),
-                        &author_blk,
+                        &next_author,
                     );
                 }
             }

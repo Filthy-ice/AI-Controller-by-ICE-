@@ -1,0 +1,35 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "正文校验带答案并累积整章问答",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-core/src/novel/n16/novel_revise_problems.rs",
+        "crates/saobing-core/src/novel/n14.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "草稿二轮最优重写文案与草稿保留",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-222",
+    "version": "v0.1",
+    "spec_hash": "3281f98a15bf3b0f61608b99c36b91781e1dd0b7c510dbdd87dcf7991acee45e"
+  }
+}
