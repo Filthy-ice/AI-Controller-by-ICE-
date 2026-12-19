@@ -14,7 +14,7 @@
       "repo": "controller",
       "kind": "VERIFIED_CODE",
       "environment": "local",
-      "required": false,
+      "required": true,
       "command": [
         "node",
         "--check",

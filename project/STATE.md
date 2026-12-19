@@ -187,4 +187,4 @@
 | [QCK-176](../quick/QCK-176/spec.md) | v0.1 | ACCEPTED | 分卷严格沿用蓝图关键阶段章号，禁止合并/改号 |
 | [QCK-177](../quick/QCK-177/spec.md) | v0.1 | ACCEPTED | 临时记忆卡按卡分别更新避免截断并显式记录续排失败原因 |
 | [QCK-178](../quick/QCK-178/spec.md) | v0.1 | ACCEPTED | 全局输出Token上限审计提高与分卷按蓝图阶段不额外加已写卷 |
-| [QCK-179](../quick/QCK-179/spec.md) | v0.1 | APPROVED | 作品列表删除按钮移到每本书操作列 |
+| [QCK-179](../quick/QCK-179/spec.md) | v0.1 | ACCEPTED | 作品列表删除按钮移到每本书操作列 |

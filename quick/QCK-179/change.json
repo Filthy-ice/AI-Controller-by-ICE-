@@ -3,7 +3,7 @@
   "id": "QCK-179",
   "title": "作品列表删除按钮移到每本书操作列",
   "version": "v0.1",
-  "status": "APPROVED",
+  "status": "ACCEPTED",
   "kind": "quick",
   "repos": [
     "controller"
@@ -50,6 +50,57 @@
         "version": "v0.1",
         "spec_hash": "a3337f70866499fbcd04cebbc46a648159f2806ee4359eaf765a3e1bb7d01cc0"
       }
+    },
+    {
+      "at": "2026-12-19T11:00:59+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-179",
+        "version": "v0.1",
+        "spec_hash": "a3337f70866499fbcd04cebbc46a648159f2806ee4359eaf765a3e1bb7d01cc0"
+      }
+    },
+    {
+      "at": "2026-12-19T11:00:59+00:00",
+      "action": "seal-plan",
+      "detail": "36f5793183ca42f0ad53e7a1f3b44c40ad7192ccb0097bfe402c4518a74ba3c2"
+    },
+    {
+      "at": "2026-12-19T11:00:59+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-19T11:01:00+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-19T11:01:00+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-19T11:01:01+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-19T11:01:02+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-19T11:01:02+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收：删除按钮归位通过",
+        "baseline": {
+          "change": "QCK-179",
+          "version": "v0.1",
+          "spec_hash": "a3337f70866499fbcd04cebbc46a648159f2806ee4359eaf765a3e1bb7d01cc0"
+        }
+      }
     }
   ],
   "approval": {
@@ -65,7 +116,7 @@
       "controller": "main"
     }
   },
-  "plan_hash": null,
+  "plan_hash": "36f5793183ca42f0ad53e7a1f3b44c40ad7192ccb0097bfe402c4518a74ba3c2",
   "risk_assessment": {
     "message": false,
     "rpc": false,
@@ -77,5 +128,15 @@
     "personal-data": false,
     "external-write": false,
     "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-19T11:01:02+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收：删除按钮归位通过",
+    "baseline": {
+      "change": "QCK-179",
+      "version": "v0.1",
+      "spec_hash": "a3337f70866499fbcd04cebbc46a648159f2806ee4359eaf765a3e1bb7d01cc0"
+    }
   }
 }
