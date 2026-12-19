@@ -712,12 +712,27 @@ pub fn generate_plan_from_blueprint(
             )
         }
     );
-    let tail_blk = if last_tail.is_empty() {
+    let first_day_blk = if floor_no > 0 {
+        if novel_plan_allow_same_day(name) {
+            format!(
+                "【第一计划章起始时间】第{}章是衔接已写内容的第一个计划章；作者已允许它与已写内容同一天开始，由你按剧情决定同一天或更晚。\n\n",
+                start_no
+            )
+        } else {
+            format!(
+                "【第一计划章起始时间·硬规则】第{}章是衔接已写内容的第一个计划章：必须从已写最后一章的次日或更晚开始，不能和已写内容同一天；第{}章事件开头要明确体现时间已推进到次日或更晚。\n\n",
+                start_no, start_no
+            )
+        }
+    } else {
         String::new()
+    };
+    let tail_blk = if last_tail.is_empty() {
+        first_day_blk
     } else {
         format!(
-            "【上一章正文结尾·最高优先级事实】（第 {} 章实际写到了这里）\n{}\n\n",
-            floor_no, last_tail
+            "【上一章正文结尾·最高优先级事实】（第 {} 章实际写到了这里）\n{}\n\n{}",
+            floor_no, last_tail, first_day_blk
         )
     };
     let arch = novel_archive_block(name, 9);

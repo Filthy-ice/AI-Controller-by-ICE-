@@ -245,6 +245,10 @@ pub(super) fn novel_sync(p: &Value) -> Value {
             let r0 = novel::novel_plan_set_text(name, p["text"].as_str().unwrap_or(""));
             from_pair(with_plan_timeline(name, r0))
         }
+        "plan_same_day_set" => from_pair(novel::novel_plan_allow_same_day_set(
+            name,
+            p["allow"].as_bool().unwrap_or(false),
+        )),
         "blueprint_save" => from_pair(novel::novel_blueprint_save(
             name,
             p["text"].as_str().unwrap_or(""),

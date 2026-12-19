@@ -1352,7 +1352,12 @@ pub fn novel_fix_sex_slip(text: &str, sex_of: Option<&Vec<(String, String)>>) ->
 }
 
 /// 旧版 `novel_fact_audit`：整章正文和整张人物状态卡一起交给模型查事实一致性 → (有无矛盾, 一句为什么)。
-pub fn novel_fact_audit(body: &str, state_text: &str, author_answers: &str) -> (bool, String) {
+pub fn novel_fact_audit(
+    body: &str,
+    state_text: &str,
+    author_answers: &str,
+    prev_text: &str,
+) -> (bool, String) {
     let null = Value::Null;
 
     if body.trim().is_empty() || state_text.trim().is_empty() || cur_port() == 0 {
@@ -1363,7 +1368,7 @@ pub fn novel_fact_audit(body: &str, state_text: &str, author_answers: &str) -> (
         "下面是本章正文和人物当前状态卡。只核对**事实一致性**：\n\
 1. 状态卡里已经写定的事实，本章有没有倒退、重复或重新发生；\n\
 2. 状态卡里标了已结束/不可逆的事，本章有没有当成没发生或重新发生；\n\
-3. 状态卡里写明的数量/人数/个数，本章有没有写错（单数写成多个、多出人来）；\n\
+3. 状态卡里写明的数量/人数/个数、物品件数、佩戴/携带/持有状态，本章有没有写错（单数写成多个、多出人来、物品件数或状态无交代改变）；\n\
 4. 称呼有没有安到错误的人身上；\n\
 5. 年龄和故事内时间推进有没有和状态卡矛盾（跨月/跨年后还按旧年龄写）；\n\
 6. 本章内部有没有把同一件事/同一条信息写了两遍（换了说法又发生/又交代一次）。\
@@ -1380,6 +1385,7 @@ pub fn novel_fact_audit(body: &str, state_text: &str, author_answers: &str) -> (
 12-12 真撞上：两个不同的女人同一天各生一个孩子，正文却管这两个婴儿叫\
 「双胞胎」——双胞胎是同一次生育，两个产妇就是两次生育，不能叫双胞胎。\
 这类违反现实常理的一律报出来。\n\
+9. 跨章连续性：上一章已经明确写出的物品数量、佩戴/携带/持有状态、外观、身体状态、人物处境等事实，本章没有交代变化就写成不同数量或状态，也算矛盾。\n\
 场景/位置/姿势/时间的变化是正常叙事推进，不算矛盾；\
 角色从一处到另一处、换姿势、时间往后走都不能报冲突。\n\
 不评价文笔、节奏和审美；拿不准按没有矛盾处理。\n\
@@ -1395,6 +1401,10 @@ pub fn novel_fact_audit(body: &str, state_text: &str, author_answers: &str) -> (
 【人物状态卡】\n",
     );
     q.push_str(state_text);
+    if !prev_text.trim().is_empty() {
+        q.push_str("\n\n【上一章结尾（用于核对跨章连续性；已写明的物品数量/佩戴/持有状态/外观/处境不能无交代改变）】\n");
+        q.push_str(prev_text.trim());
+    }
     if !author_answers.trim().is_empty() {
         q.push_str("\n\n【作者已确认的口径（比状态卡/旧计划优先；正文与这些口径冲突才算矛盾，不能拿旧状态卡把它们反过来判错）】\n");
         q.push_str(author_answers.trim());

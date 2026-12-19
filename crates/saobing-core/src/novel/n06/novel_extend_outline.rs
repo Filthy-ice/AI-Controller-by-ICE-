@@ -578,6 +578,19 @@ fn extend_plan_one_batch(
             anchor
         )
     };
+    let first_day_rule = if have > 0 && n == have + 1 {
+        if novel_plan_allow_same_day(name) {
+            format!(
+                "【第一计划章起始时间】第{n}章是衔接已写内容的第一个计划章；作者已允许它与已写内容同一天开始，由你按剧情决定同一天或更晚。\n"
+            )
+        } else {
+            format!(
+                "【第一计划章起始时间·硬规则】第{n}章是衔接已写内容的第一个计划章：必须从已写最后一章的次日或更晚开始，不能和已写内容同一天；第{n}章事件开头要明确体现时间已推进到次日或更晚。\n"
+            )
+        }
+    } else {
+        String::new()
+    };
     let total_opt = plan["total"].as_u64();
     let total_rule = if total_opt.is_none() {
         format!(
@@ -598,6 +611,7 @@ fn extend_plan_one_batch(
 **连续性硬规则**：先读完上面【章节计划】的全部前文行（不只是最后几行）和【已经写完的章·计划行】；前文已经确认/完成的事实与人物状态是既定状态，后面的章节不能再写成「尚未发生/未确认/初次确认/再次确认/还在怀疑」；**本批 {batch_len} 章内部也必须前后连续**，前面章节已经确认或发生的事，后面章节不能重复当作首次；每章必须有新的推进，不能把同一件事拆成多章重复确认。\n事实优先级：上一章正文结尾 ＞ 已写章的计划行/人物状态 ＞ 故事线 ＞ 分卷说明。\n分卷说明跟前面的事实冲突时，忽略它冲突的部分，不要照着旧卷把剧情拉回去。\n【分卷】说明只是写作方向；如果它跟已经写完的章/已经排过的行对不上，一律以事实为准，不要照着旧的分卷描述把剧情拉回去。\n",
         )
     };
+    let total_rule = format!("{}{}", total_rule, first_day_rule);
     let prompt = crate::prompts::render(
         &crate::novel::novel_root(),
         "plan_extend",

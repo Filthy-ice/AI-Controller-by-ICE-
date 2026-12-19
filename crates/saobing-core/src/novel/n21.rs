@@ -1231,8 +1231,10 @@ fn validate_plan_anchors(
     anchors: &BTreeMap<i64, i64>,
     chapters: &[i64],
     base_day: i64,
+    first_min_day: i64,
     next_day: Option<i64>,
 ) -> Result<(), String> {
+    let first_ch = chapters.first().copied();
     let mut prev = base_day;
     for ch in chapters {
         let Some(&d) = anchors.get(ch) else {
@@ -1242,6 +1244,12 @@ fn validate_plan_anchors(
             return Err(format!(
                 "第{}章锚点第{}天早于当前/上一节点第{}天",
                 ch, d, base_day
+            ));
+        }
+        if Some(*ch) == first_ch && d < first_min_day {
+            return Err(format!(
+                "第{}章是衔接已写内容后的第一个计划章，必须从第{}天（次日或更晚）开始，不能和已写内容同一天",
+                ch, first_min_day
             ));
         }
         if d < prev {
@@ -1263,6 +1271,7 @@ fn validate_plan_anchors(
     Ok(())
 }
 
+#[allow(clippy::too_many_arguments)]
 fn plan_timeline_anchors(
     name: &str,
     pending_lines: &[(i64, String)],
@@ -1271,6 +1280,10 @@ fn plan_timeline_anchors(
     base_tail: &str,
     next_day: Option<i64>,
     tail_to_end: bool,
+    first_min_day: i64,
+    force_next_day: bool,
+    allow_same_day: bool,
+    first_planned_no: i64,
 ) -> BTreeMap<i64, i64> {
     if pending_lines.is_empty() || cur_port() == 0 {
         return BTreeMap::new();
@@ -1305,10 +1318,23 @@ fn plan_timeline_anchors(
     } else {
         "6. 每章输出一行，固定格式：章=数字｜故事日=第X天｜时间依据=简述来自蓝图的哪个时间跨度/阶段/年龄或计划衔接；只输出锚点行，不要解释、不要正文、不要代码块。必须覆盖下面每一章，一章不漏，并给后续章节留出蓝图后续阶段的时间。\n"
     };
+    let rule1 = if force_next_day {
+        format!(
+            "1. 起始锚点不得早于第{first_min_day}天：第{first_planned_no}章是衔接已写内容的第一个计划章，必须从已写最后一章之后的次日或更晚开始，不得和已写内容同一天；之后各章按时间顺序不得倒退，章与章之间可按剧情同日、次日或按需跳跃。\n"
+        )
+    } else if allow_same_day && first_planned_no > 0 {
+        format!(
+            "1. 起始锚点不得早于当前已发生时间第{base_day}天{time_part}；作者已允许第一个计划章（第{first_planned_no}章）与已写内容同一天开始，由你按剧情决定同一天或更晚；之后各章按时间顺序不得倒退，章与章之间可按剧情同日、次日或按需跳跃。\n"
+        )
+    } else {
+        format!(
+            "1. 起始锚点不得早于当前已发生时间第{base_day}天{time_part}；之后各章按时间顺序不得倒退，章与章之间可按剧情同日、次日或按需跳跃。\n"
+        )
+    };
     let q = format!(
         "你是《{name}》的计划时间线锚点规划员。请依据【续写蓝图（作者已确认，硬约束）】【已有时间线末端】和【未写章节计划】，为每一章指定该章第一场的绝对故事日（第X天）。\n\
 规则：\n\
-1. 起始锚点不得早于当前已发生时间第{base_day}天{time_part}；之后各章按时间顺序不得倒退，章与章之间可按剧情同日、次日或按需跳跃。\n\
+{rule1}\
 {end_rule}\
 3. 如果蓝图没有明确写时间跨度，就按章节计划的事件连续性、人物年龄变化和阶段推进合理推断，不能每章都停在同一两天，也不能无依据大跳。\n\
 4. 章节计划里的具体事件/地点/人物必须保留；这里只排时间锚点，不改章节计划内容。\n\
@@ -1351,7 +1377,8 @@ fn plan_timeline_anchors(
             continue;
         }
         let parsed = parse_plan_anchor_lines(&text, &allowed);
-        if let Err(e) = validate_plan_anchors(&parsed, &chapters, base_day, next_day) {
+        if let Err(e) = validate_plan_anchors(&parsed, &chapters, base_day, first_min_day, next_day)
+        {
             last_err = e;
             continue;
         }
@@ -1367,8 +1394,15 @@ fn plan_timeline_anchors(
         .map(|(ch, d)| format!("章={}｜故事日=第{}天", ch, d))
         .collect::<Vec<_>>()
         .join("\n");
+    let first_audit = if force_next_day {
+        format!(
+            "第一个计划章（第{first_planned_no}章）锚点必须在第{first_min_day}天或更晚，不能和已写内容同一天；"
+        )
+    } else {
+        String::new()
+    };
     let audit_q = format!(
-        "你是《{name}》的时间线锚点审查员。请对照【续写蓝图（硬约束）】核对下面的【章节故事日锚点表】，检查：①蓝图写的总时间跨度和结局时间/人物最终年龄是否在最后一章达到（若本批不是全书最后一批，则检查本批是否落在蓝图对应阶段时间位置，且没有提前压进结局）；②蓝图每个关键阶段/人物成长时间是否落在对应章节；③有没有把多年跨度压缩到更短、阶段时间错位、年龄倒退或章节停滞；④锚点是否从第{base_day}天起且不倒退、不超过后续已排上限。\n\
+        "你是《{name}》的时间线锚点审查员。请对照【续写蓝图（硬约束）】核对下面的【章节故事日锚点表】，检查：①蓝图写的总时间跨度和结局时间/人物最终年龄是否在最后一章达到（若本批不是全书最后一批，则检查本批是否落在蓝图对应阶段时间位置，且没有提前压进结局）；②蓝图每个关键阶段/人物成长时间是否落在对应章节；③有没有把多年跨度压缩到更短、阶段时间错位、年龄倒退或章节停滞；④锚点是否从第{first_min_day}天起且不倒退、不超过后续已排上限；{first_audit}。\n\
 有问题就输出修正后的完整锚点表；没问题就原样输出完整锚点表。只输出锚点行，格式：章=数字｜故事日=第X天｜时间依据=……，不要解释、不要正文。\n\n\
 {bp}\
 【已有时间线末端】\n第{base_day}天 {base_time}｜{base_tail}\n\n\
@@ -1397,7 +1431,7 @@ fn plan_timeline_anchors(
             continue;
         }
         let parsed = parse_plan_anchor_lines(r.text.trim(), &allowed);
-        match validate_plan_anchors(&parsed, &chapters, base_day, next_day) {
+        match validate_plan_anchors(&parsed, &chapters, base_day, first_min_day, next_day) {
             Ok(()) => {
                 anchors = parsed;
                 break;
@@ -1602,6 +1636,16 @@ fn novel_timeline_plan_sync_scope(
     });
     let plan_end_no = total.max(row_nos.iter().copied().max().unwrap_or(0));
     let tail_to_end = pending.last().map_or(true, |(n, _)| *n >= plan_end_no);
+    let written_max = written.iter().copied().max().unwrap_or(0);
+    let allow_same_day = novel_plan_allow_same_day(name);
+    let first_planned_no = pending.first().map(|(n, _)| *n).unwrap_or(0);
+    let first_after_written = written_max > 0 && first_planned_no == written_max + 1;
+    let force_next_day = first_after_written && !allow_same_day;
+    let first_min_day = if force_next_day {
+        anchor_base_day + 1
+    } else {
+        anchor_base_day
+    };
     let anchors = plan_timeline_anchors(
         name,
         &pending,
@@ -1610,6 +1654,10 @@ fn novel_timeline_plan_sync_scope(
         &anchor_tail,
         next_day,
         tail_to_end,
+        first_min_day,
+        force_next_day,
+        allow_same_day && first_after_written,
+        first_planned_no,
     );
     let mut order_base = base_tl["events"]
         .as_array()
@@ -1655,9 +1703,27 @@ fn novel_timeline_plan_sync_scope(
             )
         };
         let blueprint_block = novel_blueprint_block(name);
+        let batch_first_rule = if first_after_written
+            && batch
+                .first()
+                .map_or(false, |(no, _)| *no == first_planned_no)
+        {
+            if force_next_day {
+                format!(
+                    "0. 第{first_planned_no}章是衔接已写内容的第一个计划章：其第一场故事日必须为第{first_min_day}天或更晚，禁止写成已写内容的同一天；\n"
+                )
+            } else {
+                format!(
+                    "0. 作者允许第{first_planned_no}章与已写内容同一天开始，由你按剧情决定同一天或更晚；\n"
+                )
+            }
+        } else {
+            String::new()
+        };
         let base_q = format!(
             "下面是《{name}》已发生时间线、上一批已排计划时间线和未写章节计划。请给这些未写章节生成「计划时间线」（只是计划，不写正文）。\n\
 要求：\n\
+{batch_first_rule}\
 1. 故事时间必须从【当前真实故事时间】和【上一批计划末段】往后顺排：不能倒退；同一章内按场次顺序；跨章要按计划内容合理推进（次日/几天后/同一天），并按【续写蓝图】的总时间跨度、人物年龄和关键阶段分布，**不要把所有章都卡在同一天，也不要把蓝图写的多年跨度压缩成更短时间**；若给出【本批故事日锚点】，每章第一场必须严格使用该锚点，不能自行压缩/提前/推后；\n\
 2. 每章按计划的事件/场数拆成对应行，每场一行；\n\
 3. **每条一行，必须带字段名，固定这 8 段，用全角竖线「｜」分隔，不要改字段名、不要少字段、不要 JSON**：\n\
@@ -2108,11 +2174,14 @@ mod timeline_tests {
         assert_eq!(parsed.get(&3), Some(&10));
         assert_eq!(parsed.get(&4), Some(&400));
         assert_eq!(parsed.get(&5), Some(&800));
-        assert!(validate_plan_anchors(&parsed, &[3, 4, 5], 1, None).is_ok());
-        assert!(validate_plan_anchors(&parsed, &[3, 4, 5], 11, None).is_err());
-        assert!(validate_plan_anchors(&parsed, &[3, 4, 5], 1, Some(799)).is_err());
+        assert!(validate_plan_anchors(&parsed, &[3, 4, 5], 1, 1, None).is_ok());
+        assert!(validate_plan_anchors(&parsed, &[3, 4, 5], 11, 11, None).is_err());
+        assert!(validate_plan_anchors(&parsed, &[3, 4, 5], 1, 1, Some(799)).is_err());
         let missing = parse_plan_anchor_lines("章=3｜故事日=第10天", &allowed);
-        assert!(validate_plan_anchors(&missing, &[3, 4, 5], 1, None).is_err());
+        assert!(validate_plan_anchors(&missing, &[3, 4, 5], 1, 1, None).is_err());
+        let next_day_rules = validate_plan_anchors(&parsed, &[3, 4, 5], 1, 11, None);
+        assert!(next_day_rules.is_err());
+        assert!(next_day_rules.unwrap_err().contains("第一个计划章"));
     }
 
     #[test]

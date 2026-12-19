@@ -2035,7 +2035,8 @@ fn write_chapter_impl(
     let mut _fact_why = String::new();
     if NOVEL_FACT_AUDIT && nws(&body) >= 1500 {
         let state_now = novel_state_fmt(c["人物状态"].as_str().unwrap_or(""));
-        let (fb, fw) = novel_fact_audit(&body, &state_now, &author_blk);
+        let prev_audit = tail_chars(&prev_txt, 1600);
+        let (fb, fw) = novel_fact_audit(&body, &state_now, &author_blk, &prev_audit);
         _fact_bad = fb;
         _fact_why = fw;
     }

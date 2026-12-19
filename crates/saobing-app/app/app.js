@@ -2457,6 +2457,7 @@ async function loadNovelDetail() {
   const pl = d.plan || {};
   const prow_win = prow_pack.total > prows.length ? ` · 显示第 ${(prow_pack.start || 0) + 1}–${(prow_pack.start || 0) + prows.length} / ${prow_pack.total} 行（长篇按进度滚动）` : '';
   $('nv-plan-note').textContent = `总章数 ${pl.total ?? '—'} · 已排到第 ${pl.planned_max ?? 0} 章 · 结局：${pl.ending || '—'}${prow_win}`;
+  if ($('nv-plan-same-day')) $('nv-plan-same-day').checked = !!pl.allow_same_day_start;
   $('nv-gap-warn').textContent = d.gap_warn || ((d.gap || []).length ? `有 ${d.gap.length} 章缺任务单` : '');
   $('nv-plan-text').value = d.outline_txt || '';
   if (!nvTimelineDirty || !nvTimeline) {
@@ -4969,6 +4970,13 @@ document.querySelectorAll('[data-nvact]').forEach((b) => b.addEventListener('cli
 document.querySelectorAll('[data-nvcard]').forEach((b) => b.addEventListener('click', () => onNvCardAct(b.dataset.nvcard)));
 document.querySelectorAll('[data-nvch]').forEach((b) => b.addEventListener('click', () => onNvChAct(b.dataset.nvch)));
 document.querySelectorAll('[data-nvplan]').forEach((b) => b.addEventListener('click', () => onNvPlanAct(b.dataset.nvplan)));
+if ($('nv-plan-same-day')) $('nv-plan-same-day').addEventListener('change', async () => {
+  if (!curBook) return;
+  const allow = $('nv-plan-same-day').checked;
+  const r = await call('novel_sync', { op: 'plan_same_day_set', name: curBook, allow });
+  toast(r.msg, r.ok);
+  if (nvDetail && nvDetail.plan) nvDetail.plan.allow_same_day_start = allow;
+});
 document.querySelectorAll('[data-st]').forEach((b) => b.addEventListener('click', () => onStyleAct(b.dataset.st)));
 document.querySelectorAll('[data-cast]').forEach((b) => b.addEventListener('click', () => onCastAct(b.dataset.cast)));
 document.querySelectorAll('[data-castrow]').forEach((b) => b.addEventListener('click', () => onCastRowAct(b.dataset.castrow)));

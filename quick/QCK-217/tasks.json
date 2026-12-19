@@ -1,0 +1,40 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "首章计划起始日勾选项与计划/时间线约束",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n02.rs",
+        "crates/saobing-core/src/novel/n06/novel_extend_outline.rs",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs",
+        "crates/saobing-core/src/novel/n21.rs",
+        "crates/saobing-app/src/novel_ui.rs",
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "事实复核加入上一章与物品连续性",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n15.rs",
+        "crates/saobing-core/src/novel/n14.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-217",
+    "version": "v0.1",
+    "spec_hash": "c084947aac8867dbfb1e88deee40058d253f155a6a78c97eda53e2468983b7da"
+  }
+}

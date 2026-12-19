@@ -284,8 +284,36 @@ pub fn novel_plan(name: &str) -> Value {
         "plan": plan.trim(),
         "planned_max": planned_max,
         "search_txt": search_txt,
-        "txt": txt
+        "txt": txt,
+        "allow_same_day_start": novel_plan_allow_same_day(name)
     })
+}
+
+/// 已写内容之后的第一个计划章节是否允许和已写内容同一天开始（默认不允许，必须次日或更晚）。
+pub fn novel_plan_allow_same_day(name: &str) -> bool {
+    novel_meta(name)
+        .get("allow_same_day_start")
+        .and_then(Value::as_bool)
+        .unwrap_or(false)
+}
+
+pub fn novel_plan_allow_same_day_set(name: &str, allow: bool) -> (bool, String) {
+    let mut meta = novel_meta(name);
+    if !meta.is_object() {
+        meta = json!({});
+    }
+    meta["allow_same_day_start"] = json!(allow);
+    match _novel_save_meta(name, &meta) {
+        Ok(_) => (
+            true,
+            if allow {
+                format!("《{name}》首章计划起始时间已允许由模型决定（可与上一章同一天，也可更晚）")
+            } else {
+                format!("《{name}》首章计划起始时间已设为必须从已写内容之后的次日或更晚开始")
+            },
+        ),
+        Err(e) => (false, format!("保存首章起始时间设置失败：{e}")),
+    }
 }
 
 /// 在【章节计划】里找第 n 章那一行。只在计划段里找：分卷行写着「第一卷（第1-20章）」，
