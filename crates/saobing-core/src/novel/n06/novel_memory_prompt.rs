@@ -47,6 +47,17 @@ pub fn _novel_memory_prompt(
         name
     ));
     out.push_str(&novel_requirements_block(name));
+    let cast_blk = novel_cast_block(name, "", &material, "", "", "").0;
+    if !cast_blk.trim().is_empty() {
+        out.push_str(&format!(
+            "【原书人物表与关系表（已先从原书拆出；续写蓝图与记忆卡的人名/性别/身份/关系以它为准）】\n{}\n\n\
+【人物事实硬规则（必须遵守）】\n\
+- 续写蓝图和所有卡里只用人物表/人物状态里的标准姓名；不得把两个角色合并、改名或互换，不得把甲的经历、关系、子女、结果写到乙名下；\n\
+- 人物的性别、年龄、身份、亲属/关系必须与人物表、人物状态一致；任何事件、结果、生理或身份变化只能写给具备相应性别、年龄、身份和关系条件的角色，不能安到不相容的角色身上；不新增人物表之外的主要角色；\n\
+- 关键阶段的「涉及人物」和「发生什么/结果」必须按人名归属，谁做的事、谁的结果就写谁。\n\n",
+            cast_blk.trim()
+        ));
+    }
     if !material.is_empty() {
         out.push_str(&format!(
             "【逐章素材（多线程一本一本问回来的，没整理过，重复和矛盾都在里面）】\n{}\n\n",

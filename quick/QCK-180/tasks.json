@@ -1,0 +1,25 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "人物表关系表先拆并注入蓝图与模型校对",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs",
+        "crates/saobing-core/src/novel/n06/novel_memory_prompt.rs",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs",
+        "crates/saobing-core/src/novel/n06/import_plan_judged_finished.rs",
+        "crates/saobing-core/src/novel/n06/novel_create.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-180",
+    "version": "v0.1",
+    "spec_hash": "438ff6b1e4016d35edae0754fbc1e43e66ef1854ded2888b3347ea6cab632be0"
+  }
+}

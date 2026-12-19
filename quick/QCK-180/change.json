@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-180",
+  "title": "导入先生成人物表/关系表并注入蓝图，蓝图人物事实模型校对",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-19T11:05:52+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-19T11:06:01+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-19T11:06:01+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-19T11:06:02+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "438ff6b1e4016d35edae0754fbc1e43e66ef1854ded2888b3347ea6cab632be0",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 人物表关系表注入蓝图并模型校对",
+        "at": "2026-12-19T11:06:02+00:00",
+        "snapshot": "approvals/v0.1-438ff6b1e4016d35edae0754fbc1e43e66ef1854ded2888b3347ea6cab632be0.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-19T11:06:02+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-180",
+        "version": "v0.1",
+        "spec_hash": "438ff6b1e4016d35edae0754fbc1e43e66ef1854ded2888b3347ea6cab632be0"
+      }
+    },
+    {
+      "at": "2026-12-19T11:06:03+00:00",
+      "action": "seal-plan",
+      "detail": "95d00a0257aa11c4c1bbf3bc8183941c48dabc33e874ab84f00fbc25e78452b9"
+    },
+    {
+      "at": "2026-12-19T11:06:03+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-19T11:06:03+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-19T11:06:06+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-19T11:06:07+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-19T11:06:08+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-19T11:06:08+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收：蓝图人物事实注入与校对通过",
+        "baseline": {
+          "change": "QCK-180",
+          "version": "v0.1",
+          "spec_hash": "438ff6b1e4016d35edae0754fbc1e43e66ef1854ded2888b3347ea6cab632be0"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "438ff6b1e4016d35edae0754fbc1e43e66ef1854ded2888b3347ea6cab632be0",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 人物表关系表注入蓝图并模型校对",
+    "at": "2026-12-19T11:06:02+00:00",
+    "snapshot": "approvals/v0.1-438ff6b1e4016d35edae0754fbc1e43e66ef1854ded2888b3347ea6cab632be0.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "95d00a0257aa11c4c1bbf3bc8183941c48dabc33e874ab84f00fbc25e78452b9",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-19T11:06:08+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收：蓝图人物事实注入与校对通过",
+    "baseline": {
+      "change": "QCK-180",
+      "version": "v0.1",
+      "spec_hash": "438ff6b1e4016d35edae0754fbc1e43e66ef1854ded2888b3347ea6cab632be0"
+    }
+  }
+}

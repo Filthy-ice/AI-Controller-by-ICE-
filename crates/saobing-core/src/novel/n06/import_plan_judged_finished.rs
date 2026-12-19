@@ -106,7 +106,14 @@ pub fn _novel_import_memory(
             let draft = if blueprint_cb.is_none() && !existing.is_empty() {
                 existing
             } else {
-                blueprint_raw.clone()
+                let cast_blk = novel_cast_block(name, "", &blueprint_raw, "", "", "").0;
+                let state_txt = sec.get("人物状态").cloned().unwrap_or_default();
+                let roster = format!(
+                    "{}\n\n【人物状态卡】\n{}",
+                    cast_blk.trim(),
+                    state_txt.trim()
+                );
+                audit_blueprint_characters(name, &blueprint_raw, &roster)
             };
             progress("正在等待作者确认续写蓝图…", 0.25);
             let Some(final_bp) = blueprint_after_confirm(&draft, author_idea, blueprint_cb) else {

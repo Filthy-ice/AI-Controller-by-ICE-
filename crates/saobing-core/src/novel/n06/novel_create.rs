@@ -182,6 +182,12 @@ pub fn novel_create(
     } else {
         bp_raw
     };
+    progress("正在按人物事实校对续写蓝图…", 0.42);
+    let roster = format!(
+        "【设定卡】\n{}\n\n【人物状态】\n{}\n\n【故事线】\n{}",
+        set_card, _status, _story
+    );
+    let bp_draft = audit_blueprint_characters(&name, &bp_draft, &roster);
     progress("正在确认续写蓝图…", 0.45);
     let Some(final_bp0) = blueprint_after_confirm(&bp_draft, idea, blueprint_cb) else {
         let _ = std::fs::remove_dir_all(&d);

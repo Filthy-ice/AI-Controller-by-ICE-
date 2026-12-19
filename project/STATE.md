@@ -188,3 +188,4 @@
 | [QCK-177](../quick/QCK-177/spec.md) | v0.1 | ACCEPTED | 临时记忆卡按卡分别更新避免截断并显式记录续排失败原因 |
 | [QCK-178](../quick/QCK-178/spec.md) | v0.1 | ACCEPTED | 全局输出Token上限审计提高与分卷按蓝图阶段不额外加已写卷 |
 | [QCK-179](../quick/QCK-179/spec.md) | v0.1 | ACCEPTED | 作品列表删除按钮移到每本书操作列 |
+| [QCK-180](../quick/QCK-180/spec.md) | v0.1 | ACCEPTED | 导入先生成人物表/关系表并注入蓝图，蓝图人物事实模型校对 |

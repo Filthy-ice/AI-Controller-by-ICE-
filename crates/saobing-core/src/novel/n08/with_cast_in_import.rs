@@ -401,6 +401,53 @@ pub(super) fn _timeline_import_tail(
     }
 }
 
+/// 在生成续写蓝图前，先把原书人物表+关系表拆出来作为人物事实注入蓝图提示词。
+fn ensure_import_cast_for_blueprint(
+    name: &str,
+    path: &str,
+    progress: &mut dyn FnMut(&str, f64),
+    stop: &dyn Fn() -> bool,
+    genre: &str,
+) {
+    let (_, have) = novel_cast_load(name);
+    let has_people = have
+        .as_ref()
+        .and_then(|v| v.get("people"))
+        .and_then(Value::as_array)
+        .map(|a| !a.is_empty())
+        .unwrap_or(false);
+    if has_people || cur_port() == 0 || stop() {
+        return;
+    }
+    let src = novel_meta(name)
+        .get("src")
+        .and_then(Value::as_str)
+        .filter(|s| !s.trim().is_empty())
+        .map(|s| s.to_string())
+        .unwrap_or_else(|| abspath(path));
+    if !Path::new(&src).is_file() {
+        return;
+    }
+    progress("正在先提取原书人物表与关系表（供续写蓝图使用）…", 0.045);
+    let mut adapt = |s2: &str, pc: f64| {
+        progress(
+            &format!("预提取人物关系表：{}", s2),
+            0.045 + 0.02 * pc.clamp(0.0, 1.0),
+        )
+    };
+    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let _ = style_cast_scan(
+            Path::new(&src),
+            &mut adapt,
+            stop,
+            true,
+            true,
+            None,
+            genre.trim(),
+        );
+    }));
+}
+
 /// 旧版 `novel_import`：把一本现成的小说导入工坊当自己的书：切章落盘 ＋ 反推长期记忆。
 #[allow(clippy::too_many_arguments)]
 pub fn novel_import(
@@ -613,6 +660,9 @@ pub fn novel_import(
         } else {
             format!("\n⚠ 文笔和文风：{}", smsg)
         };
+    }
+    if memory && srv_on {
+        ensure_import_cast_for_blueprint(&name, path, progress, stop, genre);
     }
     if !(memory && srv_on) {
         let msg = format!(

@@ -350,6 +350,59 @@ pub const NOVEL_BLUEPRINT_TEMPLATE: &str = "时间跨度：从原书结尾/开�
 
 pub(super) const NOVEL_BLUEPRINT_NEW_FMT: &str = "【续写蓝图】\n时间跨度：从开书的时间/人物年龄起，到结局经过多久（例：3年/15年；主角从8岁到18岁）；关键阶段和章节必须按这个时间跨度推进，不能把大量章节挤在同一天。\n结局走向：一句话讲清楚最后要走向什么结局（主线怎么收尾、主角和重要人物最终落到什么结果）。\n重要人物成长：\n- 姓名：起止年龄/时间→成长/关键转折（和谁结婚、生了孩子叫什么、孩子成长、师承/引导者/关键遭遇等）→最终结果\n关键阶段：\n1. 时间/阶段/预计章序：地点｜涉及人物｜遇到谁/发生什么｜结果（推进哪条线）\n建议总章数：只写一个阿拉伯数字\n若是无限流/副本/单元剧：关键阶段按每个副本/世界分别写清世界规则、进入方式、主要人物、任务/冲突、时间跨度、离开时的收获与收束。\n说明：作者构想可能很简略；根据类型和构想补全主要人物成长、婚姻/子女、师承/关键遭遇、时间推进、阶段和最终结局；作者明确写到的必须落实，作者写明的否定约束（没有/不出现/禁止/不要/只能/不能/不会/不许）必须原样保留进蓝图，不得删除或改反，没写到的地点、人物、事件由你规划。";
 
+/// 用人物表/人物状态校对续写蓝图：修正人名、性别、身份、关系与事件归属/生理相容性。
+/// 模型调用失败或输出不合格时返回原草稿（不阻断导入/开书）。
+pub fn audit_blueprint_characters(name: &str, draft: &str, roster: &str) -> String {
+    let draft = draft.trim();
+    if draft.is_empty() || roster.trim().is_empty() {
+        return draft.to_string();
+    }
+    let req = novel_requirements_block(name);
+    let base = format!(
+        "你是《{}》的续写蓝图人物事实校对员。下面有【人物与关系事实表】和【续写蓝图草稿】。请只修正蓝图里与人物姓名、性别、身份、年龄、亲属/关系、事件归属或生理/身份相容性不一致的内容，不改作者的结局方向、关键阶段安排和明确要求。\n\
+规则：\n\
+1. 蓝图中的人名必须使用事实表里的标准姓名；不得把两个角色合并、改名或互换，不得把甲的经历/关系/结果写到乙名下；\n\
+2. 人物的性别、年龄、身份、关系必须与事实表一致；任何事件、结果、生理或身份变化只能写给具备相应性别、年龄、身份和关系条件的角色，不能写给不相容的角色；不相容的事件应改成相容角色或不写；\n\
+3. 保留作者必须遵守的要求和否定约束；保留原蓝图的结构与原有格式（时间跨度/结局走向/重要人物成长/关键阶段/建议总章数等）；\n\
+4. 只输出修正后的完整续写蓝图正文，不要解释、不要正文、不要代码块。\n\n\
+{}【人物与关系事实表】\n{}\n\n【续写蓝图草稿】\n{}",
+        name,
+        req.trim(),
+        roster.trim(),
+        draft
+    );
+    let mut last_err = String::new();
+    for attempt in 0..2 {
+        let q = if attempt == 0 {
+            base.clone()
+        } else {
+            format!(
+                "{}\n\n【上一次输出不合格：{}】请重新输出修正后的完整续写蓝图正文；上一次片段：{}",
+                base,
+                last_err,
+                first_n(&last_err, 100)
+            )
+        };
+        let r = match chat_semantic_auto(&q, SYS_PROMPT, MAX_OUT, 0.15) {
+            Ok(r) => r,
+            Err(e) => {
+                last_err = format!("调用失败：{}", e);
+                continue;
+            }
+        };
+        if r.think_only || r.text.trim().is_empty() {
+            last_err = format!("模型没吐出内容（finish={}）", r.finish);
+            continue;
+        }
+        if r.finish == "length" {
+            last_err = "校对输出被截断（finish=length）".to_string();
+            continue;
+        }
+        return r.text.trim().to_string();
+    }
+    draft.to_string()
+}
+
 /// 按作者确认过的续写蓝图生成【全书计划】+【章节计划】并保存到 大纲.md。
 pub(super) fn blueprint_with_total(bp: &str, total: u64) -> String {
     let re = Regex::new(r"(?m)^\s*建议总章数[:：].*$").unwrap();
@@ -371,12 +424,14 @@ pub(super) fn audit_plan_against_blueprint(
         return Ok(0);
     }
     let d = _novel_dir(name);
-    let state_ref = format!(
-        "【设定卡】\n{}\n\n【人物状态】\n{}",
-        first_n(&_read(&d.join("设定卡.md")), 4000),
-        first_n(&_read(&d.join("人物状态.md")), 6000)
-    );
     let plan_txt = lines.join("\n");
+    let cast_blk = novel_cast_block(name, "", &plan_txt, "", "", "").0;
+    let state_ref = format!(
+        "【设定卡】\n{}\n\n【人物状态】\n{}\n\n【人物表与关系表（姓名/性别/身份/关系权威）】\n{}",
+        first_n(&_read(&d.join("设定卡.md")), 4000),
+        first_n(&_read(&d.join("人物状态.md")), 6000),
+        cast_blk.trim()
+    );
     let req_blk = novel_requirements_block(name);
     let base = format!(
         "下面是一部小说的【续写蓝图】、现有设定/人物状态、本书必须遵守的硬性要求和刚生成的【章节计划】。请对照蓝图和硬性要求审查章节计划并只改写有问题的章节行：\n\
@@ -475,12 +530,21 @@ pub fn generate_plan_from_blueprint(
         }
     }
     let start_no = floor_no + 1;
+    let cast_blk = novel_cast_block(name, "", bp, "", "", "").0;
     let state_cards = format!(
-        "【设定卡】\n{}\n\n【人物状态】\n{}\n\n【前情摘要】\n{}\n\n【故事线】\n{}\n\n",
+        "【设定卡】\n{}\n\n【人物状态】\n{}\n\n【前情摘要】\n{}\n\n【故事线】\n{}\n\n{}",
         _read(&d.join("设定卡.md")),
         _read(&d.join("人物状态.md")),
         _read(&d.join("前情摘要.md")),
-        _novel_plot_card(&d, 3000)
+        _novel_plot_card(&d, 3000),
+        if cast_blk.trim().is_empty() {
+            String::new()
+        } else {
+            format!(
+                "【人物表与关系表（姓名/性别/身份/关系权威；计划只能使用表中角色，事件主体必须与性别/身份相容）】\n{}\n\n",
+                cast_blk.trim()
+            )
+        }
     );
     let tail_blk = if last_tail.is_empty() {
         String::new()
