@@ -1,0 +1,221 @@
+//! cast::store
+use super::*;
+
+// ---------------------------------------------------------------- 存取
+
+pub fn cast_file(style_root: &Path, path: &Path) -> PathBuf {
+    cast_dir(style_root).join(format!("{}.json", style::ckpt_key(path)))
+}
+
+/// 旧版 `style_cast_load`：没建过表＝None（不是"建过了但表里没人"）。
+pub fn load(style_root: &Path, path: &Path) -> Option<Value> {
+    let fn_path = cast_file(style_root, path);
+    if !fn_path.is_file() {
+        return None;
+    }
+    load_file(&fn_path)
+}
+
+/// 旧版 `style_cast_save`：更新 book/key/title/ts 后写回。
+pub fn save(style_root: &Path, path: &Path, cast: &Value) -> Result<PathBuf, String> {
+    let mut m = cast.as_object().cloned().unwrap_or_default();
+    let ap = abspath(path);
+    m.insert("book".into(), json!(ap.display().to_string()));
+    m.insert("key".into(), json!(style::ckpt_key(&ap)));
+    m.insert("title".into(), json!(path.file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default()));
+    m.insert("ts".into(), json!(now_ts()));
+    let fn_path = cast_file(style_root, path);
+    pretty_write(&fn_path, &Value::Object(m))?;
+    Ok(fn_path)
+}
+
+/// 旧版 `style_cast_load_file`：按表文件本身读（不要求原 txt 还在）。
+pub fn load_file(fn_path: &Path) -> Option<Value> {
+    let txt = std::fs::read_to_string(fn_path).ok()?;
+    let v: Value = serde_json::from_str(&txt).ok()?;
+    if v.is_object() { Some(v) } else { None }
+}
+
+/// 旧版 `style_cast_save_file`：写回指定表文件（不重算路径）。
+pub fn save_file(fn_path: &Path, cast: &Value) -> Result<PathBuf, String> {
+    let mut m = cast.as_object().cloned().unwrap_or_default();
+    m.insert("ts".into(), json!(now_ts()));
+    pretty_write(fn_path, &Value::Object(m))?;
+    Ok(fn_path.to_path_buf())
+}
+
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct CastRow {
+    pub file: String,
+    pub key: String,
+    pub title: String,
+    pub book: String,
+    pub exists: bool,
+    pub people: usize,
+    pub edges: usize,
+    pub offset: u64,
+    pub chars: u64,
+    pub done: bool,
+    pub schema: Value,
+    pub mtime: u64,
+}
+
+/// 旧版 `style_cast_list`：库里已经建了表的那几本，新的在前。
+pub fn list(style_root: &Path) -> Vec<CastRow> {
+    let dir = cast_dir(style_root);
+    let Ok(rd) = std::fs::read_dir(&dir) else { return Vec::new() };
+    let mut out = Vec::new();
+    for e in rd.flatten() {
+        let p = e.path();
+        let fname = e.file_name().to_string_lossy().into_owned();
+        if p.is_dir() || !fname.ends_with(".json") {
+            continue;
+        }
+        let Some(cast) = load_file(&p) else { continue };
+        let sc = cast.get("scan").cloned().unwrap_or_else(|| json!({}));
+        let bk = s(&cast, "book");
+        let mt = std::fs::metadata(&p)
+            .and_then(|m| m.modified())
+            .ok()
+            .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        let title = {
+            let t = s(&cast, "title");
+            if !t.is_empty() {
+                t
+            } else if !bk.is_empty() {
+                Path::new(&bk).file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default()
+            } else {
+                fname.clone()
+            }
+        };
+        let key = {
+            let k = s(&cast, "key");
+            if k.is_empty() { fname.trim_end_matches(".json").to_string() } else { k }
+        };
+        out.push(CastRow {
+            file: p.display().to_string(),
+            key,
+            title,
+            exists: !bk.is_empty() && Path::new(&bk).is_file(),
+            people: arr(&cast, "people").len(),
+            edges: arr(&cast, "edges").len(),
+            offset: sc.get("offset").and_then(Value::as_u64).unwrap_or(0),
+            chars: sc.get("chars").and_then(Value::as_u64).unwrap_or(0),
+            done: sc.get("done").map(|v| v.as_bool().unwrap_or(false)).unwrap_or(false),
+            schema: sc.get("schema").cloned().unwrap_or(Value::Null),
+            mtime: mt,
+            book: bk,
+        });
+    }
+    out.sort_by(|a, b| b.mtime.cmp(&a.mtime));
+    out
+}
+
+pub(super) fn move_path(src: &Path, dst: &Path) -> std::io::Result<()> {
+    if let Some(dir) = dst.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    match std::fs::rename(src, dst) {
+        Ok(()) => Ok(()),
+        Err(_) => {
+            std::fs::copy(src, dst)?;
+            std::fs::remove_file(src)
+        }
+    }
+}
+
+/// 旧版 `style_cast_delete_file`：默认挪进 `文笔库/回收站/人物表.<ts>/` ＋还原说明；hard 真删。
+/// 返回 (Some(dst 或 "" 表示真删), 说明)；失败是 (None, 原因)。
+pub fn delete_file(style_root: &Path, fn_path: &Path, hard: bool) -> (Option<String>, String) {
+    if !fn_path.is_file() {
+        return (None, format!("表文件已经不在：{}", fn_path.display()));
+    }
+    let cast = load_file(fn_path).unwrap_or_else(|| json!({}));
+    let title = title_of(fn_path, Some(&cast));
+    if hard {
+        if let Err(e) = std::fs::remove_file(fn_path) {
+            return (None, format!("{e}"));
+        }
+        let snap = snap_root(fn_path);
+        if snap.is_dir() {
+            let _ = std::fs::remove_dir_all(&snap);
+        }
+        let anchor = s(&cast, "book");
+        if !anchor.trim().is_empty() {
+            let hr = hist_root(style_root, Path::new(anchor.trim()));
+            if hr.is_dir() {
+                let _ = std::fs::remove_dir_all(&hr);
+            }
+        }
+        return (
+            Some(String::new()),
+            format!(
+                "《{title}》的整张人物表已彻底删除（连同保存点和历史档，没进回收站）。\
+这本书的段落现在不再按人筛，检索照旧只按标签走；要恢复就重扫一次。"
+            ),
+        );
+    }
+    let base = style_root.join("回收站").join(format!("人物表.{}", stamp()));
+    let mut dst = base.clone();
+    let mut n = 2;
+    while dst.exists() {
+        dst = PathBuf::from(format!("{}-{n}", base.display()));
+        n += 1;
+    }
+    if let Err(e) = move_path(fn_path, &dst.join(fn_path.file_name().unwrap())) {
+        return (None, format!("{e}"));
+    }
+    let moved = dst.join(fn_path.file_name().unwrap());
+    let note = format!(
+        "这是《{title}》那张人物表被删掉时的原地文件（{}）。\n\n\
+原位置：{}\n原书：{}\n表里有 {} 个人、{} 条关系。\n\n\
+要还原就把它搬回原位置（界面里点「刷新书目」就能看到）：\n    mv \"{}\" \"{}\"\n",
+        stamp_human(),
+        fn_path.display(),
+        {
+            let b = s(&cast, "book");
+            if b.is_empty() { "（表里没记）".to_string() } else { b }
+        },
+        arr(&cast, "people").len(),
+        arr(&cast, "edges").len(),
+        moved.display(),
+        fn_path.display()
+    );
+    let _ = std::fs::write(dst.join("还原说明.txt"), note);
+    (
+        Some(dst.display().to_string()),
+        format!(
+            "《{title}》的整张人物表已经挪进 {}（不是真删，回收站里有还原说明）。\
+这本书的段落现在不再按人筛，检索照旧只按标签走；要恢复这张表就把它搬回 .人物/，或者重扫一次。",
+            dst.display()
+        ),
+    )
+}
+
+pub(super) fn title_of(fn_path: &Path, cast: Option<&Value>) -> String {
+    let owned;
+    let c = match cast {
+        Some(c) => c,
+        None => {
+            owned = load_file(fn_path).unwrap_or_else(|| json!({}));
+            &owned
+        }
+    };
+    let t = s(c, "title").trim().to_string();
+    if !t.is_empty() {
+        return t;
+    }
+    let bk = s(c, "book");
+    if !bk.is_empty() {
+        if let Some(n) = Path::new(&bk).file_name() {
+            let n = n.to_string_lossy().into_owned();
+            if !n.is_empty() {
+                return n;
+            }
+        }
+    }
+    fn_path.file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default()
+}
+

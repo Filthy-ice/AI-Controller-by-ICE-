@@ -1,0 +1,25 @@
+{
+  "baseline": {
+    "change": "QCK-159",
+    "version": "v0.1",
+    "spec_hash": "07c58cf3c3ad37a1f9fec1150a83af256a021f833bde8065fcebfcbe5e5f9ebb"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "核心大模块按领域拆分并回归",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/srv.rs",
+        "crates/saobing-core/src/cast.rs",
+        "crates/saobing-core/src/style.rs",
+        "crates/saobing-core/src/novel/n14.rs",
+        "crates/saobing-app/src/lib.rs"
+      ]
+    }
+  ]
+}

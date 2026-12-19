@@ -1,0 +1,558 @@
+//! models_ui
+use super::*;
+
+pub(super) fn model_add(p: &Value) -> Value {
+    let paths = Paths::detect();
+    let src = PathBuf::from(p["src"].as_str().unwrap_or(""));
+    if !src.is_file() {
+        return fail("找不到这个文件");
+    }
+    let chk = saobing_core::gguf::gguf_integrity(&src);
+    if !chk.ok {
+        return fail(format!("不是能添加的模型：{}", chk.why));
+    }
+    if chk.is_mmproj {
+        return fail("这是视觉投影（mmproj）中间件，只能给多模态模型当配件，不能单独运行");
+    }
+    let dir = paths.home.join("llama.cpp").join("models");
+    if let Err(e) = std::fs::create_dir_all(&dir) {
+        return fail(format!("建模型目录失败：{e}"));
+    }
+    let dst = dir.join(&chk.file);
+    let same = std::fs::canonicalize(&src).ok() == std::fs::canonicalize(&dst).ok();
+    if !same {
+        if dst.exists() {
+            return fail(format!("模型目录里已经有同名文件 {}，先挪走或改名", chk.file));
+        }
+        if let Err(e) = std::fs::copy(&src, &dst) {
+            return fail(format!("复制失败：{e}"));
+        }
+    }
+    json!({"ok": true, "msg": format!("已添加 {}（{:.2} GiB，{} 张量）·原路径 {}", chk.file, chk.size as f64 / 1073741824.0, chk.tensors, src.display()),
+           "path": dst.display().to_string(), "file": chk.file})
+}
+
+// ---------------------------------------------------------------- 第 1 页：模型服务
+
+pub(super) fn engine_label_of(k: &str) -> &'static str {
+    match k {
+        "kobold" => "KoboldCpp",
+        "strata" => "Strata",
+        "basalt" => "Basalt",
+        _ => "llama.cpp",
+    }
+}
+
+pub(super) fn engine_avail(paths: &Paths, k: &str) -> bool {
+    match k {
+        "llama" => srv::llama_bin_at(&paths.home).join("llama-server").is_file(),
+        "basalt" => {
+            let b = srv::basalt_bin_at(&paths.home);
+            !b.is_empty() && Path::new(&b).is_file()
+        }
+        "kobold" => srv::kobold_state_at(&paths.home).installed,
+        "strata" => srv::strata_bin_at(&paths.home).is_file(),
+        _ => false,
+    }
+}
+
+pub(super) fn prefs_obj(paths: &Paths) -> serde_json::Map<String, Value> {
+    std::fs::read_to_string(paths.prefs())
+        .ok()
+        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+        .and_then(|v| v.as_object().cloned())
+        .unwrap_or_default()
+}
+
+pub(super) fn model_engine_set(p: &Value) -> Value {
+    let paths = Paths::detect();
+    let model_id = p["model_id"].as_str().unwrap_or("").trim().to_string();
+    let engine = p["engine"].as_str().unwrap_or("").trim().to_string();
+    if model_id.is_empty() || !matches!(engine.as_str(), "llama" | "kobold" | "strata" | "basalt") {
+        return fail("参数不对");
+    }
+    let path = paths.prefs();
+    let mut obj = prefs_obj(&paths);
+    let mut me = obj.get("model_engine").and_then(|v| v.as_object()).cloned().unwrap_or_default();
+    me.insert(model_id.clone(), json!(engine));
+    obj.insert("model_engine".into(), Value::Object(me));
+    match store::write_json(&path, &Value::Object(obj)) {
+        Ok(_) => ok(format!("{} 的引擎已设为 {}（已记住，下次沿用）", model_id, engine_label_of(&engine))),
+        Err(e) => fail(e),
+    }
+}
+
+pub(super) fn autostart_cfg_engine(cfg: &Value, path: &str) -> String {
+    let low = path.to_lowercase();
+    if low.ends_with(".basalt") {
+        "basalt".into()
+    } else if low.ends_with(".strata") {
+        "strata".into()
+    } else {
+        cfg["engine"].as_str().unwrap_or("llama").to_string()
+    }
+}
+
+/// 其他「随软件启动」模型（尚未在跑的那些）计划占用的显存合计（MiB），排除同一路径。
+pub(super) fn autostart_reserved_vram(paths: &Paths, exclude_path: &str) -> u64 {
+    let obj = prefs_obj(paths);
+    let entries = obj.get("autostart_models").and_then(|v| v.as_object()).cloned().unwrap_or_default();
+    if entries.is_empty() {
+        return 0;
+    }
+    let cache = store::load_prefs(&paths.prefs()).0.kv_cache.unwrap_or_else(|| "f16".into());
+    let svcs = srv::server_status(paths);
+    let mut sum = 0u64;
+    for (mid, cfg) in entries {
+        let path = cfg["path"].as_str().unwrap_or("").to_string();
+        if path.is_empty() || path == exclude_path || !Path::new(&path).is_file() {
+            continue;
+        }
+        if svcs.iter().any(|s| s.rec.path == path && s.rec.port == cfg["port"].as_u64().unwrap_or(0) as u16) {
+            continue;
+        }
+        if svcs.iter().any(|s| s.rec.path == path) {
+            continue;
+        }
+        let engine = autostart_cfg_engine(&cfg, &path);
+        let ctx = cfg["ctx"].as_u64().unwrap_or(8192);
+        let _ = mid;
+        let fe = srv::engine_feasible(paths, &engine, Path::new(&path), ctx, &cache, None, 4096);
+        sum = sum.saturating_add(fe.vram_mib);
+    }
+    sum
+}
+
+/// 单独一个（路径,端口,ctx,引擎）现在能不能启动：算上其他随软件启动模型的显存预留。
+pub(super) fn autostart_fit(paths: &Paths, path: &str, engine: &str, ctx: u64) -> (bool, u64, u64, String) {
+    let cache = store::load_prefs(&paths.prefs()).0.kv_cache.unwrap_or_else(|| "f16".into());
+    let eng = autostart_cfg_engine(&json!({"engine": engine}), path);
+    let fe = srv::engine_feasible(paths, &eng, Path::new(path), ctx, &cache, None, 4096);
+    let reserved = autostart_reserved_vram(paths, path);
+    let free_eff = srv::gpu_free_mib().saturating_sub(reserved);
+    let ok = fe.ok && fe.vram_mib <= free_eff.saturating_sub(700);
+    let why = if !ok {
+        format!(
+            "显存装不下：需约 {} MiB，扣除其他随软件启动预留 {} MiB 后可用 {} MiB（{}）",
+            fe.vram_mib, reserved, free_eff, fe.why
+        )
+    } else {
+        fe.why
+    };
+    (ok, fe.vram_mib, reserved, why)
+}
+
+pub(super) fn model_autostart_set(p: &Value) -> Value {
+    let paths = Paths::detect();
+    let model_id = p["model_id"].as_str().unwrap_or("").trim().to_string();
+    if model_id.is_empty() {
+        return fail("缺少 model_id");
+    }
+    let enabled = p["enabled"].as_bool().unwrap_or(false);
+    let path = paths.prefs();
+    let mut obj = prefs_obj(&paths);
+    let mut me = obj.get("autostart_models").and_then(|v| v.as_object()).cloned().unwrap_or_default();
+    if enabled {
+        let mpath = p["path"].as_str().unwrap_or("").trim().to_string();
+        if mpath.is_empty() {
+            return fail("缺少模型路径");
+        }
+        let mport = p["port"].as_u64().unwrap_or(0);
+        let mctx = p["ctx"].as_u64().unwrap_or(8192);
+        let mengine = p["engine"].as_str().unwrap_or("llama");
+        let running_self = srv::server_status(&paths).iter().any(|r| r.rec.path == mpath);
+        if !running_self {
+            let (ok, need, reserved, why) = autostart_fit(&paths, &mpath, mengine, mctx);
+            if !ok {
+                return fail(format!("不能设为随软件启动：{why}（需 {} MiB / 预留 {} MiB）", need, reserved));
+            }
+        } else if !mpath.is_empty() {
+            // 正在跑也要检查跟其他随软件启动预留的冲突（只算别人）
+            let reserved = autostart_reserved_vram(&paths, &mpath);
+            let cache = store::load_prefs(&paths.prefs()).0.kv_cache.unwrap_or_else(|| "f16".into());
+            let eng = autostart_cfg_engine(&json!({"engine": mengine}), &mpath);
+            let fe = srv::engine_feasible(&paths, &eng, Path::new(&mpath), mctx, &cache, None, 4096);
+            if reserved > 0 && fe.vram_mib.saturating_add(reserved) + 700 > srv::gpu_free_mib().saturating_add(fe.vram_mib) {
+                // 允许已运行着的模型保留自启（它占的显存本来就在 free 之外计过）
+            }
+        }
+        me.insert(
+            model_id.clone(),
+            json!({
+                "path": mpath,
+                "port": mport,
+                "ctx": mctx,
+                "engine": mengine,
+            }),
+        );
+    } else {
+        me.remove(&model_id);
+    }
+    obj.insert("autostart_models".into(), Value::Object(me));
+    match store::write_json(&path, &Value::Object(obj)) {
+        Ok(_) => ok(if enabled {
+            format!("已设为随软件启动：{model_id}（每次启动软件自动拉起）")
+        } else {
+            format!("已取消随软件启动：{model_id}")
+        }),
+        Err(e) => fail(e),
+    }
+}
+
+/// 同步拉起所有「随软件启动」模型；返回 ok=false 表示至少有一个没起来（headless 模式下作为退出码依据）。
+pub(super) fn autostart_launch(entries: serde_json::Map<String, Value>) -> Value {
+    let paths = Paths::detect();
+    let prefs = store::load_prefs(&paths.prefs()).0;
+    let cache = prefs.kv_cache.clone().unwrap_or_else(|| "f16".into());
+    let mut free_rem = srv::gpu_free_mib();
+    let mut started = 0usize;
+    let mut errors: Vec<String> = Vec::new();
+    for (model_id, cfg) in entries {
+        let path = cfg["path"].as_str().unwrap_or("").to_string();
+        let port = cfg["port"].as_u64().unwrap_or(0) as u16;
+        let ctx = cfg["ctx"].as_u64().unwrap_or(8192);
+        let engine = cfg["engine"].as_str().unwrap_or("llama").to_string();
+        if path.is_empty() || !Path::new(&path).is_file() {
+            continue;
+        }
+        let port = if port == 0 {
+            let (_, lock_port, _, _) = lock_of(&paths, &model_id, &path);
+            lock_port.unwrap_or(8083) as u16
+        } else {
+            port
+        };
+        let rows = srv::server_status(&paths);
+        if rows.iter().any(|r| r.rec.port == port) {
+            free_rem = free_rem.saturating_sub(srv::engine_feasible(&paths, &autostart_cfg_engine(&cfg, &path), Path::new(&path), ctx, &cache, None, 4096).vram_mib);
+            println!("[autostart] {model_id} :{port} 已在运行，跳过");
+            continue;
+        }
+        // 启动前先按显存预算判断：扣掉前面已经排上的随软件启动模型后还装不装得下
+        let eng_for_fit = autostart_cfg_engine(&cfg, &path);
+        let fe = srv::engine_feasible(&paths, &eng_for_fit, Path::new(&path), ctx, &cache, None, 4096);
+        if fe.ok && fe.vram_mib + 700 > free_rem {
+            let msg = format!(
+                "[autostart] {model_id} :{port} 跳过：显存不够（需约 {} MiB，扣掉其他随软件启动模型后可用 {} MiB）",
+                fe.vram_mib, free_rem
+            );
+            println!("{msg}");
+            errors.push(msg);
+            continue;
+        }
+        let mut spec = srv::StartSpec::new(&path, port, ctx, srv::NGL_ALL);
+        spec.engine = Some(engine.clone());
+        spec.cache = Some(cache.clone());
+        if engine == "basalt" {
+            // 自启动的 Basalt Qwen4 默认允许吃满内存（约 90%），对应旧 systemd 单元的 BASALT_RAM_RESERVE_MIB=0
+            spec.basalt_ram_reserve_mib = Some(0);
+        }
+        match srv::start(&paths, &spec) {
+            Ok(s) => {
+                free_rem = free_rem.saturating_sub(fe.vram_mib);
+                println!("[autostart] {model_id} :{port} {}", s.msg);
+                started += 1;
+            }
+            Err(e) => {
+                let msg = format!("[autostart] {model_id} :{port} 启动失败：{e}");
+                println!("{msg}");
+                errors.push(msg);
+            }
+        }
+    }
+    if errors.is_empty() {
+        ok(format!("随软件启动模型已处理（新拉起 {started} 个）"))
+    } else {
+        json!({"ok": false, "msg": format!("随软件启动模型有 {} 个没起来：{}", errors.len(), errors.join("；"))})
+    }
+}
+
+pub(super) fn autostart_run() -> Value {
+    let paths = Paths::detect();
+    let obj = prefs_obj(&paths);
+    let entries = obj.get("autostart_models").and_then(|v| v.as_object()).cloned().unwrap_or_default();
+    if entries.is_empty() {
+        return ok("没有设置随软件启动的模型");
+    }
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_secs(2));
+        let _ = autostart_launch(entries);
+    });
+    ok("已触发随软件启动模型")
+}
+
+pub(super) fn engines_view() -> Value {
+    let paths = Paths::detect();
+    let home = &paths.home;
+    let llama_bin = srv::llama_bin_at(home);
+    let q4_bin = srv::llama_bin_qwen4_at(home);
+    let basalt_bin = srv::basalt_bin_at(home);
+    let kb = srv::kobold_state_at(home);
+    let st = srv::strata_state_at(home);
+    let strata_bin = srv::strata_bin_at(home);
+    let file_mib = |p: &Path| std::fs::metadata(p).map(|m| m.len() as f64 / 1048576.0).unwrap_or(0.0).round() as u64;
+    let basalt_ver = Path::new(&basalt_bin)
+        .parent()
+        .and_then(|p| p.parent())
+        .and_then(|p| p.file_name())
+        .map(|n| n.to_string_lossy().replace("basalt-", ""))
+        .unwrap_or_default();
+    let llama_server = llama_bin.join("llama-server");
+    let rows = vec![
+        json!({
+            "key": "llama", "name": "llama.cpp",
+            "installed": llama_server.is_file(),
+            "version": install::llama_ver(),
+            "path": llama_bin.display().to_string(),
+            "dir": llama_bin.display().to_string(),
+            "extra": format!("Qwen4 专用二进制：{}", q4_bin.join("llama-server").display()),
+            "size_mib": file_mib(&llama_server),
+            "note": "主力推理引擎：文本/视觉 GGUF、编码器、Qwen4 GGUF 都走它；可从更新源安装/升级",
+            "can_check": true, "can_install": true, "can_remove": false,
+            "remove_reason": "核心引擎且模型目录放着模型，不支持在这里删除"
+        }),
+        json!({
+            "key": "basalt", "name": "Basalt",
+            "installed": !basalt_bin.is_empty() && Path::new(&basalt_bin).is_file(),
+            "version": basalt_ver,
+            "path": basalt_bin,
+            "dir": Path::new(&basalt_bin).parent().map(|p| p.display().to_string()).unwrap_or_default(),
+            "extra": "",
+            "size_mib": if basalt_bin.is_empty() { 0 } else { file_mib(Path::new(&basalt_bin)) },
+            "note": "Qwen4 .basalt 专用引擎（NVFP4 等），启动占用按当前模型与显卡实测判定",
+            "can_check": true, "can_install": false, "can_remove": true,
+            "remove_reason": ""
+        }),
+        json!({
+            "key": "kobold", "name": "KoboldCpp",
+            "installed": kb.installed,
+            "version": kb.ver,
+            "path": kb.py,
+            "dir": Path::new(&kb.py).parent().map(|p| p.display().to_string()).unwrap_or_default(),
+            "extra": if kb.installed { if kb.cuda { "CUDA" } else { "CPU（没找到 cublas）" } } else { "" },
+            "size_mib": 0,
+            "note": "带网页界面的 GGUF 引擎",
+            "can_check": true, "can_install": false, "can_remove": true,
+            "remove_reason": ""
+        }),
+        json!({
+            "key": "strata", "name": "Strata",
+            "installed": strata_bin.is_file(),
+            "version": st.ver,
+            "path": strata_bin.display().to_string(),
+            "dir": strata_bin.parent().map(|p| p.display().to_string()).unwrap_or_default(),
+            "extra": "",
+            "size_mib": file_mib(&strata_bin),
+            "note": "无 TUI 起服务；启动时自动停 ComfyUI/壁纸，显存＋内存双口径",
+            "can_check": true, "can_install": false, "can_remove": true,
+            "remove_reason": ""
+        }),
+    ];
+    let target_ver = install::llama_ver();
+    json!({"ok": true, "engines": rows, "llama_target_ver": target_ver, "running": {
+        "llama": true,
+        "basalt": engine_avail(&paths, "basalt"),
+        "kobold": engine_avail(&paths, "kobold"),
+        "strata": engine_avail(&paths, "strata"),
+    }})
+}
+
+pub(super) fn engine_check(p: &Value) -> Value {
+    let paths = Paths::detect();
+    let key = p["key"].as_str().unwrap_or("");
+    match key {
+        "llama" => {
+            let ver = install::llama_ver();
+            match install::resolve_asset(&ver) {
+                Ok((asset, url)) => ok(format!("llama.cpp 目标版本 {} 的发布包可用：{}
+下载源：{}
+点「安装/升级」会自动下载安装", ver, asset, url)),
+                Err(e) => fail(format!("检查 llama.cpp 更新失败：{e}")),
+            }
+        }
+        "basalt" => {
+            let bin = srv::basalt_bin_at(&paths.home);
+            if bin.is_empty() || !Path::new(&bin).is_file() {
+                ok("Basalt 未安装（没找到可执行文件）；没有自动下载源，请按安装向导说明放到默认位置后重新检测")
+            } else {
+                ok(format!("Basalt 已安装：{}
+这个引擎没有自动更新源，需要时手动替换可执行文件", bin))
+            }
+        }
+        "kobold" => {
+            let st = srv::kobold_state_at(&paths.home);
+            if st.installed {
+                ok(format!("KoboldCpp {}（{}）已安装：{}
+这个引擎没有自动更新源，需要时手动替换安装目录", st.ver, if st.cuda { "CUDA" } else { "CPU" }, st.py))
+            } else {
+                ok("KoboldCpp 未安装（需要 koboldcpp.py 和所需动态库）；没有自动下载源")
+            }
+        }
+        "strata" => {
+            let bin = srv::strata_bin_at(&paths.home);
+            let st = srv::strata_state_at(&paths.home);
+            if bin.is_file() {
+                ok(format!("Strata {} 已安装：{}
+这个引擎没有自动更新源，需要时手动替换可执行文件", st.ver, bin.display()))
+            } else {
+                ok("Strata 未安装（没找到可执行文件）；没有自动下载源")
+            }
+        }
+        _ => fail("不认识的引擎"),
+    }
+}
+
+pub(super) fn engine_remove(p: &Value) -> Value {
+    let paths = Paths::detect();
+    let key = p["key"].as_str().unwrap_or("");
+    if key == "llama" {
+        return fail("llama.cpp 是核心引擎，不支持在这里删除");
+    }
+    let stt = store::load_state(&paths.state()).0;
+    if stt.servers.values().any(|r| r.engine == key) {
+        return fail("还有用这个引擎的服务在跑，先停掉再删");
+    }
+    let home = &paths.home;
+    let target: PathBuf = match key {
+        "strata" => srv::strata_bin_at(home),
+        "basalt" => {
+            let b = srv::basalt_bin_at(home);
+            if b.is_empty() {
+                return fail("Basalt 没找到，没什么可删");
+            }
+            let bp = PathBuf::from(&b);
+            // ~/tools/basalt-vX/bin/basalt → 整个 basalt-vX 目录
+            if bp.file_name().map(|x| x == "basalt").unwrap_or(false)
+                && bp.parent().and_then(|p| p.file_name()).map(|x| x == "bin").unwrap_or(false)
+            {
+                bp.parent().and_then(|p| p.parent()).map(|p| p.to_path_buf()).unwrap_or(bp)
+            } else {
+                bp
+            }
+        }
+        "kobold" => {
+            let kb = srv::kobold_state_at(home);
+            if !kb.installed {
+                return fail("KoboldCpp 没装，没什么可删");
+            }
+            PathBuf::from(&kb.py).parent().map(|p| p.to_path_buf()).unwrap_or_else(|| PathBuf::from(&kb.py))
+        }
+        _ => return fail("不认识的引擎"),
+    };
+    if !target.exists() {
+        return fail(format!("找不到 {}", target.display()));
+    }
+    let ts = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    let trash = paths.data_dir.join("回收站").join("引擎");
+    if let Err(e) = std::fs::create_dir_all(&trash) {
+        return fail(format!("建回收站失败：{e}"));
+    }
+    let dst = trash.join(format!("{ts}-{key}-{}", target.file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default()));
+    match std::fs::rename(&target, &dst) {
+        Ok(_) => ok(format!("已把 {} 挪进回收站：{}（可手动还原）", target.display(), dst.display())),
+        Err(e) => fail(format!("挪进回收站失败（没有动原文件）：{e}")),
+    }
+}
+
+pub(super) fn model_rel_key(paths: &Paths, path: &str) -> String {
+    let root = paths.home.join("llama.cpp").join("models");
+    Path::new(path)
+        .strip_prefix(&root)
+        .map(|r| r.to_string_lossy().replace('\\', "/"))
+        .unwrap_or_else(|_| path.to_string())
+}
+
+pub(super) fn locks_map(paths: &Paths) -> serde_json::Map<String, Value> {
+    std::fs::read_to_string(paths.prefs())
+        .ok()
+        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+        .and_then(|v| v.get("model_locks").and_then(|x| x.as_object()).cloned())
+        .unwrap_or_default()
+}
+
+/// 返回 (端口锁?, 锁的端口, ctx 锁?, 锁的 ctx)。显式没写过这条时，
+/// Qwen4-35B-A3B/A4B 各档（gguf/strata/basalt）默认锁端口 8083。
+pub(super) fn lock_of(paths: &Paths, model_id: &str, file_key: &str) -> (bool, Option<u64>, bool, Option<u64>) {
+    let locks = locks_map(paths);
+    if let Some(o) = locks
+        .get(model_id)
+        .or_else(|| locks.get(file_key))
+        .and_then(|v| v.as_object())
+    {
+        let p = o.get("port").and_then(|x| x.as_u64());
+        let c = o.get("ctx").and_then(|x| x.as_u64());
+        return (p.is_some(), p, c.is_some(), c);
+    }
+    let low = format!("{model_id} {file_key}").to_lowercase();
+    if low.contains("qwen4-35b-a3b") || low.contains("qwen4-35b-a4b") {
+        return (true, Some(8083), false, None);
+    }
+    (false, None, false, None)
+}
+
+pub(super) fn lock_for_path(paths: &Paths, path: &str) -> (bool, Option<u64>, bool, Option<u64>) {
+    let stem = Path::new(path)
+        .file_stem()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let mid = scan::clean_model_id(&stem);
+    let mut cands = vec![mid.clone(), stem.clone()];
+    let (fam, _) = saobing_core::meta::model_quant(Path::new(path));
+    if !fam.is_empty() {
+        cands.push(scan::clean_model_id(&fam));
+    }
+    for c in &cands {
+        let r = lock_of(paths, c, &model_rel_key(paths, path));
+        if r.0 || r.2 {
+            return r;
+        }
+    }
+    // 即使没锁，也保留自动默认 8083（上面 lock_of 已按候选文件名判过）
+    lock_of(paths, &mid, &model_rel_key(paths, path))
+}
+
+pub(super) fn model_lock_set(p: &Value) -> Value {
+    let paths = Paths::detect();
+    let mut file = p["file"].as_str().unwrap_or("").trim().to_string();
+    if file.starts_with('/') {
+        file = model_rel_key(&paths, &file);
+    }
+    let kind = p["kind"].as_str().unwrap_or("");
+    let locked = p["locked"].as_bool().unwrap_or(false);
+    if file.is_empty() || !(kind == "port" || kind == "ctx") {
+        return fail("参数不对");
+    }
+    let path = paths.prefs();
+    let mut obj: serde_json::Map<String, Value> = std::fs::read_to_string(&path)
+        .ok()
+        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+        .and_then(|v| v.as_object().cloned())
+        .unwrap_or_default();
+    let mut locks = obj.get("model_locks").and_then(|v| v.as_object()).cloned().unwrap_or_default();
+    let mut ent = locks.get(&file).and_then(|v| v.as_object()).cloned().unwrap_or_default();
+    let label = if kind == "port" { "端口" } else { "ctx" };
+    if locked {
+        let Some(v) = p["value"].as_u64() else { return fail("缺少锁定值") };
+        if kind == "port" && !(1..=65535).contains(&v) {
+            return fail("端口得在 1–65535");
+        }
+        if kind == "ctx" && v < 512 {
+            return fail("ctx 至少 512");
+        }
+        ent.insert(kind.to_string(), json!(v));
+        locks.insert(file.clone(), Value::Object(ent));
+        obj.insert("model_locks".into(), Value::Object(locks));
+        match store::write_json(&path, &Value::Object(obj)) {
+            Ok(_) => ok(format!("已锁定 {file} 的{label} = {v}")),
+            Err(e) => fail(e),
+        }
+    } else {
+        ent.remove(kind);
+        locks.insert(file.clone(), Value::Object(ent));
+        obj.insert("model_locks".into(), Value::Object(locks));
+        match store::write_json(&path, &Value::Object(obj)) {
+            Ok(_) => ok(format!("已解锁 {file} 的{label}")),
+            Err(e) => fail(e),
+        }
+    }
+}
+

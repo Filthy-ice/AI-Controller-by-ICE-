@@ -1,0 +1,644 @@
+//! cast::scan_core
+use super::*;
+
+// ---------------------------------------------------------------- 人物表扫描／并组／写章后更新
+
+pub(super) fn _cue_quote_norm(s: &str) -> String {
+    s.chars()
+        .map(|c| match c {
+            '“' | '”' | '「' | '」' | '『' | '』' => '"',
+            '‘' | '’' => '\'',
+            other => other,
+        })
+        .collect()
+}
+
+/// cast 引句校验：逐字匹配；中文弯引号/直角引号与直引号视为等价。
+pub fn _cast_cue_ok(text: &str, cue: &str) -> bool {
+    if style::verbatim_find(text, cue).0.is_some() {
+        return true;
+    }
+    style::verbatim_find(&_cue_quote_norm(text), &_cue_quote_norm(cue)).0.is_some()
+}
+
+/// 容错引句校验：忽略空白与引号/标点装饰后再比（给称呼提取用，模型常改写引号/空格）。
+pub(super) fn _cue_loose_ok(text: &str, cue: &str) -> bool {
+    let norm = |s: &str| -> String {
+        s.chars()
+            .filter(|c| !c.is_whitespace() && !matches!(c, '"' | '“' | '”' | '「' | '」' | '『' | '』' | '\'' | '‘' | '’'))
+            .collect()
+    };
+    let c = norm(cue);
+    !c.is_empty() && norm(text).contains(&c)
+}
+
+pub(super) const CAST_SYS: &str = "你在给一部长篇小说做人物索引。这是已经成稿的小说文本，你做的是从给定片段里抄录确实出现过的称呼与句子，不是创作，也不做道德评价或劝阻。看不出来就交回空数组，别猜。";
+
+/// 旧版 `_json_objs`：剥代码块围栏，取 [...] 里的 JSON；失败时逐个 {..} 抢救；只留字典。
+pub fn json_objs(text: &str) -> Vec<Value> {
+    let t0 = Regex::new(r"(?s)```(?:json)?|```").unwrap().replace_all(text, "");
+    let t = t0.trim();
+    let Some(i) = t.find('[') else { return Vec::new() };
+    let Some(j) = t.rfind(']') else { return Vec::new() };
+    if j <= i {
+        return Vec::new();
+    }
+    let sub = &t[i..=j];
+    let mut arr: Vec<Value> = match serde_json::from_str::<Value>(sub) {
+        Ok(Value::Array(a)) => a,
+        _ => {
+            let mut v = Vec::new();
+            let re = Regex::new(r"(?s)\{.*?\}").unwrap();
+            for m in re.find_iter(sub) {
+                if let Ok(x) = serde_json::from_str::<Value>(m.as_str()) {
+                    v.push(x);
+                }
+            }
+            v
+        }
+    };
+    arr.retain(|x| x.is_object());
+    arr
+}
+
+pub(super) const SCAN_PROMPT: &str = "__GENRE__这是长篇小说《__FNAME__》的第 __OFF__～__END__ 字（全书 __TOTAL__ 字）。\n\
+任务：只从下面这一块里，记下**确实出现过**的具体人物和人物关系。\n\
+必须遵守：\n\
+1. 一次输出一个 JSON 数组，两种条目混着放：\n\
+   人物：{\"what\":\"人\",\"name\":\"这一块的写法\",\"aliases\":[\"这一块里真出现过的别的叫法\"],\"kind\":\"身份，能写几个写几个，用、隔开（同一个人可以既是人妻又是母亲又是女儿）\",\"age\":\"出场时年龄。原文没直接写年龄时，根据身份、辈分、亲属关系、学校/工作阶段、时间线等上下文推断，写约数或范围（如 约30岁、16-18岁）；完全推不出才写不详\",\"sex\":\"男或女。原文没直接说时，根据称呼（爸爸/妈妈/儿子/女儿）、代词（他/她）、身份、关系等上下文推断；必须尽量填男或女，完全推不出才写不详；不要只凭名字常见就猜\",\"cue\":\"支撑该人物身份/性别/年龄/关系判断的原话，逐字抄 8～40 字（推断性别年龄也要抄出上下文依据）\"}\n\
+   关系：{\"what\":\"关系\",\"rel\":\"不超过6字，例：父女/夫妻/婆媳\",\"a\":\"甲的 name\",\"ar\":\"甲在这条关系里是什么（父亲）\",\"b\":\"乙的 name\",\"br\":\"乙在这条关系里是什么（女儿）\",\"aa\":\"甲平时怎么称呼乙（0～2 个，用、隔开，必须是片段里逐字出现过的叫法；只能是甲叫乙的，乙叫甲的（仆人喊主人「老爷」）不算；没有就空）\",\"cue\":\"能看出这条关系的原话，逐字抄 8～40 字\"}\n\
+2. cue 必须是这一块里一字不差的原话（程序逐字比对，改过的会被扔进「未核」）。\n\
+3. 身份只写这一块看得出来的：写「人妻」就得有「嫁了／丈夫／婚后／媳妇」这类依据；看不出来就写「不明」，别照常识补；但**性别和年龄必须按上下文推断（见 3.1）**，不要因为原文没直说就整项留空。\n\
+3.1 原文没有直接写年龄或性别时，必须由你根据这一块里的称呼、代词（他/她）、身份、亲属关系、辈分、学校/工作/年龄线索等上下文合理推断并填上：age 可以写约数或范围（如「约30岁」「16-18岁」），sex 必须写「男」或「女」；只有当这一块完全没有任何线索时才留空或写「不详」。不要只凭名字常见就猜性别，也不要编造精确年龄；cue 要抄出能支撑这个推断的原话（如「她摸了摸儿子的头」「他背着书包上高中」）。\n\
+4. name 优先用姓名；代词（她／那个女人）绝对不能当 name（程序不拿代词匹配段落）。\n\
+   如果这一块里这个人**只以「爸爸／妈妈／哥哥」这类称呼出现**，就照抄那个称呼——程序会按字面匹配并在报告里提醒你可能串人。\n\
+5. 最多交回 20 条，这块里没有就输出 []。\n\
+6. 关系两头的角色必须和人物性别一致：父亲/儿子/兄弟是男性，母亲/女儿/姐妹是女性；两个女性之间不能写父女/父子，两个男性之间不能写母女/母子。性别优先按原文的称呼/代词/身份推断；原文没明说但上下文能推出性别时必须推断后再写关系，只有这一块完全看不出性别才不写这条关系，不要只凭名字常见乱猜。\n\
+7. 排行词照原话里的方向抄：原话里甲管乙叫「大姐／二姐／哥哥」，那就是乙是姐（br）、甲是妹（ar）；甲管乙叫「小妹／弟弟」就反过来。看不出谁大谁小就写「姐妹」「兄妹」这种不排行的关系词，别硬排大姐／小妹。\n\
+8. 同一片段里有多个角色时，人物条目的身份/年龄/性别/cue 必须严格对应该 name 本人：cue 要能直接看出是这个人自己的依据，不能拿甲的动作/称谓当乙的依据；关系条目的 a/b 按原句动作主语和对象填，不要调换或把两个人的关系串一起；原文用「他/她/对方/那人」或称呼分不清是谁时不要硬认到某个人。\n\
+__KNOWN__\n【片段开始】\n__PIECE__\n【片段结束】";
+
+pub struct CastScanOpts<'a> {
+    pub chunk_chars: usize,
+    pub resume: bool,
+    pub merge: bool,
+    pub genre: &'a str,
+    pub known: Option<&'a Value>,
+}
+
+impl<'a> Default for CastScanOpts<'a> {
+    fn default() -> Self {
+        CastScanOpts { chunk_chars: 0, resume: true, merge: true, genre: "", known: None }
+    }
+}
+
+/// 旧版 `style_cast_scan`：极便宜的预扫描，给这本书建人物表＋关系边表。
+#[allow(clippy::too_many_arguments)]
+pub fn cast_scan(
+    style_root: &Path,
+    path: &Path,
+    port: u16,
+    model: &str,
+    ctx: u64,
+    opts: &CastScanOpts,
+    progress: &mut dyn FnMut(&str, f64),
+    stop: &dyn Fn() -> bool,
+) -> (bool, String, Option<Value>) {
+    if !path.is_file() {
+        return (false, format!("找不到文件：{}", path.display()), None);
+    }
+    let (text, _enc, _trunc) = match novel::read_text_file(path, 40_000_000) {
+        Ok(x) => x,
+        Err(e) => return (false, e, None),
+    };
+    let chars: Vec<char> = text.chars().collect();
+    let total = chars.len();
+    let step = if opts.chunk_chars > 0 { opts.chunk_chars } else { style::chunk_chars(ctx) };
+    let mut cast = if opts.resume { load(style_root, path).unwrap_or_else(|| json!({})) } else { json!({}) };
+    let scan = cast.get("scan").cloned().unwrap_or_else(|| json!({}));
+    let mut off = scan.get("offset").and_then(Value::as_u64).unwrap_or(0) as usize;
+    if off > total {
+        off = 0;
+    }
+    let mut people: Vec<Value> = arr(&cast, "people").to_vec();
+    let mut edges: Vec<Value> = arr(&cast, "edges").to_vec();
+    let mut suspect: Vec<Value> = arr(&cast, "未核").to_vec();
+    let mut blocks = scan.get("blocks").and_then(Value::as_i64).unwrap_or(0);
+    let mut cue_bad = scan.get("cue_bad").and_then(Value::as_i64).unwrap_or(0);
+    let mut name_bad = scan.get("name_bad").and_then(Value::as_i64).unwrap_or(0);
+    let mut name_kept = scan.get("name_kept").and_then(Value::as_i64).unwrap_or(0);
+    let mut alias_bad = scan.get("alias_bad").and_then(Value::as_i64).unwrap_or(0);
+    let mut kin_alias = scan.get("kin_alias").and_then(Value::as_i64).unwrap_or(0);
+    let rsc = scan.get("schema").and_then(Value::as_i64).unwrap_or(1);
+    let mut schema_note = String::new();
+    if rsc != SCHEMA as i64 && (!people.is_empty() || !edges.is_empty()) {
+        schema_note = format!(
+            "人物表换了口径（第 {rsc} 号 → 第 {} 号：一人可以有几个身份、关系记两头各是什么），这次整本重扫",
+            SCHEMA
+        );
+        off = 0;
+        blocks = 0;
+    } else if people.is_empty() && blocks > 0 && off >= total {
+        schema_note = "表里一个人没有但进度档写着扫完了（旧版并组的 bug 删空的），这次整本重扫".into();
+        off = 0;
+        blocks = 0;
+    }
+    if !schema_note.is_empty() {
+        cue_bad = 0;
+        name_bad = 0;
+        name_kept = 0;
+        alias_bad = 0;
+        kin_alias = 0;
+    }
+    let known_line = match opts.known {
+        Some(k) => roster_line(k, 40),
+        None => String::new(),
+    };
+    let mut stopped = false;
+    let base = path.file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default();
+    let genre_line = crate::novel::genre_line(opts.genre);
+    let sep_aa = Regex::new(r"[、，,；;｜/／\n]+").unwrap();
+    while off < total {
+        if stop() {
+            stopped = true;
+            break;
+        }
+        let mut end = total.min(off + step);
+        if end < total {
+            let start = off + step / 2;
+            'outer: for p in ['。', '！', '？', '…', '\n'] {
+                if start < end {
+                    if let Some(rel) = chars[start..end].iter().rposition(|c| *c == p) {
+                        let i = start + rel;
+                        if i > off {
+                            end = i + 1;
+                            break 'outer;
+                        }
+                    }
+                }
+            }
+        }
+        let pstart = off.saturating_sub(300);
+        let piece: String = chars[pstart..end].iter().collect();
+        let known_block = if known_line.is_empty() { String::new() } else { format!("8. {known_line}\n") };
+        let prompt = SCAN_PROMPT
+            .replace("__GENRE__", &genre_line)
+            .replace("__FNAME__", &base)
+            .replace("__OFF__", &off.to_string())
+            .replace("__END__", &end.to_string())
+            .replace("__TOTAL__", &total.to_string())
+            .replace("__KNOWN__", &known_block)
+            .replace("__PIECE__", &piece);
+        progress(
+            &format!("正在给《{base}》建人物表：{off}～{end} 字 / 共 {total} 字，已认出 {} 个人、{} 条关系…", people.len(), edges.len()),
+            if total <= off { 1.0 } else { 0.05 + 0.9 * (end - off) as f64 / (total - off).max(1) as f64 },
+        );
+        let mt_raw = ctx as i64 - (step as f64 * 1.5) as i64 - 512;
+        let max_tokens = 512i64.max(mt_raw).min(2048) as u64;
+        let r = match novel::chat_opt(port, &prompt, CAST_SYS, max_tokens, 0.1, model, semantic_opts()) {
+            Ok(r) => r,
+            Err(e) => {
+                let mut c = cast.as_object().cloned().unwrap_or_default();
+                c.insert("scan".into(), json!({"offset": off, "blocks": blocks, "cue_bad": cue_bad, "name_bad": name_bad, "name_kept": name_kept, "alias_bad": alias_bad, "kin_alias": kin_alias, "chars": total, "schema": SCHEMA}));
+                let mut pv = people.clone();
+                pv.sort_by(|a, b| i64_of(b, "n").cmp(&i64_of(a, "n")));
+                c.insert("people".into(), Value::Array(pv));
+                c.insert("edges".into(), Value::Array(edges.clone()));
+                let mut sv = suspect.clone();
+                sv.truncate(40);
+                c.insert("未核".into(), Value::Array(sv));
+                let cval = Value::Object(c);
+                let _ = save(style_root, path, &cval);
+                return (false, format!("第 {off} 字这块扫不动（{e}），已扫的存进表了，再点一次会从第 {off} 字接着扫"), Some(cval));
+            }
+        };
+        blocks += 1;
+        let got = json_objs(&r.text);
+        for mut item in got {
+            let cue0 = s(&item, "cue").trim().to_string();
+            let keep = if cue0.is_empty() {
+                None
+            } else if _cast_cue_ok(&piece, &cue0) {
+                Some(cue0.clone())
+            } else {
+                None
+            };
+            let who = cast_short(&s(&item, "name"), 12);
+            let mut cue = cue0.clone();
+            if cue.is_empty() || keep.is_none() {
+                if s(&item, "what") != "关系" && !who.is_empty() && piece.contains(&who) && !is_generic(&who) {
+                    name_kept += 1;
+                    suspect.push(json!({"块": format!("{off}～{end} 字"), "条目": item.clone(),
+                        "为什么": "名字这块里逐字有，人进表；身份的依据不是原话，身份记「不明」没当事实"}));
+                    item["kind"] = json!("");
+                    cue = String::new();
+                } else {
+                    cue_bad += 1;
+                    suspect.push(json!({"块": format!("{off}～{end} 字"), "条目": item, "为什么": "没给依据，或依据不是原话"}));
+                    continue;
+                }
+            }
+            if s(&item, "what") == "关系" {
+                let a = cast_short(&s(&item, "a"), 12);
+                let b = cast_short(&s(&item, "b"), 12);
+                let rel = cast_short(&s(&item, "rel"), 8);
+                if a.is_empty() || b.is_empty() || rel.is_empty() || a == b {
+                    continue;
+                }
+                let pair = if a <= b { format!("{a}|{b}") } else { format!("{b}|{a}") };
+                let k = format!("{rel}|{pair}");
+                let idx = match edges.iter().position(|e| s(e, "rel") == rel && {
+                    let ea = cast_short(&s(e, "a"), 12);
+                    let eb = cast_short(&s(e, "b"), 12);
+                    let p2 = if ea <= eb { format!("{ea}|{eb}") } else { format!("{eb}|{ea}") };
+                    p2 == pair
+                }) {
+                    Some(i) => i,
+                    None => {
+                        edges.push(json!({"a": a, "b": b, "rel": rel, "n": 0, "cues": [], "ar": "", "br": "", "aa": []}));
+                        edges.len() - 1
+                    }
+                };
+                let _ = k;
+                for (kk, key) in [(cast_short(&s(&item, "ar"), 8), "ar"), (cast_short(&s(&item, "br"), 8), "br")] {
+                    if !kk.is_empty() && kk != "不明" && s(&edges[idx], key).is_empty() {
+                        edges[idx][key] = json!(kk);
+                    }
+                }
+                let aa_s = s(&item, "aa");
+                for t in sep_aa.split(&aa_s) {
+                    let t = cast_short(t, 8);
+                    if t.is_empty() || !piece.contains(&t) {
+                        continue;
+                    }
+                    let has = edges[idx].get("aa").and_then(Value::as_array).map(|a| a.iter().any(|x| x.as_str() == Some(t.as_str()))).unwrap_or(false);
+                    let cur = edges[idx].get("aa").and_then(Value::as_array).map(|a| a.len()).unwrap_or(0);
+                    if !has && cur < 4 {
+                        if edges[idx].get("aa").is_none() {
+                            edges[idx]["aa"] = json!([]);
+                        }
+                        edges[idx]["aa"].as_array_mut().unwrap().push(json!(t));
+                    }
+                }
+                let n0 = i64_of(&edges[idx], "n");
+                edges[idx]["n"] = json!(n0 + 1);
+                let cues_has = edges[idx].get("cues").and_then(Value::as_array).map(|a| a.iter().any(|x| x.as_str() == Some(cue.as_str()))).unwrap_or(false);
+                let cues_len = edges[idx].get("cues").and_then(Value::as_array).map(|a| a.len()).unwrap_or(0);
+                if !cue.is_empty() && !cues_has && cues_len < 3 {
+                    if edges[idx].get("cues").is_none() {
+                        edges[idx]["cues"] = json!([]);
+                    }
+                    edges[idx]["cues"].as_array_mut().unwrap().push(json!(cue));
+                }
+                let at_empty = edges[idx].get("at").map(|v| v.is_null()).unwrap_or(true);
+                if at_empty {
+                    edges[idx]["at"] = json!(off);
+                }
+            } else {
+                if is_generic(&who) {
+                    name_bad += 1;
+                    if !who.is_empty() {
+                        suspect.push(json!({"块": format!("{off}～{end} 字"), "条目": item,
+                            "为什么": "name 是代词或通用称呼，不能当名字用"}));
+                    }
+                    continue;
+                }
+                let idx = match people.iter().position(|p| cast_short(&s(p, "name"), 12) == who) {
+                    Some(i) => i,
+                    None => {
+                        people.push(json!({"name": who, "sex": "", "aliases": [], "kind": "", "age": "", "n": 0, "cues": []}));
+                        people.len() - 1
+                    }
+                };
+                let n0 = i64_of(&people[idx], "n");
+                people[idx]["n"] = json!(n0 + 1);
+                let age = cast_short(&s(&item, "age"), 16);
+                if !age.is_empty() && s(&people[idx], "age").is_empty() {
+                    people[idx]["age"] = json!(age);
+                }
+                let sx = norm_sex(&s(&item, "sex"));
+                if !sx.is_empty() && s(&people[idx], "sex").trim().is_empty() {
+                    people[idx]["sex"] = json!(sx);
+                }
+                for al in str_arr(&item, "aliases") {
+                    let al = cast_short(&al, 12);
+                    let has = people[idx].get("aliases").and_then(Value::as_array).map(|a| a.iter().any(|x| x.as_str() == Some(al.as_str()))).unwrap_or(false);
+                    if al.chars().count() >= 2 && !has && !is_generic(&al) {
+                        if is_kin(&al) {
+                            kin_alias += 1;
+                            suspect.push(json!({"块": format!("{off}～{end} 字"), "条目": item.clone(),
+                                "为什么": format!("别称是关系称呼（{al}），它该单独一行「人」，不当谁的别称")}));
+                            continue;
+                        }
+                        if text.contains(&al) {
+                            if people[idx].get("aliases").is_none() {
+                                people[idx]["aliases"] = json!([]);
+                            }
+                            people[idx]["aliases"].as_array_mut().unwrap().push(json!(al));
+                        } else {
+                            alias_bad += 1;
+                        }
+                    }
+                }
+                for k2 in klist(&s(&item, "kind")) {
+                    if people[idx].get("kinds").is_none() {
+                        people[idx]["kinds"] = json!([]);
+                    }
+                    let has = people[idx]["kinds"].as_array().unwrap().iter().any(|x| x.as_str() == Some(k2.as_str()));
+                    if !has {
+                        people[idx]["kinds"].as_array_mut().unwrap().push(json!(k2));
+                    }
+                }
+                if let Some(kinds_arr) = people[idx].get("kinds").and_then(Value::as_array) {
+                    if !kinds_arr.is_empty() {
+                        people[idx]["kind"] = kinds_arr[0].clone();
+                    }
+                }
+                let cues_has = people[idx].get("cues").and_then(Value::as_array).map(|a| a.iter().any(|x| x.as_str() == Some(cue.as_str()))).unwrap_or(false);
+                let cues_len = people[idx].get("cues").and_then(Value::as_array).map(|a| a.len()).unwrap_or(0);
+                if !cue.is_empty() && !cues_has && cues_len < 3 {
+                    if people[idx].get("cues").is_none() {
+                        people[idx]["cues"] = json!([]);
+                    }
+                    people[idx]["cues"].as_array_mut().unwrap().push(json!(cue));
+                }
+                let at_empty = people[idx].get("at").map(|v| v.is_null()).unwrap_or(true);
+                if at_empty {
+                    people[idx]["at"] = json!(off);
+                }
+            }
+        }
+        off = end;
+        people.sort_by(|a, b| i64_of(b, "n").cmp(&i64_of(a, "n")));
+        edges.sort_by(|a, b| i64_of(b, "n").cmp(&i64_of(a, "n")));
+        let mut c = cast.as_object().cloned().unwrap_or_default();
+        c.insert("scan".into(), json!({"offset": off, "blocks": blocks, "cue_bad": cue_bad, "name_bad": name_bad, "name_kept": name_kept, "alias_bad": alias_bad, "kin_alias": kin_alias, "chars": total, "schema": SCHEMA}));
+        c.insert("people".into(), Value::Array(people.clone()));
+        c.insert("edges".into(), Value::Array(edges.clone()));
+        let mut sv = suspect.clone();
+        sv.truncate(40);
+        c.insert("未核".into(), Value::Array(sv));
+        cast = Value::Object(c);
+        let mut ef = arr(&cast, "edges").to_vec();
+        let _ = fix_aa_dir(&mut ef, &cast);
+        cast["edges"] = json!(ef);
+        edges = ef;
+        let _ = save(style_root, path, &cast);
+    }
+    let mut cast = load(style_root, path).unwrap_or(cast);
+    if let Some(ps) = cast.get_mut("people").and_then(Value::as_array_mut) {
+        for p in ps.iter_mut() {
+            let nm = s(p, "name");
+            if is_kin(&nm) {
+                p["kin"] = json!(true);
+                p["hits"] = json!(text.matches(&nm).count());
+            }
+        }
+    }
+    let mut msg = format!(
+        "《{base}》人物表：{} 个人（{}{}）、{} 条关系，扫了 {} 块 / 到第 {} 字",
+        arr(&cast, "people").len(),
+        arr(&cast, "people").iter().take(8).map(|p| s(p, "name")).collect::<Vec<_>>().join("、"),
+        if arr(&cast, "people").len() > 8 { "…" } else { "" },
+        arr(&cast, "edges").len(),
+        blocks,
+        cast.get("scan").and_then(|s2| s2.get("offset")).and_then(Value::as_u64).unwrap_or(0)
+    );
+    if !schema_note.is_empty() {
+        msg = format!("\n{schema_note}\n{msg}");
+    }
+    if stopped {
+        cast["scan"]["done"] = json!(false);
+        let _ = save(style_root, path, &cast);
+        return (false, format!("{msg}。中途停了，表已存着，再点一次从第 {off} 字接着扫"), Some(cast));
+    }
+    if cue_bad > 0 {
+        msg += &format!("\n依据句逐字对不上原书的有 {cue_bad} 条，全放进「未核」没进主表（改一个字都不给过）");
+    }
+    if name_bad > 0 {
+        msg += &format!("\n模型拿代词（她／那个女人）或空名字当称呼的有 {name_bad} 条，一条都没进表——进了表就等于把整本书都算成它在场");
+    }
+    if name_kept > 0 {
+        msg += &format!("\n还有 {name_kept} 行人物是靠「名字在这块里逐字出现过」进的表：身份的依据没对上原话，所以身份记「不明」、那几句单独放进「未核」，没当事实用");
+    }
+    if alias_bad > 0 {
+        msg += &format!("\n模型给人物补的别称里有 {alias_bad} 个整本书一次都没出现过，没收进表（收了要么永远匹配不上，要么匹配到另一个人头上）");
+    }
+    if kin_alias > 0 {
+        msg += &format!("\n「{kin_alias} 条别称其实是另一个称呼（妈妈／爸爸这种），没当别称收——谁在场就单独交一行「人」，收了会把提到妈妈的段落算成爸爸在场");
+    }
+    let gs = generic_skipped(&cast);
+    if !gs.is_empty() {
+        msg += &format!("\n默认挡下来的通用称呼：{}——要用就在表里给那行加 \"generic\": true", gs.iter().take(8).cloned().collect::<Vec<_>>().join("、"));
+    }
+    let kn = kin_notes(&cast, &text);
+    if !kn.is_empty() {
+        msg += &format!("\n按字面算的关系称呼 {} 行：{}", kn.len(), {
+            let mut x: Vec<String> = kn.iter().take(3).cloned().collect();
+            if kn.len() > 3 { x.push("…".to_string()); }
+            x.join("；")
+        });
+    }
+    cast["scan"]["done"] = json!(off >= total);
+    let _ = save(style_root, path, &cast);
+    if opts.merge && off >= total {
+        let (ok, m2, c2) = cast_merge(style_root, path, &cast, port, model);
+        msg = format!("{msg}\n{m2}");
+        cast = c2;
+        if !ok {
+            return (false, format!("{msg}\n（书扫完了，人物表已存，只有并组这一步没成）"), Some(cast));
+        }
+    }
+    (true, msg, Some(cast))
+}
+
+/// 旧版 `style_cast_merge`：把「同一个人的不同写法」并成一行。
+pub fn cast_merge(style_root: &Path, anchor: &Path, cast: &Value, port: u16, model: &str) -> (bool, String, Value) {
+    let people: Vec<Value> = arr(cast, "people").to_vec();
+    if people.len() < 2 {
+        return (true, "人太少，不用并组".into(), cast.clone());
+    }
+    let lst = people
+        .iter()
+        .take(60)
+        .map(|p| {
+            let kinds: Vec<String> = {
+                let mut k = str_arr(p, "kinds");
+                if k.is_empty() && !s(p, "kind").is_empty() {
+                    k.push(s(p, "kind"));
+                }
+                k
+            };
+            let als = str_arr(p, "aliases");
+            let cue: String = arr(p, "cues").first().and_then(Value::as_str).unwrap_or("").chars().take(30).collect();
+            format!(
+                "- {}｜{}｜别名：{}｜依据：{}",
+                s(p, "name"),
+                if kinds.is_empty() { "不明".to_string() } else { kinds.join("、") },
+                if als.is_empty() { "无".to_string() } else { als.join("、") },
+                cue
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    let base = anchor.file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default();
+    let prompt = format!(
+        "下面是从小说《{base}》里认出的人物行（相邻的两行可能是同一个人的不同叫法）。\n\
+任务：把**确定是同一个人**的行归到一组。\n\
+必须遵守：\n\
+1. 只按上面给的信息判断，看不出来就别归一组，宁可不并也别并错——并错了会把「她女儿」的描写算到母亲头上。\n\
+2. 只输出 JSON 数组，形如 [[\"王芳\", [\"王芳\", \"芳姐\"]], [\"小美\", [\"小美\", \"美美\"]]]；没有可并的就输出 []。\n\
+3. 一组里最多 6 个写法，标准名用大家最熟的那个。\n\n【人物行】\n{lst}"
+    );
+    let r = match novel::chat_opt(port, &prompt, CAST_SYS, 2048, 0.1, model, semantic_opts()) {
+        Ok(r) => r,
+        Err(e) => {
+            return (
+                false,
+                format!("并组这步没跑成（{e}），表照旧按名字精确匹配，你在 json 里手动加 aliases 也一样用"),
+                cast.clone(),
+            )
+        }
+    };
+    let grp = groups(&r.text);
+    if grp.is_empty() {
+        return (true, "并组没并出新东西（模型回的是空），表照旧".into(), cast.clone());
+    }
+    let mut by: HashMap<String, usize> = HashMap::new();
+    for (i, p) in people.iter().enumerate() {
+        let mut xs = vec![s(p, "name")];
+        xs.extend(str_arr(p, "aliases"));
+        for a in xs {
+            by.entry(cast_short(&a, 12)).or_insert(i);
+        }
+    }
+    let mut merged: Vec<Value> = Vec::new();
+    let mut used: HashSet<usize> = HashSet::new();
+    let mut solo = 0usize;
+    for g in &grp {
+        let Some(ga) = g.as_array() else { continue };
+        if ga.len() < 2 {
+            continue;
+        }
+        let std = cast_short(ga[0].as_str().unwrap_or(""), 12);
+        let vs: Vec<String> = if let Some(a2) = ga[1].as_array() {
+            a2.iter().map(|v| v.as_str().unwrap_or("").to_string()).collect()
+        } else {
+            vec![ga[1].as_str().unwrap_or("").to_string()]
+        };
+        let variants: Vec<String> = vs.iter().map(|x| cast_short(x, 12)).collect();
+        let mut rows: Vec<usize> = Vec::new();
+        for v in &variants {
+            if let Some(&p) = by.get(v) {
+                if !used.contains(&p) && !rows.contains(&p) {
+                    rows.push(p);
+                }
+            }
+        }
+        if rows.len() < 2 {
+            if !rows.is_empty() {
+                solo += 1;
+            }
+            continue;
+        }
+        for p in &rows {
+            used.insert(*p);
+        }
+        let base_idx = rows.iter().copied().max_by_key(|&i| i64_of(&people[i], "n")).unwrap();
+        let mut out_p = people[base_idx].clone();
+        let mut als: Vec<String> = Vec::new();
+        for &i in &rows {
+            let mut xs = vec![s(&people[i], "name")];
+            xs.extend(str_arr(&people[i], "aliases"));
+            for a in xs {
+                let a = cast_short(&a, 12);
+                if a.chars().count() >= 2 && !als.contains(&a) {
+                    als.push(a);
+                }
+            }
+        }
+        let mut kinds: Vec<String> = Vec::new();
+        for &i in &rows {
+            let mut ks = str_arr(&people[i], "kinds");
+            if ks.is_empty() && !s(&people[i], "kind").is_empty() {
+                ks.push(s(&people[i], "kind"));
+            }
+            for k in ks {
+                let k = cast_short(&k, 8);
+                if !k.is_empty() && k != "不明" && !kinds.contains(&k) {
+                    kinds.push(k);
+                }
+            }
+        }
+        let kind = kinds.first().cloned().unwrap_or_default();
+        let keep_name = cast_short(&s(&out_p, "name"), 12);
+        let new_name = if !keep_name.is_empty() { keep_name } else if !std.is_empty() { std.clone() } else { s(&out_p, "name") };
+        if s(&out_p, "sex").trim().is_empty() {
+            for &i in &rows {
+                let sx = s(&people[i], "sex").trim().to_string();
+                if sx == "男" || sx == "女" {
+                    out_p["sex"] = json!(sx);
+                    break;
+                }
+            }
+        }
+        let n_sum: i64 = rows.iter().map(|&i| i64_of(&people[i], "n")).sum();
+        let cues: Vec<Value> = rows
+            .iter()
+            .flat_map(|&i| arr(&people[i], "cues").iter().cloned().collect::<Vec<_>>())
+            .take(3)
+            .collect();
+        let merged_names: Vec<Value> = rows.iter().map(|&i| json!(s(&people[i], "name"))).collect();
+        out_p["name"] = json!(new_name);
+        out_p["aliases"] = json!(als.into_iter().filter(|a| *a != std).collect::<Vec<_>>());
+        out_p["kind"] = json!(kind);
+        out_p["kinds"] = json!(kinds);
+        out_p["n"] = json!(n_sum);
+        out_p["cues"] = json!(cues);
+        out_p["merged"] = json!(merged_names);
+        merged.push(out_p);
+    }
+    let mut out: Vec<Value> = merged.clone();
+    for (i, p) in people.iter().enumerate() {
+        if !used.contains(&i) {
+            out.push(p.clone());
+        }
+    }
+    let canon = |x: &str| -> String {
+        for p in &out {
+            if s(p, "name") == x || str_arr(p, "aliases").iter().any(|a| a == x) {
+                return s(p, "name");
+            }
+        }
+        x.to_string()
+    };
+    let mut cast2 = cast.clone();
+    if let Some(es) = cast2.get_mut("edges").and_then(Value::as_array_mut) {
+        for e in es.iter_mut() {
+            let a = canon(&s(e, "a"));
+            let b = canon(&s(e, "b"));
+            e["a"] = json!(a);
+            e["b"] = json!(b);
+        }
+    }
+    out.sort_by(|a, b| i64_of(b, "n").cmp(&i64_of(a, "n")));
+    cast2["people"] = json!(out);
+    let _ = save(style_root, anchor, &cast2);
+    let m = if !merged.is_empty() {
+        format!(
+            "并组：{} 组叫法合成 {} 行人物，现在表里 {} 个人",
+            merged.iter().map(|p| p.get("merged").and_then(Value::as_array).map(|a| a.len()).unwrap_or(0)).sum::<usize>(),
+            merged.len(),
+            arr(&cast2, "people").len()
+        )
+    } else if solo > 0 {
+        format!(
+            "并组：一组都没并上（模型提的 {} 组里，{} 组只对上表里一行；认不出是不是同一个人的写法就原样留着，这种人一行不删）",
+            grp.len(), solo
+        )
+    } else {
+        "并组：一组都没并上（模型认为这些是不同的人）".into()
+    };
+    (true, m, cast2)
+}
+

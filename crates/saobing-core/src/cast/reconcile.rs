@@ -1,0 +1,358 @@
+//! cast::reconcile
+use super::*;
+
+pub fn novel_cast_cleanup(novel_root: &Path, style_root: &Path, name: &str, port: u16, model: &str) -> (bool, String) {
+    let Some(a) = anchor(novel_root, style_root, name) else {
+        return (false, format!("找不到《{name}》的人物表路径"));
+    };
+    let Some(mut cast) = load(style_root, &a) else {
+        return (false, format!("《{name}》还没有人物表"));
+    };
+    let book_text = novel_body_text(novel_root, name);
+    let card_txt = novel::read(&novel::book_dir(novel_root, name).join("人物状态.md"));
+    let _ = &book_text;
+    let mut msgs: Vec<String> = Vec::new();
+    let (cm, c2) = fill_card_relations(&cast, &card_txt, port, model);
+    cast = c2;
+    if !cm.is_empty() {
+        msgs.push(cm);
+    }
+    cast = fill_sex_from_card(&cast, &card_txt);
+    let (pm, c3) = fill_profile_from_card(&cast, &card_txt);
+    cast = c3;
+    if !pm.is_empty() {
+        msgs.push(pm.join("；"));
+    }
+    let (kg, c4) = fix_kinds_gender(&cast);
+    cast = c4;
+    if !kg.is_empty() {
+        msgs.push(kg.join("；"));
+    }
+    let mut ef = arr(&cast, "edges").to_vec();
+    let fa = fix_aa_dir(&mut ef, &cast);
+    let ages = cast_age_map(&cast);
+    let mut sexmap: HashMap<String, String> = HashMap::new();
+    for p in arr(&cast, "people") {
+        let nm = s(p, "name");
+        let sx = s(p, "sex");
+        if !nm.is_empty() && (sx == "男" || sx == "女") {
+            sexmap.insert(nm, sx);
+        }
+    }
+    let fr = fix_rank_and_dup_sex(&mut ef, &ages, &sexmap);
+    let fw = fix_relation_words(&mut ef, &sexmap);
+    let fanc = fix_ancestor_roles_by_age(&mut ef, &ages);
+    cast["edges"] = json!(ef);
+    if !fa.is_empty() {
+        msgs.push(format!("称呼方向摆正：{}", fa.join("；")));
+    }
+    if !fr.is_empty() {
+        msgs.push(format!("排行/重复修正：{}", fr.join("；")));
+    }
+    if !fw.is_empty() {
+        msgs.push(format!("关系词修正：{}", fw.join("；")));
+    }
+    if !fanc.is_empty() {
+        msgs.push(format!("角色年龄修正：{}", fanc.join("；")));
+    }
+    // 清掉角色写成人物名的坏边（修错时可能被模型写进人名当角色）
+    {
+        let mut names_all: HashSet<String> = HashSet::new();
+        for p in arr(&cast, "people") {
+            let nm = s(p, "name");
+            if !nm.is_empty() {
+                names_all.insert(nm);
+            }
+            for al in str_arr(p, "aliases") {
+                names_all.insert(al);
+            }
+        }
+        let mut ef = arr(&cast, "edges").to_vec();
+        let before = ef.len();
+        ef.retain(|e| {
+            let ar = s(e, "ar");
+            let br = s(e, "br");
+            let bad_ar = !ar.is_empty() && names_all.contains(&ar);
+            let bad_br = !br.is_empty() && names_all.contains(&br);
+            !(bad_ar || bad_br)
+        });
+        if ef.len() != before {
+            cast["edges"] = json!(ef);
+            msgs.push(format!("摘掉角色写成人物名的坏关系 {} 条", before - ef.len()));
+        }
+    }
+    let _ = save(style_root, &a, &cast);
+    let (_, fmsg) = novel_cast_fill_relations(novel_root, style_root, name, port, model);
+    if !fmsg.is_empty() {
+        msgs.push(fmsg);
+    }
+    let (_, rnmsg) = novel_cast_refine(novel_root, style_root, name, port, model, 2);
+    if !rnmsg.is_empty() {
+        msgs.push(rnmsg);
+    }
+    let (_, amsg) = novel_cast_fill_calls(novel_root, style_root, name, port, model);
+    if !amsg.is_empty() {
+        msgs.push(amsg);
+    }
+    (true, if msgs.is_empty() { "人物表检查完成，没有要改的".to_string() } else { msgs.join("；") })
+}
+
+pub fn novel_cast_reconcile_card(novel_root: &Path, style_root: &Path, name: &str, port: u16, model: &str) -> (bool, String) {
+    let Some(a) = anchor(novel_root, style_root, name) else {
+        return (false, "找不到这本书的人物表路径".to_string());
+    };
+    let Some(mut cast) = load(style_root, &a) else {
+        return (true, String::new());
+    };
+    let card_txt = novel::read(&novel::book_dir(novel_root, name).join("人物状态.md"));
+    if card_txt.trim().is_empty() {
+        return (true, String::new());
+    }
+    let mut notes: Vec<String> = Vec::new();
+    let (m1, c1, held) = card_sync(&cast, Some(port), model, &card_txt, None);
+    cast = c1;
+    if !m1.is_empty() {
+        notes.push(m1);
+    }
+    let _ = held;
+    let (crm, crc) = fill_card_relations(&cast, &card_txt, port, model);
+    cast = crc;
+    if !crm.is_empty() {
+        notes.push(crm);
+    }
+    let mut ef = arr(&cast, "edges").to_vec();
+    let n = fix_aa_dir(&mut ef, &cast);
+    cast["edges"] = json!(ef);
+    if !n.is_empty() {
+        notes.push(format!("称呼方向摆正：{}", n.join("；")));
+    }
+    cast = fill_sex_from_card(&cast, &card_txt);
+    let (pm, cpm) = fill_profile_from_card(&cast, &card_txt);
+    cast = cpm;
+    if !pm.is_empty() {
+        notes.push(pm.join("；"));
+    }
+    let (kg, ckg) = fix_kinds_gender(&cast);
+    cast = ckg;
+    if !kg.is_empty() {
+        notes.push(kg.join("；"));
+    }
+    let _ = save(style_root, &a, &cast);
+    (true, notes.join("；"))
+}
+
+/// 旧版 `novel_cast_update`：把新写／改写出来的正文读一遍，认出的人和关系并进人物表。
+#[allow(clippy::too_many_arguments)]
+pub fn novel_cast_update(
+    novel_root: &Path,
+    style_root: &Path,
+    name: &str,
+    port: Option<u16>,
+    model: &str,
+    ctx: u64,
+    texts: Option<Vec<String>>,
+    no: Option<u64>,
+    why: &str,
+    progress: &mut dyn FnMut(&str, f64),
+    stop: &dyn Fn() -> bool,
+) -> (bool, String) {
+    if stop() {
+        return (false, "已取消，人物表没更新".into());
+    }
+    let Some(a) = anchor(novel_root, style_root, name) else {
+        return (false, format!("找不到《{name}》所在目录，人物表没更新"));
+    };
+    let mut no = no;
+    let texts: Vec<String> = match texts {
+        Some(v) => v.into_iter().filter(|t| !t.trim().is_empty()).collect(),
+        None => {
+            let chs = novel::chapters(novel_root, name);
+            let Some(last) = chs.last() else {
+                return (false, format!("《{name}》还没有正文，人物表没更新"));
+            };
+            if no.is_none() {
+                no = Some(chapter_no_of(last));
+            }
+            let t = novel::read(last);
+            if t.trim().is_empty() { Vec::new() } else { vec![t] }
+        }
+    };
+    if texts.is_empty() {
+        return (false, "这次没有正文可读，人物表没更新".into());
+    }
+    let card_txt = novel::read(&novel::book_dir(novel_root, name).join("人物状态.md"));
+    let mut base = load(style_root, &a).unwrap_or_else(|| json!({}));
+    if !card_txt.trim().is_empty() {
+        base = fill_sex_from_card(&base, &card_txt);
+    }
+    let before_p = arr(&base, "people").len();
+    let before_e = arr(&base, "edges").len();
+    let mut merged = base.clone();
+    let mut bad: Vec<String> = Vec::new();
+    let mut done = 0usize;
+    for (i, t) in texts.iter().enumerate() {
+        if stop() {
+            bad.push("已取消".into());
+            break;
+        }
+        if let Some(pt) = port {
+            progress(
+                &format!("正在把{why}读进人物表（{}/{}）…", i + 1, texts.len()),
+                0.05 + 0.30 * (i as f64) / texts.len().max(1) as f64,
+            );
+            let (ok1, msg1, c1) = cast_update_from_text(name, &merged, t, pt, model, why);
+            if ok1 {
+                merged = c1;
+                done += 1;
+            } else {
+                bad.push(msg1);
+            }
+        } else {
+            bad.push("没有可用的模型服务".into());
+        }
+    }
+    if stop() {
+        return (false, "已取消，人物表没更新".into());
+    }
+    let mut mg = String::new();
+    let mut cs = String::new();
+    let mut sm = String::new();
+    if done > 0 {
+        progress("人物表：合并/去重人物与关系…", 0.38);
+        if let Some(n) = no {
+            let label = format!("ch{n:03}");
+            let _ = hist_save(style_root, &a, &base, &label);
+        }
+        if arr(&merged, "people").len() > 1 {
+            if let Some(pt) = port {
+                let (ok2, m2, c2) = cast_merge(style_root, &a, &merged, pt, model);
+                mg = m2;
+                merged = c2;
+                if !ok2 {
+                    bad.push(mg.clone());
+                }
+            }
+        }
+        if let Some(pt) = port {
+            let (m2, fd) = drop_folded(novel_root, name, &merged, pt, model);
+            merged = m2;
+            if !fd.is_empty() {
+                cs = if cs.is_empty() { fd } else { format!("{cs}；{fd}") };
+            }
+            progress("人物表：正在用人物状态卡对账人…", 0.44);
+            let (cs2, m3, held) = card_sync(&merged, port, model, &card_txt, no);
+            merged = m3;
+            if !cs2.is_empty() {
+                cs = if cs.is_empty() { cs2 } else { format!("{cs}；{cs2}") };
+            }
+            let _ = &held;
+            progress("人物表：正在用人物状态卡补关系…", 0.48);
+            let (rs, m4) = fill_card_relations(&merged, &card_txt, pt, model);
+            merged = m4;
+            if !rs.is_empty() {
+                cs = if cs.is_empty() { rs } else { format!("{cs}；{rs}") };
+            }
+        } else {
+            let (cs2, m3, held) = card_sync(&merged, port, model, &card_txt, no);
+            merged = m3;
+            if !cs2.is_empty() {
+                cs = if cs.is_empty() { cs2 } else { format!("{cs}；{cs2}") };
+            }
+            let _ = held;
+        }
+        let (m5, _n, say2) = drop_stale_suspects(novel_root, name, &merged);
+        merged = m5;
+        sm = say2;
+        let mut ef = arr(&merged, "edges").to_vec();
+        let an = fix_aa_dir(&mut ef, &merged);
+        merged["edges"] = json!(ef);
+        if !an.is_empty() {
+            let part = format!("称呼方向摆正：{}", an.iter().take(3).cloned().collect::<Vec<_>>().join("；"));
+            cs = if cs.is_empty() { part } else { format!("{cs}；{part}") };
+        }
+        progress("人物表：正在补齐性别/身份等档案…", 0.54);
+        merged = fill_sex_from_card(&merged, &card_txt);
+        let (pm, pmv) = fill_profile_from_card(&merged, &card_txt);
+        merged = pmv;
+        for m in pm {
+            cs = if cs.is_empty() { m } else { format!("{cs}；{m}") };
+        }
+        let (kg, ckg) = fix_kinds_gender(&merged);
+        merged = ckg;
+        if !kg.is_empty() {
+            cs = if cs.is_empty() { kg.join("；") } else { format!("{cs}；{}", kg.join("；")) };
+        }
+        {
+            let mut ef = arr(&merged, "edges").to_vec();
+            let ages = cast_age_map(&merged);
+            let mut sexmap: HashMap<String, String> = HashMap::new();
+            for p in arr(&merged, "people") {
+                let nm = s(p, "name");
+                let sx = s(p, "sex");
+                if !nm.is_empty() && (sx == "男" || sx == "女") {
+                    sexmap.insert(nm, sx);
+                }
+            }
+            let fr = fix_rank_and_dup_sex(&mut ef, &ages, &sexmap);
+            let fw = fix_relation_words(&mut ef, &sexmap);
+            let fanc = fix_ancestor_roles_by_age(&mut ef, &ages);
+            merged["edges"] = json!(ef);
+            if !fr.is_empty() {
+                cs = if cs.is_empty() { fr.join("；") } else { format!("{cs}；{}", fr.join("；")) };
+            }
+            if !fw.is_empty() {
+                cs = if cs.is_empty() { fw.join("；") } else { format!("{cs}；{}", fw.join("；")) };
+            }
+        }
+        let _ = save(style_root, &a, &merged);
+        if let Some(pt) = port {
+            progress("人物表：正在按原文补缺失关系…", 0.60);
+            let (_, rmsg) = novel_cast_fill_relations(novel_root, style_root, name, pt, model);
+            if !rmsg.is_empty() {
+                cs = if cs.is_empty() { rmsg } else { format!("{cs}；{rmsg}") };
+            }
+            let mut rprog = |st: &str, pc: f64| progress(st, 0.65 + 0.27 * pc.clamp(0.0, 1.0));
+            let (_, rnmsg) = novel_cast_refine_p(novel_root, style_root, name, pt, model, 2, &mut rprog);
+            if !rnmsg.is_empty() {
+                cs = if cs.is_empty() { rnmsg } else { format!("{cs}；{rnmsg}") };
+            }
+            progress("人物表：正在核对关系里的称呼…", 0.94);
+            let (_, amsg) = novel_cast_fill_calls(novel_root, style_root, name, pt, model);
+            if !amsg.is_empty() {
+                cs = if cs.is_empty() { amsg } else { format!("{cs}；{amsg}") };
+            }
+            progress("人物表：正在自动补全空称呼…", 0.945);
+            let mut iprog = |st: &str, pc: f64| progress(st, 0.945 + 0.035 * pc.clamp(0.0, 1.0));
+            let (_, imsg) = novel_cast_infer_calls(novel_root, style_root, name, pt, model, &mut iprog);
+            if !imsg.is_empty() {
+                cs = if cs.is_empty() { imsg } else { format!("{cs}；{imsg}") };
+            }
+            if let Some(v) = load(style_root, &a) {
+                merged = v;
+            }
+        }
+        progress("人物表：已入库", 0.995);
+    }
+    let mut say = format!(
+        "《{name}》人物表：{before_p} 人 / {before_e} 条关系 → {} 人 / {} 条关系",
+        arr(&merged, "people").len(),
+        arr(&merged, "edges").len()
+    );
+    if !mg.is_empty() {
+        say += &format!("；{mg}");
+    }
+    if !cs.is_empty() {
+        say += &format!("；{cs}");
+    }
+    if !sm.is_empty() {
+        say += &format!("；{sm}");
+    }
+    for s2 in kin_dangling(&card_txt, &merged) {
+        say += &format!("；{s2}");
+    }
+    if !bad.is_empty() {
+        return (false, format!("{say}（没跑完：{}）", bad.iter().take(3).cloned().collect::<Vec<_>>().join("；")));
+    }
+    (true, say)
+}
+

@@ -1,0 +1,620 @@
+//! cast::update
+use super::*;
+
+pub(super) fn chapter_no_of(path: &Path) -> u64 {
+    let name = path.file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default();
+    Regex::new(r"第\s*(\d+)\s*章")
+        .unwrap()
+        .captures(&name)
+        .and_then(|c| c[1].parse().ok())
+        .unwrap_or(0)
+}
+
+pub(super) const CAST_UPDATE_PROMPT: &str = "你在维护小说《__FNAME__》的人物表。现在__WHY__，要在现有表上做**受控的增量更新**。\n\
+必须遵守：\n\
+1. 只根据【现有表】和【本次正文】更新；本章没出现、没写到的，一个字都不要改、不要输出。\n\
+2. 已有的人一律用【现有人物】里的标准名。正文里用别称/称呼/头衔/代词指代已有的人时，认作同一个人（对照括号里的别称），绝不要新建人物；只有表里完全没有、本章第一次出现的人，才放「新增人物」。\n\
+3. 年龄：新增人物的年龄优先照原文；原文没明说时按身份、辈分、亲属关系、学校/工作阶段、时间线等上下文推断，写约数或范围（如 约30岁、16-18岁），完全推不出才留空。已有的人只有在【本次正文】明确写出新的年龄或时间过了多久（例：原 21 岁、「一年后」→ 22 岁）时才在「更新人物」里输出新的「年龄」；看不出变化不要改已有年龄，不许凭感觉改。\n\
+4. 身份：一般只增不减；但本章明确写了身份变化/升职/失去（例：部长→厅长），把旧身份放「身份删掉」、新身份放「身份新增」；同时并存的兼职不要删。\n\
+5. 称呼：新出现/新改的叫法放「称呼新增」；明确不再用的旧称呼（例：张部长→张厅）放「称呼删掉」。\n\
+6. 性别：新增人物的性别优先照原文；原文没直说时按称呼/代词/身份/关系等上下文推断，必须尽量填「男」或「女」，完全无法判断才留空；不要只凭名字常见就猜。已有人的性别不要改，表里空着的可按本次上下文补。\n\
+7. 关系：先看【现有关系】，已经有的关系一律不要重复输出（不管换什么说法）；只输出本章新出现、现有关系里没有的关系。\n\
+8. 每条都要在「原文」里逐字抄【本次正文】里的一句依据；抄不出来就不要报。\n\
+只输出 JSON，第一个字符就得是 {：\n\
+{\"新增人物\":[{\"姓名\":\"\",\"性别\":\"\",\"年龄\":\"\",\"身份\":[\"\"],\"别称\":[\"\"],\"原文\":\"\"}],\"更新人物\":[{\"姓名\":\"标准名\",\"性别\":\"\",\"年龄\":\"\",\"身份新增\":[\"\"],\"身份删掉\":[\"\"],\"称呼新增\":[\"\"],\"称呼删掉\":[\"\"],\"原文\":\"\"}],\"新增关系\":[{\"甲\":\"\",\"甲是\":\"\",\"乙\":\"\",\"乙是\":\"\",\"关系\":\"\",\"甲叫乙\":[\"\"],\"原文\":\"\"}]}\n\
+没有变化就三项都给空数组 []。不要解释，不要输出 JSON 以外的字。\n\n\
+【现有人物】\n__PEOPLE__\n\n【现有关系】\n__EDGES__\n\n【本次正文】\n__TEXT__";
+
+pub(super) fn _patch_list(v: &Value) -> Vec<String> {
+    match v {
+        Value::Array(a) => a.iter().map(|x| x.as_str().unwrap_or("").trim().to_string()).filter(|x| !x.is_empty()).collect(),
+        Value::String(s) => s
+            .split(['、', ',', '，', ';', '；', '/'])
+            .map(|x| x.trim().to_string())
+            .filter(|x| !x.is_empty())
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+pub(super) fn _first_json_obj(t: &str) -> Option<Value> {
+    let a = t.find('{')?;
+    let b = t.rfind('}')?;
+    if b < a {
+        return None;
+    }
+    serde_json::from_str::<Value>(&t[a..=b]).ok().or_else(|| {
+        let v = parse_loose_json_obj(t);
+        if v.is_object() { Some(v) } else { None }
+    })
+}
+
+pub(super) fn _cast_canon(people: &[Value]) -> HashMap<String, String> {
+    let mut m: HashMap<String, String> = HashMap::new();
+    for p in people {
+        let nm = cast_short(&s(p, "name"), 12);
+        if nm.is_empty() {
+            continue;
+        }
+        m.entry(nm.clone()).or_insert_with(|| nm.clone());
+        for al in str_arr(p, "aliases") {
+            let a = cast_short(&al, 12);
+            if !a.is_empty() {
+                m.entry(a).or_insert_with(|| nm.clone());
+            }
+        }
+    }
+    m
+}
+
+pub(super) fn _apply_person_entries(people: &mut Vec<Value>, notes: &mut Vec<String>, text: &str, list: &[Value], is_new_list: bool) {
+    for ent in list {
+        if !ent.is_object() {
+            continue;
+        }
+        let raw_name = cast_short(&s(ent, "姓名"), 12);
+        if raw_name.is_empty() {
+            continue;
+        }
+        let q = s(ent, "原文").trim().to_string();
+        if !q.is_empty() && !_cast_cue_ok(text, &q) {
+            notes.push(format!("跳过 {}（原文引句对不上本章）", raw_name));
+            continue;
+        }
+        let map = _cast_canon(people);
+        let canon = map.get(&raw_name).cloned();
+        let idx_opt = canon.as_ref().and_then(|c| people.iter().position(|p| cast_short(&s(p, "name"), 12) == *c));
+        let mut touched: Vec<&str> = Vec::new();
+        let idx = match idx_opt {
+            Some(i) => {
+                let cn0 = cast_short(&s(&people[i], "name"), 12);
+                if raw_name != cn0 && raw_name.chars().count() >= 2 && !is_generic(&raw_name) && text.contains(&raw_name) {
+                    let mut als = str_arr(&people[i], "aliases");
+                    if !als.iter().any(|x| cast_short(x, 12) == raw_name) {
+                        als.push(raw_name.clone());
+                        people[i]["aliases"] = json!(als);
+                        notes.push(format!("{} 归到 {} 的别称（没新建人）", raw_name, cn0));
+                    }
+                }
+                i
+            }
+            None => {
+                if is_new_list {
+                    let nm = raw_name.clone();
+                    people.push(json!({
+                        "name": nm, "sex": "", "aliases": [], "kinds": [], "kind": "", "age": "", "n": 1,
+                        "cues": if q.is_empty() { Vec::<String>::new() } else { vec![q.clone()] }
+                    }));
+                    notes.push(format!("新增 {}", nm));
+                    people.len() - 1
+                } else {
+                    notes.push(format!("跳过更新 {}（表里没这个人）", raw_name));
+                    continue;
+                }
+            }
+        };
+        let cn = cast_short(&s(&people[idx], "name"), 12);
+        let sx = norm_sex(&s(ent, "性别"));
+        if !sx.is_empty() && s(&people[idx], "sex").trim().is_empty() {
+            people[idx]["sex"] = json!(sx);
+            touched.push("性别");
+        }
+        let ag = s(ent, "年龄").trim().to_string();
+        if !ag.is_empty() && ag != s(&people[idx], "age").trim() {
+            people[idx]["age"] = json!(ag);
+            touched.push("年龄");
+        }
+        let drop_k: Vec<String> = _patch_list(ent.get("身份删掉").unwrap_or(&Value::Null))
+            .into_iter()
+            .map(|x| cast_short(&x, 8))
+            .filter(|x| x != "不明")
+            .collect();
+        let mut ks = str_arr(&people[idx], "kinds");
+        if ks.is_empty() && !s(&people[idx], "kind").is_empty() {
+            ks.push(s(&people[idx], "kind"));
+        }
+        if !drop_k.is_empty() {
+            let before = ks.len();
+            ks.retain(|k| !drop_k.contains(&cast_short(k, 8)));
+            if ks.len() != before {
+                touched.push("身份删掉");
+            }
+        }
+        let mut add_k = _patch_list(ent.get("身份新增").unwrap_or(&Value::Null));
+        add_k.extend(_patch_list(ent.get("身份").unwrap_or(&Value::Null)));
+        for k in add_k {
+            let k8 = cast_short(&k, 8);
+            if !k8.is_empty() && k8 != "不明" && !ks.iter().any(|x| cast_short(x, 8) == k8) {
+                ks.push(k8);
+                touched.push("身份");
+            }
+        }
+        people[idx]["kinds"] = json!(ks);
+        people[idx]["kind"] = json!(ks.first().cloned().unwrap_or_default());
+        let drop_a: Vec<String> = _patch_list(ent.get("称呼删掉").unwrap_or(&Value::Null))
+            .into_iter()
+            .map(|x| cast_short(&x, 12))
+            .collect();
+        let mut als = str_arr(&people[idx], "aliases");
+        if !drop_a.is_empty() {
+            let before = als.len();
+            als.retain(|a| !drop_a.contains(&cast_short(a, 12)));
+            if als.len() != before {
+                touched.push("称呼删掉");
+            }
+        }
+        let mut add_a = _patch_list(ent.get("称呼新增").unwrap_or(&Value::Null));
+        add_a.extend(_patch_list(ent.get("别称").unwrap_or(&Value::Null)));
+        for a in add_a {
+            let a12 = cast_short(&a, 12);
+            if a12.chars().count() < 2 || a12 == cn || is_generic(&a12) || is_kin(&a12) {
+                continue;
+            }
+            if !text.contains(&a12) {
+                continue;
+            }
+            if !als.iter().any(|x| cast_short(x, 12) == a12) {
+                als.push(a12);
+                touched.push("称呼");
+            }
+        }
+        people[idx]["aliases"] = json!(als);
+        if !touched.is_empty() {
+            notes.push(format!("更新 {}（{}）", cn, touched.join("、")));
+        }
+    }
+}
+
+/// 把模型回的受控补丁合进人物表（别名归并、关系去重、原文校验都在程序里做）。
+pub fn apply_cast_patch(base: &Value, patch: &Value, text: &str) -> (Value, Vec<String>) {
+    let mut people: Vec<Value> = arr(base, "people").to_vec();
+    let mut edges: Vec<Value> = arr(base, "edges").to_vec();
+    let mut notes: Vec<String> = Vec::new();
+    let upd: Vec<Value> = patch.get("更新人物").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+    _apply_person_entries(&mut people, &mut notes, text, &upd, false);
+    let addp: Vec<Value> = patch.get("新增人物").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+    _apply_person_entries(&mut people, &mut notes, text, &addp, true);
+    let map = _cast_canon(&people);
+    let rels: Vec<Value> = patch.get("新增关系").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+    for ent in rels {
+        if !ent.is_object() {
+            continue;
+        }
+        let q = s(&ent, "原文").trim().to_string();
+        if !q.is_empty() && !_cast_cue_ok(text, &q) {
+            notes.push("跳过一条关系（原文引句对不上本章）".to_string());
+            continue;
+        }
+        let ra = cast_short(&s(&ent, "甲"), 12);
+        let rb = cast_short(&s(&ent, "乙"), 12);
+        let rel = cast_short(&s(&ent, "关系"), 8);
+        let a = map.get(&ra).cloned().unwrap_or(ra);
+        let b = map.get(&rb).cloned().unwrap_or(rb);
+        if a.is_empty() || b.is_empty() || rel.is_empty() || a == b {
+            continue;
+        }
+        if !map.contains_key(&a) || !map.contains_key(&b) {
+            notes.push(format!("跳过关系 {}-{}-{}（两头有人不在表里）", a, rel, b));
+            continue;
+        }
+        let pair = if a <= b { format!("{a}|{b}") } else { format!("{b}|{a}") };
+        let dup = edges.iter().any(|e| {
+            if s(e, "rel") != rel {
+                return false;
+            }
+            let ea = cast_short(&s(e, "a"), 12);
+            let eb = cast_short(&s(e, "b"), 12);
+            let p2 = if ea <= eb { format!("{ea}|{eb}") } else { format!("{eb}|{ea}") };
+            p2 == pair
+        });
+        if dup {
+            notes.push(format!("关系 {}-{}-{} 已存在，跳过", a, rel, b));
+            continue;
+        }
+        let ar = cast_short(&s(&ent, "甲是"), 8);
+        let br = cast_short(&s(&ent, "乙是"), 8);
+        let gb2: Option<&'static str> = role_gender(&br).or_else(|| {
+            people.iter().find(|p| cast_short(&s(p, "name"), 12) == b).and_then(|p| match s(p, "sex").trim() {
+                "男" => Some("男"),
+                "女" => Some("女"),
+                _ => None,
+            })
+        });
+        let mut aa: Vec<String> = Vec::new();
+        for t in _patch_list(ent.get("甲叫乙").unwrap_or(&Value::Null)) {
+            let t = cast_short(&t, 8);
+            if t.is_empty() || !text.contains(&t) || aa.len() >= 4 || aa.contains(&t) {
+                continue;
+            }
+            if let (Some(gt), Some(gbv)) = (role_gender(&t), gb2) {
+                if gt != gbv {
+                    continue;
+                }
+            }
+            aa.push(t);
+        }
+        edges.push(json!({
+            "a": a, "b": b, "rel": rel, "ar": ar, "br": br, "aa": aa, "ba": [], "n": 1,
+            "cues": if q.is_empty() { Vec::<String>::new() } else { vec![q.clone()] }
+        }));
+        notes.push(format!("新增关系 {}-{}-{}", a, rel, b));
+    }
+    let mut out = base.as_object().cloned().unwrap_or_default();
+    out.insert("people".into(), Value::Array(people));
+    out.insert("edges".into(), Value::Array(edges));
+    (Value::Object(out), notes)
+}
+
+pub(super) fn _cast_people_ctx(base: &Value) -> String {
+    let mut lines: Vec<String> = Vec::new();
+    for p in arr(base, "people") {
+        let nm = s(p, "name").trim().to_string();
+        if nm.is_empty() {
+            continue;
+        }
+        let sex = s(p, "sex").trim().to_string();
+        let age = s(p, "age").trim().to_string();
+        let mut ks = str_arr(p, "kinds");
+        if ks.is_empty() && !s(p, "kind").is_empty() {
+            ks.push(s(p, "kind"));
+        }
+        let als = str_arr(p, "aliases");
+        lines.push(format!(
+            "- {}｜性别：{}｜年龄：{}｜身份：{}｜别称：{}",
+            nm,
+            if sex.is_empty() { "（未填）" } else { sex.as_str() },
+            if age.is_empty() { "（未填）" } else { age.as_str() },
+            if ks.is_empty() { "（未填）".to_string() } else { ks.join("、") },
+            if als.is_empty() { "（无）".to_string() } else { als.join("、") }
+        ));
+    }
+    if lines.is_empty() { "（空）".to_string() } else { lines.join("\n") }
+}
+
+pub(super) fn _cast_edges_ctx(base: &Value) -> String {
+    let mut lines: Vec<String> = Vec::new();
+    for e in arr(base, "edges") {
+        let a = s(e, "a");
+        let b = s(e, "b");
+        if a.is_empty() || b.is_empty() {
+            continue;
+        }
+        let aa = str_arr(e, "aa");
+        let ba = str_arr(e, "ba");
+        let mut calls = String::new();
+        if !aa.is_empty() {
+            calls += &format!("｜{}叫{}：{}", a, b, aa.join("、"));
+        }
+        if !ba.is_empty() {
+            calls += &format!("｜{}叫{}：{}", b, a, ba.join("、"));
+        }
+        lines.push(format!(
+            "- {}({})-{}-{}({}){}",
+            a,
+            s(e, "ar"),
+            s(e, "rel"),
+            b,
+            s(e, "br"),
+            calls
+        ));
+    }
+    if lines.is_empty() { "（空）".to_string() } else { lines.join("\n") }
+}
+
+/// 单章增量更新：把现有表+本章正文给模型出受控补丁再合并。
+pub fn cast_update_from_text(
+    name: &str,
+    base: &Value,
+    text: &str,
+    port: u16,
+    model: &str,
+    why: &str,
+) -> (bool, String, Value) {
+    let people_txt = _cast_people_ctx(base);
+    let edges_txt = _cast_edges_ctx(base);
+    let body: String = text.chars().take(16000).collect();
+    let prompt = CAST_UPDATE_PROMPT
+        .replace("__FNAME__", name)
+        .replace("__WHY__", why)
+        .replace("__PEOPLE__", &people_txt)
+        .replace("__EDGES__", &edges_txt)
+        .replace("__TEXT__", &body);
+    let r = match novel::chat_opt(port, &prompt, CAST_SYS, 3072, 0.1, model, semantic_opts()) {
+        Ok(r) => r,
+        Err(e) => return (false, format!("人物表更新模型调用失败：{e}"), base.clone()),
+    };
+    let t = r.text.trim();
+    let Some(patch) = _first_json_obj(t) else {
+        return (
+            false,
+            format!("人物表更新没按 JSON 回：{}", t.chars().take(60).collect::<String>()),
+            base.clone(),
+        );
+    };
+    let (out, notes) = apply_cast_patch(base, &patch, text);
+    let msg = if notes.is_empty() {
+        "人物表：本章没有需要更新的内容".to_string()
+    } else {
+        format!("人物表补丁：{}", notes.join("；"))
+    };
+    (true, msg, out)
+}
+
+/// 用人物状态卡把人物表里空着的性别补齐（只补空，不覆盖）。
+pub fn fill_sex_from_card(cast: &Value, card_txt: &str) -> Value {
+    let mut blocks: Vec<(String, String)> = Vec::new();
+    for l in card_txt.lines() {
+        let t = l.trim();
+        if let Some(rest) = t.strip_prefix("## ") {
+            blocks.push((rest.trim().to_string(), String::new()));
+        } else if let Some(cur) = blocks.last_mut() {
+            if let Some(g) = t.strip_prefix("- 性别：") {
+                cur.1 = g.trim().to_string();
+            }
+        }
+    }
+    if blocks.is_empty() {
+        return cast.clone();
+    }
+    let mut people: Vec<Value> = arr(cast, "people").to_vec();
+    let mut changed = false;
+    for p in people.iter_mut() {
+        if !s(p, "sex").trim().is_empty() {
+            continue;
+        }
+        let nm = cast_short(&s(p, "name"), 12);
+        let mut names = vec![nm];
+        for al in str_arr(p, "aliases") {
+            names.push(cast_short(&al, 12));
+        }
+        if let Some((_, g)) = blocks.iter().find(|(t, _)| names.iter().any(|x| cast_short(t, 12) == *x)) {
+            let g2 = norm_sex(g);
+            if !g2.is_empty() {
+                p["sex"] = json!(g2);
+                changed = true;
+            }
+        }
+    }
+    if !changed {
+        return cast.clone();
+    }
+    let mut out = cast.as_object().cloned().unwrap_or_default();
+    out.insert("people".into(), Value::Array(people));
+    Value::Object(out)
+}
+
+pub(super) fn tchar_take(s: &str, n: usize) -> String {
+    s.chars().take(n).collect()
+}
+
+pub(super) const PROFILE_FILL_Q: &str = "下面是一个小说人物表里缺少年龄或性别的角色，以及本书的人物状态卡和续写蓝图。\n\
+任务：根据这些资料，推断每个角色在**原书出场时**的性别和年龄；只补缺的，不要改已有值的角色。\n\
+规则：\n\
+1. 性别写「男」或「女」；原文/资料没直说时按称呼、代词、身份、亲属关系推断，完全无依据写「不详」。\n\
+2. 年龄写原书出场时年龄或约数/范围（如「约30岁」「16-18岁」）；可根据辈分、亲属关系、学校/工作阶段、时间跨度等推断；不要编造精确事实，完全无依据写「不详」。\n\
+3. 优先参考人物状态卡和续写蓝图里写到的年龄、辈分、人物成长时间线；蓝图里的年龄可与原书出场年龄对应推回。\n\
+4. 只输出 JSON 数组，第一个字符就是 [，不要解释，不要写 JSON 以外的字：\n\
+[{\"姓名\":\"标准名\",\"性别\":\"男|女\",\"年龄\":\"约30岁/16-18岁/不详\"}]\n\n\
+【缺档案角色】\n__PEOPLE__\n\n【人物状态卡】\n__CARD__\n\n【续写蓝图】\n__BP__";
+
+pub(super) fn clean_profile_age(raw: &str) -> String {
+    let x = raw.trim();
+    if x.is_empty() || matches!(x, "不详" | "未知" | "不明" | "?" | "？") {
+        return String::new();
+    }
+    if let Some(inner) = x.strip_prefix("不详（").and_then(|z| z.strip_suffix('）')) {
+        let head = inner.split(['，', ',']).next().unwrap_or("").trim();
+        return if head.contains('岁') { cast_short(head, 16) } else { String::new() };
+    }
+    let y = x.split('（').next().unwrap_or(x).trim();
+    if y.is_empty() || matches!(y, "不详" | "未知" | "不明") {
+        return String::new();
+    }
+    cast_short(y, 16)
+}
+
+/// 用人物状态卡 + 续写蓝图让模型补齐人物表里空着的性别/年龄（只补空，不覆盖）。
+pub fn novel_cast_fill_profiles(
+    novel_root: &Path,
+    style_root: &Path,
+    name: &str,
+    port: u16,
+    model: &str,
+    progress: &mut dyn FnMut(&str, f64),
+) -> (bool, String) {
+    let Some(a) = anchor(novel_root, style_root, name) else {
+        return (false, format!("找不到《{name}》这本书，人物表没处补档案"));
+    };
+    let Some(mut cast) = load(style_root, &a) else {
+        return (true, String::new());
+    };
+    let missing: Vec<Value> = arr(&cast, "people")
+        .iter()
+        .filter(|p| {
+            let nm = s(p, "name");
+            !nm.trim().is_empty() && (norm_sex(&s(p, "sex")).is_empty() || s(p, "age").trim().is_empty())
+        })
+        .cloned()
+        .collect();
+    if missing.is_empty() {
+        return (true, String::new());
+    }
+    let d = novel::book_dir(novel_root, name);
+    let card_txt = novel::read(&d.join("人物状态.md"));
+    let bp_txt = novel::read(&d.join("续写蓝图.md"));
+    if card_txt.trim().is_empty() && bp_txt.trim().is_empty() {
+        return (true, String::new());
+    }
+    let people_ctx = missing
+        .iter()
+        .map(|p| {
+            let sx = s(p, "sex").trim().to_string();
+            let ag = s(p, "age").trim().to_string();
+            format!(
+                "{}｜现状性别：{}｜现状年龄：{}｜身份：{}｜别称：{}",
+                s(p, "name"),
+                if sx.is_empty() { "空".to_string() } else { sx },
+                if ag.is_empty() { "空".to_string() } else { ag },
+                s(p, "kind"),
+                str_arr(p, "aliases").join("、")
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    let q = PROFILE_FILL_Q
+        .replace("__PEOPLE__", &people_ctx)
+        .replace("__CARD__", &tchar_take(&card_txt, 7000))
+        .replace("__BP__", &tchar_take(&bp_txt, 7000));
+    progress("人物表：正在按人物状态卡和续写蓝图补全年龄/性别…", 0.5);
+    let r = match novel::chat_opt(port, &q, CAST_SYS, 2048, 0.1, model, semantic_opts()) {
+        Ok(r) => r,
+        Err(e) => return (false, format!("补全年龄/性别模型调用失败：{e}")),
+    };
+    let items = json_objs(&r.text);
+    if items.is_empty() {
+        return (false, format!("补全年龄/性别没按 JSON 回：{}", r.text.trim().chars().take(60).collect::<String>()));
+    }
+    let mut notes: Vec<String> = Vec::new();
+    let Some(ppl) = cast.get_mut("people").and_then(Value::as_array_mut) else {
+        return (true, String::new());
+    };
+    for it in items {
+        let raw_nm = s(&it, "姓名");
+        let nm0 = cast_short(&raw_nm, 12);
+        if nm0.is_empty() {
+            continue;
+        }
+        let Some(p) = ppl.iter_mut().find(|p| {
+            let pn = cast_short(&s(p, "name"), 12);
+            pn == nm0 || str_arr(p, "aliases").iter().any(|x| cast_short(x, 12) == nm0)
+        }) else { continue };
+        let mut bits: Vec<String> = Vec::new();
+        let sx = norm_sex(&s(&it, "性别"));
+        if !sx.is_empty() && norm_sex(&s(p, "sex")).is_empty() {
+            p["sex"] = json!(sx);
+            bits.push(format!("性别={sx}"));
+        }
+        let age = clean_profile_age(&s(&it, "年龄"));
+        if !age.is_empty() && s(p, "age").trim().is_empty() {
+            p["age"] = json!(age);
+            bits.push(format!("年龄={age}"));
+        }
+        if !bits.is_empty() {
+            notes.push(format!("{}（{}）", s(p, "name"), bits.join("，")));
+        }
+    }
+    if notes.is_empty() {
+        return (true, String::new());
+    }
+    if let Err(e) = save(style_root, &a, &cast) {
+        return (false, format!("补全档案写盘失败：{e}"));
+    }
+    progress("人物表：年龄/性别档案已保存", 1.0);
+    let msg = format!("补全年龄/性别：{}", notes.iter().take(16).cloned().collect::<Vec<_>>().join("；"));
+    (true, msg)
+}
+
+/// 新补进人物表的人从人物状态卡补全档案：性别 / 年龄 / 身份 / 缺的别称（只补空的，不覆盖已有）。
+pub fn fill_profile_from_card(cast: &Value, card_txt: &str) -> (Vec<String>, Value) {
+    let mut blocks: Vec<(String, String, String, String)> = Vec::new();
+    for l in card_txt.lines() {
+        let t = l.trim();
+        if let Some(rest) = t.strip_prefix("## ") {
+            blocks.push((rest.trim().to_string(), String::new(), String::new(), String::new()));
+        } else if let Some(cur) = blocks.last_mut() {
+            if let Some(v) = t.strip_prefix("- 性别：") {
+                cur.1 = v.trim().to_string();
+            } else if let Some(v) = t.strip_prefix("- 年龄：") {
+                cur.2 = v.trim().to_string();
+            } else if let Some(v) = t.strip_prefix("- 身份：") {
+                cur.3 = v.trim().to_string();
+            }
+        }
+    }
+    if blocks.is_empty() {
+        return (Vec::new(), cast.clone());
+    }
+    let clean_age = |raw: &str| -> String {
+        let x = raw.trim();
+        if x.is_empty() {
+            return String::new();
+        }
+        if let Some(inner) = x.strip_prefix("不详（").and_then(|z| z.strip_suffix('）')) {
+            let head = inner.split(['，', ',']).next().unwrap_or("").trim();
+            return if head.contains('岁') { head.to_string() } else { "不详".to_string() };
+        }
+        if let Some(inner) = x.strip_prefix("约").and_then(|z| z.split('（').next()) {
+            let v = format!("约{}", inner.trim());
+            return cast_short(&v, 16);
+        }
+        cast_short(x.split('（').next().unwrap_or(x).trim(), 16)
+    };
+    let mut notes: Vec<String> = Vec::new();
+    let mut out = cast.clone();
+    let Some(ppl) = out.get_mut("people").and_then(Value::as_array_mut) else { return (notes, cast.clone()) };
+    for p in ppl.iter_mut() {
+        if !p.is_object() {
+            continue;
+        }
+        let nm = cast_short(&s(p, "name"), 12);
+        let mut names = vec![nm.clone()];
+        for al in str_arr(p, "aliases") {
+            let a = cast_short(&al, 12);
+            if !a.is_empty() {
+                names.push(a);
+            }
+        }
+        let Some((ft, _, fage, fident)) = blocks.iter().find(|(t, _, _, _)| names.iter().any(|x| cast_short(t, 12) == *x)) else { continue };
+        let mut changed = false;
+        if s(p, "sex").trim().is_empty() {
+            if let Some((_, g, _, _)) = blocks.iter().find(|(t, g, _, _)| names.iter().any(|x| cast_short(t, 12) == *x) && !norm_sex(g).is_empty()) {
+                p["sex"] = json!(norm_sex(g));
+                changed = true;
+            }
+        }
+        let age = clean_age(fage);
+        if s(p, "age").trim().is_empty() && !age.is_empty() {
+            p["age"] = json!(age);
+            changed = true;
+        }
+        let kinds_now = str_arr(p, "kinds");
+        if kinds_now.is_empty() && !fident.trim().is_empty() {
+            let ks: Vec<String> = fident
+                .split(['、', '，', ',', '；', ';', '/'])
+                .map(|x| cast_short(x.trim(), 12))
+                .filter(|x| !x.is_empty())
+                .take(4)
+                .collect();
+            if !ks.is_empty() {
+                p["kinds"] = json!(ks);
+                p["kind"] = json!(ks[0]);
+                changed = true;
+            }
+        }
+        if changed {
+            notes.push(format!("从人物状态卡补全 {} 的档案", nm));
+        }
+    }
+    let _ = &mut out;
+    (notes, out)
+}
