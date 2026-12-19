@@ -571,16 +571,13 @@ pub fn novel_import(
         let _ = _write(&d.join(".导入中"), &format!("{}\n", now_ts()));
     }
 
-    // 本次新建的书没做完：整本移进 作品目录/回收站/未完成/，不留半本书当作品
+    // 本次新建的书没做完：直接彻底删除，不留半本书也不进回收站
     let drop_half = || -> String {
         if !made_dir {
             return String::new();
         }
-        let trash = novel_root().join("回收站").join("未完成");
-        let _ = std::fs::create_dir_all(&trash);
-        let dst = trash.join(format!("{}.{}", name, stamp_short()));
-        match fs_move(&d, &dst) {
-            Ok(()) => "；没做完的部分已移到 回收站/未完成/".to_string(),
+        match std::fs::remove_dir_all(&d) {
+            Ok(()) => "；没做完的部分已彻底删除（不进回收站）".to_string(),
             Err(_) => String::new(),
         }
     };

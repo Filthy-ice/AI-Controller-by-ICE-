@@ -328,6 +328,82 @@ pub fn sanitize_relation_gender(cast: &Value) -> (Vec<String>, Value) {
             ));
         }
     }
+    let is_spouse = |rel: &str| matches!(rel, "夫妻" | "夫妇");
+    let is_parent_child = |rel: &str| matches!(rel, "父女" | "母女" | "父子" | "母子");
+    let mut drop_conflict: HashSet<usize> = HashSet::new();
+    let mut pairs: HashMap<String, Vec<usize>> = HashMap::new();
+    for (i, e) in out.iter().enumerate() {
+        let a = s(e, "a");
+        let b = s(e, "b");
+        let pair = if a <= b {
+            format!("{a}|{b}")
+        } else {
+            format!("{b}|{a}")
+        };
+        pairs.entry(pair).or_default().push(i);
+    }
+    for idxs in pairs.values() {
+        let spouses: Vec<usize> = idxs
+            .iter()
+            .copied()
+            .filter(|i| is_spouse(&s(&out[*i], "rel")))
+            .collect();
+        let pcs: Vec<usize> = idxs
+            .iter()
+            .copied()
+            .filter(|i| is_parent_child(&s(&out[*i], "rel")))
+            .collect();
+        if spouses.is_empty() || pcs.is_empty() {
+            continue;
+        }
+        let score = |i: usize| -> (usize, i64, u8) {
+            let e = &out[i];
+            (
+                str_arr(e, "cues").len(),
+                i64_of(e, "n"),
+                if is_spouse(&s(e, "rel")) { 1 } else { 0 },
+            )
+        };
+        let mut cand: Vec<usize> = spouses.iter().chain(pcs.iter()).copied().collect();
+        cand.sort_by_key(|&i| score(i));
+        let keep = *cand.last().unwrap();
+        let keep_spouse = is_spouse(&s(&out[keep], "rel"));
+        for i in spouses.iter().chain(pcs.iter()) {
+            if *i == keep {
+                continue;
+            }
+            if keep_spouse && is_spouse(&s(&out[*i], "rel")) {
+                continue;
+            }
+            if !keep_spouse && is_parent_child(&s(&out[*i], "rel")) {
+                continue;
+            }
+            if drop_conflict.insert(*i) {
+                let e = &out[*i];
+                notes.push(format!(
+                    "摘掉与{}冲突的 {} 关系 {}-{}-{}（同一对人物不能同时是夫妻和父母子女）",
+                    if keep_spouse {
+                        "夫妻"
+                    } else {
+                        "父母子女"
+                    },
+                    s(e, "rel"),
+                    s(e, "a"),
+                    s(e, "rel"),
+                    s(e, "b")
+                ));
+            }
+        }
+    }
+    if !drop_conflict.is_empty() {
+        let mut kept: Vec<Value> = Vec::new();
+        for (i, e) in out.into_iter().enumerate() {
+            if !drop_conflict.contains(&i) {
+                kept.push(e);
+            }
+        }
+        out = kept;
+    }
     if let Some(o) = next.as_object_mut() {
         o.insert("edges".into(), Value::Array(out));
     }
@@ -888,6 +964,22 @@ mod relation_gender_tests {
         assert!(relation_gender_ok(
             "甲", "丙", "母亲", "女儿", "母女", &sex_of
         ));
+    }
+
+    #[test]
+    fn sanitizer_drops_parent_child_when_pair_is_spouses() {
+        let cast = json!({
+            "people": [person("甲", "男"), person("乙", "女")],
+            "edges": [
+                {"a": "甲", "ar": "丈夫", "rel": "夫妻", "b": "乙", "br": "妻子", "n": 2, "cues": ["甲娶了乙", "二人成婚"]},
+                {"a": "甲", "ar": "父亲", "rel": "父女", "b": "乙", "br": "女儿", "n": 1, "cues": ["甲看向乙"]}
+            ]
+        });
+        let (notes, clean) = sanitize_relation_gender(&cast);
+        let es = arr(&clean, "edges");
+        assert_eq!(es.len(), 1);
+        assert_eq!(s(&es[0], "rel"), "夫妻");
+        assert!(notes.iter().any(|x| x.contains("不能同时是夫妻和父母子女")));
     }
 
     #[test]

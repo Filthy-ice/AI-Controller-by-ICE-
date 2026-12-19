@@ -1,0 +1,41 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "夫妻与父母子女关系互斥兜底与提示词",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/merge.rs",
+        "crates/saobing-core/src/cast/scan_core.rs",
+        "crates/saobing-core/src/cast/update.rs",
+        "crates/saobing-core/src/cast/prompt_graph.rs",
+        "crates/saobing-core/src/cast/card_relations.rs",
+        "crates/saobing-core/src/cast/refine.rs",
+        "crates/saobing-core/src/cast/relation_audit.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "未完成导入与空壳直接彻底删除",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/novel_cleanup_partial.rs",
+        "crates/saobing-core/src/novel/n06/novel_drop_empty_book.rs",
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-187",
+    "version": "v0.1",
+    "spec_hash": "7244dcc50eb95ccb38f01646c20c8d04c9f8c0fe8d61085358a6930cd2878387"
+  }
+}

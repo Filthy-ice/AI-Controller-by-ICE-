@@ -3,7 +3,7 @@ use super::*;
 
 // ---------------------------------------------------------------- 7223
 
-/// 旧版 `novel_cleanup_partial`：取消/失败后清掉这次操作留下的临时件（只删没做完的）。
+/// 取消/失败后清掉这次操作留下的临时件（只删没做完的；没做完的导入直接彻底删，不进回收站）。
 pub fn novel_cleanup_partial(name: &str) -> String {
     let d = _novel_dir(name);
     if !d.is_dir() {
@@ -12,13 +12,10 @@ pub fn novel_cleanup_partial(name: &str) -> String {
     let mut gone: Vec<String> = Vec::new();
     let mark = d.join(".导入中");
     if mark.is_file() {
-        let trash = novel_root().join(TRASH).join("未完成");
-        let _ = std::fs::create_dir_all(&trash);
-        let dst = trash.join(format!("{}.{}", name, stamp_short()));
-        let _ = std::fs::remove_file(&mark);
-        if fs_move(&d, &dst).is_ok() {
-            return "没做完的导入".to_string();
-        }
+        return match std::fs::remove_dir_all(&d) {
+            Ok(()) => "没做完的导入已彻底删除（不进回收站）".to_string(),
+            Err(e) => format!("没做完的导入删除失败：{e}"),
+        };
     }
     let n: u64 = match novel_context(name)["next_no"].as_u64() {
         Some(x) => x,
