@@ -1,0 +1,22 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "验收只传当前章计划行并恢复通用约束",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n14.rs",
+        "crates/saobing-core/src/novel/n16/novel_req_hard.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-230",
+    "version": "v0.1",
+    "spec_hash": "d7b3171b308224881f8959db02990d5e1c537186dd6eefe071ece82ec153eaf6"
+  }
+}

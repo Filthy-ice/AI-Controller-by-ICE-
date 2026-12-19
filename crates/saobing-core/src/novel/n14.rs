@@ -2159,17 +2159,10 @@ fn write_chapter_impl(
     if stop() {
         return (false, "已中断，本章没有保存".to_string());
     }
-    // 验收清单只放本章要求、本书硬性要求和本章计划；author_blk 里的写前/草稿/验收问答
-    // 中有对白问句和跨章澄清，不是本章检查点，不能拆成规则去验收本章。
-    let req_txt = novel_requirements_read(name);
-    let note_audit = if req_txt.trim().is_empty() {
-        note.to_string()
-    } else if note.trim().is_empty() {
-        req_txt
-    } else {
-        format!("{}\n{}", note, req_txt)
-    };
-    let (items, cut, cut_why) = novel_req_set(name, &note_audit, &plan_plan, n);
+    // 验收只提取本章章节计划这一行传给验收清单，不把整份章节计划/大纲/全书要求交给验收模型；
+    // 清单由本章计划 + 本章要求 + 通用人物/关系约束组成。
+    let plan_line = novel_outline_line(&plan_plan, n as u64);
+    let (items, cut, cut_why) = novel_req_set(name, note, &plan_line, n);
     let (audit, asecs) = novel_req_audit(&items, &body);
     let hard = novel_req_hard(&audit);
     let (score, ok_n, tot_n) = novel_req_score(&audit);

@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-230",
+  "title": "验收只传当前章计划行并保留通用人物关系约束",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-19T17:28:33+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-19T17:28:33+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-19T17:28:33+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-19T17:28:39+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "d7b3171b308224881f8959db02990d5e1c537186dd6eefe071ece82ec153eaf6",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-20 验收仅当前章计划并保留通用约束",
+        "at": "2026-12-19T17:28:39+00:00",
+        "snapshot": "approvals/v0.1-d7b3171b308224881f8959db02990d5e1c537186dd6eefe071ece82ec153eaf6.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-19T17:28:39+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-230",
+        "version": "v0.1",
+        "spec_hash": "d7b3171b308224881f8959db02990d5e1c537186dd6eefe071ece82ec153eaf6"
+      }
+    },
+    {
+      "at": "2026-12-19T17:28:40+00:00",
+      "action": "seal-plan",
+      "detail": "fbec8d2a969d3ce5d4299a1d5f1ea0ca59dc215d99f44ad9e29c8db603bb9b46"
+    },
+    {
+      "at": "2026-12-19T17:28:40+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-19T17:28:40+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-19T17:28:42+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-19T17:28:43+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-19T17:28:45+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-19T17:28:45+00:00",
+        "by": "user",
+        "reference": "2026-12-20 验收：验收仅当前章计划并保留通用约束通过",
+        "baseline": {
+          "change": "QCK-230",
+          "version": "v0.1",
+          "spec_hash": "d7b3171b308224881f8959db02990d5e1c537186dd6eefe071ece82ec153eaf6"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "d7b3171b308224881f8959db02990d5e1c537186dd6eefe071ece82ec153eaf6",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-20 验收仅当前章计划并保留通用约束",
+    "at": "2026-12-19T17:28:39+00:00",
+    "snapshot": "approvals/v0.1-d7b3171b308224881f8959db02990d5e1c537186dd6eefe071ece82ec153eaf6.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "fbec8d2a969d3ce5d4299a1d5f1ea0ca59dc215d99f44ad9e29c8db603bb9b46",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-19T17:28:45+00:00",
+    "by": "user",
+    "reference": "2026-12-20 验收：验收仅当前章计划并保留通用约束通过",
+    "baseline": {
+      "change": "QCK-230",
+      "version": "v0.1",
+      "spec_hash": "d7b3171b308224881f8959db02990d5e1c537186dd6eefe071ece82ec153eaf6"
+    }
+  }
+}
