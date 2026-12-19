@@ -1,0 +1,21 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "验收清单剥离跨章问答",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n14.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-226",
+    "version": "v0.1",
+    "spec_hash": "9cf004241269f86ae671fc05fcb73223fee33daddec8eb6a8e03a902fc79ed8a"
+  }
+}

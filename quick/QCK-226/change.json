@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "id": "QCK-226",
+  "title": "验收清单不再混入跨章问答与其他章节点",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-19T16:55:48+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-19T16:55:48+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-19T16:55:48+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-19T16:55:53+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "9cf004241269f86ae671fc05fcb73223fee33daddec8eb6a8e03a902fc79ed8a",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-20 验收清单不带跨章问答",
+        "at": "2026-12-19T16:55:53+00:00",
+        "snapshot": "approvals/v0.1-9cf004241269f86ae671fc05fcb73223fee33daddec8eb6a8e03a902fc79ed8a.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-19T16:55:53+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-226",
+        "version": "v0.1",
+        "spec_hash": "9cf004241269f86ae671fc05fcb73223fee33daddec8eb6a8e03a902fc79ed8a"
+      }
+    },
+    {
+      "at": "2026-12-19T16:55:54+00:00",
+      "action": "seal-plan",
+      "detail": "94e0f53a7d7e0f4b0d8ba6086c0f55c6a423c4ff4f40bbb75abca4d41214ecf8"
+    },
+    {
+      "at": "2026-12-19T16:55:54+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-19T16:55:54+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-19T16:55:56+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-19T16:56:21+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-19T16:56:33+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-19T16:56:34+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-19T16:56:34+00:00",
+        "by": "user",
+        "reference": "2026-12-20 验收：验收清单不带跨章问答通过",
+        "baseline": {
+          "change": "QCK-226",
+          "version": "v0.1",
+          "spec_hash": "9cf004241269f86ae671fc05fcb73223fee33daddec8eb6a8e03a902fc79ed8a"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "9cf004241269f86ae671fc05fcb73223fee33daddec8eb6a8e03a902fc79ed8a",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-20 验收清单不带跨章问答",
+    "at": "2026-12-19T16:55:53+00:00",
+    "snapshot": "approvals/v0.1-9cf004241269f86ae671fc05fcb73223fee33daddec8eb6a8e03a902fc79ed8a.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "94e0f53a7d7e0f4b0d8ba6086c0f55c6a423c4ff4f40bbb75abca4d41214ecf8",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-19T16:56:34+00:00",
+    "by": "user",
+    "reference": "2026-12-20 验收：验收清单不带跨章问答通过",
+    "baseline": {
+      "change": "QCK-226",
+      "version": "v0.1",
+      "spec_hash": "9cf004241269f86ae671fc05fcb73223fee33daddec8eb6a8e03a902fc79ed8a"
+    }
+  }
+}

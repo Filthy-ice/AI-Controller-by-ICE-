@@ -234,3 +234,4 @@
 | [QCK-223](../quick/QCK-223/spec.md) | v0.1 | ACCEPTED | 草稿二轮弹框提供答案或最优解并直接写正文 |
 | [QCK-224](../quick/QCK-224/spec.md) | v0.1 | ACCEPTED | 精简草稿二轮弹框按钮并明确两轮上限流程 |
 | [QCK-225](../quick/QCK-225/spec.md) | v0.1 | ACCEPTED | 草稿只检查一轮回答后直接写正文 |
+| [QCK-226](../quick/QCK-226/spec.md) | v0.1 | ACCEPTED | 验收清单不再混入跨章问答与其他章节点 |
