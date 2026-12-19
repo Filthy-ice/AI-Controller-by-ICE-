@@ -255,7 +255,7 @@ fn write_chapter_impl(
     // 写前问一句（12-12 他提的）：模型把这一章拿不准的地方提出来，作者当面答，
     // 答完拼成【作者已确认的口径】注进提示词。没给 ask（别的调用方、回归夹具）就跳过，
     // 行为跟没这个功能一模一样；下面那两次整章重写带着 hint，也不会再问第二遍。
-    if ask.is_some() && hint.is_empty() {
+    if ask.is_some() && hint.is_empty() && draft_review.is_none() {
         let found: Vec<String> = [_cs_why.clone(), _pf_why.clone()]
             .into_iter()
             .filter(|x| !x.trim().is_empty())
@@ -1186,48 +1186,48 @@ fn write_chapter_impl(
             String::new()
         } else {
             let mut cur = d0;
-            let mut round = 0usize;
-            // 复核草稿时把作者已确认口径作为独立的高优先级要求传入；
-            // 不塞进会被截断的 draft_ctx 尾部，避免复核时看不到答案而重复报旧问题。
             let mut draft_check_hint = hint.to_string();
-            loop {
-                if stop() {
-                    return (false, "已中断，本章没有保存".to_string());
-                }
-                progress(
-                    &phase_stage("draft", &format!("第 {} 章：正在检查草稿问题…", n)),
-                    0.85,
-                );
-                let issues = check_chapter_draft(
-                    name,
+            if stop() {
+                return (false, "已中断，本章没有保存".to_string());
+            }
+            progress(
+                &phase_stage("draft", &format!("第 {} 章：正在检查草稿问题…", n)),
+                0.85,
+            );
+            let issues0 = check_chapter_draft(
+                name,
+                n,
+                &draft_ctx,
+                note,
+                &draft_check_hint,
+                &cur,
+                &rows,
+                &hook_last,
+            );
+            act_log(
+                "小说工坊",
+                &format!(
+                    "‖ 第 {} 章草稿检查：{} 个问题{}",
                     n,
-                    &draft_ctx,
-                    note,
-                    &draft_check_hint,
-                    &cur,
-                    &rows,
-                    &hook_last,
-                );
-                act_log(
-                    "小说工坊",
-                    &format!(
-                        "‖ 第 {} 章草稿检查：{} 个问题；等你检查/修改{}",
-                        n,
-                        issues.len(),
-                        if round > 0 {
-                            format!("（改稿第 {} 轮）", round)
-                        } else {
-                            String::new()
-                        }
-                    ),
-                );
+                    issues0.len(),
+                    if issues0.is_empty() {
+                        "，直接写正文"
+                    } else {
+                        "；等你检查/修改"
+                    }
+                ),
+            );
+            if issues0.is_empty() {
+                act_log("小说工坊", &format!("‖ 第 {} 章草稿无问题，直接写正文", n));
+                cur
+            } else {
                 progress(
                     &phase_stage(
                         "draft",
                         &format!(
                             "第 {} 章：草稿已生成（{} 处问题），等你检查/选修改口径…",
                             n,
-                            issues.len()
+                            issues0.len()
                         ),
                     ),
                     1.0,
@@ -1239,18 +1239,17 @@ fn write_chapter_impl(
                 act_log(
                     "小说工坊",
                     &format!(
-                        "‖ 第 {} 章草稿审阅：草稿 {} 字 / {} 个问题（第 {} 轮）",
+                        "‖ 第 {} 章草稿审阅：草稿 {} 字 / {} 个问题（第 1 轮）",
                         n,
                         nws(&cur),
-                        issues.len(),
-                        round + 1
+                        issues0.len()
                     ),
                 );
                 let payload = json!({
                     "no": n,
                     "draft": cur,
-                    "problems": issues,
-                    "round": round,
+                    "problems": issues0,
+                    "round": 0,
                 });
                 let ans = match review(&payload) {
                     Some(v) => v,
@@ -1274,9 +1273,8 @@ fn write_chapter_impl(
                     .and_then(Value::as_array)
                     .cloned()
                     .unwrap_or_default();
-                write_kept_draft_answers(name, n, &issues, &answers);
-                // 草稿问题的所有已选/自写口径都进入整章“作者已确认口径”，后续改稿/复核/正文/验收都带着。
-                let qa_pairs: Vec<(String, String)> = issues
+                write_kept_draft_answers(name, n, &issues0, &answers);
+                let qa_pairs: Vec<(String, String)> = issues0
                     .iter()
                     .enumerate()
                     .filter_map(|(i, d)| {
@@ -1301,15 +1299,14 @@ fn write_chapter_impl(
                         .map(|(i, (q, a))| format!("{}. 问：{}\n   答：{}", i + 1, q, a))
                         .collect::<Vec<_>>()
                         .join("\n");
-                    let blk = format!(
-                        "\n\n【作者对草稿问题的回答（已确认，必须遵守）】\n{}\n",
-                        raw
-                    );
                     if !author_blk.is_empty() {
                         author_blk.push_str("\n\n");
                     }
                     author_blk.push_str(&raw);
-                    draft_hint.push_str(&blk);
+                    draft_hint.push_str(&format!(
+                        "\n\n【作者对草稿问题的回答（已确认，必须遵守）】\n{}\n",
+                        raw
+                    ));
                     let check_raw = qa_pairs
                         .iter()
                         .enumerate()
@@ -1319,15 +1316,14 @@ fn write_chapter_impl(
                         .collect::<Vec<_>>()
                         .join("\n");
                     draft_check_hint.push_str(&format!(
-                        "\n\n【作者对上一轮草稿问题的确认口径（已按此改过当前草稿；复核时逐条核对这些口径：已改好的旧问题不要再重复报；仍有缺口的才列出当前稿实际还剩什么，不要照抄旧问题原句）】\n{}\n",
+                        "\n\n【作者对上一轮草稿问题的确认口径（当前草稿已按此修改；复核时：已按口径改好的旧问题不要再重复报，仍有缺口的才按当前稿实际剩余问题列出）】\n{}\n",
                         check_raw
                     ));
                 }
+                if !edited.is_empty() && edited != cur {
+                    cur = edited;
+                }
                 if action == "revise" {
-                    if !edited.is_empty() && edited != cur {
-                        cur = edited;
-                    }
-                    // 草稿问题回答也回写到章节计划，后续正文/验收以新计划为准。
                     if !qa_pairs.is_empty() {
                         progress(
                             &phase_stage(
@@ -1383,7 +1379,7 @@ fn write_chapter_impl(
                         ),
                         0.35,
                     );
-                    let prob_txt = draft_issue_prompt(&issues, &answers);
+                    let prob_txt = draft_issue_prompt(&issues0, &answers);
                     let revised = revise_chapter_draft(
                         name,
                         n,
@@ -1397,17 +1393,116 @@ fn write_chapter_impl(
                     if !revised.trim().is_empty() {
                         cur = revised;
                     }
+                    if stop() {
+                        return (false, "已中断，本章没有保存".to_string());
+                    }
+                    progress(
+                        &phase_stage("draft", &format!("第 {} 章：正在复核改后草稿…", n)),
+                        0.95,
+                    );
+                    let issues1 = check_chapter_draft(
+                        name,
+                        n,
+                        &draft_ctx,
+                        note,
+                        &draft_check_hint,
+                        &cur,
+                        &rows,
+                        &hook_last,
+                    );
                     act_log(
                         "小说工坊",
-                        &format!("‖ 第 {} 章草稿已按本轮回答修改一次，直接写正文", n),
+                        &format!(
+                            "‖ 第 {} 章草稿复核：{} 个问题{}",
+                            n,
+                            issues1.len(),
+                            if issues1.is_empty() {
+                                "，直接写正文"
+                            } else {
+                                "；还剩问题，交作者确认"
+                            }
+                        ),
                     );
-                    break cur;
+                    if issues1.is_empty() {
+                        cur
+                    } else {
+                        progress(
+                            &phase_stage("wait", &format!("第 {} 章：剩余草稿问题等你确认…", n)),
+                            0.0,
+                        );
+                        act_log(
+                            "小说工坊",
+                            &format!(
+                                "‖ 第 {} 章草稿审阅：草稿 {} 字 / {} 个问题（第 2 轮）",
+                                n,
+                                nws(&cur),
+                                issues1.len()
+                            ),
+                        );
+                        let payload2 = json!({
+                            "no": n,
+                            "draft": cur,
+                            "problems": issues1,
+                            "round": 1,
+                        });
+                        let ans2 = match review(&payload2) {
+                            Some(v) => v,
+                            None => return (false, "已取消，本章没有保存".to_string()),
+                        };
+                        if stop()
+                            || ans2.get("cancel").and_then(Value::as_bool).unwrap_or(false)
+                            || ans2.get("action").and_then(Value::as_str) == Some("cancel")
+                        {
+                            return (false, "已取消，本章没有保存".to_string());
+                        }
+                        let action2 = ans2
+                            .get("action")
+                            .and_then(Value::as_str)
+                            .unwrap_or("revise");
+                        let edited2 = ans2
+                            .get("draft")
+                            .and_then(Value::as_str)
+                            .unwrap_or("")
+                            .trim()
+                            .to_string();
+                        if !edited2.is_empty() && edited2 != cur {
+                            cur = edited2;
+                        }
+                        if action2 == "revise" {
+                            progress(
+                                &phase_stage(
+                                    "draft_revise",
+                                    &format!("第 {} 章：正在按最优解重写草稿…", n),
+                                ),
+                                0.4,
+                            );
+                            let prob2 = draft_issue_prompt(&issues1, &[]);
+                            let revised2 = revise_chapter_draft(
+                                name,
+                                n,
+                                &cur,
+                                &prob2,
+                                note,
+                                &rows,
+                                &hook_last,
+                                &author_blk,
+                            );
+                            if !revised2.trim().is_empty() {
+                                cur = revised2;
+                            }
+                            act_log(
+                                "小说工坊",
+                                &format!("‖ 第 {} 章草稿已按最优解重写并直接写正文", n),
+                            );
+                        } else {
+                            act_log("小说工坊", &format!("‖ 第 {} 章草稿已确认，开始写正文", n));
+                        }
+                        cur
+                    }
+                } else {
+                    act_log("小说工坊", &format!("‖ 第 {} 章草稿已确认，开始写正文", n));
+                    cur
                 }
-                if !edited.is_empty() {
-                    cur = edited;
-                }
-                act_log("小说工坊", &format!("‖ 第 {} 章草稿已确认，开始写正文", n));
-                break cur;
             }
         }
     } else {

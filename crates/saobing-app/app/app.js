@@ -2561,7 +2561,7 @@ async function writeFlow() {
   count = Math.max(1, Math.min(Math.floor(count), maxn));
   if ($('nv-count')) $('nv-count').value = String(count);
   const s = nvSrv();
-  await startNovelJob('write', { ...s, count, ask: !!($('nv-ask') || {}).checked, note: $('nv-note').value || '', words: Number($('nv-words').value || 4000), hint: $('nv-hint').value || '', style_ref: $('nv-style').checked });
+  await startNovelJob('write', { ...s, count, note: $('nv-note').value || '', words: Number($('nv-words').value || 4000), hint: $('nv-hint').value || '', style_ref: $('nv-style').checked });
 }
 
 // 后台任务在等界面回话：第 N 章要求 / 写前问答 / 验收硬缺口
@@ -2603,8 +2603,11 @@ async function handleNovelAsk(ask) {
     } else if (k === 'draft') {
       const probs = (pl.problems || []).map((d) => (typeof d === 'string' ? { text: d, opts: [] } : d));
       const hasProbs = probs.length > 0;
+      const round = Number(pl.round || 0);
+      const showAnswers = round < 1;
       const probHtml = probs.map((d, i) => {
         const text = String(d.text || '');
+        if (!showAnswers) return `<div class="qa-item"><div class="qa-q"><b>${i + 1}. ${esc(text)}</b></div></div>`;
         const who = String(d.who || '');
         const opts = (d.opts || []).map((o, j) =>
           `<label class="qa-opt"><input type="radio" name="dq${i}_r" value="${j}" ${j === 0 ? 'checked' : ''}> ${esc(o)}</label>`).join('');
@@ -2615,23 +2618,34 @@ async function handleNovelAsk(ask) {
           `<label class="qa-opt check"><input type="checkbox" data-qkeep="${i}"> 这一条顺手写进人物状态卡${who ? ' · ' + esc(who) : ''}（只这一章用就别勾）</label>` +
           `</div>`;
       }).join('');
-      const tip = hasProbs
-        ? `这是第 ${pl.no} 章分场草稿。左边可直接改草稿（你手动改的地方优先保留）；右边是本章问题和候选修改口径，点一个或自己写，勾了「顺手写进人物状态卡」的那几条会记进卡里；选好后点「按我选的改完并写正文」——模型按你的回答改一次当前草稿，然后直接写正文，不再弹第二轮草稿框。`
-        : `这是第 ${pl.no} 章分场草稿，复查没发现明显问题。你看一下草稿：可以直接改，也可以直接点「确认草稿，写正文」开始写。`;
+      const tip = round >= 1
+        ? `这是第 ${pl.no} 章按上一轮答案改完后的分场草稿，仍有剩余问题。这次不再让你逐条选答案，点唯一按钮「让模型按最优解写正文」——模型按最优解把剩余问题解决后直接写正文，不会再弹草稿框。`
+        : hasProbs
+          ? `这是第 ${pl.no} 章按计划直接写的分场草稿。左边可直接改草稿（你手动改的地方优先保留）；右边是本章问题和候选答案，选好后点「按我选的改一遍草稿」——模型按你的答案改一版，然后再检查一次。`
+          : `这是第 ${pl.no} 章分场草稿，复查没发现明显问题。`;
       const html = `<p class="muted small">${esc(tip)}</p>` +
         `<div class="draft-split${hasProbs ? '' : ' no-probs'}">` +
           `<div class="draft-left"><div class="muted small">分场草稿（可直接修改）</div><textarea id="draft_edit" class="qa-body" rows="18"></textarea><div id="draft_seed" hidden>${esc(pl.draft || '')}</div></div>` +
           (hasProbs
-            ? `<div class="draft-right"><div class="muted small">草稿问题（${probs.length}）与修改口径</div><div id="draft_probs" class="draft-probs">${probHtml}</div></div>`
+            ? `<div class="draft-right"><div class="muted small">${round >= 1 ? `草稿剩余问题（${probs.length}）` : `草稿问题（${probs.length}）与修改口径`}</div><div id="draft_probs" class="draft-probs">${probHtml}</div></div>`
             : '') +
         `</div>`;
-      const btns = [{ label: '取消本章', value: 'cancel', cls: 'btn-ghost' }];
-      if (hasProbs) {
-        btns.push({ label: '按我选的改完并写正文', cls: 'btn-primary', collectKind: 'draft_revise' });
+      let btns;
+      if (round >= 1) {
+        btns = [{ label: '让模型按最优解写正文', cls: 'btn-primary', collectKind: 'draft_revise_opt' }];
+      } else if (hasProbs) {
+        btns = [
+          { label: '取消本章', value: 'cancel', cls: 'btn-ghost' },
+          { label: '按我选的改一遍草稿', cls: 'btn-primary', collectKind: 'draft_revise' },
+        ];
       } else {
-        btns.push({ label: '确认草稿，写正文', cls: 'btn-primary', collectKind: 'draft_use' });
+        btns = [
+          { label: '取消本章', value: 'cancel', cls: 'btn-ghost' },
+          { label: '确认草稿，写正文', cls: 'btn-primary', collectKind: 'draft_use' },
+        ];
       }
-      const res = await modal(`第 ${pl.no} 章·${hasProbs ? '检查草稿' : '草稿复查'}`, html, btns, { width: hasProbs ? 1100 : 900, height: 820 });
+      const roundTxt = round >= 1 ? '（改后复核）' : '';
+      const res = await modal(`第 ${pl.no} 章·${round >= 1 ? '草稿剩余问题' : hasProbs ? '检查草稿' : '草稿复查'}${roundTxt}`, html, btns, { width: hasProbs ? 1100 : 900, height: 820 });
       if (res === null || res === undefined || res === 'cancel' || (res && res.action === 'cancel')) {
         await call('novel_job_cancel', {});
         answer = { cancel: true };
