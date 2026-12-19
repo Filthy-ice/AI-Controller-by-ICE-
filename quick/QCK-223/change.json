@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-223",
+  "title": "草稿二轮弹框提供答案或最优解并直接写正文",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-19T16:41:36+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-19T16:41:36+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-19T16:41:36+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-19T16:41:41+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "b077ef11c69b21ccd1d6b574c11ca0980baed0ba45746b031d2b9ac17f4ae925",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-20 草稿二轮答案或最优解直接写",
+        "at": "2026-12-19T16:41:41+00:00",
+        "snapshot": "approvals/v0.1-b077ef11c69b21ccd1d6b574c11ca0980baed0ba45746b031d2b9ac17f4ae925.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-19T16:41:41+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-223",
+        "version": "v0.1",
+        "spec_hash": "b077ef11c69b21ccd1d6b574c11ca0980baed0ba45746b031d2b9ac17f4ae925"
+      }
+    },
+    {
+      "at": "2026-12-19T16:41:42+00:00",
+      "action": "seal-plan",
+      "detail": "76b199e2312558ec68e45a1fa7f12205410abd77efe9bd32152ab341239b90ba"
+    },
+    {
+      "at": "2026-12-19T16:41:42+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-19T16:41:42+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-19T16:41:45+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-19T16:41:46+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-19T16:41:47+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-19T16:41:47+00:00",
+        "by": "user",
+        "reference": "2026-12-20 验收：草稿二轮答案或最优解直接写通过",
+        "baseline": {
+          "change": "QCK-223",
+          "version": "v0.1",
+          "spec_hash": "b077ef11c69b21ccd1d6b574c11ca0980baed0ba45746b031d2b9ac17f4ae925"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "b077ef11c69b21ccd1d6b574c11ca0980baed0ba45746b031d2b9ac17f4ae925",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-20 草稿二轮答案或最优解直接写",
+    "at": "2026-12-19T16:41:41+00:00",
+    "snapshot": "approvals/v0.1-b077ef11c69b21ccd1d6b574c11ca0980baed0ba45746b031d2b9ac17f4ae925.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "76b199e2312558ec68e45a1fa7f12205410abd77efe9bd32152ab341239b90ba",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-19T16:41:47+00:00",
+    "by": "user",
+    "reference": "2026-12-20 验收：草稿二轮答案或最优解直接写通过",
+    "baseline": {
+      "change": "QCK-223",
+      "version": "v0.1",
+      "spec_hash": "b077ef11c69b21ccd1d6b574c11ca0980baed0ba45746b031d2b9ac17f4ae925"
+    }
+  }
+}
