@@ -67,6 +67,25 @@ pub fn novel_plan_checkpoint_clear(name: &str) {
     }
 }
 
+/// 清理分批续排产生的临时件（断点、临时记忆卡副本等）；只删本软件生成的临时文件。
+pub fn novel_plan_temp_cleanup(name: &str) {
+    if safe_book_name(name).is_err() {
+        return;
+    }
+    let d = _novel_dir(name);
+    novel_plan_checkpoint_clear(name);
+    for fn_ in [
+        "_计划临时记忆卡.json",
+        "_计划临时状态.json",
+        "_计划临时卡.json",
+    ] {
+        let p = d.join(fn_);
+        if p.is_file() {
+            let _ = std::fs::remove_file(p);
+        }
+    }
+}
+
 /// 校验一批章节计划行：章号必须覆盖 start_no..=end_no、连续、不重复、不越已写/总章数。
 pub fn validate_plan_chunk(
     lines: &[String],
@@ -477,6 +496,10 @@ mod plan_chunk_tests {
         assert_eq!(dup["applied"], 0);
         assert_eq!(dup["idempotent"], true);
         assert!(novel_plan_tool("测试书", &json!({"op": "write_file", "lines": []})).is_err());
+        std::fs::write(book.join("_计划临时记忆卡.json"), "{}").unwrap();
+        novel_plan_temp_cleanup("测试书");
+        assert!(!novel_plan_checkpoint_path("测试书").exists());
+        assert!(!book.join("_计划临时记忆卡.json").exists());
         let _ = std::fs::remove_dir_all(&root);
     }
 }

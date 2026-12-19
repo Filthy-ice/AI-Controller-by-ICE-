@@ -1,0 +1,37 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "滚动临时记忆卡副本与全量前文计划",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/plan_state.rs",
+        "crates/saobing-core/src/novel/n06.rs",
+        "crates/saobing-core/src/novel/n06/novel_extend_outline.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "临时件完成后清理",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/plan_chunk.rs",
+        "crates/saobing-core/src/novel/n06/novel_extend_outline.rs",
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-172",
+    "version": "v0.1",
+    "spec_hash": "97e3b5996f30ce82bedb6c17f7d6a20a37c08a64cf81c5aa8a8353821ea0f4df"
+  }
+}

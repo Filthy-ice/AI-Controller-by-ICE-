@@ -630,6 +630,7 @@ pub fn novel_import(
             style_msg
         );
         let out_msg = _with_cast_in_import_guarded(&name, path, msg, progress, stop, genre);
+        crate::novel::novel_plan_temp_cleanup(&name);
         let _ = std::fs::remove_file(d.join(".导入中"));
         return (true, out_msg);
     }
@@ -688,6 +689,7 @@ pub fn novel_import(
             msg0.push_str(&format!("\n场景表：{}", sb_msg));
         }
         let out_msg = _with_cast_in_import_guarded(&name, path, msg0, progress, stop, genre);
+        crate::novel::novel_plan_temp_cleanup(&name);
         let _ = std::fs::remove_file(d.join(".导入中"));
         return (true, out_msg);
     }
@@ -729,6 +731,7 @@ pub fn novel_import(
         style_msg
     );
     let out_msg = _with_cast_in_import_guarded(&name, path, msg0, progress, stop, genre);
+    crate::novel::novel_plan_temp_cleanup(&name);
     let _ = std::fs::remove_file(d.join(".导入中"));
     (true, out_msg)
 }

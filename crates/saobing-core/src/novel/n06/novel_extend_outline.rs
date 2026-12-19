@@ -55,6 +55,58 @@ pub fn novel_extend_outline_stop(
             );
         }
     }
+    let mut temp_cards = PlanTempCards::from_book(name);
+    {
+        let written_floor0 = novel_chapters(name)
+            .iter()
+            .filter_map(|p| novel_chapter_no(p).map(|x| x as u64))
+            .max()
+            .unwrap_or(0);
+        let mut seed_lines: Vec<String> = novel_plan_rows(name)
+            .iter()
+            .filter(|r| {
+                let no = r["no"].as_u64().unwrap_or(0);
+                no > written_floor0 && no <= pmax0
+            })
+            .filter_map(|r| r["line"].as_str().map(|x| x.trim().to_string()))
+            .filter(|x| !x.is_empty())
+            .collect();
+        if seed_lines.is_empty() {
+            // pmax 可能是 0 或旧行超过当前 pmax；按章号扫描全部未写计划行
+            seed_lines = novel_plan_rows(name)
+                .iter()
+                .filter(|r| r["no"].as_u64().unwrap_or(0) > written_floor0)
+                .filter_map(|r| r["line"].as_str().map(|x| x.trim().to_string()))
+                .filter(|x| !x.is_empty())
+                .collect();
+        }
+        for chunk in seed_lines.chunks(NOVEL_PLAN_BATCH_SIZE as usize) {
+            if stop() {
+                return (
+                    false,
+                    "已取消：临时记忆卡副本还没建立完，未开始排新批".to_string(),
+                );
+            }
+            let first_no = lead_num(&chunk[0]).unwrap_or(0);
+            let last_no = lead_num(&chunk[chunk.len() - 1]).unwrap_or(0);
+            progress(
+                &format!(
+                    "临时记忆卡：正在读取前文已排计划（第 {}～{} 章）…",
+                    first_no, last_no
+                ),
+                0.03,
+            );
+            if let Err(e) = update_plan_temp_cards(name, &mut temp_cards, chunk) {
+                return (
+                    false,
+                    format!(
+                        "《{}》临时记忆卡副本建立失败，未继续往后排（正式记忆卡未改）：{}",
+                        name, e
+                    ),
+                );
+            }
+        }
+    }
     let mut batches = 0usize;
     let mut last_msg = String::new();
     let mut last_err = String::new();
@@ -98,7 +150,7 @@ pub fn novel_extend_outline_stop(
                     };
                     progress(st, frac);
                 };
-                extend_plan_one_batch(name, &mut bprog, stop)
+                extend_plan_one_batch(name, &mut bprog, stop, Some(&temp_cards))
             };
             if ok {
                 ok_batch = true;
@@ -137,11 +189,45 @@ pub fn novel_extend_outline_stop(
             last_err = "模型没有交出新的章节计划行，自动续排已停止".to_string();
             break;
         }
+        let mut all_done = false;
         if let Some(t) = plan1["total"].as_u64() {
             if pmax1 >= t {
-                break;
+                all_done = true;
             }
         } else {
+            all_done = true;
+        }
+        if !all_done {
+            let batch_lines: Vec<String> = novel_plan_rows(name)
+                .iter()
+                .filter(|r| {
+                    let no = r["no"].as_u64().unwrap_or(0);
+                    no > pmax0 && no <= pmax1
+                })
+                .filter_map(|r| r["line"].as_str().map(|x| x.trim().to_string()))
+                .filter(|x| !x.is_empty())
+                .collect();
+            let frac = plan1["total"]
+                .as_u64()
+                .map(|t| (0.08 + 0.85 * (pmax1 as f64 / t as f64).clamp(0.0, 1.0)).clamp(0.0, 0.96))
+                .unwrap_or(0.5);
+            progress(
+                &format!(
+                    "正在用模型更新临时记忆卡副本（第 {}–{} 章）…",
+                    pmax0 + 1,
+                    pmax1
+                ),
+                frac,
+            );
+            if let Err(e) = update_plan_temp_cards(name, &mut temp_cards, &batch_lines) {
+                last_err = format!(
+                    "章节计划已排到第 {} 章，但临时记忆卡副本更新失败：{}",
+                    pmax1, e
+                );
+                break;
+            }
+        }
+        if all_done {
             break;
         }
     }
@@ -150,7 +236,7 @@ pub fn novel_extend_outline_stop(
     let total = new["total"].as_u64();
     let complete = total.map(|t| pmax >= t).unwrap_or(false);
     if complete {
-        novel_plan_checkpoint_clear(name);
+        novel_plan_temp_cleanup(name);
     } else {
         let written_floor = novel_chapters(name)
             .iter()
@@ -228,6 +314,7 @@ fn extend_plan_one_batch(
     name: &str,
     progress: &mut dyn FnMut(&str, f64),
     stop: &dyn Fn() -> bool,
+    temp: Option<&PlanTempCards>,
 ) -> (bool, String) {
     if stop() {
         return (false, "已取消".to_string());
@@ -305,7 +392,19 @@ fn extend_plan_one_batch(
             last_tail = last_n(t.trim(), 1200);
         }
     }
-    let _state = _read(&d.join("人物状态.md"));
+    let state_txt = match temp {
+        Some(t) => t.state.clone(),
+        None => _read(&d.join("人物状态.md")),
+    };
+    let summary_txt = match temp {
+        Some(t) => t.summary.clone(),
+        None => _read(&d.join("前情摘要.md")),
+    };
+    let plot_txt = match temp {
+        Some(t) => format!("{}\n\n{}", t.plot.trim_end(), t.other.trim()),
+        None => _novel_plot_card(&d, 4000),
+    };
+    let _state = state_txt.clone();
     let plan_str = plan["plan"].as_str().unwrap_or("").to_string();
     let cast_plan = format!("{}\n{}", plan_str, wlst);
     let _cast_blk = novel_cast_block(name, "", &cast_plan, &_state, &last_n(&last_tail, 200), "").0;
@@ -319,18 +418,8 @@ fn extend_plan_one_batch(
         rs.sort_by_key(|x| x.0);
         rs.into_iter().map(|x| x.1).collect()
     };
-    let mut recent_plan: Vec<String> = Vec::new();
-    let mut ctx_chars = 0usize;
-    for line in prior_all.iter().rev() {
-        let clen = ch_len(line) + 1;
-        if ctx_chars + clen > 18000 && !recent_plan.is_empty() {
-            break;
-        }
-        ctx_chars += clen;
-        recent_plan.push(line.clone());
-    }
-    recent_plan.reverse();
-    let truncated_prior = recent_plan.len() < prior_all.len();
+    let recent_plan: Vec<String> = prior_all.clone();
+    let truncated_prior = false;
     let recent_plan_txt = if recent_plan.is_empty() {
         "（空的）".to_string()
     } else if truncated_prior {
@@ -363,14 +452,18 @@ fn extend_plan_one_batch(
     } else {
         format!(
             "【上一章正文结尾·最高优先级事实】（第 {} 章实际写到了这里）\n{}\n\n【当前状态·必须接上】\n{}\n\n",
-            have,
-            last_tail,
-            _read(&d.join("人物状态.md"))
+            have, last_tail, state_txt
         )
     };
+    let state_label = if temp.is_some() {
+        "人物状态（临时副本·已含前文批次计划推进）"
+    } else {
+        "人物状态"
+    };
     let state_cards = format!(
-        "【设定卡】\n{}\n\n【人物状态】\n{}\n\n",
+        "【设定卡】\n{}\n\n【{}】\n{}\n\n",
         _read(&d.join("设定卡.md")),
+        state_label,
         _state
     );
     let cast_blk = if _cast_blk.is_empty() {
@@ -379,10 +472,17 @@ fn extend_plan_one_batch(
         format!("【人物关系（只列相关）】\n{}\n\n", _cast_blk)
     };
     let tl_blk_plan = timeline_block(name, n as i64);
+    let temp_label = if temp.is_some() {
+        "（临时副本·已含前文批次计划推进）"
+    } else {
+        ""
+    };
     let summary_blk = format!(
-        "【前情摘要】\n{}\n\n【故事线】\n{}\n\n【时间线（唯一时间真源；新排章节必须接在它后面，不许倒退）】\n{}\n\n",
-        _read(&d.join("前情摘要.md")),
-        _novel_plot_card(&d, 4000),
+        "【前情摘要{}】\n{}\n\n【故事线{}】\n{}\n\n【时间线（唯一时间真源；新排章节必须接在它后面，不许倒退）】\n{}\n\n",
+        temp_label,
+        summary_txt,
+        temp_label,
+        plot_txt,
         if tl_blk_plan.trim().is_empty() {
             "（暂无时间线；按上一章结尾与人物状态自然推进）"
         } else {
@@ -652,7 +752,14 @@ fn extend_plan_one_batch(
             .iter()
             .map(|v| v.as_str().unwrap_or("").to_string())
             .collect();
-        let prior_ctx = format!("{}\n{}", recent_plan.join("\n"), wlst);
+        let prior_ctx = format!(
+            "【临时人物状态】\n{}\n\n【临时前情摘要】\n{}\n\n【临时故事线】\n{}\n\n【前文计划】\n{}\n{}",
+            state_txt,
+            summary_txt,
+            plot_txt,
+            recent_plan.join("\n"),
+            wlst
+        );
         match audit_plan_continuity(name, &prior_ctx, &mut batch_lines) {
             Ok(changed) if changed > 0 => {
                 let check = validate_plan_chunk(&batch_lines, n, want_end, have, total_hint);
