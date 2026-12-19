@@ -10,7 +10,12 @@ pub const HARVEST_SYS: &str = "你是文笔资料员。只做摘录，不写作�
 输出必须是能被 json.loads 直接解析的数组，不要 markdown 代码块，不要解释。";
 
 /// 旧版 `style_tag_passage`：给一段文字自动打标签＋说出好在哪（JSON 输出，容错取第一个 {...}）。
-pub fn tag_passage(port: u16, model: &str, text: &str, hint: &str) -> Result<(Vec<String>, String), String> {
+pub fn tag_passage(
+    port: u16,
+    model: &str,
+    text: &str,
+    hint: &str,
+) -> Result<(Vec<String>, String), String> {
     let mut prompt = String::from(
         "下面这段文字是用户认可过的好描写，要存进文笔库当以后的参考。\n\
 请给它 2～4 个中文短标签：\n\

@@ -61,7 +61,10 @@ pub fn meta_cached(path: &Path) -> Option<Meta> {
     let meta = crate::gguf::GgufHeader::parse(path)
         .ok()
         .and_then(|h| Meta::from_header(&h));
-    cache.lock().unwrap().insert(key, (mtime, size, meta.clone()));
+    cache
+        .lock()
+        .unwrap()
+        .insert(key, (mtime, size, meta.clone()));
     meta
 }
 
@@ -84,13 +87,19 @@ fn synth_qwen4_meta(stem: &str, train_ctx: u64) -> Meta {
 
 /// 等价 os.walk 的遍历顺序：当前目录的文件（按名排序）先出，再按目录项自然顺序递归子目录。
 fn walk_files(dir: &Path, out: &mut Vec<PathBuf>) {
-    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return;
+    };
     let mut dirs: Vec<PathBuf> = Vec::new();
     let mut files: Vec<PathBuf> = Vec::new();
     for e in rd.flatten() {
         let p = e.path();
         // file_type 不跟随符号链接：指向父目录/自身的软链目录不再递归（等价 os.walk followlinks=False）
-        if e.file_type().map(|t| t.is_dir()).unwrap_or(false) { dirs.push(p); } else { files.push(p); }
+        if e.file_type().map(|t| t.is_dir()).unwrap_or(false) {
+            dirs.push(p);
+        } else {
+            files.push(p);
+        }
     }
     files.sort_by(|a, b| a.file_name().cmp(&b.file_name()));
     out.extend(files);
@@ -100,7 +109,10 @@ fn walk_files(dir: &Path, out: &mut Vec<PathBuf>) {
 }
 
 fn relpath(p: &Path, base: &Path) -> String {
-    p.strip_prefix(base).unwrap_or(p).to_string_lossy().into_owned()
+    p.strip_prefix(base)
+        .unwrap_or(p)
+        .to_string_lossy()
+        .into_owned()
 }
 
 /// 旧版 `scan_models`：顶层只认 .gguf；子目录认 .basalt／分片首片 .gguf／.strata。
@@ -113,18 +125,25 @@ pub fn scan_models(dirs: &[(String, PathBuf)]) -> Vec<ScanItem> {
         if !d.is_dir() {
             continue;
         }
-        let Ok(rd) = std::fs::read_dir(d) else { continue };
+        let Ok(rd) = std::fs::read_dir(d) else {
+            continue;
+        };
         let mut top: Vec<PathBuf> = rd.flatten().map(|e| e.path()).collect();
         top.sort();
         for p in top {
             if p.is_dir() {
                 continue;
             }
-            let fn_ = p.file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default();
+            let fn_ = p
+                .file_name()
+                .map(|x| x.to_string_lossy().into_owned())
+                .unwrap_or_default();
             if !fn_.ends_with(".gguf") {
                 continue;
             }
-            let Ok(md) = std::fs::metadata(&p) else { continue };
+            let Ok(md) = std::fs::metadata(&p) else {
+                continue;
+            };
             let meta = meta_cached(&p);
             let usable = label.starts_with("文本") && meta.is_some();
             items.push(ScanItem {
@@ -144,13 +163,21 @@ pub fn scan_models(dirs: &[(String, PathBuf)]) -> Vec<ScanItem> {
         walk_files(d, &mut all);
         let all: Vec<PathBuf> = all.into_iter().filter(|p| p.parent() != Some(d)).collect();
         for p in &all {
-            let fn_ = p.file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default();
+            let fn_ = p
+                .file_name()
+                .map(|x| x.to_string_lossy().into_owned())
+                .unwrap_or_default();
             if fn_.ends_with(".basalt") {
                 if p.to_string_lossy().contains(".parts") || fn_.starts_with('.') {
                     continue;
                 }
-                let Ok(md) = std::fs::metadata(p) else { continue };
-                let stem = p.file_stem().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default();
+                let Ok(md) = std::fs::metadata(p) else {
+                    continue;
+                };
+                let stem = p
+                    .file_stem()
+                    .map(|x| x.to_string_lossy().into_owned())
+                    .unwrap_or_default();
                 items.push(ScanItem {
                     path: p.display().to_string(),
                     file: relpath(p, d),
@@ -175,7 +202,9 @@ pub fn scan_models(dirs: &[(String, PathBuf)]) -> Vec<ScanItem> {
             if aux_re.is_match(&fn_) {
                 continue;
             }
-            let Ok(md) = std::fs::metadata(p) else { continue };
+            let Ok(md) = std::fs::metadata(p) else {
+                continue;
+            };
             let meta = meta_cached(p);
             let usable = label.starts_with("文本") && meta.is_some();
             let lower = fn_.to_lowercase();
@@ -193,15 +222,23 @@ pub fn scan_models(dirs: &[(String, PathBuf)]) -> Vec<ScanItem> {
         }
         // 原生 Strata 包（.strata）
         for p in &all {
-            let fn_ = p.file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default();
+            let fn_ = p
+                .file_name()
+                .map(|x| x.to_string_lossy().into_owned())
+                .unwrap_or_default();
             if !fn_.ends_with(".strata") {
                 continue;
             }
             if strata_aux_re.is_match(&fn_) {
                 continue;
             }
-            let Ok(md) = std::fs::metadata(p) else { continue };
-            let stem = p.file_stem().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default();
+            let Ok(md) = std::fs::metadata(p) else {
+                continue;
+            };
+            let stem = p
+                .file_stem()
+                .map(|x| x.to_string_lossy().into_owned())
+                .unwrap_or_default();
             items.push(ScanItem {
                 path: p.display().to_string(),
                 file: relpath(p, d),
@@ -224,12 +261,18 @@ pub fn is_embed_model(meta: Option<&Meta>) -> bool {
 
 /// 旧版 `is_moe_model`：读 GGUF 头 `<arch>.expert_count` >0 才算。
 pub fn is_moe_model(path: &Path) -> bool {
-    meta_cached(path).map(|m| m.expert_count > 0).unwrap_or(false)
+    meta_cached(path)
+        .map(|m| m.expert_count > 0)
+        .unwrap_or(false)
 }
 
 /// 旧版 `port_busy`：connect_ex 0.4 秒，能连上就是被占。
 pub fn port_busy(port: u16) -> bool {
-    TcpStream::connect_timeout(&SocketAddr::from((Ipv4Addr::LOCALHOST, port)), Duration::from_millis(400)).is_ok()
+    TcpStream::connect_timeout(
+        &SocketAddr::from((Ipv4Addr::LOCALHOST, port)),
+        Duration::from_millis(400),
+    )
+    .is_ok()
 }
 
 pub fn suggest_port(start: u16, running: &HashSet<u16>) -> u16 {
@@ -260,7 +303,20 @@ pub struct ModelRow {
 }
 
 fn is_quant_like(t: &str) -> bool {
-    if matches!(t, "NVFP4" | "NVFP8" | "FP16" | "FP8" | "BF16" | "F16" | "F32" | "INT8" | "INT4" | "UD" | "PTQ") {
+    if matches!(
+        t,
+        "NVFP4"
+            | "NVFP8"
+            | "FP16"
+            | "FP8"
+            | "BF16"
+            | "F16"
+            | "F32"
+            | "INT8"
+            | "INT4"
+            | "UD"
+            | "PTQ"
+    ) {
         return true;
     }
     let c: Vec<char> = t.chars().collect();
@@ -312,7 +368,9 @@ pub fn clean_model_id(name: &str) -> String {
         s = re.replace(&s, "").into_owned();
     }
     loop {
-        let Some(pos) = s.rfind(|c| c == '-' || c == '_' || c == ' ') else { break };
+        let Some(pos) = s.rfind(|c| c == '-' || c == '_' || c == ' ') else {
+            break;
+        };
         let tail = &s[pos + 1..];
         if tail.is_empty() || pos == 0 || !is_quant_like(&tail.to_ascii_uppercase()) {
             break;
@@ -339,7 +397,11 @@ fn stem_of(p: &str) -> String {
 
 /// 旧版 `model_list`：同家族多量化合并成一行（挑 quant_pref 那档，没有就挑质量最高），
 /// 给每个可用行算建议端口（编码器写死 8089，其余从 8080 起挑空闲）。
-pub fn model_list(items: &[ScanItem], running: &HashSet<u16>, quant_pref: Option<&str>) -> Vec<ModelRow> {
+pub fn model_list(
+    items: &[ScanItem],
+    running: &HashSet<u16>,
+    quant_pref: Option<&str>,
+) -> Vec<ModelRow> {
     let mut rows: Vec<ModelRow> = Vec::new();
     for m in items {
         let meta = m.meta.as_ref();
@@ -355,14 +417,30 @@ pub fn model_list(items: &[ScanItem], running: &HashSet<u16>, quant_pref: Option
             .file_name()
             .map(|x| x.to_string_lossy().into_owned())
             .unwrap_or_else(|| m.file.clone());
-        let family = if m.strata_pack { stem_of(&base_name) } else if !fam.is_empty() { fam.clone() } else { stem_of(&base_name) };
+        let family = if m.strata_pack {
+            stem_of(&base_name)
+        } else if !fam.is_empty() {
+            fam.clone()
+        } else {
+            stem_of(&base_name)
+        };
         let quant = if fam.is_empty() { String::new() } else { q };
-        let arch = meta.map(|x| x.arch.clone()).unwrap_or_else(|| "—".to_string());
+        let arch = meta
+            .map(|x| x.arch.clone())
+            .unwrap_or_else(|| "—".to_string());
         let train_ctx = meta.map(|x| x.train_ctx).unwrap_or(0);
         let embed = is_embed_model(meta);
         let vl = meta.map(|x| x.multimodal).unwrap_or(false);
-        let kvt = if m.usable { meta.map(|x| x.kv_per_token()).unwrap_or(0) } else { 0 };
-        let file = if m.file.contains("-of-") { strip_shard_in_name(&base_name) } else { m.file.clone() };
+        let kvt = if m.usable {
+            meta.map(|x| x.kv_per_token()).unwrap_or(0)
+        } else {
+            0
+        };
+        let file = if m.file.contains("-of-") {
+            strip_shard_in_name(&base_name)
+        } else {
+            m.file.clone()
+        };
         rows.push(ModelRow {
             path: m.path.clone(),
             file,
@@ -401,22 +479,31 @@ pub fn model_list(items: &[ScanItem], running: &HashSet<u16>, quant_pref: Option
         for &i in lst {
             rows[i].grouped = true;
         }
-        let pick = lst.iter().copied().find(|&i| rows[i].quant == pref).unwrap_or_else(|| {
-            let mut best = lst[0];
-            for &i in lst.iter().skip(1) {
-                if meta::quant_rank(&rows[i].quant) < meta::quant_rank(&rows[best].quant) {
-                    best = i;
+        let pick = lst
+            .iter()
+            .copied()
+            .find(|&i| rows[i].quant == pref)
+            .unwrap_or_else(|| {
+                let mut best = lst[0];
+                for &i in lst.iter().skip(1) {
+                    if meta::quant_rank(&rows[i].quant) < meta::quant_rank(&rows[best].quant) {
+                        best = i;
+                    }
                 }
-            }
-            best
-        });
+                best
+            });
         for &i in lst {
             if i != pick {
                 hidden.insert(i);
             }
         }
     }
-    let mut out: Vec<ModelRow> = rows.into_iter().enumerate().filter(|(i, _)| !hidden.contains(i)).map(|(_, r)| r).collect();
+    let mut out: Vec<ModelRow> = rows
+        .into_iter()
+        .enumerate()
+        .filter(|(i, _)| !hidden.contains(i))
+        .map(|(_, r)| r)
+        .collect();
     let mut cursor: u16 = 8080;
     for e in out.iter_mut() {
         if e.usable {
@@ -496,13 +583,33 @@ mod tests {
         let home = tmp(tag);
         let text = home.join("llama.cpp/models");
         std::fs::create_dir_all(text.join("qwen4").join("x.parts")).unwrap();
-        std::fs::write(text.join("a-Q4_K_M.gguf"), gguf_bytes("llama", "a", 32768, 0)).unwrap();
+        std::fs::write(
+            text.join("a-Q4_K_M.gguf"),
+            gguf_bytes("llama", "a", 32768, 0),
+        )
+        .unwrap();
         std::fs::write(text.join("a-Q8_0.gguf"), gguf_bytes("llama", "a", 32768, 0)).unwrap();
         std::fs::write(text.join("a-f16.gguf"), gguf_bytes("llama", "a", 32768, 0)).unwrap();
-        std::fs::write(text.join("emb-Q8_0.gguf"), gguf_bytes("bert", "bge-m3", 8192, 0)).unwrap();
-        std::fs::write(text.join("qwen4/Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf"), gguf_bytes("qwen4", "Qwen4-35B-A3B", 262144, 256)).unwrap();
-        std::fs::write(text.join("qwen4/Qwen4-35B-A3B-Q4_K_M-00002-of-00002.gguf"), gguf_bytes("qwen4", "Qwen4-35B-A3B", 262144, 256)).unwrap();
-        std::fs::write(text.join("qwen4/Qwen4-mmproj.gguf"), gguf_bytes("qwen4", "mmproj", 262144, 0)).unwrap();
+        std::fs::write(
+            text.join("emb-Q8_0.gguf"),
+            gguf_bytes("bert", "bge-m3", 8192, 0),
+        )
+        .unwrap();
+        std::fs::write(
+            text.join("qwen4/Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf"),
+            gguf_bytes("qwen4", "Qwen4-35B-A3B", 262144, 256),
+        )
+        .unwrap();
+        std::fs::write(
+            text.join("qwen4/Qwen4-35B-A3B-Q4_K_M-00002-of-00002.gguf"),
+            gguf_bytes("qwen4", "Qwen4-35B-A3B", 262144, 256),
+        )
+        .unwrap();
+        std::fs::write(
+            text.join("qwen4/Qwen4-mmproj.gguf"),
+            gguf_bytes("qwen4", "mmproj", 262144, 0),
+        )
+        .unwrap();
         std::fs::write(text.join("qwen4/pack.basalt"), b"basalt").unwrap();
         std::fs::write(text.join("qwen4/x.parts/part.basalt"), b"basalt").unwrap();
         std::fs::write(text.join("qwen4/pack.strata"), b"strata").unwrap();
@@ -523,16 +630,36 @@ mod tests {
         assert!(items.iter().any(|x| x.intermediate), "a-f16 中间件要标出来");
         let shard: Vec<_> = items.iter().filter(|x| x.file.contains("of-")).collect();
         assert_eq!(shard.len(), 1, "分片只收第一片：{files:?}");
-        assert!(shard[0].file.ends_with("00001-of-00002.gguf"), "{:?}", shard[0].file);
+        assert!(
+            shard[0].file.ends_with("00001-of-00002.gguf"),
+            "{:?}",
+            shard[0].file
+        );
         assert_eq!(shard[0].meta.as_ref().unwrap().expert_count, 256);
-        assert!(!files.iter().any(|f| f.contains("mmproj")), "辅助文件跳过：{files:?}");
-        assert!(items.iter().any(|x| x.basalt_pack && x.file == "qwen4/pack.basalt"));
-        assert!(!files.iter().any(|f| f.contains("parts")), ".parts 里的不要：{files:?}");
+        assert!(
+            !files.iter().any(|f| f.contains("mmproj")),
+            "辅助文件跳过：{files:?}"
+        );
+        assert!(
+            items
+                .iter()
+                .any(|x| x.basalt_pack && x.file == "qwen4/pack.basalt")
+        );
+        assert!(
+            !files.iter().any(|f| f.contains("parts")),
+            ".parts 里的不要：{files:?}"
+        );
         let strata: Vec<_> = items.iter().filter(|x| x.strata_pack).collect();
         assert_eq!(strata.len(), 1);
         assert_eq!(strata[0].meta.as_ref().unwrap().train_ctx, 1048576);
         assert!(is_moe_model(Path::new(&shard[0].path)));
-        assert!(!is_moe_model(Path::new(&items.iter().find(|x| x.file == "a-Q4_K_M.gguf").unwrap().path)));
+        assert!(!is_moe_model(Path::new(
+            &items
+                .iter()
+                .find(|x| x.file == "a-Q4_K_M.gguf")
+                .unwrap()
+                .path
+        )));
     }
 
     #[test]

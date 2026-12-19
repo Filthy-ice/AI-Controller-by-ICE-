@@ -13,11 +13,16 @@ pub struct Feasible {
 }
 
 pub(super) fn ok_points(paths: &Paths, model: &Path) -> Vec<CtxPoint> {
-    let base = model.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+    let base = model
+        .file_stem()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default();
     let own = store::import_ctx_profiles(&paths.ctx_profiles());
     let profiles = match own {
         Ok((rows, _)) if !rows.is_empty() => rows,
-        _ => store::import_ctx_profiles(&paths::legacy().ctx_profiles).map(|x| x.0).unwrap_or_default(),
+        _ => store::import_ctx_profiles(&paths::legacy().ctx_profiles)
+            .map(|x| x.0)
+            .unwrap_or_default(),
     };
     profiles
         .iter()
@@ -38,7 +43,10 @@ pub fn engine_feasible(
 ) -> Feasible {
     let mut free_mib = gpu_free_mib() as f64;
     let mut avail_mib = mem_available_mib();
-    let size_mib = std::fs::metadata(path).map(|m| m.len() as f64).unwrap_or(0.0) / (1024.0 * 1024.0);
+    let size_mib = std::fs::metadata(path)
+        .map(|m| m.len() as f64)
+        .unwrap_or(0.0)
+        / (1024.0 * 1024.0);
     let low = path.to_string_lossy().to_lowercase();
     if low.ends_with(".strata") {
         let kb = 10560.0;
@@ -58,7 +66,12 @@ pub fn engine_feasible(
             vram_mib: vram_mib as u64,
             ram_mib: 0,
             ok,
-            why: format!("显存 {:.0} MiB / 空闲 {:.0} MiB，{}", vram_mib, free_mib, if ok { "够" } else { "不够" }),
+            why: format!(
+                "显存 {:.0} MiB / 空闲 {:.0} MiB，{}",
+                vram_mib,
+                free_mib,
+                if ok { "够" } else { "不够" }
+            ),
             basis: "Basalt 专用口径（按模型与显卡估算，专家自适应）".into(),
         };
     }
@@ -72,7 +85,12 @@ pub fn engine_feasible(
                     vram_mib: vram_mib.round() as u64,
                     ram_mib: 0,
                     ok,
-                    why: format!("显存 {:.0} MiB / 空闲 {:.0} MiB，{}", vram_mib, free_mib, if ok { "够" } else { "不够" }),
+                    why: format!(
+                        "显存 {:.0} MiB / 空闲 {:.0} MiB，{}",
+                        vram_mib,
+                        free_mib,
+                        if ok { "够" } else { "不够" }
+                    ),
                     basis: "Qwen4 GGUF 口径（按模型规模、ctx 与 -ncmoe 估算）".into(),
                 };
             }
@@ -96,15 +114,36 @@ pub fn engine_feasible(
     } else {
         let meta_m = scan::meta_cached(path);
         let empty = meta::Meta {
-            arch: String::new(), name: String::new(), layers: 0, head_dim: 0, kvh: 0,
-            train_ctx: 0, key_length: 0, value_length: 0, kv_layers: 0,
-            multimodal: false, tensors: 0, expert_count: 0,
+            arch: String::new(),
+            name: String::new(),
+            layers: 0,
+            head_dim: 0,
+            kvh: 0,
+            train_ctx: 0,
+            key_length: 0,
+            value_length: 0,
+            kv_layers: 0,
+            multimodal: false,
+            tensors: 0,
+            expert_count: 0,
         };
         let weights = std::fs::metadata(path).map(|m| m.len()).unwrap_or(0);
         let ok = ok_points(paths, path);
-        let est = meta::vram_estimate(weights, meta_m.as_ref().unwrap_or(&empty), ctx, cache, &ok, moe, moe_cache);
+        let est = meta::vram_estimate(
+            weights,
+            meta_m.as_ref().unwrap_or(&empty),
+            ctx,
+            cache,
+            &ok,
+            moe,
+            moe_cache,
+        );
         vram_mib = est.bytes as f64 / (1024.0 * 1024.0);
-        ram_mib = if moe.unwrap_or(true) && scan::is_moe_model(path) { size_mib * 0.88 } else { 0.0 };
+        ram_mib = if moe.unwrap_or(true) && scan::is_moe_model(path) {
+            size_mib * 0.88
+        } else {
+            0.0
+        };
         basis = if est.measured {
             "vram_estimate 实测档案（这个 ctx 实测过）".to_string()
         } else {
@@ -113,20 +152,30 @@ pub fn engine_feasible(
     }
     let mut why: Vec<String> = Vec::new();
     if vram_mib <= free_mib - 700.0 {
-        why.push(format!("显存 {:.0} MiB / 空闲 {:.0} MiB，够", vram_mib, free_mib));
+        why.push(format!(
+            "显存 {:.0} MiB / 空闲 {:.0} MiB，够",
+            vram_mib, free_mib
+        ));
     } else {
         why.push(format!(
             "显存还差 {} MiB（需 {:.0}，空闲只剩 {:.0}）",
-            (vram_mib - (free_mib - 700.0)) as i64, vram_mib, free_mib
+            (vram_mib - (free_mib - 700.0)) as i64,
+            vram_mib,
+            free_mib
         ));
     }
     if ram_mib > 0.0 {
         if ram_mib <= avail_mib - 3072.0 {
-            why.push(format!("内存 {:.0} MiB / 可用 {:.0} MiB，够", ram_mib, avail_mib));
+            why.push(format!(
+                "内存 {:.0} MiB / 可用 {:.0} MiB，够",
+                ram_mib, avail_mib
+            ));
         } else {
             why.push(format!(
                 "内存还差 {} MiB（需 {:.0}，可用只剩 {:.0}）",
-                (ram_mib - (avail_mib - 3072.0)) as i64, ram_mib, avail_mib
+                (ram_mib - (avail_mib - 3072.0)) as i64,
+                ram_mib,
+                avail_mib
             ));
         }
     }
@@ -155,21 +204,32 @@ pub fn engine_feasible(
 /// 旧版 `_strata_pack_config`：给原生 .strata 包找 Strata 安装配置，生成本次运行的临时 config。
 pub fn strata_pack_config(home: &Path, path: &Path, port: u16, ctx: u64) -> (String, String) {
     let base = home.join(".local/share/strata/install");
-    let Ok(rd) = std::fs::read_dir(&base) else { return (String::new(), String::new()) };
+    let Ok(rd) = std::fs::read_dir(&base) else {
+        return (String::new(), String::new());
+    };
     let mut files: Vec<PathBuf> = rd
         .flatten()
         .map(|e| e.path())
         .filter(|p| {
-            let n = p.file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default();
+            let n = p
+                .file_name()
+                .map(|x| x.to_string_lossy().into_owned())
+                .unwrap_or_default();
             n.ends_with(".json") && !n.ends_with(".bak")
         })
         .collect();
     files.sort();
     let want = crate::store::abspath_str(path);
     for fn_path in files {
-        let Ok(txt) = std::fs::read_to_string(&fn_path) else { continue };
-        let Ok(v) = serde_json::from_str::<Value>(&txt) else { continue };
-        let Some(mut d) = v.as_object().cloned() else { continue };
+        let Ok(txt) = std::fs::read_to_string(&fn_path) else {
+            continue;
+        };
+        let Ok(v) = serde_json::from_str::<Value>(&txt) else {
+            continue;
+        };
+        let Some(mut d) = v.as_object().cloned() else {
+            continue;
+        };
         let cs = d.get("custom_source").and_then(Value::as_str).unwrap_or("");
         if cs.is_empty() || crate::store::abspath_str(Path::new(cs)) != want {
             continue;
@@ -188,8 +248,15 @@ pub fn strata_pack_config(home: &Path, path: &Path, port: u16, ctx: u64) -> (Str
         if let Some(p) = out.parent() {
             let _ = std::fs::create_dir_all(p);
         }
-        let _ = std::fs::write(&out, serde_json::to_string_pretty(&Value::Object(d.clone())).unwrap_or_default());
-        let cwd = d.get("cwd").and_then(Value::as_str).filter(|s| !s.is_empty()).map(|s| s.to_string())
+        let _ = std::fs::write(
+            &out,
+            serde_json::to_string_pretty(&Value::Object(d.clone())).unwrap_or_default(),
+        );
+        let cwd = d
+            .get("cwd")
+            .and_then(Value::as_str)
+            .filter(|s| !s.is_empty())
+            .map(|s| s.to_string())
             .unwrap_or_else(|| home.display().to_string());
         return (out.display().to_string(), cwd);
     }
@@ -230,35 +297,56 @@ pub fn basalt_run_config_with(home: &Path, path: &Path, port: u16, ctx: u64, ram
 
 pub fn http_get(port: u16, path: &str, timeout_ms: u64) -> Result<(u16, String), String> {
     let addr = SocketAddr::from((Ipv4Addr::LOCALHOST, port));
-    let mut s = TcpStream::connect_timeout(&addr, Duration::from_millis(timeout_ms.min(5000).max(1)))
-        .map_err(|e| format!("连 127.0.0.1:{port} 失败：{e}"))?;
-    let req = format!("GET {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\nAccept: */*\r\n\r\n");
-    s.write_all(req.as_bytes()).map_err(|e| format!("发请求失败：{e}"))?;
+    let mut s =
+        TcpStream::connect_timeout(&addr, Duration::from_millis(timeout_ms.min(5000).max(1)))
+            .map_err(|e| format!("连 127.0.0.1:{port} 失败：{e}"))?;
+    let req = format!(
+        "GET {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\nAccept: */*\r\n\r\n"
+    );
+    s.write_all(req.as_bytes())
+        .map_err(|e| format!("发请求失败：{e}"))?;
     let mut buf = Vec::new();
-    s.set_read_timeout(Some(Duration::from_millis(timeout_ms.max(1)))).map_err(|e| format!("设超时失败：{e}"))?;
+    s.set_read_timeout(Some(Duration::from_millis(timeout_ms.max(1))))
+        .map_err(|e| format!("设超时失败：{e}"))?;
     let _ = s.read_to_end(&mut buf);
     let text = String::from_utf8_lossy(&buf).into_owned();
     let status = text
         .split_whitespace()
         .nth(1)
         .and_then(|n| n.parse::<u16>().ok())
-        .ok_or_else(|| format!("127.0.0.1:{port}{path} 回的东西不像 HTTP：{}", text.chars().take(80).collect::<String>()))?;
-    let body = text.rsplit_once("\r\n\r\n").map(|(_, b)| b.to_string()).unwrap_or_default();
+        .ok_or_else(|| {
+            format!(
+                "127.0.0.1:{port}{path} 回的东西不像 HTTP：{}",
+                text.chars().take(80).collect::<String>()
+            )
+        })?;
+    let body = text
+        .rsplit_once("\r\n\r\n")
+        .map(|(_, b)| b.to_string())
+        .unwrap_or_default();
     Ok((status, body))
 }
 
-pub fn http_post(port: u16, path: &str, body: &Value, timeout_ms: u64) -> Result<(u16, String), String> {
+pub fn http_post(
+    port: u16,
+    path: &str,
+    body: &Value,
+    timeout_ms: u64,
+) -> Result<(u16, String), String> {
     let text = serde_json::to_string(body).map_err(|e| format!("请求体序列化失败：{e}"))?;
     let addr = SocketAddr::from((Ipv4Addr::LOCALHOST, port));
-    let mut s = TcpStream::connect_timeout(&addr, Duration::from_millis(timeout_ms.min(5000).max(1)))
-        .map_err(|e| format!("连 127.0.0.1:{port} 失败：{e}"))?;
+    let mut s =
+        TcpStream::connect_timeout(&addr, Duration::from_millis(timeout_ms.min(5000).max(1)))
+            .map_err(|e| format!("连 127.0.0.1:{port} 失败：{e}"))?;
     let req = format!(
         "POST {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Type: application/json\r\n\
 Content-Length: {}\r\nConnection: close\r\n\r\n{text}",
         text.len()
     );
-    s.write_all(req.as_bytes()).map_err(|e| format!("发请求失败：{e}"))?;
-    s.set_read_timeout(Some(Duration::from_millis(timeout_ms.max(1)))).map_err(|e| format!("设超时失败：{e}"))?;
+    s.write_all(req.as_bytes())
+        .map_err(|e| format!("发请求失败：{e}"))?;
+    s.set_read_timeout(Some(Duration::from_millis(timeout_ms.max(1))))
+        .map_err(|e| format!("设超时失败：{e}"))?;
     let mut buf = Vec::new();
     let _ = s.read_to_end(&mut buf);
     let text = String::from_utf8_lossy(&buf).into_owned();
@@ -266,8 +354,15 @@ Content-Length: {}\r\nConnection: close\r\n\r\n{text}",
         .split_whitespace()
         .nth(1)
         .and_then(|n| n.parse::<u16>().ok())
-        .ok_or_else(|| format!("127.0.0.1:{port}{path} 回的东西不像 HTTP：{}", text.chars().take(80).collect::<String>()))?;
-    let body = text.rsplit_once("\r\n\r\n").map(|(_, b)| b.to_string()).unwrap_or_default();
+        .ok_or_else(|| {
+            format!(
+                "127.0.0.1:{port}{path} 回的东西不像 HTTP：{}",
+                text.chars().take(80).collect::<String>()
+            )
+        })?;
+    let body = text
+        .rsplit_once("\r\n\r\n")
+        .map(|(_, b)| b.to_string())
+        .unwrap_or_default();
     Ok((status, body))
 }
-

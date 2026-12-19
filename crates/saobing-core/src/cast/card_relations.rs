@@ -13,7 +13,9 @@ use super::*;
 pub fn fix_kinds_gender(cast: &Value) -> (Vec<String>, Value) {
     let mut notes: Vec<String> = Vec::new();
     let mut next = cast.clone();
-    let Some(ppl) = next.get_mut("people").and_then(Value::as_array_mut) else { return (notes, cast.clone()) };
+    let Some(ppl) = next.get_mut("people").and_then(Value::as_array_mut) else {
+        return (notes, cast.clone());
+    };
     for p in ppl.iter_mut() {
         if !p.is_object() {
             continue;
@@ -28,19 +30,28 @@ pub fn fix_kinds_gender(cast: &Value) -> (Vec<String>, Value) {
             ks.retain(|k| {
                 let kd = k.as_str().unwrap_or("").trim();
                 let bad = !kd.is_empty() && role_gender(kd).map(|g| g != sx).unwrap_or(false);
-                if bad { removed.push(kd.to_string()); }
+                if bad {
+                    removed.push(kd.to_string());
+                }
                 !bad
             });
         }
         if !removed.is_empty() {
-            let first = p.get("kinds").and_then(Value::as_array).and_then(|a| a.first()).cloned();
+            let first = p
+                .get("kinds")
+                .and_then(Value::as_array)
+                .and_then(|a| a.first())
+                .cloned();
             p["kind"] = first.unwrap_or(json!(""));
-            notes.push(format!("{} 的身份里跟性别（{sx}）对不上的「{}」摘掉了", nm, removed.join("、")));
+            notes.push(format!(
+                "{} 的身份里跟性别（{sx}）对不上的「{}」摘掉了",
+                nm,
+                removed.join("、")
+            ));
         }
     }
     (notes, next)
 }
-
 
 pub(super) fn clean_role_label(raw: &str, nm: &str) -> String {
     let mut x = raw.trim().to_string();
@@ -100,8 +111,12 @@ pub(super) fn norm_cast_role(r: &str) -> String {
 
 pub(super) fn parse_loose_json_obj(t: &str) -> Value {
     let t0 = t.trim();
-    let Some(i) = t0.find('{') else { return json!({}) };
-    let Some(j) = t0.rfind('}') else { return json!({}) };
+    let Some(i) = t0.find('{') else {
+        return json!({});
+    };
+    let Some(j) = t0.rfind('}') else {
+        return json!({});
+    };
     if j <= i {
         return json!({});
     }
@@ -157,11 +172,21 @@ pub(super) fn parse_loose_json_obj(t: &str) -> Value {
             out.push(c);
         }
     }
-    serde_json::from_str::<Value>(&out).ok().filter(|v| v.is_object()).unwrap_or_else(|| json!({}))
+    serde_json::from_str::<Value>(&out)
+        .ok()
+        .filter(|v| v.is_object())
+        .unwrap_or_else(|| json!({}))
 }
 
-pub(super) fn name_hits(text: &str, nm: &str, names_of: &HashMap<String, Vec<String>>, canon: &[String]) -> bool {
-    let Some(terms) = names_of.get(nm) else { return false };
+pub(super) fn name_hits(
+    text: &str,
+    nm: &str,
+    names_of: &HashMap<String, Vec<String>>,
+    canon: &[String],
+) -> bool {
+    let Some(terms) = names_of.get(nm) else {
+        return false;
+    };
     for term in terms {
         if term.is_empty() {
             continue;
@@ -241,12 +266,22 @@ pub(super) const CARD_REL_Q: &str = "下面是一个小说人物状态卡里每�
 只输出 JSON，第一个字符就得是 {：{\"补\":[{\"甲\":\"\",\"甲是\":\"\",\"乙\":\"\",\"乙是\":\"\",\"关系\":\"\",\"依据\":\"\"}]}；没有可补的就输出 {\"补\":[]}。不要解释。\n\n\
 【人物表】\n__PEOPLE__\n\n【已有关系】\n__EDGES__\n\n【人物状态卡关系行】\n__CARD__";
 
-pub(super) fn fill_card_relations(cast: &Value, card_txt: &str, port: u16, model: &str) -> (String, Value) {
+pub(super) fn fill_card_relations(
+    cast: &Value,
+    card_txt: &str,
+    port: u16,
+    model: &str,
+) -> (String, Value) {
     let mut blocks: Vec<(String, Vec<String>, String, String)> = Vec::new();
     for l in card_txt.split('\n') {
         let t = l.trim();
         if let Some(rest) = t.strip_prefix("## ") {
-            blocks.push((rest.trim().to_string(), Vec::new(), String::new(), String::new()));
+            blocks.push((
+                rest.trim().to_string(),
+                Vec::new(),
+                String::new(),
+                String::new(),
+            ));
         } else if let Some(cur) = blocks.last_mut() {
             if let Some(r) = t.strip_prefix("- 关系：") {
                 cur.1.push(r.trim().to_string());
@@ -257,8 +292,10 @@ pub(super) fn fill_card_relations(cast: &Value, card_txt: &str, port: u16, model
             }
         }
     }
-    let cblocks: Vec<(String, Vec<String>, String, String)> =
-        blocks.into_iter().filter(|(t, r, _, _)| !t.is_empty() && !r.is_empty()).collect();
+    let cblocks: Vec<(String, Vec<String>, String, String)> = blocks
+        .into_iter()
+        .filter(|(t, r, _, _)| !t.is_empty() && !r.is_empty())
+        .collect();
     if cblocks.is_empty() {
         return (String::new(), cast.clone());
     }
@@ -295,7 +332,11 @@ pub(super) fn fill_card_relations(cast: &Value, card_txt: &str, port: u16, model
             "{}（性别：{}；别称：{}）",
             nm,
             if sx.is_empty() { "？" } else { &sx },
-            if als.is_empty() { "无".to_string() } else { als.join("、") }
+            if als.is_empty() {
+                "无".to_string()
+            } else {
+                als.join("、")
+            }
         ));
     }
     let mut pairs: HashSet<String> = HashSet::new();
@@ -307,21 +348,41 @@ pub(super) fn fill_card_relations(cast: &Value, card_txt: &str, port: u16, model
         if ea.is_empty() || eb.is_empty() {
             continue;
         }
-        let pair = if ea <= eb { format!("{ea}|{eb}") } else { format!("{eb}|{ea}") };
+        let pair = if ea <= eb {
+            format!("{ea}|{eb}")
+        } else {
+            format!("{eb}|{ea}")
+        };
         pairs.insert(pair);
         edge_desc.push(format!("{}-{}-{}", ea, s(e, "rel"), eb));
     }
     let app_in = |text: &str, nm: &str| -> bool { name_hits(text, nm, &names_of, &canon_list) };
     let card_lines: Vec<String> = cblocks
         .iter()
-        .map(|(t, rs, g, ag)| format!("## {}（性别：{}，年龄：{}）\n  关系：{}", t, if g.is_empty() { "？" } else { g }, if ag.is_empty() { "？" } else { ag }, rs.join("；")))
+        .map(|(t, rs, g, ag)| {
+            format!(
+                "## {}（性别：{}，年龄：{}）\n  关系：{}",
+                t,
+                if g.is_empty() { "？" } else { g },
+                if ag.is_empty() { "？" } else { ag },
+                rs.join("；")
+            )
+        })
         .collect();
-    let edges_txt = if edge_desc.is_empty() { "（无）".to_string() } else { edge_desc.join("\n") };
+    let edges_txt = if edge_desc.is_empty() {
+        "（无）".to_string()
+    } else {
+        edge_desc.join("\n")
+    };
     let q = CARD_REL_Q
         .replace("__PEOPLE__", &people_desc.join("\n"))
         .replace("__EDGES__", &edges_txt)
         .replace("__CARD__", &card_lines.join("\n"));
-    let opts = novel::ChatOpts { think: Some(false), remote_think: Some(true), ..Default::default() };
+    let opts = novel::ChatOpts {
+        think: Some(false),
+        remote_think: Some(true),
+        ..Default::default()
+    };
     let Ok(r) = novel::chat_opt(port, &q, novel::SYS_PROMPT, 3000, 0.1, model, opts) else {
         return (String::new(), cast.clone());
     };
@@ -334,7 +395,12 @@ pub(super) fn fill_card_relations(cast: &Value, card_txt: &str, port: u16, model
     }
     let mut added: Vec<String> = Vec::new();
     let mut skipped: Vec<String> = Vec::new();
-    for item in d.get("补").and_then(Value::as_array).cloned().unwrap_or_default() {
+    for item in d
+        .get("补")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default()
+    {
         if !item.is_object() {
             continue;
         }
@@ -351,7 +417,11 @@ pub(super) fn fill_card_relations(cast: &Value, card_txt: &str, port: u16, model
             skipped.push(format!("{a_nm}-{b_nm} 没写关系词"));
             continue;
         }
-        let pair = if a_nm <= b_nm { format!("{a_nm}|{b_nm}") } else { format!("{b_nm}|{a_nm}") };
+        let pair = if a_nm <= b_nm {
+            format!("{a_nm}|{b_nm}")
+        } else {
+            format!("{b_nm}|{a_nm}")
+        };
         if pairs.contains(&pair) {
             continue;
         }
@@ -370,8 +440,16 @@ pub(super) fn fill_card_relations(cast: &Value, card_txt: &str, port: u16, model
         }
         let ar0 = clean_role_label(&s(&item, "甲是"), &a_nm);
         let br0 = clean_role_label(&s(&item, "乙是"), &b_nm);
-        let ar = if ar0 == a_nm || ar0 == b_nm { String::new() } else { ar0 };
-        let br = if br0 == a_nm || br0 == b_nm { String::new() } else { br0 };
+        let ar = if ar0 == a_nm || ar0 == b_nm {
+            String::new()
+        } else {
+            ar0
+        };
+        let br = if br0 == a_nm || br0 == b_nm {
+            String::new()
+        } else {
+            br0
+        };
         if !relation_gender_ok(&a_nm, &b_nm, &ar, &br, &rel, &sex_of) {
             skipped.push(format!("{a_nm}-{rel}-{b_nm} 性别/角色对不上"));
             continue;
@@ -388,13 +466,34 @@ pub(super) fn fill_card_relations(cast: &Value, card_txt: &str, port: u16, model
         if skipped.is_empty() {
             return (String::new(), cast.clone());
         }
-        return (format!("卡关系整理：模型提的 {} 条没过校验（{}）", skipped.len(), skipped.iter().take(3).cloned().collect::<Vec<_>>().join("；")), cast.clone());
+        return (
+            format!(
+                "卡关系整理：模型提的 {} 条没过校验（{}）",
+                skipped.len(),
+                skipped
+                    .iter()
+                    .take(3)
+                    .cloned()
+                    .collect::<Vec<_>>()
+                    .join("；")
+            ),
+            cast.clone(),
+        );
     }
     let mut res = cast.as_object().cloned().unwrap_or_default();
     res.insert("edges".into(), Value::Array(out));
     let mut note = format!("卡关系整理补 {} 条（{}）", added.len(), added.join("；"));
     if !skipped.is_empty() {
-        note += &format!("；另有 {} 条没过（{}）", skipped.len(), skipped.iter().take(3).cloned().collect::<Vec<_>>().join("；"));
+        note += &format!(
+            "；另有 {} 条没过（{}）",
+            skipped.len(),
+            skipped
+                .iter()
+                .take(3)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join("；")
+        );
     }
     (note, Value::Object(res))
 }

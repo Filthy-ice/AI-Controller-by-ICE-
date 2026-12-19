@@ -144,7 +144,11 @@ pub fn overlap(new: &str, olds: &[String]) -> (f64, Vec<String>) {
         let start = idx[a];
         let last_byte = idx[b.min(idx.len() - 1)];
         let end = last_byte
-            + new[last_byte..].chars().next().map(|c| c.len_utf8()).unwrap_or(0);
+            + new[last_byte..]
+                .chars()
+                .next()
+                .map(|c| c.len_utf8())
+                .unwrap_or(0);
         let cut = &new[start..end];
         if norm(cut).chars().count() >= n {
             out.push(cut.to_string());

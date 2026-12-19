@@ -41,12 +41,18 @@ impl Prefs {
 /// 读不出内容时返回默认值加一句原因，由界面原样显示，不吞掉。
 pub fn load_prefs(path: &Path) -> (Prefs, Option<String>) {
     match std::fs::read_to_string(path) {
-        Err(e) if path.exists() => (Prefs::default(), Some(format!("{} 读不了：{e}", path.display()))),
+        Err(e) if path.exists() => (
+            Prefs::default(),
+            Some(format!("{} 读不了：{e}", path.display())),
+        ),
         Err(_) => (Prefs::default(), None),
         Ok(s) if s.trim().is_empty() => (Prefs::default(), None),
         Ok(s) => match serde_json::from_str::<Prefs>(&s) {
             Ok(p) => (p, None),
-            Err(e) => (Prefs::default(), Some(format!("{} 不是预期格式：{e}", path.display()))),
+            Err(e) => (
+                Prefs::default(),
+                Some(format!("{} 不是预期格式：{e}", path.display())),
+            ),
         },
     }
 }
@@ -61,10 +67,17 @@ pub fn write_json<T: Serialize>(path: &Path, value: &T) -> Result<(), String> {
         .parent()
         .ok_or_else(|| format!("{} 没有父目录", path.display()))?;
     std::fs::create_dir_all(dir).map_err(|e| format!("建 {} 失败：{e}", dir.display()))?;
-    let tmp = dir.join(format!(".{}.{}.tmp", path.file_name().unwrap().to_string_lossy(), std::process::id()));
-    let mut f = std::fs::File::create(&tmp).map_err(|e| format!("建 {} 失败：{e}", tmp.display()))?;
+    let tmp = dir.join(format!(
+        ".{}.{}.tmp",
+        path.file_name().unwrap().to_string_lossy(),
+        std::process::id()
+    ));
+    let mut f =
+        std::fs::File::create(&tmp).map_err(|e| format!("建 {} 失败：{e}", tmp.display()))?;
     let bytes = serde_json::to_vec_pretty(value).map_err(|e| format!("序列化失败：{e}"))?;
-    f.write_all(&bytes).and_then(|_| f.sync_all()).map_err(|e| format!("写 {} 失败：{e}", tmp.display()))?;
+    f.write_all(&bytes)
+        .and_then(|_| f.sync_all())
+        .map_err(|e| format!("写 {} 失败：{e}", tmp.display()))?;
     drop(f);
     std::fs::rename(&tmp, path).map_err(|e| format!("{} 换成正式文件失败：{e}", tmp.display()))
 }
@@ -151,7 +164,10 @@ struct RawProfile {
 
 /// 与 Python `os.path.abspath` 同义的字符串形式（不要求文件存在）。
 pub fn abspath_str(p: &Path) -> String {
-    std::path::absolute(p).unwrap_or_else(|_| p.to_path_buf()).display().to_string()
+    std::path::absolute(p)
+        .unwrap_or_else(|_| p.to_path_buf())
+        .display()
+        .to_string()
 }
 
 /// 合并写一档实测结果。读旧内容→换掉这一个 key→原子写回，别把其它模型的档案冲掉
@@ -165,16 +181,23 @@ pub fn profile_set(path: &Path, name: &str, rec: &CtxProfile) -> Result<(), Stri
             }
         }
     }
-    table.insert(name.to_string(), serde_json::to_value(rec).map_err(|e| format!("序列化失败：{e}"))?);
+    table.insert(
+        name.to_string(),
+        serde_json::to_value(rec).map_err(|e| format!("序列化失败：{e}"))?,
+    );
     write_json(path, &table)
 }
 
 /// 一次性只读导入旧版实测档案。文件不存在不算错，返回空表加一句说明。
 pub fn import_ctx_profiles(path: &Path) -> Result<(Vec<CtxProfile>, Option<String>), String> {
     if !path.exists() {
-        return Ok((Vec::new(), Some(format!("{} 不存在，没有旧实测档案可导入", path.display()))));
+        return Ok((
+            Vec::new(),
+            Some(format!("{} 不存在，没有旧实测档案可导入", path.display())),
+        ));
     }
-    let text = std::fs::read_to_string(path).map_err(|e| format!("读 {} 失败：{e}", path.display()))?;
+    let text =
+        std::fs::read_to_string(path).map_err(|e| format!("读 {} 失败：{e}", path.display()))?;
     if text.trim().is_empty() {
         return Ok((Vec::new(), Some(format!("{} 是空的", path.display()))));
     }
@@ -207,11 +230,7 @@ pub fn port_free(port: u16) -> bool {
 pub fn first_free_port(from: u16, count: u16) -> Option<u16> {
     (0..count).find_map(|d| {
         let p = from.checked_add(d)?;
-        if port_free(p) {
-            Some(p)
-        } else {
-            None
-        }
+        if port_free(p) { Some(p) } else { None }
     })
 }
 
@@ -274,12 +293,18 @@ pub struct State {
 
 pub fn load_state(path: &Path) -> (State, Option<String>) {
     match std::fs::read_to_string(path) {
-        Err(e) if path.exists() => (State::default(), Some(format!("{} 读不了：{e}", path.display()))),
+        Err(e) if path.exists() => (
+            State::default(),
+            Some(format!("{} 读不了：{e}", path.display())),
+        ),
         Err(_) => (State::default(), None),
         Ok(s) if s.trim().is_empty() => (State::default(), None),
         Ok(s) => match serde_json::from_str::<State>(&s) {
             Ok(v) => (v, None),
-            Err(e) => (State::default(), Some(format!("{} 不是预期格式：{e}", path.display()))),
+            Err(e) => (
+                State::default(),
+                Some(format!("{} 不是预期格式：{e}", path.display())),
+            ),
         },
     }
 }
@@ -294,7 +319,8 @@ mod tests {
     use std::path::PathBuf;
 
     fn tmpdir(tag: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("saobing-store-test-{}-{tag}", std::process::id()));
+        let d =
+            std::env::temp_dir().join(format!("saobing-store-test-{}-{tag}", std::process::id()));
         std::fs::create_dir_all(&d).unwrap();
         d
     }

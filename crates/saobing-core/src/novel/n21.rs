@@ -1,7 +1,7 @@
 //! 独立时间线：结构化时间轴（故事日/时段/事件/人物状态变化）+ 写章注入与章后更新。
 use super::*;
 use regex::Regex;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::collections::HashSet;
 
 pub const TIMELINE_FILE: &str = "时间线.json";
@@ -20,7 +20,10 @@ pub fn timeline_empty() -> Value {
 
 fn v_i64(v: Option<&Value>) -> i64 {
     match v {
-        Some(Value::Number(n)) => n.as_i64().or_else(|| n.as_f64().map(|x| x as i64)).unwrap_or(0),
+        Some(Value::Number(n)) => n
+            .as_i64()
+            .or_else(|| n.as_f64().map(|x| x as i64))
+            .unwrap_or(0),
         Some(Value::String(s)) => s.trim().parse::<i64>().unwrap_or(0),
         _ => 0,
     }
@@ -48,7 +51,11 @@ pub fn timeline_normalize(mut v: Value) -> Value {
         return timeline_empty();
     }
     v["version"] = json!(1);
-    let raw_events = v.get("events").and_then(Value::as_array).cloned().unwrap_or_default();
+    let raw_events = v
+        .get("events")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
     let mut events: Vec<Value> = Vec::new();
     for (idx, e) in raw_events.iter().enumerate() {
         if !e.is_object() {
@@ -59,8 +66,17 @@ pub fn timeline_normalize(mut v: Value) -> Value {
             let o = v_i64(e.get("order"));
             if o <= 0 { (idx + 1) as i64 } else { o }
         };
-        let id0 = e.get("id").and_then(Value::as_str).unwrap_or("").trim().to_string();
-        let id = if id0.is_empty() { format!("T{:03}", idx + 1) } else { id0 };
+        let id0 = e
+            .get("id")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .trim()
+            .to_string();
+        let id = if id0.is_empty() {
+            format!("T{:03}", idx + 1)
+        } else {
+            id0
+        };
         let status = match e.get("status").and_then(Value::as_str).unwrap_or("actual") {
             "planned" | "计划" => "planned",
             "flashback" | "回忆" => "flashback",
@@ -96,7 +112,11 @@ pub fn timeline_normalize(mut v: Value) -> Value {
             let sc = v_i64(x.get("scene"));
             let ord = v_i64(x.get("order"));
             let day = v_i64(x.get("day"));
-            let id = x.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+            let id = x
+                .get("id")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string();
             if ch > 0 {
                 (ch, sc, ord, day, id)
             } else {
@@ -112,18 +132,38 @@ pub fn timeline_normalize(mut v: Value) -> Value {
     });
     let cur_raw = v.get("current").cloned().unwrap_or(json!({}));
     let mut day = v_i64(cur_raw.get("day"));
-    let mut time = cur_raw.get("time").and_then(Value::as_str).unwrap_or("").to_string();
-    let mut place = cur_raw.get("place").and_then(Value::as_str).unwrap_or("").to_string();
+    let mut time = cur_raw
+        .get("time")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_string();
+    let mut place = cur_raw
+        .get("place")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_string();
     if let Some(la) = last_actual {
         let ld = v_i64(la.get("day"));
         if ld >= day {
             day = ld;
-            time = la.get("time").and_then(Value::as_str).unwrap_or("").to_string();
-            place = la.get("place").and_then(Value::as_str).unwrap_or("").to_string();
+            time = la
+                .get("time")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string();
+            place = la
+                .get("place")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string();
         }
     }
     if day <= 0 {
-        day = events.first().map(|e| v_i64(e.get("day"))).unwrap_or(1).max(1);
+        day = events
+            .first()
+            .map(|e| v_i64(e.get("day")))
+            .unwrap_or(1)
+            .max(1);
     }
     v["events"] = Value::Array(events);
     v["current"] = json!({"day": day, "time": time, "place": place});
@@ -210,7 +250,11 @@ fn ev_line(e: &Value) -> String {
         tag.push_str("[作者锁定] ");
     }
     let loc = if ch > 0 {
-        if sc > 0 { format!("第{}章第{}场", ch, sc) } else { format!("第{}章", ch) }
+        if sc > 0 {
+            format!("第{}章第{}场", ch, sc)
+        } else {
+            format!("第{}章", ch)
+        }
     } else {
         "未绑章".to_string()
     };
@@ -221,10 +265,21 @@ fn ev_line(e: &Value) -> String {
         if time.is_empty() { "" } else { " " },
         time,
         loc,
-        if place.is_empty() { "（地点空）" } else { place },
+        if place.is_empty() {
+            "（地点空）"
+        } else {
+            place
+        },
         if who.is_empty() { "（未写）" } else { &who },
-        { let t = format!("{}{}", tag, event.trim()); t },
-        if scs.is_empty() { String::new() } else { format!("｜状态变化：{}", scs.join("；")) }
+        {
+            let t = format!("{}{}", tag, event.trim());
+            t
+        },
+        if scs.is_empty() {
+            String::new()
+        } else {
+            format!("｜状态变化：{}", scs.join("；"))
+        }
     )
 }
 
@@ -251,8 +306,16 @@ pub fn timeline_block(name: &str, _n: i64) -> String {
 规则：下一章默认从当前故事时间往后推进；正文里的「次日/三天后/一周后」等相对时间必须按当前故事时间换算成绝对故事日；普通叙述不得让故事日倒退；回忆标「【回忆】」不改当前时间；时间穿越/回到过去标「【时间跳转】」并在当前位置记录跳到第几天，之后从该天继续；序章/闪前/未来预告标「【闪前】」，仍记在它出现的章节位置并把故事日写成未来那天，但**不改变当前故事时间**，之后主线可以回到更早的起点继续；旧节点不重排不改写。\n\n",
         story_day_label(cur_day),
         cur_day,
-        if cur_time.is_empty() { String::new() } else { format!(" {}", cur_time) },
-        if cur_place.is_empty() { String::new() } else { format!("｜{}", cur_place) },
+        if cur_time.is_empty() {
+            String::new()
+        } else {
+            format!(" {}", cur_time)
+        },
+        if cur_place.is_empty() {
+            String::new()
+        } else {
+            format!("｜{}", cur_place)
+        },
         lines
     )
 }
@@ -276,12 +339,18 @@ fn parse_scene_no(s: &str) -> i64 {
     let t = s.trim();
     if let Ok(re) = Regex::new(r"第\s*\d+\s*章\s*第?\s*(\d+)\s*场") {
         if let Some(c) = re.captures(t) {
-            return c.get(1).and_then(|m| m.as_str().parse::<i64>().ok()).unwrap_or(0);
+            return c
+                .get(1)
+                .and_then(|m| m.as_str().parse::<i64>().ok())
+                .unwrap_or(0);
         }
     }
     if let Ok(re) = Regex::new(r"第?\s*(\d+)\s*场") {
         if let Some(c) = re.captures(t) {
-            return c.get(1).and_then(|m| m.as_str().parse::<i64>().ok()).unwrap_or(0);
+            return c
+                .get(1)
+                .and_then(|m| m.as_str().parse::<i64>().ok())
+                .unwrap_or(0);
         }
     }
     if !t.is_empty() && t.chars().all(|c| c.is_ascii_digit()) {
@@ -304,11 +373,19 @@ fn split_label(part: &str) -> Option<(String, String)> {
 }
 
 fn parse_timeline_line(ln: &str, chapter: i64, idx: usize) -> Option<Value> {
-    let body = ln.trim().trim_start_matches('-').trim().trim_start_matches('*').trim();
+    let body = ln
+        .trim()
+        .trim_start_matches('-')
+        .trim()
+        .trim_start_matches('*')
+        .trim();
     if body.is_empty() {
         return None;
     }
-    let parts: Vec<&str> = body.split(|c| c == '｜' || c == '|').map(|x| x.trim()).collect();
+    let parts: Vec<&str> = body
+        .split(|c| c == '｜' || c == '|')
+        .map(|x| x.trim())
+        .collect();
     if parts.is_empty() {
         return None;
     }
@@ -322,7 +399,9 @@ fn parse_timeline_line(ln: &str, chapter: i64, idx: usize) -> Option<Value> {
     let mut states_raw = String::new();
     if labeled {
         for part in &parts {
-            let Some((k, v)) = split_label(part) else { continue };
+            let Some((k, v)) = split_label(part) else {
+                continue;
+            };
             match k.as_str() {
                 "故事日" | "日" | "天" | "第几天" => day = parse_day(&v),
                 "时段" | "时间" => time = v,
@@ -418,7 +497,8 @@ fn parse_timeline_line(ln: &str, chapter: i64, idx: usize) -> Option<Value> {
             .trim_start_matches("时间跳转")
             .trim()
             .to_string();
-    } else if event.contains("【回忆】") || event.contains("[回忆]") || event.starts_with("回忆") {
+    } else if event.contains("【回忆】") || event.contains("[回忆]") || event.starts_with("回忆")
+    {
         status = "flashback";
         event = event
             .replace("【回忆】", "")
@@ -480,7 +560,12 @@ pub fn parse_timeline_nodes(text: &str, chapter: i64) -> (Vec<Value>, bool) {
 fn validate_node_fields(nodes: &[Value]) -> Result<(), String> {
     for n in nodes {
         let time = n.get("time").and_then(Value::as_str).unwrap_or("").trim();
-        if time.chars().count() > 14 || time.contains('｜') || time.contains('=') || time.contains('章') || time.contains('场') {
+        if time.chars().count() > 14
+            || time.contains('｜')
+            || time.contains('=')
+            || time.contains('章')
+            || time.contains('场')
+        {
             return Err(format!("时段字段异常（像是把章/场串进来了）：{}", time));
         }
         let scene = v_i64(n.get("scene"));
@@ -494,7 +579,14 @@ fn validate_node_fields(nodes: &[Value]) -> Result<(), String> {
         if let Some(who) = n.get("who").and_then(Value::as_array) {
             for w in who {
                 let s = w.as_str().unwrap_or("").trim();
-                if s.is_empty() || s.chars().count() > 24 || s.contains('｜') || s.contains('=') || s.contains("地点") || s.contains("时间") || s.contains("事件") {
+                if s.is_empty()
+                    || s.chars().count() > 24
+                    || s.contains('｜')
+                    || s.contains('=')
+                    || s.contains("地点")
+                    || s.contains("时间")
+                    || s.contains("事件")
+                {
                     return Err(format!("人物字段异常：{}", s));
                 }
             }
@@ -540,7 +632,10 @@ fn validate_monotonic_nodes(nodes: &[Value], base_day: i64) -> Result<(), String
 }
 
 fn parse_timeline_advance(text: &str) -> Option<i64> {
-    let re = Regex::new(r"时间推进\s*[=＝:：]\s*(?:约|大约|近|将近)?\s*(-?\d+(?:\.\d+)?)\s*(个月|月|年|周|天|日)?").ok()?;
+    let re = Regex::new(
+        r"时间推进\s*[=＝:：]\s*(?:约|大约|近|将近)?\s*(-?\d+(?:\.\d+)?)\s*(个月|月|年|周|天|日)?",
+    )
+    .ok()?;
     let caps = re.captures(text)?;
     let n: f64 = caps.get(1)?.as_str().parse().ok()?;
     let mult = match caps.get(2).map(|m| m.as_str()).unwrap_or("") {
@@ -553,7 +648,9 @@ fn parse_timeline_advance(text: &str) -> Option<i64> {
 }
 
 fn apply_chapter_advance(nodes: &mut [Value], base_day: i64, advance: Option<i64>) {
-    let Some(adv) = advance.map(|x| x.max(0)) else { return };
+    let Some(adv) = advance.map(|x| x.max(0)) else {
+        return;
+    };
     let first_day = nodes
         .iter()
         .find(|n| n.get("status").and_then(Value::as_str).unwrap_or("actual") == "actual")
@@ -587,7 +684,11 @@ pub fn timeline_apply_chapter(name: &str, chapter: i64, body: &str) -> (bool, St
     let tl = timeline_load(name);
     let cur = &tl["current"];
     let base_day = v_i64(cur.get("day")).max(1);
-    let base_time = cur.get("time").and_then(Value::as_str).unwrap_or("").to_string();
+    let base_time = cur
+        .get("time")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_string();
     let existing = {
         let mut all = tl["events"].as_array().cloned().unwrap_or_default();
         all.retain(|e| v_i64(e.get("chapter")) != chapter);
@@ -602,7 +703,11 @@ pub fn timeline_apply_chapter(name: &str, chapter: i64, body: &str) -> (bool, St
     let cur_txt = format!(
         "第{}天 {}｜{}",
         base_day,
-        if base_time.is_empty() { "（时段未写）" } else { &base_time },
+        if base_time.is_empty() {
+            "（时段未写）"
+        } else {
+            &base_time
+        },
         cur["place"].as_str().unwrap_or("")
     );
     let base_q = format!(
@@ -620,7 +725,11 @@ pub fn timeline_apply_chapter(name: &str, chapter: i64, body: &str) -> (bool, St
 【当前故事时间】\n{cur_txt}\n\n\
 【已有时间线（最近节点）】\n{}\n\n\
 【第 {chapter} 章正文】\n{}",
-        if hist.is_empty() { "（暂无）" } else { &hist },
+        if hist.is_empty() {
+            "（暂无）"
+        } else {
+            &hist
+        },
         tchars_local(body, 12000)
     );
     let mut last_err = String::new();
@@ -643,7 +752,10 @@ pub fn timeline_apply_chapter(name: &str, chapter: i64, body: &str) -> (bool, St
             0.2,
         ) {
             Ok(r) => r,
-            Err(e) => { last_err = format!("调用失败：{}", e); continue; }
+            Err(e) => {
+                last_err = format!("调用失败：{}", e);
+                continue;
+            }
         };
         if r.think_only {
             last_err = "只输出了思考块，没有时间线节点".to_string();
@@ -701,13 +813,36 @@ pub fn timeline_apply_chapter(name: &str, chapter: i64, body: &str) -> (bool, St
                     nodes.len(),
                     next["current"]["day"].as_i64().unwrap_or(base_day),
                     next["current"]["time"].as_str().unwrap_or(""),
-                    tchars_local(&nonflash.iter().rev().take(1).map(ev_line).collect::<Vec<_>>().join("；"), 120)
+                    tchars_local(
+                        &nonflash
+                            .iter()
+                            .rev()
+                            .take(1)
+                            .map(ev_line)
+                            .collect::<Vec<_>>()
+                            .join("；"),
+                        120
+                    )
                 ),
             );
         }
-        return (ok, if nodes.is_empty() { "时间线：本章无重要节点".to_string() } else { format!("时间线：{} 条节点", nodes.len()) });
+        return (
+            ok,
+            if nodes.is_empty() {
+                "时间线：本章无重要节点".to_string()
+            } else {
+                format!("时间线：{} 条节点", nodes.len())
+            },
+        );
     }
-    (false, if last_err.is_empty() { "时间线提取失败".to_string() } else { format!("时间线：{}", last_err) })
+    (
+        false,
+        if last_err.is_empty() {
+            "时间线提取失败".to_string()
+        } else {
+            format!("时间线：{}", last_err)
+        },
+    )
 }
 
 fn tchars_local(s: &str, n: usize) -> String {
@@ -722,7 +857,10 @@ fn parse_plan_timeline_nodes(text: &str, allowed: &HashSet<i64>, base_order: i64
         if ln.is_empty() || matches!(ln, "无" | "没有" | "无计划节点") {
             continue;
         }
-        let parts: Vec<&str> = ln.split(|c| c == '｜' || c == '|').map(|x| x.trim()).collect();
+        let parts: Vec<&str> = ln
+            .split(|c| c == '｜' || c == '|')
+            .map(|x| x.trim())
+            .collect();
         let mut chapter = 0i64;
         let mut scene = 0i64;
         let mut day: Option<i64> = None;
@@ -732,10 +870,15 @@ fn parse_plan_timeline_nodes(text: &str, allowed: &HashSet<i64>, base_order: i64
         let mut event = String::new();
         let mut states_raw = String::new();
         for part in &parts {
-            let Some((k, v)) = split_label(part) else { continue };
+            let Some((k, v)) = split_label(part) else {
+                continue;
+            };
             match k.as_str() {
                 "章" | "章节" | "第几章" => {
-                    chapter = num_re.find(&v).and_then(|m| m.as_str().parse::<i64>().ok()).unwrap_or(0)
+                    chapter = num_re
+                        .find(&v)
+                        .and_then(|m| m.as_str().parse::<i64>().ok())
+                        .unwrap_or(0)
                 }
                 "场" | "场次" | "第几场" => scene = parse_scene_no(&v),
                 "故事日" | "日" | "天" | "第几天" => day = parse_day(&v),
@@ -827,7 +970,11 @@ pub fn novel_timeline_plan_sync_from(name: &str, from_no: i64) -> (bool, String)
     novel_timeline_plan_sync_scope(name, None, Some(from_no.max(1)))
 }
 
-fn novel_timeline_plan_sync_scope(name: &str, only: Option<i64>, from: Option<i64>) -> (bool, String) {
+fn novel_timeline_plan_sync_scope(
+    name: &str,
+    only: Option<i64>,
+    from: Option<i64>,
+) -> (bool, String) {
     if cur_port() == 0 {
         return (false, "没有可用的文本模型服务".to_string());
     }
@@ -851,7 +998,11 @@ fn novel_timeline_plan_sync_scope(name: &str, only: Option<i64>, from: Option<i6
         let title = r["title"].as_str().unwrap_or("");
         let events: Vec<String> = r["events"]
             .as_array()
-            .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|x| x.as_str().map(|s| s.to_string()))
+                    .collect()
+            })
             .unwrap_or_default();
         let line = r["line"].as_str().unwrap_or("");
         let plan_line = if events.is_empty() {
@@ -879,13 +1030,26 @@ fn novel_timeline_plan_sync_scope(name: &str, only: Option<i64>, from: Option<i6
             let hint = novel_plan_hint(name, no, Some(&plan_obj)).replace('\n', " ");
             pending.push((
                 no,
-                format!("第{}章（尚未细化章节计划，只有全书分卷规划）｜{}", no, hint.trim()),
+                format!(
+                    "第{}章（尚未细化章节计划，只有全书分卷规划）｜{}",
+                    no,
+                    hint.trim()
+                ),
             ));
         }
     }
     pending.sort_by_key(|(no, _)| *no);
     if pending.is_empty() {
-        return (true, if only.is_some() { "这一章不需要补计划时间线".to_string() } else if from.is_some() { "该卷及后续没有未写章节，时间线不用补计划节点".to_string() } else { "计划里没有未写章节，时间线不用补计划节点".to_string() });
+        return (
+            true,
+            if only.is_some() {
+                "这一章不需要补计划时间线".to_string()
+            } else if from.is_some() {
+                "该卷及后续没有未写章节，时间线不用补计划节点".to_string()
+            } else {
+                "计划里没有未写章节，时间线不用补计划节点".to_string()
+            },
+        );
     }
     let mut total_added = 0usize;
     let base_tl = timeline_load(name);
@@ -916,7 +1080,12 @@ fn novel_timeline_plan_sync_scope(name: &str, only: Option<i64>, from: Option<i6
     }
     let mut order_base = base_tl["events"]
         .as_array()
-        .map(|a| a.iter().filter_map(|e| e.get("order").and_then(Value::as_i64)).max().unwrap_or(0))
+        .map(|a| {
+            a.iter()
+                .filter_map(|e| e.get("order").and_then(Value::as_i64))
+                .max()
+                .unwrap_or(0)
+        })
         .unwrap_or(0);
     for batch in pending.chunks(8) {
         let allowed: HashSet<i64> = batch.iter().map(|(no, _)| *no).collect();
@@ -947,7 +1116,11 @@ fn novel_timeline_plan_sync_scope(name: &str, only: Option<i64>, from: Option<i6
 【当前真实故事时间】\n{cur_txt}\n\n\
 【上一批计划末段】\n{}\n\n\
 【本批未写章节计划】\n{}\n",
-            if last_tail.is_empty() { "（无）" } else { &last_tail },
+            if last_tail.is_empty() {
+                "（无）"
+            } else {
+                &last_tail
+            },
             plan_lines
         );
         let mut last_err = String::new();
@@ -971,14 +1144,20 @@ fn novel_timeline_plan_sync_scope(name: &str, only: Option<i64>, from: Option<i6
                 0.25,
             ) {
                 Ok(r) => r,
-                Err(e) => { last_err = format!("调用失败：{}", e); continue; }
+                Err(e) => {
+                    last_err = format!("调用失败：{}", e);
+                    continue;
+                }
             };
             if r.think_only {
                 last_err = "只输出了思考块，没有计划节点".to_string();
                 continue;
             }
             if r.finish == "length" {
-                last_err = format!("计划时间线输出到上限被截断（finish=length，{} token）", r.tokens);
+                last_err = format!(
+                    "计划时间线输出到上限被截断（finish=length，{} token）",
+                    r.tokens
+                );
                 continue;
             }
             let text = r.text.trim().to_string();
@@ -1002,7 +1181,11 @@ fn novel_timeline_plan_sync_scope(name: &str, only: Option<i64>, from: Option<i6
         if nodes.is_empty() {
             return (
                 false,
-                format!("计划时间线生成失败（第{}章起）：{}", chapters.first().copied().unwrap_or(0), last_err),
+                format!(
+                    "计划时间线生成失败（第{}章起）：{}",
+                    chapters.first().copied().unwrap_or(0),
+                    last_err
+                ),
             );
         }
         let mut tl = timeline_load(name);
@@ -1053,9 +1236,15 @@ fn novel_timeline_plan_sync_scope(name: &str, only: Option<i64>, from: Option<i6
     }
     act_log(
         "小说工坊",
-        &format!("‖ 《{}》计划时间线：已生成 {} 条计划节点", name, total_added),
+        &format!(
+            "‖ 《{}》计划时间线：已生成 {} 条计划节点",
+            name, total_added
+        ),
     );
-    (true, format!("已按计划补齐时间线：{} 条计划节点", total_added))
+    (
+        true,
+        format!("已按计划补齐时间线：{} 条计划节点", total_added),
+    )
 }
 
 /// 从头重建整本书的时间线（导入/重读/手动点重建）；之后按未写章节计划补 [计划] 节点。
@@ -1112,8 +1301,26 @@ pub fn novel_timeline_rebuild(
     let (plan_ok, plan_msg) = novel_timeline_plan_sync(name);
     progress("时间线：已保存", 1.0);
     if okn == 0 {
-        let extra = if plan_msg.is_empty() { String::new() } else { format!("；{}", plan_msg) };
-        return (false, format!("时间线重建没有成功提取任何章节{}{}", if fails.is_empty() { String::new() } else { format!("（{}）", fails.iter().take(2).cloned().collect::<Vec<_>>().join("；")) }, extra));
+        let extra = if plan_msg.is_empty() {
+            String::new()
+        } else {
+            format!("；{}", plan_msg)
+        };
+        return (
+            false,
+            format!(
+                "时间线重建没有成功提取任何章节{}{}",
+                if fails.is_empty() {
+                    String::new()
+                } else {
+                    format!(
+                        "（{}）",
+                        fails.iter().take(2).cloned().collect::<Vec<_>>().join("；")
+                    )
+                },
+                extra
+            ),
+        );
     }
     let plan_note = if plan_msg.is_empty() {
         String::new()
@@ -1126,9 +1333,7 @@ pub fn novel_timeline_rebuild(
         "小说工坊",
         &format!(
             "《{}》时间线重建完成：{} 章处理成功{}",
-            name,
-            okn,
-            plan_note
+            name, okn, plan_note
         ),
     );
     if !plan_ok {
@@ -1146,7 +1351,11 @@ pub fn novel_timeline_rebuild(
         format!(
             "时间线已重建：{} 章处理成功{}{}",
             okn,
-            if fails.is_empty() { String::new() } else { format!("（{} 章失败）", fails.len()) },
+            if fails.is_empty() {
+                String::new()
+            } else {
+                format!("（{} 章失败）", fails.len())
+            },
             plan_note
         ),
     )
@@ -1166,7 +1375,9 @@ mod timeline_tests {
         assert_eq!(nodes[0]["scene"], 2);
         assert_eq!(nodes[0]["who"][1], "李四");
         assert_eq!(nodes[0]["state_changes"][0], "张三：怀疑→放心");
-        let tl = timeline_normalize(json!({"events": [nodes[0].clone(), nodes[1].clone()], "current": {}}));
+        let tl = timeline_normalize(
+            json!({"events": [nodes[0].clone(), nodes[1].clone()], "current": {}}),
+        );
         assert_eq!(tl["events"][0]["day"], 2);
         assert_eq!(tl["current"]["day"], 3);
         assert_eq!(tl["current"]["time"], "下午");
@@ -1207,7 +1418,10 @@ mod timeline_tests {
 
     #[test]
     fn 本章推进天数按现实换算校正节点() {
-        assert_eq!(parse_timeline_advance("时间推进=280\n故事日=第2天｜..."), Some(280));
+        assert_eq!(
+            parse_timeline_advance("时间推进=280\n故事日=第2天｜..."),
+            Some(280)
+        );
         assert_eq!(parse_timeline_advance("时间推进=10个月"), Some(300));
         assert_eq!(parse_timeline_advance("时间推进=约2年"), Some(730));
         assert_eq!(parse_timeline_advance("时间推进=3周"), Some(21));
@@ -1219,7 +1433,10 @@ mod timeline_tests {
         apply_chapter_advance(&mut nodes, 100, Some(280));
         assert_eq!(nodes[0]["day"], 380);
         assert_eq!(nodes[1]["day"], 381);
-        let mut fb = vec![json!({"day": 5, "chapter": 10, "scene": 1, "status": "flashback"}), json!({"day": 2, "chapter": 10, "scene": 2, "status": "actual"})];
+        let mut fb = vec![
+            json!({"day": 5, "chapter": 10, "scene": 1, "status": "flashback"}),
+            json!({"day": 2, "chapter": 10, "scene": 2, "status": "actual"}),
+        ];
         apply_chapter_advance(&mut fb, 10, Some(30));
         assert_eq!(fb[0]["day"], 5);
         assert_eq!(fb[1]["day"], 40);
@@ -1227,7 +1444,10 @@ mod timeline_tests {
 
     #[test]
     fn 序章闪前节点不改主线当前时间() {
-        let (nodes, _) = parse_timeline_nodes("故事日=第100天｜时段=夜里｜场次=1｜地点=战场｜人物=甲｜事件=【闪前】大战｜状态变化=无", 1);
+        let (nodes, _) = parse_timeline_nodes(
+            "故事日=第100天｜时段=夜里｜场次=1｜地点=战场｜人物=甲｜事件=【闪前】大战｜状态变化=无",
+            1,
+        );
         assert_eq!(nodes[0]["status"], "preview");
         assert!(!nodes[0]["event"].as_str().unwrap_or("").contains("闪前"));
         let tl = timeline_normalize(json!({"events": [
@@ -1250,9 +1470,17 @@ mod timeline_tests {
         assert_eq!(tl["events"][1]["day"], 2);
         assert_eq!(tl["events"][1]["status"], "jump");
         assert_eq!(tl["current"]["day"], 2);
-        let (nodes, _) = parse_timeline_nodes("故事日=第2天｜时段=上午｜场次=2｜地点=旧宅｜人物=甲｜事件=【时间跳转】回到过去｜状态变化=无", 10);
+        let (nodes, _) = parse_timeline_nodes(
+            "故事日=第2天｜时段=上午｜场次=2｜地点=旧宅｜人物=甲｜事件=【时间跳转】回到过去｜状态变化=无",
+            10,
+        );
         assert_eq!(nodes[0]["status"], "jump");
-        assert!(!nodes[0]["event"].as_str().unwrap_or("").contains("时间跳转"));
+        assert!(
+            !nodes[0]["event"]
+                .as_str()
+                .unwrap_or("")
+                .contains("时间跳转")
+        );
     }
 
     #[test]
@@ -1261,7 +1489,9 @@ mod timeline_tests {
         let (nodes, _) = parse_timeline_nodes(t, 13);
         assert_eq!(nodes[0]["status"], "flashback");
         assert!(!nodes[0]["event"].as_str().unwrap_or("").contains("回忆"));
-        let tl = timeline_normalize(json!({"events": [json!({"day":4,"time":"傍晚","chapter":12,"event":"前事"}), nodes[0].clone()], "current":{"day":4,"time":"傍晚","place":"家"}}));
+        let tl = timeline_normalize(
+            json!({"events": [json!({"day":4,"time":"傍晚","chapter":12,"event":"前事"}), nodes[0].clone()], "current":{"day":4,"time":"傍晚","place":"家"}}),
+        );
         assert_eq!(tl["current"]["day"], 4);
     }
 }

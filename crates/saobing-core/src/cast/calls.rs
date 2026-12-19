@@ -59,21 +59,48 @@ pub fn novel_cast_fill_calls(
             nm,
             if sx.is_empty() { "？" } else { &sx },
             if kinds.is_empty() { "？" } else { &kinds },
-            if als.is_empty() { "无".to_string() } else { als.join("、") }
+            if als.is_empty() {
+                "无".to_string()
+            } else {
+                als.join("、")
+            }
         ));
     }
     let mut edges_v = arr(&cast, "edges").to_vec();
     let edge_desc: Vec<String> = edges_v
         .iter()
-        .map(|e| format!("{}-{}-{}（aa={}）", s(e, "a"), s(e, "rel"), s(e, "b"), str_arr(e, "aa").join("、")))
+        .map(|e| {
+            format!(
+                "{}-{}-{}（aa={}）",
+                s(e, "a"),
+                s(e, "rel"),
+                s(e, "b"),
+                str_arr(e, "aa").join("、")
+            )
+        })
         .collect();
-    let text = if book_text.chars().count() > 12000 { book_text.chars().take(12000).collect::<String>() } else { book_text.clone() };
+    let text = if book_text.chars().count() > 12000 {
+        book_text.chars().take(12000).collect::<String>()
+    } else {
+        book_text.clone()
+    };
     let q = CALL_FILL_Q
         .replace("__FNAME__", name)
         .replace("__PEOPLE__", &people_desc.join("\n"))
-        .replace("__EDGES__", &if edge_desc.is_empty() { "（无）".to_string() } else { edge_desc.join("\n") })
+        .replace(
+            "__EDGES__",
+            &if edge_desc.is_empty() {
+                "（无）".to_string()
+            } else {
+                edge_desc.join("\n")
+            },
+        )
         .replace("__TEXT__", &text);
-    let opts = novel::ChatOpts { think: Some(false), remote_think: Some(true), ..Default::default() };
+    let opts = novel::ChatOpts {
+        think: Some(false),
+        remote_think: Some(true),
+        ..Default::default()
+    };
     let Ok(r) = novel::chat_opt(port, &q, novel::SYS_PROMPT, 2600, 0.1, model, opts) else {
         return (false, "补称呼：模型调用失败".to_string());
     };
@@ -101,21 +128,34 @@ pub fn novel_cast_fill_calls(
                     if terms.is_empty() {
                         return None;
                     }
-                    Some(format!("{}|{}|{}|{}", ca, cb, terms.join("、"), s(it, "原文")))
+                    Some(format!(
+                        "{}|{}|{}|{}",
+                        ca,
+                        cb,
+                        terms.join("、"),
+                        s(it, "原文")
+                    ))
                 })
                 .collect()
         })
         .unwrap_or_default();
     for raw in lines.iter() {
         let line = raw.trim().trim_matches('`').trim();
-        if line.is_empty() || line == "无" || line.starts_with("```") || line.starts_with("称呼人|") {
+        if line.is_empty() || line == "无" || line.starts_with("```") || line.starts_with("称呼人|")
+        {
             continue;
         }
-        let cols: Vec<String> = line.splitn(4, |c| c == '|' || c == '｜').map(|x| x.trim().to_string()).collect();
+        let cols: Vec<String> = line
+            .splitn(4, |c| c == '|' || c == '｜')
+            .map(|x| x.trim().to_string())
+            .collect();
         if cols.len() < 4 {
             continue;
         }
-        let ca_raw = cols[0].trim_start_matches(|c: char| c.is_ascii_digit() || c == '.' || c == '、' || c == ' ').trim().to_string();
+        let ca_raw = cols[0]
+            .trim_start_matches(|c: char| c.is_ascii_digit() || c == '.' || c == '、' || c == ' ')
+            .trim()
+            .to_string();
         let cb_raw = cols[1].trim().to_string();
         let mut ca = canon.get(&ca_raw).cloned().unwrap_or_default();
         let mut cb = canon.get(&cb_raw).cloned().unwrap_or_default();
@@ -124,7 +164,9 @@ pub fn novel_cast_fill_calls(
             continue;
         }
         let quote = cols[3].trim().to_string();
-        if quote.chars().count() < 4 || (!_cast_cue_ok(&book_text, &quote) && !_cue_loose_ok(&book_text, &quote)) {
+        if quote.chars().count() < 4
+            || (!_cast_cue_ok(&book_text, &quote) && !_cue_loose_ok(&book_text, &quote))
+        {
             skipped.push(format!("{ca}→{cb} 原文依据不是逐字原话"));
             continue;
         }
@@ -147,8 +189,13 @@ pub fn novel_cast_fill_calls(
                 continue;
             }
             if !is_relation_call_word(&t) {
-                let target_has = names_of.get(&cb).map(|v| v.iter().any(|x| x == &t || x.contains(&t) || t.contains(x))).unwrap_or(false);
-                let other_has = names_of.iter().any(|(nm, v)| nm != &cb && v.iter().any(|x| x == &t || x.contains(&t) || t.contains(x)));
+                let target_has = names_of
+                    .get(&cb)
+                    .map(|v| v.iter().any(|x| x == &t || x.contains(&t) || t.contains(x)))
+                    .unwrap_or(false);
+                let other_has = names_of.iter().any(|(nm, v)| {
+                    nm != &cb && v.iter().any(|x| x == &t || x.contains(&t) || t.contains(x))
+                });
                 if other_has && !target_has {
                     skipped.push(format!("{ca}→{cb} 称呼「{t}」是别人的小名，没挂"));
                     continue;
@@ -169,8 +216,13 @@ pub fn novel_cast_fill_calls(
             if t.is_empty() || is_relation_call_word(t) {
                 continue;
             }
-            let target_has = names_of.get(&cb).map(|v| v.iter().any(|x| x == t || x.contains(t) || t.contains(x))).unwrap_or(false);
-            let other_has = names_of.iter().any(|(nm, v)| nm != &cb && v.iter().any(|x| x == t || x.contains(t) || t.contains(x)));
+            let target_has = names_of
+                .get(&cb)
+                .map(|v| v.iter().any(|x| x == t || x.contains(t) || t.contains(x)))
+                .unwrap_or(false);
+            let other_has = names_of.iter().any(|(nm, v)| {
+                nm != &cb && v.iter().any(|x| x == t || x.contains(t) || t.contains(x))
+            });
             if target_has || other_has {
                 continue;
             }
@@ -184,15 +236,22 @@ pub fn novel_cast_fill_calls(
             }
         }
         let owned = |nm: &str, t: &str| -> bool {
-            names_of.get(nm).map(|v| v.iter().any(|x| x == t || x.contains(t) || t.contains(x))).unwrap_or(false)
+            names_of
+                .get(nm)
+                .map(|v| v.iter().any(|x| x == t || x.contains(t) || t.contains(x)))
+                .unwrap_or(false)
         };
         let ca_owns = terms.iter().any(|t| owned(&ca, t));
         let cb_owns = terms.iter().any(|t| owned(&cb, t));
         if ca_owns && !cb_owns {
             std::mem::swap(&mut ca, &mut cb);
         }
-        let idx_fw = edges_v.iter().position(|e| s(e, "a") == ca && s(e, "b") == cb);
-        let idx_rv = edges_v.iter().position(|e| s(e, "a") == cb && s(e, "b") == ca);
+        let idx_fw = edges_v
+            .iter()
+            .position(|e| s(e, "a") == ca && s(e, "b") == cb);
+        let idx_rv = edges_v
+            .iter()
+            .position(|e| s(e, "a") == cb && s(e, "b") == ca);
         let (idx, is_fwd) = if let Some(i) = idx_fw {
             (i, true)
         } else if let Some(i) = idx_rv {
@@ -202,7 +261,11 @@ pub fn novel_cast_fill_calls(
             continue;
         };
         let field = if is_fwd { "aa" } else { "ba" };
-        let target_role = if is_fwd { s(&edges_v[idx], "br") } else { s(&edges_v[idx], "ar") };
+        let target_role = if is_fwd {
+            s(&edges_v[idx], "br")
+        } else {
+            s(&edges_v[idx], "ar")
+        };
         let target_extra: String = ppl
             .iter()
             .find(|p| s(p, "name") == cb)
@@ -230,7 +293,12 @@ pub fn novel_cast_fill_calls(
                 if t.is_empty() || is_relation_call_word(&t) {
                     continue;
                 }
-                let already = names_of.get(&cb).map(|v| v.iter().any(|x| *x == t)).unwrap_or(false) || t == cb || t == ca;
+                let already = names_of
+                    .get(&cb)
+                    .map(|v| v.iter().any(|x| *x == t))
+                    .unwrap_or(false)
+                    || t == cb
+                    || t == ca;
                 if !already {
                     if let Some(p) = ppl.iter_mut().find(|p| s(p, "name") == cb) {
                         let mut als = str_arr(p, "aliases");
@@ -256,12 +324,21 @@ pub fn novel_cast_fill_calls(
                 *tc.entry(t).or_default().entry(a_nm.clone()).or_insert(0) += 1;
             }
         }
-        let all_people: Vec<String> = ppl.iter().map(|p| s(p, "name")).filter(|x| !x.is_empty()).collect();
+        let all_people: Vec<String> = ppl
+            .iter()
+            .map(|p| s(p, "name"))
+            .filter(|x| !x.is_empty())
+            .collect();
         let mut drop_pairs: Vec<(String, String)> = Vec::new();
         for t in tc.keys() {
             let owners: Vec<String> = all_people
                 .iter()
-                .filter(|nm| names_of.get(*nm).map(|v| v.iter().any(|x| x == t)).unwrap_or(false))
+                .filter(|nm| {
+                    names_of
+                        .get(*nm)
+                        .map(|v| v.iter().any(|x| x == t))
+                        .unwrap_or(false)
+                })
                 .cloned()
                 .collect();
             if owners.len() > 1 {
@@ -296,11 +373,13 @@ pub fn novel_cast_fill_calls(
     {
         let b_info: HashMap<String, Vec<String>> = ppl
             .iter()
-            .map(|p| (s(p, "name"), {
-                let mut v = str_arr(p, "aliases");
-                v.extend(str_arr(p, "kinds"));
-                v
-            }))
+            .map(|p| {
+                (s(p, "name"), {
+                    let mut v = str_arr(p, "aliases");
+                    v.extend(str_arr(p, "kinds"));
+                    v
+                })
+            })
             .collect();
         for e in edges_v.iter_mut() {
             let a_nm = s(e, "a");
@@ -314,7 +393,12 @@ pub fn novel_cast_fill_calls(
                     continue;
                 }
                 let t_terms = b_info.get(&target).cloned().unwrap_or_default();
-                let t_has = |t: &str| t == target || t_terms.iter().any(|x| x == t || x.contains(t) || t.contains(x));
+                let t_has = |t: &str| {
+                    t == target
+                        || t_terms
+                            .iter()
+                            .any(|x| x == t || x.contains(t) || t.contains(x))
+                };
                 let target_extra = b_info
                     .get(&target)
                     .map(|v| {
@@ -352,7 +436,9 @@ pub fn novel_cast_fill_calls(
                         return true;
                     }
                     let belongs_other = names_of.iter().any(|(nm, terms)| {
-                        nm != &target && nm != &caller && terms.iter().any(|x| x == t || x.contains(t.as_str()))
+                        nm != &target
+                            && nm != &caller
+                            && terms.iter().any(|x| x == t || x.contains(t.as_str()))
                     });
                     if belongs_other {
                         dropped_aa.push(format!("{caller}→{target}「{t}」"));
@@ -405,18 +491,49 @@ pub fn novel_cast_fill_calls(
     let _ = save(style_root, &a, &cast);
     let mut say = String::new();
     if !added.is_empty() {
-        say = format!("按原文补关系称呼 {} 个（{}）", added.len(), added.join("；"));
+        say = format!(
+            "按原文补关系称呼 {} 个（{}）",
+            added.len(),
+            added.join("；")
+        );
     } else {
         say = "关系称呼：没有新增".to_string();
     }
     if !removed_aliases.is_empty() {
-        say += &format!("；别称里摘掉亲属称呼 {} 个（{}）", removed_aliases.len(), removed_aliases.iter().take(8).cloned().collect::<Vec<_>>().join("、"));
+        say += &format!(
+            "；别称里摘掉亲属称呼 {} 个（{}）",
+            removed_aliases.len(),
+            removed_aliases
+                .iter()
+                .take(8)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join("、")
+        );
     }
     if !dropped_aa.is_empty() {
-        say += &format!("；摘掉挂错人的关系称呼 {} 个（{}）", dropped_aa.len(), dropped_aa.iter().take(5).cloned().collect::<Vec<_>>().join("、"));
+        say += &format!(
+            "；摘掉挂错人的关系称呼 {} 个（{}）",
+            dropped_aa.len(),
+            dropped_aa
+                .iter()
+                .take(5)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join("、")
+        );
     }
     if !skipped.is_empty() {
-        say += &format!("；{} 条没落（{}）", skipped.len(), skipped.iter().take(3).cloned().collect::<Vec<_>>().join("；"));
+        say += &format!(
+            "；{} 条没落（{}）",
+            skipped.len(),
+            skipped
+                .iter()
+                .take(3)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join("；")
+        );
     }
     (true, say)
 }
@@ -438,8 +555,16 @@ pub(super) const REL_VERIFY_Q: &str = "下面给小说人物表、已有关系�
 只输出 JSON，第一个字符就得是 {：{\"结果\":[{\"号\":1,\"对\":true,\"原因\":\"\"}]}，每条都要列；不要解释。\n\n\
 【人物表】\n__PEOPLE__\n\n【已有关系】\n__EDGES__\n\n【待核对关系】\n__PROPS__";
 
-pub(super) fn complete_relations_via_paths(cast: &Value, port: u16, model: &str) -> (Vec<String>, Value) {
-    let people: Vec<String> = arr(cast, "people").iter().map(|p| s(p, "name")).filter(|x| !x.is_empty()).collect();
+pub(super) fn complete_relations_via_paths(
+    cast: &Value,
+    port: u16,
+    model: &str,
+) -> (Vec<String>, Value) {
+    let people: Vec<String> = arr(cast, "people")
+        .iter()
+        .map(|p| s(p, "name"))
+        .filter(|x| !x.is_empty())
+        .collect();
     if people.len() < 2 {
         return (Vec::new(), cast.clone());
     }
@@ -474,11 +599,24 @@ pub(super) fn complete_relations_via_paths(cast: &Value, port: u16, model: &str)
         if a.is_empty() || b.is_empty() {
             continue;
         }
-        let pair = if a <= b { format!("{a}|{b}") } else { format!("{b}|{a}") };
+        let pair = if a <= b {
+            format!("{a}|{b}")
+        } else {
+            format!("{b}|{a}")
+        };
         existing.insert(pair);
         edge_desc.push(format!("{}-{}-{}", a, s(e, "rel"), b));
-        let lab = format!("{}({})-{}->{}({})", a, s(e, "ar"), s(e, "rel"), b, s(e, "br"));
-        adj.entry(a.clone()).or_default().push((b.clone(), lab.clone()));
+        let lab = format!(
+            "{}({})-{}->{}({})",
+            a,
+            s(e, "ar"),
+            s(e, "rel"),
+            b,
+            s(e, "br")
+        );
+        adj.entry(a.clone())
+            .or_default()
+            .push((b.clone(), lab.clone()));
         adj.entry(b.clone()).or_default().push((a.clone(), lab));
     }
     // BFS 找 2~3 跳内还没直接连边的候选对
@@ -502,7 +640,11 @@ pub(super) fn complete_relations_via_paths(cast: &Value, port: u16, model: &str)
                 let mut np = path.clone();
                 np.push(lab.clone());
                 if nxt != *src {
-                    let pair = if src < &nxt { format!("{}|{}", src, nxt) } else { format!("{}|{}", nxt, src) };
+                    let pair = if src < &nxt {
+                        format!("{}|{}", src, nxt)
+                    } else {
+                        format!("{}|{}", nxt, src)
+                    };
                     if !existing.contains(&pair) {
                         let d = np.len();
                         let key = format!("{pair}|{d}");
@@ -520,7 +662,11 @@ pub(super) fn complete_relations_via_paths(cast: &Value, port: u16, model: &str)
     // 只保留每个无序对的最短路径
     let mut picked: HashMap<String, (usize, String, String, Vec<String>)> = HashMap::new();
     for c in cands {
-        let pair = if c.1 < c.2 { format!("{}|{}", c.1, c.2) } else { format!("{}|{}", c.2, c.1) };
+        let pair = if c.1 < c.2 {
+            format!("{}|{}", c.1, c.2)
+        } else {
+            format!("{}|{}", c.2, c.1)
+        };
         if picked.get(&pair).map(|x| x.0 <= c.0).unwrap_or(false) {
             continue;
         }
@@ -539,14 +685,24 @@ pub(super) fn complete_relations_via_paths(cast: &Value, port: u16, model: &str)
     let pairs_txt: Vec<String> = list
         .iter()
         .enumerate()
-        .map(|(i, (_, a, b, path))| format!("{}. {} — {}｜关系链：{}", i + 1, a, b, path.join("；")))
+        .map(|(i, (_, a, b, path))| {
+            format!("{}. {} — {}｜关系链：{}", i + 1, a, b, path.join("；"))
+        })
         .collect();
-    let edge_txt = if edge_desc.is_empty() { "（无）".to_string() } else { edge_desc.join("\n") };
+    let edge_txt = if edge_desc.is_empty() {
+        "（无）".to_string()
+    } else {
+        edge_desc.join("\n")
+    };
     let q = REL_CLOSURE_Q
         .replace("__PEOPLE__", &people_desc.join("\n"))
         .replace("__EDGES__", &edge_txt)
         .replace("__PAIRS__", &pairs_txt.join("\n"));
-    let opts = novel::ChatOpts { think: Some(false), remote_think: Some(true), ..Default::default() };
+    let opts = novel::ChatOpts {
+        think: Some(false),
+        remote_think: Some(true),
+        ..Default::default()
+    };
     let Ok(r) = novel::chat_opt(port, &q, novel::SYS_PROMPT, 2200, 0.1, model, opts) else {
         return (Vec::new(), cast.clone());
     };
@@ -559,7 +715,12 @@ pub(super) fn complete_relations_via_paths(cast: &Value, port: u16, model: &str)
     }
     let mut props: Vec<(String, String, String, String, String, String)> = Vec::new();
     let mut seen_p: HashSet<String> = HashSet::new();
-    for it in d.get("补").and_then(Value::as_array).cloned().unwrap_or_default() {
+    for it in d
+        .get("补")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default()
+    {
         if !it.is_object() {
             continue;
         }
@@ -568,11 +729,18 @@ pub(super) fn complete_relations_via_paths(cast: &Value, port: u16, model: &str)
         if a_nm == b_nm || !people.contains(&a_nm) || !people.contains(&b_nm) {
             continue;
         }
-        let pair = if a_nm <= b_nm { format!("{a_nm}|{b_nm}") } else { format!("{b_nm}|{a_nm}") };
+        let pair = if a_nm <= b_nm {
+            format!("{a_nm}|{b_nm}")
+        } else {
+            format!("{b_nm}|{a_nm}")
+        };
         if existing.contains(&pair) || seen_p.contains(&pair) {
             continue;
         }
-        if !list.iter().any(|(_, x, y, _)| (x == &a_nm && y == &b_nm) || (x == &b_nm && y == &a_nm)) {
+        if !list
+            .iter()
+            .any(|(_, x, y, _)| (x == &a_nm && y == &b_nm) || (x == &b_nm && y == &a_nm))
+        {
             continue;
         }
         let rel: String = s(&it, "关系").trim().chars().take(6).collect();
@@ -598,41 +766,73 @@ pub(super) fn complete_relations_via_paths(cast: &Value, port: u16, model: &str)
     let prop_lines: Vec<String> = props
         .iter()
         .enumerate()
-        .map(|(i, (a, ar, rel, b, br, why))| format!("{}. {}({})-{}-{}({})｜依据：{}", i + 1, a, ar, rel, b, br, why))
+        .map(|(i, (a, ar, rel, b, br, why))| {
+            format!(
+                "{}. {}({})-{}-{}({})｜依据：{}",
+                i + 1,
+                a,
+                ar,
+                rel,
+                b,
+                br,
+                why
+            )
+        })
         .collect();
     let vq = REL_VERIFY_Q
         .replace("__PEOPLE__", &people_desc.join("\n"))
         .replace("__EDGES__", &edge_txt)
         .replace("__PROPS__", &prop_lines.join("\n"));
-    let opts2 = novel::ChatOpts { think: Some(false), remote_think: Some(true), ..Default::default() };
-    let keep: HashSet<usize> = match novel::chat_opt(port, &vq, novel::SYS_PROMPT, 1500, 0.1, model, opts2) {
-        Ok(vr) => {
-            let vd = if vr.think_only { json!({}) } else { parse_loose_json_obj(vr.text.trim()) };
-            let mut set = HashSet::new();
-            for item in vd.get("结果").and_then(Value::as_array).cloned().unwrap_or_default() {
-                let no = item
-                    .get("号")
-                    .and_then(|v| v.as_i64().or_else(|| v.as_str().and_then(|x| x.trim().parse::<i64>().ok())))
-                    .unwrap_or(0);
-                let ok = match item.get("对") {
-                    Some(Value::Bool(b)) => *b,
-                    Some(Value::String(x)) => matches!(x.trim(), "对" | "true" | "是" | "正确"),
-                    _ => false,
-                };
-                if ok && no >= 1 && (no as usize) <= props.len() {
-                    set.insert((no - 1) as usize);
-                }
-            }
-            set
-        }
-        Err(_) => HashSet::new(),
+    let opts2 = novel::ChatOpts {
+        think: Some(false),
+        remote_think: Some(true),
+        ..Default::default()
     };
+    let keep: HashSet<usize> =
+        match novel::chat_opt(port, &vq, novel::SYS_PROMPT, 1500, 0.1, model, opts2) {
+            Ok(vr) => {
+                let vd = if vr.think_only {
+                    json!({})
+                } else {
+                    parse_loose_json_obj(vr.text.trim())
+                };
+                let mut set = HashSet::new();
+                for item in vd
+                    .get("结果")
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .unwrap_or_default()
+                {
+                    let no = item
+                        .get("号")
+                        .and_then(|v| {
+                            v.as_i64()
+                                .or_else(|| v.as_str().and_then(|x| x.trim().parse::<i64>().ok()))
+                        })
+                        .unwrap_or(0);
+                    let ok = match item.get("对") {
+                        Some(Value::Bool(b)) => *b,
+                        Some(Value::String(x)) => matches!(x.trim(), "对" | "true" | "是" | "正确"),
+                        _ => false,
+                    };
+                    if ok && no >= 1 && (no as usize) <= props.len() {
+                        set.insert((no - 1) as usize);
+                    }
+                }
+                set
+            }
+            Err(_) => HashSet::new(),
+        };
     let mut added: Vec<String> = Vec::new();
     for (i, (a_nm, ar, rel, b_nm, br, basis)) in props.into_iter().enumerate() {
         if !keep.contains(&i) {
             continue;
         }
-        let pair = if a_nm <= b_nm { format!("{a_nm}|{b_nm}") } else { format!("{b_nm}|{a_nm}") };
+        let pair = if a_nm <= b_nm {
+            format!("{a_nm}|{b_nm}")
+        } else {
+            format!("{b_nm}|{a_nm}")
+        };
         if existing.contains(&pair) {
             continue;
         }
@@ -650,6 +850,12 @@ pub(super) fn complete_relations_via_paths(cast: &Value, port: u16, model: &str)
     }
     let mut res = cast.as_object().cloned().unwrap_or_default();
     res.insert("edges".into(), Value::Array(edges));
-    (vec![format!("按关系链补关系 {} 条（{}）", added.len(), added.join("；"))], Value::Object(res))
+    (
+        vec![format!(
+            "按关系链补关系 {} 条（{}）",
+            added.len(),
+            added.join("；")
+        )],
+        Value::Object(res),
+    )
 }
-

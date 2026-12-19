@@ -2,9 +2,13 @@
 #![allow(dead_code)]
 use super::*;
 
-pub fn ch_len(s: &str) -> usize { s.chars().count() }
+pub fn ch_len(s: &str) -> usize {
+    s.chars().count()
+}
 
-pub fn first_n(s: &str, n: usize) -> String { s.chars().take(n).collect() }
+pub fn first_n(s: &str, n: usize) -> String {
+    s.chars().take(n).collect()
+}
 
 pub fn last_n(s: &str, n: usize) -> String {
     let c: Vec<char> = s.chars().collect();
@@ -12,9 +16,13 @@ pub fn last_n(s: &str, n: usize) -> String {
     c[start..].iter().collect()
 }
 
-pub fn take_chars(s: &str, n: usize) -> String { s.chars().take(n).collect() }
+pub fn take_chars(s: &str, n: usize) -> String {
+    s.chars().take(n).collect()
+}
 
-pub fn tchars(s: &str, n: usize) -> String { s.chars().take(n).collect() }
+pub fn tchars(s: &str, n: usize) -> String {
+    s.chars().take(n).collect()
+}
 
 pub fn tail_chars(s: &str, n: usize) -> String {
     let v: Vec<char> = s.chars().collect();
@@ -22,17 +30,33 @@ pub fn tail_chars(s: &str, n: usize) -> String {
     v[start..].iter().collect()
 }
 
-pub fn vstr(v: &Value) -> String { v.as_str().unwrap_or("").to_string() }
+pub fn vstr(v: &Value) -> String {
+    v.as_str().unwrap_or("").to_string()
+}
 
-pub fn nws(s: &str) -> usize { s.chars().filter(|c| !c.is_whitespace()).count() }
+pub fn nws(s: &str) -> usize {
+    s.chars().filter(|c| !c.is_whitespace()).count()
+}
 
-pub fn no_ws_len(s: &str) -> usize { nws(s) }
+pub fn no_ws_len(s: &str) -> usize {
+    nws(s)
+}
 
-pub fn squash_ws(s: &str) -> String { s.split_whitespace().collect::<Vec<_>>().join(" ") }
+pub fn squash_ws(s: &str) -> String {
+    s.split_whitespace().collect::<Vec<_>>().join(" ")
+}
 
-pub fn file_name_of(p: &Path) -> String { p.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default() }
+pub fn file_name_of(p: &Path) -> String {
+    p.file_name()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default()
+}
 
-pub fn basename(p: &Path) -> String { p.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default() }
+pub fn basename(p: &Path) -> String {
+    p.file_name()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default()
+}
 
 pub fn relpath(p: &Path, base: &Path) -> String {
     match p.strip_prefix(base) {
@@ -52,16 +76,24 @@ pub fn jstr(v: Option<&Value>) -> String {
 }
 
 pub fn to_i64_val(v: &Value) -> i64 {
-    if let Some(x) = v.as_i64() { x }
-    else if let Some(x) = v.as_u64() { x as i64 }
-    else if let Some(x) = v.as_f64() { x as i64 }
-    else if let Some(s) = v.as_str() { s.trim().parse::<f64>().map(|f| f as i64).unwrap_or(0) }
-    else { 0 }
+    if let Some(x) = v.as_i64() {
+        x
+    } else if let Some(x) = v.as_u64() {
+        x as i64
+    } else if let Some(x) = v.as_f64() {
+        x as i64
+    } else if let Some(s) = v.as_str() {
+        s.trim().parse::<f64>().map(|f| f as i64).unwrap_or(0)
+    } else {
+        0
+    }
 }
 
 pub fn ch_pos(s: &str, byte: usize) -> usize {
     let mut b = byte.min(s.len());
-    while b > 0 && !s.is_char_boundary(b) { b -= 1; }
+    while b > 0 && !s.is_char_boundary(b) {
+        b -= 1;
+    }
     s[..b].chars().count()
 }
 
@@ -103,7 +135,11 @@ pub fn vi(v: &Value) -> i64 {
 
 pub fn vstrs(v: &Value) -> Vec<String> {
     v.as_array()
-        .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
+        .map(|a| {
+            a.iter()
+                .filter_map(|x| x.as_str().map(|s| s.to_string()))
+                .collect()
+        })
         .unwrap_or_default()
 }
 

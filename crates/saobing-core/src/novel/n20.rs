@@ -1,9 +1,9 @@
 //! 小说完结归档：把当前版本以外的历史产物最大压缩进 归档/，并可回档解压还原。
 use super::*;
+use flate2::Compression;
 use flate2::read::GzDecoder;
 use flate2::write::GzEncoder;
-use flate2::Compression;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::fs::File;
 use std::io::{BufReader, Read, Write};
 use std::path::{Component, Path, PathBuf};
@@ -15,7 +15,12 @@ const ARCHIVE_EXT: &str = ".tar.gz";
 const HISTORY_DIRS: [&str; 3] = ["保存点", "回收站", ".写前"];
 
 fn safe_book_name(name: &str) -> Result<(), String> {
-    if name.trim().is_empty() || name.contains('/') || name.contains('\\') || name == "." || name == ".." {
+    if name.trim().is_empty()
+        || name.contains('/')
+        || name.contains('\\')
+        || name == "."
+        || name == ".."
+    {
         return Err(format!("书名不合法：{name}"));
     }
     Ok(())
@@ -46,7 +51,9 @@ fn os_err(e: &std::io::Error) -> String {
 
 fn dir_size(p: &Path) -> u64 {
     let mut total = 0u64;
-    let Ok(rd) = std::fs::read_dir(p) else { return 0 };
+    let Ok(rd) = std::fs::read_dir(p) else {
+        return 0;
+    };
     for e in rd.flatten() {
         let Ok(ft) = e.file_type() else { continue };
         if ft.is_dir() {
@@ -59,7 +66,9 @@ fn dir_size(p: &Path) -> u64 {
 }
 
 fn count_files(p: &Path) -> usize {
-    let Ok(rd) = std::fs::read_dir(p) else { return 0 };
+    let Ok(rd) = std::fs::read_dir(p) else {
+        return 0;
+    };
     let mut n = 0usize;
     for e in rd.flatten() {
         let Ok(ft) = e.file_type() else { continue };
@@ -73,7 +82,9 @@ fn count_files(p: &Path) -> usize {
 }
 
 fn rel_norm(p: &Path, base: &Path) -> Result<String, String> {
-    let r = p.strip_prefix(base).map_err(|_| format!("路径不在作品目录内：{}", p.display()))?;
+    let r = p
+        .strip_prefix(base)
+        .map_err(|_| format!("路径不在作品目录内：{}", p.display()))?;
     let mut parts = Vec::new();
     for c in r.components() {
         match c {
@@ -85,8 +96,13 @@ fn rel_norm(p: &Path, base: &Path) -> Result<String, String> {
     Ok(parts.join("/"))
 }
 
-fn collect_tree(base: &Path, abs: &Path, out: &mut Vec<(String, PathBuf, bool)>) -> Result<(), String> {
-    let md = std::fs::symlink_metadata(abs).map_err(|e| format!("读不了 {}：{}", abs.display(), os_err(&e)))?;
+fn collect_tree(
+    base: &Path,
+    abs: &Path,
+    out: &mut Vec<(String, PathBuf, bool)>,
+) -> Result<(), String> {
+    let md = std::fs::symlink_metadata(abs)
+        .map_err(|e| format!("读不了 {}：{}", abs.display(), os_err(&e)))?;
     if md.is_dir() {
         out.push((rel_norm(abs, base)?, abs.to_path_buf(), true));
         let mut kids: Vec<PathBuf> = std::fs::read_dir(abs)
@@ -104,7 +120,12 @@ fn collect_tree(base: &Path, abs: &Path, out: &mut Vec<(String, PathBuf, bool)>)
     Ok(())
 }
 
-fn collect_bak(base: &Path, dir: &Path, out: &mut Vec<(String, PathBuf, bool)>, skip_history: bool) -> Result<(), String> {
+fn collect_bak(
+    base: &Path,
+    dir: &Path,
+    out: &mut Vec<(String, PathBuf, bool)>,
+    skip_history: bool,
+) -> Result<(), String> {
     let mut kids: Vec<PathBuf> = std::fs::read_dir(dir)
         .map_err(|e| format!("读不了目录 {}：{}", dir.display(), os_err(&e)))?
         .flatten()
@@ -112,8 +133,11 @@ fn collect_bak(base: &Path, dir: &Path, out: &mut Vec<(String, PathBuf, bool)>, 
         .collect();
     kids.sort();
     for p in kids {
-        let Some(fname) = p.file_name().map(|s| s.to_string_lossy().into_owned()) else { continue };
-        let md = std::fs::symlink_metadata(&p).map_err(|e| format!("读不了 {}：{}", p.display(), os_err(&e)))?;
+        let Some(fname) = p.file_name().map(|s| s.to_string_lossy().into_owned()) else {
+            continue;
+        };
+        let md = std::fs::symlink_metadata(&p)
+            .map_err(|e| format!("读不了 {}：{}", p.display(), os_err(&e)))?;
         if md.is_dir() {
             if skip_history && HISTORY_DIRS.contains(&fname.as_str()) {
                 continue;
@@ -176,20 +200,35 @@ fn write_padded<W: Write>(w: &mut W, data: &[u8]) -> Result<(), String> {
     w.write_all(data).map_err(|e| format!("写归档失败：{e}"))?;
     let rem = data.len() % 512;
     if rem != 0 {
-        w.write_all(&vec![0u8; 512 - rem]).map_err(|e| format!("写归档失败：{e}"))?;
+        w.write_all(&vec![0u8; 512 - rem])
+            .map_err(|e| format!("写归档失败：{e}"))?;
     }
     Ok(())
 }
 
-fn write_entry<W: Write>(w: &mut W, rel: &str, is_dir: bool, data: Option<&[u8]>, mtime: u64) -> Result<(), String> {
-    let name = if is_dir { format!("{rel}/") } else { rel.to_string() };
+fn write_entry<W: Write>(
+    w: &mut W,
+    rel: &str,
+    is_dir: bool,
+    data: Option<&[u8]>,
+    mtime: u64,
+) -> Result<(), String> {
+    let name = if is_dir {
+        format!("{rel}/")
+    } else {
+        rel.to_string()
+    };
     if name.as_bytes().len() > 100 {
         let long = format!("{name}\0");
         let h = tar_header("././@LongLink", long.len() as u64, mtime, b'L');
         w.write_all(&h).map_err(|e| format!("写归档失败：{e}"))?;
         write_padded(w, long.as_bytes())?;
     }
-    let (size, typ) = if is_dir { (0u64, b'5') } else { (data.map(|d| d.len()).unwrap_or(0) as u64, b'0') };
+    let (size, typ) = if is_dir {
+        (0u64, b'5')
+    } else {
+        (data.map(|d| d.len()).unwrap_or(0) as u64, b'0')
+    };
     let h = tar_header(&name, size, mtime, typ);
     w.write_all(&h).map_err(|e| format!("写归档失败：{e}"))?;
     if !is_dir {
@@ -199,7 +238,11 @@ fn write_entry<W: Write>(w: &mut W, rel: &str, is_dir: bool, data: Option<&[u8]>
 }
 
 fn parse_octal(bytes: &[u8]) -> u64 {
-    let s: String = bytes.iter().take_while(|b| **b != 0).map(|b| *b as char).collect();
+    let s: String = bytes
+        .iter()
+        .take_while(|b| **b != 0)
+        .map(|b| *b as char)
+        .collect();
     let s = s.trim();
     u64::from_str_radix(s, 8).unwrap_or(0)
 }
@@ -211,7 +254,9 @@ fn skip_bytes<R: Read>(r: &mut R, size: u64) -> Result<(), String> {
     let mut buf = [0u8; 8192];
     while left > 0 {
         let take = usize::min(left as usize, buf.len());
-        let n = r.read(&mut buf[..take]).map_err(|e| format!("读归档失败：{e}"))?;
+        let n = r
+            .read(&mut buf[..take])
+            .map_err(|e| format!("读归档失败：{e}"))?;
         if n == 0 {
             return Err("归档内容不完整".into());
         }
@@ -223,7 +268,9 @@ fn skip_bytes<R: Read>(r: &mut R, size: u64) -> Result<(), String> {
 fn read_exact_or_err<R: Read>(r: &mut R, buf: &mut [u8]) -> Result<(), String> {
     let mut off = 0usize;
     while off < buf.len() {
-        let n = r.read(&mut buf[off..]).map_err(|e| format!("读归档失败：{e}"))?;
+        let n = r
+            .read(&mut buf[off..])
+            .map_err(|e| format!("读归档失败：{e}"))?;
         if n == 0 {
             return Err("归档内容不完整".into());
         }
@@ -232,9 +279,14 @@ fn read_exact_or_err<R: Read>(r: &mut R, buf: &mut [u8]) -> Result<(), String> {
     Ok(())
 }
 
-fn next_entry<R: Read>(r: &mut R, pending_name: &mut Option<String>) -> Result<Option<(String, u64, u8)>, String> {
+fn next_entry<R: Read>(
+    r: &mut R,
+    pending_name: &mut Option<String>,
+) -> Result<Option<(String, u64, u8)>, String> {
     loop {
-        let Some((name, size, typ)) = read_tar_entry_raw(r)? else { return Ok(None) };
+        let Some((name, size, typ)) = read_tar_entry_raw(r)? else {
+            return Ok(None);
+        };
         if typ == b'L' {
             let mut data = vec![0u8; size as usize];
             read_exact_or_err(r, &mut data)?;
@@ -243,7 +295,11 @@ fn next_entry<R: Read>(r: &mut R, pending_name: &mut Option<String>) -> Result<O
                 let mut junk = vec![0u8; pad];
                 read_exact_or_err(r, &mut junk)?;
             }
-            *pending_name = Some(String::from_utf8_lossy(&data).trim_end_matches('\0').to_string());
+            *pending_name = Some(
+                String::from_utf8_lossy(&data)
+                    .trim_end_matches('\0')
+                    .to_string(),
+            );
             continue;
         }
         let name = pending_name.take().unwrap_or(name);
@@ -255,7 +311,9 @@ fn read_tar_entry_raw<R: Read>(r: &mut R) -> Result<Option<(String, u64, u8)>, S
     let mut h = [0u8; 512];
     let mut got = 0usize;
     while got < 512 {
-        let n = r.read(&mut h[got..]).map_err(|e| format!("读归档失败：{e}"))?;
+        let n = r
+            .read(&mut h[got..])
+            .map_err(|e| format!("读归档失败：{e}"))?;
         if n == 0 {
             if got == 0 {
                 return Ok(None);
@@ -287,7 +345,8 @@ fn read_manifest_from_archive(path: &Path) -> Result<Value, String> {
             }
             let mut data = vec![0u8; size as usize];
             read_exact_or_err(&mut dec, &mut data)?;
-            let v: Value = serde_json::from_slice(&data).map_err(|e| format!("归档清单损坏：{e}"))?;
+            let v: Value =
+                serde_json::from_slice(&data).map_err(|e| format!("归档清单损坏：{e}"))?;
             return Ok(v);
         }
         skip_bytes(&mut dec, size)?;
@@ -355,7 +414,10 @@ fn archive_book_at(root: &Path, name: &str) -> (bool, String) {
         return (false, format!("没有《{name}》这本书"));
     }
     if is_archived_at(root, name) {
-        return (false, format!("《{name}》已经归档了；先在归档列表回档再操作"));
+        return (
+            false,
+            format!("《{name}》已经归档了；先在归档列表回档再操作"),
+        );
     }
     let mut items: Vec<(String, PathBuf, bool)> = Vec::new();
     for dir in HISTORY_DIRS {
@@ -373,11 +435,15 @@ fn archive_book_at(root: &Path, name: &str) -> (bool, String) {
     if root_trash.is_dir() {
         if let Ok(rd) = std::fs::read_dir(&root_trash) {
             let prefix = format!("{name}.");
-            let mut kids: Vec<PathBuf> = rd.flatten().map(|e| e.path()).filter(|p| {
-                p.file_name()
-                    .map(|s| s.to_string_lossy().starts_with(&prefix))
-                    .unwrap_or(false)
-            }).collect();
+            let mut kids: Vec<PathBuf> = rd
+                .flatten()
+                .map(|e| e.path())
+                .filter(|p| {
+                    p.file_name()
+                        .map(|s| s.to_string_lossy().starts_with(&prefix))
+                        .unwrap_or(false)
+                })
+                .collect();
             kids.sort();
             for p in kids {
                 if let Err(e) = collect_tree(root, &p, &mut items) {
@@ -405,7 +471,10 @@ fn archive_book_at(root: &Path, name: &str) -> (bool, String) {
         final_path = ar.join(format!("{name}.{created}-{k}{ARCHIVE_EXT}"));
         k += 1;
     }
-    let id = final_path.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+    let id = final_path
+        .file_name()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default();
     let tmp = ar.join(format!(".{id}.tmp"));
     let manifest = json!({
         "book": name,
@@ -424,14 +493,22 @@ fn archive_book_at(root: &Path, name: &str) -> (bool, String) {
             if *is_dir {
                 write_entry(&mut enc, rel, true, None, now_ts())?;
             } else {
-                let md = std::fs::metadata(abs).map_err(|e| format!("读不了 {}：{e}", abs.display()))?;
-                let data = std::fs::read(abs).map_err(|e| format!("读不了 {}：{e}", abs.display()))?;
-                let mt = md.modified().ok().and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map(|t| t.as_secs()).unwrap_or(0);
+                let md =
+                    std::fs::metadata(abs).map_err(|e| format!("读不了 {}：{e}", abs.display()))?;
+                let data =
+                    std::fs::read(abs).map_err(|e| format!("读不了 {}：{e}", abs.display()))?;
+                let mt = md
+                    .modified()
+                    .ok()
+                    .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+                    .map(|t| t.as_secs())
+                    .unwrap_or(0);
                 write_entry(&mut enc, rel, false, Some(&data), mt)?;
             }
         }
         let end = [0u8; 1024];
-        enc.write_all(&end).map_err(|e| format!("写归档结尾失败：{e}"))?;
+        enc.write_all(&end)
+            .map_err(|e| format!("写归档结尾失败：{e}"))?;
         let f = enc.finish().map_err(|e| format!("收尾归档失败：{e}"))?;
         f.sync_all().ok();
         Ok(())
@@ -461,7 +538,10 @@ fn archive_book_at(root: &Path, name: &str) -> (bool, String) {
             if e.kind() == std::io::ErrorKind::NotFound {
                 continue;
             }
-            return (false, format!("归档包已生成，但清理旧文件失败（{rel}）：{e}"));
+            return (
+                false,
+                format!("归档包已生成，但清理旧文件失败（{rel}）：{e}"),
+            );
         }
     }
     let marker = marker_path(root, name);
@@ -478,7 +558,13 @@ fn archive_book_at(root: &Path, name: &str) -> (bool, String) {
     if let Err(e) = store::write_json(&marker, &mv) {
         return (false, format!("归档包已生成，但写入归档标记失败：{e}"));
     }
-    act_log("小说工坊", &format!("《{name}》归档收官 → {id}（清理 {} 个历史文件，{} → {} 字节）", files, original_bytes, compressed));
+    act_log(
+        "小说工坊",
+        &format!(
+            "《{name}》归档收官 → {id}（清理 {} 个历史文件，{} → {} 字节）",
+            files, original_bytes, compressed
+        ),
+    );
     (
         true,
         format!(
@@ -497,7 +583,9 @@ pub fn novel_archive_book(name: &str) -> (bool, String) {
 
 pub fn novel_archive_list_at(root: &Path) -> Vec<Value> {
     let ar = archive_root(root);
-    let Ok(rd) = std::fs::read_dir(&ar) else { return Vec::new() };
+    let Ok(rd) = std::fs::read_dir(&ar) else {
+        return Vec::new();
+    };
     let mut rows = Vec::new();
     for e in rd.flatten() {
         let p = e.path();
@@ -509,11 +597,25 @@ pub fn novel_archive_list_at(root: &Path) -> Vec<Value> {
             continue;
         }
         let man = read_manifest_from_archive(&p).unwrap_or_else(|_| json!({}));
-        let book = man["book"].as_str().filter(|s| !s.is_empty()).map(|s| s.to_string()).unwrap_or_else(|| {
-            id.trim_end_matches(ARCHIVE_EXT).split('.').next().unwrap_or("").to_string()
-        });
+        let book = man["book"]
+            .as_str()
+            .filter(|s| !s.is_empty())
+            .map(|s| s.to_string())
+            .unwrap_or_else(|| {
+                id.trim_end_matches(ARCHIVE_EXT)
+                    .split('.')
+                    .next()
+                    .unwrap_or("")
+                    .to_string()
+            });
         let bytes = e.metadata().map(|m| m.len()).unwrap_or(0);
-        let mt = e.metadata().ok().and_then(|m| m.modified().ok()).and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map(|t| t.as_secs()).unwrap_or(0);
+        let mt = e
+            .metadata()
+            .ok()
+            .and_then(|m| m.modified().ok())
+            .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+            .map(|t| t.as_secs())
+            .unwrap_or(0);
         rows.push(json!({
             "id": id,
             "name": book,
@@ -620,10 +722,19 @@ fn restore_archive_at(root: &Path, id: &str) -> (bool, String) {
     }
     let _ = std::fs::remove_file(marker_path(root, &book));
     let _ = std::fs::remove_file(&p);
-    act_log("小说工坊", &format!("《{book}》回档解压 {id}（{} 个文件、{} 个目录）", files, dirs));
+    act_log(
+        "小说工坊",
+        &format!(
+            "《{book}》回档解压 {id}（{} 个文件、{} 个目录）",
+            files, dirs
+        ),
+    );
     (
         true,
-        format!("《{book}》已回档解压：{} 个文件、{} 个目录放回原位，归档锁定已解除", files, dirs),
+        format!(
+            "《{book}》已回档解压：{} 个文件、{} 个目录放回原位，归档锁定已解除",
+            files, dirs
+        ),
     )
 }
 
@@ -659,14 +770,33 @@ mod tests {
         std::fs::create_dir_all(book.join("保存点").join("t1").join("章节")).unwrap();
         std::fs::create_dir_all(book.join("回收站").join("修改前")).unwrap();
         std::fs::create_dir_all(book.join(".写前").join("第001章")).unwrap();
-        std::fs::create_dir_all(root.join("回收站").join("书甲.20260101-000000").join("章节")).unwrap();
+        std::fs::create_dir_all(
+            root.join("回收站")
+                .join("书甲.20260101-000000")
+                .join("章节"),
+        )
+        .unwrap();
         std::fs::write(book.join("章节").join("第001章.md"), "当前版本正文").unwrap();
         std::fs::write(book.join("大纲.md"), "当前大纲").unwrap();
         std::fs::write(book.join("大纲.md.bak"), "旧大纲bak").unwrap();
-        std::fs::write(book.join("保存点").join("t1").join("章节").join("第001章.md"), "旧章").unwrap();
+        std::fs::write(
+            book.join("保存点")
+                .join("t1")
+                .join("章节")
+                .join("第001章.md"),
+            "旧章",
+        )
+        .unwrap();
         std::fs::write(book.join("回收站").join("修改前").join("旧.md"), "回收旧").unwrap();
         std::fs::write(book.join(".写前").join("第001章").join("大纲.md"), "写前旧").unwrap();
-        std::fs::write(root.join("回收站").join("书甲.20260101-000000").join("章节").join("第001章.md"), "根回收旧书").unwrap();
+        std::fs::write(
+            root.join("回收站")
+                .join("书甲.20260101-000000")
+                .join("章节")
+                .join("第001章.md"),
+            "根回收旧书",
+        )
+        .unwrap();
 
         let (ok, msg) = archive_book_at(root, "书甲");
         assert!(ok, "{msg}");
@@ -690,9 +820,30 @@ mod tests {
         assert!(ok2, "{msg2}");
         assert!(!is_archived_at(root, "书甲"));
         assert!(!archive_root(root).join(&id).exists());
-        assert_eq!(std::fs::read_to_string(book.join("保存点").join("t1").join("章节").join("第001章.md")).unwrap(), "旧章");
-        assert_eq!(std::fs::read_to_string(book.join("大纲.md.bak")).unwrap(), "旧大纲bak");
-        assert_eq!(std::fs::read_to_string(root.join("回收站").join("书甲.20260101-000000").join("章节").join("第001章.md")).unwrap(), "根回收旧书");
+        assert_eq!(
+            std::fs::read_to_string(
+                book.join("保存点")
+                    .join("t1")
+                    .join("章节")
+                    .join("第001章.md")
+            )
+            .unwrap(),
+            "旧章"
+        );
+        assert_eq!(
+            std::fs::read_to_string(book.join("大纲.md.bak")).unwrap(),
+            "旧大纲bak"
+        );
+        assert_eq!(
+            std::fs::read_to_string(
+                root.join("回收站")
+                    .join("书甲.20260101-000000")
+                    .join("章节")
+                    .join("第001章.md")
+            )
+            .unwrap(),
+            "根回收旧书"
+        );
     }
 
     #[test]

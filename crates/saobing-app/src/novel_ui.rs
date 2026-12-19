@@ -14,10 +14,15 @@ pub(super) fn novel_view() -> Value {
         let d = root.join(&name);
         let has_cards = ["设定卡.md", "人物状态.md", "前情摘要.md", "故事线.md"]
             .iter()
-            .any(|f| std::fs::metadata(d.join(f)).map(|m| m.len() > 0).unwrap_or(false));
+            .any(|f| {
+                std::fs::metadata(d.join(f))
+                    .map(|m| m.len() > 0)
+                    .unwrap_or(false)
+            });
         let (a, c) = cast::novel_cast_load(&root, &style_root, &name);
         let cast_file = if c.is_some() {
-            a.map(|x| cast::cast_file(&style_root, &x).display().to_string()).unwrap_or_default()
+            a.map(|x| cast::cast_file(&style_root, &x).display().to_string())
+                .unwrap_or_default()
         } else {
             String::new()
         };
@@ -133,7 +138,9 @@ pub(super) fn novel_detail(p: &Value) -> Value {
     let style_root = style_root_of(&paths);
     let (cast_path, cast_val) = cast::novel_cast_load(&root, &style_root, name);
     let cast_file = if cast_val.is_some() {
-        cast_path.map(|x| cast::cast_file(&style_root, &x).display().to_string()).unwrap_or_default()
+        cast_path
+            .map(|x| cast::cast_file(&style_root, &x).display().to_string())
+            .unwrap_or_default()
     } else {
         String::new()
     };
@@ -141,13 +148,22 @@ pub(super) fn novel_detail(p: &Value) -> Value {
         let all = novel::novel_plan_rows(name);
         let total = all.len();
         let lim = novel::NOVEL_PLAN_ROWS_MAX.max(200);
-        let have = chapters.iter().filter_map(|c| c["no"].as_i64()).max().unwrap_or(0);
+        let have = chapters
+            .iter()
+            .filter_map(|c| c["no"].as_i64())
+            .max()
+            .unwrap_or(0);
         let mut start = 0usize;
         if total > lim {
             let next_no = have + 1;
-            start = all.iter().position(|r| r["no"].as_i64().unwrap_or(0) >= next_no).unwrap_or(total.saturating_sub(lim));
+            start = all
+                .iter()
+                .position(|r| r["no"].as_i64().unwrap_or(0) >= next_no)
+                .unwrap_or(total.saturating_sub(lim));
             start = start.saturating_sub(20);
-            if start + lim > total { start = total.saturating_sub(lim); }
+            if start + lim > total {
+                start = total.saturating_sub(lim);
+            }
         }
         json!({"rows": all.into_iter().skip(start).take(lim).collect::<Vec<_>>(), "total": total, "start": start, "limit": lim})
     };
@@ -195,24 +211,44 @@ pub(super) fn novel_sync(p: &Value) -> Value {
     }
     let read_only = matches!(
         op,
-        "plan_health" | "plan_audit" | "snap_list" | "chapter_read" | "export" | "storyboard_view" | "residue" | "style_profile_read" | "requirements_read" | "timeline_get"
+        "plan_health"
+            | "plan_audit"
+            | "snap_list"
+            | "chapter_read"
+            | "export"
+            | "storyboard_view"
+            | "residue"
+            | "style_profile_read"
+            | "requirements_read"
+            | "timeline_get"
     );
     if !read_only && !name.is_empty() && novel::is_archived(name) {
-        return fail(format!("《{name}》已归档收官；先在「归档列表」里回档解压后再操作"));
+        return fail(format!(
+            "《{name}》已归档收官；先在「归档列表」里回档解压后再操作"
+        ));
     }
     match op {
-        "set_genre" => from_pair(novel::novel_set_genre(name, p["genre"].as_str().unwrap_or(""))),
+        "set_genre" => from_pair(novel::novel_set_genre(
+            name,
+            p["genre"].as_str().unwrap_or(""),
+        )),
         "plan_health" => {
             let (items, note) = novel::novel_plan_health(name);
             json!({"ok": true, "items": items, "msg": note})
         }
         "timeline_get" => json!({"ok": true, "timeline": novel::timeline_load(name)}),
-        "timeline_save" => from_pair(novel::timeline_save(name, p.get("timeline").unwrap_or(&json!({})))),
+        "timeline_save" => from_pair(novel::timeline_save(
+            name,
+            p.get("timeline").unwrap_or(&json!({})),
+        )),
         "plan_text_save" => {
             let r0 = novel::novel_plan_set_text(name, p["text"].as_str().unwrap_or(""));
             from_pair(with_plan_timeline(name, r0))
         }
-        "blueprint_save" => from_pair(novel::novel_blueprint_save(name, p["text"].as_str().unwrap_or(""))),
+        "blueprint_save" => from_pair(novel::novel_blueprint_save(
+            name,
+            p["text"].as_str().unwrap_or(""),
+        )),
         "plan_full_save" => {
             let total = p["total"].as_u64().unwrap_or(0);
             let ending = p["ending"].as_str().unwrap_or("");
@@ -259,25 +295,50 @@ pub(super) fn novel_sync(p: &Value) -> Value {
         }
         "snap_list" => json!({"ok": true, "rows": novel::novel_snap_list(name)}),
         "snap_save" => {
-            let (o, m, ts) = novel::novel_snap_save(name, p["label"].as_str().unwrap_or("手动"), p["title"].as_str().unwrap_or(""));
+            let (o, m, ts) = novel::novel_snap_save(
+                name,
+                p["label"].as_str().unwrap_or("手动"),
+                p["title"].as_str().unwrap_or(""),
+            );
             json!({"ok": o, "msg": m, "ts": ts})
         }
-        "snap_restore" => from_pair(novel::novel_snap_restore(name, p["ts"].as_str().unwrap_or(""), p["backup"].as_bool().unwrap_or(false))),
-        "snap_delete" => from_pair(novel::novel_snap_delete(name, p["ts"].as_str().unwrap_or(""), p["hard"].as_bool().unwrap_or(false))),
+        "snap_restore" => from_pair(novel::novel_snap_restore(
+            name,
+            p["ts"].as_str().unwrap_or(""),
+            p["backup"].as_bool().unwrap_or(false),
+        )),
+        "snap_delete" => from_pair(novel::novel_snap_delete(
+            name,
+            p["ts"].as_str().unwrap_or(""),
+            p["hard"].as_bool().unwrap_or(false),
+        )),
         "delete_book" => {
             let hard = p["hard"].as_bool().unwrap_or(false);
             let drop_cast = p["drop_cast"].as_bool();
             let cast_msg = novel::novel_cast_on_delete(name, hard, drop_cast);
             let (o, m) = novel::novel_delete(name, hard);
-            let msg = if cast_msg.is_empty() { m } else { format!("{}\n{}", m, cast_msg) };
+            let msg = if cast_msg.is_empty() {
+                m
+            } else {
+                format!("{}\n{}", m, cast_msg)
+            };
             from_pair((o, msg))
         }
-        "chapter_delete" => from_pair(novel::novel_delete_chapter(name, &PathBuf::from(p["path"].as_str().unwrap_or("")), p["hard"].as_bool().unwrap_or(false))),
+        "chapter_delete" => from_pair(novel::novel_delete_chapter(
+            name,
+            &PathBuf::from(p["path"].as_str().unwrap_or("")),
+            p["hard"].as_bool().unwrap_or(false),
+        )),
         "chapter_read" => {
             let t = novel::read(&PathBuf::from(p["path"].as_str().unwrap_or("")));
             ok(t)
         }
-        "export" => from_pair(novel::novel_export_as(name, p["out"].as_str().unwrap_or(""), p["format"].as_str().unwrap_or("txt"), p["split"].as_bool().unwrap_or(false))),
+        "export" => from_pair(novel::novel_export_as(
+            name,
+            p["out"].as_str().unwrap_or(""),
+            p["format"].as_str().unwrap_or("txt"),
+            p["split"].as_bool().unwrap_or(false),
+        )),
         "storyboard_view" => {
             let no = p["no"].as_i64().unwrap_or(0);
             let sb = novel::_novel_storyboard_find(name, no);
@@ -291,7 +352,16 @@ pub(super) fn novel_sync(p: &Value) -> Value {
         }
         "card_write" => {
             let card = p["card"].as_str().unwrap_or("");
-            let cards = ["设定卡", "人物状态", "大纲", "前情摘要", "故事线", "其他", "开书备注", "伏笔清单"];
+            let cards = [
+                "设定卡",
+                "人物状态",
+                "大纲",
+                "前情摘要",
+                "故事线",
+                "其他",
+                "开书备注",
+                "伏笔清单",
+            ];
             if !cards.contains(&card) {
                 return fail(format!("不认识的卡名：{card}"));
             }
@@ -330,7 +400,10 @@ pub(super) fn novel_sync(p: &Value) -> Value {
                 let bak_dir = d.join("回收站/修改前");
                 let _ = std::fs::create_dir_all(&bak_dir);
                 let ts = novel::stamp_short();
-                let fname = fp.file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_else(|| "ch.md".into());
+                let fname = fp
+                    .file_name()
+                    .map(|x| x.to_string_lossy().into_owned())
+                    .unwrap_or_else(|| "ch.md".into());
                 let _ = std::fs::copy(&fp, bak_dir.join(format!("{fname}.{ts}.md")));
             }
             match novel::write(&fp, p["text"].as_str().unwrap_or("")) {
@@ -339,15 +412,19 @@ pub(super) fn novel_sync(p: &Value) -> Value {
             }
         }
         "style_profile_read" => ok(novel::novel_style_text(name)),
-        "style_profile_write" => match novel::novel_style_save_text(name, p["text"].as_str().unwrap_or("")) {
-            Ok(_) => ok("文笔和文风已保存"),
-            Err(e) => fail(e),
-        },
+        "style_profile_write" => {
+            match novel::novel_style_save_text(name, p["text"].as_str().unwrap_or("")) {
+                Ok(_) => ok("文笔和文风已保存"),
+                Err(e) => fail(e),
+            }
+        }
         "requirements_read" => ok(novel::novel_requirements_read(name)),
-        "requirements_write" => match novel::novel_requirements_save(name, p["text"].as_str().unwrap_or("")) {
-            Ok(msg) => ok(msg),
-            Err(e) => fail(e),
-        },
+        "requirements_write" => {
+            match novel::novel_requirements_save(name, p["text"].as_str().unwrap_or("")) {
+                Ok(msg) => ok(msg),
+                Err(e) => fail(e),
+            }
+        }
         "plan_put_line" => {
             let no = p["no"].as_i64().unwrap_or(0);
             let r0 = novel::novel_plan_put_line(name, no, p["line"].as_str().unwrap_or(""));
@@ -357,15 +434,21 @@ pub(super) fn novel_sync(p: &Value) -> Value {
     }
 }
 
-
 pub(super) fn ask_blueprint(name: &str, draft: &str, idea: &str) -> Option<String> {
-    match ask_ui("blueprint", json!({"name": name, "draft": draft, "idea": idea, "tpl": novel::NOVEL_BLUEPRINT_TEMPLATE})) {
+    match ask_ui(
+        "blueprint",
+        json!({"name": name, "draft": draft, "idea": idea, "tpl": novel::NOVEL_BLUEPRINT_TEMPLATE}),
+    ) {
         Some(v) => {
             if v["cancel"].as_bool().unwrap_or(false) {
                 None
             } else {
                 let t = v["text"].as_str().unwrap_or("").trim();
-                Some(if t.is_empty() { draft.to_string() } else { t.to_string() })
+                Some(if t.is_empty() {
+                    draft.to_string()
+                } else {
+                    t.to_string()
+                })
             }
         }
         None => None,
@@ -415,7 +498,11 @@ pub(super) fn with_plan_timeline_one(name: &str, no: i64, res: (bool, String)) -
     }
 }
 
-pub(super) fn with_plan_timeline_from(name: &str, res: (bool, String), from_no: i64) -> (bool, String) {
+pub(super) fn with_plan_timeline_from(
+    name: &str,
+    res: (bool, String),
+    from_no: i64,
+) -> (bool, String) {
     if !res.0 {
         return res;
     }
@@ -431,9 +518,15 @@ pub(super) fn novel_job(p: &Value) -> Value {
     let kind = p["kind"].as_str().unwrap_or("").to_string();
     let name = p["name"].as_str().unwrap_or("").to_string();
     let a = p.get("args").cloned().unwrap_or_else(|| json!({}));
-    let guard_name = if !name.is_empty() { name.clone() } else { a["name"].as_str().unwrap_or("").to_string() };
+    let guard_name = if !name.is_empty() {
+        name.clone()
+    } else {
+        a["name"].as_str().unwrap_or("").to_string()
+    };
     if !guard_name.is_empty() && novel::is_archived(&guard_name) {
-        return fail(format!("《{guard_name}》已归档收官；先在「归档列表」里回档解压后再操作"));
+        return fail(format!(
+            "《{guard_name}》已归档收官；先在「归档列表」里回档解压后再操作"
+        ));
     }
     if let Err(e) = job_begin(&format!("novel:{kind}"), &name) {
         return fail(e);
@@ -443,412 +536,638 @@ pub(super) fn novel_job(p: &Value) -> Value {
     let cleanup_name = name.clone();
     let cleanup_kind = kind2.clone();
     std::thread::spawn(move || {
-        let run = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || -> (bool, String) {
-        let pref_port = a["port"].as_u64().map(|x| x as u16);
-        let svc = pick_text_server(&paths, pref_port);
-        let (port, model, ctx) = svc.unwrap_or((a["port"].as_u64().unwrap_or(0) as u16, a["model"].as_str().unwrap_or("local").to_string(), a["ctx"].as_u64().unwrap_or(16384)));
-        set_env(&paths, port, &model, ctx);
-        let stop = || JOB_CANCEL.load(Ordering::SeqCst);
-        let mut prog = |stage: &str, pct: f64| job_progress(stage, pct);
-        let res: (bool, String) = match kind.as_str() {
-            "create" => {
-                let bp_cb = |draft: &str, idea: &str| ask_blueprint(&name, draft, idea);
-                let plan_total = a["plan_total"].as_u64().filter(|x| *x > 0);
-                let requirements = a["requirements"].as_str().unwrap_or("");
-                let r0 = novel::novel_create(&name, a["genre"].as_str().unwrap_or(""), a["idea"].as_str().unwrap_or(""), plan_total, requirements, &mut prog, Some(&bp_cb));
-                with_plan_timeline(&name, r0)
-            }
-            "write" => {
-                if port == 0 {
-                    (false, "没有可用的文本模型服务：先在模型服务页起一个".into())
-                } else {
-                    let count = a["count"].as_u64().unwrap_or(1).max(1) as usize;
-                    let askq = a["ask"].as_bool().unwrap_or(false);
-                    let words = a["words"].as_u64().unwrap_or(4000);
-                    let user_hint = a["hint"].as_str().unwrap_or("").to_string();
-                    let style_ref = a["style_ref"].as_bool().unwrap_or(true);
-                    let first_note = a["note"].as_str().unwrap_or("").to_string();
-                    let is_remote = novel::srv_info(port).engine == "remote";
-                    let meter_key = format!("write|{}", if is_remote { "remote" } else { "local" });
-                    let mut meter = progress::StageMeter::load(&paths.data_dir, &meter_key, WRITE_PROGRESS_PLAN, 0.0, 1.0);
-                    let pmax = novel::novel_plan(&name)["planned_max"].as_i64().unwrap_or(0);
-                    let mut msgs: Vec<String> = Vec::new();
-                    let mut done = 0usize;
-                    let mut failed = false;
-                    for i in 0..count {
-                        if stop() {
-                            break;
-                        }
-                        let cur = novel::novel_context(&name)["next_no"].as_i64().unwrap_or(1);
-                        if pmax > 0 && cur > pmax {
-                            msgs.push(format!("计划只排到第 {pmax} 章，后面的没写"));
-                            break;
-                        }
-                        let def_note = if i == 0 { first_note.clone() } else { String::new() };
-                        let note = if i == 0 && !first_note.trim().is_empty() {
-                            first_note.clone()
+        let run = std::panic::catch_unwind(std::panic::AssertUnwindSafe(
+            move || -> (bool, String) {
+                let pref_port = a["port"].as_u64().map(|x| x as u16);
+                let svc = pick_text_server(&paths, pref_port);
+                let (port, model, ctx) = svc.unwrap_or((
+                    a["port"].as_u64().unwrap_or(0) as u16,
+                    a["model"].as_str().unwrap_or("local").to_string(),
+                    a["ctx"].as_u64().unwrap_or(16384),
+                ));
+                set_env(&paths, port, &model, ctx);
+                let stop = || JOB_CANCEL.load(Ordering::SeqCst);
+                let mut prog = |stage: &str, pct: f64| job_progress(stage, pct);
+                let res: (bool, String) = match kind.as_str() {
+                    "create" => {
+                        let bp_cb = |draft: &str, idea: &str| ask_blueprint(&name, draft, idea);
+                        let plan_total = a["plan_total"].as_u64().filter(|x| *x > 0);
+                        let requirements = a["requirements"].as_str().unwrap_or("");
+                        let r0 = novel::novel_create(
+                            &name,
+                            a["genre"].as_str().unwrap_or(""),
+                            a["idea"].as_str().unwrap_or(""),
+                            plan_total,
+                            requirements,
+                            &mut prog,
+                            Some(&bp_cb),
+                        );
+                        with_plan_timeline(&name, r0)
+                    }
+                    "write" => {
+                        if port == 0 {
+                            (false, "没有可用的文本模型服务：先在模型服务页起一个".into())
                         } else {
-                            match ask_ui("note", json!({"no": cur, "default": def_note})) {
-                                Some(v) if !v["cancel"].as_bool().unwrap_or(false) => v["note"].as_str().unwrap_or("").to_string(),
-                                _ => {
-                                    msgs.push(format!("第 {cur} 章的要求没填，这次没写"));
+                            let count = a["count"].as_u64().unwrap_or(1).max(1) as usize;
+                            let askq = a["ask"].as_bool().unwrap_or(false);
+                            let words = a["words"].as_u64().unwrap_or(4000);
+                            let user_hint = a["hint"].as_str().unwrap_or("").to_string();
+                            let style_ref = a["style_ref"].as_bool().unwrap_or(true);
+                            let first_note = a["note"].as_str().unwrap_or("").to_string();
+                            let is_remote = novel::srv_info(port).engine == "remote";
+                            let meter_key =
+                                format!("write|{}", if is_remote { "remote" } else { "local" });
+                            let mut meter = progress::StageMeter::load(
+                                &paths.data_dir,
+                                &meter_key,
+                                WRITE_PROGRESS_PLAN,
+                                0.0,
+                                1.0,
+                            );
+                            let pmax = novel::novel_plan(&name)["planned_max"]
+                                .as_i64()
+                                .unwrap_or(0);
+                            let mut msgs: Vec<String> = Vec::new();
+                            let mut done = 0usize;
+                            let mut failed = false;
+                            for i in 0..count {
+                                if stop() {
                                     break;
                                 }
-                            }
-                        };
-                        let ask_cb = |no: i64, qs: &[Value]| -> Vec<Value> {
-                            match ask_ui("ask", json!({"no": no, "qs": qs})) {
-                                Some(v) => v["answers"].as_array().cloned().unwrap_or_default(),
-                                None => vec![Value::Null; qs.len()],
-                            }
-                        };
-                        let confirm_cb = |body: &str, title: &str, why: &str| -> (bool, String) {
-                            match ask_ui("confirm", json!({"title": title, "why": why, "body": body})) {
-                                Some(v) => (v["ok"].as_bool().unwrap_or(false), v["body"].as_str().unwrap_or("").to_string()),
-                                None => (false, String::new()),
-                            }
-                        };
-                        // 修订闭环（CHG-001）：校验没通过时把问题清单摆到界面，回 None＝取消/丢弃本章
-                        let revise_cb = |probs: &[Value]| -> Option<Vec<Value>> {
-                            match ask_ui("revise", json!({"no": cur, "problems": probs})) {
-                                Some(v) => {
-                                    if v["cancel"].as_bool().unwrap_or(false) {
-                                        None
-                                    } else {
-                                        v["answers"].as_array().cloned()
-                                    }
+                                let cur =
+                                    novel::novel_context(&name)["next_no"].as_i64().unwrap_or(1);
+                                if pmax > 0 && cur > pmax {
+                                    msgs.push(format!("计划只排到第 {pmax} 章，后面的没写"));
+                                    break;
                                 }
-                                None => None,
-                            }
-                        };
-                        // 草稿审阅：初稿和问题一起摆到界面，作者可自己改或让模型轻微修改，确认后再写正文
-                        let draft_review_cb = |payload: &Value| -> Option<Value> {
-                            ask_ui("draft", payload.clone())
-                        };
-                        // 界面「写作提示词」只拼进本章要求，不能占内部重试通道 hint（否则写前核对/问答/验收重写全被跳过）
-                        let note = if user_hint.trim().is_empty() {
-                            note
-                        } else if note.trim().is_empty() {
-                            user_hint.clone()
-                        } else {
-                            format!("{}\n\n{}", note, user_hint)
-                        };
-                        meter.set_window(i as f64 / count as f64, 1.0 / count as f64);
-                        {
-                            let (lab, p) = meter.enter("prepare", &format!("第 {}/{} 章：正在写第 {cur} 章…", i + 1, count), 0.0);
-                            job_progress(&lab, p);
-                        }
-                        let ask_opt: Option<&dyn Fn(i64, &[Value]) -> Vec<Value>> = if askq { Some(&ask_cb) } else { None };
-                        let (okw, msg) = {
-                            let mut wprog = |stage: &str, frac: f64| {
-                                let (ph, label) = progress::split_phase(stage);
-                                let (lab, p) = match ph {
-                                    Some(ph) => meter.enter(ph, label, frac),
-                                    None => meter.enter_current(label, frac),
+                                let def_note = if i == 0 {
+                                    first_note.clone()
+                                } else {
+                                    String::new()
                                 };
-                                job_progress(&lab, p);
-                            };
-                            novel::novel_write_chapter(&name, &note, words, &mut wprog, "", style_ref, &stop, Some(&confirm_cb), ask_opt, Some(&revise_cb), Some(&draft_review_cb))
-                        };
-                        if !okw {
-                            msgs.push(msg);
-                            failed = true;
-                            break;
+                                let note = if i == 0 && !first_note.trim().is_empty() {
+                                    first_note.clone()
+                                } else {
+                                    match ask_ui("note", json!({"no": cur, "default": def_note})) {
+                                        Some(v) if !v["cancel"].as_bool().unwrap_or(false) => {
+                                            v["note"].as_str().unwrap_or("").to_string()
+                                        }
+                                        _ => {
+                                            msgs.push(format!("第 {cur} 章的要求没填，这次没写"));
+                                            break;
+                                        }
+                                    }
+                                };
+                                let ask_cb = |no: i64, qs: &[Value]| -> Vec<Value> {
+                                    match ask_ui("ask", json!({"no": no, "qs": qs})) {
+                                        Some(v) => {
+                                            v["answers"].as_array().cloned().unwrap_or_default()
+                                        }
+                                        None => vec![Value::Null; qs.len()],
+                                    }
+                                };
+                                let confirm_cb =
+                                    |body: &str, title: &str, why: &str| -> (bool, String) {
+                                        match ask_ui(
+                                            "confirm",
+                                            json!({"title": title, "why": why, "body": body}),
+                                        ) {
+                                            Some(v) => (
+                                                v["ok"].as_bool().unwrap_or(false),
+                                                v["body"].as_str().unwrap_or("").to_string(),
+                                            ),
+                                            None => (false, String::new()),
+                                        }
+                                    };
+                                // 修订闭环（CHG-001）：校验没通过时把问题清单摆到界面，回 None＝取消/丢弃本章
+                                let revise_cb = |probs: &[Value]| -> Option<Vec<Value>> {
+                                    match ask_ui("revise", json!({"no": cur, "problems": probs})) {
+                                        Some(v) => {
+                                            if v["cancel"].as_bool().unwrap_or(false) {
+                                                None
+                                            } else {
+                                                v["answers"].as_array().cloned()
+                                            }
+                                        }
+                                        None => None,
+                                    }
+                                };
+                                // 草稿审阅：初稿和问题一起摆到界面，作者可自己改或让模型轻微修改，确认后再写正文
+                                let draft_review_cb = |payload: &Value| -> Option<Value> {
+                                    ask_ui("draft", payload.clone())
+                                };
+                                // 界面「写作提示词」只拼进本章要求，不能占内部重试通道 hint（否则写前核对/问答/验收重写全被跳过）
+                                let note = if user_hint.trim().is_empty() {
+                                    note
+                                } else if note.trim().is_empty() {
+                                    user_hint.clone()
+                                } else {
+                                    format!("{}\n\n{}", note, user_hint)
+                                };
+                                meter.set_window(i as f64 / count as f64, 1.0 / count as f64);
+                                {
+                                    let (lab, p) = meter.enter(
+                                        "prepare",
+                                        &format!("第 {}/{} 章：正在写第 {cur} 章…", i + 1, count),
+                                        0.0,
+                                    );
+                                    job_progress(&lab, p);
+                                }
+                                let ask_opt: Option<&dyn Fn(i64, &[Value]) -> Vec<Value>> =
+                                    if askq { Some(&ask_cb) } else { None };
+                                let (okw, msg) = {
+                                    let mut wprog = |stage: &str, frac: f64| {
+                                        let (ph, label) = progress::split_phase(stage);
+                                        let (lab, p) = match ph {
+                                            Some(ph) => meter.enter(ph, label, frac),
+                                            None => meter.enter_current(label, frac),
+                                        };
+                                        job_progress(&lab, p);
+                                    };
+                                    novel::novel_write_chapter(
+                                        &name,
+                                        &note,
+                                        words,
+                                        &mut wprog,
+                                        "",
+                                        style_ref,
+                                        &stop,
+                                        Some(&confirm_cb),
+                                        ask_opt,
+                                        Some(&revise_cb),
+                                        Some(&draft_review_cb),
+                                    )
+                                };
+                                if !okw {
+                                    msgs.push(msg);
+                                    failed = true;
+                                    break;
+                                }
+                                done += 1;
+                                if stop() {
+                                    break;
+                                }
+                                let (cok, cmsg) = {
+                                    let mut cprog = |st: &str, pc: f64| {
+                                        let (lab, p) = meter.enter("cast", st, pc);
+                                        job_progress(&lab, p);
+                                    };
+                                    cast::novel_cast_update(
+                                        &novel_root_of(&paths),
+                                        &style_root_of(&paths),
+                                        &name,
+                                        Some(port),
+                                        &model,
+                                        ctx,
+                                        None,
+                                        None,
+                                        "写新章",
+                                        &mut cprog,
+                                        &stop,
+                                    )
+                                };
+                                msgs.push(format!(
+                                    "第 {cur} 章：完成{}",
+                                    if cok {
+                                        format!("；人物表：{cmsg}")
+                                    } else {
+                                        format!("；⚠ {cmsg}")
+                                    }
+                                ));
+                            }
+                            meter.finish(&paths.data_dir);
+                            let joined = msgs.join("\n\n");
+                            if failed {
+                                (false, joined)
+                            } else if done == 0 {
+                                (
+                                    false,
+                                    if joined.is_empty() {
+                                        "已中断，没有写成新章".into()
+                                    } else {
+                                        joined
+                                    },
+                                )
+                            } else {
+                                (true, joined)
+                            }
                         }
-                        done += 1;
-                        if stop() {
-                            break;
-                        }
-                        let (cok, cmsg) = {
-                            let mut cprog = |st: &str, pc: f64| {
-                                let (lab, p) = meter.enter("cast", st, pc);
-                                job_progress(&lab, p);
-                            };
-                            cast::novel_cast_update(&novel_root_of(&paths), &style_root_of(&paths), &name, Some(port), &model, ctx, None, None, "写新章", &mut cprog, &stop)
-                        };
-                        msgs.push(format!("第 {cur} 章：完成{}", if cok { format!("；人物表：{cmsg}") } else { format!("；⚠ {cmsg}") }));
                     }
-                    meter.finish(&paths.data_dir);
-                    let joined = msgs.join("\n\n");
-                    if failed {
-                        (false, joined)
-                    } else if done == 0 {
-                        (false, if joined.is_empty() { "已中断，没有写成新章".into() } else { joined })
-                    } else {
-                        (true, joined)
+                    "compress_memory" => {
+                        let cards: Vec<String> = a["cards"]
+                            .as_array()
+                            .map(|arr| {
+                                arr.iter()
+                                    .filter_map(|x| x.as_str().map(|s| s.to_string()))
+                                    .collect()
+                            })
+                            .unwrap_or_default();
+                        novel::novel_compress_memory(&name, &cards, &mut prog)
                     }
-                }
-            }
-            "compress_memory" => {
-                let cards: Vec<String> = a["cards"].as_array().map(|arr| arr.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect()).unwrap_or_default();
-                novel::novel_compress_memory(&name, &cards, &mut prog)
-            }
-            "cast_clean" => {
-                let (okc, msgc) = cast::novel_cast_cleanup(&novel_root_of(&paths), &style_root_of(&paths), &name, port, &model);
-                (okc, msgc)
-            }
-            "cast_calls_fill" => cast::novel_cast_infer_calls(
-                &novel_root_of(&paths),
-                &style_root_of(&paths),
-                &name,
-                port,
-                &model,
-                &mut prog,
-            ),
-            "memory" => {
-                let chs = novel::novel_chapters(&name);
-                match chs.last() {
-                    Some(last) => novel::novel_update_memory(&name, last, &mut prog),
-                    None => (false, "这本还没有正文".into()),
-                }
-            }
-            "rebuild" => novel::novel_rebuild_memory(&name, &mut prog, &stop),
-            "timeline_rebuild" => novel::novel_timeline_rebuild(&name, &mut prog, &stop),
-            "timeline_plan" => novel::novel_timeline_plan_sync(&name),
-            "reread" => novel::novel_model_reread(&name, &mut prog, &stop, None, None, "", None),
-            "plan_extend" => {
-                let r0 = novel::novel_extend_outline(&name, &mut prog);
-                with_plan_timeline(&name, r0)
-            }
-            "plan_align_blueprint" => {
-                let r0 = novel::novel_plan_align_blueprint(&name, &mut prog);
-                with_plan_timeline(&name, r0)
-            }
-            "plan_calibrate" => {
-                let (okc, patches, msg) = novel::novel_calibrate_plan(&name, &mut prog);
-                let r0 = if okc && !patches.is_empty() {
-                    let (n, m2) = novel::novel_calibrate_plan_apply(&name, &patches);
-                    (true, format!("{msg}\n{m2}（应用 {n} 处）"))
-                } else {
-                    (okc, msg)
-                };
-                with_plan_timeline(&name, r0)
-            }
-            "detail_volume" => {
-                let vol = a["vol_idx"].as_i64().unwrap_or(0);
-                let overwrite = a["overwrite"].as_bool().unwrap_or(false);
-                let thicken = a["thicken"].as_bool().unwrap_or(false);
-                let vol_start = novel::novel_plan_volumes(&name)
-                    .get(vol.max(0) as usize)
-                    .and_then(|v| v["start"].as_i64())
-                    .unwrap_or(0);
-                let (okd, data, msg) = novel::novel_detail_volume(&name, vol, overwrite, thicken, &mut prog, None);
-                let r0 = if okd {
-                    if let Some(dv) = &data {
-                        let (n, m2) = novel::novel_detail_volume_apply(&name, Some(dv));
-                        (true, format!("{msg}\n{m2}（应用 {n} 处）"))
-                    } else {
-                        (okd, msg)
+                    "cast_clean" => {
+                        let (okc, msgc) = cast::novel_cast_cleanup(
+                            &novel_root_of(&paths),
+                            &style_root_of(&paths),
+                            &name,
+                            port,
+                            &model,
+                        );
+                        (okc, msgc)
                     }
-                } else {
-                    (okd, msg)
-                };
-                if vol_start > 0 {
-                    with_plan_timeline_from(&name, r0, vol_start)
-                } else {
-                    with_plan_timeline(&name, r0)
-                }
-            }
-            "task_expand" => {
-                let r0 = novel::novel_task_expand(&name, &mut prog);
-                with_plan_timeline(&name, r0)
-            }
-            "task_split" => {
-                let r0 = novel::novel_task_split(&name, &mut prog, None);
-                with_plan_timeline(&name, r0)
-            }
-            "storyboard" => {
-                let no = a["no"].as_i64().unwrap_or(0);
-                let target = a["target"].as_i64().unwrap_or(2000);
-                let force = a["force"].as_bool().unwrap_or(false);
-                let rep = novel::novel_storyboard(&name, no, target, force, a["note"].as_str().unwrap_or(""));
-                let okb = rep.get("ok").and_then(Value::as_bool).unwrap_or(true);
-                let msg = rep.get("msg").and_then(Value::as_str).unwrap_or("").to_string();
-                (okb, msg)
-            }
-            "storyboard_book" => novel::novel_storyboard_decompose_book(&name, &mut prog, &stop, a["only_stale"].as_bool().unwrap_or(true), None),
-            "styleprofile" => {
-                if port == 0 {
-                    (false, "没有可用的文本模型服务：先在模型服务页起一个".into())
-                } else {
-                    let style_cb = |data: &Value| ask_style(&name, data);
-                    novel::novel_style_profile_confirm(&name, &mut prog, Some(&style_cb))
-                }
-            }
-            "fsbackfill" => novel::novel_foreshadow_backfill(&name, a["lo"].as_str().unwrap_or(""), a["hi"].as_str().unwrap_or(""), &mut prog, &stop),
-            "import" => {
-                let path = a["path"].as_str().unwrap_or("");
-                let nm = a["name"].as_str().filter(|s| !s.is_empty());
-                let idea = a["idea"].as_str().unwrap_or("");
-                let bp_cb = |draft: &str, idea2: &str| ask_blueprint(&name, draft, idea2);
-                let style_cb = |data: &Value| ask_style(&name, data);
-                novel::novel_import(
-                    path,
-                    nm,
-                    &mut prog,
-                    &stop,
-                    a["memory"].as_bool().unwrap_or(true),
-                    a["reread"].as_bool().unwrap_or(false),
-                    a["genre"].as_str().unwrap_or(""),
-                    a["cont"].as_bool().unwrap_or(true),
-                    idea,
-                    Some(&bp_cb),
-                    a["styleprofile"].as_bool().unwrap_or(true),
-                    Some(&style_cb),
-                    a["requirements"].as_str().unwrap_or(""),
-                )
-            }
-            "tidy" => {
-                let paths2: Vec<PathBuf> = a["paths"].as_array().map(|arr| arr.iter().filter_map(|x| x.as_str()).map(PathBuf::from).collect()).unwrap_or_default();
-                let workers = a["workers"].as_u64().unwrap_or(2) as usize;
-                novel::novel_tidy_chapters(&name, &paths2, workers, &mut prog, &stop, a["note"].as_str().unwrap_or(""))
-            }
-            "revise_chapter" => {
-                let path = PathBuf::from(a["path"].as_str().unwrap_or(""));
-                let note = a["note"].as_str().unwrap_or("").to_string();
-                let words = a["words"].as_u64().unwrap_or(0);
-                let strip = a["strip"].as_bool().unwrap_or(false);
-                let (okr, msg) = if strip {
-                    novel::novel_clean_then_append(&name, &path, &note, words, &mut prog, true)
-                } else {
-                    novel::novel_revise_chapter(&name, &path, &note, &mut prog, words, a["hint"].as_str().unwrap_or(""), None)
-                };
-                if okr && path.is_file() {
-                    let no = novel::novel_chapter_no(&path).map(|x| x as u64);
-                    let body = novel::read(&path);
-                    let mut cprog = |st: &str, pc: f64| job_progress(st, 0.95 + 0.045 * pc.clamp(0.0, 1.0));
-                    let (cok, cmsg) = cast::novel_cast_update(
+                    "cast_calls_fill" => cast::novel_cast_infer_calls(
                         &novel_root_of(&paths),
                         &style_root_of(&paths),
                         &name,
-                        Some(port),
+                        port,
                         &model,
-                        ctx,
-                        Some(vec![body]),
-                        no,
-                        "改章",
-                        &mut cprog,
-                        &stop,
-                    );
-                    (okr, format!("{msg}\n{}", if cok { format!("人物表：{cmsg}") } else { format!("⚠ {cmsg}") }))
-                } else {
-                    (okr, msg)
-                }
-            }
-            "clean_junk" => {
-                let path = PathBuf::from(a["path"].as_str().unwrap_or(""));
-                let old = novel::read(&path);
-                let (o, cleaned, rep) = novel::novel_clean_junk(&name, &path, &mut prog);
-                if !o {
-                    (false, rep)
-                } else if cleaned.trim() == old.trim() {
-                    (true, rep)
-                } else {
-                    let d = novel::book_dir(&novel_root_of(&paths), &name);
-                    let bak_dir = d.join("回收站/修改前");
-                    let _ = std::fs::create_dir_all(&bak_dir);
-                    let base = path.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
-                    let stem = base.trim_end_matches(".md");
-                    let mut bak = bak_dir.join(format!("{stem}.{}.md", novel::stamp_short()));
-                    let mut k = 2usize;
-                    while bak.exists() {
-                        bak = bak_dir.join(format!("{stem}.{}.{k}.md", novel::stamp_short()));
-                        k += 1;
-                    }
-                    let _ = std::fs::copy(&path, &bak);
-                    match novel::write(&path, &format!("{}\n", cleaned)) {
-                        Ok(_) => (true, format!("{}（改前留底 {}）", rep, bak.display())),
-                        Err(e) => (false, format!("清理完成但写回失败：{e}")),
-                    }
-                }
-            }
-            "revise_card" => novel::novel_revise_card(&name, a["card"].as_str().unwrap_or(""), a["note"].as_str().unwrap_or(""), &mut prog),
-            "revise_cards" => {
-                let cards: Vec<String> = a["cards"].as_array().map(|arr| arr.iter().filter_map(|x| x.as_str()).map(|x| x.to_string()).collect()).unwrap_or_default();
-                novel::novel_revise_cards(&name, &cards, a["note"].as_str().unwrap_or(""), &mut prog)
-            }
-            "expand_whole" => {
-                let no = a["no"].as_i64().unwrap_or(0);
-                let chs = novel::novel_chapters(&name);
-                let pth = chs.iter().find(|p| novel::novel_chapter_no(p) == Some(no)).cloned();
-                match pth {
-                    Some(p) => {
-                        let body = novel::read(&p);
-                        let words = a["words"].as_u64().unwrap_or(4000);
-                        let (okx, msg, _rv) = novel::novel_expand_whole(&name, no, &body, words, "", &mut prog);
-                        (okx, msg)
-                    }
-                    None => (false, format!("没有第 {no} 章")),
-                }
-            }
-            "state_format" => novel::novel_state_upgrade(&name, &mut prog),
-            "plan_ask" => {
-                let no = a["no"].as_i64().unwrap_or(0);
-                let rows = novel::novel_plan_rows(&name);
-                let line = rows
-                    .iter()
-                    .find(|r| r.get("no").and_then(Value::as_i64) == Some(no))
-                    .and_then(|r| r.get("line").and_then(Value::as_str).map(|s| s.to_string()))
-                    .unwrap_or_default();
-                let seed = {
-                    let re = regex_lite_strip_no(&line, no);
-                    re
-                };
-                prog(&format!("正在让模型重排第 {no} 章的任务单…"), 0.2);
-                let (okt, got, secs, why) = novel::novel_task_ask(&name, &[(no, seed, String::new())]);
-                match got.get(&no) {
-                    Some(l) if !l.is_empty() => {
-                        let (ok2, msg) = novel::novel_plan_put_line(&name, no, l);
-                        (ok2, format!("{msg}（{} 秒）：{l}", secs as i64))
-                    }
-                    _ => (
-                        false,
-                        format!("模型这次没排出一张合格的任务单（{} 秒），第 {no} 章那一行原样没动。原因：{}", secs as i64, if why.is_empty() { "没答出来" } else { &why }),
+                        &mut prog,
                     ),
-                }
-            }
-            "write_two" => {
-                let name2 = a["name2"].as_str().unwrap_or("").to_string();
-                if name2.is_empty() || name2 == name {
-                    (false, "要挑两本不同的书".into())
-                } else if port == 0 {
-                    (false, "没有可用的文本模型服务：先在模型服务页起一个".into())
-                } else {
-                    let p1 = paths.clone();
-                    let p2 = paths.clone();
-                    let m1 = model.clone();
-                    let m2 = model.clone();
-                    let n1 = name.clone();
-                    let n2 = name2.clone();
-                    let note = a["note"].as_str().unwrap_or("").to_string();
-                    let note2 = note.clone();
-                    let words = a["words"].as_u64().unwrap_or(4000);
-                    let style_ref = a["style_ref"].as_bool().unwrap_or(true);
-                    let h1 = std::thread::spawn(move || {
-                        set_env(&p1, port, &m1, ctx);
-                        let mut pr = |st: &str, pc: f64| {
-                            let (_, label) = progress::split_phase(st);
-                            job_progress(&label.replace("写下一章", &format!("写《{n1}》")), pc);
+                    "memory" => {
+                        let chs = novel::novel_chapters(&name);
+                        match chs.last() {
+                            Some(last) => novel::novel_update_memory(&name, last, &mut prog),
+                            None => (false, "这本还没有正文".into()),
+                        }
+                    }
+                    "rebuild" => novel::novel_rebuild_memory(&name, &mut prog, &stop),
+                    "timeline_rebuild" => novel::novel_timeline_rebuild(&name, &mut prog, &stop),
+                    "timeline_plan" => novel::novel_timeline_plan_sync(&name),
+                    "reread" => {
+                        novel::novel_model_reread(&name, &mut prog, &stop, None, None, "", None)
+                    }
+                    "plan_extend" => {
+                        let r0 = novel::novel_extend_outline(&name, &mut prog);
+                        with_plan_timeline(&name, r0)
+                    }
+                    "plan_align_blueprint" => {
+                        let r0 = novel::novel_plan_align_blueprint(&name, &mut prog);
+                        with_plan_timeline(&name, r0)
+                    }
+                    "plan_calibrate" => {
+                        let (okc, patches, msg) = novel::novel_calibrate_plan(&name, &mut prog);
+                        let r0 = if okc && !patches.is_empty() {
+                            let (n, m2) = novel::novel_calibrate_plan_apply(&name, &patches);
+                            (true, format!("{msg}\n{m2}（应用 {n} 处）"))
+                        } else {
+                            (okc, msg)
                         };
-                        novel::novel_write_chapter(&n1, &note, words, &mut pr, "", style_ref, &|| JOB_CANCEL.load(Ordering::SeqCst), Some(&|_b: &str, _t: &str, _w: &str| (true, String::new())), None, None, None)
-                    });
-                    let h2 = std::thread::spawn(move || {
-                        set_env(&p2, port, &m2, ctx);
-                        let mut pr = |st: &str, pc: f64| {
-                            let (_, label) = progress::split_phase(st);
-                            job_progress(&label.replace("写下一章", &format!("写《{n2}》")), pc);
+                        with_plan_timeline(&name, r0)
+                    }
+                    "detail_volume" => {
+                        let vol = a["vol_idx"].as_i64().unwrap_or(0);
+                        let overwrite = a["overwrite"].as_bool().unwrap_or(false);
+                        let thicken = a["thicken"].as_bool().unwrap_or(false);
+                        let vol_start = novel::novel_plan_volumes(&name)
+                            .get(vol.max(0) as usize)
+                            .and_then(|v| v["start"].as_i64())
+                            .unwrap_or(0);
+                        let (okd, data, msg) = novel::novel_detail_volume(
+                            &name, vol, overwrite, thicken, &mut prog, None,
+                        );
+                        let r0 = if okd {
+                            if let Some(dv) = &data {
+                                let (n, m2) = novel::novel_detail_volume_apply(&name, Some(dv));
+                                (true, format!("{msg}\n{m2}（应用 {n} 处）"))
+                            } else {
+                                (okd, msg)
+                            }
+                        } else {
+                            (okd, msg)
                         };
-                        novel::novel_write_chapter(&n2, &note2, words, &mut pr, "", style_ref, &|| JOB_CANCEL.load(Ordering::SeqCst), Some(&|_b: &str, _t: &str, _w: &str| (true, String::new())), None, None, None)
-                    });
-                    let r1 = h1.join().unwrap_or((false, "线程异常".into()));
-                    let r2 = h2.join().unwrap_or((false, "线程异常".into()));
-                    (r1.0 && r2.0, format!("《{name}》：{}\n\n《{name2}》：{}", r1.1, r2.1))
-                }
-            }
-            _ => (false, format!("未知小说任务：{kind}")),
-        };
-        res
-        }));
+                        if vol_start > 0 {
+                            with_plan_timeline_from(&name, r0, vol_start)
+                        } else {
+                            with_plan_timeline(&name, r0)
+                        }
+                    }
+                    "task_expand" => {
+                        let r0 = novel::novel_task_expand(&name, &mut prog);
+                        with_plan_timeline(&name, r0)
+                    }
+                    "task_split" => {
+                        let r0 = novel::novel_task_split(&name, &mut prog, None);
+                        with_plan_timeline(&name, r0)
+                    }
+                    "storyboard" => {
+                        let no = a["no"].as_i64().unwrap_or(0);
+                        let target = a["target"].as_i64().unwrap_or(2000);
+                        let force = a["force"].as_bool().unwrap_or(false);
+                        let rep = novel::novel_storyboard(
+                            &name,
+                            no,
+                            target,
+                            force,
+                            a["note"].as_str().unwrap_or(""),
+                        );
+                        let okb = rep.get("ok").and_then(Value::as_bool).unwrap_or(true);
+                        let msg = rep
+                            .get("msg")
+                            .and_then(Value::as_str)
+                            .unwrap_or("")
+                            .to_string();
+                        (okb, msg)
+                    }
+                    "storyboard_book" => novel::novel_storyboard_decompose_book(
+                        &name,
+                        &mut prog,
+                        &stop,
+                        a["only_stale"].as_bool().unwrap_or(true),
+                        None,
+                    ),
+                    "styleprofile" => {
+                        if port == 0 {
+                            (false, "没有可用的文本模型服务：先在模型服务页起一个".into())
+                        } else {
+                            let style_cb = |data: &Value| ask_style(&name, data);
+                            novel::novel_style_profile_confirm(&name, &mut prog, Some(&style_cb))
+                        }
+                    }
+                    "fsbackfill" => novel::novel_foreshadow_backfill(
+                        &name,
+                        a["lo"].as_str().unwrap_or(""),
+                        a["hi"].as_str().unwrap_or(""),
+                        &mut prog,
+                        &stop,
+                    ),
+                    "import" => {
+                        let path = a["path"].as_str().unwrap_or("");
+                        let nm = a["name"].as_str().filter(|s| !s.is_empty());
+                        let idea = a["idea"].as_str().unwrap_or("");
+                        let bp_cb = |draft: &str, idea2: &str| ask_blueprint(&name, draft, idea2);
+                        let style_cb = |data: &Value| ask_style(&name, data);
+                        novel::novel_import(
+                            path,
+                            nm,
+                            &mut prog,
+                            &stop,
+                            a["memory"].as_bool().unwrap_or(true),
+                            a["reread"].as_bool().unwrap_or(false),
+                            a["genre"].as_str().unwrap_or(""),
+                            a["cont"].as_bool().unwrap_or(true),
+                            idea,
+                            Some(&bp_cb),
+                            a["styleprofile"].as_bool().unwrap_or(true),
+                            Some(&style_cb),
+                            a["requirements"].as_str().unwrap_or(""),
+                        )
+                    }
+                    "tidy" => {
+                        let paths2: Vec<PathBuf> = a["paths"]
+                            .as_array()
+                            .map(|arr| {
+                                arr.iter()
+                                    .filter_map(|x| x.as_str())
+                                    .map(PathBuf::from)
+                                    .collect()
+                            })
+                            .unwrap_or_default();
+                        let workers = a["workers"].as_u64().unwrap_or(2) as usize;
+                        novel::novel_tidy_chapters(
+                            &name,
+                            &paths2,
+                            workers,
+                            &mut prog,
+                            &stop,
+                            a["note"].as_str().unwrap_or(""),
+                        )
+                    }
+                    "revise_chapter" => {
+                        let path = PathBuf::from(a["path"].as_str().unwrap_or(""));
+                        let note = a["note"].as_str().unwrap_or("").to_string();
+                        let words = a["words"].as_u64().unwrap_or(0);
+                        let strip = a["strip"].as_bool().unwrap_or(false);
+                        let (okr, msg) = if strip {
+                            novel::novel_clean_then_append(
+                                &name, &path, &note, words, &mut prog, true,
+                            )
+                        } else {
+                            novel::novel_revise_chapter(
+                                &name,
+                                &path,
+                                &note,
+                                &mut prog,
+                                words,
+                                a["hint"].as_str().unwrap_or(""),
+                                None,
+                            )
+                        };
+                        if okr && path.is_file() {
+                            let no = novel::novel_chapter_no(&path).map(|x| x as u64);
+                            let body = novel::read(&path);
+                            let mut cprog = |st: &str, pc: f64| {
+                                job_progress(st, 0.95 + 0.045 * pc.clamp(0.0, 1.0))
+                            };
+                            let (cok, cmsg) = cast::novel_cast_update(
+                                &novel_root_of(&paths),
+                                &style_root_of(&paths),
+                                &name,
+                                Some(port),
+                                &model,
+                                ctx,
+                                Some(vec![body]),
+                                no,
+                                "改章",
+                                &mut cprog,
+                                &stop,
+                            );
+                            (
+                                okr,
+                                format!(
+                                    "{msg}\n{}",
+                                    if cok {
+                                        format!("人物表：{cmsg}")
+                                    } else {
+                                        format!("⚠ {cmsg}")
+                                    }
+                                ),
+                            )
+                        } else {
+                            (okr, msg)
+                        }
+                    }
+                    "clean_junk" => {
+                        let path = PathBuf::from(a["path"].as_str().unwrap_or(""));
+                        let old = novel::read(&path);
+                        let (o, cleaned, rep) = novel::novel_clean_junk(&name, &path, &mut prog);
+                        if !o {
+                            (false, rep)
+                        } else if cleaned.trim() == old.trim() {
+                            (true, rep)
+                        } else {
+                            let d = novel::book_dir(&novel_root_of(&paths), &name);
+                            let bak_dir = d.join("回收站/修改前");
+                            let _ = std::fs::create_dir_all(&bak_dir);
+                            let base = path
+                                .file_name()
+                                .map(|s| s.to_string_lossy().into_owned())
+                                .unwrap_or_default();
+                            let stem = base.trim_end_matches(".md");
+                            let mut bak =
+                                bak_dir.join(format!("{stem}.{}.md", novel::stamp_short()));
+                            let mut k = 2usize;
+                            while bak.exists() {
+                                bak =
+                                    bak_dir.join(format!("{stem}.{}.{k}.md", novel::stamp_short()));
+                                k += 1;
+                            }
+                            let _ = std::fs::copy(&path, &bak);
+                            match novel::write(&path, &format!("{}\n", cleaned)) {
+                                Ok(_) => (true, format!("{}（改前留底 {}）", rep, bak.display())),
+                                Err(e) => (false, format!("清理完成但写回失败：{e}")),
+                            }
+                        }
+                    }
+                    "revise_card" => novel::novel_revise_card(
+                        &name,
+                        a["card"].as_str().unwrap_or(""),
+                        a["note"].as_str().unwrap_or(""),
+                        &mut prog,
+                    ),
+                    "revise_cards" => {
+                        let cards: Vec<String> = a["cards"]
+                            .as_array()
+                            .map(|arr| {
+                                arr.iter()
+                                    .filter_map(|x| x.as_str())
+                                    .map(|x| x.to_string())
+                                    .collect()
+                            })
+                            .unwrap_or_default();
+                        novel::novel_revise_cards(
+                            &name,
+                            &cards,
+                            a["note"].as_str().unwrap_or(""),
+                            &mut prog,
+                        )
+                    }
+                    "expand_whole" => {
+                        let no = a["no"].as_i64().unwrap_or(0);
+                        let chs = novel::novel_chapters(&name);
+                        let pth = chs
+                            .iter()
+                            .find(|p| novel::novel_chapter_no(p) == Some(no))
+                            .cloned();
+                        match pth {
+                            Some(p) => {
+                                let body = novel::read(&p);
+                                let words = a["words"].as_u64().unwrap_or(4000);
+                                let (okx, msg, _rv) = novel::novel_expand_whole(
+                                    &name, no, &body, words, "", &mut prog,
+                                );
+                                (okx, msg)
+                            }
+                            None => (false, format!("没有第 {no} 章")),
+                        }
+                    }
+                    "state_format" => novel::novel_state_upgrade(&name, &mut prog),
+                    "plan_ask" => {
+                        let no = a["no"].as_i64().unwrap_or(0);
+                        let rows = novel::novel_plan_rows(&name);
+                        let line = rows
+                            .iter()
+                            .find(|r| r.get("no").and_then(Value::as_i64) == Some(no))
+                            .and_then(|r| {
+                                r.get("line").and_then(Value::as_str).map(|s| s.to_string())
+                            })
+                            .unwrap_or_default();
+                        let seed = {
+                            let re = regex_lite_strip_no(&line, no);
+                            re
+                        };
+                        prog(&format!("正在让模型重排第 {no} 章的任务单…"), 0.2);
+                        let (okt, got, secs, why) =
+                            novel::novel_task_ask(&name, &[(no, seed, String::new())]);
+                        match got.get(&no) {
+                            Some(l) if !l.is_empty() => {
+                                let (ok2, msg) = novel::novel_plan_put_line(&name, no, l);
+                                (ok2, format!("{msg}（{} 秒）：{l}", secs as i64))
+                            }
+                            _ => (
+                                false,
+                                format!(
+                                    "模型这次没排出一张合格的任务单（{} 秒），第 {no} 章那一行原样没动。原因：{}",
+                                    secs as i64,
+                                    if why.is_empty() { "没答出来" } else { &why }
+                                ),
+                            ),
+                        }
+                    }
+                    "write_two" => {
+                        let name2 = a["name2"].as_str().unwrap_or("").to_string();
+                        if name2.is_empty() || name2 == name {
+                            (false, "要挑两本不同的书".into())
+                        } else if port == 0 {
+                            (false, "没有可用的文本模型服务：先在模型服务页起一个".into())
+                        } else {
+                            let p1 = paths.clone();
+                            let p2 = paths.clone();
+                            let m1 = model.clone();
+                            let m2 = model.clone();
+                            let n1 = name.clone();
+                            let n2 = name2.clone();
+                            let note = a["note"].as_str().unwrap_or("").to_string();
+                            let note2 = note.clone();
+                            let words = a["words"].as_u64().unwrap_or(4000);
+                            let style_ref = a["style_ref"].as_bool().unwrap_or(true);
+                            let h1 = std::thread::spawn(move || {
+                                set_env(&p1, port, &m1, ctx);
+                                let mut pr = |st: &str, pc: f64| {
+                                    let (_, label) = progress::split_phase(st);
+                                    job_progress(
+                                        &label.replace("写下一章", &format!("写《{n1}》")),
+                                        pc,
+                                    );
+                                };
+                                novel::novel_write_chapter(
+                                    &n1,
+                                    &note,
+                                    words,
+                                    &mut pr,
+                                    "",
+                                    style_ref,
+                                    &|| JOB_CANCEL.load(Ordering::SeqCst),
+                                    Some(&|_b: &str, _t: &str, _w: &str| (true, String::new())),
+                                    None,
+                                    None,
+                                    None,
+                                )
+                            });
+                            let h2 = std::thread::spawn(move || {
+                                set_env(&p2, port, &m2, ctx);
+                                let mut pr = |st: &str, pc: f64| {
+                                    let (_, label) = progress::split_phase(st);
+                                    job_progress(
+                                        &label.replace("写下一章", &format!("写《{n2}》")),
+                                        pc,
+                                    );
+                                };
+                                novel::novel_write_chapter(
+                                    &n2,
+                                    &note2,
+                                    words,
+                                    &mut pr,
+                                    "",
+                                    style_ref,
+                                    &|| JOB_CANCEL.load(Ordering::SeqCst),
+                                    Some(&|_b: &str, _t: &str, _w: &str| (true, String::new())),
+                                    None,
+                                    None,
+                                    None,
+                                )
+                            });
+                            let r1 = h1.join().unwrap_or((false, "线程异常".into()));
+                            let r2 = h2.join().unwrap_or((false, "线程异常".into()));
+                            (
+                                r1.0 && r2.0,
+                                format!("《{name}》：{}\n\n《{name2}》：{}", r1.1, r2.1),
+                            )
+                        }
+                    }
+                    _ => (false, format!("未知小说任务：{kind}")),
+                };
+                res
+            },
+        ));
         let mut res = match run {
             Ok(r) => r,
             Err(e) => (false, format!("任务内部出错，已中断：{}", panic_text(e))),
@@ -874,4 +1193,3 @@ pub(super) fn novel_job(p: &Value) -> Value {
     });
     ok("已开始")
 }
-

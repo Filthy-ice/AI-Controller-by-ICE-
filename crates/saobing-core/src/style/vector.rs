@@ -27,7 +27,11 @@ pub fn embed_alive() -> bool {
 /// 旧版 `style_vec_head`：编哪一份是量出来的——标签＋"好在"＋正文，只编正文会漏掉
 /// 「药物控制洗脑」这类查询（正文里没有那几个字）。
 pub fn vec_head(tags: &[String], why: &str, text: &str) -> String {
-    let t: Vec<&str> = tags.iter().map(|s| s.as_str()).filter(|s| !s.is_empty()).collect();
+    let t: Vec<&str> = tags
+        .iter()
+        .map(|s| s.as_str())
+        .filter(|s| !s.is_empty())
+        .collect();
     format!("{}。好在：{}。{}", t.join(" ｜ "), why, text)
 }
 
@@ -35,22 +39,33 @@ pub fn vec_head(tags: &[String], why: &str, text: &str) -> String {
 /// 由调用方把"这次没算向量"说出口（静默降级是要返工的）。
 pub fn embed(text: &str) -> Option<Vec<f32>> {
     let body = serde_json::json!({ "input": [text] });
-    let (code, resp) = srv::http_post(8089, "/v1/embeddings", &body, EMBED_TIMEOUT_SECS * 1000).ok()?;
+    let (code, resp) =
+        srv::http_post(8089, "/v1/embeddings", &body, EMBED_TIMEOUT_SECS * 1000).ok()?;
     if code != 200 {
         return None;
     }
     let v: Value = serde_json::from_str(&resp).ok()?;
-    let arr = v.get("data")?.as_array()?.first()?.get("embedding")?.as_array()?;
+    let arr = v
+        .get("data")?
+        .as_array()?
+        .first()?
+        .get("embedding")?
+        .as_array()?;
     if arr.len() <= 8 {
         return None;
     }
-    Some(arr.iter().map(|x| x.as_f64().unwrap_or(0.0) as f32).collect())
+    Some(
+        arr.iter()
+            .map(|x| x.as_f64().unwrap_or(0.0) as f32)
+            .collect(),
+    )
 }
 
 /// 旧版 `style_vec_put`：一个条目一个文件（1024 个 float32＝4 KB），tmp 写完再 rename。
 /// 分文件是刻意的：几个线程同时提取时不会互相盖。
 pub fn vec_put(root: &Path, eid: &str, vec: &[f32]) -> Result<PathBuf, String> {
-    std::fs::create_dir_all(vec_dir(root)).map_err(|e| format!("建 {} 失败：{e}", vec_dir(root).display()))?;
+    std::fs::create_dir_all(vec_dir(root))
+        .map_err(|e| format!("建 {} 失败：{e}", vec_dir(root).display()))?;
     let p = vec_dir(root).join(format!("{eid}.f32"));
     let tmp = p.with_extension("f32.tmp");
     let mut bytes = Vec::with_capacity(vec.len() * 4);
@@ -73,7 +88,10 @@ pub fn vec_matrix(root: &Path) -> HashMap<String, Vec<f32>> {
         if p.extension().map(|x| x != "f32").unwrap_or(true) {
             continue;
         }
-        let id = p.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+        let id = p
+            .file_stem()
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_default();
         let Ok(raw) = std::fs::read(&p) else { continue };
         if raw.len() < 4 {
             continue;

@@ -8,7 +8,7 @@ use crate::scan;
 use crate::store::{self, ServiceRecord};
 use regex::Regex;
 use serde::Serialize;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::net::{Ipv4Addr, SocketAddr, TcpStream};
@@ -17,13 +17,13 @@ use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 mod engines;
-mod process;
 mod feasibility;
 mod lifecycle;
+mod process;
 pub use engines::*;
-pub use process::*;
 pub use feasibility::*;
 pub use lifecycle::*;
+pub use process::*;
 
 #[cfg(test)]
 mod tests {
@@ -75,7 +75,10 @@ mod tests {
         std::fs::write(new.join("koboldcpp_default.so"), b"").unwrap();
         let st = kobold_state_at(&home);
         assert!(st.installed);
-        assert_eq!(st.ver, "1.123", "1.123 要排在 1.9 前面，且新目录没有 cublas 就报无");
+        assert_eq!(
+            st.ver, "1.123",
+            "1.123 要排在 1.9 前面，且新目录没有 cublas 就报无"
+        );
         assert!(!st.cuda);
         // 只有源码（没有 .so）不算装好
         let src_only = tmp("kobold-src");
@@ -111,7 +114,11 @@ mod tests {
         let ad = home.join(".config/autostart");
         std::fs::create_dir_all(&ad).unwrap();
         std::fs::write(ad.join("a.desktop"), "[Desktop Entry]\nExec=other\n").unwrap();
-        std::fs::write(ad.join("b.desktop"), "[Desktop Entry]\nExec=/usr/bin/linux-wallpaper -f x\n").unwrap();
+        std::fs::write(
+            ad.join("b.desktop"),
+            "[Desktop Entry]\nExec=/usr/bin/linux-wallpaper -f x\n",
+        )
+        .unwrap();
         let (p, exec) = wallpaper_desktop(&home).unwrap();
         assert!(p.ends_with("b.desktop"));
         assert_eq!(exec, "/usr/bin/linux-wallpaper -f x");
@@ -151,7 +158,8 @@ mod tests {
         std::fs::write(&model, b"x").unwrap();
         let inst = home.join(".local/share/strata/install");
         std::fs::create_dir_all(&inst).unwrap();
-        let other = json!({"custom_source": home.join("other.strata").display().to_string(), "port": 1});
+        let other =
+            json!({"custom_source": home.join("other.strata").display().to_string(), "port": 1});
         std::fs::write(inst.join("a.json"), other.to_string()).unwrap();
         let mine = json!({
             "custom_source": model.display().to_string(),
@@ -217,9 +225,16 @@ pub struct Tenant {
 }
 
 pub fn gpu_tenants() -> Vec<Tenant> {
-    let exe = if cfg!(windows) { "nvidia-smi.exe" } else { "nvidia-smi" };
+    let exe = if cfg!(windows) {
+        "nvidia-smi.exe"
+    } else {
+        "nvidia-smi"
+    };
     let Ok(o) = Command::new(exe)
-        .args(["--query-compute-apps=pid,process_name,used_memory", "--format=csv,noheader,nounits"])
+        .args([
+            "--query-compute-apps=pid,process_name,used_memory",
+            "--format=csv,noheader,nounits",
+        ])
         .output()
     else {
         return Vec::new();
@@ -240,7 +255,11 @@ pub fn gpu_tenants() -> Vec<Tenant> {
 }
 
 pub fn process_vram_mib(pid: u32) -> u64 {
-    gpu_tenants().iter().filter(|t| t.pid == pid).map(|t| t.mib).sum()
+    gpu_tenants()
+        .iter()
+        .filter(|t| t.pid == pid)
+        .map(|t| t.mib)
+        .sum()
 }
 
 // ---------------------------------------------------------------- 兼容入口（fetch/install 用）
@@ -271,7 +290,12 @@ pub fn kobold() -> Option<KoboldInfo> {
         .file_name()
         .map(|n| n.to_string_lossy().replace("koboldcpp-", ""))
         .unwrap_or_default();
-    Some(KoboldInfo { ver, cuda: dir.join("koboldcpp_cublas.so").is_file(), dir, py })
+    Some(KoboldInfo {
+        ver,
+        cuda: dir.join("koboldcpp_cublas.so").is_file(),
+        dir,
+        py,
+    })
 }
 
 /// 兼容旧 `srv::stop_graceful(pid)`：SIGTERM → 最多 6 秒 → SIGKILL。

@@ -196,8 +196,16 @@ pub fn kobold_bin_at(home: &Path) -> String {
         })
         .unwrap_or_default();
     dirs.sort_by(|a, b| {
-        let ka = ver_key(&a.file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default());
-        let kb = ver_key(&b.file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default());
+        let ka = ver_key(
+            &a.file_name()
+                .map(|x| x.to_string_lossy().into_owned())
+                .unwrap_or_default(),
+        );
+        let kb = ver_key(
+            &b.file_name()
+                .map(|x| x.to_string_lossy().into_owned())
+                .unwrap_or_default(),
+        );
         kb.cmp(&ka)
     });
     cands.extend(dirs);
@@ -224,7 +232,10 @@ pub fn kobold_state_at(home: &Path) -> KoboldState {
     if py.is_empty() {
         return KoboldState::default();
     }
-    let dir = Path::new(&py).parent().map(|p| p.to_path_buf()).unwrap_or_default();
+    let dir = Path::new(&py)
+        .parent()
+        .map(|p| p.to_path_buf())
+        .unwrap_or_default();
     let ver = dir
         .file_name()
         .map(|n| n.to_string_lossy().replace("koboldcpp-", ""))
@@ -274,10 +285,16 @@ pub fn strata_state_at(home: &Path) -> StrataState {
     if bin.exists() {
         if let Some(out) = run_capture_timeout(&bin, &["--version"], 5) {
             let re = Regex::new(r"strata\s+(\S+)").unwrap();
-            ver = re.captures(&out).map(|c| c[1].to_string()).unwrap_or_default();
+            ver = re
+                .captures(&out)
+                .map(|c| c[1].to_string())
+                .unwrap_or_default();
         }
     }
-    let st = StrataState { installed: !ver.is_empty(), ver };
+    let st = StrataState {
+        installed: !ver.is_empty(),
+        ver,
+    };
     *cache.lock().unwrap() = Some((Instant::now(), st.clone()));
     st
 }
@@ -315,4 +332,3 @@ pub(super) fn run_capture_timeout(bin: &Path, args: &[&str], timeout_secs: u64) 
     }
     Some(String::from_utf8_lossy(&buf).into_owned())
 }
-

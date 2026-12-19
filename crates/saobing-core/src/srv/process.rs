@@ -28,7 +28,9 @@ pub(super) fn proc_cmdline(pid: u32) -> Option<String> {
 }
 
 pub(super) fn proc_numeric_pids() -> Vec<u32> {
-    let Ok(rd) = std::fs::read_dir("/proc") else { return Vec::new() };
+    let Ok(rd) = std::fs::read_dir("/proc") else {
+        return Vec::new();
+    };
     let mut out: Vec<u32> = rd
         .flatten()
         .filter_map(|e| e.file_name().to_string_lossy().parse::<u32>().ok())
@@ -49,7 +51,12 @@ pub(super) fn ppid_of(pid: u32) -> Option<u32> {
 
 pub(super) fn send_sig(pid: u32, hard: bool) {
     let sig = if hard { "-KILL" } else { "-TERM" };
-    let _ = Command::new("kill").arg(sig).arg(pid.to_string()).stdout(Stdio::null()).stderr(Stdio::null()).status();
+    let _ = Command::new("kill")
+        .arg(sig)
+        .arg(pid.to_string())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
 }
 
 /// 旧版 `wallpaper_pids`：cmdline 含 linux-wallpaper 的进程（排除自己与父进程）。
@@ -76,11 +83,17 @@ pub fn wallpaper_desktop(home: &Path) -> Option<(PathBuf, String)> {
     let mut files: Vec<PathBuf> = rd
         .flatten()
         .map(|e| e.path())
-        .filter(|p| p.file_name().map(|n| n.to_string_lossy().ends_with(".desktop")).unwrap_or(false))
+        .filter(|p| {
+            p.file_name()
+                .map(|n| n.to_string_lossy().ends_with(".desktop"))
+                .unwrap_or(false)
+        })
         .collect();
     files.sort();
     for p in files {
-        let Ok(txt) = std::fs::read_to_string(&p) else { continue };
+        let Ok(txt) = std::fs::read_to_string(&p) else {
+            continue;
+        };
         for line in txt.lines() {
             if line.starts_with("Exec=") && line.contains(WALLPAPER_MARK) {
                 return Some((p, line[5..].trim().to_string()));
@@ -122,7 +135,8 @@ pub fn wallpaper_restore(home: &Path) -> (bool, String) {
     let Some((path, exec_line)) = wallpaper_desktop(home) else {
         return (
             false,
-            "自启项里没有 Exec 含 linux-wallpaper 的 .desktop，没法自动恢复壁纸（要壁纸请手动起）".to_string(),
+            "自启项里没有 Exec 含 linux-wallpaper 的 .desktop，没法自动恢复壁纸（要壁纸请手动起）"
+                .to_string(),
         );
     };
     let mut c = Command::new("setsid");
@@ -137,14 +151,20 @@ pub fn wallpaper_restore(home: &Path) -> (bool, String) {
         c.process_group(0);
     }
     let _ = c.spawn();
-    let base = path.file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default();
+    let base = path
+        .file_name()
+        .map(|x| x.to_string_lossy().into_owned())
+        .unwrap_or_default();
     for _ in 0..6 {
         std::thread::sleep(Duration::from_millis(500));
         if !wallpaper_pids().is_empty() {
             return (true, format!("壁纸已恢复（{base}）"));
         }
     }
-    (false, format!("壁纸恢复命令跑了但 3 秒内没见到进程（{base}），要壁纸请手动起"))
+    (
+        false,
+        format!("壁纸恢复命令跑了但 3 秒内没见到进程（{base}），要壁纸请手动起"),
+    )
 }
 
 // ---------------------------------------------------------------- ComfyUI 让路
@@ -154,8 +174,15 @@ pub fn comfy_queue() -> (bool, usize) {
     match http_get(8188, "/queue", 3000) {
         Ok((200, body)) => match serde_json::from_str::<Value>(&body) {
             Ok(v) => {
-                let n = v.get("queue_running").and_then(Value::as_array).map(|a| a.len()).unwrap_or(0)
-                    + v.get("queue_pending").and_then(Value::as_array).map(|a| a.len()).unwrap_or(0);
+                let n = v
+                    .get("queue_running")
+                    .and_then(Value::as_array)
+                    .map(|a| a.len())
+                    .unwrap_or(0)
+                    + v.get("queue_pending")
+                        .and_then(Value::as_array)
+                        .map(|a| a.len())
+                        .unwrap_or(0);
                 (true, n)
             }
             Err(_) => (false, 0),
@@ -166,7 +193,8 @@ pub fn comfy_queue() -> (bool, usize) {
 
 /// 旧版 `comfy_pid`：优先 ~/comfy.pid（核对 cmdline＋cwd），失效就扫 /proc 兜底。
 pub fn comfy_pid(home: &Path) -> Option<u32> {
-    let want_cwd = std::fs::canonicalize(home.join("ComfyUI")).unwrap_or_else(|_| home.join("ComfyUI"));
+    let want_cwd =
+        std::fs::canonicalize(home.join("ComfyUI")).unwrap_or_else(|_| home.join("ComfyUI"));
     if let Ok(txt) = std::fs::read_to_string(home.join("comfy.pid")) {
         if let Ok(pid) = txt.trim().parse::<u32>() {
             if let Some(cl) = proc_cmdline(pid) {
@@ -186,7 +214,9 @@ pub fn comfy_pid(home: &Path) -> Option<u32> {
         if pid == me {
             continue;
         }
-        let Some(cl) = proc_cmdline(pid) else { continue };
+        let Some(cl) = proc_cmdline(pid) else {
+            continue;
+        };
         if !cl.contains("main.py") || !cl.contains("ComfyUI") {
             continue;
         }
@@ -251,7 +281,11 @@ pub fn strata_wait_ready(port: u16, timeout_secs: u64) -> (String, f64) {
                 let got = j.get("data").or_else(|| j.get("models"));
                 if let Some(arr) = got.and_then(Value::as_array) {
                     if !arr.is_empty() {
-                        let mid = arr[0].get("id").and_then(Value::as_str).unwrap_or("").to_string();
+                        let mid = arr[0]
+                            .get("id")
+                            .and_then(Value::as_str)
+                            .unwrap_or("")
+                            .to_string();
                         return (mid, t0.elapsed().as_secs_f64());
                     }
                 }
@@ -264,17 +298,25 @@ pub fn strata_wait_ready(port: u16, timeout_secs: u64) -> (String, f64) {
 
 /// 旧版 `_mem_available_mib`：/proc/meminfo 的 MemAvailable（MiB）。
 pub fn mem_available_mib() -> f64 {
-    let Ok(txt) = std::fs::read_to_string("/proc/meminfo") else { return 0.0 };
+    let Ok(txt) = std::fs::read_to_string("/proc/meminfo") else {
+        return 0.0;
+    };
     let re = Regex::new(r"MemAvailable:\s+(\d+)").unwrap();
-    re.captures(&txt).and_then(|c| c[1].parse::<f64>().ok()).map(|n| n / 1024.0).unwrap_or(0.0)
+    re.captures(&txt)
+        .and_then(|c| c[1].parse::<f64>().ok())
+        .map(|n| n / 1024.0)
+        .unwrap_or(0.0)
 }
 
 /// 旧版 `strata_server_pid`：cmdline 含 serve.server（或 serve/server.py）且带 `--port N` 的那颗。
 pub fn strata_server_pid(port: u16) -> Option<u32> {
     let want = format!("--port {port}");
     for pid in proc_numeric_pids() {
-        let Some(cmd) = proc_cmdline(pid) else { continue };
-        if (cmd.contains("serve.server") || cmd.contains("serve/server.py")) && cmd.contains(&want) {
+        let Some(cmd) = proc_cmdline(pid) else {
+            continue;
+        };
+        if (cmd.contains("serve.server") || cmd.contains("serve/server.py")) && cmd.contains(&want)
+        {
             return Some(pid);
         }
     }
@@ -301,15 +343,27 @@ pub fn proc_tree_pids(root: u32) -> Vec<u32> {
 }
 
 pub fn strata_vram_mib(port: u16, mem: &HashMap<u32, u64>) -> u64 {
-    let Some(root) = strata_server_pid(port) else { return 0 };
-    proc_tree_pids(root).iter().map(|p| mem.get(p).copied().unwrap_or(0)).sum()
+    let Some(root) = strata_server_pid(port) else {
+        return 0;
+    };
+    proc_tree_pids(root)
+        .iter()
+        .map(|p| mem.get(p).copied().unwrap_or(0))
+        .sum()
 }
 
 /// 旧版 `compute_apps`：一次 nvidia-smi 拿 pid → MiB。
 pub fn compute_apps() -> HashMap<u32, u64> {
-    let exe = if cfg!(windows) { "nvidia-smi.exe" } else { "nvidia-smi" };
+    let exe = if cfg!(windows) {
+        "nvidia-smi.exe"
+    } else {
+        "nvidia-smi"
+    };
     let Ok(out) = Command::new(exe)
-        .args(["--query-compute-apps=pid,used_memory", "--format=csv,noheader,nounits"])
+        .args([
+            "--query-compute-apps=pid,used_memory",
+            "--format=csv,noheader,nounits",
+        ])
         .output()
     else {
         return HashMap::new();
@@ -321,7 +375,10 @@ pub fn compute_apps() -> HashMap<u32, u64> {
     for ln in String::from_utf8_lossy(&out.stdout).lines() {
         let parts: Vec<&str> = ln.split(',').collect();
         if parts.len() == 2 {
-            if let (Ok(pid), Ok(mib)) = (parts[0].trim().parse::<u32>(), parts[1].trim().parse::<u64>()) {
+            if let (Ok(pid), Ok(mib)) = (
+                parts[0].trim().parse::<u32>(),
+                parts[1].trim().parse::<u64>(),
+            ) {
                 m.insert(pid, mib);
             }
         }
@@ -335,6 +392,8 @@ pub fn tcp_open(port: u16) -> bool {
 }
 
 pub fn gpu_free_mib() -> u64 {
-    crate::gpu::probe_quick().primary().map(|g| g.free_mib()).unwrap_or(0)
+    crate::gpu::probe_quick()
+        .primary()
+        .map(|g| g.free_mib())
+        .unwrap_or(0)
 }
-

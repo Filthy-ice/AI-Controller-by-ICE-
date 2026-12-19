@@ -4,10 +4,10 @@
 use crate::novel::{self, Chat, ChatOpts};
 use crate::paths::Paths;
 use crate::store;
-use ring::aead::{Aad, LessSafeKey, Nonce, UnboundKey, AES_256_GCM};
+use ring::aead::{AES_256_GCM, Aad, LessSafeKey, Nonce, UnboundKey};
 use ring::rand::{SecureRandom, SystemRandom};
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::io::Write;
 use std::process::Command;
 use std::time::Instant;
@@ -93,7 +93,9 @@ pub fn providers() -> Vec<Value> {
 }
 
 fn provider_def(id: &str) -> Option<Value> {
-    providers().into_iter().find(|p| p["id"].as_str() == Some(id))
+    providers()
+        .into_iter()
+        .find(|p| p["id"].as_str() == Some(id))
 }
 
 pub fn provider_name(id: &str) -> String {
@@ -119,11 +121,18 @@ const CATALOG_PROVIDERS: &[(&str, &str)] = &[
 ];
 
 fn catalog_md_key(provider: &str) -> Option<&'static str> {
-    CATALOG_PROVIDERS.iter().find(|(k, _)| *k == provider.trim()).map(|(_, v)| *v)
+    CATALOG_PROVIDERS
+        .iter()
+        .find(|(k, _)| *k == provider.trim())
+        .map(|(_, v)| *v)
 }
 
 fn extract_catalog_rows(full: &Value, md_key: &str) -> Vec<Value> {
-    let models = match full.get(md_key).and_then(|p| p.get("models")).and_then(Value::as_object) {
+    let models = match full
+        .get(md_key)
+        .and_then(|p| p.get("models"))
+        .and_then(Value::as_object)
+    {
         Some(m) => m,
         None => return Vec::new(),
     };
@@ -144,9 +153,17 @@ fn extract_catalog_rows(full: &Value, md_key: &str) -> Vec<Value> {
             continue;
         }
         let name = m.get("name").and_then(Value::as_str).unwrap_or("").trim();
-        let label = if name.is_empty() { id.clone() } else { name.to_string() };
+        let label = if name.is_empty() {
+            id.clone()
+        } else {
+            name.to_string()
+        };
         let mut row = json!({"id": id, "label": label, "catalog": true});
-        if let Some(ctx) = m.get("limit").and_then(|x| x.get("context")).and_then(Value::as_u64) {
+        if let Some(ctx) = m
+            .get("limit")
+            .and_then(|x| x.get("context"))
+            .and_then(Value::as_u64)
+        {
             if ctx > 0 {
                 row["ctx"] = json!(ctx);
             }
@@ -157,7 +174,11 @@ fn extract_catalog_rows(full: &Value, md_key: &str) -> Vec<Value> {
         out.push(row);
     }
     out.sort_by(|a, b| {
-        a["label"].as_str().unwrap_or("").to_lowercase().cmp(&b["label"].as_str().unwrap_or("").to_lowercase())
+        a["label"]
+            .as_str()
+            .unwrap_or("")
+            .to_lowercase()
+            .cmp(&b["label"].as_str().unwrap_or("").to_lowercase())
     });
     out
 }
@@ -167,7 +188,10 @@ static CATALOG_FETCHING: std::sync::atomic::AtomicBool = std::sync::atomic::Atom
 
 fn fallback_catalog(provider: &str) -> Vec<Value> {
     let v: Value = serde_json::from_str(CATALOG_FALLBACK_JSON).unwrap_or_else(|_| json!({}));
-    v.get(provider).and_then(Value::as_array).cloned().unwrap_or_default()
+    v.get(provider)
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default()
 }
 
 fn fetch_catalog_all() -> Result<serde_json::Map<String, Value>, String> {
@@ -222,7 +246,10 @@ pub fn catalog_models(paths: &Paths, provider: &str) -> Result<Vec<Value>, Strin
                     .duration_since(std::time::UNIX_EPOCH)
                     .map(|d| d.as_secs())
                     .unwrap_or(0);
-                let _ = store::write_json(&cache_path, &json!({"fetched_at": now, "providers": providers}));
+                let _ = store::write_json(
+                    &cache_path,
+                    &json!({"fetched_at": now, "providers": providers}),
+                );
             }
             CATALOG_FETCHING.store(false, std::sync::atomic::Ordering::SeqCst);
         });
@@ -264,8 +291,12 @@ fn hex_decode(s: &str) -> Result<Vec<u8>, String> {
     let mut out = Vec::with_capacity(s.len() / 2);
     let bytes = s.as_bytes();
     for i in (0..bytes.len()).step_by(2) {
-        let hi = (bytes[i] as char).to_digit(16).ok_or_else(|| "密文含非法字符".to_string())?;
-        let lo = (bytes[i + 1] as char).to_digit(16).ok_or_else(|| "密文含非法字符".to_string())?;
+        let hi = (bytes[i] as char)
+            .to_digit(16)
+            .ok_or_else(|| "密文含非法字符".to_string())?;
+        let lo = (bytes[i + 1] as char)
+            .to_digit(16)
+            .ok_or_else(|| "密文含非法字符".to_string())?;
         out.push(((hi << 4) | lo) as u8);
     }
     Ok(out)
@@ -288,7 +319,8 @@ fn load_or_create_key(paths: &Paths) -> Result<[u8; 32], String> {
     let _ = std::fs::create_dir_all(&paths.config_dir);
     let rng = SystemRandom::new();
     let mut key = [0u8; 32];
-    rng.fill(&mut key).map_err(|_| "生成随机密钥失败".to_string())?;
+    rng.fill(&mut key)
+        .map_err(|_| "生成随机密钥失败".to_string())?;
     let mut opts = std::fs::OpenOptions::new();
     opts.write(true).create_new(true);
     #[cfg(unix)]
@@ -298,7 +330,8 @@ fn load_or_create_key(paths: &Paths) -> Result<[u8; 32], String> {
     }
     match opts.open(&kp) {
         Ok(mut f) => {
-            f.write_all(&key).map_err(|e| format!("写密钥文件失败：{e}"))?;
+            f.write_all(&key)
+                .map_err(|e| format!("写密钥文件失败：{e}"))?;
             Ok(key)
         }
         Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
@@ -315,14 +348,17 @@ fn load_or_create_key(paths: &Paths) -> Result<[u8; 32], String> {
 }
 
 fn seal_with_key(key_bytes: &[u8; 32], plain: &str) -> Result<String, String> {
-    let unbound = UnboundKey::new(&AES_256_GCM, key_bytes).map_err(|_| "初始化加密失败".to_string())?;
+    let unbound =
+        UnboundKey::new(&AES_256_GCM, key_bytes).map_err(|_| "初始化加密失败".to_string())?;
     let key = LessSafeKey::new(unbound);
     let rng = SystemRandom::new();
     let mut nonce_bytes = [0u8; 12];
-    rng.fill(&mut nonce_bytes).map_err(|_| "生成随机数失败".to_string())?;
+    rng.fill(&mut nonce_bytes)
+        .map_err(|_| "生成随机数失败".to_string())?;
     let nonce = Nonce::assume_unique_for_key(nonce_bytes);
     let mut buf = plain.as_bytes().to_vec();
-    key.seal_in_place_append_tag(nonce, Aad::empty(), &mut buf).map_err(|_| "加密失败".to_string())?;
+    key.seal_in_place_append_tag(nonce, Aad::empty(), &mut buf)
+        .map_err(|_| "加密失败".to_string())?;
     let mut out = Vec::with_capacity(12 + buf.len());
     out.extend_from_slice(&nonce_bytes);
     out.extend_from_slice(&buf);
@@ -330,7 +366,9 @@ fn seal_with_key(key_bytes: &[u8; 32], plain: &str) -> Result<String, String> {
 }
 
 fn open_with_key(key_bytes: &[u8; 32], enc: &str) -> Result<String, String> {
-    let body = enc.strip_prefix(ENC_PREFIX).ok_or_else(|| "不是 v1 加密格式".to_string())?;
+    let body = enc
+        .strip_prefix(ENC_PREFIX)
+        .ok_or_else(|| "不是 v1 加密格式".to_string())?;
     let raw = hex_decode(body)?;
     if raw.len() < 12 + 16 {
         return Err("密文长度不对".to_string());
@@ -339,9 +377,12 @@ fn open_with_key(key_bytes: &[u8; 32], enc: &str) -> Result<String, String> {
     nonce_bytes.copy_from_slice(&raw[..12]);
     let nonce = Nonce::assume_unique_for_key(nonce_bytes);
     let mut buf = raw[12..].to_vec();
-    let unbound = UnboundKey::new(&AES_256_GCM, key_bytes).map_err(|_| "初始化解密失败".to_string())?;
+    let unbound =
+        UnboundKey::new(&AES_256_GCM, key_bytes).map_err(|_| "初始化解密失败".to_string())?;
     let key = LessSafeKey::new(unbound);
-    let plain = key.open_in_place(nonce, Aad::empty(), &mut buf).map_err(|_| "API Key 解密失败（密钥文件可能不匹配）".to_string())?;
+    let plain = key
+        .open_in_place(nonce, Aad::empty(), &mut buf)
+        .map_err(|_| "API Key 解密失败（密钥文件可能不匹配）".to_string())?;
     String::from_utf8(plain.to_vec()).map_err(|_| "解密结果不是有效文本".to_string())
 }
 
@@ -437,7 +478,8 @@ fn save(paths: &Paths, rows: &[RemoteModel]) -> Result<(), String> {
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        let _ = std::fs::set_permissions(remote_path(paths), std::fs::Permissions::from_mode(0o600));
+        let _ =
+            std::fs::set_permissions(remote_path(paths), std::fs::Permissions::from_mode(0o600));
     }
     Ok(())
 }
@@ -474,7 +516,8 @@ pub fn list_ui(paths: &Paths) -> Vec<Value> {
 }
 
 fn alloc_port(paths: &Paths, existing: &[RemoteModel]) -> u16 {
-    let mut used: std::collections::HashSet<u16> = existing.iter().map(|m| m.port).filter(|p| *p > 0).collect();
+    let mut used: std::collections::HashSet<u16> =
+        existing.iter().map(|m| m.port).filter(|p| *p > 0).collect();
     let (st, _) = store::load_state(&paths.state());
     for k in st.servers.keys() {
         if let Ok(p) = k.parse::<u16>() {
@@ -509,7 +552,11 @@ pub fn add(
     }
     let def = provider_def(provider).ok_or_else(|| format!("不认识的厂商：{provider}"))?;
     let default_base = def["base"].as_str().unwrap_or("").trim();
-    let base = if base_url.trim().is_empty() { default_base.to_string() } else { base_url.trim().trim_end_matches('/').to_string() };
+    let base = if base_url.trim().is_empty() {
+        default_base.to_string()
+    } else {
+        base_url.trim().trim_end_matches('/').to_string()
+    };
     if base.is_empty() {
         return Err("这个厂商没有默认接口地址，请填写 Base URL（OpenAI 兼容地址，例如 http://127.0.0.1:8000/v1）".to_string());
     }
@@ -520,7 +567,11 @@ pub fn add(
         return Err("远程模型端口 59000-59999 已满".to_string());
     }
     let pname = def["name"].as_str().unwrap_or(provider).to_string();
-    let label = if label.trim().is_empty() { format!("{} · {}", pname, model) } else { label.trim().to_string() };
+    let label = if label.trim().is_empty() {
+        format!("{} · {}", pname, model)
+    } else {
+        label.trim().to_string()
+    };
     let id = format!("remote-{}", port);
     let rm = RemoteModel {
         id,
@@ -535,11 +586,19 @@ pub fn add(
         think: normalize_think(think),
         think_level: if think_level.trim().is_empty() {
             let t = normalize_think(think);
-            if matches!(t.as_str(), "auto" | "low" | "medium" | "high") { t } else { "medium".to_string() }
+            if matches!(t.as_str(), "auto" | "low" | "medium" | "high") {
+                t
+            } else {
+                "medium".to_string()
+            }
         } else {
             normalize_think_level(think_level)
         },
-        max_out: if max_out == 0 { default_max_out() } else { max_out.clamp(1024, 1_000_000) },
+        max_out: if max_out == 0 {
+            default_max_out()
+        } else {
+            max_out.clamp(1024, 1_000_000)
+        },
         port,
     };
     rows.push(rm.clone());
@@ -572,7 +631,12 @@ pub fn key_get(paths: &Paths, id_or_port: &str) -> Result<String, String> {
     Ok(m.api_key.clone())
 }
 
-pub fn think_set(paths: &Paths, id_or_port: &str, on: Option<bool>, level: Option<&str>) -> Result<(String, String, String, bool), String> {
+pub fn think_set(
+    paths: &Paths,
+    id_or_port: &str,
+    on: Option<bool>,
+    level: Option<&str>,
+) -> Result<(String, String, String, bool), String> {
     let mut rows = list(paths);
     let port = id_or_port.parse::<u16>().ok();
     let idx = rows
@@ -632,7 +696,12 @@ pub fn max_out_set(paths: &Paths, id_or_port: &str, max_out: u64) -> Result<u64,
     Ok(out)
 }
 
-pub fn test_draft(provider: &str, model: &str, base_url: &str, api_key: &str) -> Result<String, String> {
+pub fn test_draft(
+    provider: &str,
+    model: &str,
+    base_url: &str,
+    api_key: &str,
+) -> Result<String, String> {
     let provider = provider.trim();
     let model = model.trim();
     if model.is_empty() {
@@ -670,15 +739,30 @@ pub fn test_connection(rm: &RemoteModel) -> Result<String, String> {
     let mut t = rm.clone();
     t.think = "off".to_string();
     t.max_out = 128;
-    let opts = ChatOpts { think: Some(false), ..Default::default() };
+    let opts = ChatOpts {
+        think: Some(false),
+        ..Default::default()
+    };
     let t0 = Instant::now();
-    let r = chat(&t, "只回复 OK", "你是连通性测试助手，只回复 OK。", 64, 0.0, &rm.model, &opts)?;
+    let r = chat(
+        &t,
+        "只回复 OK",
+        "你是连通性测试助手，只回复 OK。",
+        64,
+        0.0,
+        &rm.model,
+        &opts,
+    )?;
     let text = r.text.trim();
     if text.is_empty() {
         return Err(format!("连接成功但模型没有返回文字（finish={}）", r.finish));
     }
     let sample: String = text.chars().take(24).collect();
-    Ok(format!("连接成功（{:.1} 秒）：{}", t0.elapsed().as_secs_f64(), sample.replace('\n', " ")))
+    Ok(format!(
+        "连接成功（{:.1} 秒）：{}",
+        t0.elapsed().as_secs_f64(),
+        sample.replace('\n', " ")
+    ))
 }
 
 pub fn test_by_id(paths: &Paths, id_or_port: &str) -> Result<String, String> {
@@ -713,13 +797,19 @@ pub fn key_set(paths: &Paths, id_or_port: &str, new_key: &str) -> Result<String,
 }
 
 fn curl_quote(s: &str) -> String {
-    s.replace('\\', "\\\\").replace('"', "\\\"").replace(['\n', '\r'], " ")
+    s.replace('\\', "\\\\")
+        .replace('"', "\\\"")
+        .replace(['\n', '\r'], " ")
 }
 
 #[cfg(unix)]
 fn write_private(path: &std::path::Path, text: &str) -> std::io::Result<()> {
     use std::os::unix::fs::OpenOptionsExt;
-    let mut f = std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(path)?;
+    let mut f = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(path)?;
     f.write_all(text.as_bytes())
 }
 
@@ -728,9 +818,23 @@ fn write_private(path: &std::path::Path, text: &str) -> std::io::Result<()> {
     std::fs::write(path, text)
 }
 
-fn curl_request(method: &str, url: &str, headers: &[(String, String)], body: Option<&str>, timeout_secs: u64) -> Result<String, String> {
-    let nonce = format!("{}-{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0));
-    let body_p = body.map(|_| std::env::temp_dir().join(format!("saobing-remote-body-{nonce}.json")));
+fn curl_request(
+    method: &str,
+    url: &str,
+    headers: &[(String, String)],
+    body: Option<&str>,
+    timeout_secs: u64,
+) -> Result<String, String> {
+    let nonce = format!(
+        "{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0)
+    );
+    let body_p =
+        body.map(|_| std::env::temp_dir().join(format!("saobing-remote-body-{nonce}.json")));
     let cfg_p = std::env::temp_dir().join(format!("saobing-remote-cfg-{nonce}.txt"));
     if let (Some(b), Some(p)) = (body, body_p.as_ref()) {
         write_private(p, b).map_err(|e| format!("写远程请求体失败：{e}"))?;
@@ -738,14 +842,22 @@ fn curl_request(method: &str, url: &str, headers: &[(String, String)], body: Opt
     let mut cfg = String::new();
     cfg.push_str("location\ncompressed\nsilent\nshow-error\nfail-with-body\n");
     cfg.push_str("user-agent = \"AiController/0.1\"\n");
-    cfg.push_str(&format!("request = \"{}\"\nmax-time = {}\nconnect-timeout = 20\n", method, timeout_secs.max(30)));
+    cfg.push_str(&format!(
+        "request = \"{}\"\nmax-time = {}\nconnect-timeout = 20\n",
+        method,
+        timeout_secs.max(30)
+    ));
     cfg.push_str(&format!("url = \"{}\"\n", curl_quote(url)));
     cfg.push_str("header = \"Accept: application/json\"\n");
     if body.is_some() {
         cfg.push_str("header = \"Content-Type: application/json\"\n");
     }
     for (k, v) in headers {
-        cfg.push_str(&format!("header = \"{}: {}\"\n", curl_quote(k), curl_quote(v)));
+        cfg.push_str(&format!(
+            "header = \"{}: {}\"\n",
+            curl_quote(k),
+            curl_quote(v)
+        ));
     }
     if let Some(p) = body_p.as_ref() {
         cfg.push_str(&format!("data-binary = \"@{}\"\n", p.display()));
@@ -767,7 +879,11 @@ fn curl_request(method: &str, url: &str, headers: &[(String, String)], body: Opt
                 let err_s = String::from_utf8_lossy(&o.stderr).trim().to_string();
                 let mut detail = if !body_s.is_empty() { body_s } else { err_s };
                 if let Ok(j) = serde_json::from_str::<Value>(&detail) {
-                    if let Some(m) = j.get("error").and_then(|e| e.get("message")).and_then(Value::as_str) {
+                    if let Some(m) = j
+                        .get("error")
+                        .and_then(|e| e.get("message"))
+                        .and_then(Value::as_str)
+                    {
                         detail = m.to_string();
                     } else if let Some(m) = j.get("message").and_then(Value::as_str) {
                         detail = m.to_string();
@@ -777,17 +893,33 @@ fn curl_request(method: &str, url: &str, headers: &[(String, String)], body: Opt
                 let lower = detail.to_lowercase();
                 if code == 28 {
                     Err(format!("远程模型超时（curl 28）：{detail}"))
-                } else if lower.contains("authentication") || lower.contains("unauthorized") || lower.contains("invalid api key") || lower.contains("invalid_api_key") || lower.contains("api key") {
-                    Err(format!("厂商认证失败（API Key 无效、填错或粘贴不完整）：{}", detail.trim()))
+                } else if lower.contains("authentication")
+                    || lower.contains("unauthorized")
+                    || lower.contains("invalid api key")
+                    || lower.contains("invalid_api_key")
+                    || lower.contains("api key")
+                {
+                    Err(format!(
+                        "厂商认证失败（API Key 无效、填错或粘贴不完整）：{}",
+                        detail.trim()
+                    ))
                 } else {
-                    Err(format!("远程模型请求失败（curl {code}）：{}", detail.trim()))
+                    Err(format!(
+                        "远程模型请求失败（curl {code}）：{}",
+                        detail.trim()
+                    ))
                 }
             }
         }
     }
 }
 
-fn curl_post(url: &str, headers: &[(String, String)], body: &str, timeout_secs: u64) -> Result<String, String> {
+fn curl_post(
+    url: &str,
+    headers: &[(String, String)],
+    body: &str,
+    timeout_secs: u64,
+) -> Result<String, String> {
     curl_request("POST", url, headers, Some(body), timeout_secs)
 }
 
@@ -797,17 +929,30 @@ fn curl_get(url: &str, headers: &[(String, String)], timeout_secs: u64) -> Resul
 
 fn openai_base_versioned(b: &str) -> bool {
     let last_seg = b.rsplit('/').next().unwrap_or("");
-    last_seg.len() > 1 && last_seg.starts_with('v') && last_seg[1..].chars().all(|c| c.is_ascii_digit())
+    last_seg.len() > 1
+        && last_seg.starts_with('v')
+        && last_seg[1..].chars().all(|c| c.is_ascii_digit())
 }
 
 fn parse_model_array(v: &Value, label_keys: &[&str]) -> Vec<Value> {
-    let arr = v.get("data").and_then(Value::as_array).or_else(|| v.get("models").and_then(Value::as_array)).or_else(|| v.as_array()).cloned().unwrap_or_default();
+    let arr = v
+        .get("data")
+        .and_then(Value::as_array)
+        .or_else(|| v.get("models").and_then(Value::as_array))
+        .or_else(|| v.as_array())
+        .cloned()
+        .unwrap_or_default();
     let mut out = Vec::new();
     for it in arr {
         let id = if let Some(s) = it.as_str() {
             s.trim().to_string()
         } else {
-            it.get("id").and_then(Value::as_str).or_else(|| it.get("name").and_then(Value::as_str)).unwrap_or("").trim().to_string()
+            it.get("id")
+                .and_then(Value::as_str)
+                .or_else(|| it.get("name").and_then(Value::as_str))
+                .unwrap_or("")
+                .trim()
+                .to_string()
         };
         let id = id.strip_prefix("models/").unwrap_or(&id).to_string();
         if id.is_empty() {
@@ -826,7 +971,15 @@ fn parse_model_array(v: &Value, label_keys: &[&str]) -> Vec<Value> {
             label = id.clone();
         }
         let mut ctx = 0u64;
-        for k in ["context_length", "ctx", "context_window", "max_input_tokens", "inputTokenLimit", "max_context_length", "max_model_len"] {
+        for k in [
+            "context_length",
+            "ctx",
+            "context_window",
+            "max_input_tokens",
+            "inputTokenLimit",
+            "max_context_length",
+            "max_model_len",
+        ] {
             if let Some(n) = it.get(k).and_then(Value::as_u64) {
                 if n > 0 {
                     ctx = n;
@@ -835,7 +988,11 @@ fn parse_model_array(v: &Value, label_keys: &[&str]) -> Vec<Value> {
             }
         }
         if ctx == 0 {
-            ctx = it.get("top_provider").and_then(|x| x.get("context_length")).and_then(Value::as_u64).unwrap_or(0);
+            ctx = it
+                .get("top_provider")
+                .and_then(|x| x.get("context_length"))
+                .and_then(Value::as_u64)
+                .unwrap_or(0);
         }
         if ctx > 0 {
             out.push(json!({"id": id, "label": label, "ctx": ctx}));
@@ -873,7 +1030,8 @@ pub fn fetch_models(provider: &str, base_url: &str, api_key: &str) -> Result<Vec
                 headers.push(("x-api-key".to_string(), api_key.trim().to_string()));
             }
             let raw = curl_get(&url, &headers, 60)?;
-            let v: Value = serde_json::from_str(&raw).map_err(|e| format!("获取模型列表失败：返回不是 JSON（{e}）"))?;
+            let v: Value = serde_json::from_str(&raw)
+                .map_err(|e| format!("获取模型列表失败：返回不是 JSON（{e}）"))?;
             Ok(parse_model_array(&v, &["display_name", "name"]))
         }
         "gemini" => {
@@ -891,14 +1049,31 @@ pub fn fetch_models(provider: &str, base_url: &str, api_key: &str) -> Result<Vec
                 url.push_str(&url_encode_key(api_key.trim()));
             }
             let raw = curl_get(&url, &[], 60)?;
-            let v: Value = serde_json::from_str(&raw).map_err(|e| format!("获取模型列表失败：返回不是 JSON（{e}）"))?;
-            let mut arr = v.get("models").and_then(Value::as_array).cloned().unwrap_or_default();
-            arr.retain(|it| match it.get("supportedGenerationMethods").and_then(Value::as_array) {
-                Some(ms) if !ms.is_empty() => ms.iter().any(|m| m.as_str() == Some("generateContent")),
-                _ => true,
+            let v: Value = serde_json::from_str(&raw)
+                .map_err(|e| format!("获取模型列表失败：返回不是 JSON（{e}）"))?;
+            let mut arr = v
+                .get("models")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
+            arr.retain(|it| {
+                match it
+                    .get("supportedGenerationMethods")
+                    .and_then(Value::as_array)
+                {
+                    Some(ms) if !ms.is_empty() => {
+                        ms.iter().any(|m| m.as_str() == Some("generateContent"))
+                    }
+                    _ => true,
+                }
             });
             let mut out = parse_model_array(&json!({"models": arr}), &["displayName", "name"]);
-            out.sort_by(|a, b| a["id"].as_str().unwrap_or("").cmp(b["id"].as_str().unwrap_or("")));
+            out.sort_by(|a, b| {
+                a["id"]
+                    .as_str()
+                    .unwrap_or("")
+                    .cmp(b["id"].as_str().unwrap_or(""))
+            });
             Ok(out)
         }
         _ => {
@@ -911,10 +1086,14 @@ pub fn fetch_models(provider: &str, base_url: &str, api_key: &str) -> Result<Vec
             };
             let mut headers = vec![];
             if !api_key.trim().is_empty() {
-                headers.push(("Authorization".to_string(), format!("Bearer {}", api_key.trim())));
+                headers.push((
+                    "Authorization".to_string(),
+                    format!("Bearer {}", api_key.trim()),
+                ));
             }
             let raw = curl_get(&url, &headers, 60)?;
-            let v: Value = serde_json::from_str(&raw).map_err(|e| format!("获取模型列表失败：返回不是 JSON（{e}）"))?;
+            let v: Value = serde_json::from_str(&raw)
+                .map_err(|e| format!("获取模型列表失败：返回不是 JSON（{e}）"))?;
             Ok(parse_model_array(&v, &["display_name", "name", "id"]))
         }
     }
@@ -922,8 +1101,15 @@ pub fn fetch_models(provider: &str, base_url: &str, api_key: &str) -> Result<Vec
 
 fn effective_think(_rm: &RemoteModel, opts: &ChatOpts) -> String {
     // 远程按本次调用的思考意图：调用方可用 remote_think 单独指定远程语义任务是否开思考，否则跟随 think；默认关闭。
-    let on = opts.remote_think.or(opts.think).unwrap_or(crate::novel::THINK_DEFAULT);
-    if on { "high".to_string() } else { "off".to_string() }
+    let on = opts
+        .remote_think
+        .or(opts.think)
+        .unwrap_or(crate::novel::THINK_DEFAULT);
+    if on {
+        "high".to_string()
+    } else {
+        "off".to_string()
+    }
 }
 
 fn think_headroom(effort: &str) -> u64 {
@@ -944,7 +1130,10 @@ fn content_text(v: &Value, key: &str) -> String {
                 if let Some(s) = x.as_str() {
                     s.to_string()
                 } else {
-                    x.get("text").and_then(Value::as_str).unwrap_or("").to_string()
+                    x.get("text")
+                        .and_then(Value::as_str)
+                        .unwrap_or("")
+                        .to_string()
                 }
             })
             .collect::<Vec<_>>()
@@ -997,7 +1186,11 @@ fn apply_provider_think(p: &mut Value, rm: &RemoteModel, effort: &str) {
         "siliconflow" => {
             if model.contains("qwen") {
                 p["enable_thinking"] = json!(on);
-            } else if model.contains("deepseek") || model.contains("glm") || model.contains("kimi") || model.contains("moonshot") {
+            } else if model.contains("deepseek")
+                || model.contains("glm")
+                || model.contains("kimi")
+                || model.contains("moonshot")
+            {
                 p["thinking"] = json!({"type": if on { "enabled" } else { "disabled" }});
             } else {
                 p["reasoning_effort"] = json!(if on { "high" } else { "none" });
@@ -1020,7 +1213,14 @@ fn apply_provider_think(p: &mut Value, rm: &RemoteModel, effort: &str) {
     }
 }
 
-fn chat_openai(rm: &RemoteModel, user: &str, system: &str, max_tokens: u64, temperature: f64, opts: &ChatOpts) -> Result<Chat, String> {
+fn chat_openai(
+    rm: &RemoteModel,
+    user: &str,
+    system: &str,
+    max_tokens: u64,
+    temperature: f64,
+    opts: &ChatOpts,
+) -> Result<Chat, String> {
     let b = rm.base_url.trim().trim_end_matches('/');
     let last_seg = b.rsplit('/').next().unwrap_or("");
     let versioned = last_seg.len() > 1
@@ -1034,7 +1234,11 @@ fn chat_openai(rm: &RemoteModel, user: &str, system: &str, max_tokens: u64, temp
         format!("{}/v1/chat/completions", b)
     };
     let effort = effective_think(rm, opts);
-    let out_cap = if rm.max_out > 0 { rm.max_out } else { max_tokens };
+    let out_cap = if rm.max_out > 0 {
+        rm.max_out
+    } else {
+        max_tokens
+    };
     let max_out = out_cap.saturating_add(think_headroom(&effort));
     let mut p = json!({
         "model": rm.model,
@@ -1057,36 +1261,77 @@ fn chat_openai(rm: &RemoteModel, user: &str, system: &str, max_tokens: u64, temp
     let body = serde_json::to_string(&p).map_err(|e| format!("拼远程请求失败：{e}"))?;
     let mut headers = vec![];
     if !rm.api_key.trim().is_empty() {
-        headers.push(("Authorization".to_string(), format!("Bearer {}", rm.api_key.trim())));
+        headers.push((
+            "Authorization".to_string(),
+            format!("Bearer {}", rm.api_key.trim()),
+        ));
     }
     let t0 = Instant::now();
     let raw = curl_post(&url, &headers, &body, 3600)?;
-    let v: Value = serde_json::from_str(&raw).map_err(|e| format!("远程模型回的不是 JSON：{e}；{}", raw.chars().take(160).collect::<String>()))?;
+    let v: Value = serde_json::from_str(&raw).map_err(|e| {
+        format!(
+            "远程模型回的不是 JSON：{e}；{}",
+            raw.chars().take(160).collect::<String>()
+        )
+    })?;
     if let Some(e) = v.get("error") {
-        let msg = e.get("message").and_then(Value::as_str).unwrap_or("").to_string();
+        let msg = e
+            .get("message")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string();
         if !msg.is_empty() {
-            return Err(format!("远程模型报错：{}", msg.chars().take(240).collect::<String>()));
+            return Err(format!(
+                "远程模型报错：{}",
+                msg.chars().take(240).collect::<String>()
+            ));
         }
     }
-    let ch = v.get("choices").and_then(|c| c.get(0)).ok_or_else(|| format!("远程模型回答里没有 choices：{}", raw.chars().take(200).collect::<String>()))?;
+    let ch = v.get("choices").and_then(|c| c.get(0)).ok_or_else(|| {
+        format!(
+            "远程模型回答里没有 choices：{}",
+            raw.chars().take(200).collect::<String>()
+        )
+    })?;
     let msg = ch.get("message").cloned().unwrap_or_else(|| json!({}));
     let content = content_text(&msg, "content");
-    let reasoning = msg.get("reasoning_content").and_then(Value::as_str).unwrap_or("").to_string();
+    let reasoning = msg
+        .get("reasoning_content")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_string();
     let (text, think, leak) = novel::clean(&content);
     let usage = v.get("usage").cloned().unwrap_or_else(|| json!({}));
     Ok(Chat {
         think_only: think && text.is_empty(),
         text,
-        finish: ch.get("finish_reason").and_then(Value::as_str).unwrap_or("").to_string(),
+        finish: ch
+            .get("finish_reason")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string(),
         secs: t0.elapsed().as_secs_f64(),
-        tokens: usage.get("completion_tokens").and_then(Value::as_u64).unwrap_or(0),
-        prompt_tokens: usage.get("prompt_tokens").and_then(Value::as_u64).unwrap_or(0),
+        tokens: usage
+            .get("completion_tokens")
+            .and_then(Value::as_u64)
+            .unwrap_or(0),
+        prompt_tokens: usage
+            .get("prompt_tokens")
+            .and_then(Value::as_u64)
+            .unwrap_or(0),
         reasoning_len: reasoning.chars().count(),
         role_leak: leak,
     })
 }
 
-fn chat_anthropic(rm: &RemoteModel, user: &str, system: &str, max_tokens: u64, temperature: f64, opts: &ChatOpts) -> Result<Chat, String> {
+fn chat_anthropic(
+    rm: &RemoteModel,
+    user: &str,
+    system: &str,
+    max_tokens: u64,
+    temperature: f64,
+    opts: &ChatOpts,
+) -> Result<Chat, String> {
     let b = rm.base_url.trim().trim_end_matches('/');
     let url = if b.ends_with("/messages") {
         b.to_string()
@@ -1096,7 +1341,11 @@ fn chat_anthropic(rm: &RemoteModel, user: &str, system: &str, max_tokens: u64, t
         format!("{}/v1/messages", b)
     };
     let think = effective_think(rm, opts);
-    let out_cap = if rm.max_out > 0 { rm.max_out } else { max_tokens };
+    let out_cap = if rm.max_out > 0 {
+        rm.max_out
+    } else {
+        max_tokens
+    };
     let max_out = out_cap.saturating_add(think_headroom(&think));
     let mut p = json!({
         "model": rm.model,
@@ -1106,7 +1355,11 @@ fn chat_anthropic(rm: &RemoteModel, user: &str, system: &str, max_tokens: u64, t
         "messages": [{"role": "user", "content": user}]
     });
     if matches!(think.as_str(), "low" | "medium" | "high") {
-        let target = match think.as_str() { "low" => 1024u64, "medium" => 4096u64, _ => 8192u64 };
+        let target = match think.as_str() {
+            "low" => 1024u64,
+            "medium" => 4096u64,
+            _ => 8192u64,
+        };
         let budget = target.min((max_out / 2).max(1024));
         if max_out > 1024 && budget < max_out {
             p["thinking"] = json!({"type": "enabled", "budget_tokens": budget});
@@ -1120,14 +1373,31 @@ fn chat_anthropic(rm: &RemoteModel, user: &str, system: &str, max_tokens: u64, t
     ];
     let t0 = Instant::now();
     let raw = curl_post(&url, &headers, &body, 3600)?;
-    let v: Value = serde_json::from_str(&raw).map_err(|e| format!("远程模型回的不是 JSON：{e}；{}", raw.chars().take(160).collect::<String>()))?;
+    let v: Value = serde_json::from_str(&raw).map_err(|e| {
+        format!(
+            "远程模型回的不是 JSON：{e}；{}",
+            raw.chars().take(160).collect::<String>()
+        )
+    })?;
     let mut text_parts: Vec<String> = Vec::new();
     let mut reasoning_chars = 0usize;
     if let Some(arr) = v.get("content").and_then(Value::as_array) {
         for it in arr {
             match it.get("type").and_then(Value::as_str).unwrap_or("") {
-                "text" => text_parts.push(it.get("text").and_then(Value::as_str).unwrap_or("").to_string()),
-                "thinking" => reasoning_chars += it.get("thinking").and_then(Value::as_str).unwrap_or("").chars().count(),
+                "text" => text_parts.push(
+                    it.get("text")
+                        .and_then(Value::as_str)
+                        .unwrap_or("")
+                        .to_string(),
+                ),
+                "thinking" => {
+                    reasoning_chars += it
+                        .get("thinking")
+                        .and_then(Value::as_str)
+                        .unwrap_or("")
+                        .chars()
+                        .count()
+                }
                 _ => {}
             }
         }
@@ -1138,10 +1408,20 @@ fn chat_anthropic(rm: &RemoteModel, user: &str, system: &str, max_tokens: u64, t
     Ok(Chat {
         think_only: think && text.is_empty(),
         text,
-        finish: v.get("stop_reason").and_then(Value::as_str).unwrap_or("").to_string(),
+        finish: v
+            .get("stop_reason")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string(),
         secs: t0.elapsed().as_secs_f64(),
-        tokens: usage.get("output_tokens").and_then(Value::as_u64).unwrap_or(0),
-        prompt_tokens: usage.get("input_tokens").and_then(Value::as_u64).unwrap_or(0),
+        tokens: usage
+            .get("output_tokens")
+            .and_then(Value::as_u64)
+            .unwrap_or(0),
+        prompt_tokens: usage
+            .get("input_tokens")
+            .and_then(Value::as_u64)
+            .unwrap_or(0),
         reasoning_len: reasoning_chars,
         role_leak: leak,
     })
@@ -1159,10 +1439,21 @@ fn url_encode_key(s: &str) -> String {
     out
 }
 
-fn chat_gemini(rm: &RemoteModel, user: &str, system: &str, max_tokens: u64, temperature: f64, opts: &ChatOpts) -> Result<Chat, String> {
+fn chat_gemini(
+    rm: &RemoteModel,
+    user: &str,
+    system: &str,
+    max_tokens: u64,
+    temperature: f64,
+    opts: &ChatOpts,
+) -> Result<Chat, String> {
     let b = rm.base_url.trim().trim_end_matches('/');
     let mut url = if b.contains("/models/") {
-        if b.ends_with(":generateContent") { b.to_string() } else { format!("{}:generateContent", b) }
+        if b.ends_with(":generateContent") {
+            b.to_string()
+        } else {
+            format!("{}:generateContent", b)
+        }
     } else {
         format!("{}/v1beta/models/{}:generateContent", b, rm.model)
     };
@@ -1172,7 +1463,11 @@ fn chat_gemini(rm: &RemoteModel, user: &str, system: &str, max_tokens: u64, temp
         url.push_str("key=");
         url.push_str(&url_encode_key(rm.api_key.trim()));
     }
-    let out_cap = if rm.max_out > 0 { rm.max_out } else { max_tokens };
+    let out_cap = if rm.max_out > 0 {
+        rm.max_out
+    } else {
+        max_tokens
+    };
     let mut gen_cfg = json!({"maxOutputTokens": out_cap, "temperature": temperature});
     match effective_think(rm, opts).as_str() {
         "off" => gen_cfg["thinkingConfig"] = json!({"thinkingBudget": 0}),
@@ -1189,10 +1484,24 @@ fn chat_gemini(rm: &RemoteModel, user: &str, system: &str, max_tokens: u64, temp
     let body = serde_json::to_string(&p).map_err(|e| format!("拼远程请求失败：{e}"))?;
     let t0 = Instant::now();
     let raw = curl_post(&url, &[], &body, 3600)?;
-    let v: Value = serde_json::from_str(&raw).map_err(|e| format!("远程模型回的不是 JSON：{e}；{}", raw.chars().take(160).collect::<String>()))?;
-    let cand = v.get("candidates").and_then(|c| c.get(0)).ok_or_else(|| format!("Gemini 回答里没有 candidates：{}", raw.chars().take(200).collect::<String>()))?;
+    let v: Value = serde_json::from_str(&raw).map_err(|e| {
+        format!(
+            "远程模型回的不是 JSON：{e}；{}",
+            raw.chars().take(160).collect::<String>()
+        )
+    })?;
+    let cand = v.get("candidates").and_then(|c| c.get(0)).ok_or_else(|| {
+        format!(
+            "Gemini 回答里没有 candidates：{}",
+            raw.chars().take(200).collect::<String>()
+        )
+    })?;
     let mut text_parts: Vec<String> = Vec::new();
-    if let Some(parts) = cand.get("content").and_then(|c| c.get("parts")).and_then(Value::as_array) {
+    if let Some(parts) = cand
+        .get("content")
+        .and_then(|c| c.get("parts"))
+        .and_then(Value::as_array)
+    {
         for it in parts {
             if it.get("thought").and_then(Value::as_bool).unwrap_or(false) {
                 continue;
@@ -1208,16 +1517,34 @@ fn chat_gemini(rm: &RemoteModel, user: &str, system: &str, max_tokens: u64, temp
     Ok(Chat {
         think_only: think && text.is_empty(),
         text,
-        finish: cand.get("finishReason").and_then(Value::as_str).unwrap_or("").to_string(),
+        finish: cand
+            .get("finishReason")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string(),
         secs: t0.elapsed().as_secs_f64(),
-        tokens: usage.get("candidatesTokenCount").and_then(Value::as_u64).unwrap_or(0),
-        prompt_tokens: usage.get("promptTokenCount").and_then(Value::as_u64).unwrap_or(0),
+        tokens: usage
+            .get("candidatesTokenCount")
+            .and_then(Value::as_u64)
+            .unwrap_or(0),
+        prompt_tokens: usage
+            .get("promptTokenCount")
+            .and_then(Value::as_u64)
+            .unwrap_or(0),
         reasoning_len: 0,
         role_leak: leak,
     })
 }
 
-pub fn chat(rm: &RemoteModel, user: &str, system: &str, max_tokens: u64, temperature: f64, _model: &str, opts: &ChatOpts) -> Result<Chat, String> {
+pub fn chat(
+    rm: &RemoteModel,
+    user: &str,
+    system: &str,
+    max_tokens: u64,
+    temperature: f64,
+    _model: &str,
+    opts: &ChatOpts,
+) -> Result<Chat, String> {
     match rm.protocol.as_str() {
         "anthropic" => chat_anthropic(rm, user, system, max_tokens, temperature, opts),
         "gemini" => chat_gemini(rm, user, system, max_tokens, temperature, opts),
@@ -1240,11 +1567,15 @@ mod tests {
                 let mut buf = [0u8; 16384];
                 let n = s.read(&mut buf).unwrap_or(0);
                 let req = String::from_utf8_lossy(&buf[..n]);
-                assert!(req.contains(&format!("\"reasoning_effort\":\"{expect}\"")), "expect {expect}, got: {req}");
+                assert!(
+                    req.contains(&format!("\"reasoning_effort\":\"{expect}\"")),
+                    "expect {expect}, got: {req}"
+                );
                 let body = json!({
                     "choices": [{"message": {"content": "远程OK"}, "finish_reason": "stop"}],
                     "usage": {"completion_tokens": 3, "prompt_tokens": 5}
-                }).to_string();
+                })
+                .to_string();
                 let resp = format!(
                     "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
                     body.as_bytes().len(),
@@ -1268,10 +1599,31 @@ mod tests {
             max_out: 16384,
             port: 59001,
         };
-        let r = chat(&rm, "你好", "系统", 64, 0.1, "mock-model", &ChatOpts::default()).unwrap();
+        let r = chat(
+            &rm,
+            "你好",
+            "系统",
+            64,
+            0.1,
+            "mock-model",
+            &ChatOpts::default(),
+        )
+        .unwrap();
         assert_eq!(r.text, "远程OK");
         assert_eq!(r.tokens, 3);
-        let r2 = chat(&rm, "你好", "系统", 64, 0.1, "mock-model", &ChatOpts { think: Some(true), ..Default::default() }).unwrap();
+        let r2 = chat(
+            &rm,
+            "你好",
+            "系统",
+            64,
+            0.1,
+            "mock-model",
+            &ChatOpts {
+                think: Some(true),
+                ..Default::default()
+            },
+        )
+        .unwrap();
         assert_eq!(r2.text, "远程OK");
         assert!(t.join().is_ok());
     }
@@ -1279,7 +1631,9 @@ mod tests {
     #[test]
     fn provider_specific_think_fields() {
         let mk = |provider: &str, model: &str| RemoteModel {
-            provider: provider.into(), model: model.into(), ..RemoteModel::default()
+            provider: provider.into(),
+            model: model.into(),
+            ..RemoteModel::default()
         };
         let mut p = json!({});
         apply_provider_think(&mut p, &mk("deepseek", "deepseek-flash"), "off");
@@ -1311,9 +1665,17 @@ mod tests {
         apply_provider_think(&mut p, &mk("openai", "gpt-4.1"), "off");
         assert!(p.get("reasoning_effort").is_none());
         let rm = RemoteModel::default();
-        let on = ChatOpts { think: Some(false), remote_think: Some(true), ..Default::default() };
+        let on = ChatOpts {
+            think: Some(false),
+            remote_think: Some(true),
+            ..Default::default()
+        };
         assert_eq!(effective_think(&rm, &on), "high");
-        let off = ChatOpts { think: Some(true), remote_think: Some(false), ..Default::default() };
+        let off = ChatOpts {
+            think: Some(true),
+            remote_think: Some(false),
+            ..Default::default()
+        };
         assert_eq!(effective_think(&rm, &off), "off");
     }
 
@@ -1355,7 +1717,11 @@ mod tests {
             let n = s.read(&mut buf).unwrap_or(0);
             let req = String::from_utf8_lossy(&buf[..n]);
             assert!(req.contains("GET /v1/models "), "request was: {req}");
-            assert!(req.to_lowercase().contains("authorization: bearer test-key"), "request was: {req}");
+            assert!(
+                req.to_lowercase()
+                    .contains("authorization: bearer test-key"),
+                "request was: {req}"
+            );
             let body = json!({"data": [{"id": "mock-b"}, {"id": "mock-a"}]}).to_string();
             let resp = format!(
                 "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
@@ -1372,8 +1738,18 @@ mod tests {
 
     #[test]
     fn provider_list_has_custom_and_major_vendors() {
-        let ids: Vec<String> = providers().iter().filter_map(|p| p["id"].as_str().map(|s| s.to_string())).collect();
-        for want in ["openai", "anthropic", "google", "deepseek", "qwen", "custom"] {
+        let ids: Vec<String> = providers()
+            .iter()
+            .filter_map(|p| p["id"].as_str().map(|s| s.to_string()))
+            .collect();
+        for want in [
+            "openai",
+            "anthropic",
+            "google",
+            "deepseek",
+            "qwen",
+            "custom",
+        ] {
             assert!(ids.contains(&want.to_string()), "missing {want}");
         }
     }

@@ -4,11 +4,24 @@ use super::*;
 // ---------------------------------------------------------------- 卡片块、亲属词、性别闸、模型侧
 
 pub const KIN_COMPOUND: [&str; 14] = [
-    "父子", "父女", "母子", "母女", "兄弟", "姐妹", "兄妹", "姐弟", "祖孙", "夫妻", "婆媳", "翁婿", "叔侄", "姑侄",
+    "父子", "父女", "母子", "母女", "兄弟", "姐妹", "兄妹", "姐弟", "祖孙", "夫妻", "婆媳", "翁婿",
+    "叔侄", "姑侄",
 ];
-pub const KIN_NEEDS_SON: [&str; 8] = ["爷爷", "奶奶", "祖父", "祖母", "婆婆", "公婆", "儿媳", "婆媳"];
+pub const KIN_NEEDS_SON: [&str; 8] = [
+    "爷爷", "奶奶", "祖父", "祖母", "婆婆", "公婆", "儿媳", "婆媳",
+];
 pub const KIN_NEEDS_DAUGHTER: [&str; 11] = [
-    "外公", "外婆", "姥爷", "姥姥", "外祖父", "外祖母", "岳父", "岳母", "丈人", "丈母娘", "女婿",
+    "外公",
+    "外婆",
+    "姥爷",
+    "姥姥",
+    "外祖父",
+    "外祖母",
+    "岳父",
+    "岳母",
+    "丈人",
+    "丈母娘",
+    "女婿",
 ];
 
 pub fn novel_kin_candidates(text: &str) -> Vec<(String, usize)> {
@@ -72,15 +85,19 @@ pub fn role_gender(role: &str) -> Option<&'static str> {
     Some(match role.trim() {
         "父亲" | "爸爸" | "爹" | "儿子" | "哥哥" | "弟弟" | "兄弟" | "丈夫" | "老公" | "爷爷"
         | "祖父" | "外公" | "姥爷" | "外祖父" | "外孙" | "孙子" | "公公" | "岳父" | "丈人"
-        | "女婿" | "舅舅" | "叔叔" | "叔父" | "伯伯" | "伯父" | "大伯" | "二叔" | "少爷" | "男主人" | "先生" | "男友"
-        | "侄子" | "外甥" | "姐夫" | "妹夫" | "兄长" | "堂哥" | "表哥" | "堂弟" | "表弟" | "孙子"
-        | "堂叔" | "表叔" | "堂伯" | "表伯" | "堂舅" | "表舅" | "堂侄" | "表侄" | "叔" | "伯" | "舅" | "侄" | "甥" | "孙" | "堂兄" | "表兄" | "哥哥"
-        | "伯祖父" | "叔祖父" | "堂祖父" | "侄孙" | "外孙" | "外公" | "岳父" | "公公" | "亲家公" => "男",
+        | "女婿" | "舅舅" | "叔叔" | "叔父" | "伯伯" | "伯父" | "大伯" | "二叔" | "少爷"
+        | "男主人" | "先生" | "男友" | "侄子" | "外甥" | "姐夫" | "妹夫" | "兄长" | "堂哥"
+        | "表哥" | "堂弟" | "表弟" | "孙子" | "堂叔" | "表叔" | "堂伯" | "表伯" | "堂舅"
+        | "表舅" | "堂侄" | "表侄" | "叔" | "伯" | "舅" | "侄" | "甥" | "孙" | "堂兄" | "表兄"
+        | "哥哥" | "伯祖父" | "叔祖父" | "堂祖父" | "侄孙" | "外孙" | "外公" | "岳父" | "公公"
+        | "亲家公" => "男",
         "母亲" | "妈妈" | "娘" | "女儿" | "姐姐" | "妹妹" | "姐妹" | "妻子" | "老婆" | "奶奶"
         | "祖母" | "外婆" | "姥姥" | "外祖母" | "外孙女" | "孙女" | "婆婆" | "岳母" | "丈母娘"
-        | "儿媳" | "阿姨" | "姑姑" | "姑妈" | "姨妈" | "婶婶" | "婶母" | "伯母" | "女主人" | "太太" | "小姐" | "夫人" | "女士" | "姑娘" | "媳妇" | "女友"
-        | "侄女" | "外甥女" | "嫂子" | "弟媳" | "堂姐" | "表姐" | "堂妹" | "表妹"
-        | "堂姑" | "表姑" | "堂姨" | "表姨" | "堂侄女" | "表侄女" | "堂孙女" | "伯祖母" | "姑" | "姨" | "嫂" | "婶" | "姨" | "婆" => "女",
+        | "儿媳" | "阿姨" | "姑姑" | "姑妈" | "姨妈" | "婶婶" | "婶母" | "伯母" | "女主人"
+        | "太太" | "小姐" | "夫人" | "女士" | "姑娘" | "媳妇" | "女友" | "侄女" | "外甥女"
+        | "嫂子" | "弟媳" | "堂姐" | "表姐" | "堂妹" | "表妹" | "堂姑" | "表姑" | "堂姨"
+        | "表姨" | "堂侄女" | "表侄女" | "堂孙女" | "伯祖母" | "姑" | "姨" | "嫂" | "婶" | "姨"
+        | "婆" => "女",
         _ => return None,
     })
 }
@@ -92,7 +109,10 @@ pub struct CardBlocks {
 
 impl CardBlocks {
     pub fn get(&self, k: &str) -> Option<&str> {
-        self.blocks.iter().find(|(n, _)| n == k).map(|(_, b)| b.as_str())
+        self.blocks
+            .iter()
+            .find(|(n, _)| n == k)
+            .map(|(_, b)| b.as_str())
     }
 }
 
@@ -107,7 +127,10 @@ pub(super) fn cb_put(cb: &mut CardBlocks, name: &str, block: String) {
 
 /// 旧版 `_card_blocks`：人物状态卡拆成 {姓名: 整块} ＋ 顺序。
 pub fn card_blocks(txt: &str) -> CardBlocks {
-    let mut cb = CardBlocks { blocks: Vec::new(), order: Vec::new() };
+    let mut cb = CardBlocks {
+        blocks: Vec::new(),
+        order: Vec::new(),
+    };
     let re = Regex::new(r"^##\s+(.*)$").unwrap();
     let mut parts: Vec<Vec<String>> = Vec::new();
     let mut started = false;
@@ -147,28 +170,46 @@ pub fn card_blocks(txt: &str) -> CardBlocks {
         if cells.len() < 2 {
             continue;
         }
-        let name = cells[0].trim().trim_start_matches(['-', '*', '·', '、', ' ']).to_string();
+        let name = cells[0]
+            .trim()
+            .trim_start_matches(['-', '*', '·', '、', ' '])
+            .to_string();
         if name.is_empty() || name.chars().count() > 20 {
             continue;
         }
-        let block = ln.trim().trim_start_matches(['-', '*', '·', '、', ' ']).trim().to_string();
+        let block = ln
+            .trim()
+            .trim_start_matches(['-', '*', '·', '、', ' '])
+            .trim()
+            .to_string();
         cb_put(&mut cb, &name, block);
     }
     cb
 }
 
 pub(super) fn extract_json_array(t: &str) -> Vec<Value> {
-    let Some(i) = t.find('[') else { return Vec::new() };
-    let Some(j) = t.rfind(']') else { return Vec::new() };
+    let Some(i) = t.find('[') else {
+        return Vec::new();
+    };
+    let Some(j) = t.rfind(']') else {
+        return Vec::new();
+    };
     if j <= i {
         return Vec::new();
     }
-    serde_json::from_str::<Value>(&t[i..=j]).ok().and_then(|v| v.as_array().cloned()).unwrap_or_default()
+    serde_json::from_str::<Value>(&t[i..=j])
+        .ok()
+        .and_then(|v| v.as_array().cloned())
+        .unwrap_or_default()
 }
 
 pub(super) fn extract_json_object(t: &str) -> Value {
-    let Some(i) = t.find('{') else { return json!({}) };
-    let Some(j) = t.rfind('}') else { return json!({}) };
+    let Some(i) = t.find('{') else {
+        return json!({});
+    };
+    let Some(j) = t.rfind('}') else {
+        return json!({});
+    };
     if j <= i {
         return json!({});
     }
@@ -176,19 +217,45 @@ pub(super) fn extract_json_object(t: &str) -> Value {
 }
 
 pub(super) fn semantic_opts() -> novel::ChatOpts {
-    novel::ChatOpts { remote_think: Some(true), ..Default::default() }
+    novel::ChatOpts {
+        remote_think: Some(true),
+        ..Default::default()
+    }
 }
 
-pub(super) fn chat_plain(port: u16, model: &str, prompt: &str, max_tokens: u64, temperature: f64) -> Result<novel::Chat, String> {
-    novel::chat_opt(port, prompt, novel::SYS_PROMPT, max_tokens, temperature, model, semantic_opts())
+pub(super) fn chat_plain(
+    port: u16,
+    model: &str,
+    prompt: &str,
+    max_tokens: u64,
+    temperature: f64,
+) -> Result<novel::Chat, String> {
+    novel::chat_opt(
+        port,
+        prompt,
+        novel::SYS_PROMPT,
+        max_tokens,
+        temperature,
+        model,
+        semantic_opts(),
+    )
 }
 
 pub(super) fn chat_text(r: &novel::Chat) -> String {
-    if r.think_only { String::new() } else { r.text.trim().to_string() }
+    if r.think_only {
+        String::new()
+    } else {
+        r.text.trim().to_string()
+    }
 }
 
 /// 旧版 `_cast_card_alias`：人物状态卡上的写法跟人物表里哪一行是同一个人 → {卡上写法: 表里名字}。
-pub fn card_alias(people: &Value, fresh: &[String], port: u16, model: &str) -> HashMap<String, String> {
+pub fn card_alias(
+    people: &Value,
+    fresh: &[String],
+    port: u16,
+    model: &str,
+) -> HashMap<String, String> {
     let mut rows: Vec<String> = Vec::new();
     let mut canon: HashMap<String, String> = HashMap::new();
     for p in arr(people, "people") {
@@ -208,7 +275,10 @@ pub fn card_alias(people: &Value, fresh: &[String], port: u16, model: &str) -> H
         if als.is_empty() {
             rows.push(nm);
         } else {
-            rows.push(format!("{nm}（{}）", als.iter().take(3).cloned().collect::<Vec<_>>().join("、")));
+            rows.push(format!(
+                "{nm}（{}）",
+                als.iter().take(3).cloned().collect::<Vec<_>>().join("、")
+            ));
         }
     }
     if rows.is_empty() {
@@ -224,10 +294,19 @@ pub fn card_alias(people: &Value, fresh: &[String], port: u16, model: &str) -> H
 3. 只输出 JSON 数组，形如 [[\"林雪\", [\"林雪（王姨之女）\"]], …]；\n\
    一组里表里的名字只能有一个。没有可配的就输出 []。\n\n\
 【人物表里已有的】\n{}\n\n【人物状态卡上的】\n{}",
-        rows.iter().map(|x| format!("- {x}")).collect::<Vec<_>>().join("\n"),
-        fresh.iter().map(|x| format!("- {x}")).collect::<Vec<_>>().join("\n")
+        rows.iter()
+            .map(|x| format!("- {x}"))
+            .collect::<Vec<_>>()
+            .join("\n"),
+        fresh
+            .iter()
+            .map(|x| format!("- {x}"))
+            .collect::<Vec<_>>()
+            .join("\n")
     );
-    let Ok(r) = chat_plain(port, model, &prompt, 512, 0.1) else { return HashMap::new() };
+    let Ok(r) = chat_plain(port, model, &prompt, 512, 0.1) else {
+        return HashMap::new();
+    };
     let mut alias: HashMap<String, String> = HashMap::new();
     for g in groups(&r.text) {
         let Some(a) = g.as_array() else { continue };
@@ -239,7 +318,9 @@ pub fn card_alias(people: &Value, fresh: &[String], port: u16, model: &str) -> H
             None => continue,
         };
         let xs: Vec<String> = if let Some(arr2) = a[1].as_array() {
-            arr2.iter().map(|v| v.as_str().unwrap_or("").to_string()).collect()
+            arr2.iter()
+                .map(|v| v.as_str().unwrap_or("").to_string())
+                .collect()
         } else {
             vec![a[1].as_str().unwrap_or("").to_string()]
         };
@@ -285,7 +366,10 @@ pub fn card_now(
         if als.is_empty() {
             rows.push(nm);
         } else {
-            rows.push(format!("{nm}（{}）", als.iter().take(3).cloned().collect::<Vec<_>>().join("、")));
+            rows.push(format!(
+                "{nm}（{}）",
+                als.iter().take(3).cloned().collect::<Vec<_>>().join("、")
+            ));
         }
     }
     let mut want: Vec<String> = Vec::new();
@@ -312,11 +396,26 @@ pub fn card_now(
     };
     let prompt = CARD_NOW_ASK
         .replace("__WHEN__", &when)
-        .replace("__ROWS__", &if rows.is_empty() { "（表里还没有人）".to_string() } else { rows.iter().map(|x| format!("- {x}")).collect::<Vec<_>>().join("\n") })
+        .replace(
+            "__ROWS__",
+            &if rows.is_empty() {
+                "（表里还没有人）".to_string()
+            } else {
+                rows.iter()
+                    .map(|x| format!("- {x}"))
+                    .collect::<Vec<_>>()
+                    .join("\n")
+            },
+        )
         .replace("__WANT__", &want.join("\n"));
     let r = match chat_plain(port, model, &prompt, 900, 0.1) {
         Ok(r) => r,
-        Err(e) => return (None, format!("该不该进表这一步没跑成（{e}），卡上的人全按老办法补进表")),
+        Err(e) => {
+            return (
+                None,
+                format!("该不该进表这一步没跑成（{e}），卡上的人全按老办法补进表"),
+            );
+        }
     };
     let t = chat_text(&r);
     let arr = extract_json_array(&t);
@@ -336,8 +435,17 @@ pub fn card_now(
         }
     }
     if verdict.is_empty() {
-        let show: String = if t.is_empty() { "（空）".to_string() } else { t.chars().take(60).collect() };
-        return (None, format!("该不该进表这一步模型没答出东西，卡上的人全按老办法补进表（它交回的是：{show}）"));
+        let show: String = if t.is_empty() {
+            "（空）".to_string()
+        } else {
+            t.chars().take(60).collect()
+        };
+        return (
+            None,
+            format!(
+                "该不该进表这一步模型没答出东西，卡上的人全按老办法补进表（它交回的是：{show}）"
+            ),
+        );
     }
     let silent: Vec<String> = fresh
         .iter()
@@ -346,14 +454,28 @@ pub fn card_now(
         .collect();
     let mut say = String::new();
     if !silent.is_empty() {
-        say += &format!("模型没表态的 {} 这一轮先没进表", silent.iter().take(6).cloned().collect::<Vec<_>>().join("、"));
+        say += &format!(
+            "模型没表态的 {} 这一轮先没进表",
+            silent
+                .iter()
+                .take(6)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join("、")
+        );
     }
     (Some(verdict), say)
 }
 
 /// 旧版 `_cast_card_sync`：人物状态卡上他手加的人，自动进人物表。
 /// → (说明, 新表, 这一轮判下来没进表的名单)
-pub fn card_sync(cast: &Value, port: Option<u16>, model: &str, card_txt: &str, no: Option<u64>) -> (String, Value, Vec<String>) {
+pub fn card_sync(
+    cast: &Value,
+    port: Option<u16>,
+    model: &str,
+    card_txt: &str,
+    no: Option<u64>,
+) -> (String, Value, Vec<String>) {
     let cb = card_blocks(card_txt);
     let titles = &cb.order;
     if titles.is_empty() {
@@ -372,11 +494,17 @@ pub fn card_sync(cast: &Value, port: Option<u16>, model: &str, card_txt: &str, n
         for a in str_arr(p, "aliases") {
             let an = cast_short(&a, 12);
             if !an.is_empty() {
-                canon.entry(an).or_insert_with(|| cast_short(&s(p, "name"), 12));
+                canon
+                    .entry(an)
+                    .or_insert_with(|| cast_short(&s(p, "name"), 12));
             }
         }
     }
-    let mut fresh: Vec<String> = titles.iter().filter(|t| !canon.contains_key(&cast_short(t, 12))).cloned().collect();
+    let mut fresh: Vec<String> = titles
+        .iter()
+        .filter(|t| !canon.contains_key(&cast_short(t, 12)))
+        .cloned()
+        .collect();
     if fresh.is_empty() {
         return (String::new(), cast.clone(), Vec::new());
     }
@@ -403,10 +531,17 @@ pub fn card_sync(cast: &Value, port: Option<u16>, model: &str, card_txt: &str, n
     if fresh.is_empty() {
         let mut say = String::new();
         if !held.is_empty() {
-            say += &format!("人物状态卡上的 {} 这一轮没进人物表（模型判的：还没出场／只是计划）", held.iter().take(6).cloned().collect::<Vec<_>>().join("、"));
+            say += &format!(
+                "人物状态卡上的 {} 这一轮没进人物表（模型判的：还没出场／只是计划）",
+                held.iter().take(6).cloned().collect::<Vec<_>>().join("、")
+            );
         }
         if !vsay.is_empty() {
-            say += &if say.is_empty() { vsay.clone() } else { format!("；{vsay}") };
+            say += &if say.is_empty() {
+                vsay.clone()
+            } else {
+                format!("；{vsay}")
+            };
         }
         return (say, cast.clone(), held);
     }
@@ -443,16 +578,29 @@ pub fn card_sync(cast: &Value, port: Option<u16>, model: &str, card_txt: &str, n
     out.insert("people".into(), Value::Array(plist));
     let mut say = String::new();
     if !added.is_empty() {
-        say += &format!("人物状态卡上的 {} 已补进人物表（表里原来没有这个人）", added.join("、"));
+        say += &format!(
+            "人物状态卡上的 {} 已补进人物表（表里原来没有这个人）",
+            added.join("、")
+        );
     }
     if !updated.is_empty() {
-        say += &format!("；{} 表里已经有这个人，没另加一行，只把卡上的写法挂成别称", updated.join("、"));
+        say += &format!(
+            "；{} 表里已经有这个人，没另加一行，只把卡上的写法挂成别称",
+            updated.join("、")
+        );
     }
     if !held.is_empty() {
-        say += &format!("；人物状态卡上的 {} 这一轮没进人物表（模型判的：还没出场／只是计划）", held.iter().take(6).cloned().collect::<Vec<_>>().join("、"));
+        say += &format!(
+            "；人物状态卡上的 {} 这一轮没进人物表（模型判的：还没出场／只是计划）",
+            held.iter().take(6).cloned().collect::<Vec<_>>().join("、")
+        );
     }
     if !vsay.is_empty() {
-        say += &if say.is_empty() { vsay.clone() } else { format!("；{vsay}") };
+        say += &if say.is_empty() {
+            vsay.clone()
+        } else {
+            format!("；{vsay}")
+        };
     }
     (say, Value::Object(out), held)
 }
@@ -464,7 +612,13 @@ pub(super) fn split_aa(v: &str) -> Vec<String> {
 }
 
 /// 旧版 `_cast_card_reconcile`：并完表之后拿人物状态卡把关系核一遍 → (说明, 改过的表)。
-pub fn card_reconcile(cast: &Value, port: u16, model: &str, card_txt: &str, held: &[String]) -> (String, Value) {
+pub fn card_reconcile(
+    cast: &Value,
+    port: u16,
+    model: &str,
+    card_txt: &str,
+    held: &[String],
+) -> (String, Value) {
     if card_txt.trim().is_empty() {
         return (String::new(), cast.clone());
     }
@@ -476,7 +630,12 @@ pub fn card_reconcile(cast: &Value, port: u16, model: &str, card_txt: &str, held
     for l in card_txt.split('\n') {
         let t = l.trim();
         if let Some(rest) = t.strip_prefix("## ") {
-            blocks.push((rest.trim().to_string(), Vec::new(), String::new(), String::new()));
+            blocks.push((
+                rest.trim().to_string(),
+                Vec::new(),
+                String::new(),
+                String::new(),
+            ));
         } else if let Some(cur) = blocks.last_mut() {
             if let Some(r) = t.strip_prefix("- 关系：") {
                 cur.1.push(r.trim().to_string());
@@ -487,8 +646,10 @@ pub fn card_reconcile(cast: &Value, port: u16, model: &str, card_txt: &str, held
             }
         }
     }
-    let blocks: Vec<(String, Vec<String>, String, String)> =
-        blocks.into_iter().filter(|(t, r, _, _)| !t.is_empty() && !r.is_empty()).collect();
+    let blocks: Vec<(String, Vec<String>, String, String)> = blocks
+        .into_iter()
+        .filter(|(t, r, _, _)| !t.is_empty() && !r.is_empty())
+        .collect();
     if blocks.is_empty() {
         return (String::new(), cast.clone());
     }
@@ -505,7 +666,12 @@ pub fn card_reconcile(cast: &Value, port: u16, model: &str, card_txt: &str, held
             }
         }
     }
-    const G_SAME: [(&str, &str); 4] = [("姐妹", "女"), ("兄弟", "男"), ("母女", "女"), ("父子", "男")];
+    const G_SAME: [(&str, &str); 4] = [
+        ("姐妹", "女"),
+        ("兄弟", "男"),
+        ("母女", "女"),
+        ("父子", "男"),
+    ];
     const G_DIFF: [&str; 6] = ["兄妹", "姐弟", "父女", "母子", "夫妻", "夫妇"];
     let mut alias2: HashMap<String, String> = HashMap::new();
     for p in arr(cast, "people") {
@@ -540,7 +706,9 @@ pub fn card_reconcile(cast: &Value, port: u16, model: &str, card_txt: &str, held
         let rel = s(e, "rel").trim().to_string();
         let ga = gend.get(&s(e, "a"));
         let gb = gend.get(&s(e, "b"));
-        let (Some(ga), Some(gb)) = (ga, gb) else { return true };
+        let (Some(ga), Some(gb)) = (ga, gb) else {
+            return true;
+        };
         let mut ok = true;
         if let Some((_, want)) = G_SAME.iter().find(|(r, _)| *r == rel) {
             ok = ok && ga == gb && ga == want;
@@ -558,9 +726,19 @@ pub fn card_reconcile(cast: &Value, port: u16, model: &str, card_txt: &str, held
     };
     let kin_hay = format!("{}\n{}", cast_kin_words(cast), card_txt);
     let kin_ok = |e: &Value| -> bool {
-        let ws: Vec<String> = ["rel", "ar", "br"].iter().map(|k| s(e, k).trim().to_string()).filter(|w| !w.is_empty()).collect();
-        for (kw, need) in [(&KIN_NEEDS_SON[..], "儿子"), (&KIN_NEEDS_DAUGHTER[..], "女儿")] {
-            if !ws.is_empty() && ws.iter().any(|w| kw.iter().any(|k| w.as_str() == *k)) && !kin_hay.contains(need) {
+        let ws: Vec<String> = ["rel", "ar", "br"]
+            .iter()
+            .map(|k| s(e, k).trim().to_string())
+            .filter(|w| !w.is_empty())
+            .collect();
+        for (kw, need) in [
+            (&KIN_NEEDS_SON[..], "儿子"),
+            (&KIN_NEEDS_DAUGHTER[..], "女儿"),
+        ] {
+            if !ws.is_empty()
+                && ws.iter().any(|w| kw.iter().any(|k| w.as_str() == *k))
+                && !kin_hay.contains(need)
+            {
                 return false;
             }
         }
@@ -569,13 +747,25 @@ pub fn card_reconcile(cast: &Value, port: u16, model: &str, card_txt: &str, held
     let cur_txt = edges
         .iter()
         .enumerate()
-        .map(|(i, e)| format!("{}. {}-{}-{}（{}={}，{}={}）", i + 1, s(e, "a"), s(e, "rel"), s(e, "b"), s(e, "a"), {
-            let v = s(e, "ar");
-            if v.is_empty() { "?".to_string() } else { v }
-        }, s(e, "b"), {
-            let v = s(e, "br");
-            if v.is_empty() { "?".to_string() } else { v }
-        }))
+        .map(|(i, e)| {
+            format!(
+                "{}. {}-{}-{}（{}={}，{}={}）",
+                i + 1,
+                s(e, "a"),
+                s(e, "rel"),
+                s(e, "b"),
+                s(e, "a"),
+                {
+                    let v = s(e, "ar");
+                    if v.is_empty() { "?".to_string() } else { v }
+                },
+                s(e, "b"),
+                {
+                    let v = s(e, "br");
+                    if v.is_empty() { "?".to_string() } else { v }
+                }
+            )
+        })
         .collect::<Vec<_>>()
         .join("\n");
     let card_txt2 = blocks
@@ -611,7 +801,9 @@ pub fn card_reconcile(cast: &Value, port: u16, model: &str, card_txt: &str, held
         .replace("__CUR__", &cur_txt)
         .replace("__CARD__", &card_txt2)
         .replace("__HELD__", &held_line);
-    let Ok(r) = chat_plain(port, model, &q, 2400, 0.1) else { return (String::new(), cast.clone()) };
+    let Ok(r) = chat_plain(port, model, &q, 2400, 0.1) else {
+        return (String::new(), cast.clone());
+    };
     let t = chat_text(&r);
     let d = extract_json_object(&t);
     if !d.is_object() {
@@ -641,7 +833,8 @@ pub fn card_reconcile(cast: &Value, port: u16, model: &str, card_txt: &str, held
         Some(o)
     };
     let same_pair = |x: &Value, y: &Value| -> bool {
-        (s(x, "a") == s(y, "a") && s(x, "b") == s(y, "b")) || (s(x, "a") == s(y, "b") && s(x, "b") == s(y, "a"))
+        (s(x, "a") == s(y, "a") && s(x, "b") == s(y, "b"))
+            || (s(x, "a") == s(y, "b") && s(x, "b") == s(y, "a"))
     };
     if let Some(arr_j) = d.get("判").and_then(Value::as_array) {
         for j in arr_j {
@@ -650,10 +843,17 @@ pub fn card_reconcile(cast: &Value, port: u16, model: &str, card_txt: &str, held
             }
             let k = j
                 .get("号")
-                .and_then(|v| v.as_i64().or_else(|| v.as_str().and_then(|x| x.trim().parse::<i64>().ok())))
+                .and_then(|v| {
+                    v.as_i64()
+                        .or_else(|| v.as_str().and_then(|x| x.trim().parse::<i64>().ok()))
+                })
                 .unwrap_or(0);
             if !(1..=edges.len() as i64).contains(&k) {
-                skipped.push(format!("判的号 {} 不在 1～{} 里", j.get("号").cloned().unwrap_or(Value::Null), edges.len()));
+                skipped.push(format!(
+                    "判的号 {} 不在 1～{} 里",
+                    j.get("号").cloned().unwrap_or(Value::Null),
+                    edges.len()
+                ));
                 continue;
             }
             let verdict = j.get("对不对").and_then(Value::as_str).unwrap_or("");
@@ -661,9 +861,26 @@ pub fn card_reconcile(cast: &Value, port: u16, model: &str, card_txt: &str, held
                 continue;
             }
             let ki = (k - 1) as usize;
-            let mut rel: String = j.get("rel").and_then(Value::as_str).unwrap_or("").trim().chars().take(6).collect();
-            let mut ar = j.get("ar").and_then(Value::as_str).unwrap_or("").trim().to_string();
-            let mut br = j.get("br").and_then(Value::as_str).unwrap_or("").trim().to_string();
+            let mut rel: String = j
+                .get("rel")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .trim()
+                .chars()
+                .take(6)
+                .collect();
+            let mut ar = j
+                .get("ar")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .trim()
+                .to_string();
+            let mut br = j
+                .get("br")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .trim()
+                .to_string();
             let aa = clean_aa(&split_aa(j.get("aa").and_then(Value::as_str).unwrap_or("")));
             if rel.is_empty() && ar.is_empty() && br.is_empty() {
                 skipped.push(format!("第 {k} 条判了错、但没给出应该是什么"));
@@ -690,7 +907,13 @@ pub fn card_reconcile(cast: &Value, port: u16, model: &str, card_txt: &str, held
             if !aa.is_empty() {
                 out[ki]["aa"] = json!(aa);
             }
-            fixed.push(format!("改第 {} 条 {}-{}-{}", k, s(&out[ki], "a"), s(&out[ki], "rel"), s(&out[ki], "b")));
+            fixed.push(format!(
+                "改第 {} 条 {}-{}-{}",
+                k,
+                s(&out[ki], "a"),
+                s(&out[ki], "rel"),
+                s(&out[ki], "b")
+            ));
         }
     }
     if let Some(arr_b) = d.get("补").and_then(Value::as_array) {
@@ -700,12 +923,22 @@ pub fn card_reconcile(cast: &Value, port: u16, model: &str, card_txt: &str, held
                     if e.is_object() {
                         let a = cast_short(&s(e, "a"), 12);
                         let b = cast_short(&s(e, "b"), 12);
-                        if !a.is_empty() && !b.is_empty() && a != b && (!people.contains(&a) || !people.contains(&b)) {
-                            let missing: Vec<String> = [a.clone(), b.clone()].into_iter().filter(|x| !people.contains(x)).collect();
+                        if !a.is_empty()
+                            && !b.is_empty()
+                            && a != b
+                            && (!people.contains(&a) || !people.contains(&b))
+                        {
+                            let missing: Vec<String> = [a.clone(), b.clone()]
+                                .into_iter()
+                                .filter(|x| !people.contains(x))
+                                .collect();
                             skipped.push(format!(
                                 "模型要补的 {}-{}-{} 里，{} 不在人物表里",
                                 a,
-                                { let r = s(e, "rel"); if r.is_empty() { "?".to_string() } else { r } },
+                                {
+                                    let r = s(e, "rel");
+                                    if r.is_empty() { "?".to_string() } else { r }
+                                },
                                 b,
                                 missing.join("／")
                             ));
@@ -715,24 +948,60 @@ pub fn card_reconcile(cast: &Value, port: u16, model: &str, card_txt: &str, held
                 }
                 Some(ne) => {
                     if out.iter().any(|x| same_pair(x, &ne)) {
-                        skipped.push(format!("补的 {}-{}-{} 这一对表里已经有关系了，没重复加", s(&ne, "a"), s(&ne, "rel"), s(&ne, "b")));
+                        skipped.push(format!(
+                            "补的 {}-{}-{} 这一对表里已经有关系了，没重复加",
+                            s(&ne, "a"),
+                            s(&ne, "rel"),
+                            s(&ne, "b")
+                        ));
                         continue;
                     }
                     if !grounded(&s(&ne, "a"), &s(&ne, "b")) {
-                        skipped.push(format!("补的 {}-{}-{} 在人物状态卡的关系里找不到依据，没加", s(&ne, "a"), s(&ne, "rel"), s(&ne, "b")));
+                        skipped.push(format!(
+                            "补的 {}-{}-{} 在人物状态卡的关系里找不到依据，没加",
+                            s(&ne, "a"),
+                            s(&ne, "rel"),
+                            s(&ne, "b")
+                        ));
                         continue;
                     }
-                    fixed.push(format!("补 {}-{}-{}", s(&ne, "a"), s(&ne, "rel"), s(&ne, "b")));
+                    fixed.push(format!(
+                        "补 {}-{}-{}",
+                        s(&ne, "a"),
+                        s(&ne, "rel"),
+                        s(&ne, "b")
+                    ));
                     out.push(ne);
                 }
             }
         }
     }
-    let drop_n: Vec<usize> = (0..out.len()).filter(|i| !(gok(&out[*i]) && kin_ok(&out[*i]))).collect();
+    let drop_n: Vec<usize> = (0..out.len())
+        .filter(|i| !(gok(&out[*i]) && kin_ok(&out[*i])))
+        .collect();
     if !drop_n.is_empty() {
-        let names: Vec<String> = drop_n.iter().map(|i| format!("{}-{}-{}", s(&out[*i], "a"), s(&out[*i], "rel"), s(&out[*i], "b"))).collect();
-        out = out.into_iter().enumerate().filter(|(i, _)| !drop_n.contains(i)).map(|(_, x)| x).collect();
-        fixed.push(format!("撤掉称呼／辈分对不上的 {} 条（{}）", drop_n.len(), names.join("、")));
+        let names: Vec<String> = drop_n
+            .iter()
+            .map(|i| {
+                format!(
+                    "{}-{}-{}",
+                    s(&out[*i], "a"),
+                    s(&out[*i], "rel"),
+                    s(&out[*i], "b")
+                )
+            })
+            .collect();
+        out = out
+            .into_iter()
+            .enumerate()
+            .filter(|(i, _)| !drop_n.contains(i))
+            .map(|(_, x)| x)
+            .collect();
+        fixed.push(format!(
+            "撤掉称呼／辈分对不上的 {} 条（{}）",
+            drop_n.len(),
+            names.join("、")
+        ));
     }
     let mut ages: HashMap<String, f64> = HashMap::new();
     let age_re = Regex::new(r"^\s*(\d+)").unwrap();
@@ -790,7 +1059,11 @@ pub fn drop_stale_suspects(novel_root: &Path, name: &str, cast: &Value) -> (Valu
         return (cast.clone(), 0, String::new());
     }
     let subj = |ent: &Value| -> Vec<String> {
-        ["name", "a", "b"].iter().map(|k| cast_short(&s(ent, k), 12)).filter(|x| !x.is_empty()).collect()
+        ["name", "a", "b"]
+            .iter()
+            .map(|k| cast_short(&s(ent, k), 12))
+            .filter(|x| !x.is_empty())
+            .collect()
     };
     let mut keep: Vec<Value> = Vec::new();
     let mut gone: Vec<Value> = Vec::new();
@@ -816,7 +1089,9 @@ pub fn drop_stale_suspects(novel_root: &Path, name: &str, cast: &Value) -> (Valu
         .iter()
         .map(|it| {
             let s0 = subj(it.get("条目").unwrap_or(&json!({})));
-            s0.first().cloned().unwrap_or_else(|| "（没写主语）".to_string())
+            s0.first()
+                .cloned()
+                .unwrap_or_else(|| "（没写主语）".to_string())
         })
         .collect();
     let say = format!(
@@ -840,7 +1115,13 @@ pub(super) const CAST_FOLD_ASK: &str = "下面是一本连载小说的人物表�
 【人物表里每一行】\n__FEED__\n\n【人物状态卡】\n__CARD__";
 
 /// 旧版 `cast_drop_folded`：把挂在别人行上的「其实是另一个人」的别称摘掉 → (新表, 说明)。
-pub fn drop_folded(novel_root: &Path, name: &str, cast: &Value, port: u16, model: &str) -> (Value, String) {
+pub fn drop_folded(
+    novel_root: &Path,
+    name: &str,
+    cast: &Value,
+    port: u16,
+    model: &str,
+) -> (Value, String) {
     let mut rows: Vec<Value> = arr(cast, "people").to_vec();
     if rows.is_empty() {
         return (cast.clone(), String::new());
@@ -856,16 +1137,30 @@ pub fn drop_folded(novel_root: &Path, name: &str, cast: &Value, port: u16, model
             .map(|x| cast_short(&x, 12))
             .filter(|a| !a.is_empty() && *a != nm)
             .collect();
-        feed.push(format!("- {nm}：{}", if als.is_empty() { "（没有别称）".to_string() } else { als.join("、") }));
+        feed.push(format!(
+            "- {nm}：{}",
+            if als.is_empty() {
+                "（没有别称）".to_string()
+            } else {
+                als.join("、")
+            }
+        ));
     }
     let card = novel::read(&novel::book_dir(novel_root, name).join("人物状态.md"));
     if card.trim().is_empty() {
         return (cast.clone(), String::new());
     }
-    let prompt = CAST_FOLD_ASK.replace("__FEED__", &feed.join("\n")).replace("__CARD__", &card);
+    let prompt = CAST_FOLD_ASK
+        .replace("__FEED__", &feed.join("\n"))
+        .replace("__CARD__", &card);
     let r = match chat_plain(port, model, &prompt, 700, 0.1) {
         Ok(r) => r,
-        Err(e) => return (cast.clone(), format!("别称有没有挂错人这一步没跑成（{e}），表照旧")),
+        Err(e) => {
+            return (
+                cast.clone(),
+                format!("别称有没有挂错人这一步没跑成（{e}），表照旧"),
+            );
+        }
     };
     let t = chat_text(&r);
     let mut drop: HashMap<String, HashSet<String>> = HashMap::new();
@@ -880,7 +1175,9 @@ pub fn drop_folded(novel_root: &Path, name: &str, cast: &Value, port: u16, model
             continue;
         }
         let vs: Vec<String> = if let Some(arr2) = a[1].as_array() {
-            arr2.iter().map(|v| v.as_str().unwrap_or("").to_string()).collect()
+            arr2.iter()
+                .map(|v| v.as_str().unwrap_or("").to_string())
+                .collect()
         } else {
             vec![a[1].as_str().unwrap_or("").to_string()]
         };
@@ -911,14 +1208,22 @@ pub fn drop_folded(novel_root: &Path, name: &str, cast: &Value, port: u16, model
         let nm = cast_short(&s(p, "name"), 12);
         let Some(want) = drop.get(&nm) else { continue };
         let als: Vec<String> = str_arr(p, "aliases");
-        let keep: Vec<String> = als.iter().filter(|a| !want.contains(&cast_short(a, 12))).cloned().collect();
+        let keep: Vec<String> = als
+            .iter()
+            .filter(|a| !want.contains(&cast_short(a, 12)))
+            .cloned()
+            .collect();
         if keep.len() == als.len() {
             continue;
         }
         for a in &als {
             if !keep.contains(a) {
                 let sn = cast_short(a, 12);
-                gone.push((nm.clone(), sn.clone(), why.get(&(nm.clone(), sn)).cloned().unwrap_or_default()));
+                gone.push((
+                    nm.clone(),
+                    sn.clone(),
+                    why.get(&(nm.clone(), sn)).cloned().unwrap_or_default(),
+                ));
             }
         }
         p["aliases"] = json!(keep);
@@ -927,7 +1232,11 @@ pub fn drop_folded(novel_root: &Path, name: &str, cast: &Value, port: u16, model
         return (cast.clone(), String::new());
     }
     let mut out = cast.as_object().cloned().unwrap_or_default();
-    let gone_set: HashSet<String> = gone.iter().map(|g| g.1.clone()).filter(|x| !x.is_empty()).collect();
+    let gone_set: HashSet<String> = gone
+        .iter()
+        .map(|g| g.1.clone())
+        .filter(|x| !x.is_empty())
+        .collect();
     let mut live: HashSet<String> = HashSet::new();
     for p in &rows {
         let mut xs = vec![s(p, "name")];
@@ -951,7 +1260,11 @@ pub fn drop_folded(novel_root: &Path, name: &str, cast: &Value, port: u16, model
         } else if (!a_.is_empty() && !live.contains(&a_) && gone_set.contains(&a_))
             || (!b_.is_empty() && !live.contains(&b_) && gone_set.contains(&b_))
         {
-            let who = if !a_.is_empty() && !live.contains(&a_) && gone_set.contains(&a_) { &a_ } else { &b_ };
+            let who = if !a_.is_empty() && !live.contains(&a_) && gone_set.contains(&a_) {
+                &a_
+            } else {
+                &b_
+            };
             edrop.push(format!("{a_}-{rel}-{b_}（{who} 已经不在册）"));
         } else {
             kept.push(e.clone());
@@ -963,7 +1276,16 @@ pub fn drop_folded(novel_root: &Path, name: &str, cast: &Value, port: u16, model
     let gone_desc: Vec<String> = gone
         .iter()
         .take(6)
-        .map(|(nm, x, rsn)| format!("{nm} 行上的 {x}{}", if rsn.is_empty() { String::new() } else { format!("（{rsn}）") }))
+        .map(|(nm, x, rsn)| {
+            format!(
+                "{nm} 行上的 {x}{}",
+                if rsn.is_empty() {
+                    String::new()
+                } else {
+                    format!("（{rsn}）")
+                }
+            )
+        })
         .collect();
     let mut say = format!(
         "别称挂错人摘掉了 {} 个（模型判的：卡上另有其人）：{}{}",
@@ -983,20 +1305,47 @@ pub fn drop_folded(novel_root: &Path, name: &str, cast: &Value, port: u16, model
 }
 
 /// 旧版 `style_cast_scene`：这一段属不属于「这个身份／这条关系」。
-pub fn cast_scene(who: &[String], hit: &[String], cast: &Value, kinds: Option<&[String]>, rel: Option<&str>) -> (Option<bool>, String) {
+pub fn cast_scene(
+    who: &[String],
+    hit: &[String],
+    cast: &Value,
+    kinds: Option<&[String]>,
+    rel: Option<&str>,
+) -> (Option<bool>, String) {
     if hit.is_empty() {
-        return (None, "这段没出现表里任何人的称呼（可能表不全，也可能原文只用代词在写）".into());
+        return (
+            None,
+            "这段没出现表里任何人的称呼（可能表不全，也可能原文只用代词在写）".into(),
+        );
     }
     if let Some(kw) = kinds.filter(|k| !k.is_empty()) {
         let names = self::kinds(cast, kw);
         if names.is_empty() {
-            return (Some(false), format!("表里没有标「{}」的人——先建表或改表，不猜", kw.join("、")));
+            return (
+                Some(false),
+                format!("表里没有标「{}」的人——先建表或改表，不猜", kw.join("、")),
+            );
         }
         let got: Vec<String> = who.iter().filter(|n| names.contains(n)).cloned().collect();
         if !got.is_empty() {
-            return (Some(true), format!("在场的是{}，其中 {} 表里标的是「{}」", who.join("、"), got.join("、"), kw.join("、")));
+            return (
+                Some(true),
+                format!(
+                    "在场的是{}，其中 {} 表里标的是「{}」",
+                    who.join("、"),
+                    got.join("、"),
+                    kw.join("、")
+                ),
+            );
         }
-        return (Some(false), format!("这段在场的是{}，表里没有一个是「{}」", who.join("、"), kw.join("、")));
+        return (
+            Some(false),
+            format!(
+                "这段在场的是{}，表里没有一个是「{}」",
+                who.join("、"),
+                kw.join("、")
+            ),
+        );
     }
     if let Some(rel) = rel.filter(|r| !r.is_empty()) {
         let pairs = rel_rows(cast, rel);
@@ -1006,10 +1355,19 @@ pub fn cast_scene(who: &[String], hit: &[String], cast: &Value, kinds: Option<&[
         let hs: HashSet<&String> = hit.iter().collect();
         for (ga, gb) in &pairs {
             if ga.iter().any(|x| hs.contains(x)) && gb.iter().any(|x| hs.contains(x)) {
-                return (Some(true), format!("这段同时出现了这条边的两头（{} 和 {}）", ga[0], gb[0]));
+                return (
+                    Some(true),
+                    format!("这段同时出现了这条边的两头（{} 和 {}）", ga[0], gb[0]),
+                );
             }
         }
-        return (Some(false), format!("段里出现的称呼是{}，凑不齐「{rel}」这条边的两头", who.join("、")));
+        return (
+            Some(false),
+            format!(
+                "段里出现的称呼是{}，凑不齐「{rel}」这条边的两头",
+                who.join("、")
+            ),
+        );
     }
     (None, "没给身份也没给关系，不判".into())
 }
@@ -1040,14 +1398,20 @@ pub fn cast_prompt_block(
         (&prev_focus, 2, "上一章结尾"),
         (old, 1, "要改的这一章"),
     ];
-    let docs: Vec<(&str, u32, &str)> = docs0.into_iter().filter(|(t, _, _)| !t.trim().is_empty()).collect();
+    let docs: Vec<(&str, u32, &str)> = docs0
+        .into_iter()
+        .filter(|(t, _, _)| !t.trim().is_empty())
+        .collect();
     if docs.is_empty() && state.trim().is_empty() {
         return (
             String::new(),
             json!({"people": [], "edges": 0, "why": "要求、计划、上一章和人物状态都是空的，没法认人"}),
         );
     }
-    let people: Vec<&Value> = arr(cast, "people").iter().filter(|p| !s(p, "name").is_empty()).collect();
+    let people: Vec<&Value> = arr(cast, "people")
+        .iter()
+        .filter(|p| !s(p, "name").is_empty())
+        .collect();
     let mut kin_rows: HashMap<String, Vec<String>> = HashMap::new();
     for p in &people {
         let nm = s(p, "name");
@@ -1073,7 +1437,10 @@ pub fn cast_prompt_block(
     let mut amb_sorted: Vec<String> = amb_kin.iter().cloned().collect();
     amb_sorted.sort();
     for a in &amb_sorted {
-        if docs.iter().any(|(t, _, _)| style::norm(t).contains(a.as_str())) {
+        if docs
+            .iter()
+            .any(|(t, _, _)| style::norm(t).contains(a.as_str()))
+        {
             let mut rs: Vec<String> = kin_rows.get(a).cloned().unwrap_or_default();
             rs.sort();
             rs.dedup();
@@ -1096,7 +1463,10 @@ pub fn cast_prompt_block(
             }
         }
     }
-    let mut kr_sorted: Vec<(String, Vec<String>)> = kin_rows.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
+    let mut kr_sorted: Vec<(String, Vec<String>)> = kin_rows
+        .iter()
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect();
     kr_sorted.sort_by(|a, b| a.0.cmp(&b.0));
     for (a, rows) in &kr_sorted {
         let mut rs = rows.clone();
@@ -1108,7 +1478,12 @@ pub fn cast_prompt_block(
         let nm = rs[0].clone();
         let p = people.iter().find(|x| s(x, "name") == nm).copied();
         let Some(p) = p else { continue };
-        if score.contains_key(&nm) || !p.get("kin").map(|v| v.as_bool().unwrap_or(false)).unwrap_or(false) {
+        if score.contains_key(&nm)
+            || !p
+                .get("kin")
+                .map(|v| v.as_bool().unwrap_or(false))
+                .unwrap_or(false)
+        {
             continue;
         }
         for (t, w, lab) in &docs {
@@ -1123,7 +1498,10 @@ pub fn cast_prompt_block(
         let st = style::norm(state);
         for p in &people {
             let nm = s(p, "name");
-            if aliases(p).into_iter().any(|a| !a.is_empty() && st.contains(a.as_str())) {
+            if aliases(p)
+                .into_iter()
+                .any(|a| !a.is_empty() && st.contains(a.as_str()))
+            {
                 score.insert(nm.clone(), 1);
                 where_.insert(nm, "人物状态里提到（兜底补充）".to_string());
             }
@@ -1137,13 +1515,22 @@ pub fn cast_prompt_block(
                    "ambiguous": multi}),
         );
     }
-    let order: HashMap<String, usize> =
-        people.iter().enumerate().filter_map(|(i, p)| Some((s(p, "name"), i))).collect();
+    let order: HashMap<String, usize> = people
+        .iter()
+        .enumerate()
+        .filter_map(|(i, p)| Some((s(p, "name"), i)))
+        .collect();
     let mut picked: Vec<String> = score.keys().cloned().collect();
     picked.sort_by(|a, b| {
         let sa = score.get(a).copied().unwrap_or(0);
         let sb = score.get(b).copied().unwrap_or(0);
-        sb.cmp(&sa).then(order.get(a).copied().unwrap_or(999).cmp(&order.get(b).copied().unwrap_or(999)))
+        sb.cmp(&sa).then(
+            order
+                .get(a)
+                .copied()
+                .unwrap_or(999)
+                .cmp(&order.get(b).copied().unwrap_or(999)),
+        )
     });
     picked.truncate(max_people);
     let chosen: HashSet<String> = picked.iter().cloned().collect();
@@ -1158,7 +1545,10 @@ pub fn cast_prompt_block(
                 ks.push(k);
             }
         }
-        let ks: Vec<String> = ks.into_iter().filter(|k| !k.is_empty() && k != "不明").collect();
+        let ks: Vec<String> = ks
+            .into_iter()
+            .filter(|k| !k.is_empty() && k != "不明")
+            .collect();
         let mut seg = format!("- {nm}");
         let sx = s(p, "sex").trim().to_string();
         if sx == "男" || sx == "女" || sx == "双性" {
@@ -1201,7 +1591,10 @@ pub fn cast_prompt_block(
                 s(&e, "a"),
                 if br.is_empty() { "（不明）" } else { &br },
                 cn,
-                if e.get("derived").is_some() && !e["derived"].is_null() && e["derived"] != json!(false) {
+                if e.get("derived").is_some()
+                    && !e["derived"].is_null()
+                    && e["derived"] != json!(false)
+                {
                     "（按两头角色推出来的）"
                 } else {
                     ""
@@ -1212,19 +1605,32 @@ pub fn cast_prompt_block(
             }
         }
     }
-    let mut out: Vec<String> = vec!["【本书人物关系（文笔库·人物表，这一章可能用到的人）】".to_string()];
+    let mut out: Vec<String> =
+        vec!["【本书人物关系（文笔库·人物表，这一章可能用到的人）】".to_string()];
     out.extend(plines);
     if !elines.is_empty() {
         out.push("关系（以表为准）：".to_string());
         out.extend(elines.iter().cloned());
     }
     if !multi.is_empty() {
-        out.push(format!("注意：{} 在表里对得上不止一个人，程序没有替你指认——按上文写清楚是谁。", multi.join("、")));
+        out.push(format!(
+            "注意：{} 在表里对得上不止一个人，程序没有替你指认——按上文写清楚是谁。",
+            multi.join("、")
+        ));
     }
     out.push("用法：写到上面这些人时，姓名、辈分、亲疏一律照这张表；称呼只能原样用关系表里「甲称乙」后面列出的词，没列出的不许自创；人物状态里提到的亲属称谓只是事实描述，不是称呼指令，更不许把一个人的称呼安到另一个人身上；关系表里的「甲称乙」只给甲本人称呼乙用；外人/旁人提到乙时，必须用这条关系里乙的身份来说（谁的妻子/女儿/父亲等），不许把甲对乙的私称套给外人；身份词/亲属称谓（谁是妻子、谁的母亲）只是称谓，不是新人物：必须落到表里对应的那个人，不许因为用了「妻子」就多写一个人；不许改名、不许改辈分、不许给表里的人新加关系。表里没列出的人按【人名池】起名，不许硬塞进表里的亲属关系。".to_string());
     let why: Vec<String> = picked
         .iter()
-        .map(|n| format!("{}（{}）", n, where_.get(n).cloned().unwrap_or_else(|| "有关系的人".to_string())))
+        .map(|n| {
+            format!(
+                "{}（{}）",
+                n,
+                where_
+                    .get(n)
+                    .cloned()
+                    .unwrap_or_else(|| "有关系的人".to_string())
+            )
+        })
         .collect();
     (
         out.join("\n") + "\n\n",
@@ -1245,10 +1651,16 @@ pub fn novel_cast_block(
     old: &str,
 ) -> (String, Value) {
     let Some(src) = book_src(novel_root, style_root, name) else {
-        return (String::new(), json!({"people": [], "edges": 0, "why": "这本没有原始 txt（不是导入的书），对不上人物表"}));
+        return (
+            String::new(),
+            json!({"people": [], "edges": 0, "why": "这本没有原始 txt（不是导入的书），对不上人物表"}),
+        );
     };
     let Some(mut cast) = load(style_root, &src) else {
-        return (String::new(), json!({"people": [], "edges": 0, "why": format!("《{name}》还没建人物表（文笔库 → 人物表 → 给这本书建）")}));
+        return (
+            String::new(),
+            json!({"people": [], "edges": 0, "why": format!("《{name}》还没建人物表（文笔库 → 人物表 → 给这本书建）")}),
+        );
     };
     fill_sex(&mut cast, state);
     cast_prompt_block(&cast, note, plan, state, prev, old, 10, 14)
@@ -1256,11 +1668,17 @@ pub fn novel_cast_block(
 
 /// 旧版 `cast_graph_render` → (Mermaid, DOT, 说明)。
 pub fn graph_render(cast: &Value) -> (String, String, String) {
-    let people: Vec<&Value> = arr(cast, "people").iter().filter(|p| !s(p, "name").trim().is_empty()).collect();
+    let people: Vec<&Value> = arr(cast, "people")
+        .iter()
+        .filter(|p| !s(p, "name").trim().is_empty())
+        .collect();
     let mut nid: HashMap<String, String> = HashMap::new();
     let mut nodes: Vec<(String, String)> = Vec::new();
     for p in people {
-        let nm: String = s(p, "name").chars().filter(|c| !c.is_whitespace()).collect();
+        let nm: String = s(p, "name")
+            .chars()
+            .filter(|c| !c.is_whitespace())
+            .collect();
         if nm.is_empty() || nid.contains_key(&nm) {
             continue;
         }
@@ -1269,9 +1687,15 @@ pub fn graph_render(cast: &Value) -> (String, String, String) {
         if !age.is_empty() {
             seg.push(format!("年龄{}", cast_short(&age, 10)));
         }
-        let ks: Vec<String> = person_kinds(cast, &nm).into_iter().filter(|k| !k.is_empty()).collect();
+        let ks: Vec<String> = person_kinds(cast, &nm)
+            .into_iter()
+            .filter(|k| !k.is_empty())
+            .collect();
         if !ks.is_empty() {
-            seg.push(cast_short(&ks.iter().take(4).cloned().collect::<Vec<_>>().join("、"), 28));
+            seg.push(cast_short(
+                &ks.iter().take(4).cloned().collect::<Vec<_>>().join("、"),
+                28,
+            ));
         }
         let id = format!("n{}", nodes.len());
         nid.insert(nm, id.clone());
@@ -1296,9 +1720,16 @@ pub fn graph_render(cast: &Value) -> (String, String, String) {
         if lab.is_empty() {
             let ar = s(&e, "ar");
             let br = s(&e, "br");
-            lab = format!("{}→{}", cast_short(if ar.is_empty() { "?" } else { &ar }, 10), cast_short(if br.is_empty() { "?" } else { &br }, 10));
+            lab = format!(
+                "{}→{}",
+                cast_short(if ar.is_empty() { "?" } else { &ar }, 10),
+                cast_short(if br.is_empty() { "?" } else { &br }, 10)
+            );
         }
-        let der = e.get("derived").map(|v| !v.is_null() && v != &json!(false)).unwrap_or(false);
+        let der = e
+            .get("derived")
+            .map(|v| !v.is_null() && v != &json!(false))
+            .unwrap_or(false);
         if der {
             lab += "（推）";
         }
@@ -1315,7 +1746,13 @@ pub fn graph_render(cast: &Value) -> (String, String, String) {
         mm.push(format!("    {}[\"{}\"]", i, q(lab).replace('｜', "<br/>")));
     }
     for (i, (a, b, lab, der)) in edges.iter().enumerate() {
-        mm.push(format!("    {} {}|\"{}\"| {}", a, if *der { "-.->" } else { "-->" }, q(lab), b));
+        mm.push(format!(
+            "    {} {}|\"{}\"| {}",
+            a,
+            if *der { "-.->" } else { "-->" },
+            q(lab),
+            b
+        ));
         if !*der {
             if let Some((ar, br)) = edge_roles.get(i) {
                 if !ar.is_empty() || !br.is_empty() {
@@ -1332,13 +1769,23 @@ pub fn graph_render(cast: &Value) -> (String, String, String) {
         "    edge [fontname=\"Sans\", fontsize=10];".into(),
     ];
     for (i, lab) in &nodes {
-        dt.push(format!("    {} [label=\"{}\"];", i, q(lab).replace('"', "\\\"")));
+        dt.push(format!(
+            "    {} [label=\"{}\"];",
+            i,
+            q(lab).replace('"', "\\\"")
+        ));
     }
     for (a, b, lab, der) in &edges {
         dt.push(format!(
             "    {} -> {} [label=\"{}\"{}];",
-            a, b, q(lab),
-            if *der { ", style=dashed, fontcolor=gray60" } else { "" }
+            a,
+            b,
+            q(lab),
+            if *der {
+                ", style=dashed, fontcolor=gray60"
+            } else {
+                ""
+            }
         ));
     }
     dt.push("}".into());
@@ -1360,7 +1807,10 @@ pub fn kin_dangling(state_txt: &str, cast: &Value) -> Vec<String> {
         return Vec::new();
     }
     let mut out = Vec::new();
-    for (words, need) in [(&KIN_NEEDS_SON[..], "儿子"), (&KIN_NEEDS_DAUGHTER[..], "女儿")] {
+    for (words, need) in [
+        (&KIN_NEEDS_SON[..], "儿子"),
+        (&KIN_NEEDS_DAUGHTER[..], "女儿"),
+    ] {
         let mut hit: Vec<&str> = words.iter().copied().filter(|w| txt.contains(w)).collect();
         for w in words {
             if tbl.contains(w) && !hit.contains(w) {
@@ -1376,4 +1826,3 @@ pub fn kin_dangling(state_txt: &str, cast: &Value) -> Vec<String> {
     }
     out
 }
-

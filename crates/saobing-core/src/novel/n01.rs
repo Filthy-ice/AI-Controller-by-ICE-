@@ -4,9 +4,9 @@
 use super::*;
 use crate::cast as cast_mod;
 use crate::style as style_mod;
-use serde_json::{json, Value};
-use std::collections::{BTreeMap, HashMap, HashSet};
 use regex::Regex;
+use serde_json::{Value, json};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 use std::time::UNIX_EPOCH;
@@ -26,7 +26,6 @@ fn os_err(exc: &std::io::Error) -> String {
     format!("{}: {}", name, exc)
 }
 
-
 /// 旧版 `shutil.move(src, dst)`：目标是已存在的目录就挪进去，否则改名；跨盘失败时复制再删。
 
 // ---------------------------------------------------------------- 删书
@@ -35,9 +34,14 @@ fn os_err(exc: &std::io::Error) -> String {
 fn cleanup_book_trash(name: &str) -> usize {
     let mut n = 0usize;
     let prefix = format!("{name}.");
-    let roots = [novel_root().join(TRASH), novel_root().join(TRASH).join("未完成")];
+    let roots = [
+        novel_root().join(TRASH),
+        novel_root().join(TRASH).join("未完成"),
+    ];
     for root in roots {
-        let Ok(rd) = std::fs::read_dir(&root) else { continue };
+        let Ok(rd) = std::fs::read_dir(&root) else {
+            continue;
+        };
         for e in rd.flatten() {
             let fname = e.file_name().to_string_lossy().into_owned();
             if !fname.starts_with(&prefix) {
@@ -50,7 +54,11 @@ fn cleanup_book_trash(name: &str) -> usize {
                 continue;
             }
             let p = e.path();
-            let ok = if p.is_dir() { std::fs::remove_dir_all(&p).is_ok() } else { std::fs::remove_file(&p).is_ok() };
+            let ok = if p.is_dir() {
+                std::fs::remove_dir_all(&p).is_ok()
+            } else {
+                std::fs::remove_file(&p).is_ok()
+            };
             if ok {
                 n += 1;
             }
@@ -70,8 +78,15 @@ pub fn novel_delete(name: &str, hard: bool) -> (bool, String) {
         return match std::fs::remove_dir_all(&d) {
             Ok(_) => {
                 let cleaned = cleanup_book_trash(name);
-                let tail = if cleaned > 0 { format!("；同时清理根回收站里这本书的旧备份 {} 项", cleaned) } else { String::new() };
-                (true, format!("已彻底删除 {}（没进回收站）{}", d.display(), tail))
+                let tail = if cleaned > 0 {
+                    format!("；同时清理根回收站里这本书的旧备份 {} 项", cleaned)
+                } else {
+                    String::new()
+                };
+                (
+                    true,
+                    format!("已彻底删除 {}（没进回收站）{}", d.display(), tail),
+                )
             }
             Err(exc) => (false, os_err(&exc)),
         };
@@ -97,7 +112,10 @@ pub fn novel_cast_on_delete(name: &str, hard: bool, drop: Option<bool>) -> Strin
         return String::new();
     };
     let fnp = style_cast_file(&anchor);
-    let hist: Vec<PathBuf> = cast_hist_list(&anchor).into_iter().map(|(_l, _t, p)| p).collect();
+    let hist: Vec<PathBuf> = cast_hist_list(&anchor)
+        .into_iter()
+        .map(|(_l, _t, p)| p)
+        .collect();
     let abs_anchor = std::path::absolute(&anchor).unwrap_or_else(|_| anchor.clone());
     let abs_d = std::path::absolute(&d).unwrap_or_else(|_| d.clone());
     let d_prefix = format!("{}{}", abs_d.to_string_lossy(), std::path::MAIN_SEPARATOR);
@@ -109,12 +127,21 @@ pub fn novel_cast_on_delete(name: &str, hard: bool, drop: Option<bool>) -> Strin
             say = "人物关系表：这本书还没有表，没什么可删的".to_string();
         } else {
             let (_t, s) = style_cast_delete_file(&fnp, hard);
-            say = format!("人物关系表：{}", if s.is_empty() { "已删".to_string() } else { s });
+            say = format!(
+                "人物关系表：{}",
+                if s.is_empty() {
+                    "已删".to_string()
+                } else {
+                    s
+                }
+            );
         }
         if !hist.is_empty() {
             _cast_hist_retire(
                 &hist,
-                &style_root().join("回收站").join(format!("人物表历史.{}", stamp())),
+                &style_root()
+                    .join("回收站")
+                    .join(format!("人物表历史.{}", stamp())),
             );
         }
         act_log("小说工坊", &format!("《{}》删书，{}", name, say));
@@ -131,7 +158,9 @@ pub fn novel_cast_on_delete(name: &str, hard: bool, drop: Option<bool>) -> Strin
             act_log("小说工坊", &format!("《{}》删书，{}", name, say));
             return say;
         };
-        let stash = style_root().join("回收站").join(format!("人物表还原.{}", stamp()));
+        let stash = style_root()
+            .join("回收站")
+            .join(format!("人物表还原.{}", stamp()));
         let (ok, msg) = cast_restore_snap(
             &fnp,
             &snap,
@@ -160,7 +189,11 @@ pub fn novel_cast_on_delete(name: &str, hard: bool, drop: Option<bool>) -> Strin
         "人物关系表：没跟着删，还在 {}（{}）；要删就去 文笔库 → 人物表，\
 或者删书时勾上「同时移除人物关系表」",
         base,
-        if imported { "导入的书，表跟原始 txt 共用" } else { "自建的书" }
+        if imported {
+            "导入的书，表跟原始 txt 共用"
+        } else {
+            "自建的书"
+        }
     );
     act_log("小说工坊", &format!("《{}》删书，{}", name, say));
     say
@@ -213,7 +246,9 @@ impl Rng {
                 t ^ ((std::process::id() as u64) << 32) ^ 0x9E37_79B9_7F4A_7C15
             }
         };
-        Rng { s: if s == 0 { 0x9E37_79B9_7F4A_7C15 } else { s } }
+        Rng {
+            s: if s == 0 { 0x9E37_79B9_7F4A_7C15 } else { s },
+        }
     }
 
     pub fn next_u64(&mut self) -> u64 {
@@ -312,7 +347,11 @@ pub fn names_pool(path: Option<&str>) -> Option<Value> {
 
 /// 旧版 `names_kinds`：所有档位，形如「女·老婆婆」「男·霸总」。
 pub fn names_kinds(pool: Option<&Value>) -> Vec<String> {
-    let fallback: Option<Value> = if pool.is_none() { names_pool(None) } else { None };
+    let fallback: Option<Value> = if pool.is_none() {
+        names_pool(None)
+    } else {
+        None
+    };
     let pool = pool.or(fallback.as_ref());
     let Some(pool) = pool else {
         return Vec::new();
@@ -433,7 +472,10 @@ pub fn _names_bucket(pool: &Value, kind: &str) -> Vec<NamesBucket> {
                             // 素材也一起原样用，拆字只会拆出「仇娃」这种东西
                             if force {
                                 ver.push(
-                                    rec.get("名").and_then(Value::as_str).unwrap_or("").to_string(),
+                                    rec.get("名")
+                                        .and_then(Value::as_str)
+                                        .unwrap_or("")
+                                        .to_string(),
                                 );
                             } else {
                                 mat.push(rec);
@@ -553,7 +595,11 @@ pub fn _names_is_title(name: &str) -> bool {
 pub fn _names_surname(pool: &Value, rnd: &mut Rng) -> String {
     fn strs(v: Option<&Value>) -> Vec<String> {
         v.and_then(Value::as_array)
-            .map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|x| x.as_str().map(String::from))
+                    .collect()
+            })
             .unwrap_or_default()
     }
     let groups = pool.get("姓氏").cloned().unwrap_or_else(|| json!({}));
@@ -585,11 +631,7 @@ pub fn _names_seed_given(der: &[String], mat: &[Value], pool: &Value) -> Vec<Str
             out.push(g);
         }
     }
-    if out.is_empty() {
-        der.to_vec()
-    } else {
-        out
-    }
+    if out.is_empty() { der.to_vec() } else { out }
 }
 
 /// 旧版 `_names_variant`：发散一个名：留一字换一字 / 双名砍单 / 单名加字或加虚字。
@@ -676,7 +718,11 @@ pub const NAMES_BANNED_KINDS: [&str; 3] = ["知名IP人物名", "真实名人", 
 /// 旧版 `names_banned`：不许原样出现的名字：知名 IP 人物、真实名人、以及林凡叶辰那一类网文套路名。
 /// 「烂大街」那一档故意不算进来——路人叫张伟才真实。
 pub fn names_banned(pool: Option<&Value>, kinds: &[&str]) -> HashSet<String> {
-    let fallback: Option<Value> = if pool.is_none() { names_pool(None) } else { None };
+    let fallback: Option<Value> = if pool.is_none() {
+        names_pool(None)
+    } else {
+        None
+    };
     let pool_ref = pool.or(fallback.as_ref());
     let pol: Value = pool_ref
         .and_then(|p| p.get("名字政策"))
@@ -706,7 +752,11 @@ pub fn names_pick(
     seed: Option<u64>,
     pool: Option<&Value>,
 ) -> Vec<Value> {
-    let fallback: Option<Value> = if pool.is_none() { names_pool(None) } else { None };
+    let fallback: Option<Value> = if pool.is_none() {
+        names_pool(None)
+    } else {
+        None
+    };
     let pool_ref = pool.or(fallback.as_ref());
     let Some(pool) = pool_ref else {
         return Vec::new();
@@ -752,12 +802,20 @@ pub fn names_pick(
             no_sur = true;
         } else if !mat.is_empty() && (r < 0.55 || der.is_empty()) {
             let m = mat[rnd.randrange(mat.len())].clone();
-            let mname = m.get("名").and_then(Value::as_str).unwrap_or("").to_string();
+            let mname = m
+                .get("名")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string();
             if used_seed.contains(&mname) {
                 continue;
             }
             used_seed.insert(mname.clone());
-            let mfrom = m.get("出处").and_then(Value::as_str).unwrap_or("").to_string();
+            let mfrom = m
+                .get("出处")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string();
             let where_ = if !mfrom.is_empty() {
                 format!("（{}）", mfrom)
             } else {
@@ -767,7 +825,11 @@ pub fn names_pick(
             if mgiven.is_empty() {
                 continue;
             }
-            let fame = m.get("知名").and_then(Value::as_str).unwrap_or("低").to_string();
+            let fame = m
+                .get("知名")
+                .and_then(Value::as_str)
+                .unwrap_or("低")
+                .to_string();
             if _names_is_title(&mname) || mgiven.chars().count() >= 3 {
                 // 称呼绰号（盛老太太、小林），或者少数民族/外国语式的长名（交库托坎、
                 // 唐泽雪穗）：拆字只会拆出胡话，原样端出去。
@@ -884,8 +946,7 @@ pub fn names_pick(
                 .filter(|v| !v.is_empty())
                 .unwrap_or_else(|| vec!["王".to_string()]);
             if !surname_given
-                && (sn_v.chars().count() + given.chars().count() > 3
-                    || given.starts_with(&sn_v))
+                && (sn_v.chars().count() + given.chars().count() > 3 || given.starts_with(&sn_v))
             {
                 // 全名压到三个字以内；姓和名的第一个字撞上会拼出「阙阙亭」
                 sn_v = one[rnd.randrange(one.len())].clone();
@@ -913,7 +974,11 @@ pub fn names_family(
     pool: Option<&Value>,
 ) -> Vec<Value> {
     let _ = count;
-    let fallback: Option<Value> = if pool.is_none() { names_pool(None) } else { None };
+    let fallback: Option<Value> = if pool.is_none() {
+        names_pool(None)
+    } else {
+        None
+    };
     let pool_ref = pool.or(fallback.as_ref());
     let Some(pool) = pool_ref else {
         return Vec::new();
@@ -958,7 +1023,11 @@ pub fn names_foreign(
     seed: Option<u64>,
     pool: Option<&Value>,
 ) -> Vec<Value> {
-    let fallback: Option<Value> = if pool.is_none() { names_pool(None) } else { None };
+    let fallback: Option<Value> = if pool.is_none() {
+        names_pool(None)
+    } else {
+        None
+    };
     let pool_ref = pool.or(fallback.as_ref());
     let tra: Value = pool_ref
         .and_then(|p| p.get("译名素材"))
@@ -1007,7 +1076,11 @@ pub fn names_block(
     seed: Option<u64>,
     pool: Option<&Value>,
 ) -> String {
-    let fallback: Option<Value> = if pool.is_none() { names_pool(None) } else { None };
+    let fallback: Option<Value> = if pool.is_none() {
+        names_pool(None)
+    } else {
+        None
+    };
     let pool_ref = pool.or(fallback.as_ref());
     let Some(pool) = pool_ref else {
         return String::new();
@@ -1032,7 +1105,12 @@ pub fn names_block(
         let dang = got[0].get("档").and_then(Value::as_str).unwrap_or("");
         let fulls: Vec<String> = got
             .iter()
-            .map(|x| x.get("全名").and_then(Value::as_str).unwrap_or("").to_string())
+            .map(|x| {
+                x.get("全名")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_string()
+            })
             .collect();
         let s = format!("· {}：{}", dang, fulls.join("、"));
         if used + s.chars().count() > max_chars {
@@ -1057,16 +1135,17 @@ pub fn names_block(
         lines.join("\n")
     );
     if !demos.is_empty() {
-        txt += &format!(
-            "\n· 变法示范（留一个字、换一个字）：{}",
-            demos.join("，")
-        );
+        txt += &format!("\n· 变法示范（留一个字、换一个字）：{}", demos.join("，"));
     }
     let common: Vec<String> = pool
         .get("名字政策")
         .and_then(|x| x.get("烂大街"))
         .and_then(Value::as_array)
-        .map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect())
+        .map(|a| {
+            a.iter()
+                .filter_map(|x| x.as_str().map(String::from))
+                .collect()
+        })
         .unwrap_or_default();
     if !common.is_empty() {
         let k = 8usize.min(common.len());

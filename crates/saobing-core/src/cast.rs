@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use regex::Regex;
 use serde::Serialize;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::novel;
 use crate::style;
@@ -22,9 +22,31 @@ pub fn generic() -> &'static HashSet<&'static str> {
     static G: std::sync::OnceLock<HashSet<&'static str>> = std::sync::OnceLock::new();
     G.get_or_init(|| {
         [
-            "她", "他", "它", "我", "你", "您", "俩人", "两人", "二人", "对方",
-            "那人", "那个人", "这个女人", "那个男人", "这女人", "那女人", "男人",
-            "女人", "女孩", "男孩", "姑娘", "少年", "少女", "少妇", "人妻",
+            "她",
+            "他",
+            "它",
+            "我",
+            "你",
+            "您",
+            "俩人",
+            "两人",
+            "二人",
+            "对方",
+            "那人",
+            "那个人",
+            "这个女人",
+            "那个男人",
+            "这女人",
+            "那女人",
+            "男人",
+            "女人",
+            "女孩",
+            "男孩",
+            "姑娘",
+            "少年",
+            "少女",
+            "少妇",
+            "人妻",
         ]
         .into_iter()
         .collect()
@@ -35,9 +57,9 @@ pub fn kin() -> &'static HashSet<&'static str> {
     static K: std::sync::OnceLock<HashSet<&'static str>> = std::sync::OnceLock::new();
     K.get_or_init(|| {
         [
-            "爸爸", "妈妈", "父亲", "母亲", "女儿", "儿子", "丈夫", "妻子", "老婆",
-            "老公", "哥哥", "姐姐", "弟弟", "妹妹", "爷爷", "奶奶", "公公", "婆婆",
-            "儿媳", "女婿", "叔叔", "阿姨", "舅舅", "姑姑", "嫂子", "小姨",
+            "爸爸", "妈妈", "父亲", "母亲", "女儿", "儿子", "丈夫", "妻子", "老婆", "老公", "哥哥",
+            "姐姐", "弟弟", "妹妹", "爷爷", "奶奶", "公公", "婆婆", "儿媳", "女婿", "叔叔", "阿姨",
+            "舅舅", "姑姑", "嫂子", "小姨",
         ]
         .into_iter()
         .collect()
@@ -60,7 +82,9 @@ fn now_ts() -> u64 {
 }
 
 fn stamp() -> String {
-    let out = std::process::Command::new("date").arg("+%Y%m%d-%H%M%S").output();
+    let out = std::process::Command::new("date")
+        .arg("+%Y%m%d-%H%M%S")
+        .output();
     out.ok()
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
         .filter(|s| !s.is_empty())
@@ -68,7 +92,9 @@ fn stamp() -> String {
 }
 
 fn stamp_human() -> String {
-    let out = std::process::Command::new("date").arg("+%Y-%m-%d %H:%M:%S").output();
+    let out = std::process::Command::new("date")
+        .arg("+%Y-%m-%d %H:%M:%S")
+        .output();
     out.ok()
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
         .filter(|s| !s.is_empty())
@@ -80,11 +106,18 @@ fn s(v: &Value, k: &str) -> String {
 }
 
 fn arr<'a>(v: &'a Value, k: &str) -> &'a [Value] {
-    v.get(k).and_then(Value::as_array).map(|a| a.as_slice()).unwrap_or(&[])
+    v.get(k)
+        .and_then(Value::as_array)
+        .map(|a| a.as_slice())
+        .unwrap_or(&[])
 }
 
 fn str_arr(v: &Value, k: &str) -> Vec<String> {
-    arr(v, k).iter().filter_map(|x| x.as_str()).map(|x| x.to_string()).collect()
+    arr(v, k)
+        .iter()
+        .filter_map(|x| x.as_str())
+        .map(|x| x.to_string())
+        .collect()
 }
 
 fn i64_of(v: &Value, k: &str) -> i64 {
@@ -101,37 +134,36 @@ fn pretty_write(path: &Path, v: &Value) -> Result<(), String> {
     std::fs::rename(&tmp, path).map_err(|e| format!("{} 换成正式文件失败：{e}", tmp.display()))
 }
 
-
-mod names;
-mod store;
-mod snapshots;
-mod history;
-mod model;
 mod book;
-mod merge;
-mod prompt_graph;
-mod scan_core;
-mod update;
-mod card_relations;
-mod relations;
 mod calls;
-mod refine;
+mod card_relations;
+mod history;
+mod merge;
+mod model;
+mod names;
+mod prompt_graph;
 mod reconcile;
-pub use names::*;
-pub use store::*;
-pub use snapshots::*;
-pub use history::*;
-pub use model::*;
+mod refine;
+mod relations;
+mod scan_core;
+mod snapshots;
+mod store;
+mod update;
 pub use book::*;
-pub use merge::*;
-pub use prompt_graph::*;
-pub use scan_core::*;
-pub use update::*;
-pub use card_relations::*;
-pub use relations::*;
 pub use calls::*;
-pub use refine::*;
+pub use card_relations::*;
+pub use history::*;
+pub use merge::*;
+pub use model::*;
+pub use names::*;
+pub use prompt_graph::*;
 pub use reconcile::*;
+pub use refine::*;
+pub use relations::*;
+pub use scan_core::*;
+pub use snapshots::*;
+pub use store::*;
+pub use update::*;
 
 #[cfg(test)]
 mod tests {
@@ -190,7 +222,10 @@ mod tests {
         let p2 = json!({"name": "小夏", "aliases": ["这女人"], "generic": true});
         assert_eq!(aliases(&p2), vec!["小夏".to_string(), "这女人".to_string()]);
         let cast = json!({"people": [{"name": "小夏", "aliases": ["这女人"]}]});
-        assert_eq!(generic_skipped(&cast), vec!["这女人（属于 小夏）".to_string()]);
+        assert_eq!(
+            generic_skipped(&cast),
+            vec!["这女人（属于 小夏）".to_string()]
+        );
     }
 
     #[test]
@@ -203,11 +238,23 @@ mod tests {
         assert!(empty_who.is_empty(), "没点到名字不该替它挑一个人");
         // 身份：kind ＋ 边里的角色
         let ks = person_kinds(&cast, "林远");
-        assert!(ks.contains(&"父亲".to_string()) && ks.contains(&"丈夫".to_string()), "{ks:?}");
+        assert!(
+            ks.contains(&"父亲".to_string()) && ks.contains(&"丈夫".to_string()),
+            "{ks:?}"
+        );
         let nm = kinds(&cast, &["母亲".to_string()]);
-        assert!(nm.contains(&"小夏".to_string()), "边里的角色也算身份：{nm:?}");
-        assert!(kinds(&cast, &["少女".to_string()]).is_empty(), "对不上就该空");
-        assert_eq!(klist("人妻、母亲／女儿，不明"), vec!["人妻", "母亲", "女儿"]);
+        assert!(
+            nm.contains(&"小夏".to_string()),
+            "边里的角色也算身份：{nm:?}"
+        );
+        assert!(
+            kinds(&cast, &["少女".to_string()]).is_empty(),
+            "对不上就该空"
+        );
+        assert_eq!(
+            klist("人妻、母亲／女儿，不明"),
+            vec!["人妻", "母亲", "女儿"]
+        );
     }
 
     #[test]
@@ -224,13 +271,23 @@ mod tests {
         assert_eq!(all_edges(&cast).len(), 3);
         // 兄弟姐妹：父亲—中间人—父亲 vs 儿子/女儿
         let got = derive_roles("父亲", "儿子", "父亲", "女儿").unwrap();
-        assert_eq!(got, ("兄弟姐妹".into(), "兄弟姐妹".into(), "兄弟姐妹".into()));
-        assert!(derive_roles("女儿", "父亲", "儿子", "父亲").is_none(), "推不出的不编");
+        assert_eq!(
+            got,
+            ("兄弟姐妹".into(), "兄弟姐妹".into(), "兄弟姐妹".into())
+        );
+        assert!(
+            derive_roles("女儿", "父亲", "儿子", "父亲").is_none(),
+            "推不出的不编"
+        );
         // 关系筛：父女边
         let rows = rel_rows(&cast, "父女");
         assert_eq!(rows.len(), 1);
         assert!(rows[0].0.contains(&"林远".to_string()));
-        assert!(rows[0].1.contains(&"夏雪".to_string()), "B 的别称也要带上：{:?}", rows[0]);
+        assert!(
+            rows[0].1.contains(&"夏雪".to_string()),
+            "B 的别称也要带上：{:?}",
+            rows[0]
+        );
     }
 
     #[test]
@@ -268,7 +325,9 @@ mod tests {
             {"name": "王姨", "aliases": ["妈妈"]}
         ]});
         // 没有反方向的边 → 整条翻过来
-        let mut edges = vec![json!({"a": "林远", "ar": "丈夫", "b": "王姨", "br": "妻子", "rel": "夫妻", "aa": ["老爷"]})];
+        let mut edges = vec![
+            json!({"a": "林远", "ar": "丈夫", "b": "王姨", "br": "妻子", "rel": "夫妻", "aa": ["老爷"]}),
+        ];
         let notes = fix_aa_dir(&mut edges, &people);
         assert_eq!(edges[0]["a"], "王姨");
         assert_eq!(edges[0]["b"], "林远");
@@ -284,13 +343,16 @@ mod tests {
         assert_eq!(edges[1]["aa"], json!(["老爷"]));
         assert!(notes[0].contains("挪到主仆那条"), "{notes:?}");
         // 方向本来就对的不能动
-        let mut edges = vec![json!({"a": "王姨", "ar": "主人", "b": "林远", "br": "仆人", "rel": "主仆", "aa": ["老爷"]})];
+        let mut edges = vec![
+            json!({"a": "王姨", "ar": "主人", "b": "林远", "br": "仆人", "rel": "主仆", "aa": ["老爷"]}),
+        ];
         let notes = fix_aa_dir(&mut edges, &people);
         assert!(notes.is_empty());
         assert_eq!(edges[0]["aa"], json!(["老爷"]));
         // 两头都像的不动
         let both = json!({"people": [{"name": "甲", "aliases": ["小甲"]}, {"name": "乙", "aliases": ["小甲"]}]});
-        let mut edges = vec![json!({"a": "甲", "b": "乙", "rel": "朋友", "ar": "", "br": "", "aa": ["小甲"]})];
+        let mut edges =
+            vec![json!({"a": "甲", "b": "乙", "rel": "朋友", "ar": "", "br": "", "aa": ["小甲"]})];
         let notes = fix_aa_dir(&mut edges, &both);
         assert!(notes.is_empty());
         assert_eq!(edges[0]["aa"], json!(["小甲"]));
@@ -299,8 +361,12 @@ mod tests {
     #[test]
     fn 称呼栏不收思考过程_排行按年龄摆正_同角色去重() {
         let got = clean_aa(&[
-            "林远卡写「二女儿」".to_string(), "妈妈".to_string(), "小夏30岁".to_string(),
-            "爸爸".to_string(), "爸爸".to_string(), "外祖母".to_string(),
+            "林远卡写「二女儿」".to_string(),
+            "妈妈".to_string(),
+            "小夏30岁".to_string(),
+            "爸爸".to_string(),
+            "爸爸".to_string(),
+            "外祖母".to_string(),
         ]);
         assert_eq!(got, vec!["妈妈".to_string(), "爸爸".to_string()]);
         let mut out = vec![
@@ -308,13 +374,20 @@ mod tests {
             json!({"a": "小夏", "ar": "女儿", "b": "林远", "br": "父亲", "rel": "父女"}),
             json!({"a": "林远", "ar": "父亲", "b": "小夏", "br": "女儿", "rel": "父女"}),
         ];
-        let ages: HashMap<String, f64> = [("林晴".to_string(), 0.0), ("小夏".to_string(), 30.0)].into_iter().collect();
+        let ages: HashMap<String, f64> = [("林晴".to_string(), 0.0), ("小夏".to_string(), 30.0)]
+            .into_iter()
+            .collect();
         let fixed = fix_rank_and_dup(&mut out, &ages);
         assert_eq!(out.len(), 2, "小夏-林远 与 林远-小夏 是同一件正反两说");
         assert_eq!(out[0]["ar"], "小妹");
         assert_eq!(out[0]["br"], "大姐");
         assert!(fixed.iter().any(|x| x.contains("排行摆正")), "{fixed:?}");
-        assert!(fixed.iter().any(|x| x.contains("去掉同一种人-角色关系的重复 1 条")), "{fixed:?}");
+        assert!(
+            fixed
+                .iter()
+                .any(|x| x.contains("去掉同一种人-角色关系的重复 1 条")),
+            "{fixed:?}"
+        );
     }
 
     #[test]
@@ -326,7 +399,10 @@ mod tests {
         let fn_path = save(&style_root, &book, &cast).unwrap();
         assert!(fn_path.is_file());
         let back = load(&style_root, &book).unwrap();
-        assert_eq!(back["book"], style_root.join("某书.txt").display().to_string());
+        assert_eq!(
+            back["book"],
+            style_root.join("某书.txt").display().to_string()
+        );
         assert_eq!(back["key"], style::ckpt_key(&abspath(&book)));
         let rows = list(&style_root);
         assert_eq!(rows.len(), 1);
@@ -340,7 +416,10 @@ mod tests {
         assert_eq!(hl.len(), 2);
         assert_eq!(hl[0].0, "ch016");
         assert!(hl[0].2.display().to_string().contains("ch016."));
-        assert_eq!(hist_pick(&style_root, &book, "ch016").unwrap(), PathBuf::from(h1));
+        assert_eq!(
+            hist_pick(&style_root, &book, "ch016").unwrap(),
+            PathBuf::from(h1)
+        );
         // 保存点：存、列、加还原说明地删
         let (ok, msg, ts) = snap_save(&fn_path, "改前");
         assert!(ok, "{msg}");
@@ -355,7 +434,14 @@ mod tests {
         let (ok3, _msg3) = snap_delete(&style_root, &fn_path, &ts, false);
         assert!(ok3);
         assert!(snap_list(&fn_path).is_empty());
-        assert!(style_root.join("回收站").read_dir().unwrap().next().is_some());
+        assert!(
+            style_root
+                .join("回收站")
+                .read_dir()
+                .unwrap()
+                .next()
+                .is_some()
+        );
         // 表目录里的非 json 目录不会被当成一本书
         assert_eq!(list(&style_root).len(), 1);
         // 删表：挪进回收站并写还原说明
@@ -378,9 +464,21 @@ mod tests {
                 {"a": "张三", "b": "王五", "rel": "同事", "ar": "同事", "br": "同事"}
             ]
         });
-        let (blk, info) = cast_prompt_block(&cast, "张三和李四周末见面", "", "张三 李四 王五", "", "", 10, 14);
+        let (blk, info) = cast_prompt_block(
+            &cast,
+            "张三和李四周末见面",
+            "",
+            "张三 李四 王五",
+            "",
+            "",
+            10,
+            14,
+        );
         assert!(blk.contains("张三") && blk.contains("李四"), "{blk}");
-        assert!(!blk.contains("王五"), "状态卡里提到但不能把无关人物全拉进来: {blk}");
+        assert!(
+            !blk.contains("王五"),
+            "状态卡里提到但不能把无关人物全拉进来: {blk}"
+        );
         assert!(blk.contains("朋友"), "{blk}");
         assert!(!blk.contains("同事"), "未选中人物之间的边不能注入: {blk}");
         assert_eq!(info["edges"], 1);
@@ -388,7 +486,8 @@ mod tests {
 
     #[test]
     fn 彻底删人物表连保存点和历史一起清() {
-        let style_root = std::env::temp_dir().join(format!("sb-cast-delhard-{}", std::process::id()));
+        let style_root =
+            std::env::temp_dir().join(format!("sb-cast-delhard-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&style_root);
         std::fs::create_dir_all(&style_root).unwrap();
         let book = style_root.join("某书.txt");
@@ -399,7 +498,13 @@ mod tests {
         assert!(ok, "{m}");
         let _ = hist_save(&style_root, &book, &cast, "import");
         assert!(!snap_root(&fn_path).read_dir().unwrap().next().is_none());
-        assert!(!hist_root(&style_root, &book).read_dir().unwrap().next().is_none());
+        assert!(
+            !hist_root(&style_root, &book)
+                .read_dir()
+                .unwrap()
+                .next()
+                .is_none()
+        );
         let (_dst, msg) = delete_file(&style_root, &fn_path, true);
         assert!(msg.contains("彻底删除"), "{msg}");
         assert!(!fn_path.exists());
@@ -429,11 +534,15 @@ mod tests {
         assert_eq!(ppl2[1]["place"], "医院");
         assert_eq!(ppl2[2]["name"], "小满");
         assert_eq!(ppl2[2]["role"], "儿子");
-        let mut cast = json!({"people": [{"name": "林远"}, {"name": "小夏", "sex": "女"}, {"name": "别人"}]});
+        let mut cast =
+            json!({"people": [{"name": "林远"}, {"name": "小夏", "sex": "女"}, {"name": "别人"}]});
         let n = fill_sex(&mut cast, new_fmt);
         assert_eq!(n, 1, "已经对的不重复算");
         assert_eq!(cast["people"][0]["sex"], "男");
-        assert!(cast["people"][2].get("sex").is_none(), "状态里没有的留空不猜");
+        assert!(
+            cast["people"][2].get("sex").is_none(),
+            "状态里没有的留空不猜"
+        );
     }
 }
 
@@ -506,7 +615,9 @@ mod cast_patch_tests {
     fn fill_sex_from_card_only_fills_empty() {
         let mut base = base_cast();
         base["people"][0]["sex"] = json!("男");
-        base["people"].as_array_mut().unwrap().push(json!({"name": "王五", "sex": "", "aliases": [], "kinds": [], "age": "", "n": 1}));
+        base["people"].as_array_mut().unwrap().push(
+            json!({"name": "王五", "sex": "", "aliases": [], "kinds": [], "age": "", "n": 1}),
+        );
         let card = "# 人物状态\n\n## 张三\n- 性别：女\n- 身份：部长\n\n## 王五\n- 性别：男\n";
         let out = fill_sex_from_card(&base, card);
         assert_eq!(out["people"][0]["sex"], "男"); // 已有不覆盖
@@ -560,7 +671,12 @@ mod cast_patch_tests {
             ]
         });
         let (out, _) = apply_cast_patch(&base, &patch, text);
-        let e = out["edges"].as_array().unwrap().iter().find(|e| e["rel"] == "舞伴").unwrap();
+        let e = out["edges"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|e| e["rel"] == "舞伴")
+            .unwrap();
         assert_eq!(e["aa"], json!([]));
     }
 
@@ -568,7 +684,10 @@ mod cast_patch_tests {
     fn cue_quote_normalization_accepts_curly_vs_straight() {
         let text = "周伯拍着儿子的肩膀说：“明仔有出息。”";
         assert!(_cast_cue_ok(text, "周伯拍着儿子的肩膀说：\"明仔有出息。\""));
-        assert!(!_cast_cue_ok(text, "周伯拍着儿子的肩膀说：\"明仔没出息。\""));
+        assert!(!_cast_cue_ok(
+            text,
+            "周伯拍着儿子的肩膀说：\"明仔没出息。\""
+        ));
     }
 
     #[test]

@@ -2,7 +2,10 @@
 use super::*;
 
 pub(super) fn chapter_no_of(path: &Path) -> u64 {
-    let name = path.file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default();
+    let name = path
+        .file_name()
+        .map(|x| x.to_string_lossy().into_owned())
+        .unwrap_or_default();
     Regex::new(r"第\s*(\d+)\s*章")
         .unwrap()
         .captures(&name)
@@ -27,7 +30,11 @@ pub(super) const CAST_UPDATE_PROMPT: &str = "你在维护小说《__FNAME__》�
 
 pub(super) fn _patch_list(v: &Value) -> Vec<String> {
     match v {
-        Value::Array(a) => a.iter().map(|x| x.as_str().unwrap_or("").trim().to_string()).filter(|x| !x.is_empty()).collect(),
+        Value::Array(a) => a
+            .iter()
+            .map(|x| x.as_str().unwrap_or("").trim().to_string())
+            .filter(|x| !x.is_empty())
+            .collect(),
         Value::String(s) => s
             .split(['、', ',', '，', ';', '；', '/'])
             .map(|x| x.trim().to_string())
@@ -67,7 +74,13 @@ pub(super) fn _cast_canon(people: &[Value]) -> HashMap<String, String> {
     m
 }
 
-pub(super) fn _apply_person_entries(people: &mut Vec<Value>, notes: &mut Vec<String>, text: &str, list: &[Value], is_new_list: bool) {
+pub(super) fn _apply_person_entries(
+    people: &mut Vec<Value>,
+    notes: &mut Vec<String>,
+    text: &str,
+    list: &[Value],
+    is_new_list: bool,
+) {
     for ent in list {
         if !ent.is_object() {
             continue;
@@ -83,12 +96,20 @@ pub(super) fn _apply_person_entries(people: &mut Vec<Value>, notes: &mut Vec<Str
         }
         let map = _cast_canon(people);
         let canon = map.get(&raw_name).cloned();
-        let idx_opt = canon.as_ref().and_then(|c| people.iter().position(|p| cast_short(&s(p, "name"), 12) == *c));
+        let idx_opt = canon.as_ref().and_then(|c| {
+            people
+                .iter()
+                .position(|p| cast_short(&s(p, "name"), 12) == *c)
+        });
         let mut touched: Vec<&str> = Vec::new();
         let idx = match idx_opt {
             Some(i) => {
                 let cn0 = cast_short(&s(&people[i], "name"), 12);
-                if raw_name != cn0 && raw_name.chars().count() >= 2 && !is_generic(&raw_name) && text.contains(&raw_name) {
+                if raw_name != cn0
+                    && raw_name.chars().count() >= 2
+                    && !is_generic(&raw_name)
+                    && text.contains(&raw_name)
+                {
                     let mut als = str_arr(&people[i], "aliases");
                     if !als.iter().any(|x| cast_short(x, 12) == raw_name) {
                         als.push(raw_name.clone());
@@ -190,12 +211,24 @@ pub fn apply_cast_patch(base: &Value, patch: &Value, text: &str) -> (Value, Vec<
     let mut people: Vec<Value> = arr(base, "people").to_vec();
     let mut edges: Vec<Value> = arr(base, "edges").to_vec();
     let mut notes: Vec<String> = Vec::new();
-    let upd: Vec<Value> = patch.get("更新人物").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+    let upd: Vec<Value> = patch
+        .get("更新人物")
+        .and_then(|v| v.as_array())
+        .cloned()
+        .unwrap_or_default();
     _apply_person_entries(&mut people, &mut notes, text, &upd, false);
-    let addp: Vec<Value> = patch.get("新增人物").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+    let addp: Vec<Value> = patch
+        .get("新增人物")
+        .and_then(|v| v.as_array())
+        .cloned()
+        .unwrap_or_default();
     _apply_person_entries(&mut people, &mut notes, text, &addp, true);
     let map = _cast_canon(&people);
-    let rels: Vec<Value> = patch.get("新增关系").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+    let rels: Vec<Value> = patch
+        .get("新增关系")
+        .and_then(|v| v.as_array())
+        .cloned()
+        .unwrap_or_default();
     for ent in rels {
         if !ent.is_object() {
             continue;
@@ -217,14 +250,22 @@ pub fn apply_cast_patch(base: &Value, patch: &Value, text: &str) -> (Value, Vec<
             notes.push(format!("跳过关系 {}-{}-{}（两头有人不在表里）", a, rel, b));
             continue;
         }
-        let pair = if a <= b { format!("{a}|{b}") } else { format!("{b}|{a}") };
+        let pair = if a <= b {
+            format!("{a}|{b}")
+        } else {
+            format!("{b}|{a}")
+        };
         let dup = edges.iter().any(|e| {
             if s(e, "rel") != rel {
                 return false;
             }
             let ea = cast_short(&s(e, "a"), 12);
             let eb = cast_short(&s(e, "b"), 12);
-            let p2 = if ea <= eb { format!("{ea}|{eb}") } else { format!("{eb}|{ea}") };
+            let p2 = if ea <= eb {
+                format!("{ea}|{eb}")
+            } else {
+                format!("{eb}|{ea}")
+            };
             p2 == pair
         });
         if dup {
@@ -234,11 +275,14 @@ pub fn apply_cast_patch(base: &Value, patch: &Value, text: &str) -> (Value, Vec<
         let ar = cast_short(&s(&ent, "甲是"), 8);
         let br = cast_short(&s(&ent, "乙是"), 8);
         let gb2: Option<&'static str> = role_gender(&br).or_else(|| {
-            people.iter().find(|p| cast_short(&s(p, "name"), 12) == b).and_then(|p| match s(p, "sex").trim() {
-                "男" => Some("男"),
-                "女" => Some("女"),
-                _ => None,
-            })
+            people
+                .iter()
+                .find(|p| cast_short(&s(p, "name"), 12) == b)
+                .and_then(|p| match s(p, "sex").trim() {
+                    "男" => Some("男"),
+                    "女" => Some("女"),
+                    _ => None,
+                })
         });
         let mut aa: Vec<String> = Vec::new();
         for t in _patch_list(ent.get("甲叫乙").unwrap_or(&Value::Null)) {
@@ -282,13 +326,33 @@ pub(super) fn _cast_people_ctx(base: &Value) -> String {
         lines.push(format!(
             "- {}｜性别：{}｜年龄：{}｜身份：{}｜别称：{}",
             nm,
-            if sex.is_empty() { "（未填）" } else { sex.as_str() },
-            if age.is_empty() { "（未填）" } else { age.as_str() },
-            if ks.is_empty() { "（未填）".to_string() } else { ks.join("、") },
-            if als.is_empty() { "（无）".to_string() } else { als.join("、") }
+            if sex.is_empty() {
+                "（未填）"
+            } else {
+                sex.as_str()
+            },
+            if age.is_empty() {
+                "（未填）"
+            } else {
+                age.as_str()
+            },
+            if ks.is_empty() {
+                "（未填）".to_string()
+            } else {
+                ks.join("、")
+            },
+            if als.is_empty() {
+                "（无）".to_string()
+            } else {
+                als.join("、")
+            }
         ));
     }
-    if lines.is_empty() { "（空）".to_string() } else { lines.join("\n") }
+    if lines.is_empty() {
+        "（空）".to_string()
+    } else {
+        lines.join("\n")
+    }
 }
 
 pub(super) fn _cast_edges_ctx(base: &Value) -> String {
@@ -318,7 +382,11 @@ pub(super) fn _cast_edges_ctx(base: &Value) -> String {
             calls
         ));
     }
-    if lines.is_empty() { "（空）".to_string() } else { lines.join("\n") }
+    if lines.is_empty() {
+        "（空）".to_string()
+    } else {
+        lines.join("\n")
+    }
 }
 
 /// 单章增量更新：把现有表+本章正文给模型出受控补丁再合并。
@@ -347,7 +415,10 @@ pub fn cast_update_from_text(
     let Some(patch) = _first_json_obj(t) else {
         return (
             false,
-            format!("人物表更新没按 JSON 回：{}", t.chars().take(60).collect::<String>()),
+            format!(
+                "人物表更新没按 JSON 回：{}",
+                t.chars().take(60).collect::<String>()
+            ),
             base.clone(),
         );
     };
@@ -387,7 +458,10 @@ pub fn fill_sex_from_card(cast: &Value, card_txt: &str) -> Value {
         for al in str_arr(p, "aliases") {
             names.push(cast_short(&al, 12));
         }
-        if let Some((_, g)) = blocks.iter().find(|(t, _)| names.iter().any(|x| cast_short(t, 12) == *x)) {
+        if let Some((_, g)) = blocks
+            .iter()
+            .find(|(t, _)| names.iter().any(|x| cast_short(t, 12) == *x))
+        {
             let g2 = norm_sex(g);
             if !g2.is_empty() {
                 p["sex"] = json!(g2);
@@ -424,7 +498,11 @@ pub(super) fn clean_profile_age(raw: &str) -> String {
     }
     if let Some(inner) = x.strip_prefix("不详（").and_then(|z| z.strip_suffix('）')) {
         let head = inner.split(['，', ',']).next().unwrap_or("").trim();
-        return if head.contains('岁') { cast_short(head, 16) } else { String::new() };
+        return if head.contains('岁') {
+            cast_short(head, 16)
+        } else {
+            String::new()
+        };
     }
     let y = x.split('（').next().unwrap_or(x).trim();
     if y.is_empty() || matches!(y, "不详" | "未知" | "不明") {
@@ -452,7 +530,8 @@ pub fn novel_cast_fill_profiles(
         .iter()
         .filter(|p| {
             let nm = s(p, "name");
-            !nm.trim().is_empty() && (norm_sex(&s(p, "sex")).is_empty() || s(p, "age").trim().is_empty())
+            !nm.trim().is_empty()
+                && (norm_sex(&s(p, "sex")).is_empty() || s(p, "age").trim().is_empty())
         })
         .cloned()
         .collect();
@@ -492,7 +571,13 @@ pub fn novel_cast_fill_profiles(
     };
     let items = json_objs(&r.text);
     if items.is_empty() {
-        return (false, format!("补全年龄/性别没按 JSON 回：{}", r.text.trim().chars().take(60).collect::<String>()));
+        return (
+            false,
+            format!(
+                "补全年龄/性别没按 JSON 回：{}",
+                r.text.trim().chars().take(60).collect::<String>()
+            ),
+        );
     }
     let mut notes: Vec<String> = Vec::new();
     let Some(ppl) = cast.get_mut("people").and_then(Value::as_array_mut) else {
@@ -506,8 +591,13 @@ pub fn novel_cast_fill_profiles(
         }
         let Some(p) = ppl.iter_mut().find(|p| {
             let pn = cast_short(&s(p, "name"), 12);
-            pn == nm0 || str_arr(p, "aliases").iter().any(|x| cast_short(x, 12) == nm0)
-        }) else { continue };
+            pn == nm0
+                || str_arr(p, "aliases")
+                    .iter()
+                    .any(|x| cast_short(x, 12) == nm0)
+        }) else {
+            continue;
+        };
         let mut bits: Vec<String> = Vec::new();
         let sx = norm_sex(&s(&it, "性别"));
         if !sx.is_empty() && norm_sex(&s(p, "sex")).is_empty() {
@@ -530,7 +620,15 @@ pub fn novel_cast_fill_profiles(
         return (false, format!("补全档案写盘失败：{e}"));
     }
     progress("人物表：年龄/性别档案已保存", 1.0);
-    let msg = format!("补全年龄/性别：{}", notes.iter().take(16).cloned().collect::<Vec<_>>().join("；"));
+    let msg = format!(
+        "补全年龄/性别：{}",
+        notes
+            .iter()
+            .take(16)
+            .cloned()
+            .collect::<Vec<_>>()
+            .join("；")
+    );
     (true, msg)
 }
 
@@ -540,7 +638,12 @@ pub fn fill_profile_from_card(cast: &Value, card_txt: &str) -> (Vec<String>, Val
     for l in card_txt.lines() {
         let t = l.trim();
         if let Some(rest) = t.strip_prefix("## ") {
-            blocks.push((rest.trim().to_string(), String::new(), String::new(), String::new()));
+            blocks.push((
+                rest.trim().to_string(),
+                String::new(),
+                String::new(),
+                String::new(),
+            ));
         } else if let Some(cur) = blocks.last_mut() {
             if let Some(v) = t.strip_prefix("- 性别：") {
                 cur.1 = v.trim().to_string();
@@ -561,7 +664,11 @@ pub fn fill_profile_from_card(cast: &Value, card_txt: &str) -> (Vec<String>, Val
         }
         if let Some(inner) = x.strip_prefix("不详（").and_then(|z| z.strip_suffix('）')) {
             let head = inner.split(['，', ',']).next().unwrap_or("").trim();
-            return if head.contains('岁') { head.to_string() } else { "不详".to_string() };
+            return if head.contains('岁') {
+                head.to_string()
+            } else {
+                "不详".to_string()
+            };
         }
         if let Some(inner) = x.strip_prefix("约").and_then(|z| z.split('（').next()) {
             let v = format!("约{}", inner.trim());
@@ -571,7 +678,9 @@ pub fn fill_profile_from_card(cast: &Value, card_txt: &str) -> (Vec<String>, Val
     };
     let mut notes: Vec<String> = Vec::new();
     let mut out = cast.clone();
-    let Some(ppl) = out.get_mut("people").and_then(Value::as_array_mut) else { return (notes, cast.clone()) };
+    let Some(ppl) = out.get_mut("people").and_then(Value::as_array_mut) else {
+        return (notes, cast.clone());
+    };
     for p in ppl.iter_mut() {
         if !p.is_object() {
             continue;
@@ -584,10 +693,17 @@ pub fn fill_profile_from_card(cast: &Value, card_txt: &str) -> (Vec<String>, Val
                 names.push(a);
             }
         }
-        let Some((ft, _, fage, fident)) = blocks.iter().find(|(t, _, _, _)| names.iter().any(|x| cast_short(t, 12) == *x)) else { continue };
+        let Some((ft, _, fage, fident)) = blocks
+            .iter()
+            .find(|(t, _, _, _)| names.iter().any(|x| cast_short(t, 12) == *x))
+        else {
+            continue;
+        };
         let mut changed = false;
         if s(p, "sex").trim().is_empty() {
-            if let Some((_, g, _, _)) = blocks.iter().find(|(t, g, _, _)| names.iter().any(|x| cast_short(t, 12) == *x) && !norm_sex(g).is_empty()) {
+            if let Some((_, g, _, _)) = blocks.iter().find(|(t, g, _, _)| {
+                names.iter().any(|x| cast_short(t, 12) == *x) && !norm_sex(g).is_empty()
+            }) {
                 p["sex"] = json!(norm_sex(g));
                 changed = true;
             }

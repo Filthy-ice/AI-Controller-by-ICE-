@@ -32,9 +32,17 @@ pub(super) fn cast_snap(p: &Value) -> Value {
             json!({"ok": o, "msg": m, "ts": ts})
         }
         "list" => json!({"ok": true, "rows": cast::snap_list(&fp)}),
-        "restore" => from_pair(cast::snap_restore(&root, &fp, p["ts"].as_str().unwrap_or(""))),
-        "delete" => from_pair(cast::snap_delete(&root, &fp, p["ts"].as_str().unwrap_or(""), p["hard"].as_bool().unwrap_or(false))),
+        "restore" => from_pair(cast::snap_restore(
+            &root,
+            &fp,
+            p["ts"].as_str().unwrap_or(""),
+        )),
+        "delete" => from_pair(cast::snap_delete(
+            &root,
+            &fp,
+            p["ts"].as_str().unwrap_or(""),
+            p["hard"].as_bool().unwrap_or(false),
+        )),
         _ => fail("未知人物表保存点动作"),
     }
 }
-

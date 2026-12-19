@@ -6,38 +6,37 @@
 //! 还没搬：人物表（按身份／关系筛）、场景筛选、ST 世界书导出——调用方必须把这些说出来。
 
 use std::collections::{HashMap, HashSet};
-use std::sync::{Mutex, OnceLock};
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, OnceLock};
 
-use serde::{Deserialize, Serialize};
 use regex::Regex;
-use serde_json::{json, Map, Value};
+use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value, json};
 
 use crate::novel;
 use crate::paths::Paths;
 use crate::srv;
 
-
 mod base;
-mod normalize;
 mod entries;
-mod queue;
-mod vector;
-mod tags;
-mod search;
 mod harvest;
 mod incremental;
+mod normalize;
 mod pick;
+mod queue;
+mod search;
+mod tags;
+mod vector;
 pub use base::*;
-pub use normalize::*;
 pub use entries::*;
-pub use queue::*;
-pub use vector::*;
-pub use tags::*;
-pub use search::*;
 pub use harvest::*;
 pub use incremental::*;
+pub use normalize::*;
 pub use pick::*;
+pub use queue::*;
+pub use search::*;
+pub use tags::*;
+pub use vector::*;
 
 #[cfg(test)]
 mod tests {
@@ -90,7 +89,11 @@ mod tests {
             t.push('乙');
         }
         let got = snip(&t, 80);
-        assert!(got.ends_with('。'), "应在句号处收尾：{}", got.chars().rev().take(5).collect::<String>());
+        assert!(
+            got.ends_with('。'),
+            "应在句号处收尾：{}",
+            got.chars().rev().take(5).collect::<String>()
+        );
         assert_eq!(got.chars().count(), 61);
     }
 
@@ -134,11 +137,23 @@ mod tests {
     fn 存一条能读回来且格式对得上() {
         let t = Tmp::new("add");
         let root = t.root();
-        let eid = add(&root, &para(), &["女生恋爱感情".into(), "感官递进".into()], "好在克制", "命令行传入", &[], "").unwrap();
+        let eid = add(
+            &root,
+            &para(),
+            &["女生恋爱感情".into(), "感官递进".into()],
+            "好在克制",
+            "命令行传入",
+            &[],
+            "",
+        )
+        .unwrap();
         assert_eq!(eid, "S0001");
         let rows = index(&root);
         assert_eq!(rows.len(), 1);
-        assert_eq!(rows[0].tags, vec!["女生恋爱感情".to_string(), "感官递进".to_string()]);
+        assert_eq!(
+            rows[0].tags,
+            vec!["女生恋爱感情".to_string(), "感官递进".to_string()]
+        );
         let (_, text) = get(&root, "S0001").unwrap();
         assert!(text.contains("指节擦过锁骨"));
         let md = novel::read(&entries_dir(&root).join(&rows[0].file));
@@ -151,8 +166,16 @@ mod tests {
     fn 太短和没标签都要原话拒() {
         let t = Tmp::new("rej");
         let root = t.root();
-        assert!(add(&root, "太短", &["标签".into()], "", "", &[], "").unwrap_err().contains("不足 30 字"));
-        assert!(add(&root, &para(), &["".into()], "", "", &[], "").unwrap_err().contains("至少要有一个标签"));
+        assert!(
+            add(&root, "太短", &["标签".into()], "", "", &[], "")
+                .unwrap_err()
+                .contains("不足 30 字")
+        );
+        assert!(
+            add(&root, &para(), &["".into()], "", "", &[], "")
+                .unwrap_err()
+                .contains("至少要有一个标签")
+        );
     }
 
     #[test]
@@ -194,8 +217,14 @@ mod tests {
                 files.push(f.file_name().to_string_lossy().into_owned());
             }
         }
-        assert!(files.iter().any(|f| f.ends_with(".md")), "条目要留着：{files:?}");
-        assert!(files.iter().any(|f| f == "还原说明.txt"), "要写还原说明：{files:?}");
+        assert!(
+            files.iter().any(|f| f.ends_with(".md")),
+            "条目要留着：{files:?}"
+        );
+        assert!(
+            files.iter().any(|f| f == "还原说明.txt"),
+            "要写还原说明：{files:?}"
+        );
         assert!(delete(&root, "S0009").is_err());
     }
 
@@ -245,10 +274,28 @@ mod tests {
     fn 检索只认第一条标签且泛标签打折() {
         let t = Tmp::new("search");
         let root = t.root();
-        add(&root, &para(), &["女生恋爱感情".into(), "感官递进".into()], "克制", "", &[], "").unwrap();
+        add(
+            &root,
+            &para(),
+            &["女生恋爱感情".into(), "感官递进".into()],
+            "克制",
+            "",
+            &[],
+            "",
+        )
+        .unwrap();
         let fight = "刀锋从左肩擦过去，衣料裂开一道口子。他没退，反手把椅子抡起来砸向那人的腕子，\
                      木腿断成两截，玻璃渣在脚下响。门口的人喊了一声，声音被雨压回去。";
-        add(&root, fight, &["打斗场面".into(), "短句节奏".into()], "快", "", &[], "").unwrap();
+        add(
+            &root,
+            fight,
+            &["打斗场面".into(), "短句节奏".into()],
+            "快",
+            "",
+            &[],
+            "",
+        )
+        .unwrap();
         let (hits, mode) = search(&root, "女生恋爱感情", 3);
         assert_eq!(hits.len(), 1, "只有第一条标签对得上的那条能入选");
         assert_eq!(hits[0].row.id, "S0001");
@@ -268,7 +315,9 @@ mod tests {
         assert!((super::cosine(&m["S0001"], &[1.0, 0.0, 0.0]) - 1.0).abs() < 1e-6);
         assert!(super::cosine(&m["S0001"], &m["S0002"]).abs() < 1e-6);
         assert_eq!(super::vec_state(&root, "S0001", &[]), "向量已存");
-        assert!(super::vec_state(&root, "S0003", &["S0003".to_string()]).contains("只能靠标签检索"));
+        assert!(
+            super::vec_state(&root, "S0003", &["S0003".to_string()]).contains("只能靠标签检索")
+        );
         assert_eq!(super::vec_state(&root, "S0004", &[]), "没要向量");
         assert_eq!(super::vec_count(&root), 2);
     }
@@ -318,8 +367,19 @@ mod tests {
     #[test]
     fn 一次多类只按分号竖线换行拆_顿号逗号斜杠不拆() {
         let a = split_aspects("母亲的心理与身体反应；少女第一次的紧张\n父女和解|打斗场面");
-        assert_eq!(a, vec!["母亲的心理与身体反应", "少女第一次的紧张", "父女和解", "打斗场面"]);
-        assert_eq!(split_aspects("心理与身体/反应，别拆"), vec!["心理与身体/反应，别拆"]);
+        assert_eq!(
+            a,
+            vec![
+                "母亲的心理与身体反应",
+                "少女第一次的紧张",
+                "父女和解",
+                "打斗场面"
+            ]
+        );
+        assert_eq!(
+            split_aspects("心理与身体/反应，别拆"),
+            vec!["心理与身体/反应，别拆"]
+        );
     }
 
     #[test]
@@ -425,8 +485,14 @@ mod tests {
             .unwrap()
             .as_secs();
         let k = sha1_hex(
-            format!("{}|{}|{}|{}", abspath(&book).to_string_lossy(), "母亲的心理与身体反应", md.len(), mtime)
-                .as_bytes(),
+            format!(
+                "{}|{}|{}|{}",
+                abspath(&book).to_string_lossy(),
+                "母亲的心理与身体反应",
+                md.len(),
+                mtime
+            )
+            .as_bytes(),
         )[..12]
             .to_string();
         std::fs::create_dir_all(root.join(SUB_CKPT)).unwrap();
@@ -455,7 +521,16 @@ mod tests {
         };
         let mut none = |_: &str, _: f64| {};
         let no = || false;
-        let r = harvest(&root, &t.0.join("没有.txt"), &opts, 8080, "m", 16384, &mut none, &no);
+        let r = harvest(
+            &root,
+            &t.0.join("没有.txt"),
+            &opts,
+            8080,
+            "m",
+            16384,
+            &mut none,
+            &no,
+        );
         assert_eq!(r.outcome, HarvestOutcome::Failed);
         assert!(r.message.contains("找不到文件"));
 
@@ -473,7 +548,11 @@ mod tests {
         assert!(r.message.contains("没有指令"));
 
         opts.aspect = "少女第一次的紧张";
-        let total = novel::read_text_file(&book, 40_000_000).unwrap().0.chars().count();
+        let total = novel::read_text_file(&book, 40_000_000)
+            .unwrap()
+            .0
+            .chars()
+            .count();
         let mut st = HarvestState::default();
         st.offset = total as u64;
         st.chars = total as u64;
@@ -526,7 +605,12 @@ mod tests {
 
     fn book_text() -> String {
         let line = "她攥着衣角站在门口，听见里面传来翻书的沙沙声，脚底像粘在地上一样迈不动，心跳撞得耳膜发疼，最后深吸一口气才抬手敲门。";
-        format!("{}{}{}", "屋里灯还亮着。".repeat(40), line, "门开了一条缝。".repeat(20))
+        format!(
+            "{}{}{}",
+            "屋里灯还亮着。".repeat(40),
+            line,
+            "门开了一条缝。".repeat(20)
+        )
     }
 
     fn reply_with(content: &str) -> String {
@@ -561,7 +645,9 @@ mod tests {
         };
         let mut logs: Vec<String> = Vec::new();
         let mut prog = |s: &str, _f: f64| logs.push(s.to_string());
-        let hit = harvest(&root, &book, &opts, port, "fake", 16384, &mut prog, &|| false);
+        let hit = harvest(&root, &book, &opts, port, "fake", 16384, &mut prog, &|| {
+            false
+        });
         h.join().unwrap();
         assert_eq!(hit.outcome, HarvestOutcome::Added, "{}", hit.message);
         let rows = index(&root);
@@ -594,7 +680,9 @@ mod tests {
             vec: false,
         };
         let mut none = |_: &str, _: f64| {};
-        let r = harvest(&root, &book, &opts, port, "fake", 16384, &mut none, &|| false);
+        let r = harvest(&root, &book, &opts, port, "fake", 16384, &mut none, &|| {
+            false
+        });
         h.join().unwrap();
         assert_eq!(r.outcome, HarvestOutcome::NothingFound, "{}", r.message);
         assert!(r.message.contains("字面 []"), "{}", r.message);

@@ -2,9 +2,9 @@
 use super::*;
 use crate::cast as cast_mod;
 use crate::style as style_mod;
-use serde_json::{json, Value};
-use std::collections::{BTreeMap, HashMap, HashSet};
 use regex::Regex;
+use serde_json::{Value, json};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
@@ -47,7 +47,9 @@ fn sent_split_re() -> &'static Regex {
 
 fn end_note_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"结尾|末尾|收尾|钩子|结局|最后一[段句场章]|往下写|续写|接着写").unwrap())
+    RE.get_or_init(|| {
+        Regex::new(r"结尾|末尾|收尾|钩子|结局|最后一[段句场章]|往下写|续写|接着写").unwrap()
+    })
 }
 
 fn sep_re() -> &'static Regex {
@@ -67,8 +69,6 @@ fn cut_re() -> &'static Regex {
 
 // ---------------------------------------------------------------- 文本小工具
 
-
-
 fn chars_head(a: &str, n: usize) -> String {
     a.chars().take(n).collect()
 }
@@ -80,11 +80,6 @@ fn chars_tail(a: &str, n: usize) -> String {
     }
     a.chars().skip(total - n).collect()
 }
-
-
-
-
-
 
 /// 字节位置 → 字符下标。
 
@@ -171,7 +166,9 @@ pub fn novel_split_end(text: &str, anchors: &[String]) -> (String, String) {
     if !anchors.is_empty() {
         let (flat, idx) = _novel_flat_map(&t);
         for a in anchors {
-            let Some(m) = _novel_end_find(a, &flat) else { continue };
+            let Some(m) = _novel_end_find(a, &flat) else {
+                continue;
+            };
             let orig = idx.get(m.0).copied().unwrap_or(t.len());
             let earlier: Vec<usize> = seps.iter().copied().filter(|&s| s < orig).collect();
             if !earlier.is_empty() {
@@ -201,7 +198,9 @@ pub fn novel_end_cut(new: &str, anchors: &[String]) -> (String, usize, bool) {
     }
     let flen = ch_len(&flat);
     for a in anchors {
-        let Some(m) = _novel_end_find(a, &flat) else { continue };
+        let Some(m) = _novel_end_find(a, &flat) else {
+            continue;
+        };
         if (m.0 as f64) < (flen as f64) * (1.0 - NOVEL_END_TAIL) {
             continue;
         }
@@ -226,7 +225,11 @@ pub fn novel_end_kept(new: &str, anchors: &[String]) -> bool {
     let (flat, _) = _novel_flat_map(new);
     let n = ch_len(&flat);
     let cut = ((n as f64) * (1.0 - NOVEL_END_TAIL)) as usize;
-    let tail: &str = if cut >= n { "" } else { &flat[byte_at_ch(&flat, cut)..] };
+    let tail: &str = if cut >= n {
+        ""
+    } else {
+        &flat[byte_at_ch(&flat, cut)..]
+    };
     anchors.iter().any(|a| _novel_end_find(a, tail).is_some())
 }
 
@@ -266,7 +269,12 @@ struct PolishRes {
 }
 
 fn polish_res(c: Chat) -> PolishRes {
-    PolishRes { text: c.text, finish: c.finish, secs: c.secs, think_only: c.think_only }
+    PolishRes {
+        text: c.text,
+        finish: c.finish,
+        secs: c.secs,
+        think_only: c.think_only,
+    }
 }
 
 /// 旧版 `novel_expand_whole`：第一版字数不够＝拿整章**润色加厚**：场景、情感、事件顺序和
@@ -297,13 +305,21 @@ pub fn novel_expand_whole(
         .as_ref()
         .and_then(|t| t.get("events"))
         .and_then(|e| e.as_array())
-        .map(|a| a.iter().map(|x| x.as_str().unwrap_or("").to_string()).collect())
+        .map(|a| {
+            a.iter()
+                .map(|x| x.as_str().unwrap_or("").to_string())
+                .collect()
+        })
         .unwrap_or_default();
     let task_moods: Vec<String> = task_now
         .as_ref()
         .and_then(|t| t.get("moods"))
         .and_then(|m| m.as_array())
-        .map(|a| a.iter().map(|x| x.as_str().unwrap_or("").to_string()).collect())
+        .map(|a| {
+            a.iter()
+                .map(|x| x.as_str().unwrap_or("").to_string())
+                .collect()
+        })
         .unwrap_or_default();
     let task_hook = task_now
         .as_ref()
@@ -313,9 +329,17 @@ pub fn novel_expand_whole(
         .to_string();
     let (sb_blk, _sb_info) = novel_storyboard_block(&sb, &task_events, &task_moods, &task_hook);
     let tl_canon = timeline_block(name, n);
-    let tl_blk = if tl_canon.is_empty() { novel_timeline_block(name, n, 10) } else { tl_canon }; // 时间线：挨着【上一章全文】注入
+    let tl_blk = if tl_canon.is_empty() {
+        novel_timeline_block(name, n, 10)
+    } else {
+        tl_canon
+    }; // 时间线：挨着【上一章全文】注入
     let (scene_blk0, _scene_info) = novel_scene_block(name, n, task_now.as_ref(), &c);
-    let scene_blk = if !sb_blk.is_empty() { sb_blk } else { scene_blk0 };
+    let scene_blk = if !sb_blk.is_empty() {
+        sb_blk
+    } else {
+        scene_blk0
+    };
     let hook_last = novel_hook_last_line(task_now.as_ref());
     // 整章扩写也是写章：取素材走同一条新口径（拆类目→首标签→随机抽），库空时块为空串。
     let genre = novel_meta(name)
@@ -338,7 +362,10 @@ pub fn novel_expand_whole(
     );
     let pick_block = jstr(pick.get("block"));
     let pick_report = jstr(pick.get("report"));
-    act_log("小说工坊", &format!("‖ 文笔参考（整章扩写第 {} 章）：{}", n, pick_report));
+    act_log(
+        "小说工坊",
+        &format!("‖ 文笔参考（整章扩写第 {} 章）：{}", n, pick_report),
+    );
     let (prev, _prev_note): (String, String) = novel_prev_chapter_block(name, n, 8000);
     // 扩写不另起炉灶：按"这一章现在多少字 vs 目标多少字"沿用改章那套说法判定。
     let (act, _ab) = revise_act(old_words, words);
@@ -379,13 +406,24 @@ pub fn novel_expand_whole(
         let slack = (words as f64 * WORDS_SLACK) as u64;
         let note_t = note.trim();
         let mut p = String::new();
-        p.push_str(&format!("下面是《{}》第 {} 章的第一版全文（{} 字）。\n", name, n, dw));
-        p.push_str("这是这一章已经写定的版本：事件、场景、情感、先后顺序和**最后一句**都已经定了。\n");
-        p.push_str(&format!("作者要这一章写到 {} 字，现在只有 {} 字——不是情节没写完，", words, dw));
+        p.push_str(&format!(
+            "下面是《{}》第 {} 章的第一版全文（{} 字）。\n",
+            name, n, dw
+        ));
+        p.push_str(
+            "这是这一章已经写定的版本：事件、场景、情感、先后顺序和**最后一句**都已经定了。\n",
+        );
+        p.push_str(&format!(
+            "作者要这一章写到 {} 字，现在只有 {} 字——不是情节没写完，",
+            words, dw
+        ));
         p.push_str("是每一场写得太薄。\n\n");
         p.push_str(&phint);
         p.push_str(&scene_blk);
-        p.push_str(&format!("【设定卡】\n{}\n\n【人物当前状态】\n{}\n", setting_str, state_fmt));
+        p.push_str(&format!(
+            "【设定卡】\n{}\n\n【人物当前状态】\n{}\n",
+            setting_str, state_fmt
+        ));
         p.push_str("（标 [未开始] 的只是计划/约定，不能当成已经发生来写；");
         p.push_str("[进行中]/[已终结]/[不可逆] 才是既成事实。）\n");
         // 旧版这里写的是 `+ "\n{cast_block}"`（不是 f-string），照原样逐字保留。
@@ -395,28 +433,44 @@ pub fn novel_expand_whole(
         p.push_str("下面是上一章的全文，文风、称呼、场景以此为准。\n");
         p.push_str(&format!(
             "【上一章全文】\n{}\n\n",
-            if prev.is_empty() { "（这是第一章，没有上文）" } else { prev.as_str() }
+            if prev.is_empty() {
+                "（这是第一章，没有上文）"
+            } else {
+                prev.as_str()
+            }
         ));
         p.push_str(&novel_style_std_line(&prev));
         p.push_str(&tl_blk);
         p.push_str(&format!("【这一章的第一版全文】\n{}\n\n", draft));
-        p.push_str(&format!("【这一章的最后一句——润完必须停在这句上】\n{}\n\n", end_now));
+        p.push_str(&format!(
+            "【这一章的最后一句——润完必须停在这句上】\n{}\n\n",
+            end_now
+        ));
         if !note_t.is_empty() {
             p.push_str(&format!("【作者对这一章的要求】\n{}\n\n", note_t));
         }
         p.push_str(&extra);
         p.push_str("【整章润色】这是这一章的第一版，请用上一章的文笔把整章重新写一遍：");
         p.push_str("每一场、每个情绪、事件顺序和最后一句都不变，只在每一场里把动作、对白、");
-        p.push_str(&format!("感官、心理写得更足，字数从 {} 加到约 {} 字", dw, words));
+        p.push_str(&format!(
+            "感官、心理写得更足，字数从 {} 加到约 {} 字",
+            dw, words
+        ));
         p.push_str(&format!("（封顶 {} 字，含标点，到顶就收尾）。\n", slack));
         p.push_str("**不是在结尾后面续写，也不是插一段。**\n\n");
         p.push_str(&pick_block);
         p.push_str(&skill_blk);
         p.push_str("改写规则：\n");
-        p.push_str(&format!("1. 第一行只写「第{}章 章名」，第二行开始就是正文，不要输出解释或大纲。\n", n));
+        p.push_str(&format!(
+            "1. 第一行只写「第{}章 章名」，第二行开始就是正文，不要输出解释或大纲。\n",
+            n
+        ));
         p.push_str(&format!("2. 【字数是硬指标】正文写到 {} 字左右，", words));
         p.push_str(&format!("封顶 {} 字（含标点），到顶就收尾；", slack));
-        p.push_str(&format!("少于 {} 字就是没完成。以正文汉字数为准。\n", words));
+        p.push_str(&format!(
+            "少于 {} 字就是没完成。以正文汉字数为准。\n",
+            words
+        ));
         p.push_str("3. 交回来必须是**完整的一章**：开头怎么开、中间每件事的先后、最后停在哪一句，");
         p.push_str("都跟第一版一模一样，只是每一场更厚。");
         p.push_str("不许只写一半就停笔，不许把情节挪到下一章。\n");
@@ -435,7 +489,11 @@ pub fn novel_expand_whole(
         .as_ref()
         .and_then(|t| t.get("events"))
         .and_then(|e| e.as_array())
-        .map(|a| a.iter().map(|x| x.as_str().unwrap_or("").to_string()).collect())
+        .map(|a| {
+            a.iter()
+                .map(|x| x.as_str().unwrap_or("").to_string())
+                .collect()
+        })
         .unwrap_or_default();
     if gate_events.is_empty() {
         gate_events = sb
@@ -443,7 +501,12 @@ pub fn novel_expand_whole(
             .and_then(|r| r.as_array())
             .map(|rows| {
                 rows.iter()
-                    .map(|r| r.get("event").and_then(|v| v.as_str()).unwrap_or("").to_string())
+                    .map(|r| {
+                        r.get("event")
+                            .and_then(|v| v.as_str())
+                            .unwrap_or("")
+                            .to_string()
+                    })
                     .collect()
             })
             .unwrap_or_default();
@@ -461,7 +524,11 @@ pub fn novel_expand_whole(
     let mut dw: u64 = old_words;
     let mut ov_self: f64 = 0.0;
     let mut kept_orig: Vec<usize> = Vec::new(); // 按场润时哪几场没润厚、保留了第一版那一场
-    let sb_rows: Vec<Value> = sb.get("rows").and_then(|r| r.as_array()).cloned().unwrap_or_default();
+    let sb_rows: Vec<Value> = sb
+        .get("rows")
+        .and_then(|r| r.as_array())
+        .cloned()
+        .unwrap_or_default();
     let tasks_moods: &Vec<String> = &task_moods;
 
     let polish_once = |draft_in: &str,
@@ -480,11 +547,12 @@ pub fn novel_expand_whole(
             Some(b) => (first_part, b),
             None => ("", draft),
         };
-        let spans: Vec<Option<(usize, usize)>> = if !gate_events.is_empty() && NOVEL_POLISH_PER_SCENE {
-            novel_scene_spans(body0, &gate_events)
-        } else {
-            Vec::new()
-        };
+        let spans: Vec<Option<(usize, usize)>> =
+            if !gate_events.is_empty() && NOVEL_POLISH_PER_SCENE {
+                novel_scene_spans(body0, &gate_events)
+            } else {
+                Vec::new()
+            };
         if spans.iter().filter(|s| s.is_some()).count() < 2 {
             let ptext = format!(
                 "{}{}",
@@ -564,27 +632,46 @@ pub fn novel_expand_whole(
                     p.push_str(&format!("这一场的事件：{}\n", ev));
                 }
                 if !md.is_empty() {
-                    p.push_str(&format!("这一场要演的情绪：{}（只演出来，不写出情绪词本身）\n", md));
+                    p.push_str(&format!(
+                        "这一场要演的情绪：{}（只演出来，不写出情绪词本身）\n",
+                        md
+                    ));
                 }
-                p.push_str(&format!("作者要整章写到 {} 字，这一场要写到约 {} 字", words, tgt));
-                p.push_str(&format!("（封顶 {} 字）。\n", (tgt as f64 * WORDS_SLACK) as u64));
+                p.push_str(&format!(
+                    "作者要整章写到 {} 字，这一场要写到约 {} 字",
+                    words, tgt
+                ));
+                p.push_str(&format!(
+                    "（封顶 {} 字）。\n",
+                    (tgt as f64 * WORDS_SLACK) as u64
+                ));
                 if NOVEL_POLISH_REWRITE {
-                    p.push_str("写法：【守住场景、可以改写】——这一场的事件、人物、情绪和先后顺序不变，\
+                    p.push_str(
+                        "写法：【守住场景、可以改写】——这一场的事件、人物、情绪和先后顺序不变，\
 第一句和最后一句不换；原来的句子可以改写、合并或拆开，删掉啰嗦和文艺腔的句子，\
 把动作、对白、感官、心理写足；这一场要变厚，不许比第一版短。\
-不许新增这一场事件之外的场面，不要重复别的场已经写过的提问、对话或动作。\n");
+不许新增这一场事件之外的场面，不要重复别的场已经写过的提问、对话或动作。\n",
+                    );
                 } else {
-                    p.push_str("写法：【原句保留、句间插写】——下面这一场的每一句原话都保留、顺序不变，\
+                    p.push_str(
+                        "写法：【原句保留、句间插写】——下面这一场的每一句原话都保留、顺序不变，\
 只在句子与句子之间插入新的内容：动作、对白、感官、心理，插进去的要接得上前后句。\
 不加新事件、不换人物、不改情绪，这一场的第一句和最后一句不动。\
-实测这个模型把\"重新写得更厚\"做成同粒度复述，照这个写法才出得了字。\n");
+实测这个模型把\"重新写得更厚\"做成同粒度复述，照这个写法才出得了字。\n",
+                    );
                 }
-                p.push_str("润的时候不要去写文艺腔：太抒情的、用比喻／意象装气氛的、堆四字成语的句子，\
-改成直白的动作或对话；插进来的新句子同样不许比喻、不许成语堆砌，也不加议论和抒情。\n\n");
+                p.push_str(
+                    "润的时候不要去写文艺腔：太抒情的、用比喻／意象装气氛的、堆四字成语的句子，\
+改成直白的动作或对话；插进来的新句子同样不许比喻、不许成语堆砌，也不加议论和抒情。\n\n",
+                );
                 p.push_str("下面是上一章的结尾，文风、称呼以此为准。\n");
                 p.push_str(&format!(
                     "【上一章结尾】\n{}\n\n",
-                    if prev_tail.is_empty() { "（第一章，没有上文）" } else { prev_tail.as_str() }
+                    if prev_tail.is_empty() {
+                        "（第一章，没有上文）"
+                    } else {
+                        prev_tail.as_str()
+                    }
                 ));
                 p.push_str(&novel_style_std_line(&prev));
                 p.push_str(&format!("【这一场的第一版】\n{}\n\n", seg));
@@ -618,7 +705,11 @@ pub fn novel_expand_whole(
             let mut got = no_ws_len(&rr.text) as u64;
             // 原句保留率：句间插写的前提是原句还在；保留率 <60% ＝它把这一场重写了
             // （NOVEL_POLISH_REWRITE 开着就允许改写，不再卡保留率，只卡"不许变短"和末句）
-            let mut keep = if got != 0 { novel_keep_ratio(&seg, &rr.text) } else { 0.0 };
+            let mut keep = if got != 0 {
+                novel_keep_ratio(&seg, &rr.text)
+            } else {
+                0.0
+            };
             let keep_min: f64 = if NOVEL_POLISH_REWRITE { 0.0 } else { 0.6 };
             if (rr.think_only || got < segw + 20 || keep < keep_min) && short_of == 0 {
                 rr = chat_prose_auto(
@@ -631,7 +722,11 @@ pub fn novel_expand_whole(
                 .map(polish_res)?;
                 secs_sum += rr.secs;
                 got = no_ws_len(&rr.text) as u64;
-                keep = if got != 0 { novel_keep_ratio(&seg, &rr.text) } else { 0.0 };
+                keep = if got != 0 {
+                    novel_keep_ratio(&seg, &rr.text)
+                } else {
+                    0.0
+                };
             }
             if rr.think_only || got < segw + 20 || keep < keep_min {
                 out.push(seg);
@@ -663,7 +758,11 @@ pub fn novel_expand_whole(
             progress(
                 &format!(
                     "按场润色：第 {} 场没润厚，保留第一版那一场",
-                    kept_orig.iter().map(|x| x.to_string()).collect::<Vec<_>>().join("、")
+                    kept_orig
+                        .iter()
+                        .map(|x| x.to_string())
+                        .collect::<Vec<_>>()
+                        .join("、")
                 ),
                 0.5,
             );
@@ -679,7 +778,14 @@ pub fn novel_expand_whole(
     let mut gate_warn = String::new();
     loop {
         rounds += 1;
-        let r = match polish_once(&draft, short_pass, &mut *progress, &mut kept_orig, rounds, dw) {
+        let r = match polish_once(
+            &draft,
+            short_pass,
+            &mut *progress,
+            &mut kept_orig,
+            rounds,
+            dw,
+        ) {
             Ok(r) => r,
             Err(e) => return (false, e, json!({})),
         };
@@ -711,7 +817,10 @@ pub fn novel_expand_whole(
         if cand_len < (old_words + 20).max(60).min(200) {
             return (
                 false,
-                format!("整章润色只交回来 {} 字，比原来的 {} 字还少。这一章没动", cand_len, old_words),
+                format!(
+                    "整章润色只交回来 {} 字，比原来的 {} 字还少。这一章没动",
+                    cand_len, old_words
+                ),
                 json!({}),
             );
         }
@@ -738,7 +847,10 @@ pub fn novel_expand_whole(
                     "[按场润] 章界 cut={} hit={} anchors={:?} len={}",
                     ec,
                     hit,
-                    anchors.iter().map(|a| take_chars(a, 12)).collect::<Vec<_>>(),
+                    anchors
+                        .iter()
+                        .map(|a| take_chars(a, 12))
+                        .collect::<Vec<_>>(),
                     no_ws_len(&cand)
                 );
             }
@@ -778,10 +890,22 @@ pub fn novel_expand_whole(
         // 或最后一场连情绪/地点证据都没有＝真丢场，不采纳；只缺一场＝采纳，报告加一行 ⚠ 提醒目检。
         gate_warn = String::new();
         if !gate_events.is_empty() {
-            let rows_opt: Option<&[Value]> =
-                if sb_rows.is_empty() { None } else { Some(sb_rows.as_slice()) };
-            let marks = novel_scene_find(&cand, &gate_events, rows_opt, Some(&task_moods), Some(&anchors));
-            let strict: Vec<bool> = marks.iter().map(|a_b_c| a_b_c.0 || a_b_c.1 || a_b_c.2).collect();
+            let rows_opt: Option<&[Value]> = if sb_rows.is_empty() {
+                None
+            } else {
+                Some(sb_rows.as_slice())
+            };
+            let marks = novel_scene_find(
+                &cand,
+                &gate_events,
+                rows_opt,
+                Some(&task_moods),
+                Some(&anchors),
+            );
+            let strict: Vec<bool> = marks
+                .iter()
+                .map(|a_b_c| a_b_c.0 || a_b_c.1 || a_b_c.2)
+                .collect();
             let miss: Vec<usize> = strict
                 .iter()
                 .enumerate()
@@ -791,7 +915,11 @@ pub fn novel_expand_whole(
             if !miss.is_empty()
                 && (miss[0] == 1 || miss.len() >= 2 || miss.contains(&gate_events.len()))
             {
-                let idxs = miss.iter().map(|i| i.to_string()).collect::<Vec<_>>().join("、");
+                let idxs = miss
+                    .iter()
+                    .map(|i| i.to_string())
+                    .collect::<Vec<_>>()
+                    .join("、");
                 let evs_txt = miss
                     .iter()
                     .map(|&i| take_chars(&gate_events[i - 1], 30))
@@ -815,7 +943,10 @@ pub fn novel_expand_whole(
             if !soft.is_empty() {
                 gate_warn = format!(
                     "第 {} 场在润色版里按字面定位不到（事件原话是抽象说法时常见），请目检这一场在不在",
-                    soft.iter().map(|i| i.to_string()).collect::<Vec<_>>().join("、")
+                    soft.iter()
+                        .map(|i| i.to_string())
+                        .collect::<Vec<_>>()
+                        .join("、")
                 );
             }
         }
@@ -885,7 +1016,11 @@ pub fn novel_expand_whole(
     if !kept_orig.is_empty() {
         let tail = format!(
             "按场润色时第 {} 场没润厚，保留了第一版那一场",
-            kept_orig.iter().map(|x| x.to_string()).collect::<Vec<_>>().join("、")
+            kept_orig
+                .iter()
+                .map(|x| x.to_string())
+                .collect::<Vec<_>>()
+                .join("、")
         );
         gate_warn = if gate_warn.is_empty() {
             tail
@@ -927,7 +1062,10 @@ pub fn novel_confirm_write(name: &str, no: i64, ans: &str, who: &str) -> (bool, 
     let raw = _read(&p); // 备份存盘上原样那份
     let old = novel_state_fmt(&raw);
     if !Regex::new(r"(?m)^##\s+").unwrap().is_match(&old) {
-        return (false, "人物状态卡还不是「一人一块」的格式，这一条只这章用".to_string());
+        return (
+            false,
+            "人物状态卡还不是「一人一块」的格式，这一条只这章用".to_string(),
+        );
     }
     let cb = cast_mod::card_blocks(&old);
     let names = cb.order.clone();
@@ -938,12 +1076,23 @@ pub fn novel_confirm_write(name: &str, no: i64, ans: &str, who: &str) -> (bool, 
             .filter(|x| !who.is_empty() && (x.contains(who.as_str()) || who.contains(x.as_str())))
             .collect();
         if near.len() != 1 {
-            let shown = if who.is_empty() { "没指明是谁".to_string() } else { take_chars(&who, 12) };
+            let shown = if who.is_empty() {
+                "没指明是谁".to_string()
+            } else {
+                take_chars(&who, 12)
+            };
             let names_txt = names.iter().take(6).cloned().collect::<Vec<_>>().join("、");
-            let names_txt = if names_txt.is_empty() { "空".to_string() } else { names_txt };
+            let names_txt = if names_txt.is_empty() {
+                "空".to_string()
+            } else {
+                names_txt
+            };
             return (
                 false,
-                format!("卡上没有「{}」这一块（卡上是：{}），这一条只这章用", shown, names_txt),
+                format!(
+                    "卡上没有「{}」这一块（卡上是：{}），这一条只这章用",
+                    shown, names_txt
+                ),
             );
         }
         who = near[0].clone();
@@ -955,7 +1104,12 @@ pub fn novel_confirm_write(name: &str, no: i64, ans: &str, who: &str) -> (bool, 
     if blk.contains(&take_chars(&ans, 60)) {
         return (false, "卡上已经有这一条了，没重复写".to_string());
     }
-    let line = format!("- 状态：{} {}（第{}章写前，作者确认）", NOVEL_ASK_MARK, take_chars(&ans, 160), no);
+    let line = format!(
+        "- 状态：{} {}（第{}章写前，作者确认）",
+        NOVEL_ASK_MARK,
+        take_chars(&ans, 160),
+        no
+    );
     let replacement = format!("{}\n{}", blk.trim_end_matches('\n'), line);
     let new = old.replacen(&blk, &replacement, 1);
     let bak = PathBuf::from(format!("{}.bak", p.display()));
@@ -980,7 +1134,12 @@ pub fn novel_confirm_write(name: &str, no: i64, ans: &str, who: &str) -> (bool, 
     }
     act_log(
         "小说工坊",
-        &format!("‖ 写前口径写进卡（第 {} 章）：{} → {}", no, who, take_chars(&ans, 60)),
+        &format!(
+            "‖ 写前口径写进卡（第 {} 章）：{} → {}",
+            no,
+            who,
+            take_chars(&ans, 60)
+        ),
     );
     (true, format!("已写进人物状态卡「{}」那块", who))
 }
@@ -1033,7 +1192,10 @@ pub fn novel_open_questions(
     let mech_txt = if mech.is_empty() {
         "（程序没查出冲突）".to_string()
     } else {
-        mech.iter().map(|x| format!("- {}", x)).collect::<Vec<_>>().join("\n")
+        mech.iter()
+            .map(|x| format!("- {}", x))
+            .collect::<Vec<_>>()
+            .join("\n")
     };
     let plan_show = if plan_line.is_empty() {
         "（这一章还没排计划）".to_string()
@@ -1041,16 +1203,31 @@ pub fn novel_open_questions(
         plan_line.clone()
     };
     let note_tail = tail_chars(&note, 1500);
-    let note_show = if note_tail.is_empty() { "（没填）".to_string() } else { note_tail };
+    let note_show = if note_tail.is_empty() {
+        "（没填）".to_string()
+    } else {
+        note_tail
+    };
     let card_tail = tail_chars(&card_txt, 4000);
-    let card_show = if card_tail.is_empty() { "（空的）".to_string() } else { card_tail };
-    let prev_show = if prev.is_empty() { "（没有上一章）".to_string() } else { prev };
+    let card_show = if card_tail.is_empty() {
+        "（空的）".to_string()
+    } else {
+        card_tail
+    };
+    let prev_show = if prev.is_empty() {
+        "（没有上一章）".to_string()
+    } else {
+        prev
+    };
     let mut q = String::new();
     q.push_str(&format!(
         "下面是《{}》第 {} 章要写的东西。你的任务**不是写这一章**，是找出你写这一章之前\n",
         name, no
     ));
-    q.push_str(&format!("拿不准、需要作者拍板的地方，最多 {} 条。\n\n", NOVEL_ASK_MAX));
+    q.push_str(&format!(
+        "拿不准、需要作者拍板的地方，最多 {} 条。\n\n",
+        NOVEL_ASK_MAX
+    ));
     q.push_str("能问的只有这几类（别的不要问）：\n");
     q.push_str("1. 这一章的计划跟人物状态卡对不上：谁是谁的谁、谁大谁小、有几个人、");
     q.push_str("一个产妇怀一个还是一对；\n");
@@ -1060,7 +1237,9 @@ pub fn novel_open_questions(
     q.push_str("不要问文笔、不要问风格、不要问「要不要更生动」这种答不出两个互斥选项的。\n\n");
     q.push_str("每条给四样，一样都不能少：\n");
     q.push_str("- \"q\"：一句话问清楚，要能直接二选一或者答是/否，不要「你觉得呢」；\n");
-    q.push_str("- \"why\"：你为什么要问这一条。**只能抄下面给你的原文**（这一章的计划、人物状态卡、");
+    q.push_str(
+        "- \"why\"：你为什么要问这一条。**只能抄下面给你的原文**（这一章的计划、人物状态卡、",
+    );
     q.push_str("上一章结尾、程序查出来的那几条）；抄不到就老实写「（没抄到，是我推的）」，");
     q.push_str("不要自己编一句像证据的话；\n");
     q.push_str("- \"opts\"：2~3 个候选答案，每个不超过 25 字，互相排斥、能直接当选，");
@@ -1085,7 +1264,11 @@ pub fn novel_open_questions(
         Ok(r) => r,
         Err(_) => return Vec::new(),
     };
-    let t = if !r.think_only { r.text.trim().to_string() } else { String::new() };
+    let t = if !r.think_only {
+        r.text.trim().to_string()
+    } else {
+        String::new()
+    };
     let mut out: Vec<Value> = Vec::new();
     for x in cast_mod::json_objs(&t) {
         if !x.is_object() {
@@ -1126,7 +1309,11 @@ pub fn novel_open_questions(
             let oopts: Vec<String> = o
                 .get("opts")
                 .and_then(|v| v.as_array())
-                .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
+                .map(|a| {
+                    a.iter()
+                        .filter_map(|x| x.as_str().map(|s| s.to_string()))
+                        .collect()
+                })
                 .unwrap_or_default();
             qs == oq
                 || oq.contains(qs.as_str())

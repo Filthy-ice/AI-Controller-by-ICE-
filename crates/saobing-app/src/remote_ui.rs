@@ -17,7 +17,10 @@ fn set_reach(port: u16, ok: Option<bool>, msg: &str) {
 
 fn update_reach_by_key(paths: &Paths, key: &str, ok: bool, msg: &str) {
     let port = key.parse::<u16>().ok();
-    if let Some(m) = remote::list(paths).into_iter().find(|m| m.id == key || Some(m.port) == port) {
+    if let Some(m) = remote::list(paths)
+        .into_iter()
+        .find(|m| m.id == key || Some(m.port) == port)
+    {
         set_reach(m.port, Some(ok), msg);
     }
 }
@@ -57,7 +60,18 @@ pub(super) fn remote_add(p: &Value) -> Value {
     let think_level = p["think_level"].as_str().unwrap_or("");
     let max_out = p["max_out"].as_u64().unwrap_or(0);
     let pre_tested = p["pre_tested"].as_bool().unwrap_or(false);
-    match remote::add(&paths, provider, model, base_url, api_key, label, ctx, think, think_level, max_out) {
+    match remote::add(
+        &paths,
+        provider,
+        model,
+        base_url,
+        api_key,
+        label,
+        ctx,
+        think,
+        think_level,
+        max_out,
+    ) {
         Ok(rm) => {
             let (test_ok, tmsg) = if pre_tested {
                 (true, "已通过添加前连通测试".to_string())
@@ -83,7 +97,10 @@ pub(super) fn remote_add(p: &Value) -> Value {
 fn merge_catalog_meta(mut rows: Vec<Value>, catalog: &[Value]) -> Vec<Value> {
     for row in &mut rows {
         let id = row["id"].as_str().unwrap_or("").to_string();
-        if let Some(c) = catalog.iter().find(|x| x["id"].as_str() == Some(id.as_str())) {
+        if let Some(c) = catalog
+            .iter()
+            .find(|x| x["id"].as_str() == Some(id.as_str()))
+        {
             if let Some(label) = c["label"].as_str() {
                 row["label"] = json!(label);
             }
@@ -106,7 +123,9 @@ pub(super) fn remote_fetch_models(p: &Value) -> Value {
     let api_key = p["api_key"].as_str().unwrap_or("");
     if provider.trim() == "custom" {
         return match remote::fetch_models(provider, base_url, api_key) {
-            Ok(models) => json!({"ok": true, "msg": format!("已获取 {} 个可用模型", models.len()), "models": models}),
+            Ok(models) => {
+                json!({"ok": true, "msg": format!("已获取 {} 个可用模型", models.len()), "models": models})
+            }
             Err(e) => fail(e),
         };
     }
@@ -157,7 +176,11 @@ pub(super) fn remote_fetch_models(p: &Value) -> Value {
 
 pub(super) fn remote_key_get(p: &Value) -> Value {
     let paths = Paths::detect();
-    let key = p["id"].as_str().map(|s| s.to_string()).or_else(|| p["port"].as_u64().map(|x| x.to_string())).unwrap_or_default();
+    let key = p["id"]
+        .as_str()
+        .map(|s| s.to_string())
+        .or_else(|| p["port"].as_u64().map(|x| x.to_string()))
+        .unwrap_or_default();
     match remote::key_get(&paths, &key) {
         Ok(k) => json!({"ok": true, "key": k, "masked": remote::mask_key(&k)}),
         Err(e) => fail(e),
@@ -166,7 +189,11 @@ pub(super) fn remote_key_get(p: &Value) -> Value {
 
 pub(super) fn remote_key_set(p: &Value) -> Value {
     let paths = Paths::detect();
-    let key = p["id"].as_str().map(|s| s.to_string()).or_else(|| p["port"].as_u64().map(|x| x.to_string())).unwrap_or_default();
+    let key = p["id"]
+        .as_str()
+        .map(|s| s.to_string())
+        .or_else(|| p["port"].as_u64().map(|x| x.to_string()))
+        .unwrap_or_default();
     let new_key = p["api_key"].as_str().unwrap_or("");
     let pre_tested = p["pre_tested"].as_bool().unwrap_or(false);
     match remote::key_set(&paths, &key, new_key) {
@@ -188,7 +215,11 @@ pub(super) fn remote_key_set(p: &Value) -> Value {
 
 pub(super) fn remote_ctx_set(p: &Value) -> Value {
     let paths = Paths::detect();
-    let key = p["id"].as_str().map(|s| s.to_string()).or_else(|| p["port"].as_u64().map(|x| x.to_string())).unwrap_or_default();
+    let key = p["id"]
+        .as_str()
+        .map(|s| s.to_string())
+        .or_else(|| p["port"].as_u64().map(|x| x.to_string()))
+        .unwrap_or_default();
     let ctx = p["ctx"].as_u64().unwrap_or(0);
     match remote::ctx_set(&paths, &key, ctx) {
         Ok(v) => json!({"ok": true, "ctx": v, "msg": format!("上下文长度已更新为 {}", v)}),
@@ -198,7 +229,11 @@ pub(super) fn remote_ctx_set(p: &Value) -> Value {
 
 pub(super) fn remote_max_out_set(p: &Value) -> Value {
     let paths = Paths::detect();
-    let key = p["id"].as_str().map(|s| s.to_string()).or_else(|| p["port"].as_u64().map(|x| x.to_string())).unwrap_or_default();
+    let key = p["id"]
+        .as_str()
+        .map(|s| s.to_string())
+        .or_else(|| p["port"].as_u64().map(|x| x.to_string()))
+        .unwrap_or_default();
     let max_out = p["max_out"].as_u64().unwrap_or(0);
     match remote::max_out_set(&paths, &key, max_out) {
         Ok(v) => json!({"ok": true, "max_out": v, "msg": format!("最大输出长度已更新为 {}", v)}),
@@ -219,10 +254,13 @@ pub(super) fn remote_test_draft(p: &Value) -> Value {
 
 pub(super) fn remote_remove(p: &Value) -> Value {
     let paths = Paths::detect();
-    let key = p["id"].as_str().map(|s| s.to_string()).or_else(|| p["port"].as_u64().map(|x| x.to_string())).unwrap_or_default();
+    let key = p["id"]
+        .as_str()
+        .map(|s| s.to_string())
+        .or_else(|| p["port"].as_u64().map(|x| x.to_string()))
+        .unwrap_or_default();
     match remote::remove(&paths, &key) {
         Ok(m) => ok(m),
         Err(e) => fail(e),
     }
 }
-

@@ -42,7 +42,11 @@ pub fn verbatim_find_meta(piece: &str, cand: &str) -> (Option<String>, String, O
         let (mut lo, mut hi) = (0usize, fc.len());
         while lo < hi {
             let mid = (lo + hi + 1) / 2;
-            let frag: Vec<char> = if front { fc[..mid].to_vec() } else { fc[fc.len() - mid..].to_vec() };
+            let frag: Vec<char> = if front {
+                fc[..mid].to_vec()
+            } else {
+                fc[fc.len() - mid..].to_vec()
+            };
             if find_sub(&flat, &frag).is_some() {
                 lo = mid;
             } else {
@@ -55,7 +59,11 @@ pub fn verbatim_find_meta(piece: &str, cand: &str) -> (Option<String>, String, O
     for run in split_ellipsis(cand) {
         let (fr, _) = flat_chars(&run);
         let fs: String = fr.iter().collect();
-        if !fr.is_empty() && norm_chars(&fs) >= 8 && find_sub(&flat, &fr).is_some() && !runs.contains(&fr) {
+        if !fr.is_empty()
+            && norm_chars(&fs) >= 8
+            && find_sub(&flat, &fr).is_some()
+            && !runs.contains(&fr)
+        {
             runs.push(fr);
         }
     }
@@ -65,7 +73,11 @@ pub fn verbatim_find_meta(piece: &str, cand: &str) -> (Option<String>, String, O
         if k == 0 {
             continue;
         }
-        let frag: Vec<char> = if front { fc[..k].to_vec() } else { fc[fc.len() - k..].to_vec() };
+        let frag: Vec<char> = if front {
+            fc[..k].to_vec()
+        } else {
+            fc[fc.len() - k..].to_vec()
+        };
         let fs: String = frag.iter().collect();
         if norm_chars(&fs) >= 8 && find_sub(&flat, &frag).is_some() && !runs.contains(&frag) {
             from_edge.push(frag.clone());
@@ -75,7 +87,11 @@ pub fn verbatim_find_meta(piece: &str, cand: &str) -> (Option<String>, String, O
     if runs.is_empty() {
         return (
             None,
-            format!("不是原话（逐字最多对上 {}/{} 字）", edge_len(true).max(edge_len(false)), fc.len()),
+            format!(
+                "不是原话（逐字最多对上 {}/{} 字）",
+                edge_len(true).max(edge_len(false)),
+                fc.len()
+            ),
             None,
         );
     }
@@ -99,7 +115,8 @@ pub fn verbatim_find_meta(piece: &str, cand: &str) -> (Option<String>, String, O
             while qq + r.len() <= flat.len() {
                 if let Some(rel) = find_sub(&flat[qq..], r) {
                     let qq2 = qq + rel;
-                    let d = ((qq2 as i64 - pos as i64).abs()).min((qq2 as i64 + r.len() as i64 - 1 - pos as i64).abs());
+                    let d = ((qq2 as i64 - pos as i64).abs())
+                        .min((qq2 as i64 + r.len() as i64 - 1 - pos as i64).abs());
                     if best.map(|b| d < b).unwrap_or(true) {
                         best = Some(d);
                     }
@@ -139,7 +156,11 @@ pub fn verbatim_find_meta(piece: &str, cand: &str) -> (Option<String>, String, O
     let mut note = String::new();
     if sel != poss[0] {
         flag = "multi".into();
-        note = format!("同一截在本块出现 {} 处，按候选其余部分定位到第 {} 处", poss.len(), sel_idx + 1);
+        note = format!(
+            "同一截在本块出现 {} 处，按候选其余部分定位到第 {} 处",
+            poss.len(),
+            sel_idx + 1
+        );
     } else if !others.is_empty() {
         if let Some(d) = near(sel) {
             if d > HARVEST_SALVAGE_SPAN as i64 {
@@ -155,21 +176,37 @@ pub fn verbatim_find_meta(piece: &str, cand: &str) -> (Option<String>, String, O
         let mut sal = format!(
             "跳段/改写，只存逐字对得上的那一段连续原文（{} 字）{}",
             keep.chars().count(),
-            if from_edge.contains(&frag) { "（掐掉对不上的一半）" } else { "" }
+            if from_edge.contains(&frag) {
+                "（掐掉对不上的一半）"
+            } else {
+                ""
+            }
         );
         if !flag.is_empty() {
             sal += &format!("；标记 {}：{}", flag, note);
         }
-        return (Some(keep), sal, Some(json!({"start": s, "end": e, "flag": flag, "note": note})));
+        return (
+            Some(keep),
+            sal,
+            Some(json!({"start": s, "end": e, "flag": flag, "note": note})),
+        );
     }
     (
         None,
-        format!("不是原话（逐字最多对上 {}/{} 字）", edge_len(true).max(edge_len(false)), fc.len()),
+        format!(
+            "不是原话（逐字最多对上 {}/{} 字）",
+            edge_len(true).max(edge_len(false)),
+            fc.len()
+        ),
         None,
     )
 }
 
-pub fn row_cast(root: &Path, row: &Row, cache: &mut HashMap<String, Option<Value>>) -> (Option<Value>, String) {
+pub fn row_cast(
+    root: &Path,
+    row: &Row,
+    cache: &mut HashMap<String, Option<Value>>,
+) -> (Option<Value>, String) {
     let bk = row_book(row);
     if bk.is_empty() {
         return (None, String::new());
@@ -187,23 +224,46 @@ pub fn cast_words(root: &Path) -> (Vec<String>, Vec<String>) {
     let mut kinds: Vec<String> = Vec::new();
     let mut rels: Vec<String> = Vec::new();
     let dir = crate::cast::cast_dir(root);
-    let Ok(rd) = std::fs::read_dir(&dir) else { return (kinds, rels) };
+    let Ok(rd) = std::fs::read_dir(&dir) else {
+        return (kinds, rels);
+    };
     let mut files: Vec<PathBuf> = rd.flatten().map(|e| e.path()).collect();
     files.sort();
     for p in files {
-        let name = p.file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default();
+        let name = p
+            .file_name()
+            .map(|x| x.to_string_lossy().into_owned())
+            .unwrap_or_default();
         if !name.ends_with(".json") {
             continue;
         }
-        let Some(cast) = crate::cast::load_file(&p) else { continue };
+        let Some(cast) = crate::cast::load_file(&p) else {
+            continue;
+        };
         for pe in crate::cast::people(&cast) {
             let mut kk: Vec<String> = pe
                 .get("kinds")
                 .and_then(Value::as_array)
-                .map(|a| a.iter().filter_map(|x| x.as_str()).map(|x| x.to_string()).collect())
+                .map(|a| {
+                    a.iter()
+                        .filter_map(|x| x.as_str())
+                        .map(|x| x.to_string())
+                        .collect()
+                })
                 .unwrap_or_default();
-            if kk.is_empty() && !pe.get("kind").and_then(Value::as_str).unwrap_or("").is_empty() {
-                kk.push(pe.get("kind").and_then(Value::as_str).unwrap_or("").to_string());
+            if kk.is_empty()
+                && !pe
+                    .get("kind")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .is_empty()
+            {
+                kk.push(
+                    pe.get("kind")
+                        .and_then(Value::as_str)
+                        .unwrap_or("")
+                        .to_string(),
+                );
             }
             for w in kk {
                 let w = crate::cast::cast_short(&w, 8);
@@ -228,8 +288,6 @@ pub fn cast_words(root: &Path) -> (Vec<String>, Vec<String>) {
     (kinds, rels)
 }
 
-
-
 /// 旧版 `style_scene_from_query`：查询里照字面写了表里有的身份／关系词，就当筛选条件。
 pub fn scene_from_query(root: &Path, query: &str) -> (Option<Vec<String>>, Option<String>) {
     let t = norm(query);
@@ -239,7 +297,10 @@ pub fn scene_from_query(root: &Path, query: &str) -> (Option<Vec<String>>, Optio
     let (ks, rs) = cast_words(root);
     let kinds: Vec<String> = ks.into_iter().filter(|k| t.contains(k.as_str())).collect();
     let rels: Vec<String> = rs.into_iter().filter(|r| t.contains(r.as_str())).collect();
-    (if kinds.is_empty() { None } else { Some(kinds) }, rels.into_iter().next())
+    (
+        if kinds.is_empty() { None } else { Some(kinds) },
+        rels.into_iter().next(),
+    )
 }
 
 /// 旧版 `style_scene_filter`：按人物表把候选分成四堆。
@@ -260,7 +321,8 @@ pub fn scene_filter(
         Some(b) => abspath(Path::new(b)).display().to_string(),
         None => String::new(),
     };
-    let has_kr = kinds.map(|k| !k.is_empty()).unwrap_or(false) || rel.map(|r| !r.is_empty()).unwrap_or(false);
+    let has_kr = kinds.map(|k| !k.is_empty()).unwrap_or(false)
+        || rel.map(|r| !r.is_empty()).unwrap_or(false);
     for r in rows {
         let (cast, bk) = row_cast(root, r, &mut cache);
         if !want_book.is_empty() && bk != want_book {
@@ -282,7 +344,11 @@ pub fn scene_filter(
         let (who, hit) = crate::cast::who(&txt, &cast);
         let mut v = crate::cast::cast_scene(&who, &hit, &cast, kinds, rel);
         if v.0.is_none() {
-            let who_rev = r.get("who_rev").and_then(Value::as_array).cloned().unwrap_or_default();
+            let who_rev = r
+                .get("who_rev")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
             if !who_rev.is_empty() {
                 let t = norm(&txt);
                 let mut byname: HashMap<String, &Value> = HashMap::new();
@@ -295,7 +361,12 @@ pub fn scene_filter(
                 let hits: Vec<String> = r
                     .get("who_rev_hit")
                     .and_then(Value::as_array)
-                    .map(|a| a.iter().filter_map(|x| x.as_str()).map(|x| x.to_string()).collect())
+                    .map(|a| {
+                        a.iter()
+                            .filter_map(|x| x.as_str())
+                            .map(|x| x.to_string())
+                            .collect()
+                    })
                     .unwrap_or_default();
                 let mut rv: Vec<String> = Vec::new();
                 let mut rh: Vec<String> = Vec::new();
@@ -308,7 +379,10 @@ pub fn scene_filter(
                     }
                     let als = crate::cast::aliases(p);
                     let als = if als.is_empty() { vec![n.clone()] } else { als };
-                    if !als.iter().any(|x| a.contains(x.as_str()) || x.contains(a.as_str())) {
+                    if !als
+                        .iter()
+                        .any(|x| a.contains(x.as_str()) || x.contains(a.as_str()))
+                    {
                         continue;
                     }
                     rv.push(n);
@@ -346,7 +420,10 @@ pub fn scene_filter(
         } else {
             note = format!(
                 "按{desc}筛：{} 段留下、{} 段表里明确不是、{} 段认不出谁在场、{} 段所在的书还没建表",
-                keep.len(), drop.len(), unk.len(), notab.len()
+                keep.len(),
+                drop.len(),
+                unk.len(),
+                notab.len()
             );
             if rev > 0 {
                 note += &format!("，其中 {rev} 段是靠复核判的");
@@ -369,7 +446,9 @@ pub fn search_filtered(
     if rows.is_empty() || query.trim().is_empty() {
         return (Vec::new(), String::new(), json!({}));
     }
-    let has_kr = kinds.map(|k| !k.is_empty()).unwrap_or(false) || rel.map(|r| !r.is_empty()).unwrap_or(false) || book.map(|b| !b.is_empty()).unwrap_or(false);
+    let has_kr = kinds.map(|k| !k.is_empty()).unwrap_or(false)
+        || rel.map(|r| !r.is_empty()).unwrap_or(false)
+        || book.map(|b| !b.is_empty()).unwrap_or(false);
     let (rows2, info) = if has_kr {
         let (keep, drop, unk, notab, note) = scene_filter(root, &rows, kinds, rel, book);
         (
@@ -377,7 +456,10 @@ pub fn search_filtered(
             json!({"scene": note, "scene_dropped": drop.len(), "scene_unknown": unk.len(), "scene_no_cast": notab.len()}),
         )
     } else {
-        (rows, json!({"scene": "没要求按人物筛", "scene_dropped": 0, "scene_unknown": 0, "scene_no_cast": 0}))
+        (
+            rows,
+            json!({"scene": "没要求按人物筛", "scene_dropped": 0, "scene_unknown": 0, "scene_no_cast": 0}),
+        )
     };
     let (hits, mode) = search_rows(root, rows2, query, limit);
     (hits, mode, info)
@@ -387,7 +469,11 @@ pub fn ref_part(i: usize, row: &Row, text: &str) -> String {
     format!(
         "参考{i}（标签：{}；好在哪：{}）：\n「{text}」",
         row.tags.join(" / "),
-        if row.why.is_empty() { "未记录" } else { &row.why }
+        if row.why.is_empty() {
+            "未记录"
+        } else {
+            &row.why
+        }
     )
 }
 
@@ -428,12 +514,17 @@ pub fn prompt_block_filtered(
     book: Option<&str>,
     scene: &str,
 ) -> (String, Vec<Row>) {
-    if scene == "auto" && kinds.is_none() && rel.is_none() && book.map(|b| b.is_empty()).unwrap_or(true) {
+    if scene == "auto"
+        && kinds.is_none()
+        && rel.is_none()
+        && book.map(|b| b.is_empty()).unwrap_or(true)
+    {
         let (k, r) = scene_from_query(root, query);
         kinds = k;
         rel = r;
     }
-    let (hits, _mode, _info) = search_filtered(root, query, limit, kinds.as_deref(), rel.as_deref(), book);
+    let (hits, _mode, _info) =
+        search_filtered(root, query, limit, kinds.as_deref(), rel.as_deref(), book);
     let mut parts: Vec<String> = Vec::new();
     let mut used = 0usize;
     let mut kept: Vec<Row> = Vec::new();
@@ -465,7 +556,13 @@ pub fn review_roster(cast: &Value) -> String {
         let mut kinds: Vec<String> = p
             .get("kinds")
             .and_then(Value::as_array)
-            .map(|a| a.iter().filter_map(|x| x.as_str()).filter(|k| !k.is_empty() && *k != "不明").map(|x| x.to_string()).collect())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|x| x.as_str())
+                    .filter(|k| !k.is_empty() && *k != "不明")
+                    .map(|x| x.to_string())
+                    .collect()
+            })
             .unwrap_or_default();
         if kinds.is_empty() {
             if let Some(k) = p.get("kind").and_then(Value::as_str) {
@@ -477,7 +574,13 @@ pub fn review_roster(cast: &Value) -> String {
         let als: Vec<String> = p
             .get("aliases")
             .and_then(Value::as_array)
-            .map(|a| a.iter().filter_map(|x| x.as_str()).filter(|a| !a.is_empty() && *a != nm).map(|x| x.to_string()).collect())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|x| x.as_str())
+                    .filter(|a| !a.is_empty() && *a != nm)
+                    .map(|x| x.to_string())
+                    .collect()
+            })
             .unwrap_or_default();
         let mut line = format!("- {nm}");
         if !kinds.is_empty() {
@@ -492,17 +595,38 @@ pub fn review_roster(cast: &Value) -> String {
 }
 
 /// 旧版 `_review_check`：模型说「这段里 X 在场」，逐条机械核。
-pub fn review_check(proposals: &[Value], text: &str, cast: &Value) -> (Vec<(String, String, String)>, Vec<String>) {
-    let people: Vec<&Value> = crate::cast::people(cast).into_iter().filter(|p| !p.get("name").and_then(Value::as_str).unwrap_or("").is_empty()).collect();
+pub fn review_check(
+    proposals: &[Value],
+    text: &str,
+    cast: &Value,
+) -> (Vec<(String, String, String)>, Vec<String>) {
+    let people: Vec<&Value> = crate::cast::people(cast)
+        .into_iter()
+        .filter(|p| {
+            !p.get("name")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .is_empty()
+        })
+        .collect();
     let mut byname: HashMap<String, &Value> = HashMap::new();
     let mut alias_of: HashMap<String, Vec<String>> = HashMap::new();
     for p in &people {
-        let nm = p.get("name").and_then(Value::as_str).unwrap_or("").to_string();
+        let nm = p
+            .get("name")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string();
         byname.insert(nm.clone(), *p);
         let mut als: Vec<String> = vec![nm.split_whitespace().collect::<Vec<_>>().join("")];
         if let Some(arr) = p.get("aliases").and_then(Value::as_array) {
             for a in arr {
-                let a = a.as_str().unwrap_or("").split_whitespace().collect::<Vec<_>>().join("");
+                let a = a
+                    .as_str()
+                    .unwrap_or("")
+                    .split_whitespace()
+                    .collect::<Vec<_>>()
+                    .join("");
                 if !a.is_empty() {
                     als.push(a);
                 }
@@ -516,15 +640,38 @@ pub fn review_check(proposals: &[Value], text: &str, cast: &Value) -> (Vec<(Stri
         if !it.is_object() {
             continue;
         }
-        let nm: String = it.get("who").and_then(Value::as_str).unwrap_or("").split_whitespace().collect::<Vec<_>>().join("");
-        let as_: String = it.get("as").and_then(Value::as_str).unwrap_or("").split_whitespace().collect::<Vec<_>>().join("");
-        let cue: String = it.get("cue").and_then(Value::as_str).unwrap_or("").trim().to_string();
+        let nm: String = it
+            .get("who")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join("");
+        let as_: String = it
+            .get("as")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join("");
+        let cue: String = it
+            .get("cue")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .trim()
+            .to_string();
         let Some(p) = byname.get(&nm) else {
-            bad.push(format!("「{}」不在表里", if nm.is_empty() { "（空）" } else { &nm }));
+            bad.push(format!(
+                "「{}」不在表里",
+                if nm.is_empty() { "（空）" } else { &nm }
+            ));
             continue;
         };
         if as_.chars().count() < 2 || as_.chars().count() > 12 {
-            bad.push(format!("{nm}：称呼「{}」不像人名", if as_.is_empty() { "（空）" } else { &as_ }));
+            bad.push(format!(
+                "{nm}：称呼「{}」不像人名",
+                if as_.is_empty() { "（空）" } else { &as_ }
+            ));
             continue;
         }
         if cue.is_empty() {
@@ -540,22 +687,37 @@ pub fn review_check(proposals: &[Value], text: &str, cast: &Value) -> (Vec<(Stri
             bad.push(format!("{nm}：依据句里找不到「{as_}」"));
             continue;
         }
-        if crate::cast::is_generic(&as_) && !p.get("generic").and_then(Value::as_bool).unwrap_or(false) {
+        if crate::cast::is_generic(&as_)
+            && !p.get("generic").and_then(Value::as_bool).unwrap_or(false)
+        {
             bad.push(format!("{nm}：「{as_}」是类目词，不能当名字"));
             continue;
         }
-        let Some(als) = alias_of.get(&nm) else { continue };
-        if !als.iter().any(|a| as_.contains(a.as_str()) || a.contains(&as_)) {
+        let Some(als) = alias_of.get(&nm) else {
+            continue;
+        };
+        if !als
+            .iter()
+            .any(|a| as_.contains(a.as_str()) || a.contains(&as_))
+        {
             bad.push(format!("{nm}：表里没有「{as_}」这个叫法"));
             continue;
         }
         let other: Vec<String> = alias_of
             .iter()
-            .filter(|(o, als2)| **o != nm && als2.iter().any(|a| as_.contains(a.as_str()) || a.contains(&as_)))
+            .filter(|(o, als2)| {
+                **o != nm
+                    && als2
+                        .iter()
+                        .any(|a| as_.contains(a.as_str()) || a.contains(&as_))
+            })
             .map(|(o, _)| o.clone())
             .collect();
         if !other.is_empty() {
-            bad.push(format!("{nm}：「{as_}」也能对上 {}，分不清", other.iter().take(3).cloned().collect::<Vec<_>>().join("、")));
+            bad.push(format!(
+                "{nm}：「{as_}」也能对上 {}，分不清",
+                other.iter().take(3).cloned().collect::<Vec<_>>().join("、")
+            ));
             continue;
         }
         ok.push((nm, as_, slice_));
@@ -606,7 +768,13 @@ pub fn review_who(
     stop: &dyn Fn() -> bool,
 ) -> (usize, String) {
     let title = match book.filter(|b| !b.is_empty()) {
-        Some(b) => format!("《{}》", Path::new(b).file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default()),
+        Some(b) => format!(
+            "《{}》",
+            Path::new(b)
+                .file_name()
+                .map(|x| x.to_string_lossy().into_owned())
+                .unwrap_or_default()
+        ),
         None => "全库".to_string(),
     };
     let want = match book.filter(|b| !b.is_empty()) {
@@ -641,19 +809,40 @@ pub fn review_who(
     if limit > 0 && todo.len() > limit {
         todo.truncate(limit);
     }
-    let nc = if no_cast > 0 { format!("；另有 {no_cast} 段所在的书没建人物表，复核也认不了") } else { String::new() };
+    let nc = if no_cast > 0 {
+        format!("；另有 {no_cast} 段所在的书没建人物表，复核也认不了")
+    } else {
+        String::new()
+    };
     if todo.is_empty() {
-        return (0, format!("{title}没有需要复核的段落：能 grep 到称呼的都认出来了{nc}"));
+        return (
+            0,
+            format!("{title}没有需要复核的段落：能 grep 到称呼的都认出来了{nc}"),
+        );
     }
     if dry {
-        return (0, format!("{title}有 {} 段一个称呼都没 grep 到，可以复核（这次没问模型、没写盘）{nc}", todo.len()));
+        return (
+            0,
+            format!(
+                "{title}有 {} 段一个称呼都没 grep 到，可以复核（这次没问模型、没写盘）{nc}",
+                todo.len()
+            ),
+        );
     }
     let Some(pt) = port else {
-        return (0, "复核要问模型：先在模型服务页起一个服务，再回来点这个（这次没动盘）".into());
+        return (
+            0,
+            "复核要问模型：先在模型服务页起一个服务，再回来点这个（这次没动盘）".into(),
+        );
     };
     let safe_base = book
         .filter(|b| !b.is_empty())
-        .map(|b| Path::new(b).file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default())
+        .map(|b| {
+            Path::new(b)
+                .file_name()
+                .map(|x| x.to_string_lossy().into_owned())
+                .unwrap_or_default()
+        })
         .unwrap_or_default();
     let mut calls = 0usize;
     let mut chg = 0usize;
@@ -676,7 +865,13 @@ pub fn review_who(
         let text = entry_text(root, r);
         let roster = review_roster(&cast);
         if roster.is_empty() {
-            refused.push(format!("《{}》表里一个人名都没有", Path::new(&bk).file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default()));
+            refused.push(format!(
+                "《{}》表里一个人名都没有",
+                Path::new(&bk)
+                    .file_name()
+                    .map(|x| x.to_string_lossy().into_owned())
+                    .unwrap_or_default()
+            ));
             continue;
         }
         let prompt = format!(
@@ -725,7 +920,13 @@ pub fn review_who(
         }
         if i % 5 == 0 || i + 1 == todo.len() {
             progress(
-                &format!("{title}复核：{}／{} 段（认出 {} 段、拒收 {} 条）", i + 1, todo.len(), chg, refused.len()),
+                &format!(
+                    "{title}复核：{}／{} 段（认出 {} 段、拒收 {} 条）",
+                    i + 1,
+                    todo.len(),
+                    chg,
+                    refused.len()
+                ),
                 0.02 + 0.96 * (i + 1) as f64 / todo.len().max(1) as f64,
             );
         }
@@ -756,7 +957,16 @@ pub fn review_who(
         calls.saturating_sub(chg)
     );
     if !refused.is_empty() {
-        msg += &format!("；拒收 {} 条，点名的头几条：{}", refused.len(), refused.iter().take(6).cloned().collect::<Vec<_>>().join("；"));
+        msg += &format!(
+            "；拒收 {} 条，点名的头几条：{}",
+            refused.len(),
+            refused
+                .iter()
+                .take(6)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join("；")
+        );
     }
     if no_cast > 0 {
         msg += &format!("；另有 {no_cast} 段所在的书没建人物表，这一轮管不着");
@@ -790,10 +1000,17 @@ pub fn backfill_calls(
     }
     let book_s = match book.filter(|b| !b.is_empty()) {
         Some(b) => b.to_string(),
-        None => cast.get("book").and_then(Value::as_str).unwrap_or("").to_string(),
+        None => cast
+            .get("book")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string(),
     };
     if book_s.is_empty() || !Path::new(&book_s).is_file() {
-        return (false, "这张表没记原书路径，或原书不在了，没法按原文补称呼".into());
+        return (
+            false,
+            "这张表没记原书路径，或原书不在了，没法按原文补称呼".into(),
+        );
     }
     let text = novel::read(Path::new(&book_s));
     if text.trim().is_empty() {
@@ -802,11 +1019,28 @@ pub fn backfill_calls(
     let people_v = json!({"people": cast.get("people").cloned().unwrap_or(json!([]))});
     let mut people: HashMap<String, Value> = HashMap::new();
     for p in crate::cast::people(&people_v) {
-        people.insert(p.get("name").and_then(Value::as_str).unwrap_or("").to_string(), p.clone());
+        people.insert(
+            p.get("name")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string(),
+            p.clone(),
+        );
     }
-    let edges_now: Vec<Value> = cast.get("edges").and_then(Value::as_array).cloned().unwrap_or_default();
-    let todo: Vec<usize> = edges_now.iter().enumerate()
-        .filter(|(_, e)| e.get("aa").and_then(Value::as_array).map(|a| a.is_empty()).unwrap_or(true))
+    let edges_now: Vec<Value> = cast
+        .get("edges")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    let todo: Vec<usize> = edges_now
+        .iter()
+        .enumerate()
+        .filter(|(_, e)| {
+            e.get("aa")
+                .and_then(Value::as_array)
+                .map(|a| a.is_empty())
+                .unwrap_or(true)
+        })
         .map(|(i, _)| i)
         .collect();
     let _ = people;
@@ -815,7 +1049,14 @@ pub fn backfill_calls(
     }
     let limit = limit.max(1);
     let n_try = todo.len().min(limit);
-    progress(&format!("补称呼：要补 {} 条关系（一次最多试 {} 条）…", todo.len(), n_try), 0.02);
+    progress(
+        &format!(
+            "补称呼：要补 {} 条关系（一次最多试 {} 条）…",
+            todo.len(),
+            n_try
+        ),
+        0.02,
+    );
     let mut sents: Vec<String> = Vec::new();
     for part in split_sentences_keep(&text) {
         let sn = part.trim().to_string();
@@ -826,7 +1067,18 @@ pub fn backfill_calls(
     let al_of = |nm: &str| -> Vec<String> {
         let p = people.get(nm).cloned().unwrap_or_else(|| json!({}));
         let mut out = vec![nm.to_string()];
-        for a in p.get("aliases").and_then(Value::as_array).map(|a| a.iter().filter_map(|x| x.as_str()).filter(|a| !a.is_empty()).map(|x| x.to_string()).collect::<Vec<_>>()).unwrap_or_default() {
+        for a in p
+            .get("aliases")
+            .and_then(Value::as_array)
+            .map(|a| {
+                a.iter()
+                    .filter_map(|x| x.as_str())
+                    .filter(|a| !a.is_empty())
+                    .map(|x| x.to_string())
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default()
+        {
             if !out.contains(&a) {
                 out.push(a);
             }
@@ -840,7 +1092,12 @@ pub fn backfill_calls(
         if stop() {
             break;
         }
-        let e = cast.get("edges").and_then(Value::as_array).and_then(|a| a.get(ei)).cloned().unwrap_or_else(|| json!({}));
+        let e = cast
+            .get("edges")
+            .and_then(Value::as_array)
+            .and_then(|a| a.get(ei))
+            .cloned()
+            .unwrap_or_else(|| json!({}));
         let a = e.get("a").and_then(Value::as_str).unwrap_or("").to_string();
         let b = e.get("b").and_then(Value::as_str).unwrap_or("").to_string();
         if a.is_empty() || b.is_empty() {
@@ -863,8 +1120,22 @@ pub fn backfill_calls(
             }
         }
         let src = if !both.is_empty() { both } else { one };
-        let joined: String = src.iter().rev().take(8).rev().cloned().collect::<Vec<_>>().join("\n");
-        let ctx: String = joined.chars().rev().take(3200).collect::<Vec<_>>().into_iter().rev().collect();
+        let joined: String = src
+            .iter()
+            .rev()
+            .take(8)
+            .rev()
+            .cloned()
+            .collect::<Vec<_>>()
+            .join("\n");
+        let ctx: String = joined
+            .chars()
+            .rev()
+            .take(3200)
+            .collect::<Vec<_>>()
+            .into_iter()
+            .rev()
+            .collect();
         if ctx.is_empty() {
             skipped += 1;
             continue;
@@ -880,15 +1151,26 @@ pub fn backfill_calls(
         );
         let tx = match port {
             Some(pt) => novel::chat(pt, &q, novel::SYS_PROMPT, 48, 0.1, model)
-                .map(|r| if r.think_only { String::new() } else { r.text.trim().to_string() })
+                .map(|r| {
+                    if r.think_only {
+                        String::new()
+                    } else {
+                        r.text.trim().to_string()
+                    }
+                })
                 .unwrap_or_default(),
             None => String::new(),
         };
         tried += 1;
         let mut terms: Vec<String> = Vec::new();
-        for t in tx.split(|c: char| matches!(c, '、' | '，' | ',' | '；' | ';' | '｜' | '/' | '／') || c.is_whitespace()) {
+        for t in tx.split(|c: char| {
+            matches!(c, '、' | '，' | ',' | '；' | ';' | '｜' | '/' | '／') || c.is_whitespace()
+        }) {
             let t = t.trim().trim_matches(|c: char| "「」“”\"'。 ".contains(c));
-            if (1..=8).contains(&t.chars().count()) && ctx.contains(t) && !terms.contains(&t.to_string()) {
+            if (1..=8).contains(&t.chars().count())
+                && ctx.contains(t)
+                && !terms.contains(&t.to_string())
+            {
                 terms.push(t.to_string());
             }
         }
@@ -902,20 +1184,35 @@ pub fn backfill_calls(
         "要补的关系 {} 条（这次试 {} 条{}）；试了 {} 条，{} 条没找到可用原文片段。\n",
         todo.len(),
         n_try,
-        if extra > 0 { format!("，还有 {extra} 条下次再补") } else { String::new() },
+        if extra > 0 {
+            format!("，还有 {extra} 条下次再补")
+        } else {
+            String::new()
+        },
         tried,
         skipped
     );
     if proposals.is_empty() {
-        return (true, format!("{head}这次没有能从原文里逐字对上的称呼，表没动。"));
+        return (
+            true,
+            format!("{head}这次没有能从原文里逐字对上的称呼，表没动。"),
+        );
     }
-    let lines: Vec<String> = proposals.iter().take(30).map(|(_, a, b, terms)| format!("{a}→{b}：{}", terms.join("、"))).collect();
+    let lines: Vec<String> = proposals
+        .iter()
+        .take(30)
+        .map(|(_, a, b, terms)| format!("{a}→{b}：{}", terms.join("、")))
+        .collect();
     let mut body = format!(
         "{head}能补 {} 条关系、{} 个称呼：\n{}{}",
         proposals.len(),
         proposals.iter().map(|p| p.3.len()).sum::<usize>(),
         lines.join("\n"),
-        if proposals.len() > 30 { "\n……（只列前 30 条）" } else { "" }
+        if proposals.len() > 30 {
+            "\n……（只列前 30 条）"
+        } else {
+            ""
+        }
     );
     if dry {
         return (true, body);
@@ -930,15 +1227,24 @@ pub fn backfill_calls(
     let mut ef = cast.get("edges").cloned().unwrap_or(json!([]));
     let edges_vec = ef.as_array_mut().cloned().unwrap_or_default();
     let mut edges_vec = edges_vec;
-    let an = crate::cast::fix_aa_dir(&mut edges_vec, &json!({"people": cast.get("people").cloned().unwrap_or(json!([]))}));
+    let an = crate::cast::fix_aa_dir(
+        &mut edges_vec,
+        &json!({"people": cast.get("people").cloned().unwrap_or(json!([]))}),
+    );
     cast["edges"] = json!(edges_vec);
     if let Err(e) = crate::cast::save_file(fn_path, &cast) {
         return (false, format!("写回人物表失败：{e}"));
     }
     if !an.is_empty() {
-        body += &format!("\n称呼方向摆正：{}", an.iter().take(3).cloned().collect::<Vec<_>>().join("；"));
+        body += &format!(
+            "\n称呼方向摆正：{}",
+            an.iter().take(3).cloned().collect::<Vec<_>>().join("；")
+        );
     }
-    (true, format!("{body}\n\n已写回人物表（只补空行，没覆盖已有称呼）。"))
+    (
+        true,
+        format!("{body}\n\n已写回人物表（只补空行，没覆盖已有称呼）。"),
+    )
 }
 
 pub(super) fn split_sentences_keep(text: &str) -> Vec<String> {
@@ -974,12 +1280,25 @@ pub fn backfill_who(
     let mut no_book: Vec<String> = Vec::new();
     let mut errs = 0usize;
     let mut done: HashMap<String, (Vec<String>, String)> = HashMap::new();
-    let mut todo = if limit > 0 { rows.iter().take(limit).cloned().collect::<Vec<_>>() } else { rows.clone() };
+    let mut todo = if limit > 0 {
+        rows.iter().take(limit).cloned().collect::<Vec<_>>()
+    } else {
+        rows.clone()
+    };
     if let Some(b) = book.filter(|b| !b.is_empty()) {
         let want = abspath(Path::new(b)).display().to_string();
         todo.retain(|r| row_book(r) == want);
         if todo.is_empty() {
-            return (0, format!("《{}》在库里一条段落都没有（这本书还没提取过，或者提取时没记下来源）", Path::new(b).file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default()));
+            return (
+                0,
+                format!(
+                    "《{}》在库里一条段落都没有（这本书还没提取过，或者提取时没记下来源）",
+                    Path::new(b)
+                        .file_name()
+                        .map(|x| x.to_string_lossy().into_owned())
+                        .unwrap_or_default()
+                ),
+            );
         }
     }
     for (i, r) in todo.iter().enumerate() {
@@ -1035,7 +1354,12 @@ pub fn backfill_who(
         }
         if i % 50 == 0 {
             progress(
-                &format!("回填在场人物：{}／{} 条（改了 {} 条）", i + 1, todo.len(), chg),
+                &format!(
+                    "回填在场人物：{}／{} 条（改了 {} 条）",
+                    i + 1,
+                    todo.len(),
+                    chg
+                ),
                 0.05 + 0.9 * (i + 1) as f64 / todo.len().max(1) as f64,
             );
         }
@@ -1059,19 +1383,52 @@ pub fn backfill_who(
     }
     no_cast.sort();
     no_cast.dedup();
-    let nb: Vec<String> = no_cast.iter().map(|x| Path::new(x).file_name().map(|f| f.to_string_lossy().into_owned()).unwrap_or_default()).collect();
+    let nb: Vec<String> = no_cast
+        .iter()
+        .map(|x| {
+            Path::new(x)
+                .file_name()
+                .map(|f| f.to_string_lossy().into_owned())
+                .unwrap_or_default()
+        })
+        .collect();
     let mut msg = format!(
         "查了 {} 条：{}{}{}",
         todo.len(),
-        if chg > 0 { format!("补上/改了 {chg} 条") } else { "一条都不用改（who 跟表里对得上）".to_string() },
-        if !nb.is_empty() { format!("，{} 条所在的书还没建人物表：{}", no_cast.len(), nb.iter().take(6).cloned().collect::<Vec<_>>().join("、")) } else { String::new() },
-        if !no_book.is_empty() { format!("，{} 条连来源那本书都找不到了（书被挪走或删了）", no_book.len()) } else { String::new() }
+        if chg > 0 {
+            format!("补上/改了 {chg} 条")
+        } else {
+            "一条都不用改（who 跟表里对得上）".to_string()
+        },
+        if !nb.is_empty() {
+            format!(
+                "，{} 条所在的书还没建人物表：{}",
+                no_cast.len(),
+                nb.iter().take(6).cloned().collect::<Vec<_>>().join("、")
+            )
+        } else {
+            String::new()
+        },
+        if !no_book.is_empty() {
+            format!(
+                "，{} 条连来源那本书都找不到了（书被挪走或删了）",
+                no_book.len()
+            )
+        } else {
+            String::new()
+        }
     );
     if dry {
         msg += "（这是只看不动的试跑，没写盘）";
     }
     if let Some(b) = book.filter(|b| !b.is_empty()) {
-        msg = format!("《{}》{msg}", Path::new(b).file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default());
+        msg = format!(
+            "《{}》{msg}",
+            Path::new(b)
+                .file_name()
+                .map(|x| x.to_string_lossy().into_owned())
+                .unwrap_or_default()
+        );
     }
     if errs > 0 {
         msg += &format!("，{errs} 条读写报错");
@@ -1094,29 +1451,69 @@ pub fn backfill_fit(
     let rows = index(root);
     let mut todo: Vec<Row> = rows
         .iter()
-        .filter(|r| !r.rest.contains_key("fit_state") || (r.rest.get("fit_state").and_then(Value::as_str) == Some("没量") && r.rest.get("fit_note").and_then(Value::as_str).unwrap_or("").is_empty()))
+        .filter(|r| {
+            !r.rest.contains_key("fit_state")
+                || (r.rest.get("fit_state").and_then(Value::as_str) == Some("没量")
+                    && r.rest
+                        .get("fit_note")
+                        .and_then(Value::as_str)
+                        .unwrap_or("")
+                        .is_empty())
+        })
         .cloned()
         .collect();
     if limit > 0 && todo.len() > limit {
         todo.truncate(limit);
     }
     if dry {
-        let n_nc = todo.iter().filter(|r| r.tags.first().map(|t| t.starts_with("没归类")).unwrap_or(false)).count();
-        let n_noq = todo.iter().filter(|r| r.rest.get("fit_state").and_then(Value::as_str) == Some("没量")).count();
+        let n_nc = todo
+            .iter()
+            .filter(|r| {
+                r.tags
+                    .first()
+                    .map(|t| t.starts_with("没归类"))
+                    .unwrap_or(false)
+            })
+            .count();
+        let n_noq = todo
+            .iter()
+            .filter(|r| r.rest.get("fit_state").and_then(Value::as_str) == Some("没量"))
+            .count();
         return (
             true,
             format!(
                 "回填符合度试跑（没动库）：会回填 {} 条（老条目 {}、没量 {}、没归类 {}），跳过 {} 条（已有 ok／存疑，不动）",
-                todo.len(), todo.len() - n_nc - n_noq, n_noq, n_nc, rows.len() - todo.len()
+                todo.len(),
+                todo.len() - n_nc - n_noq,
+                n_noq,
+                n_nc,
+                rows.len() - todo.len()
             ),
         );
     }
-    let used = || format!("{}分{:02}秒", t0.elapsed().as_secs() / 60, t0.elapsed().as_secs() % 60);
+    let used = || {
+        format!(
+            "{}分{:02}秒",
+            t0.elapsed().as_secs() / 60,
+            t0.elapsed().as_secs() % 60
+        )
+    };
     if todo.is_empty() {
-        return (true, format!("回填符合度：{} 条里没有要补的（老条目和没量都补齐了），用时 {}", rows.len(), used()));
+        return (
+            true,
+            format!(
+                "回填符合度：{} 条里没有要补的（老条目和没量都补齐了），用时 {}",
+                rows.len(),
+                used()
+            ),
+        );
     }
     if !embed_alive() {
-        return (false, "回填符合度没跑：编码器没在跑，一条都没改——老条目原样留着，编码器起来再跑一次会接着补".into());
+        return (
+            false,
+            "回填符合度没跑：编码器没在跑，一条都没改——老条目原样留着，编码器起来再跑一次会接着补"
+                .into(),
+        );
     }
     let cancel = root.join(".回填取消");
     let mut changed: HashMap<String, Value> = HashMap::new();
@@ -1167,7 +1564,10 @@ pub fn backfill_fit(
             f.insert("fit_tag".into(), json!(cat));
             f.insert("fit_state".into(), json!(st));
             f.insert("fit_by".into(), json!(by));
-            f.insert("fit_judge".into(), judge.as_ref().map(|x| json!(x)).unwrap_or(Value::Null));
+            f.insert(
+                "fit_judge".into(),
+                judge.as_ref().map(|x| json!(x)).unwrap_or(Value::Null),
+            );
             if st == "ok" {
                 n_ok += 1;
             } else if st == "存疑" {
@@ -1215,7 +1615,15 @@ pub fn backfill_fit(
             saved = changed.len();
             let d = t0.elapsed().as_secs();
             progress(
-                &format!("回填符合度 {}：已改 {}／{}（存疑累计 {}）用时 {}分{:02}秒", "", changed.len(), todo.len(), n_no + n_part, d / 60, d % 60),
+                &format!(
+                    "回填符合度 {}：已改 {}／{}（存疑累计 {}）用时 {}分{:02}秒",
+                    "",
+                    changed.len(),
+                    todo.len(),
+                    n_no + n_part,
+                    d / 60,
+                    d % 60
+                ),
                 0.05 + 0.9 * (i + 1) as f64 / todo.len().max(1) as f64,
             );
         }
@@ -1227,14 +1635,36 @@ pub fn backfill_fit(
     }
     let stats = format!(
         "改 {} 条（存疑 {}：判否 {}／判部分 {}；ok {}；没量 {}；没归类 {}），库里有 {} 条本来就有符合度、没动，用时 {}",
-        changed.len(), n_no + n_part, n_no, n_part, n_ok, n_none, n_nc, rows.len() - todo.len(), used()
+        changed.len(),
+        n_no + n_part,
+        n_no,
+        n_part,
+        n_ok,
+        n_none,
+        n_nc,
+        rows.len() - todo.len(),
+        used()
     );
     if stopped {
         let left = todo.len() - changed.len();
-        let how = if cancel.exists() { "删掉 .回填取消 再跑一次会接着补" } else { "再跑一次会接着补" };
+        let how = if cancel.exists() {
+            "删掉 .回填取消 再跑一次会接着补"
+        } else {
+            "再跑一次会接着补"
+        };
         return (true, format!("已停：{stats}；剩 {left} 条，{how}"));
     }
-    (true, format!("回填符合度：{stats}{}", if port.is_none() { "；没判定（没接文本模型，只算了余弦）" } else { "" }))
+    (
+        true,
+        format!(
+            "回填符合度：{stats}{}",
+            if port.is_none() {
+                "；没判定（没接文本模型，只算了余弦）"
+            } else {
+                ""
+            }
+        ),
+    )
 }
 
 /// 旧版 `harvest_judge_fit`：拿文本模型当分类员问一句「这段属不属于这一类」→ 是／部分／否／None。
@@ -1281,7 +1711,11 @@ pub(super) fn chunk_chars_py(ctx: u64) -> usize {
 
 /// 旧版 `harvest_parallel_cap`：同时能跑几路提取。
 pub fn harvest_parallel_cap(ctx: u64, slots: usize, chunk_chars: usize, aspects: usize) -> usize {
-    let step = if chunk_chars > 0 { chunk_chars } else { chunk_chars_py(ctx) };
+    let step = if chunk_chars > 0 {
+        chunk_chars
+    } else {
+        chunk_chars_py(ctx)
+    };
     let per = (step as f64 * 1.5) as i64 + harvest_out_tokens(ctx, step, aspects) as i64 + 512;
     let cap = ctx as i64 / per.max(1);
     slots.max(1).min(cap.max(1) as usize)
@@ -1292,7 +1726,10 @@ pub fn server_slots(port: u16, default: usize) -> usize {
     match srv::http_get(port, "/props", 6000) {
         Ok((200, body)) => {
             if let Ok(v) = serde_json::from_str::<Value>(&body) {
-                let n = v.get("total_slots").and_then(Value::as_u64).unwrap_or(default as u64);
+                let n = v
+                    .get("total_slots")
+                    .and_then(Value::as_u64)
+                    .unwrap_or(default as u64);
                 return n.max(1) as usize;
             }
             default
@@ -1323,7 +1760,9 @@ pub fn ckpt_info(root: &Path, path: &Path, ckpt_key_opt: Option<&str>) -> Value 
     if !(off > 0 || st.chunks > 0) {
         return info;
     }
-    let Ok((text, _enc, _tr)) = novel::read_text_file(path, 40_000_000) else { return info };
+    let Ok((text, _enc, _tr)) = novel::read_text_file(path, 40_000_000) else {
+        return info;
+    };
     let total = text.chars().count() as u64;
     info["total"] = json!(total);
     info["shrunk"] = json!(off > total);

@@ -15,7 +15,13 @@ pub(super) fn sha1_hex(data: &[u8]) -> String {
 }
 
 pub(super) fn sha1(data: &[u8]) -> [u8; 20] {
-    let mut h: [u32; 5] = [0x6745_2301, 0xEFCD_AB89, 0x98BA_DCFE, 0x1032_5476, 0xC3D2_E1F0];
+    let mut h: [u32; 5] = [
+        0x6745_2301,
+        0xEFCD_AB89,
+        0x98BA_DCFE,
+        0x1032_5476,
+        0xC3D2_E1F0,
+    ];
     let mut msg = data.to_vec();
     let bit_len = (data.len() as u64).wrapping_mul(8);
     msg.push(0x80);
@@ -26,7 +32,12 @@ pub(super) fn sha1(data: &[u8]) -> [u8; 20] {
     for chunk in msg.chunks_exact(64) {
         let mut w = [0u32; 80];
         for i in 0..16 {
-            w[i] = u32::from_be_bytes([chunk[i * 4], chunk[i * 4 + 1], chunk[i * 4 + 2], chunk[i * 4 + 3]]);
+            w[i] = u32::from_be_bytes([
+                chunk[i * 4],
+                chunk[i * 4 + 1],
+                chunk[i * 4 + 2],
+                chunk[i * 4 + 3],
+            ]);
         }
         for i in 16..80 {
             w[i] = (w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16]).rotate_left(1);
@@ -159,8 +170,12 @@ pub(super) fn first_number(t: &str) -> Option<usize> {
 pub fn json_items(text: &str) -> Vec<Value> {
     let t = text.replace("```json", "").replace("```", "");
     let t = t.trim();
-    let Some(i) = t.find('[') else { return Vec::new() };
-    let Some(j) = t.rfind(']') else { return Vec::new() };
+    let Some(i) = t.find('[') else {
+        return Vec::new();
+    };
+    let Some(j) = t.rfind(']') else {
+        return Vec::new();
+    };
     if j <= i {
         return Vec::new();
     }
@@ -171,7 +186,9 @@ pub fn json_items(text: &str) -> Vec<Value> {
             let mut salvaged = Vec::new();
             let mut pos = 0;
             while let Some(s) = body[pos..].find('{').map(|x| x + pos) {
-                let Some(e) = body[s..].find('}').map(|x| x + s) else { break };
+                let Some(e) = body[s..].find('}').map(|x| x + s) else {
+                    break;
+                };
                 if let Ok(v @ Value::Object(_)) = serde_json::from_str::<Value>(&body[s..=e]) {
                     salvaged.push(v);
                 }
@@ -355,7 +372,10 @@ pub(super) fn legacy_aspects(root: &Path, path: &Path) -> Vec<String> {
             out.insert(r.aspect.clone());
         }
     }
-    let base = path.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+    let base = path
+        .file_name()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default();
     if !base.is_empty() {
         for row in index(root) {
             if row.source.contains(&base) {
@@ -371,7 +391,9 @@ pub(super) fn legacy_aspects(root: &Path, path: &Path) -> Vec<String> {
 }
 
 pub(super) fn file_size_mtime(path: &Path) -> (u64, i64) {
-    let Ok(md) = std::fs::metadata(path) else { return (0, 0) };
+    let Ok(md) = std::fs::metadata(path) else {
+        return (0, 0);
+    };
     let mt = md
         .modified()
         .ok()
@@ -404,7 +426,8 @@ pub fn ckpt_load(root: &Path, path: &Path, key: Option<&str>) -> HarvestState {
     let (sz, mt) = file_size_mtime(path);
     let ap = abspath(path);
     for a in legacy_aspects(root, path) {
-        let k = sha1_hex(format!("{}|{}|{}|{}", ap.to_string_lossy(), a, sz, mt).as_bytes())[..12].to_string();
+        let k = sha1_hex(format!("{}|{}|{}|{}", ap.to_string_lossy(), a, sz, mt).as_bytes())[..12]
+            .to_string();
         let cand = ckpt_path(root, &k);
         if let Some(mut st) = read_ckpt(&cand) {
             if st.aspect.is_empty() {
@@ -437,7 +460,9 @@ pub(super) fn reserve_ids(root: &Path, n: usize) -> Vec<String> {
     if n == 0 {
         return Vec::new();
     }
-    let Ok(_g) = gate(root) else { return Vec::new() };
+    let Ok(_g) = gate(root) else {
+        return Vec::new();
+    };
     let rows = index(root);
     let busy = busy_ids(root);
     let ids = next_ids(n, &rows, &busy);
@@ -453,7 +478,10 @@ pub(super) fn release_ids(root: &Path, ids: &[String]) {
         return;
     }
     let Ok(_g) = gate(root) else { return };
-    let keep: Vec<String> = busy_ids(root).into_iter().filter(|x| !ids.contains(x)).collect();
+    let keep: Vec<String> = busy_ids(root)
+        .into_iter()
+        .filter(|x| !ids.contains(x))
+        .collect();
     let _ = save_busy(root, &keep);
 }
 
@@ -493,7 +521,10 @@ pub fn harvest(
     progress: &mut dyn FnMut(&str, f64),
     stop: &dyn Fn() -> bool,
 ) -> HarvestReport {
-    let fail = |m: String| HarvestReport { outcome: HarvestOutcome::Failed, message: m };
+    let fail = |m: String| HarvestReport {
+        outcome: HarvestOutcome::Failed,
+        message: m,
+    };
     if !path.is_file() {
         return fail(format!("找不到文件：{}", path.display()));
     }
@@ -504,9 +535,15 @@ pub fn harvest(
     let chars: Vec<char> = text.chars().collect();
     let total = chars.len();
     if total < 200 {
-        return fail(format!("文件太短（{total} 字）或者编码不对（识别为 {enc}）"));
+        return fail(format!(
+            "文件太短（{total} 字）或者编码不对（识别为 {enc}）"
+        ));
     }
-    let step = if opts.chunk_chars > 0 { opts.chunk_chars } else { chunk_chars(ctx) };
+    let step = if opts.chunk_chars > 0 {
+        opts.chunk_chars
+    } else {
+        chunk_chars(ctx)
+    };
     let mut state = if opts.resume {
         ckpt_load(root, path, None)
     } else {
@@ -557,7 +594,10 @@ pub fn harvest(
         off = 0;
         reset(&mut state);
     } else if off > 0 && off >= total && !reread_for_sys {
-        let base = path.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+        let base = path
+            .file_name()
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_default();
         return HarvestReport {
             outcome: HarvestOutcome::Added,
             message: format!(
@@ -570,7 +610,11 @@ pub fn harvest(
         note = format!(
             "从第 {off} 字接着读（之前已摘 {} 段）{}",
             state.ids.len(),
-            if grew > 0 { format!("，文件新长了 {grew} 字，只读新增的部分") } else { String::new() }
+            if grew > 0 {
+                format!("，文件新长了 {grew} 字，只读新增的部分")
+            } else {
+                String::new()
+            }
         );
     }
     if reread_for_sys {
@@ -578,7 +622,11 @@ pub fn harvest(
         reset(&mut state);
         note = format!(
             "提取口径换了（上次 {} → 这次 {}）：上次交回来的白卷是旧说法读出来的，不作数，这次整本从头重读",
-            if sys_prev.is_empty() { "没有记口径号（这个档子是加口径号之前跑的）" } else { sys_prev.as_str() },
+            if sys_prev.is_empty() {
+                "没有记口径号（这个档子是加口径号之前跑的）"
+            } else {
+                sys_prev.as_str()
+            },
             sys_ver()
         );
     }
@@ -590,7 +638,11 @@ pub fn harvest(
         })
         .collect();
     let tag_seed = tag_seeds[0].clone();
-    let long_aspects: Vec<String> = aspects.iter().filter(|a| a.chars().count() > 16).cloned().collect();
+    let long_aspects: Vec<String> = aspects
+        .iter()
+        .filter(|a| a.chars().count() > 16)
+        .cloned()
+        .collect();
     let mut dup_seeds: Vec<String> = {
         let mut seen = HashSet::new();
         let mut dup = HashSet::new();
@@ -611,7 +663,10 @@ pub fn harvest(
     state.bytes = bytes;
     state.mtime = mtime;
     let off0 = off;
-    let base = path.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+    let base = path
+        .file_name()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default();
     let book = abspath(path).to_string_lossy().into_owned();
 
     let mut added: Vec<String> = Vec::new();
@@ -646,8 +701,16 @@ pub fn harvest(
     progress(
         &format!(
             "开始提取《{base}》：全书 {total} 字（编码 {enc}），每块 {step} 字，指令「{aspect}」{}{}",
-            if multi { format!("，这趟问 {} 类：{}", aspects.len(), aspects.join(" / ")) } else { String::new() },
-            if note.is_empty() { String::new() } else { format!("，{note}") }
+            if multi {
+                format!("，这趟问 {} 类：{}", aspects.len(), aspects.join(" / "))
+            } else {
+                String::new()
+            },
+            if note.is_empty() {
+                String::new()
+            } else {
+                format!("，{note}")
+            }
         ),
         0.0,
     );
@@ -752,7 +815,11 @@ pub fn harvest(
         let held = reserve_ids(root, items.len());
         let mut used: Vec<String> = Vec::new();
         for (item, eid) in items.iter().zip(held.iter()) {
-            let cand = item.get("text").and_then(Value::as_str).unwrap_or("").trim();
+            let cand = item
+                .get("text")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .trim();
             raw_chars += norm_chars(cand);
             let (keep, sal) = verbatim_find(&piece, cand);
             let Some(keep) = keep else {
@@ -792,18 +859,31 @@ pub fn harvest(
                     .collect::<String>();
                 unclassified.push(format!("{eid}：归属「{show}」"));
                 if let Some(first) = own.first() {
-                    let mut t = vec![format!("没归类·{first}").chars().take(16).collect::<String>()];
+                    let mut t = vec![
+                        format!("没归类·{first}")
+                            .chars()
+                            .take(16)
+                            .collect::<String>(),
+                    ];
                     t.extend(own.iter().skip(1).cloned());
                     tags = t;
                 } else {
                     tags = vec!["没归类".to_string()];
                 }
             } else {
-                let seed = if multi { tag_seeds[ai.unwrap()].clone() } else { tag_seed.clone() };
+                let seed = if multi {
+                    tag_seeds[ai.unwrap()].clone()
+                } else {
+                    tag_seed.clone()
+                };
                 if multi && !exact {
                     inferred += 1;
                 }
-                let mut t = if own.is_empty() { vec![seed.clone()] } else { own.clone() };
+                let mut t = if own.is_empty() {
+                    vec![seed.clone()]
+                } else {
+                    own.clone()
+                };
                 if multi {
                     if t[0] != seed {
                         let mut nt = vec![seed.clone()];
@@ -846,13 +926,18 @@ pub fn harvest(
         if multi {
             for i in 0..aspects.len() {
                 if per_aspect[i] > blk_per0[i] {
-                    *pa_totals.entry(aspects[i].clone()).or_insert(0) += (per_aspect[i] - blk_per0[i]) as u64;
+                    *pa_totals.entry(aspects[i].clone()).or_insert(0) +=
+                        (per_aspect[i] - blk_per0[i]) as u64;
                 }
             }
             if unclassified.len() > blk_unc0 {
-                *pa_totals.entry("〔没归类〕".to_string()).or_insert(0) += (unclassified.len() - blk_unc0) as u64;
+                *pa_totals.entry("〔没归类〕".to_string()).or_insert(0) +=
+                    (unclassified.len() - blk_unc0) as u64;
             }
-            state.per_aspect_totals = pa_totals.iter().map(|(k, v)| (k.clone(), Value::from(*v))).collect();
+            state.per_aspect_totals = pa_totals
+                .iter()
+                .map(|(k, v)| (k.clone(), Value::from(*v)))
+                .collect();
         }
         off = end;
         state.offset = off as u64;
@@ -875,7 +960,10 @@ pub fn harvest(
                 if rej_notes.is_empty() {
                     String::new()
                 } else {
-                    format!("｜{}", rej_notes[rej_notes.len().saturating_sub(2)..].join("；"))
+                    format!(
+                        "｜{}",
+                        rej_notes[rej_notes.len().saturating_sub(2)..].join("；")
+                    )
                 }
             ),
             0.05 + 0.9 * (end - off0) as f64 / (total - off0).max(1) as f64,
@@ -883,9 +971,17 @@ pub fn harvest(
         if consec_bad >= HARVEST_BLANK_STOP {
             state.offset = off as u64;
             ckpt_save(root, path, &mut state);
-            let mut ws: Vec<(String, usize)> = blank_why_count.iter().map(|(k, v)| (k.clone(), *v)).collect();
+            let mut ws: Vec<(String, usize)> = blank_why_count
+                .iter()
+                .map(|(k, v)| (k.clone(), *v))
+                .collect();
             ws.sort_by_key(|x| std::cmp::Reverse(x.1));
-            let top = ws.iter().take(2).map(|(k, v)| format!("{k}（{v} 块）")).collect::<Vec<_>>().join("；");
+            let top = ws
+                .iter()
+                .take(2)
+                .map(|(k, v)| format!("{k}（{v} 块）"))
+                .collect::<Vec<_>>()
+                .join("；");
             return fail(format!(
                 "《{base}》连续 {consec_bad} 块交回 0 段，已停下（进度存到第 {off} 字，再跑会从这儿继续）。\
 这个模型这几块压根没给出能解析的东西：{top}。换更强的模型跑提取，或把每块字数调小——不是 ctx 不够。"
@@ -929,7 +1025,11 @@ pub fn harvest(
 重复跳过 {skipped} 段，逐字校验没过 {rejected} 段{}。{cls}",
             state.chunks,
             state.ids.len(),
-            if salvaged > 0 { format!("（跳段或改写、只逐字救回的 {salvaged} 段）") } else { String::new() }
+            if salvaged > 0 {
+                format!("（跳段或改写、只逐字救回的 {salvaged} 段）")
+            } else {
+                String::new()
+            }
         )
     };
     let blocks_run = (state.chunks as usize).saturating_sub(base_blocks).max(1);
@@ -944,11 +1044,18 @@ pub fn harvest(
         state.gate_chars, state.gate_rejected, state.gate_blank, state.chunks
     ));
     if !blank_why_count.is_empty() {
-        let mut ws: Vec<(String, usize)> = blank_why_count.iter().map(|(k, v)| (k.clone(), *v)).collect();
+        let mut ws: Vec<(String, usize)> = blank_why_count
+            .iter()
+            .map(|(k, v)| (k.clone(), *v))
+            .collect();
         ws.sort_by_key(|x| std::cmp::Reverse(x.1));
         msg.push_str(&format!(
             "\n白卷原因：{}",
-            ws.iter().take(3).map(|(k, v)| format!("{k}（{v} 块）")).collect::<Vec<_>>().join("；")
+            ws.iter()
+                .take(3)
+                .map(|(k, v)| format!("{k}（{v} 块）"))
+                .collect::<Vec<_>>()
+                .join("；")
         ));
     }
     if n_now > 0 {
@@ -981,7 +1088,15 @@ pub fn harvest(
             unclassified.len()
         ));
         if !unclassified.is_empty() {
-            msg.push_str(&format!("\n没归类的是哪几段：{}", unclassified.iter().take(4).cloned().collect::<Vec<_>>().join("；")));
+            msg.push_str(&format!(
+                "\n没归类的是哪几段：{}",
+                unclassified
+                    .iter()
+                    .take(4)
+                    .cloned()
+                    .collect::<Vec<_>>()
+                    .join("；")
+            ));
         }
         if !zero.is_empty() {
             msg.push_str(&format!(
@@ -1035,7 +1150,9 @@ pub fn harvest(
             vec_missed.iter().take(6).cloned().collect::<Vec<_>>().join("、")
         ));
     } else if n_now > 0 {
-        msg.push_str(&format!("\n向量：{n_now} 段全部算好存进 向量/，换说法也捞得到"));
+        msg.push_str(&format!(
+            "\n向量：{n_now} 段全部算好存进 向量/，换说法也捞得到"
+        ));
     }
     if n_now == 0 {
         if blank > 0 && bare_blank == blank {
@@ -1047,9 +1164,14 @@ pub fn harvest(
                 ),
             };
         }
-        return fail(format!("{msg}。一段都没摘到：换个说法描述你要的描写类型，或换个模型"));
+        return fail(format!(
+            "{msg}。一段都没摘到：换个说法描述你要的描写类型，或换个模型"
+        ));
     }
-    HarvestReport { outcome: HarvestOutcome::Added, message: msg }
+    HarvestReport {
+        outcome: HarvestOutcome::Added,
+        message: msg,
+    }
 }
 
 /// 一块读到哪：在 `off+step/2` 到 `off+step` 之间往回找最近的一个句末标点，别把句子从中间切开。

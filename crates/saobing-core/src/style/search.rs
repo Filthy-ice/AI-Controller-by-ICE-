@@ -17,7 +17,12 @@ pub fn search(root: &Path, query: &str, limit: usize) -> (Vec<Hit>, String) {
     search_rows(root, index(root), query, limit)
 }
 
-pub(super) fn search_rows(root: &Path, rows: Vec<Row>, query: &str, limit: usize) -> (Vec<Hit>, String) {
+pub(super) fn search_rows(
+    root: &Path,
+    rows: Vec<Row>,
+    query: &str,
+    limit: usize,
+) -> (Vec<Hit>, String) {
     let q = query.trim();
     if rows.is_empty() || q.is_empty() {
         return (Vec::new(), "没有查：库是空的或查询是空的".into());
@@ -141,7 +146,12 @@ pub(super) fn search_rows(root: &Path, rows: Vec<Row>, query: &str, limit: usize
 
 /// 旧版 `style_prompt_block`：把检索到的段落拼成注进写作提示词的参考块。
 /// 措辞是关键——要它学手法、禁它抄内容，不然库越大写出来越像。
-pub fn prompt_block(root: &Path, query: &str, limit: usize, max_chars: usize) -> (String, Vec<Row>, String) {
+pub fn prompt_block(
+    root: &Path,
+    query: &str,
+    limit: usize,
+    max_chars: usize,
+) -> (String, Vec<Row>, String) {
     let (hits, mode) = search(root, query, limit);
     let mut parts = Vec::new();
     let mut used = 0usize;
@@ -159,7 +169,11 @@ pub fn prompt_block(root: &Path, query: &str, limit: usize, max_chars: usize) ->
             "参考{}（标签：{}；好在哪：{}）：\n「{}」",
             i + 1,
             h.row.tags.join(" / "),
-            if h.row.why.is_empty() { "未记录" } else { &h.row.why },
+            if h.row.why.is_empty() {
+                "未记录"
+            } else {
+                &h.row.why
+            },
             t
         ));
     }

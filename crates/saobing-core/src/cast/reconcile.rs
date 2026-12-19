@@ -1,7 +1,13 @@
 //! cast::reconcile
 use super::*;
 
-pub fn novel_cast_cleanup(novel_root: &Path, style_root: &Path, name: &str, port: u16, model: &str) -> (bool, String) {
+pub fn novel_cast_cleanup(
+    novel_root: &Path,
+    style_root: &Path,
+    name: &str,
+    port: u16,
+    model: &str,
+) -> (bool, String) {
     let Some(a) = anchor(novel_root, style_root, name) else {
         return (false, format!("找不到《{name}》的人物表路径"));
     };
@@ -78,7 +84,10 @@ pub fn novel_cast_cleanup(novel_root: &Path, style_root: &Path, name: &str, port
         });
         if ef.len() != before {
             cast["edges"] = json!(ef);
-            msgs.push(format!("摘掉角色写成人物名的坏关系 {} 条", before - ef.len()));
+            msgs.push(format!(
+                "摘掉角色写成人物名的坏关系 {} 条",
+                before - ef.len()
+            ));
         }
     }
     let _ = save(style_root, &a, &cast);
@@ -94,10 +103,23 @@ pub fn novel_cast_cleanup(novel_root: &Path, style_root: &Path, name: &str, port
     if !amsg.is_empty() {
         msgs.push(amsg);
     }
-    (true, if msgs.is_empty() { "人物表检查完成，没有要改的".to_string() } else { msgs.join("；") })
+    (
+        true,
+        if msgs.is_empty() {
+            "人物表检查完成，没有要改的".to_string()
+        } else {
+            msgs.join("；")
+        },
+    )
 }
 
-pub fn novel_cast_reconcile_card(novel_root: &Path, style_root: &Path, name: &str, port: u16, model: &str) -> (bool, String) {
+pub fn novel_cast_reconcile_card(
+    novel_root: &Path,
+    style_root: &Path,
+    name: &str,
+    port: u16,
+    model: &str,
+) -> (bool, String) {
     let Some(a) = anchor(novel_root, style_root, name) else {
         return (false, "找不到这本书的人物表路径".to_string());
     };
@@ -174,7 +196,11 @@ pub fn novel_cast_update(
                 no = Some(chapter_no_of(last));
             }
             let t = novel::read(last);
-            if t.trim().is_empty() { Vec::new() } else { vec![t] }
+            if t.trim().is_empty() {
+                Vec::new()
+            } else {
+                vec![t]
+            }
         }
     };
     if texts.is_empty() {
@@ -237,26 +263,42 @@ pub fn novel_cast_update(
             let (m2, fd) = drop_folded(novel_root, name, &merged, pt, model);
             merged = m2;
             if !fd.is_empty() {
-                cs = if cs.is_empty() { fd } else { format!("{cs}；{fd}") };
+                cs = if cs.is_empty() {
+                    fd
+                } else {
+                    format!("{cs}；{fd}")
+                };
             }
             progress("人物表：正在用人物状态卡对账人…", 0.44);
             let (cs2, m3, held) = card_sync(&merged, port, model, &card_txt, no);
             merged = m3;
             if !cs2.is_empty() {
-                cs = if cs.is_empty() { cs2 } else { format!("{cs}；{cs2}") };
+                cs = if cs.is_empty() {
+                    cs2
+                } else {
+                    format!("{cs}；{cs2}")
+                };
             }
             let _ = &held;
             progress("人物表：正在用人物状态卡补关系…", 0.48);
             let (rs, m4) = fill_card_relations(&merged, &card_txt, pt, model);
             merged = m4;
             if !rs.is_empty() {
-                cs = if cs.is_empty() { rs } else { format!("{cs}；{rs}") };
+                cs = if cs.is_empty() {
+                    rs
+                } else {
+                    format!("{cs}；{rs}")
+                };
             }
         } else {
             let (cs2, m3, held) = card_sync(&merged, port, model, &card_txt, no);
             merged = m3;
             if !cs2.is_empty() {
-                cs = if cs.is_empty() { cs2 } else { format!("{cs}；{cs2}") };
+                cs = if cs.is_empty() {
+                    cs2
+                } else {
+                    format!("{cs}；{cs2}")
+                };
             }
             let _ = held;
         }
@@ -267,20 +309,35 @@ pub fn novel_cast_update(
         let an = fix_aa_dir(&mut ef, &merged);
         merged["edges"] = json!(ef);
         if !an.is_empty() {
-            let part = format!("称呼方向摆正：{}", an.iter().take(3).cloned().collect::<Vec<_>>().join("；"));
-            cs = if cs.is_empty() { part } else { format!("{cs}；{part}") };
+            let part = format!(
+                "称呼方向摆正：{}",
+                an.iter().take(3).cloned().collect::<Vec<_>>().join("；")
+            );
+            cs = if cs.is_empty() {
+                part
+            } else {
+                format!("{cs}；{part}")
+            };
         }
         progress("人物表：正在补齐性别/身份等档案…", 0.54);
         merged = fill_sex_from_card(&merged, &card_txt);
         let (pm, pmv) = fill_profile_from_card(&merged, &card_txt);
         merged = pmv;
         for m in pm {
-            cs = if cs.is_empty() { m } else { format!("{cs}；{m}") };
+            cs = if cs.is_empty() {
+                m
+            } else {
+                format!("{cs}；{m}")
+            };
         }
         let (kg, ckg) = fix_kinds_gender(&merged);
         merged = ckg;
         if !kg.is_empty() {
-            cs = if cs.is_empty() { kg.join("；") } else { format!("{cs}；{}", kg.join("；")) };
+            cs = if cs.is_empty() {
+                kg.join("；")
+            } else {
+                format!("{cs}；{}", kg.join("；"))
+            };
         }
         {
             let mut ef = arr(&merged, "edges").to_vec();
@@ -298,10 +355,18 @@ pub fn novel_cast_update(
             let fanc = fix_ancestor_roles_by_age(&mut ef, &ages);
             merged["edges"] = json!(ef);
             if !fr.is_empty() {
-                cs = if cs.is_empty() { fr.join("；") } else { format!("{cs}；{}", fr.join("；")) };
+                cs = if cs.is_empty() {
+                    fr.join("；")
+                } else {
+                    format!("{cs}；{}", fr.join("；"))
+                };
             }
             if !fw.is_empty() {
-                cs = if cs.is_empty() { fw.join("；") } else { format!("{cs}；{}", fw.join("；")) };
+                cs = if cs.is_empty() {
+                    fw.join("；")
+                } else {
+                    format!("{cs}；{}", fw.join("；"))
+                };
             }
         }
         let _ = save(style_root, &a, &merged);
@@ -309,23 +374,41 @@ pub fn novel_cast_update(
             progress("人物表：正在按原文补缺失关系…", 0.60);
             let (_, rmsg) = novel_cast_fill_relations(novel_root, style_root, name, pt, model);
             if !rmsg.is_empty() {
-                cs = if cs.is_empty() { rmsg } else { format!("{cs}；{rmsg}") };
+                cs = if cs.is_empty() {
+                    rmsg
+                } else {
+                    format!("{cs}；{rmsg}")
+                };
             }
             let mut rprog = |st: &str, pc: f64| progress(st, 0.65 + 0.27 * pc.clamp(0.0, 1.0));
-            let (_, rnmsg) = novel_cast_refine_p(novel_root, style_root, name, pt, model, 2, &mut rprog);
+            let (_, rnmsg) =
+                novel_cast_refine_p(novel_root, style_root, name, pt, model, 2, &mut rprog);
             if !rnmsg.is_empty() {
-                cs = if cs.is_empty() { rnmsg } else { format!("{cs}；{rnmsg}") };
+                cs = if cs.is_empty() {
+                    rnmsg
+                } else {
+                    format!("{cs}；{rnmsg}")
+                };
             }
             progress("人物表：正在核对关系里的称呼…", 0.94);
             let (_, amsg) = novel_cast_fill_calls(novel_root, style_root, name, pt, model);
             if !amsg.is_empty() {
-                cs = if cs.is_empty() { amsg } else { format!("{cs}；{amsg}") };
+                cs = if cs.is_empty() {
+                    amsg
+                } else {
+                    format!("{cs}；{amsg}")
+                };
             }
             progress("人物表：正在自动补全空称呼…", 0.945);
             let mut iprog = |st: &str, pc: f64| progress(st, 0.945 + 0.035 * pc.clamp(0.0, 1.0));
-            let (_, imsg) = novel_cast_infer_calls(novel_root, style_root, name, pt, model, &mut iprog);
+            let (_, imsg) =
+                novel_cast_infer_calls(novel_root, style_root, name, pt, model, &mut iprog);
             if !imsg.is_empty() {
-                cs = if cs.is_empty() { imsg } else { format!("{cs}；{imsg}") };
+                cs = if cs.is_empty() {
+                    imsg
+                } else {
+                    format!("{cs}；{imsg}")
+                };
             }
             if let Some(v) = load(style_root, &a) {
                 merged = v;
@@ -351,8 +434,13 @@ pub fn novel_cast_update(
         say += &format!("；{s2}");
     }
     if !bad.is_empty() {
-        return (false, format!("{say}（没跑完：{}）", bad.iter().take(3).cloned().collect::<Vec<_>>().join("；")));
+        return (
+            false,
+            format!(
+                "{say}（没跑完：{}）",
+                bad.iter().take(3).cloned().collect::<Vec<_>>().join("；")
+            ),
+        );
     }
     (true, say)
 }
-

@@ -15,7 +15,7 @@ use crate::paths::Paths;
 use crate::srv::{http_get, tcp_open};
 use crate::store;
 use serde::Serialize;
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value, json};
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -95,11 +95,19 @@ pub fn node_bin(p: &Paths) -> Option<PathBuf> {
 
 /// 端口从 `config.yaml` 读，界面上显示的才是它真在听的那个。
 pub fn port_of(p: &Paths) -> u16 {
-    let Ok(text) = std::fs::read_to_string(config_path(p)) else { return DEFAULT_PORT };
+    let Ok(text) = std::fs::read_to_string(config_path(p)) else {
+        return DEFAULT_PORT;
+    };
     for line in text.lines() {
         let t = line.trim();
-        let Some(rest) = t.strip_prefix("port:") else { continue };
-        let digits: String = rest.trim().chars().take_while(|c| c.is_ascii_digit()).collect();
+        let Some(rest) = t.strip_prefix("port:") else {
+            continue;
+        };
+        let digits: String = rest
+            .trim()
+            .chars()
+            .take_while(|c| c.is_ascii_digit())
+            .collect();
         if !digits.is_empty() && digits.len() == rest.trim().len() {
             return digits.parse().unwrap_or(DEFAULT_PORT);
         }
@@ -117,9 +125,13 @@ pub fn pid(p: &Paths) -> Option<u32> {
     let want = std::fs::canonicalize(home(p)).ok()?;
     let rd = std::fs::read_dir("/proc").ok()?;
     for e in rd.flatten() {
-        let Some(name) = e.file_name().to_str().map(|s| s.to_string()) else { continue };
+        let Some(name) = e.file_name().to_str().map(|s| s.to_string()) else {
+            continue;
+        };
         let Ok(n) = name.parse::<u32>() else { continue };
-        let Ok(raw) = std::fs::read(format!("/proc/{n}/cmdline")) else { continue };
+        let Ok(raw) = std::fs::read(format!("/proc/{n}/cmdline")) else {
+            continue;
+        };
         let argv: Vec<String> = raw
             .split(|b| *b == 0)
             .filter(|a| !a.is_empty())
@@ -128,11 +140,16 @@ pub fn pid(p: &Paths) -> Option<u32> {
         if argv.len() < 2 || !argv.iter().any(|a| a.ends_with("server.js")) {
             continue;
         }
-        let base = Path::new(&argv[0]).file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+        let base = Path::new(&argv[0])
+            .file_name()
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_default();
         if !base.starts_with("node") {
             continue;
         }
-        let Ok(cwd) = std::fs::read_link(format!("/proc/{n}/cwd")) else { continue };
+        let Ok(cwd) = std::fs::read_link(format!("/proc/{n}/cwd")) else {
+            continue;
+        };
         if cwd != want {
             continue;
         }
@@ -163,20 +180,45 @@ pub fn state(p: &Paths, managed_ports: &[u16]) -> State {
     };
     if let Ok(raw) = std::fs::read(settings_path(p)) {
         if let Ok(d) = serde_json::from_slice::<Value>(&raw) {
-            out.main_api = d.get("main_api").and_then(Value::as_str).unwrap_or("").to_string();
+            out.main_api = d
+                .get("main_api")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string();
             if let Some(o) = d.get("oai_settings").and_then(Value::as_object) {
-                out.source = o.get("chat_completion_source").and_then(Value::as_str).unwrap_or("").to_string();
-                out.model = o.get("custom_model").and_then(Value::as_str).unwrap_or("").to_string();
-                out.backend_url = o.get("custom_url").and_then(Value::as_str).unwrap_or("").to_string();
-                out.ctx = o.get("openai_max_context").and_then(Value::as_u64).unwrap_or(0);
-                out.max_tokens = o.get("openai_max_tokens").and_then(Value::as_u64).unwrap_or(0);
+                out.source = o
+                    .get("chat_completion_source")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_string();
+                out.model = o
+                    .get("custom_model")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_string();
+                out.backend_url = o
+                    .get("custom_url")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_string();
+                out.ctx = o
+                    .get("openai_max_context")
+                    .and_then(Value::as_u64)
+                    .unwrap_or(0);
+                out.max_tokens = o
+                    .get("openai_max_tokens")
+                    .and_then(Value::as_u64)
+                    .unwrap_or(0);
             }
         }
     }
     out.backend_port = port_in_url(&out.backend_url);
     // 探的是"那个端口有没有人听"，不是"是不是本软件起的服务"：后端也可能是 KoboldCpp。
     out.backend_alive = out.backend_port.map(tcp_open).unwrap_or(false);
-    out.backend_managed = out.backend_port.map(|bp| managed_ports.contains(&bp)).unwrap_or(false);
+    out.backend_managed = out
+        .backend_port
+        .map(|bp| managed_ports.contains(&bp))
+        .unwrap_or(false);
     out
 }
 
@@ -199,7 +241,10 @@ pub fn start_wait(p: &Paths, wait_secs: u64) -> Result<String, String> {
     let node = node_bin(p).ok_or_else(|| "找不到 node，先装 Node.js".to_string())?;
     let home = home(p);
     if !home.join("server.js").is_file() {
-        return Err(format!("{} 里没有 server.js，SillyTavern 是不是没装在这", home.display()));
+        return Err(format!(
+            "{} 里没有 server.js，SillyTavern 是不是没装在这",
+            home.display()
+        ));
     }
     let log = log_path(p);
     if let Some(dir) = log.parent() {
@@ -212,7 +257,11 @@ pub fn start_wait(p: &Paths, wait_secs: u64) -> Result<String, String> {
         .open(&log)
         .map_err(|e| format!("开日志 {} 失败：{e}", log.display()))?;
     use std::io::Write;
-    let _ = writeln!(f, "\n===== {} 启动 SillyTavern（:{port}）=====", now_human());
+    let _ = writeln!(
+        f,
+        "\n===== {} 启动 SillyTavern（:{port}）=====",
+        now_human()
+    );
     let err_log = f.try_clone().map_err(|e| format!("复日志句柄失败：{e}"))?;
     let mut cmd = Command::new(&node);
     cmd.arg("server.js")
@@ -226,17 +275,29 @@ pub fn start_wait(p: &Paths, wait_secs: u64) -> Result<String, String> {
         use std::os::unix::process::CommandExt;
         cmd.process_group(0);
     }
-    let mut child = cmd.spawn().map_err(|e| format!("起 {} server.js 失败：{e}", node.display()))?;
+    let mut child = cmd
+        .spawn()
+        .map_err(|e| format!("起 {} server.js 失败：{e}", node.display()))?;
     for _ in 0..wait_secs * 2 {
         if http_ready(port) {
-            return Ok(format!("起来了：http://127.0.0.1:{port}（pid {}）", child.id()));
+            return Ok(format!(
+                "起来了：http://127.0.0.1:{port}（pid {}）",
+                child.id()
+            ));
         }
         if let Ok(Some(st)) = child.try_wait() {
-            return Err(format!("进程自己退了（码 {:?}），日志：{}", st.code(), log.display()));
+            return Err(format!(
+                "进程自己退了（码 {:?}），日志：{}",
+                st.code(),
+                log.display()
+            ));
         }
         std::thread::sleep(Duration::from_millis(500));
     }
-    Err(format!("{wait_secs} 秒还没听 {port} 端口，日志：{}", log.display()))
+    Err(format!(
+        "{wait_secs} 秒还没听 {port} 端口，日志：{}",
+        log.display()
+    ))
 }
 
 pub fn stop(p: &Paths) -> Result<String, String> {
@@ -244,7 +305,9 @@ pub fn stop(p: &Paths) -> Result<String, String> {
 }
 
 pub fn stop_wait(p: &Paths, timeout_s: u64) -> Result<String, String> {
-    let Some(pid) = pid(p) else { return Ok("本来就没在跑".into()) };
+    let Some(pid) = pid(p) else {
+        return Ok("本来就没在跑".into());
+    };
     signal_term(pid)?;
     for _ in 0..timeout_s * 4 {
         if !pid_alive(pid) {
@@ -258,8 +321,12 @@ pub fn stop_wait(p: &Paths, timeout_s: u64) -> Result<String, String> {
 /// 服务自报的模型名（由启动时的 --alias 决定），ST 的模型下拉框列的就是它。
 /// 问 `/v1/models`，别拿文件名猜——猜错了 ST 发请求时带的 model 字段就对不上。
 pub fn server_model(port: u16) -> String {
-    let Ok((200, body)) = http_get(port, "/v1/models", 3000) else { return String::new() };
-    let Ok(v) = serde_json::from_str::<Value>(&body) else { return String::new() };
+    let Ok((200, body)) = http_get(port, "/v1/models", 3000) else {
+        return String::new();
+    };
+    let Ok(v) = serde_json::from_str::<Value>(&body) else {
+        return String::new();
+    };
     v.get("data")
         .and_then(Value::as_array)
         .and_then(|a| a.first())
@@ -280,7 +347,13 @@ pub fn set_backend(p: &Paths, model_id: &str, port: u16, ctx: u64) -> Result<Str
 }
 
 /// 顺序是"停 ST → 改两份 json → 起 ST"，理由见文件头。`restart=false` 只给测试用。
-pub fn set_backend_opt(p: &Paths, model_id: &str, port: u16, ctx: u64, restart: bool) -> Result<String, String> {
+pub fn set_backend_opt(
+    p: &Paths,
+    model_id: &str,
+    port: u16,
+    ctx: u64,
+    restart: bool,
+) -> Result<String, String> {
     let ctx = ctx.max(512);
     let asked = model_id.trim().to_string();
     let model_id = {
@@ -314,8 +387,14 @@ pub fn set_backend_opt(p: &Paths, model_id: &str, port: u16, ctx: u64, restart: 
     store::write_json(&preset, &Value::Object(pre))?;
     let back = read_obj(&settings)?;
     let got = back.get("oai_settings").and_then(Value::as_object);
-    let ok_model = got.and_then(|o| o.get("custom_model")).and_then(Value::as_str) == Some(model_id.as_str());
-    let ok_ctx = got.and_then(|o| o.get("openai_max_context")).and_then(Value::as_u64) == Some(ctx);
+    let ok_model = got
+        .and_then(|o| o.get("custom_model"))
+        .and_then(Value::as_str)
+        == Some(model_id.as_str());
+    let ok_ctx = got
+        .and_then(|o| o.get("openai_max_context"))
+        .and_then(Value::as_u64)
+        == Some(ctx);
     if !ok_model || !ok_ctx {
         return Err("写完回读对不上，可能被别的页面盖掉了".into());
     }
@@ -325,13 +404,20 @@ pub fn set_backend_opt(p: &Paths, model_id: &str, port: u16, ctx: u64, restart: 
     // custom 源是免密钥的（服务端跳过 key 检查），不用往 secrets.json 里塞东西。
     Ok(format!(
         "ST 后端 → :{port} 的 {model_id}，ctx {ctx}、单次上限 {max_tokens} token{}",
-        if restart || was.is_some() { "" } else { "（ST 没在跑，下次启动生效）" }
+        if restart || was.is_some() {
+            ""
+        } else {
+            "（ST 没在跑，下次启动生效）"
+        }
     ))
 }
 
 fn apply_patch(o: &mut Map<String, Value>, model_id: &str, port: u16, ctx: u64, max_tokens: u64) {
     o.insert("chat_completion_source".into(), json!("custom"));
-    o.insert("custom_url".into(), json!(format!("http://127.0.0.1:{port}/v1")));
+    o.insert(
+        "custom_url".into(),
+        json!(format!("http://127.0.0.1:{port}/v1")),
+    );
     o.insert("custom_model".into(), json!(model_id));
     o.insert("openai_max_context".into(), json!(ctx));
     o.insert("openai_max_tokens".into(), json!(max_tokens));
@@ -363,7 +449,9 @@ pub fn log_tail(p: &Paths, max_bytes: usize) -> String {
     let Ok(mut f) = std::fs::File::open(&path) else {
         return format!("读不到 {}（可能是还没起过）", path.display());
     };
-    let Ok(size) = f.metadata().map(|m| m.len()) else { return format!("读不到 {}", path.display()) };
+    let Ok(size) = f.metadata().map(|m| m.len()) else {
+        return format!("读不到 {}", path.display());
+    };
     use std::io::Seek;
     let from = size.saturating_sub(max_bytes as u64);
     if from > 0 && f.seek(std::io::SeekFrom::Start(from)).is_err() {
@@ -432,7 +520,13 @@ fn signal_term(pid: u32) -> Result<(), String> {
         .args(["-TERM", &pid.to_string()])
         .status()
         .map_err(|e| format!("发停止信号失败：{e}"))
-        .and_then(|s| if s.success() { Ok(()) } else { Err(format!("kill -TERM {pid} 退出码 {:?}", s.code())) })
+        .and_then(|s| {
+            if s.success() {
+                Ok(())
+            } else {
+                Err(format!("kill -TERM {pid} 退出码 {:?}", s.code()))
+            }
+        })
 }
 
 #[cfg(not(target_os = "linux"))]
@@ -453,7 +547,13 @@ fn open_url(url: &str) -> Result<(), String> {
 
 #[cfg(target_os = "macos")]
 fn open_url(url: &str) -> Result<(), String> {
-    Command::new("open").arg(url).stdout(Stdio::null()).stderr(Stdio::null()).spawn().map(|_| ()).map_err(|e| format!("起 open 失败：{e}"))
+    Command::new("open")
+        .arg(url)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| format!("起 open 失败：{e}"))
 }
 
 #[cfg(target_os = "windows")]
@@ -492,7 +592,11 @@ mod tests {
 
     fn fake_home() -> (Tmp, Paths) {
         static N: AtomicU64 = AtomicU64::new(0);
-        let dir = std::env::temp_dir().join(format!("sb-st-{}-{}", std::process::id(), N.fetch_add(1, Ordering::SeqCst)));
+        let dir = std::env::temp_dir().join(format!(
+            "sb-st-{}-{}",
+            std::process::id(),
+            N.fetch_add(1, Ordering::SeqCst)
+        ));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let p = Paths {
@@ -514,7 +618,10 @@ mod tests {
     fn 端口从config里读_读不到就8000() {
         let (_t, p) = fake_home();
         assert_eq!(port_of(&p), DEFAULT_PORT, "没 config.yaml 时照旧 8000");
-        write(&config_path(&p), "listen: false\n  port: 8123\nport: 8001\n");
+        write(
+            &config_path(&p),
+            "listen: false\n  port: 8123\nport: 8001\n",
+        );
         assert_eq!(port_of(&p), 8123, "缩进照旧版正则放行，取第一条");
         write(&config_path(&p), "port: 8123\n");
         assert_eq!(port_of(&p), 8123);
@@ -582,7 +689,9 @@ mod tests {
             }
             std::thread::sleep(Duration::from_millis(50));
         }
-        let _ = Command::new("kill").args(["-TERM", &want.to_string()]).status();
+        let _ = Command::new("kill")
+            .args(["-TERM", &want.to_string()])
+            .status();
         let _ = child.wait();
         assert_eq!(got, Some(want), "/proc 里按 cwd＋server.js 认出它");
         assert_eq!(pid(&p), None, "退了就不算了");
@@ -592,7 +701,10 @@ mod tests {
     fn 接后端会先查缺文件() {
         let (_t, p) = fake_home();
         let e = set_backend_opt(&p, "fallback", 1, 16384, false).unwrap_err();
-        assert!(e.contains("缺文件") && e.ends_with("settings.json"), "原话要说清缺哪份：{e}");
+        assert!(
+            e.contains("缺文件") && e.ends_with("settings.json"),
+            "原话要说清缺哪份：{e}"
+        );
     }
 
     #[test]
@@ -605,11 +717,20 @@ mod tests {
                                "custom_url":"http://127.0.0.1:9999/v1","preset_settings_openai":"x",
                                "openai_max_context":4095,"openai_max_tokens":4095}}"#,
         );
-        write(&preset_path(&p), r#"{"chat_completion_source":"openai","temp":0.9,"custom_model":"old"}"#);
+        write(
+            &preset_path(&p),
+            r#"{"chat_completion_source":"openai","temp":0.9,"custom_model":"old"}"#,
+        );
         // 端口 1 上没人：server_model 问不到就给兜底名，跟旧版 st_set_backend(model_id) 一样
         let msg = set_backend_opt(&p, "fallback-name", 1, 16384, false).unwrap();
-        assert!(msg.contains("ctx 16384") && msg.contains("单次上限 4096 token"), "{msg}");
-        assert!(msg.ends_with("（ST 没在跑，下次启动生效）"), "没重启也没在跑就要说清：{msg}");
+        assert!(
+            msg.contains("ctx 16384") && msg.contains("单次上限 4096 token"),
+            "{msg}"
+        );
+        assert!(
+            msg.ends_with("（ST 没在跑，下次启动生效）"),
+            "没重启也没在跑就要说清：{msg}"
+        );
         let s: Value = serde_json::from_slice(&std::fs::read(settings_path(&p)).unwrap()).unwrap();
         assert_eq!(s["main_api"], "openai");
         assert_eq!(s["theme"], "dark", "别的顶层键不许动");
@@ -619,14 +740,23 @@ mod tests {
         assert_eq!(s["oai_settings"]["openai_max_context"], 16384);
         assert_eq!(s["oai_settings"]["openai_max_tokens"], 4096);
         assert_eq!(s["oai_settings"]["max_context_unlocked"], true);
-        assert_eq!(s["oai_settings"]["preset_settings_openai"], "x", "预设名等别的键不许动");
+        assert_eq!(
+            s["oai_settings"]["preset_settings_openai"], "x",
+            "预设名等别的键不许动"
+        );
         let pre: Value = serde_json::from_slice(&std::fs::read(preset_path(&p)).unwrap()).unwrap();
         assert_eq!(pre["custom_model"], "fallback-name", "预设那份也要写");
         assert_eq!(pre["temp"], 0.9, "预设里别的键不许动");
         // 键顺序也得保住：整份重排会让人觉得"是不是被别的程序动过"。
         let raw = std::fs::read_to_string(settings_path(&p)).unwrap();
-        let (theme, main_api) = (raw.find("\"theme\"").unwrap(), raw.find("\"main_api\"").unwrap());
-        assert!(main_api < theme, "原来 main_api 在前，写完还得在前（键顺序不许整份重排）");
+        let (theme, main_api) = (
+            raw.find("\"theme\"").unwrap(),
+            raw.find("\"main_api\"").unwrap(),
+        );
+        assert!(
+            main_api < theme,
+            "原来 main_api 在前，写完还得在前（键顺序不许整份重排）"
+        );
     }
 
     #[test]

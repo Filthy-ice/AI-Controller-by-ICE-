@@ -2,12 +2,12 @@
 
 //! saobing-app：桌面壳（Tauri 2）。所有动作走一个通用命令 `cmd(name, p)` → JSON。
 
+use std::collections::VecDeque;
+use std::sync::{Mutex, OnceLock};
+use tauri::Manager;
 use tauri::image::Image;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::TrayIconBuilder;
-use tauri::Manager;
-use std::collections::VecDeque;
-use std::sync::{Mutex, OnceLock};
 
 struct DialogState {
     id: String,
@@ -28,7 +28,10 @@ fn dialog_state() -> &'static Mutex<Option<DialogState>> {
 }
 
 fn cur_dialog_label() -> Option<String> {
-    dialog_state().lock().ok().and_then(|g| g.as_ref().map(|s| s.label.clone()))
+    dialog_state()
+        .lock()
+        .ok()
+        .and_then(|g| g.as_ref().map(|s| s.label.clone()))
 }
 
 fn dialog_cmd(app: &tauri::AppHandle, name: &str, p: serde_json::Value) -> serde_json::Value {
@@ -52,8 +55,15 @@ fn dialog_cmd(app: &tauri::AppHandle, name: &str, p: serde_json::Value) -> serde
                     let _ = w.close();
                 }
             }
-            let safe: String = id.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_').collect();
-            let safe = if safe.is_empty() { "x".to_string() } else { safe };
+            let safe: String = id
+                .chars()
+                .filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')
+                .collect();
+            let safe = if safe.is_empty() {
+                "x".to_string()
+            } else {
+                safe
+            };
             let label = format!("dialog-{safe}");
             {
                 let mut g = dialog_state().lock().unwrap();
@@ -69,14 +79,18 @@ fn dialog_cmd(app: &tauri::AppHandle, name: &str, p: serde_json::Value) -> serde
                     events: VecDeque::new(),
                 });
             }
-            let built = tauri::WebviewWindowBuilder::new(app, &label, tauri::WebviewUrl::App(format!("dialog.html?id={safe}").into()))
-                .title(title)
-                .inner_size(width, height)
-                .min_inner_size(340.0, 220.0)
-                .resizable(true)
-                .decorations(false)
-                .always_on_top(true)
-                .build();
+            let built = tauri::WebviewWindowBuilder::new(
+                app,
+                &label,
+                tauri::WebviewUrl::App(format!("dialog.html?id={safe}").into()),
+            )
+            .title(title)
+            .inner_size(width, height)
+            .min_inner_size(340.0, 220.0)
+            .resizable(true)
+            .decorations(false)
+            .always_on_top(true)
+            .build();
             match built {
                 Ok(w) => {
                     let _ = w.set_icon(window_icon());
@@ -212,7 +226,8 @@ fn dialog_cmd(app: &tauri::AppHandle, name: &str, p: serde_json::Value) -> serde
 fn is_desktop_local(name: &str, p: &serde_json::Value) -> bool {
     let op = p["op"].as_str().unwrap_or("");
     match name {
-        "open_url" | "open_path" | "style_dir_open" | "cast_dir_open" | "file_pick" | "system_theme_get" => true,
+        "open_url" | "open_path" | "style_dir_open" | "cast_dir_open" | "file_pick"
+        | "system_theme_get" => true,
         "comfy_act" => op == "open",
         "opencode_act" => matches!(op, "web-open" | "terminal" | "trash-open"),
         "st_act" => op == "open",
@@ -236,7 +251,7 @@ fn run_dispatch(name: &str, p: serde_json::Value) -> serde_json::Value {
 
 #[cfg(unix)]
 mod ipc {
-    use serde_json::{json, Value};
+    use serde_json::{Value, json};
     use std::io::{BufRead, BufReader, Write};
     use std::os::unix::net::{UnixListener, UnixStream};
     use std::path::PathBuf;
@@ -331,7 +346,10 @@ mod ipc {
         let req: Value = match serde_json::from_str(&line) {
             Ok(v) => v,
             Err(e) => {
-                respond(&stream, &json!({"ok": false, "msg": format!("请求不是合法 JSON：{e}")}));
+                respond(
+                    &stream,
+                    &json!({"ok": false, "msg": format!("请求不是合法 JSON：{e}")}),
+                );
                 return;
             }
         };
@@ -402,7 +420,10 @@ fn window_icon() -> Image<'static> {
 #[cfg(target_os = "linux")]
 fn clipboard_read() -> serde_json::Value {
     let cb = gtk::Clipboard::get(&gtk::gdk::SELECTION_CLIPBOARD);
-    let text = cb.wait_for_text().map(|s| s.to_string()).unwrap_or_default();
+    let text = cb
+        .wait_for_text()
+        .map(|s| s.to_string())
+        .unwrap_or_default();
     serde_json::json!({"ok": true, "text": text})
 }
 
@@ -465,14 +486,21 @@ fn tray_metrics() -> (f64, f64, f64, f64, f64) {
     let cpu = saobing_app::cpu_percent_now();
     let (ru, rt) = saobing_app::ram_used_total_mib();
     let (rp, rrem) = if rt > 0 {
-        (ru as f64 / rt as f64 * 100.0, rt.saturating_sub(ru) as f64 / 1024.0)
+        (
+            ru as f64 / rt as f64 * 100.0,
+            rt.saturating_sub(ru) as f64 / 1024.0,
+        )
     } else {
         (0.0, 0.0)
     };
     let probe = saobing_core::gpu::probe_quick();
     let (vp, vrem) = match probe.primary() {
         Some(g) => (
-            if g.total_mib > 0 { g.used_mib as f64 / g.total_mib as f64 * 100.0 } else { 0.0 },
+            if g.total_mib > 0 {
+                g.used_mib as f64 / g.total_mib as f64 * 100.0
+            } else {
+                0.0
+            },
             g.free_mib() as f64 / 1024.0,
         ),
         None => (0.0, 0.0),
@@ -483,9 +511,15 @@ fn tray_metrics() -> (f64, f64, f64, f64, f64) {
 /// 5×7 点阵字模：环内用来标 C / R / G
 fn glyph5x7(ch: u8) -> [u8; 7] {
     match ch {
-        b'C' => [0b01110, 0b10001, 0b10000, 0b10000, 0b10000, 0b10001, 0b01110],
-        b'R' => [0b11110, 0b10001, 0b10001, 0b11110, 0b10100, 0b10010, 0b10001],
-        b'G' => [0b01110, 0b10001, 0b10000, 0b10111, 0b10001, 0b10001, 0b01111],
+        b'C' => [
+            0b01110, 0b10001, 0b10000, 0b10000, 0b10000, 0b10001, 0b01110,
+        ],
+        b'R' => [
+            0b11110, 0b10001, 0b10001, 0b11110, 0b10100, 0b10010, 0b10001,
+        ],
+        b'G' => [
+            0b01110, 0b10001, 0b10000, 0b10111, 0b10001, 0b10001, 0b01111,
+        ],
         _ => [0; 7],
     }
 }
@@ -555,7 +589,10 @@ fn cpu_core_freqs() -> Vec<f64> {
     let mut out = Vec::new();
     for i in 0..=127 {
         let p = format!("/sys/devices/system/cpu/cpu{i}/cpufreq/scaling_cur_freq");
-        match std::fs::read_to_string(&p).ok().and_then(|t| t.trim().parse::<f64>().ok()) {
+        match std::fs::read_to_string(&p)
+            .ok()
+            .and_then(|t| t.trim().parse::<f64>().ok())
+        {
             Some(khz) => out.push(khz / 1_000_000.0),
             None => break,
         }
@@ -564,7 +601,11 @@ fn cpu_core_freqs() -> Vec<f64> {
         if let Ok(t) = std::fs::read_to_string("/proc/cpuinfo") {
             for l in t.lines() {
                 if l.starts_with("cpu MHz") {
-                    if let Some(v) = l.split(':').nth(1).and_then(|x| x.trim().parse::<f64>().ok()) {
+                    if let Some(v) = l
+                        .split(':')
+                        .nth(1)
+                        .and_then(|x| x.trim().parse::<f64>().ok())
+                    {
                         out.push(v / 1000.0);
                     }
                 }
@@ -583,7 +624,11 @@ fn core_row_text(i: usize, f: f64) -> String {
 
 fn core_overflow_text(freqs: &[f64]) -> String {
     let rest = &freqs[MAX_CORE_ROWS..];
-    let avg = if rest.is_empty() { 0.0 } else { rest.iter().sum::<f64>() / rest.len() as f64 };
+    let avg = if rest.is_empty() {
+        0.0
+    } else {
+        rest.iter().sum::<f64>() / rest.len() as f64
+    };
     format!("其余 {} 线程平均：{:.2} GHz", rest.len(), avg)
 }
 
@@ -631,7 +676,9 @@ fn ensure_desktop_integration() {
         .status();
     let apps = home.join(".local/share/applications");
     let _ = std::fs::create_dir_all(&apps);
-    let exe = std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_default();
+    let exe = std::env::current_exe()
+        .map(|p| p.display().to_string())
+        .unwrap_or_default();
     let body = format!(
         "[Desktop Entry]\nType=Application\nVersion=1.0\nName=Ai Controller BY ICE\nComment=本地模型服务 / 小说工坊 / 文笔库 / ComfyUI 控制器\nExec=env GDK_BACKEND=x11 \"{}\"\nIcon=saobing-model-controller-rs\nTerminal=false\nCategories=Utility;Development;\nStartupNotify=true\nStartupWMClass=saobing-app\n",
         exe
@@ -649,7 +696,9 @@ fn ensure_desktop_integration() {
 }
 
 fn close_to_tray_enabled() -> bool {
-    let p = saobing_core::paths::Paths::detect().config_dir.join("settings.json");
+    let p = saobing_core::paths::Paths::detect()
+        .config_dir
+        .join("settings.json");
     std::fs::read_to_string(p)
         .ok()
         .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
@@ -687,10 +736,18 @@ fn apply_window_theme(eff: &str) {
                 (cur.clone(), format!("{cur}-dark"))
             };
             if !theme_dir_exists(&dark) {
-                dark = if theme_dir_exists("Adwaita-dark") { "Adwaita-dark".into() } else { light.clone() };
+                dark = if theme_dir_exists("Adwaita-dark") {
+                    "Adwaita-dark".into()
+                } else {
+                    light.clone()
+                };
             }
             if !theme_dir_exists(&light) {
-                light = if theme_dir_exists("Adwaita") { "Adwaita".into() } else { dark.clone() };
+                light = if theme_dir_exists("Adwaita") {
+                    "Adwaita".into()
+                } else {
+                    dark.clone()
+                };
             }
             (light, dark)
         })
@@ -698,7 +755,11 @@ fn apply_window_theme(eff: &str) {
     if let Some(st) = gtk::Settings::default() {
         let is_dark = eff == "dark";
         st.set_gtk_application_prefer_dark_theme(is_dark);
-        st.set_gtk_theme_name(Some(if is_dark { dark.as_str() } else { light.as_str() }));
+        st.set_gtk_theme_name(Some(if is_dark {
+            dark.as_str()
+        } else {
+            light.as_str()
+        }));
     }
 }
 
@@ -751,7 +812,9 @@ fn main() {
                     }
                     gtk::Window::set_default_icon_name("saobing-model-controller-rs");
                 }
-                let sp = saobing_core::paths::Paths::detect().config_dir.join("settings.json");
+                let sp = saobing_core::paths::Paths::detect()
+                    .config_dir
+                    .join("settings.json");
                 if let Ok(t) = std::fs::read_to_string(sp) {
                     if let Ok(v) = serde_json::from_str::<serde_json::Value>(&t) {
                         match v.get("theme").and_then(|x| x.as_str()) {
@@ -783,14 +846,38 @@ fn main() {
             let (ru0, rt0) = saobing_app::ram_used_total_mib();
             let freqs0 = cpu_core_freqs();
             let probe0 = saobing_core::gpu::probe_quick();
-            let gpu0_name = probe0.primary().map(|g| g.name.clone()).unwrap_or_else(|| "显卡".into());
-            let gpu0_used_g = probe0.primary().map(|g| g.used_mib as f64 / 1024.0).unwrap_or(0.0);
-            let gpu0_total_g = probe0.primary().map(|g| g.total_mib as f64 / 1024.0).unwrap_or(0.0);
+            let gpu0_name = probe0
+                .primary()
+                .map(|g| g.name.clone())
+                .unwrap_or_else(|| "显卡".into());
+            let gpu0_used_g = probe0
+                .primary()
+                .map(|g| g.used_mib as f64 / 1024.0)
+                .unwrap_or(0.0);
+            let gpu0_total_g = probe0
+                .primary()
+                .map(|g| g.total_mib as f64 / 1024.0)
+                .unwrap_or(0.0);
 
             // 三个环形监控的菜单只放只读信息项（全部 disabled），不放任何可点击动作
             // 显示顺序按 GNOME 规则（后注册排左）：先 G、R、C，最后主图标 → [logo] C R G
-            let gpu_l1 = MenuItem::with_id(app, "vram:l1", format!("显存占用 {:.0}% · 剩余 {:.1} GiB", vp0, vrem0), false, None::<&str>)?;
-            let gpu_l2 = MenuItem::with_id(app, "vram:l2", format!("已用 {:.1} / 共 {:.1} GiB · {}", gpu0_used_g, gpu0_total_g, gpu0_name), false, None::<&str>)?;
+            let gpu_l1 = MenuItem::with_id(
+                app,
+                "vram:l1",
+                format!("显存占用 {:.0}% · 剩余 {:.1} GiB", vp0, vrem0),
+                false,
+                None::<&str>,
+            )?;
+            let gpu_l2 = MenuItem::with_id(
+                app,
+                "vram:l2",
+                format!(
+                    "已用 {:.1} / 共 {:.1} GiB · {}",
+                    gpu0_used_g, gpu0_total_g, gpu0_name
+                ),
+                false,
+                None::<&str>,
+            )?;
             let vmenu = Menu::with_items(app, &[&gpu_l1, &gpu_l2])?;
             let tv = TrayIconBuilder::with_id("vram")
                 .icon(ring_icon(vp0 / 100.0, (34, 211, 238), b'G'))
@@ -800,8 +887,24 @@ fn main() {
                 .build(app)?;
             let _ = tv.set_title(Some(&format!("{:.0}%", vp0)));
 
-            let ram_l1 = MenuItem::with_id(app, "ram:l1", format!("内存占用 {:.0}% · 剩余 {:.1} GiB", rp0, rrem0), false, None::<&str>)?;
-            let ram_l2 = MenuItem::with_id(app, "ram:l2", format!("已用 {:.1} / 共 {:.1} GiB", ru0 as f64 / 1024.0, rt0 as f64 / 1024.0), false, None::<&str>)?;
+            let ram_l1 = MenuItem::with_id(
+                app,
+                "ram:l1",
+                format!("内存占用 {:.0}% · 剩余 {:.1} GiB", rp0, rrem0),
+                false,
+                None::<&str>,
+            )?;
+            let ram_l2 = MenuItem::with_id(
+                app,
+                "ram:l2",
+                format!(
+                    "已用 {:.1} / 共 {:.1} GiB",
+                    ru0 as f64 / 1024.0,
+                    rt0 as f64 / 1024.0
+                ),
+                false,
+                None::<&str>,
+            )?;
             let rmenu = Menu::with_items(app, &[&ram_l1, &ram_l2])?;
             let tr = TrayIconBuilder::with_id("ram")
                 .icon(ring_icon(rp0 / 100.0, (167, 139, 250), b'R'))
@@ -812,14 +915,32 @@ fn main() {
             let _ = tr.set_title(Some(&format!("{:.0}%", rp0)));
 
             let (pc0, th0, _cpu_model0) = saobing_app::cpu_topology();
-            let cpu_head = MenuItem::with_id(app, "cpu:head", format!("CPU 使用率 {:.0}% · {} 核 {} 线程", cpu0, pc0, th0), false, None::<&str>)?;
+            let cpu_head = MenuItem::with_id(
+                app,
+                "cpu:head",
+                format!("CPU 使用率 {:.0}% · {} 核 {} 线程", cpu0, pc0, th0),
+                false,
+                None::<&str>,
+            )?;
             let mut cpu_core_items = Vec::new();
             let show_n = freqs0.len().min(MAX_CORE_ROWS);
             for (i, f) in freqs0.iter().take(show_n).enumerate() {
-                cpu_core_items.push(MenuItem::with_id(app, format!("cpu:c{i}"), core_row_text(i, *f), false, None::<&str>)?);
+                cpu_core_items.push(MenuItem::with_id(
+                    app,
+                    format!("cpu:c{i}"),
+                    core_row_text(i, *f),
+                    false,
+                    None::<&str>,
+                )?);
             }
             let cpu_overflow = if freqs0.len() > MAX_CORE_ROWS {
-                Some(MenuItem::with_id(app, "cpu:over", core_overflow_text(&freqs0), false, None::<&str>)?)
+                Some(MenuItem::with_id(
+                    app,
+                    "cpu:over",
+                    core_overflow_text(&freqs0),
+                    false,
+                    None::<&str>,
+                )?)
             } else {
                 None
             };
@@ -841,10 +962,22 @@ fn main() {
             let _ = tc.set_title(Some(&format!("{:.0}%", cpu0)));
 
             // 应用自己的标志托盘项（最后注册 → 显示在最左边），只有它挂软件菜单
-            let status = MenuItem::with_id(app, "main:status", "Ai Controller BY ICE", false, None::<&str>)?;
+            let status = MenuItem::with_id(
+                app,
+                "main:status",
+                "Ai Controller BY ICE",
+                false,
+                None::<&str>,
+            )?;
             let show = MenuItem::with_id(app, "main:show", "显示主窗口", true, None::<&str>)?;
             let stop_all = MenuItem::with_id(app, "main:stop_all", "全部停止", true, None::<&str>)?;
-            let quit = MenuItem::with_id(app, "main:quit", "退出（先停掉所有模型）", true, None::<&str>)?;
+            let quit = MenuItem::with_id(
+                app,
+                "main:quit",
+                "退出（先停掉所有模型）",
+                true,
+                None::<&str>,
+            )?;
             let menu = Menu::with_items(app, &[&status, &show, &stop_all, &quit])?;
             let tray = TrayIconBuilder::with_id("main")
                 .icon(tray_icon())
@@ -888,7 +1021,10 @@ fn main() {
                     let gtotal = g.map(|x| x.total_mib as f64 / 1024.0).unwrap_or(0.0);
 
                     let (pcores, pthreads, _) = saobing_app::cpu_topology();
-                    let _ = cpu_head.set_text(&format!("CPU 使用率 {:.0}% · {} 核 {} 线程", cpu, pcores, pthreads));
+                    let _ = cpu_head.set_text(&format!(
+                        "CPU 使用率 {:.0}% · {} 核 {} 线程",
+                        cpu, pcores, pthreads
+                    ));
                     for (i, it) in cpu_core_items.iter().enumerate() {
                         let f = freqs.get(i).copied().unwrap_or(0.0);
                         let _ = it.set_text(&core_row_text(i, f));
@@ -897,9 +1033,16 @@ fn main() {
                         let _ = ov.set_text(&core_overflow_text(&freqs));
                     }
                     let _ = ram_l1.set_text(&format!("内存占用 {:.0}% · 剩余 {:.1} GiB", rp, rrem));
-                    let _ = ram_l2.set_text(&format!("已用 {:.1} / 共 {:.1} GiB", ru as f64 / 1024.0, rt as f64 / 1024.0));
+                    let _ = ram_l2.set_text(&format!(
+                        "已用 {:.1} / 共 {:.1} GiB",
+                        ru as f64 / 1024.0,
+                        rt as f64 / 1024.0
+                    ));
                     let _ = gpu_l1.set_text(&format!("显存占用 {:.0}% · 剩余 {:.1} GiB", vp, vrem));
-                    let _ = gpu_l2.set_text(&format!("已用 {:.1} / 共 {:.1} GiB · {}", gused, gtotal, gname));
+                    let _ = gpu_l2.set_text(&format!(
+                        "已用 {:.1} / 共 {:.1} GiB · {}",
+                        gused, gtotal, gname
+                    ));
 
                     if let Some(t) = handle.tray_by_id("cpu") {
                         let _ = t.set_icon(Some(ring_icon(cpu / 100.0, (52, 211, 153), b'C')));

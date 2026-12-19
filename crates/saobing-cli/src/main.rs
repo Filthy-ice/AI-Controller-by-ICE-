@@ -8,7 +8,10 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 
 fn arg_val(args: &[String], flag: &str) -> Option<String> {
-    args.iter().position(|a| a == flag).and_then(|i| args.get(i + 1)).cloned()
+    args.iter()
+        .position(|a| a == flag)
+        .and_then(|i| args.get(i + 1))
+        .cloned()
 }
 fn has_flag(args: &[String], flag: &str) -> bool {
     args.iter().any(|a| a == flag)
@@ -26,7 +29,10 @@ fn main() {
         "scan" => cmd_scan(&p),
         "services" => {
             let rows = srv::server_status(&p);
-            println!("{}", serde_json::to_string_pretty(&rows).unwrap_or_default());
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&rows).unwrap_or_default()
+            );
         }
         "stop" => {
             let port: u16 = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(0);
@@ -44,8 +50,12 @@ fn main() {
         "ctx-probe" => cmd_ctx_probe(&p, &args[2..]),
         _ => {
             println!("用法: saobing-cli <命令>");
-            println!("  models [--quant Q4_K_M] | scan | services | engines | feasible <模型> <ctx> [--engine E] [--cache C]");
-            println!("  style status|tags|list [--tag T]|show --id ID|add|praise|harvest|search|block|check|delete ...");
+            println!(
+                "  models [--quant Q4_K_M] | scan | services | engines | feasible <模型> <ctx> [--engine E] [--cache C]"
+            );
+            println!(
+                "  style status|tags|list [--tag T]|show --id ID|add|praise|harvest|search|block|check|delete ..."
+            );
             println!("  ctx-probe --path <模型> [--status <文件>] [--no-restore]");
         }
     }
@@ -60,7 +70,10 @@ fn cmd_models(p: &Paths, args: &[String]) {
     let running: HashSet<u16> = st.servers.values().map(|r| r.port).collect();
     let pref = arg_val(args, "--quant");
     let rows = scan::model_list(&items, &running, pref.as_deref());
-    println!("{}", serde_json::to_string_pretty(&rows).unwrap_or_default());
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&rows).unwrap_or_default()
+    );
 }
 
 fn cmd_scan(p: &Paths) {
@@ -145,12 +158,34 @@ fn pick_server(p: &Paths, port_opt: Option<u16>) -> Result<(u16, String, u64), S
     let rows = srv::server_status(p);
     if let Some(pt) = port_opt {
         if let Some(r) = rows.iter().find(|r| r.rec.port == pt && r.ready) {
-            return Ok((r.rec.port, if r.rec.file.is_empty() { "local".into() } else { r.rec.file.clone() }, r.rec.ctx));
+            return Ok((
+                r.rec.port,
+                if r.rec.file.is_empty() {
+                    "local".into()
+                } else {
+                    r.rec.file.clone()
+                },
+                r.rec.ctx,
+            ));
         }
-        return Err(format!("端口 {pt} 上没有就绪的模型服务，先在控制器「模型服务」页运行一个"));
+        return Err(format!(
+            "端口 {pt} 上没有就绪的模型服务，先在控制器「模型服务」页运行一个"
+        ));
     }
-    if let Some(r) = rows.iter().find(|r| r.ready && !r.rec.multimodal).or_else(|| rows.iter().find(|r| r.ready)) {
-        return Ok((r.rec.port, if r.rec.file.is_empty() { "local".into() } else { r.rec.file.clone() }, r.rec.ctx));
+    if let Some(r) = rows
+        .iter()
+        .find(|r| r.ready && !r.rec.multimodal)
+        .or_else(|| rows.iter().find(|r| r.ready))
+    {
+        return Ok((
+            r.rec.port,
+            if r.rec.file.is_empty() {
+                "local".into()
+            } else {
+                r.rec.file.clone()
+            },
+            r.rec.ctx,
+        ));
     }
     Err("没有可用的文本模型：先在控制器「模型服务」页运行一个（ctx 建议 16384 以上）".into())
 }
@@ -167,13 +202,17 @@ fn read_input(args: &[String]) -> Result<(String, String), String> {
     if let Some(t) = arg_val(args, "--text") {
         if t == "-" {
             let mut buf = String::new();
-            std::io::stdin().read_to_string(&mut buf).map_err(|e| e.to_string())?;
+            std::io::stdin()
+                .read_to_string(&mut buf)
+                .map_err(|e| e.to_string())?;
             return Ok((buf.trim().to_string(), "标准输入".into()));
         }
         return Ok((t.trim().to_string(), "命令行传入".into()));
     }
     let mut buf = String::new();
-    std::io::stdin().read_to_string(&mut buf).map_err(|e| e.to_string())?;
+    std::io::stdin()
+        .read_to_string(&mut buf)
+        .map_err(|e| e.to_string())?;
     if buf.trim().is_empty() {
         return Err("要么给 --text（- 表示读标准输入），要么给 --file".into());
     }
@@ -200,12 +239,25 @@ fn cmd_style(p: &Paths, args: &[String]) {
             let tag = arg_val(rest, "--tag");
             let rows = style::list(&root, tag.as_deref());
             if rows.is_empty() {
-                println!("文笔库是空的（或没有这个标签的条目）。用 praise 存一段，或用 harvest 从一本小说里提取。");
+                println!(
+                    "文笔库是空的（或没有这个标签的条目）。用 praise 存一段，或用 harvest 从一本小说里提取。"
+                );
             } else {
                 for r in &rows {
                     let tags = r.tags.join(" / ");
-                    let why = if r.why.is_empty() { "-".to_string() } else { r.why.chars().take(24).collect() };
-                    println!("{}\t{:<28}\t{} 字\t{}\t{}", r.id, tags.chars().take(28).collect::<String>(), r.chars, why, if r.source.is_empty() { "-" } else { &r.source });
+                    let why = if r.why.is_empty() {
+                        "-".to_string()
+                    } else {
+                        r.why.chars().take(24).collect()
+                    };
+                    println!(
+                        "{}\t{:<28}\t{} 字\t{}\t{}",
+                        r.id,
+                        tags.chars().take(28).collect::<String>(),
+                        r.chars,
+                        why,
+                        if r.source.is_empty() { "-" } else { &r.source }
+                    );
                 }
             }
             0
@@ -216,9 +268,26 @@ fn cmd_style(p: &Paths, args: &[String]) {
                 Some((row, text)) => {
                     println!("编号：{}", row.id);
                     println!("标签：{}", row.tags.join(" / "));
-                    println!("好在哪：{}", if row.why.is_empty() { "未记录" } else { &row.why });
-                    println!("来源：{}", if row.source.is_empty() { "未记录" } else { &row.source });
-                    println!("文件：{}", style::entries_dir(&root).join(&row.file).display());
+                    println!(
+                        "好在哪：{}",
+                        if row.why.is_empty() {
+                            "未记录"
+                        } else {
+                            &row.why
+                        }
+                    );
+                    println!(
+                        "来源：{}",
+                        if row.source.is_empty() {
+                            "未记录"
+                        } else {
+                            &row.source
+                        }
+                    );
+                    println!(
+                        "文件：{}",
+                        style::entries_dir(&root).join(&row.file).display()
+                    );
                     println!("{}", "-".repeat(60));
                     println!("{text}");
                     0
@@ -242,8 +311,20 @@ fn cmd_style(p: &Paths, args: &[String]) {
                 }
             } else {
                 for h in &hits {
-                    println!("{}  匹配度 {:.2}  标签：{}", h.row.id, h.score, h.row.tags.join(" / "));
-                    println!("  好在哪：{}", if h.row.why.is_empty() { "-" } else { &h.row.why });
+                    println!(
+                        "{}  匹配度 {:.2}  标签：{}",
+                        h.row.id,
+                        h.score,
+                        h.row.tags.join(" / ")
+                    );
+                    println!(
+                        "  好在哪：{}",
+                        if h.row.why.is_empty() {
+                            "-"
+                        } else {
+                            &h.row.why
+                        }
+                    );
                     let txt = style::entry_text(&root, &h.row).replace('\n', " ");
                     println!("  正文：{}", txt.chars().take(180).collect::<String>());
                     println!();
@@ -258,7 +339,14 @@ fn cmd_style(p: &Paths, args: &[String]) {
             if blk.is_empty() || kept.is_empty() {
                 println!("（没有匹配的条目，写作时不会注入参考块）");
             } else {
-                println!("命中 {} 条：{}", kept.len(), kept.iter().map(|r| r.id.as_str()).collect::<Vec<_>>().join("、"));
+                println!(
+                    "命中 {} 条：{}",
+                    kept.len(),
+                    kept.iter()
+                        .map(|r| r.id.as_str())
+                        .collect::<Vec<_>>()
+                        .join("、")
+                );
                 println!("{}", "-".repeat(60));
                 println!("{blk}");
             }
@@ -307,18 +395,33 @@ fn style_status(p: &Paths, root: &Path) -> i32 {
         }
         let mut src: Vec<(String, usize)> = Vec::new();
         for r in &rows {
-            let k = if r.source.contains('第') { "文件提取".to_string() } else if r.source.is_empty() { "未记录".to_string() } else { r.source.clone() };
+            let k = if r.source.contains('第') {
+                "文件提取".to_string()
+            } else if r.source.is_empty() {
+                "未记录".to_string()
+            } else {
+                r.source.clone()
+            };
             match src.iter_mut().find(|(a, _)| *a == k) {
                 Some((_, n)) => *n += 1,
                 None => src.push((k, 1)),
             }
         }
         src.sort();
-        println!("来源：{}", src.iter().map(|(k, v)| format!("{k} {v}")).collect::<Vec<_>>().join("、"));
+        println!(
+            "来源：{}",
+            src.iter()
+                .map(|(k, v)| format!("{k} {v}"))
+                .collect::<Vec<_>>()
+                .join("、")
+        );
     }
     let ck = root.join(style::SUB_CKPT);
     if let Ok(rd) = std::fs::read_dir(&ck) {
-        let n = rd.filter_map(|e| e.ok()).filter(|e| e.file_name().to_string_lossy().ends_with(".json")).count();
+        let n = rd
+            .filter_map(|e| e.ok())
+            .filter(|e| e.file_name().to_string_lossy().ends_with(".json"))
+            .count();
         if n > 0 {
             println!("未读完的提取任务：{n} 个（再跑一次同样的 harvest 命令会接着读）");
         }
@@ -357,22 +460,38 @@ fn style_add_or_praise(p: &Paths, root: &Path, praise: bool, args: &[String]) ->
             match style::tag_passage(port, &model, &text, &hint) {
                 Ok((ts, w)) if !ts.is_empty() => {
                     println!("自动标签：{}", ts.join(" / "));
-                    println!("好在哪：{}", if w.is_empty() { "（模型没说）" } else { &w });
+                    println!(
+                        "好在哪：{}",
+                        if w.is_empty() {
+                            "（模型没说）"
+                        } else {
+                            &w
+                        }
+                    );
                     tags_str = Some(ts.join(","));
                     if !w.is_empty() {
                         why = w;
                     }
                 }
                 _ => {
-                    eprintln!("失败：模型没给出标签。可以用 --tags 自己指定，例如 --tags \"霸总犯傻,反差萌\"");
+                    eprintln!(
+                        "失败：模型没给出标签。可以用 --tags 自己指定，例如 --tags \"霸总犯傻,反差萌\""
+                    );
                     return 1;
                 }
             }
         }
         if let Some(hint) = arg_val(args, "--hint") {
             if arg_val(args, "--why").is_none() {
-                let prefix = if why.is_empty() { String::new() } else { format!("{why}；") };
-                why = format!("{prefix}用户评价：{hint}").chars().take(80).collect();
+                let prefix = if why.is_empty() {
+                    String::new()
+                } else {
+                    format!("{why}；")
+                };
+                why = format!("{prefix}用户评价：{hint}")
+                    .chars()
+                    .take(80)
+                    .collect();
             }
         }
     }
@@ -381,16 +500,29 @@ fn style_add_or_praise(p: &Paths, root: &Path, praise: bool, args: &[String]) ->
         eprintln!("失败：没有标签（用 --tags \"标签1,标签2\"）");
         return 1;
     }
-    let opts = style::AddOpts { why, source, vec: true, ..Default::default() };
+    let opts = style::AddOpts {
+        why,
+        source,
+        vec: true,
+        ..Default::default()
+    };
     match style::add_ex(root, &text, &tags, &opts) {
         Ok(id) => {
             if let Some((row, _)) = style::get(root, &id) {
                 if praise {
                     println!("已存进文笔库：{}（{} 字）", id, row.chars);
-                    println!("文件：{}", style::entries_dir(root).join(&row.file).display());
+                    println!(
+                        "文件：{}",
+                        style::entries_dir(root).join(&row.file).display()
+                    );
                     println!("以后写到同类内容会自动把它当技法参考注进提示词，并且做查重。");
                 } else {
-                    println!("已存为 {}：标签 {}｜{} 字", id, row.tags.join(" / "), row.chars);
+                    println!(
+                        "已存为 {}：标签 {}｜{} 字",
+                        id,
+                        row.tags.join(" / "),
+                        row.chars
+                    );
                 }
             } else {
                 println!("已存为 {id}");
@@ -433,11 +565,24 @@ fn style_harvest(p: &Paths, root: &Path, args: &[String]) -> i32 {
     println!("要提取的描写类型：{aspect}");
     println!(
         "模型：{}（端口 {}，ctx {}）→ 每块约 {} 字",
-        model, port, ctx, if chunk > 0 { chunk } else { style::chunk_chars(ctx) }
+        model,
+        port,
+        ctx,
+        if chunk > 0 {
+            chunk
+        } else {
+            style::chunk_chars(ctx)
+        }
     );
     let mut prog = |stage: &str, frac: f64| println!("[{:3}%] {}", (frac * 100.0) as i64, stage);
     let stop = || false;
-    let opts = style::HarvestOpts { aspect: &aspect, chunk_chars: chunk, max_entries: maxe, resume, vec: true };
+    let opts = style::HarvestOpts {
+        aspect: &aspect,
+        chunk_chars: chunk,
+        max_entries: maxe,
+        resume,
+        vec: true,
+    };
     let rep = style::harvest(root, &path, &opts, port, &model, ctx, &mut prog, &stop);
     println!("{}", rep.message);
     let ok = rep.outcome != style::HarvestOutcome::Failed;
@@ -484,7 +629,11 @@ fn style_check(p: &Paths, root: &Path, args: &[String]) -> i32 {
         }
         if let Ok((t, _, _)) = novel::read_text_file(ap, 10_000_000) {
             olds.push(t);
-            label.push(ap.file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_else(|| against.clone()));
+            label.push(
+                ap.file_name()
+                    .map(|x| x.to_string_lossy().into_owned())
+                    .unwrap_or_else(|| against.clone()),
+            );
         }
     }
     if olds.is_empty() {
@@ -498,11 +647,19 @@ fn style_check(p: &Paths, root: &Path, args: &[String]) -> i32 {
         "重复率：{:.3}%（阈值 {:.1}%，12 字滑窗）→ {}",
         ov * 100.0,
         style::MAX_OVERLAP * 100.0,
-        if over { "超过阈值，该改" } else { "在正常范围内" }
+        if over {
+            "超过阈值，该改"
+        } else {
+            "在正常范围内"
+        }
     );
     for (i, f) in frags.iter().enumerate() {
         let s = f.replace('\n', " ");
-        println!("  雷同 {}：{}", i + 1, s.chars().take(120).collect::<String>());
+        println!(
+            "  雷同 {}：{}",
+            i + 1,
+            s.chars().take(120).collect::<String>()
+        );
     }
     if over { 2 } else { 0 }
 }

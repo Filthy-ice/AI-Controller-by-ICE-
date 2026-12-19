@@ -1,13 +1,15 @@
 //! 旧版 llama-console.py 3019–3273：段落整理／重新分段（补标点、不改字）。
 use super::*;
 use regex::Regex;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 
 fn para_strip_re() -> &'static Regex {
     use std::sync::OnceLock;
     static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r#"[\s，。、；：？！“”‘’（）《》〈〉【】…—～·,.!?;:"'()\[\]<>~\-]"#).unwrap())
+    RE.get_or_init(|| {
+        Regex::new(r#"[\s，。、；：？！“”‘’（）《》〈〉【】…—～·,.!?;:"'()\[\]<>~\-]"#).unwrap()
+    })
 }
 
 /// 旧版 `_para_sig`：去掉空白和标点后的字（只许换行和补标点，正文必须一字不差）。
@@ -25,7 +27,10 @@ pub fn _para_parts(txt: &str, _n: i64) -> (String, String) {
     let head = first.trim();
     if Regex::new(r"^第\s*\d+\s*章").unwrap().is_match(head) && head.chars().count() <= 40 {
         let body: Vec<&str> = lines.collect();
-        return (head.to_string(), body.join("\n").trim_matches('\n').to_string());
+        return (
+            head.to_string(),
+            body.join("\n").trim_matches('\n').to_string(),
+        );
     }
     (String::new(), txt.trim_matches('\n').to_string())
 }
@@ -41,8 +46,12 @@ pub fn _para_diff_note(old_body: &str, new_body: &str) -> String {
             break;
         }
     }
-    let as_: String = a[k.saturating_sub(8)..(k + 8).min(a.len())].iter().collect();
-    let bs: String = b[k.saturating_sub(8)..(k + 8).min(b.len())].iter().collect();
+    let as_: String = a[k.saturating_sub(8)..(k + 8).min(a.len())]
+        .iter()
+        .collect();
+    let bs: String = b[k.saturating_sub(8)..(k + 8).min(b.len())]
+        .iter()
+        .collect();
     format!(
         "原文 {} 字、交回来 {} 字，第 {} 个字起不一样（原文「{}」→ 交回来「{}」）",
         a.len(),
@@ -68,14 +77,23 @@ pub fn _para_map(txt: &str) -> (String, Vec<usize>) {
 
 /// 旧版 `_normalize_paragraphs`：段落分隔统一成空一行、去行尾空格、去首尾空行。
 pub fn _normalize_paragraphs(txt: &str) -> String {
-    let t = Regex::new(r"[ \t]+\n").unwrap().replace_all(txt.trim_matches('\n'), "\n").into_owned();
-    Regex::new(r"\n[ \t]*\n+").unwrap().replace_all(&t, "\n\n").into_owned()
+    let t = Regex::new(r"[ \t]+\n")
+        .unwrap()
+        .replace_all(txt.trim_matches('\n'), "\n")
+        .into_owned();
+    Regex::new(r"\n[ \t]*\n+")
+        .unwrap()
+        .replace_all(&t, "\n\n")
+        .into_owned()
 }
 
 fn count_paras(txt: &str) -> usize {
-    Regex::new(r"\n\s*\n").unwrap().split(txt).filter(|p| !p.trim().is_empty()).count()
+    Regex::new(r"\n\s*\n")
+        .unwrap()
+        .split(txt)
+        .filter(|p| !p.trim().is_empty())
+        .count()
 }
-
 
 /// 旧版 `novel_reparagraph_chapter`：按作者要求重新分段（整章原样交模型，核“字没改”，不行逐段重排）。
 pub fn novel_reparagraph_chapter(
@@ -96,17 +114,31 @@ pub fn novel_reparagraph_chapter(
     if old_body.trim().is_empty() {
         old_body = old.clone();
     }
-    let keep_title = if old_title.is_empty() { format!("第{n}章") } else { old_title.clone() };
-    let prev_txt = if n > 1 { novel_prev_chapter_block(name, n, 8000).0 } else { String::new() };
+    let keep_title = if old_title.is_empty() {
+        format!("第{n}章")
+    } else {
+        old_title.clone()
+    };
+    let prev_txt = if n > 1 {
+        novel_prev_chapter_block(name, n, 8000).0
+    } else {
+        String::new()
+    };
     let para_ref = if !prev_txt.is_empty() {
-        novel_style_stats(&prev_txt).get("para_len").and_then(Value::as_f64).unwrap_or(0.0)
+        novel_style_stats(&prev_txt)
+            .get("para_len")
+            .and_then(Value::as_f64)
+            .unwrap_or(0.0)
     } else {
         0.0
     };
     let _ = para_ref;
     let para_rules = novel_style_para_rules(name);
     let note = note.trim();
-    let want_split = !note.is_empty() && Regex::new(r"拆|太长|过长|短一点|多分|分段太").unwrap().is_match(note);
+    let want_split = !note.is_empty()
+        && Regex::new(r"拆|太长|过长|短一点|多分|分段太")
+            .unwrap()
+            .is_match(note);
     let mut q = format!(
         "下面是《{}》第 {} 章的正文（现在的分段只作参考，可以改）。按下面的规矩把它重新分段（零标点的长句顺手补上标点）。\n",
         name, n
@@ -125,18 +157,28 @@ pub fn novel_reparagraph_chapter(
 2. 段落按内容分（不按句数）：同一件事、同一个人的动作和话放一段；换人说话、换时间或地点、视线焦点转到别处就另起一段；单独一句心里话或独白可以自成一段。太碎的（一句一段）该合，太长的一坨该拆；目标是一个小镜头一段。\n\
 分段的依据只有两个：作者这次的要求（最优先）和这本书自己的文笔和文风；不要参考别的章节、平均数或别的书。\n";
     if !para_rules.is_empty() {
-        q += &format!("【这本书自己的分段习惯（只照这一节换行/分段/补标点；字一个都不改，这里没写的用词/称谓/剧情一律不参照；和作者这次的要求冲突时按作者要求）】\n{para_rules}\n");
+        q += &format!(
+            "【这本书自己的分段习惯（只照这一节换行/分段/补标点；字一个都不改，这里没写的用词/称谓/剧情一律不参照；和作者这次的要求冲突时按作者要求）】\n{para_rules}\n"
+        );
     }
-    q += &format!("段落之间空一行。从标题行开始输出整章，不要解释、不要小标题、不要「第几段」字样。\n\n【第 {n} 章正文】\n{old_body}\n");
+    q += &format!(
+        "段落之间空一行。从标题行开始输出整章，不要解释、不要小标题、不要「第几段」字样。\n\n【第 {n} 章正文】\n{old_body}\n"
+    );
     let mut budget = super::MAX_OUT.min(super::token_cap(no_ws_len(&old_body) as u64, false) + 256);
     let paras0 = count_paras(&old_body);
-    let fname = path.file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default();
+    let fname = path
+        .file_name()
+        .map(|x| x.to_string_lossy().into_owned())
+        .unwrap_or_default();
     let save = |new_body: &str, how: &str, old: &str| -> (bool, String) {
         let bak_dir = _novel_dir(name).join(super::TRASH).join("修改前");
         let _ = std::fs::create_dir_all(&bak_dir);
         let bak = _novel_ch_bak(&bak_dir, &fname);
         let _ = _write(&bak, &format!("{old}\n"));
-        let _ = _write(path, &format!("{}\n\n{}\n", keep_title, new_body.trim_matches('\n')));
+        let _ = _write(
+            path,
+            &format!("{}\n\n{}\n", keep_title, new_body.trim_matches('\n')),
+        );
         let _ = _novel_meta_append(
             name,
             "revised",
@@ -147,7 +189,10 @@ pub fn novel_reparagraph_chapter(
         let paras1 = count_paras(new_body);
         let mut msg = format!(
             "第 {} 章分好段：{} 字没改，段数 {} → {}",
-            n, no_ws_len(old), paras0, paras1
+            n,
+            no_ws_len(old),
+            paras0,
+            paras1
         );
         msg += &format!("；这一章段均约 {} 字", no_ws_len(new_body) / paras1.max(1));
         if !how.is_empty() {
@@ -169,7 +214,11 @@ pub fn novel_reparagraph_chapter(
             budget += 1024;
             continue;
         }
-        let txt = if r.think_only { String::new() } else { super::fix_title(r.text.trim()) };
+        let txt = if r.think_only {
+            String::new()
+        } else {
+            super::fix_title(r.text.trim())
+        };
         if txt.is_empty() {
             q += "\n\n【上一遍没写出正文】这次只输出重新分段后的整章正文，不要解释。";
             continue;
@@ -184,11 +233,15 @@ pub fn novel_reparagraph_chapter(
         }
         if t < tries - 1 {
             if !sig_ok && split_stuck {
-                q += &format!("\n\n【上一遍两个问题都要改】① 文字被改了：只许换行和补标点，去掉空白和标点后必须和原文一字不差；② 没拆开：作者要求拆长段，段数必须比原来的 {paras0} 段多。只交排好段的整章。");
+                q += &format!(
+                    "\n\n【上一遍两个问题都要改】① 文字被改了：只许换行和补标点，去掉空白和标点后必须和原文一字不差；② 没拆开：作者要求拆长段，段数必须比原来的 {paras0} 段多。只交排好段的整章。"
+                );
             } else if !sig_ok {
                 q += "\n\n【上一遍改动了文字】只许换行和补标点：去掉所有空白和标点之后必须和原文一字不差；一个汉字、一个数字都不许动，标题用原文的。";
             } else if split_stuck {
-                q += &format!("\n\n【上一遍没拆开】作者要求拆长段，但段数还是 {paras0} 段。把每一段按句子和动作的自然断点拆小，段间空行；这一遍必须比原来的段数多。");
+                q += &format!(
+                    "\n\n【上一遍没拆开】作者要求拆长段，但段数还是 {paras0} 段。把每一段按句子和动作的自然断点拆小，段间空行；这一遍必须比原来的段数多。"
+                );
             } else {
                 q += "\n\n【上一遍没分出新段】段落之间空一行，把整章按新的分段交回来。";
             }
@@ -209,12 +262,20 @@ pub fn novel_reparagraph_chapter(
             continue;
         }
         progress(
-            &format!("整章没成，逐段交给模型重排（{}／{} 段）…", i + 1, paras.len()),
+            &format!(
+                "整章没成，逐段交给模型重排（{}／{} 段）…",
+                i + 1,
+                paras.len()
+            ),
             0.3 + 0.6 * i as f64 / paras.len().max(1) as f64,
         );
         let mut qq = format!(
             "按这本书自己的分段习惯重排下面这一段{}：该拆就拆、该合就合，具体在哪断由你按内容和这本书的习惯判断，不要套固定的段数。\n",
-            if !note.is_empty() { "，并照作者这次的要求" } else { "" }
+            if !note.is_empty() {
+                "，并照作者这次的要求"
+            } else {
+                ""
+            }
         );
         if !note.is_empty() {
             qq += &format!("【作者这次的要求】\n{note}\n");
@@ -260,16 +321,27 @@ pub fn novel_reparagraph_chapter(
         }
     }
     if nsplit > 0 {
-        return save(&_normalize_paragraphs(&out.join("\n\n")), "逐段由模型重排", &old);
+        return save(
+            &_normalize_paragraphs(&out.join("\n\n")),
+            "逐段由模型重排",
+            &old,
+        );
     }
     (
         false,
-        format!("第 {n} 章没分：整章复制改字，逐段重排也没拿到合格稿（模型改了字，或这一段本来就不用动）。这一章没动；可以在要求里写明你想要的分段方式再点一次。"),
+        format!(
+            "第 {n} 章没分：整章复制改字，逐段重排也没拿到合格稿（模型改了字，或这一段本来就不用动）。这一章没动；可以在要求里写明你想要的分段方式再点一次。"
+        ),
     )
 }
 
 /// 旧版 `novel_tidy_chapter`。
-pub fn novel_tidy_chapter(name: &str, path: &Path, progress: &mut dyn FnMut(&str, f64), note: &str) -> (bool, String) {
+pub fn novel_tidy_chapter(
+    name: &str,
+    path: &Path,
+    progress: &mut dyn FnMut(&str, f64),
+    note: &str,
+) -> (bool, String) {
     novel_reparagraph_chapter(name, path, progress, note)
 }
 
@@ -298,9 +370,19 @@ pub fn novel_tidy_chapters(
         );
         let res = novel_tidy_chapter(name, p, &mut |_, _| {}, note);
         let (ok, msg) = res;
-        rows.push((i, no, ok, msg.replace('\n', " ").chars().take(160).collect()));
+        rows.push((
+            i,
+            no,
+            ok,
+            msg.replace('\n', " ").chars().take(160).collect(),
+        ));
         progress(
-            &format!("整理文笔结构：{}／{}（第 {no} 章{}）…", rows.len(), paths.len(), if ok { "好了" } else { "没改成" }),
+            &format!(
+                "整理文笔结构：{}／{}（第 {no} 章{}）…",
+                rows.len(),
+                paths.len(),
+                if ok { "好了" } else { "没改成" }
+            ),
             0.05 + 0.9 * rows.len() as f64 / paths.len().max(1) as f64,
         );
     }
@@ -313,10 +395,23 @@ pub fn novel_tidy_chapters(
         rows.len() - oks
     )];
     for (_i, no, ok, msg) in &rows {
-        lines.push(format!("第 {no} 章：{}", if *ok { format!("好了——{msg}") } else { format!("没改成——{msg}") }));
+        lines.push(format!(
+            "第 {no} 章：{}",
+            if *ok {
+                format!("好了——{msg}")
+            } else {
+                format!("没改成——{msg}")
+            }
+        ));
     }
     if rows.len() < paths.len() {
-        lines.push(format!("（点过取消：后面 {} 章没开始）", paths.len() - rows.len()));
+        lines.push(format!(
+            "（点过取消：后面 {} 章没开始）",
+            paths.len() - rows.len()
+        ));
     }
-    (oks == paths.len() && rows.len() == paths.len(), lines.join("\n"))
+    (
+        oks == paths.len() && rows.len() == paths.len(),
+        lines.join("\n"),
+    )
 }

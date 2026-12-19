@@ -22,7 +22,9 @@ fn dirs_home() -> PathBuf {
     if let Ok(p) = std::env::var("USERPROFILE") {
         return PathBuf::from(p);
     }
-    std::env::var("HOME").map(PathBuf::from).unwrap_or_else(|_| PathBuf::from("."))
+    std::env::var("HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| PathBuf::from("."))
 }
 
 impl Paths {
@@ -34,10 +36,23 @@ impl Paths {
             .and_then(|u| u.download_dir().map(|p| p.to_path_buf()))
             .unwrap_or_else(|| home.join("Downloads"));
         Paths {
-            config_dir: fallback(proj.as_ref().map(|p| p.config_dir().to_path_buf()), &format!(".config/{APP}")),
-            data_dir: fallback(proj.as_ref().map(|p| p.data_dir().to_path_buf()), &format!(".local/share/{APP}")),
-            cache_dir: fallback(proj.as_ref().map(|p| p.cache_dir().to_path_buf()), &format!(".cache/{APP}")),
-            download_dir: if downloads.is_dir() { downloads } else { home.clone() },
+            config_dir: fallback(
+                proj.as_ref().map(|p| p.config_dir().to_path_buf()),
+                &format!(".config/{APP}"),
+            ),
+            data_dir: fallback(
+                proj.as_ref().map(|p| p.data_dir().to_path_buf()),
+                &format!(".local/share/{APP}"),
+            ),
+            cache_dir: fallback(
+                proj.as_ref().map(|p| p.cache_dir().to_path_buf()),
+                &format!(".cache/{APP}"),
+            ),
+            download_dir: if downloads.is_dir() {
+                downloads
+            } else {
+                home.clone()
+            },
             home,
         }
     }
@@ -63,7 +78,12 @@ impl Paths {
     }
 
     pub fn ensure(&self) -> std::io::Result<()> {
-        for d in [&self.config_dir, &self.data_dir, &self.cache_dir, &self.logs()] {
+        for d in [
+            &self.config_dir,
+            &self.data_dir,
+            &self.cache_dir,
+            &self.logs(),
+        ] {
             std::fs::create_dir_all(d)?;
         }
         Ok(())

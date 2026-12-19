@@ -23,7 +23,9 @@ pub fn aliases(p: &Value) -> Vec<String> {
     if p.get("generic").and_then(Value::as_bool).unwrap_or(false) {
         return out;
     }
-    out.into_iter().filter(|a| !generic().contains(a.as_str())).collect()
+    out.into_iter()
+        .filter(|a| !generic().contains(a.as_str()))
+        .collect()
 }
 
 /// 旧版 `style_cast_generic_skipped`
@@ -36,7 +38,10 @@ pub fn generic_skipped(cast: &Value) -> Vec<String> {
             let a: String = a.chars().filter(|c| !c.is_whitespace()).collect();
             if a.chars().count() >= 2 && generic().contains(a.as_str()) {
                 let nm = s(p, "name");
-                back.push(format!("{a}（属于 {}）", if nm.is_empty() { "?" } else { &nm }));
+                back.push(format!(
+                    "{a}（属于 {}）",
+                    if nm.is_empty() { "?" } else { &nm }
+                ));
             }
         }
     }
@@ -76,7 +81,13 @@ pub fn klist(raw: &str) -> Vec<String> {
     let han = Regex::new(r"[\u{4e00}-\u{9fff}]").unwrap();
     let mut out: Vec<String> = Vec::new();
     for x in sep.split(raw) {
-        let p: String = x.chars().filter(|c| !c.is_whitespace()).collect::<String>().chars().take(8).collect();
+        let p: String = x
+            .chars()
+            .filter(|c| !c.is_whitespace())
+            .collect::<String>()
+            .chars()
+            .take(8)
+            .collect();
         if !p.is_empty() && p != "不明" && han.is_match(&p) && !out.contains(&p) {
             out.push(p);
         }
@@ -87,9 +98,17 @@ pub fn klist(raw: &str) -> Vec<String> {
 
 /// 旧版 `_cast_groups`：并组那一步交回的是 [[标准名, [写法…]], …]。
 pub fn groups(text: &str) -> Vec<Value> {
-    let t = Regex::new(r"(?s)```(?:json)?|```").unwrap().replace_all(text, "").trim().to_string();
-    let Some(i) = t.find('[') else { return Vec::new() };
-    let Some(j) = t.rfind(']') else { return Vec::new() };
+    let t = Regex::new(r"(?s)```(?:json)?|```")
+        .unwrap()
+        .replace_all(text, "")
+        .trim()
+        .to_string();
+    let Some(i) = t.find('[') else {
+        return Vec::new();
+    };
+    let Some(j) = t.rfind(']') else {
+        return Vec::new();
+    };
     if j <= i {
         return Vec::new();
     }
@@ -168,27 +187,55 @@ pub fn derive_roles(mrx: &str, rx: &str, mry: &str, ry: &str) -> Option<(String,
         };
         return Some(("祖孙".into(), x2.into(), y2.into()));
     }
-    if is_parent(rx) && is_child(mrx) && (mry == "丈夫" || mry == "妻子") && (ry == "丈夫" || ry == "妻子") {
+    if is_parent(rx)
+        && is_child(mrx)
+        && (mry == "丈夫" || mry == "妻子")
+        && (ry == "丈夫" || ry == "妻子")
+    {
         if mry == "妻子" {
-            return Some(("岳婿".into(), if rx == "父亲" { "岳父".into() } else { "岳母".into() }, "女婿".into()));
+            return Some((
+                "岳婿".into(),
+                if rx == "父亲" {
+                    "岳父".into()
+                } else {
+                    "岳母".into()
+                },
+                "女婿".into(),
+            ));
         }
-        return Some(("婆媳".into(), if rx == "父亲" { "公公".into() } else { "婆婆".into() }, "儿媳".into()));
+        return Some((
+            "婆媳".into(),
+            if rx == "父亲" {
+                "公公".into()
+            } else {
+                "婆婆".into()
+            },
+            "儿媳".into(),
+        ));
     }
     None
 }
 
 /// 旧版 `style_cast_derive`：两跳关系（A—M—B），只推角色组合说得死的那几类。
 pub fn derive(cast: &Value) -> Vec<Value> {
-    let people_names: Vec<String> = people(cast).into_iter().map(|p| s(p, "name")).filter(|n| !n.is_empty()).collect();
+    let people_names: Vec<String> = people(cast)
+        .into_iter()
+        .map(|p| s(p, "name"))
+        .filter(|n| !n.is_empty())
+        .collect();
     let names: HashSet<String> = people_names.iter().cloned().collect();
     let mut order: Vec<String> = Vec::new();
     let mut links: HashMap<String, Vec<(String, String, String)>> = HashMap::new();
-    let push_link = |m: &str, t: (String, String, String), order: &mut Vec<String>, links: &mut HashMap<String, Vec<(String, String, String)>>| {
-        if !links.contains_key(m) {
-            order.push(m.to_string());
-        }
-        links.entry(m.to_string()).or_default().push(t);
-    };
+    let push_link =
+        |m: &str,
+         t: (String, String, String),
+         order: &mut Vec<String>,
+         links: &mut HashMap<String, Vec<(String, String, String)>>| {
+            if !links.contains_key(m) {
+                order.push(m.to_string());
+            }
+            links.entry(m.to_string()).or_default().push(t);
+        };
     for e in arr(cast, "edges") {
         let a = s(e, "a");
         let b = s(e, "b");
@@ -197,7 +244,12 @@ pub fn derive(cast: &Value) -> Vec<Value> {
         }
         let ar = cast_short(&s(e, "ar"), 8);
         let br = cast_short(&s(e, "br"), 8);
-        push_link(&b, (a.clone(), ar.clone(), br.clone()), &mut order, &mut links);
+        push_link(
+            &b,
+            (a.clone(), ar.clone(), br.clone()),
+            &mut order,
+            &mut links,
+        );
         push_link(&a, (b.clone(), br, ar), &mut order, &mut links);
     }
     let mut out: Vec<Value> = Vec::new();
@@ -211,14 +263,18 @@ pub fn derive(cast: &Value) -> Vec<Value> {
                 if a == b {
                     continue;
                 }
-                let pair = if a <= b { format!("{a}|{b}") } else { format!("{b}|{a}") };
+                let pair = if a <= b {
+                    format!("{a}|{b}")
+                } else {
+                    format!("{b}|{a}")
+                };
                 let key = (m.clone(), pair);
                 if seen.contains(&key) {
                     continue;
                 }
-                let got = derive_roles(rm1, ra, rm2, rb).map(|(r, x, y)| (r, x, y)).or_else(|| {
-                    derive_roles(rm2, rb, rm1, ra).map(|(r, x, y)| (r, y, x))
-                });
+                let got = derive_roles(rm1, ra, rm2, rb)
+                    .map(|(r, x, y)| (r, x, y))
+                    .or_else(|| derive_roles(rm2, rb, rm1, ra).map(|(r, x, y)| (r, y, x)));
                 let Some((rel, ar2, br2)) = got else { continue };
                 seen.insert(key);
                 out.push(json!({"a": a, "ar": ar2, "b": b, "br": br2, "rel": rel, "via": m, "derived": 2}));
@@ -283,9 +339,15 @@ pub fn kinds(cast: &Value, kinds_want: &[String]) -> Vec<String> {
         if nm.is_empty() {
             continue;
         }
-        let ks: Vec<String> = person_kinds(cast, &raw_name).into_iter().map(|x| style::norm(&x)).collect();
+        let ks: Vec<String> = person_kinds(cast, &raw_name)
+            .into_iter()
+            .map(|x| style::norm(&x))
+            .collect();
         let hit = want.iter().any(|w| {
-            !w.is_empty() && ks.iter().any(|k| !k.is_empty() && (k.contains(w.as_str()) || w.contains(k.as_str())))
+            !w.is_empty()
+                && ks
+                    .iter()
+                    .any(|k| !k.is_empty() && (k.contains(w.as_str()) || w.contains(k.as_str())))
         });
         if hit && !out.contains(&nm) {
             out.push(nm);
@@ -312,7 +374,10 @@ pub fn roster_line(cast: &Value, limit: usize) -> String {
         if als.is_empty() {
             items.push(nm);
         } else {
-            items.push(format!("{nm}（{}）", als.into_iter().take(8).collect::<Vec<_>>().join("、")));
+            items.push(format!(
+                "{nm}（{}）",
+                als.into_iter().take(8).collect::<Vec<_>>().join("、")
+            ));
         }
         if items.len() >= limit {
             break;
@@ -326,4 +391,3 @@ pub fn roster_line(cast: &Value, limit: usize) -> String {
         items.join("；")
     )
 }
-

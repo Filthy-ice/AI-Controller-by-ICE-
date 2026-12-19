@@ -2,21 +2,33 @@
 use super::*;
 use crate::cast as cast_mod;
 use crate::style as style_mod;
-use serde_json::{json, Value};
-use std::collections::{BTreeMap, HashMap, HashSet};
 use regex::Regex;
+use serde_json::{Value, json};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 // ---------------------------------------------------------------- 常量（旧版名）
 
 /// 旧版 `NOVEL_CARD_NAMES`：书里那几张卡的名字。
 pub const NOVEL_CARD_NAMES: [&str; 7] = [
-    "设定卡", "人物状态", "大纲", "前情摘要", "故事线", "其他", "开书备注",
+    "设定卡",
+    "人物状态",
+    "大纲",
+    "前情摘要",
+    "故事线",
+    "其他",
+    "开书备注",
 ];
 
 /// 旧版 `NOVEL_CARD_KEYS`：故事线卡里的段名（也是结构性行的开头）。
 pub const NOVEL_CARD_KEYS: [&str; 7] = [
-    "主线", "已发生", "在跑的线索", "下一章接点", "物品与资源", "时间线", "其他",
+    "主线",
+    "已发生",
+    "在跑的线索",
+    "下一章接点",
+    "物品与资源",
+    "时间线",
+    "其他",
 ];
 
 /// 旧版 `NOVEL_REQ_RANGE`：作者一句话里点名范围的「第16-20章」。
@@ -24,7 +36,8 @@ const NOVEL_REQ_RANGE: &str = r"(\d{1,4})\s*[-—~～至到]\s*(\d{1,4})\s*章";
 /// 旧版 `NOVEL_REQ_ONE`：单点名的「16章」。
 const NOVEL_REQ_ONE: &str = r"(\d{1,4})\s*章";
 /// 旧版 `NOVEL_REQ_AFTER`：「16章之后」「从16章开始」。
-const NOVEL_REQ_AFTER: &str = r"(\d{1,4})\s*章?\s*(?:之|以|往)?后|从\s*(\d{1,4})\s*章?\s*(?:开始|往下)";
+const NOVEL_REQ_AFTER: &str =
+    r"(\d{1,4})\s*章?\s*(?:之|以|往)?后|从\s*(\d{1,4})\s*章?\s*(?:开始|往下)";
 
 /// 旧版 `NOVEL_REQ_MAX_ITEMS`：一次最多验这几条。
 pub const NOVEL_REQ_MAX_ITEMS: usize = 8;
@@ -42,9 +55,9 @@ const NOVEL_REQ_STOP: &str = r"(不要|不许|不能|不用|可以|应该|必须
 
 /// 旧版 `NOVEL_REQ_COMMON`：常见到哪儿都会命中的 2 字片段（拿它们当线索等于不验）。
 pub const NOVEL_REQ_COMMON: [&str; 32] = [
-    "一个", "我们", "什么", "这个", "那个", "但是", "然后", "自己", "没有", "已经", "现在",
-    "时候", "知道", "地方", "东西", "他们", "你们", "心里", "声音", "有点", "一下", "一眼",
-    "身上", "手里", "就是", "这么", "那么", "怎么", "一人", "时候", "两人", "说着",
+    "一个", "我们", "什么", "这个", "那个", "但是", "然后", "自己", "没有", "已经", "现在", "时候",
+    "知道", "地方", "东西", "他们", "你们", "心里", "声音", "有点", "一下", "一眼", "身上", "手里",
+    "就是", "这么", "那么", "怎么", "一人", "时候", "两人", "说着",
 ];
 
 /// 旧版 `AUDIT_SYS`：验收模型的系统提示词。
@@ -54,9 +67,20 @@ pub const AUDIT_SYS: &str = "你是中文网文审稿人，只按要求格式输
 pub const NOVEL_REQ_EV_MATCH: f64 = 0.6;
 
 /// 旧版 `NOVEL_MALE_WORDS`：男性用词表（源码用转义保存）。
-pub const NOVEL_MALE_WORDS: [&str; 5] = ["\u{9e21}\u{5df4}", "\u{9634}\u{830e}", "\u{9633}\u{5177}", "\u{8089}\u{68d2}", "\u{9633}\u{7269}"];
+pub const NOVEL_MALE_WORDS: [&str; 5] = [
+    "\u{9e21}\u{5df4}",
+    "\u{9634}\u{830e}",
+    "\u{9633}\u{5177}",
+    "\u{8089}\u{68d2}",
+    "\u{9633}\u{7269}",
+];
 /// 旧版 `NOVEL_FEMALE_WORDS`：女性用词表（另有单字词，带负向 lookahead 排掉普通词）。
-pub const NOVEL_FEMALE_WORDS: [&str; 4] = ["\u{9634}\u{5507}", "\u{9634}\u{6237}", "\u{5c0f}\u{7a74}", "\u{9634}\u{9053}"];
+pub const NOVEL_FEMALE_WORDS: [&str; 4] = [
+    "\u{9634}\u{5507}",
+    "\u{9634}\u{6237}",
+    "\u{5c0f}\u{7a74}",
+    "\u{9634}\u{9053}",
+];
 
 // ---------------------------------------------------------------- 本片正则（lazy 编译）
 
@@ -98,8 +122,9 @@ fn re_split() -> &'static Regex {
     RE_SPLIT.get_or_init(|| Regex::new(r"[；;。\n]+|[，,、！？!?]").unwrap())
 }
 fn re_verdict() -> &'static Regex {
-    RE_VERDICT
-        .get_or_init(|| Regex::new(r"(写得不够|做得不够|没写|未写|做到了|没做到|部分做到|没违反|违反了)").unwrap())
+    RE_VERDICT.get_or_init(|| {
+        Regex::new(r"(写得不够|做得不够|没写|未写|做到了|没做到|部分做到|没违反|违反了)").unwrap()
+    })
 }
 fn re_quote() -> &'static Regex {
     RE_QUOTE.get_or_init(|| Regex::new(r"原文[:：]\s*(.+)").unwrap())
@@ -416,7 +441,9 @@ pub fn split_req_clauses(src: &str) -> Vec<String> {
                 depth = (depth - 1).max(0);
                 cur.push(ch);
             }
-            '；' | ';' | '。' | '\n' | '，' | ',' | '、' | '！' | '!' | '？' | '?' if depth == 0 => {
+            '；' | ';' | '。' | '\n' | '，' | ',' | '、' | '！' | '!' | '？' | '?'
+                if depth == 0 =>
+            {
                 if !cur.trim().is_empty() {
                     out.push(cur.clone());
                 }
@@ -435,8 +462,22 @@ pub fn split_req_clauses(src: &str) -> Vec<String> {
 pub fn req_is_constraint(txt: &str) -> bool {
     let t = n15_ws_free(txt);
     [
-        "不许", "不能", "不要", "不得", "禁止", "只能", "保持", "别把", "别让", "别写",
-        "按章节计划", "按大纲", "按计划", "照计划", "按原文", "自然写",
+        "不许",
+        "不能",
+        "不要",
+        "不得",
+        "禁止",
+        "只能",
+        "保持",
+        "别把",
+        "别让",
+        "别写",
+        "按章节计划",
+        "按大纲",
+        "按计划",
+        "照计划",
+        "按原文",
+        "自然写",
     ]
     .iter()
     .any(|k| t.contains(k))
@@ -496,7 +537,9 @@ pub fn _audit_prompt(items: &[Value], text: &str, kin: Option<&[(String, usize)]
     let mut kin_blk = String::new();
     if let Some(k) = kin {
         if !k.is_empty() {
-            kin_blk.push_str("\n== 稿子里出现的亲属合称（程序逐字数出来的，不是要求正文出现这些词）==\n");
+            kin_blk.push_str(
+                "\n== 稿子里出现的亲属合称（程序逐字数出来的，不是要求正文出现这些词）==\n",
+            );
             kin_blk.push_str(
                 &k.iter()
                     .map(|(w, n)| format!("{}×{}", w, n))
@@ -526,7 +569,11 @@ pub fn _audit_prompt(items: &[Value], text: &str, kin: Option<&[(String, usize)]
     };
     let mut out = String::new();
     out.push_str("下面是作者点名的要求逐条验收。别夸，也别替写的人说话。\n\n");
-    out.push_str(&format!("== 作者的要求（共 {} 条）==\n{}\n\n", items.len(), lines));
+    out.push_str(&format!(
+        "== 作者的要求（共 {} 条）==\n{}\n\n",
+        items.len(),
+        lines
+    ));
     out.push_str(&format!(
         "== 待验收的稿子 ==\n{}\n{}\n",
         n15_tchars(text, 12000),
@@ -599,11 +646,7 @@ pub fn _quote_is_material(quote: &str, items: &[Value]) -> bool {
     }
     let mat_raw: String = items
         .iter()
-        .map(|it| {
-            it.get("text")
-                .map(n15_py_str)
-                .unwrap_or_default()
-        })
+        .map(|it| it.get("text").map(n15_py_str).unwrap_or_default())
         .collect();
     let mat = _req_norm(&mat_raw);
     let matc: Vec<char> = mat.chars().collect();
@@ -1175,7 +1218,11 @@ pub fn novel_sex_slips(
         for (nm, sx) in list.iter() {
             let female = sx == "男";
             for m in n15_sex_scan(t, nm, 2, female) {
-                let tail = if sx == "男" { "女性用词" } else { "男性用词" };
+                let tail = if sx == "男" {
+                    "女性用词"
+                } else {
+                    "男性用词"
+                };
                 hits.push((m, format!("{}（卡里是{}）后面跟了{}", nm, sx, tail)));
             }
         }
@@ -1189,10 +1236,7 @@ pub fn _nws(s: &str) -> usize {
 }
 
 /// 旧版 `novel_fix_sex_slip`：把性别错位的那几段交给模型改 → (改后的文本, 一句报给界面的话)。
-pub fn novel_fix_sex_slip(
-    text: &str,
-    sex_of: Option<&Vec<(String, String)>>,
-) -> (String, String) {
+pub fn novel_fix_sex_slip(text: &str, sex_of: Option<&Vec<(String, String)>>) -> (String, String) {
     let null = Value::Null;
 
     if text.trim().is_empty() || cur_port() == 0 {
@@ -1266,9 +1310,7 @@ pub fn novel_fix_sex_slip(
                 continue;
             }
             let k = k as usize;
-            let new = n15_py_str(x.get("段").unwrap_or(&null))
-                .trim()
-                .to_string();
+            let new = n15_py_str(x.get("段").unwrap_or(&null)).trim().to_string();
             if new.is_empty()
                 || _nws(&new) * 2 < _nws(&paras[k])
                 || nline(&new) != nline(&paras[k])

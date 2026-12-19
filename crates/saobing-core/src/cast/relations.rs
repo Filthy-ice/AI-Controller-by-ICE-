@@ -60,7 +60,11 @@ pub fn novel_cast_fill_relations(
             if sx.is_empty() { "？" } else { &sx },
             if age.is_empty() { "？" } else { &age },
             if kinds.is_empty() { "？" } else { &kinds },
-            if als.is_empty() { "无".to_string() } else { als.join("、") }
+            if als.is_empty() {
+                "无".to_string()
+            } else {
+                als.join("、")
+            }
         ));
     }
     let mut pairs: HashSet<String> = HashSet::new();
@@ -71,7 +75,11 @@ pub fn novel_cast_fill_relations(
         if ea.is_empty() || eb.is_empty() {
             continue;
         }
-        let pair = if ea <= eb { format!("{ea}|{eb}") } else { format!("{eb}|{ea}") };
+        let pair = if ea <= eb {
+            format!("{ea}|{eb}")
+        } else {
+            format!("{eb}|{ea}")
+        };
         pairs.insert(pair);
         edge_desc.push(format!("{}-{}-{}", ea, s(e, "rel"), eb));
     }
@@ -98,7 +106,11 @@ pub fn novel_cast_fill_relations(
         for i in 0..here.len() {
             for j in (i + 1)..here.len() {
                 let (x, y) = (&here[i], &here[j]);
-                let pair = if x <= y { format!("{x}|{y}") } else { format!("{y}|{x}") };
+                let pair = if x <= y {
+                    format!("{x}|{y}")
+                } else {
+                    format!("{y}|{x}")
+                };
                 if pairs.contains(&pair) || seen.contains(&pair) {
                     continue;
                 }
@@ -121,7 +133,11 @@ pub fn novel_cast_fill_relations(
     let mut added: Vec<String> = Vec::new();
     let mut skipped: Vec<String> = Vec::new();
     let mut nres = 0usize;
-    let edges_txt = if edge_desc.is_empty() { "（无）".to_string() } else { edge_desc.join("\n") };
+    let edges_txt = if edge_desc.is_empty() {
+        "（无）".to_string()
+    } else {
+        edge_desc.join("\n")
+    };
     let mut round_pairs = cand.clone();
     for _round in 0..2 {
         if round_pairs.is_empty() {
@@ -135,14 +151,24 @@ pub fn novel_cast_fill_relations(
                 .map(|(i, (x, y, snip))| format!("{}. {} — {}｜原文：{}", i + 1, x, y, snip))
                 .collect::<Vec<_>>()
                 .join("\n");
-            let q = format!("（本批共 {} 对候选，结果里要有 {} 条）\n{}", chunk.len(), chunk.len(), REL_FILL_Q
-                .replace("__FNAME__", name)
-                .replace("__PEOPLE__", &people_desc.join("\n"))
-                .replace("__EDGES__", &edges_txt)
-                .replace("__PAIRS__", &pairs_txt));
+            let q = format!(
+                "（本批共 {} 对候选，结果里要有 {} 条）\n{}",
+                chunk.len(),
+                chunk.len(),
+                REL_FILL_Q
+                    .replace("__FNAME__", name)
+                    .replace("__PEOPLE__", &people_desc.join("\n"))
+                    .replace("__EDGES__", &edges_txt)
+                    .replace("__PAIRS__", &pairs_txt)
+            );
             let max_tok = (900 + chunk.len() as u64 * 160).min(3600);
-            let opts = novel::ChatOpts { think: Some(false), remote_think: Some(true), ..Default::default() };
-            let Ok(r) = novel::chat_opt(port, &q, novel::SYS_PROMPT, max_tok, 0.1, model, opts) else {
+            let opts = novel::ChatOpts {
+                think: Some(false),
+                remote_think: Some(true),
+                ..Default::default()
+            };
+            let Ok(r) = novel::chat_opt(port, &q, novel::SYS_PROMPT, max_tok, 0.1, model, opts)
+            else {
                 skipped.push("模型调用失败".into());
                 next_unanswered.extend(chunk.iter().cloned());
                 continue;
@@ -158,7 +184,11 @@ pub fn novel_cast_fill_relations(
                 next_unanswered.extend(chunk.iter().cloned());
                 continue;
             }
-            let results = d.get("结果").and_then(Value::as_array).cloned().unwrap_or_default();
+            let results = d
+                .get("结果")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
             nres += results.len();
             let mut answered: HashSet<String> = HashSet::new();
             for item in &results {
@@ -167,19 +197,34 @@ pub fn novel_cast_fill_relations(
                 }
                 let an = s(item, "甲").trim().to_string();
                 let bn = s(item, "乙").trim().to_string();
-                let key = if an <= bn { format!("{an}|{bn}") } else { format!("{bn}|{an}") };
+                let key = if an <= bn {
+                    format!("{an}|{bn}")
+                } else {
+                    format!("{bn}|{an}")
+                };
                 if chunk.iter().any(|(x, y, _)| {
-                    let ck = if x <= y { format!("{x}|{y}") } else { format!("{y}|{x}") };
+                    let ck = if x <= y {
+                        format!("{x}|{y}")
+                    } else {
+                        format!("{y}|{x}")
+                    };
                     ck == key
                 }) {
                     answered.insert(key);
                 }
             }
             for (x, y, _) in chunk {
-                let ck = if x <= y { format!("{x}|{y}") } else { format!("{y}|{x}") };
+                let ck = if x <= y {
+                    format!("{x}|{y}")
+                } else {
+                    format!("{y}|{x}")
+                };
                 if !answered.contains(&ck) {
                     next_unanswered.push((x.clone(), y.clone(), "".to_string()));
-                    if let Some(orig) = cand.iter().find(|(ox, oy, _)| (ox == x && oy == y) || (ox == y && oy == x)) {
+                    if let Some(orig) = cand
+                        .iter()
+                        .find(|(ox, oy, _)| (ox == x && oy == y) || (ox == y && oy == x))
+                    {
                         if let Some(pos) = next_unanswered.len().checked_sub(1) {
                             next_unanswered[pos] = orig.clone();
                         }
@@ -187,72 +232,92 @@ pub fn novel_cast_fill_relations(
                 }
             }
             for item in results {
-            if !item.is_object() {
-                continue;
-            }
-            let has = match item.get("有") {
-                Some(Value::Bool(b)) => *b,
-                Some(Value::String(x)) => matches!(x.trim(), "是" | "true" | "有" | "有直接关系"),
-                _ => false,
-            };
-            if !has {
-                continue;
-            }
-            let a_nm = s(&item, "甲").trim().to_string();
-            let b_nm = s(&item, "乙").trim().to_string();
-            if !cand_names.contains(&a_nm) || !cand_names.contains(&b_nm) || a_nm == b_nm {
-                skipped.push(format!("{a_nm}-{b_nm} 不在人物表里"));
-                continue;
-            }
-            let pair = if a_nm <= b_nm { format!("{a_nm}|{b_nm}") } else { format!("{b_nm}|{a_nm}") };
-            if pairs.contains(&pair) {
-                continue;
-            }
-            if !chunk.iter().any(|(x, y, _)| (x == &a_nm && y == &b_nm) || (x == &b_nm && y == &a_nm)) {
-                skipped.push(format!("{a_nm}-{b_nm} 不在候选对里"));
-                continue;
-            }
-            let rel: String = s(&item, "关系").trim().chars().take(6).collect();
-            if rel.is_empty() {
-                skipped.push(format!("{a_nm}-{b_nm} 没写关系词"));
-                continue;
-            }
-            let ar0 = norm_cast_role(&s(&item, "甲是"));
-            let br0 = norm_cast_role(&s(&item, "乙是"));
-            let ar = if ar0 == a_nm || ar0 == b_nm { String::new() } else { ar0 };
-            let br = if br0 == a_nm || br0 == b_nm { String::new() } else { br0 };
-            if !relation_gender_ok(&a_nm, &b_nm, &ar, &br, &rel, &sex_of) {
-                skipped.push(format!("{a_nm}-{rel}-{b_nm} 性别/角色对不上"));
-                continue;
-            }
-            let quote = s(&item, "依据").trim().to_string();
-            if quote.chars().count() < 4 || !_cast_cue_ok(&book_text, &quote) {
-                skipped.push(format!("{a_nm}-{rel}-{b_nm} 依据不是逐字原话"));
-                continue;
-            }
-            let snip_ok = chunk.iter().any(|(x, y, snip)| {
-                ((x == &a_nm && y == &b_nm) || (x == &b_nm && y == &a_nm)) && _cast_cue_ok(snip, &quote)
-            });
-            if !snip_ok {
-                skipped.push(format!("{a_nm}-{rel}-{b_nm} 依据不在候选原文段里"));
-                continue;
-            }
-            if !app_in(&quote, &a_nm) || !app_in(&quote, &b_nm) {
-                skipped.push(format!("{a_nm}-{rel}-{b_nm} 依据句里没有同时出现两个人"));
-                continue;
-            }
-            let aa: Vec<String> = clean_aa(&_patch_list(&item.get("甲叫乙").cloned().unwrap_or(Value::Null)))
+                if !item.is_object() {
+                    continue;
+                }
+                let has = match item.get("有") {
+                    Some(Value::Bool(b)) => *b,
+                    Some(Value::String(x)) => {
+                        matches!(x.trim(), "是" | "true" | "有" | "有直接关系")
+                    }
+                    _ => false,
+                };
+                if !has {
+                    continue;
+                }
+                let a_nm = s(&item, "甲").trim().to_string();
+                let b_nm = s(&item, "乙").trim().to_string();
+                if !cand_names.contains(&a_nm) || !cand_names.contains(&b_nm) || a_nm == b_nm {
+                    skipped.push(format!("{a_nm}-{b_nm} 不在人物表里"));
+                    continue;
+                }
+                let pair = if a_nm <= b_nm {
+                    format!("{a_nm}|{b_nm}")
+                } else {
+                    format!("{b_nm}|{a_nm}")
+                };
+                if pairs.contains(&pair) {
+                    continue;
+                }
+                if !chunk
+                    .iter()
+                    .any(|(x, y, _)| (x == &a_nm && y == &b_nm) || (x == &b_nm && y == &a_nm))
+                {
+                    skipped.push(format!("{a_nm}-{b_nm} 不在候选对里"));
+                    continue;
+                }
+                let rel: String = s(&item, "关系").trim().chars().take(6).collect();
+                if rel.is_empty() {
+                    skipped.push(format!("{a_nm}-{b_nm} 没写关系词"));
+                    continue;
+                }
+                let ar0 = norm_cast_role(&s(&item, "甲是"));
+                let br0 = norm_cast_role(&s(&item, "乙是"));
+                let ar = if ar0 == a_nm || ar0 == b_nm {
+                    String::new()
+                } else {
+                    ar0
+                };
+                let br = if br0 == a_nm || br0 == b_nm {
+                    String::new()
+                } else {
+                    br0
+                };
+                if !relation_gender_ok(&a_nm, &b_nm, &ar, &br, &rel, &sex_of) {
+                    skipped.push(format!("{a_nm}-{rel}-{b_nm} 性别/角色对不上"));
+                    continue;
+                }
+                let quote = s(&item, "依据").trim().to_string();
+                if quote.chars().count() < 4 || !_cast_cue_ok(&book_text, &quote) {
+                    skipped.push(format!("{a_nm}-{rel}-{b_nm} 依据不是逐字原话"));
+                    continue;
+                }
+                let snip_ok = chunk.iter().any(|(x, y, snip)| {
+                    ((x == &a_nm && y == &b_nm) || (x == &b_nm && y == &a_nm))
+                        && _cast_cue_ok(snip, &quote)
+                });
+                if !snip_ok {
+                    skipped.push(format!("{a_nm}-{rel}-{b_nm} 依据不在候选原文段里"));
+                    continue;
+                }
+                if !app_in(&quote, &a_nm) || !app_in(&quote, &b_nm) {
+                    skipped.push(format!("{a_nm}-{rel}-{b_nm} 依据句里没有同时出现两个人"));
+                    continue;
+                }
+                let aa: Vec<String> = clean_aa(&_patch_list(
+                    &item.get("甲叫乙").cloned().unwrap_or(Value::Null),
+                ))
                 .into_iter()
                 .filter(|t| book_text.contains(t.as_str()))
                 .collect();
-            out.push(json!({
-                "a": a_nm, "ar": ar, "rel": rel,
-                "b": b_nm, "br": br, "aa": aa, "ba": [],
-                "n": 1, "cues": [quote],
-            }));
-            pairs.insert(pair);
-            added.push(format!("{}-{}-{}", a_nm, rel, b_nm));
-        }
+                out.push(json!({
+                    "a": a_nm, "ar": ar, "rel": rel,
+                    "b": b_nm, "br": br, "aa": aa, "ba": [],
+                    "n": 1, "cues": [quote],
+                }));
+                pairs.insert(pair);
+                added.push(format!("{}-{}-{}", a_nm, rel, b_nm));
+            }
         }
         round_pairs = next_unanswered;
     }
@@ -261,14 +326,35 @@ pub fn novel_cast_fill_relations(
         if skipped.is_empty() {
             return (true, format!("补关系：{stat}，没补出新关系"));
         }
-        return (true, format!("补关系：{stat}，{} 条没过校验（{}）", skipped.len(), skipped.iter().take(3).cloned().collect::<Vec<_>>().join("；")));
+        return (
+            true,
+            format!(
+                "补关系：{stat}，{} 条没过校验（{}）",
+                skipped.len(),
+                skipped
+                    .iter()
+                    .take(3)
+                    .cloned()
+                    .collect::<Vec<_>>()
+                    .join("；")
+            ),
+        );
     }
     cast["edges"] = json!(out);
     let _ = save(style_root, &a, &cast);
     let mut note = format!("按原文补关系 {} 条（{}）", added.len(), added.join("；"));
     note += &format!("；{stat}");
     if !skipped.is_empty() {
-        note += &format!("；{} 条没过校验（{}）", skipped.len(), skipped.iter().take(3).cloned().collect::<Vec<_>>().join("；"));
+        note += &format!(
+            "；{} 条没过校验（{}）",
+            skipped.len(),
+            skipped
+                .iter()
+                .take(3)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join("；")
+        );
     }
     (true, note)
 }
@@ -344,9 +430,30 @@ pub(super) fn kin_call_fits(term: &str, target_role: &str, target_extra: &str) -
 pub(super) fn is_narration_role_word(t: &str) -> bool {
     matches!(
         t.trim(),
-        "儿子" | "女儿" | "妻子" | "丈夫" | "父亲" | "母亲" | "老伴" | "岳父" | "岳母"
-            | "公公" | "婆婆" | "儿媳" | "女婿" | "媳妇" | "侄子" | "侄女" | "孙子" | "孙女"
-            | "兄弟" | "姐妹" | "哥哥" | "姐姐" | "弟弟" | "妹妹"
+        "儿子"
+            | "女儿"
+            | "妻子"
+            | "丈夫"
+            | "父亲"
+            | "母亲"
+            | "老伴"
+            | "岳父"
+            | "岳母"
+            | "公公"
+            | "婆婆"
+            | "儿媳"
+            | "女婿"
+            | "媳妇"
+            | "侄子"
+            | "侄女"
+            | "孙子"
+            | "孙女"
+            | "兄弟"
+            | "姐妹"
+            | "哥哥"
+            | "姐姐"
+            | "弟弟"
+            | "妹妹"
     )
 }
 
@@ -360,11 +467,50 @@ pub(super) fn is_relation_call_word(t: &str) -> bool {
     }
     matches!(
         x,
-        "大伯" | "大娘" | "外公" | "外婆" | "爷爷" | "奶奶" | "表哥" | "表姐" | "表弟" | "表妹"
-            | "堂哥" | "堂姐" | "堂弟" | "堂妹" | "闺女" | "儿子" | "女儿" | "爸爸" | "妈妈"
-            | "爸" | "妈" | "哥哥" | "姐姐" | "弟弟" | "妹妹" | "叔叔" | "阿姨" | "伯伯"
-            | "伯父" | "伯母" | "姑姑" | "舅舅" | "姨妈" | "孙子" | "孙女" | "老公" | "老婆"
-            | "丈夫" | "妻子" | "媳妇" | "儿媳" | "女婿" | "嫂子" | "弟媳"
+        "大伯"
+            | "大娘"
+            | "外公"
+            | "外婆"
+            | "爷爷"
+            | "奶奶"
+            | "表哥"
+            | "表姐"
+            | "表弟"
+            | "表妹"
+            | "堂哥"
+            | "堂姐"
+            | "堂弟"
+            | "堂妹"
+            | "闺女"
+            | "儿子"
+            | "女儿"
+            | "爸爸"
+            | "妈妈"
+            | "爸"
+            | "妈"
+            | "哥哥"
+            | "姐姐"
+            | "弟弟"
+            | "妹妹"
+            | "叔叔"
+            | "阿姨"
+            | "伯伯"
+            | "伯父"
+            | "伯母"
+            | "姑姑"
+            | "舅舅"
+            | "姨妈"
+            | "孙子"
+            | "孙女"
+            | "老公"
+            | "老婆"
+            | "丈夫"
+            | "妻子"
+            | "媳妇"
+            | "儿媳"
+            | "女婿"
+            | "嫂子"
+            | "弟媳"
     )
 }
 
@@ -389,14 +535,37 @@ pub(super) fn infer_relation_for_call(
 ) -> Option<Value> {
     let edges_txt: Vec<String> = edges_v
         .iter()
-        .map(|e| format!("{}({})-{}-{}({})", s(e, "a"), s(e, "ar"), s(e, "rel"), s(e, "b"), s(e, "br")))
+        .map(|e| {
+            format!(
+                "{}({})-{}-{}({})",
+                s(e, "a"),
+                s(e, "ar"),
+                s(e, "rel"),
+                s(e, "b"),
+                s(e, "br")
+            )
+        })
         .collect();
     let q = CALL_REL_Q
         .replace("__PEOPLE__", people_desc)
-        .replace("__EDGES__", &if edges_txt.is_empty() { "（无）".to_string() } else { edges_txt.join("\n") })
+        .replace(
+            "__EDGES__",
+            &if edges_txt.is_empty() {
+                "（无）".to_string()
+            } else {
+                edges_txt.join("\n")
+            },
+        )
         .replace("__QUOTE__", quote)
-        .replace("__CALL__", &format!("{} 叫 {}「{}」", ca, cb, calls.join("」「")));
-    let opts = novel::ChatOpts { think: Some(false), remote_think: Some(true), ..Default::default() };
+        .replace(
+            "__CALL__",
+            &format!("{} 叫 {}「{}」", ca, cb, calls.join("」「")),
+        );
+    let opts = novel::ChatOpts {
+        think: Some(false),
+        remote_think: Some(true),
+        ..Default::default()
+    };
     let r = novel::chat_opt(port, &q, novel::SYS_PROMPT, 220, 0.1, model, opts).ok()?;
     if r.think_only || r.text.trim().is_empty() {
         return None;
@@ -408,9 +577,15 @@ pub(super) fn infer_relation_for_call(
     let ma = s(&d, "甲").trim().to_string();
     let mb = s(&d, "乙").trim().to_string();
     let (ar, br) = if ma == ca && mb == cb {
-        (clean_role_label(&s(&d, "甲是"), ca), clean_role_label(&s(&d, "乙是"), cb))
+        (
+            clean_role_label(&s(&d, "甲是"), ca),
+            clean_role_label(&s(&d, "乙是"), cb),
+        )
     } else if ma == cb && mb == ca {
-        (clean_role_label(&s(&d, "乙是"), ca), clean_role_label(&s(&d, "甲是"), cb))
+        (
+            clean_role_label(&s(&d, "乙是"), ca),
+            clean_role_label(&s(&d, "甲是"), cb),
+        )
     } else {
         return None;
     };
@@ -422,7 +597,11 @@ pub(super) fn infer_relation_for_call(
     let vq = format!(
         "下面给人物表、已有关系，以及一条待补关系。请判断这条关系是否正确：\n- 关系词和甲乙角色必须准确，且能从人物表/已有关系/原文成立；\n- 只有通过已有关系链或原文明确成立的才判对；靠字面称呼猜的、绕远亲的判错。\n只输出 JSON {{\"对\":true/false,\"原因\":\"\"}}；若错但能改成正确的关系/角色，可加 \"关系\":\"\",\"甲是\":\"\",\"乙是\":\"\"。\n\n【人物表】\n{}\n\n【已有关系】\n{}\n\n【待补关系】\n{}({})-{}-{}({})｜原文：{}｜称呼：{} 叫 {}「{}」",
         people_desc,
-        if edges_txt.is_empty() { "（无）".to_string() } else { edges_txt.join("\n") },
+        if edges_txt.is_empty() {
+            "（无）".to_string()
+        } else {
+            edges_txt.join("\n")
+        },
         ca,
         ar,
         rel,

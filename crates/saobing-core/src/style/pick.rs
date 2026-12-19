@@ -3,7 +3,14 @@ use super::*;
 
 // ---------------------------------------------------------------- 写章选文笔（pick_for_chapter）
 
-pub(super) fn cats_model(port: u16, model: &str, plan_text: &str, require_text: &str, state_text: &str, genre: &str) -> Vec<String> {
+pub(super) fn cats_model(
+    port: u16,
+    model: &str,
+    plan_text: &str,
+    require_text: &str,
+    state_text: &str,
+    genre: &str,
+) -> Vec<String> {
     let mut prompt = String::new();
     if !genre.is_empty() {
         prompt += &format!("这本书的类型：「{genre}」。拆类目词时按这个类型该有的口径来。\n");
@@ -14,16 +21,29 @@ pub(super) fn cats_model(port: u16, model: &str, plan_text: &str, require_text: 
         require_text.chars().take(1500).collect::<String>(),
         state_text.chars().take(1500).collect::<String>()
     );
-    let Ok(r) = novel::chat(port, &prompt, "你是分类员。只输出 JSON 数组，不解释。", 160, 0.2, model) else {
+    let Ok(r) = novel::chat(
+        port,
+        &prompt,
+        "你是分类员。只输出 JSON 数组，不解释。",
+        160,
+        0.2,
+        model,
+    ) else {
         return Vec::new();
     };
-    let t0 = Regex::new(r"(?s)```(?:json)?|```").unwrap().replace_all(&r.text, "");
+    let t0 = Regex::new(r"(?s)```(?:json)?|```")
+        .unwrap()
+        .replace_all(&r.text, "");
     let t = t0.trim();
-    let (Some(i), Some(j)) = (t.find('['), t.rfind(']')) else { return Vec::new() };
+    let (Some(i), Some(j)) = (t.find('['), t.rfind(']')) else {
+        return Vec::new();
+    };
     if j <= i {
         return Vec::new();
     }
-    let Ok(Value::Array(arr)) = serde_json::from_str::<Value>(&t[i..=j]) else { return Vec::new() };
+    let Ok(Value::Array(arr)) = serde_json::from_str::<Value>(&t[i..=j]) else {
+        return Vec::new();
+    };
     let strip = Regex::new(r#"[\s「」『』《》〈〉“”‘’"']"#).unwrap();
     let mut out: Vec<String> = Vec::new();
     for x in arr {
@@ -63,7 +83,11 @@ pub(super) fn cats_tags(root: &Path, plan_text: &str, require_text: &str) -> Vec
             scored.push((s, cat));
         }
     }
-    scored.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal).then(a.1.cmp(&b.1)));
+    scored.sort_by(|a, b| {
+        b.0.partial_cmp(&a.0)
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then(a.1.cmp(&b.1))
+    });
     let mut out: Vec<String> = Vec::new();
     for (_s, cat) in scored {
         if !out.contains(&cat) {
@@ -89,7 +113,8 @@ pub(super) fn cat_match(cat: &str, c0: &str) -> bool {
     !fa.is_empty() && fa == f(b)
 }
 
-pub(super) static PICK_TAG_VEC: OnceLock<Mutex<HashMap<String, Option<Vec<f32>>>>> = OnceLock::new();
+pub(super) static PICK_TAG_VEC: OnceLock<Mutex<HashMap<String, Option<Vec<f32>>>>> =
+    OnceLock::new();
 
 pub(super) fn cat_vec_hit(cat: &str, c0: &str) -> bool {
     if !embed_alive() {
@@ -152,7 +177,11 @@ pub fn pick_for_chapter(
         if r.rest.get("fit_state").and_then(Value::as_str) == Some("存疑") {
             continue;
         }
-        let lead = r.tags.first().map(|t| t.split('·').next().unwrap_or("").trim().to_string()).unwrap_or_default();
+        let lead = r
+            .tags
+            .first()
+            .map(|t| t.split('·').next().unwrap_or("").trim().to_string())
+            .unwrap_or_default();
         if lead.is_empty() {
             continue;
         }
@@ -171,12 +200,30 @@ pub fn pick_for_chapter(
             cats_hit.insert(w);
         }
     }
-    let miss: Vec<String> = cats.iter().filter(|x| !cats_hit.contains(*x)).cloned().collect();
+    let miss: Vec<String> = cats
+        .iter()
+        .filter(|x| !cats_hit.contains(*x))
+        .cloned()
+        .collect();
     let kk: Vec<String> = kinds.map(|k| k.to_vec()).unwrap_or_default();
     let mut scene_note = "关".to_string();
     if !kk.is_empty() || rel.map(|r| !r.is_empty()).unwrap_or(false) {
-        let (kept, _d, _u, _nc, note) = scene_filter(root, &pool, if kk.is_empty() { None } else { Some(kk.as_slice()) }, rel, book);
-        scene_note = if note.is_empty() { format!("按传入的身份／关系筛：{} 段留下", kept.len()) } else { note };
+        let (kept, _d, _u, _nc, note) = scene_filter(
+            root,
+            &pool,
+            if kk.is_empty() {
+                None
+            } else {
+                Some(kk.as_slice())
+            },
+            rel,
+            book,
+        );
+        scene_note = if note.is_empty() {
+            format!("按传入的身份／关系筛：{} 段留下", kept.len())
+        } else {
+            note
+        };
         if kept.is_empty() {
             return json!({"cats": cats, "cat_src": cat_src, "pool": pool.len(), "picked": [], "block": "",
                           "report": format!("文笔参考 0 段：首标签命中 {} 段，但按传入的人物筛筛成 0 段（{scene_note}）", pool.len()),
@@ -190,35 +237,66 @@ pub fn pick_for_chapter(
                       "miss": miss});
     }
     let seed_v = seed.unwrap_or_else(|| {
-        let key = format!("{}|{}", book.unwrap_or(""), plan_text.chars().take(80).collect::<String>());
+        let key = format!(
+            "{}|{}",
+            book.unwrap_or(""),
+            plan_text.chars().take(80).collect::<String>()
+        );
         crc32_simple(key.as_bytes())
     });
     let take = n.min(pool.len());
     // 简易随机抽样：按种子生成的确定性顺序洗牌，取前 take 个（同一个种子必得同一批）
     let mut idxs: Vec<usize> = (0..pool.len()).collect();
-    let mut state_rng = if seed_v == 0 { 0x9E3779B97F4A7C15u64 } else { seed_v };
+    let mut state_rng = if seed_v == 0 {
+        0x9E3779B97F4A7C15u64
+    } else {
+        seed_v
+    };
     for i in (1..idxs.len()).rev() {
-        state_rng = state_rng.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        state_rng = state_rng
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
         let j = (state_rng >> 33) as usize % (i + 1);
         idxs.swap(i, j);
     }
-    let picked: Vec<Row> = idxs.into_iter().take(take).map(|i| pool[i].clone()).collect();
+    let picked: Vec<Row> = idxs
+        .into_iter()
+        .take(take)
+        .map(|i| pool[i].clone())
+        .collect();
     let parts: Vec<String> = picked
         .iter()
         .enumerate()
         .map(|(i, r)| ref_part(i + 1, r, &snip(&entry_text(root, r), max_chars)))
         .collect();
-    let block = if parts.is_empty() { String::new() } else { format!("{BLOCK_RULES}{}\n\n", parts.join("\n\n")) };
+    let block = if parts.is_empty() {
+        String::new()
+    } else {
+        format!("{BLOCK_RULES}{}\n\n", parts.join("\n\n"))
+    };
     let report = format!(
         "文笔参考：拆出类目 {} 个（{}{}）→ 首标签命中 {} 段 → 随机取 {} 段（每段≤{} 字）：{}（前 8 个）；人物筛：{}",
         cats.len(),
         cats.join("、"),
-        if cat_src == "tags" { "；标签兜底" } else { "" },
+        if cat_src == "tags" {
+            "；标签兜底"
+        } else {
+            ""
+        },
         pool.len(),
         picked.len(),
         max_chars.max(60),
-        picked.iter().take(8).map(|r| r.id.clone()).collect::<Vec<_>>().join("、"),
-        if !kk.is_empty() || rel.map(|r| !r.is_empty()).unwrap_or(false) { format!("开（{scene_note}）") } else { scene_note }
+        picked
+            .iter()
+            .take(8)
+            .map(|r| r.id.clone())
+            .collect::<Vec<_>>()
+            .join("、"),
+        if !kk.is_empty() || rel.map(|r| !r.is_empty()).unwrap_or(false) {
+            format!("开（{scene_note}）")
+        } else {
+            scene_note
+        }
     );
     json!({"cats": cats, "cat_src": cat_src, "pool": pool.len(), "picked": picked, "block": block, "report": report, "miss": miss, "hit_by": hit_by})
 }
@@ -228,7 +306,11 @@ pub(super) fn crc32_simple(data: &[u8]) -> u64 {
     for b in data {
         crc ^= *b as u32;
         for _ in 0..8 {
-            crc = if crc & 1 != 0 { (crc >> 1) ^ 0xEDB8_8320 } else { crc >> 1 };
+            crc = if crc & 1 != 0 {
+                (crc >> 1) ^ 0xEDB8_8320
+            } else {
+                crc >> 1
+            };
         }
     }
     (!crc) as u64

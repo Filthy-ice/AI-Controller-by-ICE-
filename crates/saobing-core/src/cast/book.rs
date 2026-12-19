@@ -6,7 +6,12 @@ use super::*;
 /// 旧版 `style_cast_book_src`：工坊这本书对应的原始 txt（novel.json 的 src；老书按「导入自 …」找）。
 pub fn book_src(novel_root: &Path, style_root: &Path, name: &str) -> Option<PathBuf> {
     let meta = novel::meta(novel_root, name);
-    let p = meta.get("src").and_then(Value::as_str).unwrap_or("").trim().to_string();
+    let p = meta
+        .get("src")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .trim()
+        .to_string();
     if !p.is_empty() {
         return Some(abspath(Path::new(&p)));
     }
@@ -14,7 +19,10 @@ pub fn book_src(novel_root: &Path, style_root: &Path, name: &str) -> Option<Path
     let re = Regex::new(r"导入自\s*([^（(\n]+)").unwrap();
     let base = re.captures(idea).map(|c| c[1].trim().to_string())?;
     let rd = std::fs::read_dir(cast_dir(style_root)).ok()?;
-    let mut names: Vec<String> = rd.flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
+    let mut names: Vec<String> = rd
+        .flatten()
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .collect();
     names.sort();
     for fn_name in names {
         if !fn_name.ends_with(".json") {
@@ -22,7 +30,13 @@ pub fn book_src(novel_root: &Path, style_root: &Path, name: &str) -> Option<Path
         }
         let cast = load_file(&cast_dir(style_root).join(&fn_name)).unwrap_or_else(|| json!({}));
         let book = s(&cast, "book");
-        if !book.is_empty() && Path::new(&book).file_name().map(|x| x.to_string_lossy().into_owned()).as_deref() == Some(base.as_str()) {
+        if !book.is_empty()
+            && Path::new(&book)
+                .file_name()
+                .map(|x| x.to_string_lossy().into_owned())
+                .as_deref()
+                == Some(base.as_str())
+        {
             return Some(PathBuf::from(book));
         }
     }
@@ -73,8 +87,14 @@ pub fn fill_sex(cast: &mut Value, state_txt: &str) -> usize {
 }
 
 /// 旧版 `novel_cast_load`：返回 (钥匙路径, 表)。没建过表＝(路径, None)。
-pub fn novel_cast_load(novel_root: &Path, style_root: &Path, name: &str) -> (Option<PathBuf>, Option<Value>) {
-    let Some(a) = anchor(novel_root, style_root, name) else { return (None, None) };
+pub fn novel_cast_load(
+    novel_root: &Path,
+    style_root: &Path,
+    name: &str,
+) -> (Option<PathBuf>, Option<Value>) {
+    let Some(a) = anchor(novel_root, style_root, name) else {
+        return (None, None);
+    };
     let mut cast = load(style_root, &a);
     if let Some(c) = cast.as_mut() {
         let d = novel::book_dir(novel_root, name);
@@ -84,16 +104,24 @@ pub fn novel_cast_load(novel_root: &Path, style_root: &Path, name: &str) -> (Opt
 }
 
 /// 旧版 `novel_cast_save`
-pub fn novel_cast_save(novel_root: &Path, style_root: &Path, name: &str, cast: &Value) -> (bool, String) {
+pub fn novel_cast_save(
+    novel_root: &Path,
+    style_root: &Path,
+    name: &str,
+    cast: &Value,
+) -> (bool, String) {
     let Some(a) = anchor(novel_root, style_root, name) else {
         return (false, format!("找不到《{name}》的目录，人物表没处放"));
     };
     match save(style_root, &a, cast) {
         Ok(_) => (
             true,
-            format!("《{name}》人物表已存：{} 人 / {} 条关系", arr(cast, "people").len(), arr(cast, "edges").len()),
+            format!(
+                "《{name}》人物表已存：{} 人 / {} 条关系",
+                arr(cast, "people").len(),
+                arr(cast, "edges").len()
+            ),
         ),
         Err(e) => (false, e),
     }
 }
-

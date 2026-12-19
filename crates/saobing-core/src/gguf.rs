@@ -90,11 +90,22 @@ impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Error::Io(p, e) => write!(f, "读不了 {}：{e}", p.display()),
-            Error::NotGguf(p, m) => write!(f, "{} 开头不是 GGUF（读到 {:?}），可能是别的格式或下载没完", p.display(), m),
+            Error::NotGguf(p, m) => write!(
+                f,
+                "{} 开头不是 GGUF（读到 {:?}），可能是别的格式或下载没完",
+                p.display(),
+                m
+            ),
             Error::TooNew(p, v) => write!(f, "{} 是 GGUF v{v}，本程序只认 v2/v3", p.display()),
             Error::Truncated(p) => write!(f, "{} 元数据区读到一半就断了：文件没下全", p.display()),
-            Error::TooManyKv(p, n) => write!(f, "{} 声明了 {n} 条元数据，超过 {MAX_KV} 条上限，不敢继续读", p.display()),
-            Error::TooLong(p, what, n) => write!(f, "{} 的{what}长度 {n} 超过上限，不敢继续读", p.display()),
+            Error::TooManyKv(p, n) => write!(
+                f,
+                "{} 声明了 {n} 条元数据，超过 {MAX_KV} 条上限，不敢继续读",
+                p.display()
+            ),
+            Error::TooLong(p, what, n) => {
+                write!(f, "{} 的{what}长度 {n} 超过上限，不敢继续读", p.display())
+            }
             Error::BadElementType(v) => write!(f, "元数据数组元素类型编号 {v} 不认识"),
         }
     }
@@ -286,7 +297,9 @@ impl Reader {
             return Err(Error::Truncated(self.path.clone()));
         }
         let mut buf = vec![0u8; n];
-        self.f.read_exact(&mut buf).map_err(|e| Error::Io(self.path.clone(), e))?;
+        self.f
+            .read_exact(&mut buf)
+            .map_err(|e| Error::Io(self.path.clone(), e))?;
         self.at += n as u64;
         Ok(buf)
     }
@@ -433,7 +446,10 @@ pub fn gguf_integrity(path: &Path) -> Integrity {
     };
     out.tensors = h.n_tensors;
     out.arch = h.architecture.clone();
-    out.file = path.file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default();
+    out.file = path
+        .file_name()
+        .map(|x| x.to_string_lossy().into_owned())
+        .unwrap_or_default();
     let lname = out.file.to_lowercase();
     out.is_mmproj = lname.contains("mmproj")
         || h.fields.iter().any(|(k, _)| k.starts_with("clip."))

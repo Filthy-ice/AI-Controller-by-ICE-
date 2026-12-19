@@ -11,8 +11,8 @@ use crate::paths::Paths;
 use crate::srv::{http_get, http_post};
 use serde::Serialize;
 use serde_json::json;
-use std::path::Path;
 use std::fs::OpenOptions;
+use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
@@ -41,7 +41,10 @@ pub fn state(p: &Paths) -> State {
 }
 
 fn state_port(port: u16, p: &Paths) -> State {
-    let mut out = State { url: format!("http://127.0.0.1:{port}"), ..State::default() };
+    let mut out = State {
+        url: format!("http://127.0.0.1:{port}"),
+        ..State::default()
+    };
     // 旧版 comfy_detail 用 /queue 判活；顺带把队列长度也读出来。
     if let Ok((200, body)) = http_get(port, "/queue", 1200) {
         out.alive = true;
@@ -49,7 +52,10 @@ fn state_port(port: u16, p: &Paths) -> State {
             // ComfyUI 实际键名是 queue_running／queue_pending；旧版读的是 running／pending，
             // 永远读不到（界面一直显示 0）。两个都认，旧键名留着以防它又改回去。
             let count = |a: &str, b: &str| {
-                v[a].as_array().map(|x| x.len()).or_else(|| v[b].as_array().map(|x| x.len())).unwrap_or(0)
+                v[a].as_array()
+                    .map(|x| x.len())
+                    .or_else(|| v[b].as_array().map(|x| x.len()))
+                    .unwrap_or(0)
             };
             out.running = count("queue_running", "running");
             out.pending = count("queue_pending", "pending");
@@ -76,14 +82,25 @@ pub fn pid_of(p: &Paths) -> (Option<u32>, String) {
         return (Some(pid), String::new());
     }
     let file = p.home.join("comfy.pid");
-    let Ok(raw) = std::fs::read_to_string(&file) else { return (None, String::new()) };
+    let Ok(raw) = std::fs::read_to_string(&file) else {
+        return (None, String::new());
+    };
     let t = raw.trim();
     match t.parse::<u32>() {
         Ok(pid) => {
             if !crate::srv::pid_alive(pid) {
-                (None, format!("{} 里的进程 {pid} 已经不在跑了。", file.display()))
+                (
+                    None,
+                    format!("{} 里的进程 {pid} 已经不在跑了。", file.display()),
+                )
             } else {
-                (None, format!("{} 里的进程号 {pid} 已经不是 ComfyUI（号可能被别的程序复用了），不敢停它。", file.display()))
+                (
+                    None,
+                    format!(
+                        "{} 里的进程号 {pid} 已经不是 ComfyUI（号可能被别的程序复用了），不敢停它。",
+                        file.display()
+                    ),
+                )
             }
         }
         Err(_) => (None, format!("{} 里不是进程号：{}", file.display(), t)),
@@ -100,7 +117,9 @@ pub enum Verify {
 
 #[cfg(target_os = "linux")]
 fn verify(pid: u32, root: &Path) -> Verify {
-    let Ok(raw) = std::fs::read(format!("/proc/{pid}/cmdline")) else { return Verify::Gone };
+    let Ok(raw) = std::fs::read(format!("/proc/{pid}/cmdline")) else {
+        return Verify::Gone;
+    };
     let cl = String::from_utf8_lossy(&raw).replace('\0', " ");
     // comfy-start.sh 用 ./venv/bin/python main.py 启动，光看 cmdline 认不出 ComfyUI，再核对 cwd。
     if !cl.contains("main.py") {
@@ -111,7 +130,11 @@ fn verify(pid: u32, root: &Path) -> Verify {
     }
     match std::fs::read_link(format!("/proc/{pid}/cwd")) {
         Ok(cwd) => {
-            if cwd.canonicalize().ok() == root.canonicalize().ok() { Verify::Yes } else { Verify::No }
+            if cwd.canonicalize().ok() == root.canonicalize().ok() {
+                Verify::Yes
+            } else {
+                Verify::No
+            }
         }
         Err(_) => Verify::Gone,
     }
@@ -138,11 +161,20 @@ pub fn start(p: &Paths) -> Result<String, String> {
             .write(true)
             .open(&log_path)
             .map_err(|e| format!("打开 {} 失败：{e}", log_path.display()))?;
-        let log2 = log.try_clone().map_err(|e| format!("复制日志句柄失败：{e}"))?;
+        let log2 = log
+            .try_clone()
+            .map_err(|e| format!("复制日志句柄失败：{e}"))?;
         let mut child = Command::new("setsid")
             .arg(&py)
             .arg("main.py")
-            .args(["--listen", "127.0.0.1", "--port", "8188", "--vram-headroom", "0.5"])
+            .args([
+                "--listen",
+                "127.0.0.1",
+                "--port",
+                "8188",
+                "--vram-headroom",
+                "0.5",
+            ])
             .current_dir(&comfy_dir)
             .stdin(Stdio::null())
             .stdout(Stdio::from(log))
@@ -159,20 +191,28 @@ pub fn start(p: &Paths) -> Result<String, String> {
                 let tail = log_tail(p, 400);
                 return Err(format!(
                     "ComfyUI 没起来（退出码 {}）。ComfyUI 日志末尾：{tail}",
-                    st.code().map(|c| c.to_string()).unwrap_or_else(|| "被信号结束".into())
+                    st.code()
+                        .map(|c| c.to_string())
+                        .unwrap_or_else(|| "被信号结束".into())
                 ));
             }
             if t0.elapsed() > Duration::from_secs(START_TIMEOUT_SECS) {
                 let _ = child.kill();
                 let tail = log_tail(p, 400);
-                return Err(format!("ComfyUI 跑了 {START_TIMEOUT_SECS} 秒还没就绪，已停掉它。ComfyUI 日志末尾：{tail}"));
+                return Err(format!(
+                    "ComfyUI 跑了 {START_TIMEOUT_SECS} 秒还没就绪，已停掉它。ComfyUI 日志末尾：{tail}"
+                ));
             }
             std::thread::sleep(Duration::from_millis(300));
         }
     }
     let script = p.home.join("comfy-start.sh");
     if !script.is_file() {
-        return Err(format!("找不到 {}，也没找到 {}/venv/bin/python + main.py，没法启动 ComfyUI", script.display(), comfy_dir.display()));
+        return Err(format!(
+            "找不到 {}，也没找到 {}/venv/bin/python + main.py，没法启动 ComfyUI",
+            script.display(),
+            comfy_dir.display()
+        ));
     }
     let mut child = Command::new("bash")
         .arg(&script)
@@ -195,7 +235,9 @@ pub fn start(p: &Paths) -> Result<String, String> {
         }
         std::thread::sleep(Duration::from_millis(200));
     }
-    let out = child.wait_with_output().map_err(|e| format!("收 {} 的输出失败：{e}", script.display()))?;
+    let out = child
+        .wait_with_output()
+        .map_err(|e| format!("收 {} 的输出失败：{e}", script.display()))?;
     let mut text = String::from_utf8_lossy(&out.stdout).trim().to_string();
     let err = String::from_utf8_lossy(&out.stderr);
     if !err.trim().is_empty() {
@@ -210,18 +252,29 @@ pub fn start(p: &Paths) -> Result<String, String> {
     }
     let tail = log_tail(p, 400);
     if timed_out {
-        return Err(format!("{} 跑了 {START_TIMEOUT_SECS} 秒还没结束，已停掉它。ComfyUI 日志末尾：{tail}", script.display()));
+        return Err(format!(
+            "{} 跑了 {START_TIMEOUT_SECS} 秒还没结束，已停掉它。ComfyUI 日志末尾：{tail}",
+            script.display()
+        ));
     }
     Err(format!(
         "ComfyUI 没起来（退出码 {}）。脚本说：{}｜ComfyUI 日志末尾：{tail}",
-        out.status.code().map(|c| c.to_string()).unwrap_or_else(|| "被信号结束".into()),
+        out.status
+            .code()
+            .map(|c| c.to_string())
+            .unwrap_or_else(|| "被信号结束".into()),
         if text.is_empty() { "无输出" } else { &text }
     ))
 }
 
 /// 释放显存：只卸载模型、清缓存，不关进程。
 pub fn free() -> Result<String, String> {
-    match http_post(PORT, "/free", &json!({"unload_models": true, "empty_cache": true}), 40_000) {
+    match http_post(
+        PORT,
+        "/free",
+        &json!({"unload_models": true, "empty_cache": true}),
+        40_000,
+    ) {
         Ok((200, _)) => Ok("ComfyUI 模型已卸载，显存缓存已清空".into()),
         Ok((code, body)) => Err(format!("/free 回 {code}：{}", first_line(&body))),
         Err(e) => Err(format!("释放失败：ComfyUI 没在跑（{e}）")),
@@ -246,7 +299,11 @@ pub fn close(p: &Paths) -> Result<String, String> {
             Err(e) => failed.push(format!("{path} 调不通：{e}")),
         }
     }
-    let did = if done.is_empty() { "一个都没成功".to_string() } else { done.join("、") };
+    let did = if done.is_empty() {
+        "一个都没成功".to_string()
+    } else {
+        done.join("、")
+    };
     let (pid, note) = pid_of(p);
     let Some(pid) = pid else {
         return Err(format!(
@@ -269,14 +326,22 @@ pub fn close(p: &Paths) -> Result<String, String> {
     if state(p).alive {
         return Err(format!(
             "ComfyUI 收到停止信号但仍在响应，请看 ComfyUI 日志。已做：{did}{}",
-            if failed.is_empty() { String::new() } else { format!("；没成功：{}", failed.join("；")) }
+            if failed.is_empty() {
+                String::new()
+            } else {
+                format!("；没成功：{}", failed.join("；"))
+            }
         ));
     }
     let _ = std::fs::remove_file(p.home.join("comfy.pid"));
     let tail = log_tail(p, 200);
     Ok(format!(
         "ComfyUI 已关闭（已做：{did}；显存已清理）{}",
-        if failed.is_empty() { String::new() } else { format!("；没成功：{}（日志末尾：{tail}）", failed.join("；")) }
+        if failed.is_empty() {
+            String::new()
+        } else {
+            format!("；没成功：{}（日志末尾：{tail}）", failed.join("；"))
+        }
     ))
 }
 
@@ -302,7 +367,13 @@ fn open_url(url: &str) -> Result<(), String> {
 
 #[cfg(target_os = "macos")]
 fn open_url(url: &str) -> Result<(), String> {
-    Command::new("open").arg(url).stdout(Stdio::null()).stderr(Stdio::null()).spawn().map(|_| ()).map_err(|e| format!("起 open 失败：{e}"))
+    Command::new("open")
+        .arg(url)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| format!("起 open 失败：{e}"))
 }
 
 #[cfg(target_os = "windows")]
@@ -322,7 +393,13 @@ fn signal_term(pid: u32) -> Result<(), String> {
         .args(["-TERM", &pid.to_string()])
         .status()
         .map_err(|e| format!("发 TERM 给 {pid} 失败：{e}"))
-        .and_then(|s| if s.success() { Ok(()) } else { Err(format!("kill -TERM {pid} 退出码 {:?}", s.code())) })
+        .and_then(|s| {
+            if s.success() {
+                Ok(())
+            } else {
+                Err(format!("kill -TERM {pid} 退出码 {:?}", s.code()))
+            }
+        })
 }
 
 #[cfg(not(target_os = "linux"))]
@@ -337,7 +414,11 @@ pub fn log_tail(p: &Paths, max_chars: usize) -> String {
     let chars: Vec<char> = text.chars().collect();
     let start = chars.len().saturating_sub(max_chars);
     let t: String = chars[start..].iter().collect();
-    if t.trim().is_empty() { "无".into() } else { t.trim().replace('\n', "⏎") }
+    if t.trim().is_empty() {
+        "无".into()
+    } else {
+        t.trim().replace('\n', "⏎")
+    }
 }
 
 fn first_line(s: &str) -> String {
@@ -348,18 +429,90 @@ fn first_line(s: &str) -> String {
 /// 旧界面（llama-gui.py）写死的 ComfyUI 底模目录：任务、名字、相对 models 的路径、类型、说明。
 /// 这里照搬同一张表，只列盘上真有的文件（与旧版 comfy_catalog_refresh 一致）。
 pub const CATALOG: &[(&str, &str, &str, &str, &str)] = &[
-    ("文生图", "Qwen-Image 2.1 Turbo", "diffusion_models/qwen_image_2.1-Turbo-Q6_K.gguf", "有审核", "当前默认；官方 Qwen3-VL-8B 编码器，本地无平台过滤器"),
-    ("图生图", "Qwen-Image 2.1 Turbo", "diffusion_models/qwen_image_2.1-Turbo-Q6_K.gguf", "有审核", "8 步 Turbo，适合保内容/文字/亚洲脸"),
-    ("文生图", "Qwen-Image 2512", "diffusion_models/qwen-image-2512-Q3_K_M.gguf", "有审核", "上一代 20B；本地 Q3，需配 2512 的编码器/VAE"),
-    ("图生图", "Qwen-Image 2512", "diffusion_models/qwen-image-2512-Q3_K_M.gguf", "有审核", "上一代 20B；比 2.1 慢，细节上限更高"),
-    ("文生图", "Flux.2 Klein 9B", "diffusion_models/flux-2-klein-base-9b-Q6_K.gguf", "无审核", "需加载 Flux-Klein-NSFW-v2 LoRA；风格偏西方"),
-    ("图生图", "Flux.2 Klein 9B", "diffusion_models/flux-2-klein-base-9b-Q6_K.gguf", "无审核", "需加载 Flux-Klein-NSFW-v2 LoRA；图生图工作流已跑通"),
-    ("文生图", "CyberRealisticPony V18", "checkpoints/CyberRealisticPony_V18.0_F16.safetensors", "无审核", "NSFW 写实 SDXL/Pony；配 3D LoRA 0.2–0.35"),
-    ("图生图", "CyberRealisticPony V18", "checkpoints/CyberRealisticPony_V18.0_F16.safetensors", "无审核", "NSFW 写实 SDXL/Pony；东亚脸需提示词拉"),
-    ("文生视频", "WAN 2.2 TI2V 5B Anime", "diffusion_models/wan2.2-ti2v-5b-anime-3.0Pro.safetensors", "无审核", "Wan 图/文生视频；safetensors 走 UNETLoader"),
-    ("图生视频", "WAN 2.2 TI2V 5B Anime", "diffusion_models/wan2.2-ti2v-5b-anime-3.0Pro.safetensors", "无审核", "Wan 图/文生视频；safetensors 走 UNETLoader"),
-    ("图生视频", "MiniMax H3 FL2VA", "diffusion_models/minimax_h3_fl2va_pruned-Q4_K.gguf", "无审核", "首尾帧/参考帧转视频，GGUF 走 HyperFlowLoader"),
-    ("图生视频", "MiniMax H3 Ref2VA 14B", "diffusion_models/minimax_h3_ref2va_hyperflow_flash_14b-Q4_K_M.gguf", "无审核", "参考图转视频，GGUF 走 HyperFlowLoader"),
+    (
+        "文生图",
+        "Qwen-Image 2.1 Turbo",
+        "diffusion_models/qwen_image_2.1-Turbo-Q6_K.gguf",
+        "有审核",
+        "当前默认；官方 Qwen3-VL-8B 编码器，本地无平台过滤器",
+    ),
+    (
+        "图生图",
+        "Qwen-Image 2.1 Turbo",
+        "diffusion_models/qwen_image_2.1-Turbo-Q6_K.gguf",
+        "有审核",
+        "8 步 Turbo，适合保内容/文字/亚洲脸",
+    ),
+    (
+        "文生图",
+        "Qwen-Image 2512",
+        "diffusion_models/qwen-image-2512-Q3_K_M.gguf",
+        "有审核",
+        "上一代 20B；本地 Q3，需配 2512 的编码器/VAE",
+    ),
+    (
+        "图生图",
+        "Qwen-Image 2512",
+        "diffusion_models/qwen-image-2512-Q3_K_M.gguf",
+        "有审核",
+        "上一代 20B；比 2.1 慢，细节上限更高",
+    ),
+    (
+        "文生图",
+        "Flux.2 Klein 9B",
+        "diffusion_models/flux-2-klein-base-9b-Q6_K.gguf",
+        "无审核",
+        "需加载 Flux-Klein-NSFW-v2 LoRA；风格偏西方",
+    ),
+    (
+        "图生图",
+        "Flux.2 Klein 9B",
+        "diffusion_models/flux-2-klein-base-9b-Q6_K.gguf",
+        "无审核",
+        "需加载 Flux-Klein-NSFW-v2 LoRA；图生图工作流已跑通",
+    ),
+    (
+        "文生图",
+        "CyberRealisticPony V18",
+        "checkpoints/CyberRealisticPony_V18.0_F16.safetensors",
+        "无审核",
+        "NSFW 写实 SDXL/Pony；配 3D LoRA 0.2–0.35",
+    ),
+    (
+        "图生图",
+        "CyberRealisticPony V18",
+        "checkpoints/CyberRealisticPony_V18.0_F16.safetensors",
+        "无审核",
+        "NSFW 写实 SDXL/Pony；东亚脸需提示词拉",
+    ),
+    (
+        "文生视频",
+        "WAN 2.2 TI2V 5B Anime",
+        "diffusion_models/wan2.2-ti2v-5b-anime-3.0Pro.safetensors",
+        "无审核",
+        "Wan 图/文生视频；safetensors 走 UNETLoader",
+    ),
+    (
+        "图生视频",
+        "WAN 2.2 TI2V 5B Anime",
+        "diffusion_models/wan2.2-ti2v-5b-anime-3.0Pro.safetensors",
+        "无审核",
+        "Wan 图/文生视频；safetensors 走 UNETLoader",
+    ),
+    (
+        "图生视频",
+        "MiniMax H3 FL2VA",
+        "diffusion_models/minimax_h3_fl2va_pruned-Q4_K.gguf",
+        "无审核",
+        "首尾帧/参考帧转视频，GGUF 走 HyperFlowLoader",
+    ),
+    (
+        "图生视频",
+        "MiniMax H3 Ref2VA 14B",
+        "diffusion_models/minimax_h3_ref2va_hyperflow_flash_14b-Q4_K_M.gguf",
+        "无审核",
+        "参考图转视频，GGUF 走 HyperFlowLoader",
+    ),
 ];
 pub const TASK_ORDER: &[&str] = &["文生图", "图生图", "文生视频", "图生视频"];
 pub const TYPE_ORDER: &[&str] = &["无审核", "有审核"];
@@ -446,7 +599,11 @@ mod tests {
     fn pid文件里的号是别的进程就拒_绝不误杀() {
         let p = tmp_paths("otherpid");
         // 本测试进程自己一定是活的，但 cmdline 里没有 main.py。
-        std::fs::write(p.home.join("comfy.pid"), format!("{}\n", std::process::id())).unwrap();
+        std::fs::write(
+            p.home.join("comfy.pid"),
+            format!("{}\n", std::process::id()),
+        )
+        .unwrap();
         let (pid, note) = pid_of(&p);
         assert!(pid.is_none());
         assert!(note.contains("已经不是 ComfyUI"), "{note}");
@@ -458,7 +615,10 @@ mod tests {
         std::fs::write(p.home.join("comfy.pid"), "999999\n").unwrap();
         let (pid, note) = pid_of(&p);
         assert!(pid.is_none());
-        assert!(note.contains("已经不在跑了") || note.contains("已经不是 ComfyUI"), "{note}");
+        assert!(
+            note.contains("已经不在跑了") || note.contains("已经不是 ComfyUI"),
+            "{note}"
+        );
     }
 
     #[test]

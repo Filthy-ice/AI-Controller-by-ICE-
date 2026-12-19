@@ -22,7 +22,10 @@ pub(super) fn model_add(p: &Value) -> Value {
     let same = std::fs::canonicalize(&src).ok() == std::fs::canonicalize(&dst).ok();
     if !same {
         if dst.exists() {
-            return fail(format!("模型目录里已经有同名文件 {}，先挪走或改名", chk.file));
+            return fail(format!(
+                "模型目录里已经有同名文件 {}，先挪走或改名",
+                chk.file
+            ));
         }
         if let Err(e) = std::fs::copy(&src, &dst) {
             return fail(format!("复制失败：{e}"));
@@ -45,7 +48,9 @@ pub(super) fn engine_label_of(k: &str) -> &'static str {
 
 pub(super) fn engine_avail(paths: &Paths, k: &str) -> bool {
     match k {
-        "llama" => srv::llama_bin_at(&paths.home).join("llama-server").is_file(),
+        "llama" => srv::llama_bin_at(&paths.home)
+            .join("llama-server")
+            .is_file(),
         "basalt" => {
             let b = srv::basalt_bin_at(&paths.home);
             !b.is_empty() && Path::new(&b).is_file()
@@ -73,11 +78,19 @@ pub(super) fn model_engine_set(p: &Value) -> Value {
     }
     let path = paths.prefs();
     let mut obj = prefs_obj(&paths);
-    let mut me = obj.get("model_engine").and_then(|v| v.as_object()).cloned().unwrap_or_default();
+    let mut me = obj
+        .get("model_engine")
+        .and_then(|v| v.as_object())
+        .cloned()
+        .unwrap_or_default();
     me.insert(model_id.clone(), json!(engine));
     obj.insert("model_engine".into(), Value::Object(me));
     match store::write_json(&path, &Value::Object(obj)) {
-        Ok(_) => ok(format!("{} 的引擎已设为 {}（已记住，下次沿用）", model_id, engine_label_of(&engine))),
+        Ok(_) => ok(format!(
+            "{} 的引擎已设为 {}（已记住，下次沿用）",
+            model_id,
+            engine_label_of(&engine)
+        )),
         Err(e) => fail(e),
     }
 }
@@ -96,11 +109,18 @@ pub(super) fn autostart_cfg_engine(cfg: &Value, path: &str) -> String {
 /// 其他「随软件启动」模型（尚未在跑的那些）计划占用的显存合计（MiB），排除同一路径。
 pub(super) fn autostart_reserved_vram(paths: &Paths, exclude_path: &str) -> u64 {
     let obj = prefs_obj(paths);
-    let entries = obj.get("autostart_models").and_then(|v| v.as_object()).cloned().unwrap_or_default();
+    let entries = obj
+        .get("autostart_models")
+        .and_then(|v| v.as_object())
+        .cloned()
+        .unwrap_or_default();
     if entries.is_empty() {
         return 0;
     }
-    let cache = store::load_prefs(&paths.prefs()).0.kv_cache.unwrap_or_else(|| "f16".into());
+    let cache = store::load_prefs(&paths.prefs())
+        .0
+        .kv_cache
+        .unwrap_or_else(|| "f16".into());
     let svcs = srv::server_status(paths);
     let mut sum = 0u64;
     for (mid, cfg) in entries {
@@ -108,7 +128,10 @@ pub(super) fn autostart_reserved_vram(paths: &Paths, exclude_path: &str) -> u64 
         if path.is_empty() || path == exclude_path || !Path::new(&path).is_file() {
             continue;
         }
-        if svcs.iter().any(|s| s.rec.path == path && s.rec.port == cfg["port"].as_u64().unwrap_or(0) as u16) {
+        if svcs
+            .iter()
+            .any(|s| s.rec.path == path && s.rec.port == cfg["port"].as_u64().unwrap_or(0) as u16)
+        {
             continue;
         }
         if svcs.iter().any(|s| s.rec.path == path) {
@@ -124,8 +147,16 @@ pub(super) fn autostart_reserved_vram(paths: &Paths, exclude_path: &str) -> u64 
 }
 
 /// 单独一个（路径,端口,ctx,引擎）现在能不能启动：算上其他随软件启动模型的显存预留。
-pub(super) fn autostart_fit(paths: &Paths, path: &str, engine: &str, ctx: u64) -> (bool, u64, u64, String) {
-    let cache = store::load_prefs(&paths.prefs()).0.kv_cache.unwrap_or_else(|| "f16".into());
+pub(super) fn autostart_fit(
+    paths: &Paths,
+    path: &str,
+    engine: &str,
+    ctx: u64,
+) -> (bool, u64, u64, String) {
+    let cache = store::load_prefs(&paths.prefs())
+        .0
+        .kv_cache
+        .unwrap_or_else(|| "f16".into());
     let eng = autostart_cfg_engine(&json!({"engine": engine}), path);
     let fe = srv::engine_feasible(paths, &eng, Path::new(path), ctx, &cache, None, 4096);
     let reserved = autostart_reserved_vram(paths, path);
@@ -151,7 +182,11 @@ pub(super) fn model_autostart_set(p: &Value) -> Value {
     let enabled = p["enabled"].as_bool().unwrap_or(false);
     let path = paths.prefs();
     let mut obj = prefs_obj(&paths);
-    let mut me = obj.get("autostart_models").and_then(|v| v.as_object()).cloned().unwrap_or_default();
+    let mut me = obj
+        .get("autostart_models")
+        .and_then(|v| v.as_object())
+        .cloned()
+        .unwrap_or_default();
     if enabled {
         let mpath = p["path"].as_str().unwrap_or("").trim().to_string();
         if mpath.is_empty() {
@@ -160,19 +195,31 @@ pub(super) fn model_autostart_set(p: &Value) -> Value {
         let mport = p["port"].as_u64().unwrap_or(0);
         let mctx = p["ctx"].as_u64().unwrap_or(8192);
         let mengine = p["engine"].as_str().unwrap_or("llama");
-        let running_self = srv::server_status(&paths).iter().any(|r| r.rec.path == mpath);
+        let running_self = srv::server_status(&paths)
+            .iter()
+            .any(|r| r.rec.path == mpath);
         if !running_self {
             let (ok, need, reserved, why) = autostart_fit(&paths, &mpath, mengine, mctx);
             if !ok {
-                return fail(format!("不能设为随软件启动：{why}（需 {} MiB / 预留 {} MiB）", need, reserved));
+                return fail(format!(
+                    "不能设为随软件启动：{why}（需 {} MiB / 预留 {} MiB）",
+                    need, reserved
+                ));
             }
         } else if !mpath.is_empty() {
             // 正在跑也要检查跟其他随软件启动预留的冲突（只算别人）
             let reserved = autostart_reserved_vram(&paths, &mpath);
-            let cache = store::load_prefs(&paths.prefs()).0.kv_cache.unwrap_or_else(|| "f16".into());
+            let cache = store::load_prefs(&paths.prefs())
+                .0
+                .kv_cache
+                .unwrap_or_else(|| "f16".into());
             let eng = autostart_cfg_engine(&json!({"engine": mengine}), &mpath);
-            let fe = srv::engine_feasible(&paths, &eng, Path::new(&mpath), mctx, &cache, None, 4096);
-            if reserved > 0 && fe.vram_mib.saturating_add(reserved) + 700 > srv::gpu_free_mib().saturating_add(fe.vram_mib) {
+            let fe =
+                srv::engine_feasible(&paths, &eng, Path::new(&mpath), mctx, &cache, None, 4096);
+            if reserved > 0
+                && fe.vram_mib.saturating_add(reserved) + 700
+                    > srv::gpu_free_mib().saturating_add(fe.vram_mib)
+            {
                 // 允许已运行着的模型保留自启（它占的显存本来就在 free 之外计过）
             }
         }
@@ -223,13 +270,32 @@ pub(super) fn autostart_launch(entries: serde_json::Map<String, Value>) -> Value
         };
         let rows = srv::server_status(&paths);
         if rows.iter().any(|r| r.rec.port == port) {
-            free_rem = free_rem.saturating_sub(srv::engine_feasible(&paths, &autostart_cfg_engine(&cfg, &path), Path::new(&path), ctx, &cache, None, 4096).vram_mib);
+            free_rem = free_rem.saturating_sub(
+                srv::engine_feasible(
+                    &paths,
+                    &autostart_cfg_engine(&cfg, &path),
+                    Path::new(&path),
+                    ctx,
+                    &cache,
+                    None,
+                    4096,
+                )
+                .vram_mib,
+            );
             println!("[autostart] {model_id} :{port} 已在运行，跳过");
             continue;
         }
         // 启动前先按显存预算判断：扣掉前面已经排上的随软件启动模型后还装不装得下
         let eng_for_fit = autostart_cfg_engine(&cfg, &path);
-        let fe = srv::engine_feasible(&paths, &eng_for_fit, Path::new(&path), ctx, &cache, None, 4096);
+        let fe = srv::engine_feasible(
+            &paths,
+            &eng_for_fit,
+            Path::new(&path),
+            ctx,
+            &cache,
+            None,
+            4096,
+        );
         if fe.ok && fe.vram_mib + 700 > free_rem {
             let msg = format!(
                 "[autostart] {model_id} :{port} 跳过：显存不够（需约 {} MiB，扣掉其他随软件启动模型后可用 {} MiB）",
@@ -269,7 +335,11 @@ pub(super) fn autostart_launch(entries: serde_json::Map<String, Value>) -> Value
 pub(super) fn autostart_run() -> Value {
     let paths = Paths::detect();
     let obj = prefs_obj(&paths);
-    let entries = obj.get("autostart_models").and_then(|v| v.as_object()).cloned().unwrap_or_default();
+    let entries = obj
+        .get("autostart_models")
+        .and_then(|v| v.as_object())
+        .cloned()
+        .unwrap_or_default();
     if entries.is_empty() {
         return ok("没有设置随软件启动的模型");
     }
@@ -289,7 +359,12 @@ pub(super) fn engines_view() -> Value {
     let kb = srv::kobold_state_at(home);
     let st = srv::strata_state_at(home);
     let strata_bin = srv::strata_bin_at(home);
-    let file_mib = |p: &Path| std::fs::metadata(p).map(|m| m.len() as f64 / 1048576.0).unwrap_or(0.0).round() as u64;
+    let file_mib = |p: &Path| {
+        std::fs::metadata(p)
+            .map(|m| m.len() as f64 / 1048576.0)
+            .unwrap_or(0.0)
+            .round() as u64
+    };
     let basalt_ver = Path::new(&basalt_bin)
         .parent()
         .and_then(|p| p.parent())
@@ -363,26 +438,39 @@ pub(super) fn engine_check(p: &Value) -> Value {
         "llama" => {
             let ver = install::llama_ver();
             match install::resolve_asset(&ver) {
-                Ok((asset, url)) => ok(format!("llama.cpp 目标版本 {} 的发布包可用：{}
+                Ok((asset, url)) => ok(format!(
+                    "llama.cpp 目标版本 {} 的发布包可用：{}
 下载源：{}
-点「安装/升级」会自动下载安装", ver, asset, url)),
+点「安装/升级」会自动下载安装",
+                    ver, asset, url
+                )),
                 Err(e) => fail(format!("检查 llama.cpp 更新失败：{e}")),
             }
         }
         "basalt" => {
             let bin = srv::basalt_bin_at(&paths.home);
             if bin.is_empty() || !Path::new(&bin).is_file() {
-                ok("Basalt 未安装（没找到可执行文件）；没有自动下载源，请按安装向导说明放到默认位置后重新检测")
+                ok(
+                    "Basalt 未安装（没找到可执行文件）；没有自动下载源，请按安装向导说明放到默认位置后重新检测",
+                )
             } else {
-                ok(format!("Basalt 已安装：{}
-这个引擎没有自动更新源，需要时手动替换可执行文件", bin))
+                ok(format!(
+                    "Basalt 已安装：{}
+这个引擎没有自动更新源，需要时手动替换可执行文件",
+                    bin
+                ))
             }
         }
         "kobold" => {
             let st = srv::kobold_state_at(&paths.home);
             if st.installed {
-                ok(format!("KoboldCpp {}（{}）已安装：{}
-这个引擎没有自动更新源，需要时手动替换安装目录", st.ver, if st.cuda { "CUDA" } else { "CPU" }, st.py))
+                ok(format!(
+                    "KoboldCpp {}（{}）已安装：{}
+这个引擎没有自动更新源，需要时手动替换安装目录",
+                    st.ver,
+                    if st.cuda { "CUDA" } else { "CPU" },
+                    st.py
+                ))
             } else {
                 ok("KoboldCpp 未安装（需要 koboldcpp.py 和所需动态库）；没有自动下载源")
             }
@@ -391,8 +479,12 @@ pub(super) fn engine_check(p: &Value) -> Value {
             let bin = srv::strata_bin_at(&paths.home);
             let st = srv::strata_state_at(&paths.home);
             if bin.is_file() {
-                ok(format!("Strata {} 已安装：{}
-这个引擎没有自动更新源，需要时手动替换可执行文件", st.ver, bin.display()))
+                ok(format!(
+                    "Strata {} 已安装：{}
+这个引擎没有自动更新源，需要时手动替换可执行文件",
+                    st.ver,
+                    bin.display()
+                ))
             } else {
                 ok("Strata 未安装（没找到可执行文件）；没有自动下载源")
             }
@@ -422,9 +514,16 @@ pub(super) fn engine_remove(p: &Value) -> Value {
             let bp = PathBuf::from(&b);
             // ~/tools/basalt-vX/bin/basalt → 整个 basalt-vX 目录
             if bp.file_name().map(|x| x == "basalt").unwrap_or(false)
-                && bp.parent().and_then(|p| p.file_name()).map(|x| x == "bin").unwrap_or(false)
+                && bp
+                    .parent()
+                    .and_then(|p| p.file_name())
+                    .map(|x| x == "bin")
+                    .unwrap_or(false)
             {
-                bp.parent().and_then(|p| p.parent()).map(|p| p.to_path_buf()).unwrap_or(bp)
+                bp.parent()
+                    .and_then(|p| p.parent())
+                    .map(|p| p.to_path_buf())
+                    .unwrap_or(bp)
             } else {
                 bp
             }
@@ -434,21 +533,37 @@ pub(super) fn engine_remove(p: &Value) -> Value {
             if !kb.installed {
                 return fail("KoboldCpp 没装，没什么可删");
             }
-            PathBuf::from(&kb.py).parent().map(|p| p.to_path_buf()).unwrap_or_else(|| PathBuf::from(&kb.py))
+            PathBuf::from(&kb.py)
+                .parent()
+                .map(|p| p.to_path_buf())
+                .unwrap_or_else(|| PathBuf::from(&kb.py))
         }
         _ => return fail("不认识的引擎"),
     };
     if !target.exists() {
         return fail(format!("找不到 {}", target.display()));
     }
-    let ts = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    let ts = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
     let trash = paths.data_dir.join("回收站").join("引擎");
     if let Err(e) = std::fs::create_dir_all(&trash) {
         return fail(format!("建回收站失败：{e}"));
     }
-    let dst = trash.join(format!("{ts}-{key}-{}", target.file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default()));
+    let dst = trash.join(format!(
+        "{ts}-{key}-{}",
+        target
+            .file_name()
+            .map(|x| x.to_string_lossy().into_owned())
+            .unwrap_or_default()
+    ));
     match std::fs::rename(&target, &dst) {
-        Ok(_) => ok(format!("已把 {} 挪进回收站：{}（可手动还原）", target.display(), dst.display())),
+        Ok(_) => ok(format!(
+            "已把 {} 挪进回收站：{}（可手动还原）",
+            target.display(),
+            dst.display()
+        )),
         Err(e) => fail(format!("挪进回收站失败（没有动原文件）：{e}")),
     }
 }
@@ -471,7 +586,11 @@ pub(super) fn locks_map(paths: &Paths) -> serde_json::Map<String, Value> {
 
 /// 返回 (端口锁?, 锁的端口, ctx 锁?, 锁的 ctx)。显式没写过这条时，
 /// Qwen4-35B-A3B/A4B 各档（gguf/strata/basalt）默认锁端口 8083。
-pub(super) fn lock_of(paths: &Paths, model_id: &str, file_key: &str) -> (bool, Option<u64>, bool, Option<u64>) {
+pub(super) fn lock_of(
+    paths: &Paths,
+    model_id: &str,
+    file_key: &str,
+) -> (bool, Option<u64>, bool, Option<u64>) {
     let locks = locks_map(paths);
     if let Some(o) = locks
         .get(model_id)
@@ -527,11 +646,21 @@ pub(super) fn model_lock_set(p: &Value) -> Value {
         .and_then(|t| serde_json::from_str::<Value>(&t).ok())
         .and_then(|v| v.as_object().cloned())
         .unwrap_or_default();
-    let mut locks = obj.get("model_locks").and_then(|v| v.as_object()).cloned().unwrap_or_default();
-    let mut ent = locks.get(&file).and_then(|v| v.as_object()).cloned().unwrap_or_default();
+    let mut locks = obj
+        .get("model_locks")
+        .and_then(|v| v.as_object())
+        .cloned()
+        .unwrap_or_default();
+    let mut ent = locks
+        .get(&file)
+        .and_then(|v| v.as_object())
+        .cloned()
+        .unwrap_or_default();
     let label = if kind == "port" { "端口" } else { "ctx" };
     if locked {
-        let Some(v) = p["value"].as_u64() else { return fail("缺少锁定值") };
+        let Some(v) = p["value"].as_u64() else {
+            return fail("缺少锁定值");
+        };
         if kind == "port" && !(1..=65535).contains(&v) {
             return fail("端口得在 1–65535");
         }
@@ -555,4 +684,3 @@ pub(super) fn model_lock_set(p: &Value) -> Value {
         }
     }
 }
-

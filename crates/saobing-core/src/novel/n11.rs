@@ -2,9 +2,9 @@
 use super::*;
 use crate::cast as cast_mod;
 use crate::style as style_mod;
-use serde_json::{json, Value};
-use std::collections::{BTreeMap, HashMap, HashSet};
 use regex::Regex;
+use serde_json::{Value, json};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 // ---------------------------------------------------------------- 本片常量（旧版 9603–10082 段）
@@ -22,13 +22,6 @@ const NOVEL_STORYBOARD_TEXT_TAG: &str = "【拆已有章节的场景表】";
 
 // ---------------------------------------------------------------- 小工具
 
-
-
-
-
-
-
-
 fn partition<'a>(s: &'a str, sep: &'a str) -> (&'a str, &'a str, &'a str) {
     match s.find(sep) {
         Some(i) => (&s[..i], sep, &s[i + sep.len()..]),
@@ -38,7 +31,12 @@ fn partition<'a>(s: &'a str, sep: &'a str) -> (&'a str, &'a str, &'a str) {
 
 /// 场景情绪：统一成「人物：起始→结束；人物：起始→结束」；兼容模型写 -> / =>。
 fn storyboard_emotions_norm(raw: &str) -> String {
-    let mut s = raw.trim().replace("->", "→").replace("=>", "→").replace("——>", "→").replace("—>", "→");
+    let mut s = raw
+        .trim()
+        .replace("->", "→")
+        .replace("=>", "→")
+        .replace("——>", "→")
+        .replace("—>", "→");
     s = s.trim().to_string();
     if s.chars().count() > 200 {
         s = s.chars().take(200).collect();
@@ -56,10 +54,28 @@ fn storyboard_emotions_from_row(row: &Value) -> String {
                 .map(|x| match x {
                     Value::String(s) => s.clone(),
                     Value::Object(o) => {
-                        let who = o.get("who").or_else(|| o.get("人物")).and_then(|z| z.as_str()).unwrap_or("");
-                        let from = o.get("from").or_else(|| o.get("起")).and_then(|z| z.as_str()).unwrap_or("");
-                        let to = o.get("to").or_else(|| o.get("终")).and_then(|z| z.as_str()).unwrap_or("");
-                        if who.is_empty() { String::new() } else if to.is_empty() { format!("{}：{}", who, from) } else { format!("{}：{}→{}", who, from, to) }
+                        let who = o
+                            .get("who")
+                            .or_else(|| o.get("人物"))
+                            .and_then(|z| z.as_str())
+                            .unwrap_or("");
+                        let from = o
+                            .get("from")
+                            .or_else(|| o.get("起"))
+                            .and_then(|z| z.as_str())
+                            .unwrap_or("");
+                        let to = o
+                            .get("to")
+                            .or_else(|| o.get("终"))
+                            .and_then(|z| z.as_str())
+                            .unwrap_or("");
+                        if who.is_empty() {
+                            String::new()
+                        } else if to.is_empty() {
+                            format!("{}：{}", who, from)
+                        } else {
+                            format!("{}：{}→{}", who, from, to)
+                        }
                     }
                     _ => String::new(),
                 })
@@ -84,7 +100,9 @@ fn storyboard_first_emotion(emotions: &str) -> (String, String) {
     }
     if let Some(i) = first.find('：').or_else(|| first.find(':')) {
         let who = first[..i].trim().to_string();
-        let how = first[i + first[i..].chars().next().map(|c| c.len_utf8()).unwrap_or(1)..].trim().to_string();
+        let how = first[i + first[i..].chars().next().map(|c| c.len_utf8()).unwrap_or(1)..]
+            .trim()
+            .to_string();
         return (who, how);
     }
     if let Some(i) = first.find('→') {
@@ -104,11 +122,7 @@ fn py_round(x: f64) -> i64 {
         f as i64
     } else {
         let fi = f as i64;
-        if fi % 2 == 0 {
-            fi
-        } else {
-            fi + 1
-        }
+        if fi % 2 == 0 { fi } else { fi + 1 }
     }
 }
 
@@ -169,10 +183,11 @@ fn sha1_hex8(data: &[u8]) -> String {
         out
     }
     let d = sha1(data);
-    d.iter().take(4).map(|b| format!("{:02x}", b)).collect::<String>()
+    d.iter()
+        .take(4)
+        .map(|b| format!("{:02x}", b))
+        .collect::<String>()
 }
-
-
 
 fn py_truthy_str(v: Option<&Value>) -> String {
     match v {
@@ -233,7 +248,12 @@ pub fn novel_scene_ledger(task: Option<&Value>, people: &[Value]) -> Vec<Value> 
         }
         let pnames: Vec<String> = who
             .iter()
-            .map(|p| p.get("name").and_then(|v| v.as_str()).unwrap_or("").to_string())
+            .map(|p| {
+                p.get("name")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string()
+            })
             .collect();
         scenes.push(json!({
             "no": i,
@@ -247,12 +267,7 @@ pub fn novel_scene_ledger(task: Option<&Value>, people: &[Value]) -> Vec<Value> 
 }
 
 /// 旧版 `novel_scene_block`：注入提示词用的场景账＋位置约束。→ (文本块, info{scenes,people,hook})。
-pub fn novel_scene_block(
-    name: &str,
-    n: i64,
-    task: Option<&Value>,
-    c: &Value,
-) -> (String, Value) {
+pub fn novel_scene_block(name: &str, n: i64, task: Option<&Value>, c: &Value) -> (String, Value) {
     let _ = (name, n);
     let state_txt = c.get("人物状态").and_then(|v| v.as_str()).unwrap_or("");
     let people = state_people(state_txt);
@@ -276,7 +291,11 @@ pub fn novel_scene_block(
         let ppl: Vec<String> = s
             .get("people")
             .and_then(|v| v.as_array())
-            .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|x| x.as_str().map(|s| s.to_string()))
+                    .collect()
+            })
             .unwrap_or_default();
         let ppl_s = ppl.join("、");
         let mood_s = vstr(&s["mood"]);
@@ -285,9 +304,21 @@ pub fn novel_scene_block(
             "第{}场｜事件：{}｜要演：{}｜在场：{}｜地点：{}",
             vi(&s["no"]),
             vstr(&s["event"]),
-            if mood_s.is_empty() { "（没定）" } else { &mood_s },
-            if ppl_s.is_empty() { "（事件里没点名，承上一场）" } else { &ppl_s },
-            if place_s.is_empty() { "（人物状态里没写位置，按事件里写的地方）" } else { &place_s }
+            if mood_s.is_empty() {
+                "（没定）"
+            } else {
+                &mood_s
+            },
+            if ppl_s.is_empty() {
+                "（事件里没点名，承上一场）"
+            } else {
+                &ppl_s
+            },
+            if place_s.is_empty() {
+                "（人物状态里没写位置，按事件里写的地方）"
+            } else {
+                &place_s
+            }
         ));
     }
     let mut blk = format!(
@@ -306,7 +337,12 @@ pub fn novel_scene_block(
     }
     let placed: Vec<&Value> = people
         .iter()
-        .filter(|p| p.get("place").and_then(|v| v.as_str()).map(|s| !s.is_empty()).unwrap_or(false))
+        .filter(|p| {
+            p.get("place")
+                .and_then(|v| v.as_str())
+                .map(|s| !s.is_empty())
+                .unwrap_or(false)
+        })
         .collect();
     if !placed.is_empty() {
         blk.push_str("\n【人物现在在哪——不许凭空换地方】\n");
@@ -498,8 +534,11 @@ pub fn _novel_storyboard_sync_name(name: &str, no: i64) {
     let Some(sbp) = _novel_storyboard_find(name, no) else {
         return;
     };
-    let want = _novel_storyboard_dir(name)
-        .join(format!("第{:03}章·{}.md", no, _novel_storyboard_title(name, no)));
+    let want = _novel_storyboard_dir(name).join(format!(
+        "第{:03}章·{}.md",
+        no,
+        _novel_storyboard_title(name, no)
+    ));
     if sbp != want && !want.exists() {
         let _ = std::fs::rename(&sbp, &want);
     }
@@ -529,23 +568,28 @@ pub fn _novel_storyboard_parse_table(sec: &str) -> Vec<Value> {
         if !t.starts_with('|') || t.chars().all(|c| "|-: ".contains(c)) {
             continue;
         }
-        let cells: Vec<&str> = t
-            .trim_matches('|')
-            .split('|')
-            .map(|x| x.trim())
-            .collect();
-        if cells.len() != 7 || cells[0].is_empty() || !cells[0].chars().all(|c| c.is_ascii_digit()) {
+        let cells: Vec<&str> = t.trim_matches('|').split('|').map(|x| x.trim()).collect();
+        if cells.len() != 7 || cells[0].is_empty() || !cells[0].chars().all(|c| c.is_ascii_digit())
+        {
             continue;
         }
         let attr = cells[4].trim();
-        let (emotions, owner, how) = if attr.contains('：') || attr.contains(':') || attr.contains('；') || attr.contains(';') {
+        let (emotions, owner, how) = if attr.contains('：')
+            || attr.contains(':')
+            || attr.contains('；')
+            || attr.contains(';')
+        {
             let (o, h) = storyboard_first_emotion(attr);
             (storyboard_emotions_norm(attr), o, h)
         } else {
             let (o, _a, h) = partition(attr, "→");
             let o = o.trim().to_string();
             let h = h.trim().to_string();
-            let emo = if o.is_empty() && h.is_empty() { String::new() } else { format!("{}：{}", o, h) };
+            let emo = if o.is_empty() && h.is_empty() {
+                String::new()
+            } else {
+                format!("{}：{}", o, h)
+            };
             (storyboard_emotions_norm(&emo), o, h)
         };
         let who: Vec<String> = who_re
@@ -580,7 +624,11 @@ pub fn _novel_storyboard_table(rows: &[Value], events: &[String], hook: &str) ->
         let who: Vec<String> = r
             .get("who")
             .and_then(|v| v.as_array())
-            .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|x| x.as_str().map(|s| s.to_string()))
+                    .collect()
+            })
             .unwrap_or_default();
         let who_s = who.join("、");
         let emo0 = vstr(&r["emotions"]);
@@ -594,7 +642,11 @@ pub fn _novel_storyboard_table(rows: &[Value], events: &[String], hook: &str) ->
             vi(&r["no"]),
             vstr(&r["time"]),
             vstr(&r["place"]),
-            if who_s.is_empty() { "（没写）" } else { &who_s },
+            if who_s.is_empty() {
+                "（没写）"
+            } else {
+                &who_s
+            },
             emo,
             vstr(&r["transition"]),
             vi(&r["words"])
@@ -626,14 +678,21 @@ pub fn _novel_storyboard_save(
     pfp: &str,
 ) {
     _novel_storyboard_ensure(name);
-    let p = _novel_storyboard_dir(name)
-        .join(format!("第{:03}章·{}.md", no, _novel_storyboard_title(name, no)));
+    let p = _novel_storyboard_dir(name).join(format!(
+        "第{:03}章·{}.md",
+        no,
+        _novel_storyboard_title(name, no)
+    ));
     if let Some(old) = _novel_storyboard_find(name, no) {
         if old != p {
             let _ = std::fs::remove_file(&old);
         }
     }
-    let head = if kind == "task" { "任务单指纹" } else { "原文指纹" };
+    let head = if kind == "task" {
+        "任务单指纹"
+    } else {
+        "原文指纹"
+    };
     let extra = if kind == "task" && !pfp.is_empty() {
         format!("｜前情指纹 {}", pfp)
     } else {
@@ -652,11 +711,12 @@ pub fn _novel_storyboard_save(
     );
 }
 
-
 /// 场景分镜 JSON 数组容错解析：模型常把中文引号/英文引号写进 JSON 字符串里忘了转义，
 /// 先标准解析，失败再把字符串内部不成结构的双引号补成 \" 后重试。
 fn storyboard_json_array(text: &str) -> Option<Vec<Value>> {
-    let t0 = Regex::new(r"(?s)```(?:json)?|```").unwrap().replace_all(text, "");
+    let t0 = Regex::new(r"(?s)```(?:json)?|```")
+        .unwrap()
+        .replace_all(text, "");
     let t = t0.trim();
     let i = t.find('[')?;
     let j = t.rfind(']')?;
@@ -715,7 +775,9 @@ fn storyboard_json_array(text: &str) -> Option<Vec<Value>> {
             out.push(c);
         }
     }
-    serde_json::from_str::<Value>(&out).ok().and_then(|v| v.as_array().cloned())
+    serde_json::from_str::<Value>(&out)
+        .ok()
+        .and_then(|v| v.as_array().cloned())
 }
 
 /// 旧版 `_novel_storyboard_parse`：模型的回复 → (原始对象列表, 哪里不对)。
@@ -789,7 +851,11 @@ pub fn _novel_storyboard_check(
     let moods: Vec<String> = task
         .get("moods")
         .and_then(|v| v.as_array())
-        .map(|a| a.iter().map(|x| x.as_str().unwrap_or("").to_string()).collect())
+        .map(|a| {
+            a.iter()
+                .map(|x| x.as_str().unwrap_or("").to_string())
+                .collect()
+        })
         .unwrap_or_default();
     let arc = task
         .get("mood")
@@ -857,7 +923,11 @@ pub fn _novel_storyboard_check(
                 .unwrap_or("")
                 .trim()
                 .to_string();
-            if p.is_empty() { "（没定）".to_string() } else { p }
+            if p.is_empty() {
+                "（没定）".to_string()
+            } else {
+                p
+            }
         };
         let mood_how = {
             let mh = rows[i]
@@ -883,7 +953,11 @@ pub fn _novel_storyboard_check(
                 .unwrap_or("")
                 .trim()
                 .to_string();
-            if tr.is_empty() { "直接接".to_string() } else { tr }
+            if tr.is_empty() {
+                "直接接".to_string()
+            } else {
+                tr
+            }
         };
         let words_raw = rows[i].get("words").cloned().unwrap_or(json!(0));
         let words_s = match &words_raw {
@@ -902,7 +976,11 @@ pub fn _novel_storyboard_check(
         let digits: String = words_s.chars().filter(|c| c.is_ascii_digit()).collect();
         let words = std::cmp::max(0, digits.parse::<i64>().unwrap_or(0));
         let r = &mut rows[i];
-        let mo_out = if mo_ok { mo.clone() } else { "看不出来".to_string() };
+        let mo_out = if mo_ok {
+            mo.clone()
+        } else {
+            "看不出来".to_string()
+        };
         let emo_out = if !emo_in.is_empty() {
             emo_in.clone()
         } else if mood_how != "（没写）" {
@@ -926,11 +1004,7 @@ pub fn _novel_storyboard_check(
 }
 
 /// 旧版 `_novel_storyboard_check_text`：按正文拆的那一路的回校。
-pub fn _novel_storyboard_check_text(
-    rows: Vec<Value>,
-    names: &[String],
-    target: i64,
-) -> Vec<Value> {
+pub fn _novel_storyboard_check_text(rows: Vec<Value>, names: &[String], target: i64) -> Vec<Value> {
     let mut rows = rows;
     let ws_re = Regex::new(r"[、,，\s/／]+").unwrap();
     for i in 0..rows.len() {
@@ -980,7 +1054,11 @@ pub fn _novel_storyboard_check_text(
                 .unwrap_or("")
                 .trim()
                 .to_string();
-            if p.is_empty() { "（没定）".to_string() } else { p }
+            if p.is_empty() {
+                "（没定）".to_string()
+            } else {
+                p
+            }
         };
         let mood_how = {
             let mh = rows[i]
@@ -1004,7 +1082,11 @@ pub fn _novel_storyboard_check_text(
                 .unwrap_or("")
                 .trim()
                 .to_string();
-            if tr.is_empty() { "直接接".to_string() } else { tr }
+            if tr.is_empty() {
+                "直接接".to_string()
+            } else {
+                tr
+            }
         };
         let words_raw = rows[i].get("words").cloned().unwrap_or(json!(0));
         let words_s = match &words_raw {
@@ -1028,7 +1110,11 @@ pub fn _novel_storyboard_check_text(
             o.remove("event");
             o.remove("mood_word");
         }
-        let mo_out = if mo_ok { mo.clone() } else { "看不出来".to_string() };
+        let mo_out = if mo_ok {
+            mo.clone()
+        } else {
+            "看不出来".to_string()
+        };
         let emo_out = if !emo_in.is_empty() {
             emo_in.clone()
         } else if mood_how != "（没写）" {
@@ -1049,14 +1135,12 @@ pub fn _novel_storyboard_check_text(
 }
 
 /// 旧版 `novel_storyboard`：动笔前的分镜表。→ {"rows","src","hash","note"}。
-pub fn novel_storyboard(
-    name: &str,
-    no: i64,
-    target_chars: i64,
-    force: bool,
-    note: &str,
-) -> Value {
-    let target_chars = if target_chars == 0 { 2000 } else { target_chars };
+pub fn novel_storyboard(name: &str, no: i64, target_chars: i64, force: bool, note: &str) -> Value {
+    let target_chars = if target_chars == 0 {
+        2000
+    } else {
+        target_chars
+    };
     let row = _novel_storyboard_row_text(name, no, None);
     let task = if !row.is_empty() {
         novel_task_parse(&row)
@@ -1084,7 +1168,11 @@ pub fn novel_storyboard(
     };
     let events: Vec<String> = task["events"]
         .as_array()
-        .map(|a| a.iter().map(|x| x.as_str().unwrap_or("").to_string()).collect())
+        .map(|a| {
+            a.iter()
+                .map(|x| x.as_str().unwrap_or("").to_string())
+                .collect()
+        })
         .unwrap_or_default();
     let (prev_txt, _pn) = novel_prev_chapter_block(name, no, 8000);
     let fp = sha1_hex8(row.as_bytes());
@@ -1095,17 +1183,17 @@ pub fn novel_storyboard(
     };
     _novel_storyboard_ensure(name);
     let (old_sec, old_fp, old_kind) = _novel_storyboard_load(name, no);
-    if old_kind == "task"
-        && old_fp == fp
-        && !force
-        && _novel_storyboard_prev_fp(name, no) == pfp
-    {
+    if old_kind == "task" && old_fp == fp && !force && _novel_storyboard_prev_fp(name, no) == pfp {
         let rows = _novel_storyboard_parse_table(&old_sec);
         if !rows.is_empty() {
             let sb_moods: Vec<String> = task
                 .get("moods")
                 .and_then(|v| v.as_array())
-                .map(|a| a.iter().map(|x| x.as_str().unwrap_or("").to_string()).collect())
+                .map(|a| {
+                    a.iter()
+                        .map(|x| x.as_str().unwrap_or("").to_string())
+                        .collect()
+                })
                 .unwrap_or_default();
             let task_mood = task
                 .get("mood")
@@ -1117,7 +1205,10 @@ pub fn novel_storyboard(
                 let ev = if i < events.len() {
                     events[i].clone()
                 } else {
-                    r.get("event").and_then(|v| v.as_str()).unwrap_or("").to_string()
+                    r.get("event")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("")
+                        .to_string()
                 };
                 let mw = if i < sb_moods.len() {
                     sb_moods[i].clone()
@@ -1204,7 +1295,11 @@ pub fn novel_storyboard(
     let plot2 = plot_no_hook(&plot1);
     prompt.push_str(&format!(
         "【故事线】\n{}\n\n",
-        if plot2.is_empty() { "（没有）" } else { &plot2 }
+        if plot2.is_empty() {
+            "（没有）"
+        } else {
+            &plot2
+        }
     ));
     if !genre.is_empty() {
         prompt.push_str(&format!("【类型】{}\n\n", genre));
@@ -1219,8 +1314,12 @@ pub fn novel_storyboard(
         let prs = _novel_storyboard_parse_table(&psec);
         prs.last().map(|r| {
             (
-                vstr(r.get("time").unwrap_or(&Value::Null)).trim().to_string(),
-                vstr(r.get("place").unwrap_or(&Value::Null)).trim().to_string(),
+                vstr(r.get("time").unwrap_or(&Value::Null))
+                    .trim()
+                    .to_string(),
+                vstr(r.get("place").unwrap_or(&Value::Null))
+                    .trim()
+                    .to_string(),
             )
         })
     } else {
@@ -1279,7 +1378,11 @@ pub fn novel_storyboard(
     let mut rows = match rows {
         Some(r) if !r.is_empty() => r,
         _ => {
-            let why_s = if why.is_empty() { "原因没记下来" } else { &why };
+            let why_s = if why.is_empty() {
+                "原因没记下来"
+            } else {
+                &why
+            };
             act_log(
                 "小说工坊",
                 &format!(
@@ -1298,10 +1401,34 @@ pub fn novel_storyboard(
     // 跨章第一场转场兜底：上一章结尾与第 1 场时间/地点不同却写了“直接接”，改成明确的过场要求。
     if let Some((pt, pp)) = &prev_end_scene {
         if let Some(first) = rows.first_mut() {
-            let t1 = first.get("time").and_then(Value::as_str).unwrap_or("").trim().to_string();
-            let p1 = first.get("place").and_then(Value::as_str).unwrap_or("").trim().to_string();
-            let clean = |x: &str| x.split('（').next().unwrap_or("").split('(').next().unwrap_or("").trim().to_string();
-            let tr = first.get("transition").and_then(Value::as_str).unwrap_or("").trim().to_string();
+            let t1 = first
+                .get("time")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .trim()
+                .to_string();
+            let p1 = first
+                .get("place")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .trim()
+                .to_string();
+            let clean = |x: &str| {
+                x.split('（')
+                    .next()
+                    .unwrap_or("")
+                    .split('(')
+                    .next()
+                    .unwrap_or("")
+                    .trim()
+                    .to_string()
+            };
+            let tr = first
+                .get("transition")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .trim()
+                .to_string();
             let changed = clean(&t1) != clean(pt) || (!p1.is_empty() && p1 != *pp);
             if changed && (tr.is_empty() || tr == "直接接") {
                 first["transition"] = json!(format!(
@@ -1362,7 +1489,11 @@ pub fn novel_storyboard_from_text(name: &str, no: i64, text: &str) -> (bool, Str
         .map(|s| s.to_string())
         .collect();
     let state_s = py_truthy_str(c.get("人物状态"));
-    let state_s = if state_s.is_empty() { "（没有）".to_string() } else { state_s };
+    let state_s = if state_s.is_empty() {
+        "（没有）".to_string()
+    } else {
+        state_s
+    };
     let body6k = first_n(&body, 6000);
     let per_words = std::cmp::max(1, (nws_n / 3) as i64);
     let prompt = format!(
@@ -1377,7 +1508,14 @@ pub fn novel_storyboard_from_text(name: &str, no: i64, text: &str) -> (bool, Str
 - emotions 写**这一场里每个人物的情绪变化**：格式「人物：起始情绪→结束情绪」，多个人物用「；」隔开，必须用→写出从什么过渡到什么；人物从这一场在场的人里认，不要只写一个固定心情；看不出情绪变化就写「看不出来」。\n\
 - transition 跳了时间或换了地方就一句话写清楚；同一地同一刻直接接，写「直接接」。\n\
 - words 是这一场约占多少字；各场合计约等于全章 {} 字。\n",
-        NOVEL_STORYBOARD_TEXT_TAG, name, no, no, body6k, state_s.trim(), per_words, nws_n
+        NOVEL_STORYBOARD_TEXT_TAG,
+        name,
+        no,
+        no,
+        body6k,
+        state_s.trim(),
+        per_words,
+        nws_n
     );
     let body_chars = body.chars().count() as i64;
     let mut mt: i64 = std::cmp::max(800, std::cmp::min(2400, 200 + body_chars / 12));
@@ -1386,13 +1524,22 @@ pub fn novel_storyboard_from_text(name: &str, no: i64, text: &str) -> (bool, Str
     let mut rows: Option<Vec<Value>> = None;
     let mut cut = false;
     for _try in 0..2 {
-        let r = match chat_opt_auto(&user, SYS_PROMPT, mt as u64, 0.2, Some(false), None, None, None) {
+        let r = match chat_opt_auto(
+            &user,
+            SYS_PROMPT,
+            mt as u64,
+            0.2,
+            Some(false),
+            None,
+            None,
+            None,
+        ) {
             Ok(r) => r,
             Err(e) => {
                 return (
                     false,
                     format!("第 {} 章拆场景没成（问模型失败：{}）", no, first_n(&e, 80)),
-                )
+                );
             }
         };
         let (rr, w) = _novel_storyboard_parse(&r.text, None);
@@ -1418,14 +1565,22 @@ pub fn novel_storyboard_from_text(name: &str, no: i64, text: &str) -> (bool, Str
     let rows = match rows {
         Some(r) if !r.is_empty() => r,
         _ => {
-            let why_s = if why.is_empty() { "原因没记下来" } else { &why };
+            let why_s = if why.is_empty() {
+                "原因没记下来"
+            } else {
+                &why
+            };
             return (
                 false,
                 format!(
                     "第 {} 章拆场景没成（{}{}），记成未拆",
                     no,
                     why_s,
-                    if cut { "；输出在额度顶上被截断" } else { "" }
+                    if cut {
+                        "；输出在额度顶上被截断"
+                    } else {
+                        ""
+                    }
                 ),
             );
         }
@@ -1454,7 +1609,9 @@ pub fn novel_storyboard_decompose_book(
     let want: Option<HashSet<i64>> = chapters.map(|c| c.iter().copied().collect());
     let mut todo: Vec<(i64, PathBuf)> = Vec::new();
     for p in &chs {
-        let Some(cn) = novel_chapter_no(p) else { continue };
+        let Some(cn) = novel_chapter_no(p) else {
+            continue;
+        };
         if cn == 0 {
             continue;
         }
@@ -1484,7 +1641,10 @@ pub fn novel_storyboard_decompose_book(
                 format!(
                     "《{}》没有第 {} 章的已写正文，重拆没得做",
                     name,
-                    ws.iter().map(|x| x.to_string()).collect::<Vec<_>>().join("、")
+                    ws.iter()
+                        .map(|x| x.to_string())
+                        .collect::<Vec<_>>()
+                        .join("、")
                 ),
             );
         }
@@ -1534,10 +1694,7 @@ pub fn novel_storyboard_decompose_book(
     if stopped {
         parts.push("中途停了，已拆的保留，没拆的下回接着拆".to_string());
     }
-    (
-        failed.is_empty() && !stopped,
-        parts.join("；"),
-    )
+    (failed.is_empty() && !stopped, parts.join("；"))
 }
 
 /// 旧版 `novel_timeline_block`：前情时间线（章号 < no 的最近 k 个有分镜的章）。
@@ -1562,14 +1719,20 @@ pub fn novel_timeline_block(name: &str, no: i64, k: usize) -> String {
             cn,
             vstr(&first["time"]),
             vstr(&first["place"]),
-            if who_s.is_empty() { "（没写）" } else { &who_s }
+            if who_s.is_empty() {
+                "（没写）"
+            } else {
+                &who_s
+            }
         )
     };
     let mut picked: Vec<String> = Vec::new();
     let no_thr = no;
     let chs = novel_chapters(name);
     for p in chs.iter().rev() {
-        let Some(cn) = novel_chapter_no(p) else { continue };
+        let Some(cn) = novel_chapter_no(p) else {
+            continue;
+        };
         if cn == 0 || cn >= no_thr {
             continue;
         }
@@ -1619,7 +1782,11 @@ pub fn novel_storyboard_block(
         let who: Vec<String> = r
             .get("who")
             .and_then(|v| v.as_array())
-            .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|x| x.as_str().map(|s| s.to_string()))
+                    .collect()
+            })
             .unwrap_or_default();
         let who_s = who.join("、");
         let mood = if i <= moods.len() {
@@ -1637,14 +1804,23 @@ pub fn novel_storyboard_block(
         let flow = if !emo_raw.trim().is_empty() {
             format!("人物情绪变化：{}", emo_raw.trim())
         } else {
-            format!("{}→{}（情绪词：{}）", vstr(&r["mood_owner"]), vstr(&r["mood_how"]), mood_s)
+            format!(
+                "{}→{}（情绪词：{}）",
+                vstr(&r["mood_owner"]),
+                vstr(&r["mood_how"]),
+                mood_s
+            )
         };
         lines.push(format!(
             "第{}场｜时间：{}｜地点：{}｜在场：{}｜{}｜转场：{}｜约{}字｜事件：{}",
             vi(&r["no"]),
             vstr(&r["time"]),
             vstr(&r["place"]),
-            if who_s.is_empty() { "（没写）" } else { &who_s },
+            if who_s.is_empty() {
+                "（没写）"
+            } else {
+                &who_s
+            },
             flow,
             vstr(&r["transition"]),
             vi(&r["words"]),
@@ -1716,7 +1892,16 @@ pub fn novel_storyboard_report(sb: &Value) -> String {
 
 /// 旧版 `novel_hook_words`：钩子那句话里的实词（≥2 字的汉字串）。
 pub fn novel_hook_words(hook: &str) -> Vec<String> {
-    let stop = ["这一章", "章末", "钩子", "留下", "悬念", "读者", "这一场", "最后"];
+    let stop = [
+        "这一章",
+        "章末",
+        "钩子",
+        "留下",
+        "悬念",
+        "读者",
+        "这一场",
+        "最后",
+    ];
     let split_re = Regex::new(r"[的了上里中和与、，,。；;：:！？\s]+").unwrap();
     let word_re = Regex::new(r"[\u{4e00}-\u{9fff}]{2,}").unwrap();
     let mut out: Vec<String> = Vec::new();
@@ -1831,7 +2016,6 @@ pub fn novel_hook_last_line(task: Option<&Value>) -> String {
     )
 }
 
-
 #[cfg(test)]
 mod storyboard_emotion_tests {
     use super::*;
@@ -1859,12 +2043,19 @@ mod storyboard_emotion_tests {
         );
         assert_eq!(rows[0]["mood_owner"].as_str(), Some("周伯"));
         assert_eq!(rows[0]["mood_how"].as_str(), Some("平静→严肃"));
-        assert_eq!(rows[0]["emotions"].as_str(), Some("周伯：平静→严肃；小陈：轻松→紧张"));
-        let table = _novel_storyboard_table(&rows, &["周伯在客厅宣布家宴".to_string()], "家宴怎么定");
+        assert_eq!(
+            rows[0]["emotions"].as_str(),
+            Some("周伯：平静→严肃；小陈：轻松→紧张")
+        );
+        let table =
+            _novel_storyboard_table(&rows, &["周伯在客厅宣布家宴".to_string()], "家宴怎么定");
         assert!(table.contains("人物情绪变化（谁：起→终）"));
         assert!(table.contains("周伯：平静→严肃；小陈：轻松→紧张"));
         let back = _novel_storyboard_parse_table(&table);
         assert_eq!(back.len(), 1);
-        assert_eq!(back[0]["emotions"].as_str(), Some("周伯：平静→严肃；小陈：轻松→紧张"));
+        assert_eq!(
+            back[0]["emotions"].as_str(),
+            Some("周伯：平静→严肃；小陈：轻松→紧张")
+        );
     }
 }

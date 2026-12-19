@@ -13,7 +13,7 @@
 use crate::paths::Paths;
 use crate::srv::{http_get, tcp_open};
 use serde::Serialize;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -87,7 +87,11 @@ pub fn discover(p: &Paths) -> Option<PathBuf> {
     }
     let root = p.home.join(".nvm/versions/node");
     let mut hits: Vec<PathBuf> = match std::fs::read_dir(&root) {
-        Ok(rd) => rd.flatten().map(|e| e.path().join("bin/opencode")).filter(|c| is_exec(c)).collect(),
+        Ok(rd) => rd
+            .flatten()
+            .map(|e| e.path().join("bin/opencode"))
+            .filter(|c| is_exec(c))
+            .collect(),
         Err(_) => Vec::new(),
     };
     hits.sort();
@@ -127,8 +131,12 @@ pub fn web_pid() -> Option<u32> {
     for e in rd.flatten() {
         let name = e.file_name();
         let name = name.to_string_lossy();
-        let Ok(pid) = name.parse::<u32>() else { continue };
-        let Ok(raw) = std::fs::read(format!("/proc/{pid}/cmdline")) else { continue };
+        let Ok(pid) = name.parse::<u32>() else {
+            continue;
+        };
+        let Ok(raw) = std::fs::read(format!("/proc/{pid}/cmdline")) else {
+            continue;
+        };
         let argv: Vec<String> = raw
             .split(|b| *b == 0)
             .filter(|a| !a.is_empty())
@@ -137,7 +145,10 @@ pub fn web_pid() -> Option<u32> {
         if argv.len() < 2 {
             continue;
         }
-        let base = Path::new(&argv[0]).file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+        let base = Path::new(&argv[0])
+            .file_name()
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_default();
         if base != "opencode" && base != "opencode.exe" {
             continue;
         }
@@ -171,7 +182,10 @@ pub fn health(port: u16) -> (bool, String) {
 pub fn web_sessions(port: u16) -> Option<usize> {
     let (_, body) = http_get(port, "/api/session", 3000).ok()?;
     let v: Value = serde_json::from_str(&body).ok()?;
-    let rows = v.get("data").and_then(|d| d.as_array()).or_else(|| v.as_array());
+    let rows = v
+        .get("data")
+        .and_then(|d| d.as_array())
+        .or_else(|| v.as_array());
     Some(rows.map(|a| a.len()).unwrap_or(0))
 }
 
@@ -181,7 +195,11 @@ pub fn state(p: &Paths) -> State {
 
 pub fn state_with(p: &Paths, bin: Option<&Path>) -> State {
     let pid = web_pid();
-    let (ready, health_version) = if pid.is_some() { health(PORT) } else { (false, String::new()) };
+    let (ready, health_version) = if pid.is_some() {
+        health(PORT)
+    } else {
+        (false, String::new())
+    };
     let sessions = if ready { web_sessions(PORT) } else { None };
     let mut out = State {
         installed: bin.map(is_exec).unwrap_or(false),
@@ -274,40 +292,63 @@ pub fn web_start_at(p: &Paths, bin: Option<&Path>) -> Result<String, String> {
         .append(true)
         .open(&log_path)
         .map_err(|e| format!("打开 {} 失败：{e}", log_path.display()))?;
-    let _ = writeln!(log, "\n===== {} 启动 opencode serve（:{PORT}）=====", now_human());
+    let _ = writeln!(
+        log,
+        "\n===== {} 启动 opencode serve（:{PORT}）=====",
+        now_human()
+    );
     let _ = log.flush();
-    let err_log = log.try_clone().map_err(|e| format!("复制日志句柄失败：{e}"))?;
+    let err_log = log
+        .try_clone()
+        .map_err(|e| format!("复制日志句柄失败：{e}"))?;
     let mut cmd = Command::new(bin);
-    cmd.args(["serve", "--port", &PORT.to_string(), "--hostname", "127.0.0.1"])
-        .current_dir(&p.home)
-        .stdin(Stdio::null())
-        .stdout(Stdio::from(log))
-        .stderr(Stdio::from(err_log));
+    cmd.args([
+        "serve",
+        "--port",
+        &PORT.to_string(),
+        "--hostname",
+        "127.0.0.1",
+    ])
+    .current_dir(&p.home)
+    .stdin(Stdio::null())
+    .stdout(Stdio::from(log))
+    .stderr(Stdio::from(err_log));
     #[cfg(unix)]
     {
         use std::os::unix::process::CommandExt;
         cmd.process_group(0);
     }
-    let mut child = cmd.spawn().map_err(|e| format!("起 {} serve 失败：{e}", bin.display()))?;
+    let mut child = cmd
+        .spawn()
+        .map_err(|e| format!("起 {} serve 失败：{e}", bin.display()))?;
     for _ in 0..BOOT_WAIT_SECS * 2 {
         let (alive, ver) = health(PORT);
         if alive {
-            return Ok(format!("起来了：{URL}（pid {}，版本 {}）", child.id(), if ver.is_empty() { "?" } else { &ver }));
+            return Ok(format!(
+                "起来了：{URL}（pid {}，版本 {}）",
+                child.id(),
+                if ver.is_empty() { "?" } else { &ver }
+            ));
         }
         match child.try_wait() {
             Ok(Some(st)) => {
                 return Err(format!(
                     "进程自己退了（码 {}），日志：{}",
-                    st.code().map(|c| c.to_string()).unwrap_or_else(|| "被信号结束".into()),
+                    st.code()
+                        .map(|c| c.to_string())
+                        .unwrap_or_else(|| "被信号结束".into()),
                     log_path.display()
-                ))
+                ));
             }
             Ok(None) => {}
             Err(e) => return Err(format!("等 opencode serve 时出错：{e}")),
         }
         std::thread::sleep(Duration::from_millis(500));
     }
-    Err(format!("{BOOT_WAIT_SECS} 秒还没听 {PORT} 端口，日志：{}", log_path.display()))
+    Err(format!(
+        "{BOOT_WAIT_SECS} 秒还没听 {PORT} 端口，日志：{}",
+        log_path.display()
+    ))
 }
 
 /// SIGTERM 让它自己收尾，不强杀（会话库在 `~/.local/share/opencode` 里）。
@@ -370,9 +411,16 @@ pub fn sessions_at(bin: Option<&Path>) -> Result<Vec<Value>, String> {
     let Some(bin) = bin.filter(|b| is_exec(b)) else {
         return Err("没找到 opencode 命令，装它：npm install -g opencode-ai".into());
     };
-    let (rc, out) = run_with_timeout(bin, &["session", "list", "--format", "json"], Duration::from_secs(90));
+    let (rc, out) = run_with_timeout(
+        bin,
+        &["session", "list", "--format", "json"],
+        Duration::from_secs(90),
+    );
     if rc != 0 {
-        return Err(format!("opencode session list 返回 {rc}：{}", tail_chars(&out, 200)));
+        return Err(format!(
+            "opencode session list 返回 {rc}：{}",
+            tail_chars(&out, 200)
+        ));
     }
     let raw = out.trim();
     // 1.19.4 且没有会话时是 rc=0 + 空输出；旧版会把它当"不是 JSON 数组"报错。
@@ -380,12 +428,18 @@ pub fn sessions_at(bin: Option<&Path>) -> Result<Vec<Value>, String> {
         return Ok(Vec::new());
     }
     let Some(idx) = raw.find('[') else {
-        return Err(format!("opencode 输出的不是 JSON 数组：{}", tail_chars(raw, 160)));
+        return Err(format!(
+            "opencode 输出的不是 JSON 数组：{}",
+            tail_chars(raw, 160)
+        ));
     };
     let mut de = serde_json::Deserializer::from_str(&raw[idx..]).into_iter::<Value>();
     match de.next() {
         Some(Ok(Value::Array(a))) => Ok(a),
-        Some(Ok(_)) => Err(format!("opencode 输出的不是 JSON 数组：{}", tail_chars(raw, 160))),
+        Some(Ok(_)) => Err(format!(
+            "opencode 输出的不是 JSON 数组：{}",
+            tail_chars(raw, 160)
+        )),
         Some(Err(e)) => Err(format!("opencode 输出的不是 JSON 数组：{e}")),
         None => Err("opencode 什么都没输出".into()),
     }
@@ -398,7 +452,9 @@ pub fn sessions_clear(p: &Paths) -> Result<String, String> {
 
 pub fn sessions_clear_at(p: &Paths, bin: Option<&Path>) -> Result<String, String> {
     let rows = sessions_at(bin)?;
-    let bin = bin.filter(|b| is_exec(b)).ok_or("没找到 opencode 命令，装它：npm install -g opencode-ai")?;
+    let bin = bin
+        .filter(|b| is_exec(b))
+        .ok_or("没找到 opencode 命令，装它：npm install -g opencode-ai")?;
     if rows.is_empty() {
         return Ok("本来就没有会话，没动任何东西".into());
     }
@@ -421,11 +477,24 @@ pub fn sessions_clear_at(p: &Paths, bin: Option<&Path>) -> Result<String, String
         let (rc, out) = run_with_timeout(bin, &["export", sid], Duration::from_secs(180));
         if rc == 0 && !out.trim().is_empty() {
             let body = first_json_value(&out)
-                .and_then(|v| serde_json::to_string_pretty(&v).ok().map(|s| format!("{s}\n")))
+                .and_then(|v| {
+                    serde_json::to_string_pretty(&v)
+                        .ok()
+                        .map(|s| format!("{s}\n"))
+                })
                 .unwrap_or_else(|| out.clone());
-            let title: String = r["title"].as_str().unwrap_or(sid).chars().take(40).collect();
+            let title: String = r["title"]
+                .as_str()
+                .unwrap_or(sid)
+                .chars()
+                .take(40)
+                .collect();
             let safe = sanitize(&title);
-            let name = if safe.is_empty() { sid.to_string() } else { safe };
+            let name = if safe.is_empty() {
+                sid.to_string()
+            } else {
+                safe
+            };
             let _ = std::fs::write(d.join(format!("{:02}·{name}.json", i + 1)), body);
             exported += 1;
         }
@@ -436,7 +505,8 @@ pub fn sessions_clear_at(p: &Paths, bin: Option<&Path>) -> Result<String, String
         if sid.is_empty() {
             continue;
         }
-        let (rc, out) = run_with_timeout(bin, &["session", "delete", sid], Duration::from_secs(120));
+        let (rc, out) =
+            run_with_timeout(bin, &["session", "delete", sid], Duration::from_secs(120));
         if rc == 0 {
             done += 1;
         } else {
@@ -455,7 +525,11 @@ pub fn sessions_clear_at(p: &Paths, bin: Option<&Path>) -> Result<String, String
     );
     if !failed.is_empty() {
         let shown: Vec<String> = failed.iter().take(3).cloned().collect();
-        msg.push_str(&format!("\n⚠ 这 {} 条没删掉：{}", failed.len(), shown.join("；")));
+        msg.push_str(&format!(
+            "\n⚠ 这 {} 条没删掉：{}",
+            failed.len(),
+            shown.join("；")
+        ));
     }
     if failed.is_empty() { Ok(msg) } else { Err(msg) }
 }
@@ -474,7 +548,11 @@ pub fn log_clear(p: &Paths) -> Result<String, String> {
     std::fs::create_dir_all(&d).map_err(|e| format!("建 {} 失败：{e}", d.display()))?;
     std::fs::copy(&file, d.join("opencode.log")).map_err(|e| format!("备份日志失败：{e}"))?;
     std::fs::File::create(&file).map_err(|e| format!("清日志失败：{e}"))?;
-    Ok(format!("日志 {} KB 已备份并清空（备份在 {}）", size / 1024, d.display()))
+    Ok(format!(
+        "日志 {} KB 已备份并清空（备份在 {}）",
+        size / 1024,
+        d.display()
+    ))
 }
 
 /// 把某个在跑的模型服务写成 opencode 的默认模型。只动 `provider.local` 和 `model` 两处。
@@ -482,13 +560,20 @@ pub fn attach(p: &Paths, model_id: &str, port: u16, ctx: u64) -> Result<String, 
     attach_at(p, discover(p).as_deref(), model_id, port, ctx)
 }
 
-pub fn attach_at(p: &Paths, bin: Option<&Path>, model_id: &str, port: u16, ctx: u64) -> Result<String, String> {
+pub fn attach_at(
+    p: &Paths,
+    bin: Option<&Path>,
+    model_id: &str,
+    port: u16,
+    ctx: u64,
+) -> Result<String, String> {
     if !bin.map(is_exec).unwrap_or(false) {
         return Err("没找到 opencode 命令。装它：npm install -g opencode-ai".into());
     }
     let path = config_path(p);
     let mut cfg = if path.is_file() {
-        let text = std::fs::read_to_string(&path).map_err(|e| format!("读 {} 失败：{e}", path.display()))?;
+        let text = std::fs::read_to_string(&path)
+            .map_err(|e| format!("读 {} 失败：{e}", path.display()))?;
         match serde_json::from_str::<Value>(&text) {
             Ok(v) => v,
             Err(e) => {
@@ -508,10 +593,14 @@ pub fn attach_at(p: &Paths, bin: Option<&Path>, model_id: &str, port: u16, ctx: 
     // 单次输出上限取 ctx 四分之一，钳在 2048～16384：9B 一次生成上万 token 要十几分钟。
     let out_limit = (ctx / 4).clamp(2048, 16384);
     let obj = cfg.as_object_mut().expect("上面已判过是对象");
-    obj.entry("$schema").or_insert_with(|| json!("https://opencode.ai/config.json"));
+    obj.entry("$schema")
+        .or_insert_with(|| json!("https://opencode.ai/config.json"));
     let provider = obj.entry("provider").or_insert_with(|| json!({}));
     let Some(provider) = provider.as_object_mut() else {
-        return Err(format!("{} 里的 provider 不是一个对象，不敢动", path.display()));
+        return Err(format!(
+            "{} 里的 provider 不是一个对象，不敢动",
+            path.display()
+        ));
     };
     let mut models = serde_json::Map::new();
     models.insert(
@@ -575,7 +664,10 @@ pub fn terminal_at(bin: Option<&Path>) -> Result<String, String> {
             Err(e) => return Err(format!("起 {name} 失败：{e}")),
         }
     }
-    Err("桌面里没找到终端程序（ptyxis / gnome-terminal / konsole / xfce4-terminal / xterm 都没有）".into())
+    Err(
+        "桌面里没找到终端程序（ptyxis / gnome-terminal / konsole / xfce4-terminal / xterm 都没有）"
+            .into(),
+    )
 }
 
 pub fn trash_open(p: &Paths) -> Result<String, String> {
@@ -640,7 +732,13 @@ fn signal_term(pid: u32) -> Result<(), String> {
         .args(["-TERM", &pid.to_string()])
         .status()
         .map_err(|e| format!("发 TERM 给 {pid} 失败：{e}"))
-        .and_then(|s| if s.success() { Ok(()) } else { Err(format!("kill -TERM {pid} 退出码 {:?}", s.code())) })
+        .and_then(|s| {
+            if s.success() {
+                Ok(())
+            } else {
+                Err(format!("kill -TERM {pid} 退出码 {:?}", s.code()))
+            }
+        })
 }
 
 #[cfg(not(target_os = "linux"))]
@@ -661,7 +759,13 @@ fn open_url(url: &str) -> Result<(), String> {
 
 #[cfg(target_os = "macos")]
 fn open_url(url: &str) -> Result<(), String> {
-    Command::new("open").arg(url).stdout(Stdio::null()).stderr(Stdio::null()).spawn().map(|_| ()).map_err(|e| format!("起 open 失败：{e}"))
+    Command::new("open")
+        .arg(url)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| format!("起 open 失败：{e}"))
 }
 
 #[cfg(target_os = "windows")]
@@ -678,7 +782,10 @@ fn open_url(url: &str) -> Result<(), String> {
 /// 跑一条 opencode 子命令，stdout+stderr 合并；超时按数字 PID 停掉。
 fn run_with_timeout(bin: &Path, args: &[&str], timeout: Duration) -> (i32, String) {
     let mut cmd = Command::new(bin);
-    cmd.args(args).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
+    cmd.args(args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
     #[cfg(unix)]
     {
         use std::os::unix::process::CommandExt;
@@ -718,7 +825,14 @@ fn run_with_timeout(bin: &Path, args: &[&str], timeout: Duration) -> (i32, Strin
         if t0.elapsed() > timeout {
             let _ = child.kill();
             let _ = child.wait();
-            return (-1, format!("等 {} 超时（{} 秒），已停掉它", bin.display(), timeout.as_secs()));
+            return (
+                -1,
+                format!(
+                    "等 {} 超时（{} 秒），已停掉它",
+                    bin.display(),
+                    timeout.as_secs()
+                ),
+            );
         }
         std::thread::sleep(Duration::from_millis(50));
     }
@@ -733,7 +847,11 @@ fn first_json_value(text: &str) -> Option<Value> {
 }
 
 fn sanitize(s: &str) -> String {
-    s.chars().filter(|c| !matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|')).collect::<String>().trim().to_string()
+    s.chars()
+        .filter(|c| !matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|'))
+        .collect::<String>()
+        .trim()
+        .to_string()
 }
 
 fn tail_chars(s: &str, n: usize) -> String {
@@ -759,7 +877,10 @@ fn now_human() -> String {
 }
 
 fn now_epoch() -> u64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
 }
 
 #[cfg(test)]
@@ -847,13 +968,20 @@ esac
         let msg = attach_at(&p, Some(&bin), "qwen3.8-9b", 8083, 32768).unwrap();
         assert!(msg.contains("model = local/qwen3.8-9b"), "{msg}");
         assert!(msg.contains("单次输出上限 8192"), "{msg}");
-        let v: Value = serde_json::from_str(&std::fs::read_to_string(config_path(&p)).unwrap()).unwrap();
+        let v: Value =
+            serde_json::from_str(&std::fs::read_to_string(config_path(&p)).unwrap()).unwrap();
         assert_eq!(v["theme"], json!("dark"));
         assert_eq!(v["provider"]["other"]["npm"], json!("x"));
         assert_eq!(v["mcp"]["a"], json!(1));
         assert_eq!(v["model"], json!("local/qwen3.8-9b"));
-        assert_eq!(v["provider"]["local"]["options"]["baseURL"], json!("http://127.0.0.1:8083/v1"));
-        assert_eq!(v["provider"]["local"]["models"]["qwen3.8-9b"]["limit"]["context"], json!(32768));
+        assert_eq!(
+            v["provider"]["local"]["options"]["baseURL"],
+            json!("http://127.0.0.1:8083/v1")
+        );
+        assert_eq!(
+            v["provider"]["local"]["models"]["qwen3.8-9b"]["limit"]["context"],
+            json!(32768)
+        );
         assert_eq!(v["$schema"], json!("https://opencode.ai/config.json"));
     }
 
@@ -863,9 +991,17 @@ esac
         let bin = fake_bin(&p);
         for (ctx, want) in [(16384u64, 4096u64), (65536, 16384), (6000, 2048)] {
             attach_at(&p, Some(&bin), "m", 8083, ctx).unwrap();
-            let v: Value = serde_json::from_str(&std::fs::read_to_string(config_path(&p)).unwrap()).unwrap();
-            assert_eq!(v["provider"]["local"]["models"]["m"]["limit"]["output"], json!(want), "ctx {ctx}");
-            assert_eq!(v["provider"]["local"]["models"]["m"]["limit"]["context"], json!(ctx));
+            let v: Value =
+                serde_json::from_str(&std::fs::read_to_string(config_path(&p)).unwrap()).unwrap();
+            assert_eq!(
+                v["provider"]["local"]["models"]["m"]["limit"]["output"],
+                json!(want),
+                "ctx {ctx}"
+            );
+            assert_eq!(
+                v["provider"]["local"]["models"]["m"]["limit"]["context"],
+                json!(ctx)
+            );
         }
     }
 
@@ -938,10 +1074,19 @@ esac
         assert!(msg.contains("删掉 2 条会话"), "{msg}");
         assert!(msg.contains("还剩 0 条"), "{msg}");
         assert!(msg.contains("2 条已导出留底"), "{msg}");
-        let dirs: Vec<PathBuf> = std::fs::read_dir(trash_dir(&p)).unwrap().flatten().map(|e| e.path()).collect();
+        let dirs: Vec<PathBuf> = std::fs::read_dir(trash_dir(&p))
+            .unwrap()
+            .flatten()
+            .map(|e| e.path())
+            .collect();
         assert_eq!(dirs.len(), 1, "{dirs:?}");
         let d = &dirs[0];
-        assert!(d.file_name().unwrap().to_string_lossy().starts_with("清会话."));
+        assert!(
+            d.file_name()
+                .unwrap()
+                .to_string_lossy()
+                .starts_with("清会话.")
+        );
         assert!(d.join("opencode.db").is_file());
         assert!(d.join("opencode.db-wal").is_file());
         let body = std::fs::read_to_string(d.join("01·第一.json")).unwrap();
@@ -959,9 +1104,16 @@ esac
         let msg = log_clear(&p).unwrap();
         assert!(msg.contains("已备份并清空"), "{msg}");
         assert_eq!(std::fs::metadata(&f).unwrap().len(), 0);
-        let dirs: Vec<PathBuf> = std::fs::read_dir(trash_dir(&p)).unwrap().flatten().map(|e| e.path()).collect();
+        let dirs: Vec<PathBuf> = std::fs::read_dir(trash_dir(&p))
+            .unwrap()
+            .flatten()
+            .map(|e| e.path())
+            .collect();
         assert_eq!(dirs.len(), 1);
-        assert_eq!(std::fs::read_to_string(dirs[0].join("opencode.log")).unwrap(), "hello debug log");
+        assert_eq!(
+            std::fs::read_to_string(dirs[0].join("opencode.log")).unwrap(),
+            "hello debug log"
+        );
         assert!(log_clear(&p).unwrap().contains("本来就是空的"));
     }
 

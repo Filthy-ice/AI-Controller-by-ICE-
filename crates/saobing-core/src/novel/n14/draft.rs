@@ -3,11 +3,9 @@ use super::*;
 
 // ---------------------------------------------------------------- 小工具
 
-
 pub(super) fn phase_stage(phase: &str, stage: &str) -> String {
     format!("\u{1f}{phase}\u{1f}{stage}")
 }
-
 
 /// 旧版 `nws = lambda s: len(re.sub(r"\s", "", s))`：去掉所有空白后的字数。
 
@@ -56,12 +54,16 @@ pub(super) fn parse_rewrites(text: &str) -> Vec<(String, String)> {
     let mut out: Vec<(String, String)> = Vec::new();
     let mut pos = 0usize;
     while pos <= text.len() {
-        let Some(rel) = text[pos..].find("【原】") else { break };
+        let Some(rel) = text[pos..].find("【原】") else {
+            break;
+        };
         let after_o = pos + rel + "【原】".len();
         let rest = &text[after_o..];
         let trimmed = rest.trim_start();
         let lead = rest.len() - trimmed.len();
-        let Some(rel2) = trimmed.find("【改】") else { break };
+        let Some(rel2) = trimmed.find("【改】") else {
+            break;
+        };
         let o_raw = &trimmed[..rel2];
         let o = o_raw.trim().to_string();
         let g_start = after_o + lead + rel2 + "【改】".len();
@@ -89,7 +91,8 @@ pub(super) fn parse_rewrites(text: &str) -> Vec<(String, String)> {
 
 // ---------------------------------------------------------------- 写章前分场草稿
 
-pub(super) const DRAFT_SYS: &str = "你是中文网络小说的细纲编辑。只输出分场情节草稿，不写正文，不解释，不用客套话。";
+pub(super) const DRAFT_SYS: &str =
+    "你是中文网络小说的细纲编辑。只输出分场情节草稿，不写正文，不解释，不用客套话。";
 
 pub(super) fn draft_scenes_text(rows: &[Value], hook: &str) -> (usize, String) {
     let k = rows.len().max(1);
@@ -111,9 +114,21 @@ pub(super) fn draft_scenes_text(rows: &[Value], hook: &str) -> (usize, String) {
         out.push_str(&format!(
             "第{}场｜地点：{}｜事件：{}｜人物情绪：{}\n",
             i + 1,
-            if place.is_empty() { "按上下文" } else { place },
-            if ev.is_empty() { "按本章要求推进" } else { ev },
-            if md.is_empty() { "按上下文自然变化" } else { md }
+            if place.is_empty() {
+                "按上下文"
+            } else {
+                place
+            },
+            if ev.is_empty() {
+                "按本章要求推进"
+            } else {
+                ev
+            },
+            if md.is_empty() {
+                "按上下文自然变化"
+            } else {
+                md
+            }
         ));
     }
     if !hook.trim().is_empty() {
@@ -161,8 +176,10 @@ pub(super) fn parse_draft_issues(text: &str) -> Vec<String> {
             continue;
         }
         let plain: String = ln.chars().filter(|c| !c.is_whitespace()).collect();
-        if matches!(plain.as_str(), "无" | "无问题" | "没有问题" | "暂无" | "暂无问题")
-            || plain.starts_with("没有发现明显问题")
+        if matches!(
+            plain.as_str(),
+            "无" | "无问题" | "没有问题" | "暂无" | "暂无问题"
+        ) || plain.starts_with("没有发现明显问题")
             || plain.starts_with("未发现明显问题")
         {
             continue;
@@ -200,8 +217,16 @@ pub(super) fn check_chapter_draft(
 【必须解决的问题/修改口径】\n{}\n\n\
 【当前分场草稿（作者手动修改优先）】\n{}\n\n\
 【上下文】\n{}",
-        if note.trim().is_empty() { "按大纲自然推进" } else { note.trim() },
-        if hint.trim().is_empty() { "（无）" } else { hint.trim() },
+        if note.trim().is_empty() {
+            "按大纲自然推进"
+        } else {
+            note.trim()
+        },
+        if hint.trim().is_empty() {
+            "（无）"
+        } else {
+            hint.trim()
+        },
         tchars(draft, 8000),
         tchars(ctx, 10000)
     );
@@ -231,7 +256,12 @@ pub(super) fn issue_looks_names_only(issue: &str, names: &[String]) -> bool {
     }
     let rest: String = rest
         .chars()
-        .filter(|c| !matches!(c, ' ' | '、' | ',' | '，' | '。' | '；' | ';' | '和' | '与' | '、'))
+        .filter(|c| {
+            !matches!(
+                c,
+                ' ' | '、' | ',' | '，' | '。' | '；' | ';' | '和' | '与' | '、'
+            )
+        })
         .collect();
     rest.is_empty()
 }
@@ -285,7 +315,12 @@ pub(super) fn parse_issue_option_lines(text: &str, n: usize) -> Vec<(String, Vec
             .map(|part| {
                 let opt = part
                     .trim()
-                    .trim_matches(|ch| matches!(ch, '"' | '\'' | '“' | '”' | '‘' | '’' | '「' | '」' | '『' | '』' | ' '))
+                    .trim_matches(|ch| {
+                        matches!(
+                            ch,
+                            '"' | '\'' | '“' | '”' | '‘' | '’' | '「' | '」' | '『' | '』' | ' '
+                        )
+                    })
                     .trim_end_matches(['。', '；', ';']);
                 opt.trim().to_string()
             })
@@ -315,9 +350,24 @@ pub(super) fn parse_issue_option_lines(text: &str, n: usize) -> Vec<(String, Vec
         } else {
             let first = parts[0].as_str();
             let is_who = matches!(first, "无" | "无人物" | "没人" | "不涉及人物")
-                || first.chars().count() <= 8 && !first.chars().any(|c| {
-                    matches!(c, '，' | ',' | '。' | '：' | ':' | '改' | '删' | '补' | '按' | '把' | '让' | '写' | '留')
-                });
+                || first.chars().count() <= 8
+                    && !first.chars().any(|c| {
+                        matches!(
+                            c,
+                            '，' | ','
+                                | '。'
+                                | '：'
+                                | ':'
+                                | '改'
+                                | '删'
+                                | '补'
+                                | '按'
+                                | '把'
+                                | '让'
+                                | '写'
+                                | '留'
+                        )
+                    });
             if is_who && parts.len() >= 2 {
                 (first.to_string(), parts[1..].to_vec())
             } else {
@@ -431,7 +481,10 @@ pub(super) fn draft_issue_objects(issues: &[String], draft: &str, names: &[Strin
     for (i, o) in out.iter_mut().enumerate() {
         let (who, picks) = groups.get(i).cloned().unwrap_or_default();
         let final_picks = if picks.len() < 2 {
-            vec!["按分场表重写这一场".to_string(), "只改有问题的那几句".to_string()]
+            vec![
+                "按分场表重写这一场".to_string(),
+                "只改有问题的那几句".to_string(),
+            ]
         } else {
             picks
         };
@@ -484,11 +537,19 @@ pub(super) fn write_kept_draft_answers(name: &str, n: i64, issues: &[Value], ans
         if chosen.is_empty() {
             continue;
         }
-        let who = d.get("who").and_then(Value::as_str).unwrap_or("").trim().to_string();
+        let who = d
+            .get("who")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .trim()
+            .to_string();
         if who.is_empty() {
             act_log(
                 "小说工坊",
-                &format!("‖ 第 {} 章草稿口径勾了写卡，但没指明人物，只这一章生效：{}", n, chosen),
+                &format!(
+                    "‖ 第 {} 章草稿口径勾了写卡，但没指明人物，只这一章生效：{}",
+                    n, chosen
+                ),
             );
             continue;
         }
@@ -512,14 +573,10 @@ pub(super) fn prev_chapter_end_scene(name: &str, n: i64) -> String {
     }
     let tl = timeline_load(name);
     let evs = tl["events"].as_array().cloned().unwrap_or_default();
-    if let Some(last) = evs
-        .iter()
-        .rev()
-        .find(|e| {
-            e.get("status").and_then(Value::as_str).unwrap_or("actual") == "actual"
-                && e.get("chapter").and_then(Value::as_i64).unwrap_or(0) < n
-        })
-    {
+    if let Some(last) = evs.iter().rev().find(|e| {
+        e.get("status").and_then(Value::as_str).unwrap_or("actual") == "actual"
+            && e.get("chapter").and_then(Value::as_i64).unwrap_or(0) < n
+    }) {
         return format!(
             "第{}天 {}｜{}",
             last["day"].as_i64().unwrap_or(1),
@@ -547,11 +604,19 @@ pub(super) fn parse_updated_plan_line(text: &str, n: i64) -> Option<String> {
             let line = m.as_str().trim().to_string();
             if let Some(t) = novel_task_parse(&line) {
                 if novel_task_ok(&t) {
-                    let title = t.get("title").and_then(Value::as_str).unwrap_or("").to_string();
+                    let title = t
+                        .get("title")
+                        .and_then(Value::as_str)
+                        .unwrap_or("")
+                        .to_string();
                     let events: Vec<String> = t
                         .get("events")
                         .and_then(Value::as_array)
-                        .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
+                        .map(|a| {
+                            a.iter()
+                                .filter_map(|x| x.as_str().map(|s| s.to_string()))
+                                .collect()
+                        })
                         .unwrap_or_default();
                     let moods = t.get("moods").cloned().unwrap_or(Value::Null);
                     let mood_arg = if moods.as_array().map(|a| !a.is_empty()).unwrap_or(false) {
@@ -559,8 +624,14 @@ pub(super) fn parse_updated_plan_line(text: &str, n: i64) -> Option<String> {
                     } else {
                         t.get("mood").cloned().unwrap_or(Value::Null)
                     };
-                    let hook = t.get("hook").and_then(Value::as_str).unwrap_or("").to_string();
-                    return Some(novel_task_line(n as u64, &title, &events, &mood_arg, &hook, None));
+                    let hook = t
+                        .get("hook")
+                        .and_then(Value::as_str)
+                        .unwrap_or("")
+                        .to_string();
+                    return Some(novel_task_line(
+                        n as u64, &title, &events, &mood_arg, &hook, None,
+                    ));
                 }
             }
             return None;
@@ -582,7 +653,10 @@ pub fn sync_plan_with_answers(name: &str, n: i64, qa: &[(String, String)]) -> (b
         .unwrap_or("")
         .to_string();
     if cur.trim().is_empty() {
-        return (false, "章节计划里没有这一章的行，回答只在本章生效".to_string());
+        return (
+            false,
+            "章节计划里没有这一章的行，回答只在本章生效".to_string(),
+        );
     }
     let qa_txt = qa
         .iter()
@@ -617,7 +691,10 @@ pub fn sync_plan_with_answers(name: &str, n: i64, qa: &[(String, String)]) -> (b
         };
         let r = match chat_auto(&q, sys, 900, 0.25) {
             Ok(r) => r,
-            Err(e) => { last_err = format!("调用失败：{}", e); continue; }
+            Err(e) => {
+                last_err = format!("调用失败：{}", e);
+                continue;
+            }
         };
         if r.think_only {
             last_err = "只输出了思考块，没有计划行".to_string();
@@ -636,7 +713,11 @@ pub fn sync_plan_with_answers(name: &str, n: i64, qa: &[(String, String)]) -> (b
         }
         act_log(
             "小说工坊",
-            &format!("‖ 写前问答已回写章节计划（第 {} 章）：{}", n, tchars(&line, 120)),
+            &format!(
+                "‖ 写前问答已回写章节计划（第 {} 章）：{}",
+                n,
+                tchars(&line, 120)
+            ),
         );
         if timeline_path(name).is_file() {
             let (tl_ok, tl_msg) = novel_timeline_plan_sync_one(name, n);
@@ -654,7 +735,14 @@ pub fn sync_plan_with_answers(name: &str, n: i64, qa: &[(String, String)]) -> (b
         }
         return (true, line);
     }
-    (false, if last_err.is_empty() { "章节计划回写失败".to_string() } else { format!("章节计划回写失败：{}", last_err) })
+    (
+        false,
+        if last_err.is_empty() {
+            "章节计划回写失败".to_string()
+        } else {
+            format!("章节计划回写失败：{}", last_err)
+        },
+    )
 }
 
 pub(super) fn draft_issue_prompt(issues: &[Value], answers: &[Value]) -> String {
@@ -695,8 +783,13 @@ pub(super) fn draft_issue_prompt(issues: &[Value], answers: &[Value]) -> String 
         } else {
             chosen
         };
-        lines.push(format!("{}. 问题：{}
-   修改口径：{}", i + 1, text, how));
+        lines.push(format!(
+            "{}. 问题：{}
+   修改口径：{}",
+            i + 1,
+            text,
+            how
+        ));
     }
     format!(
         "作者已检查草稿并对下面的问题给出了修改口径。只做必要的小改，逐条按口径修掉这些问题；作者手动改过但没被点名的内容保持原样，不要重写整篇：
@@ -750,8 +843,16 @@ pub(super) fn make_chapter_draft(
 【本章要求】\n{}\n\
 【必须解决的问题/修改口径】\n{}\n\n\
 【上下文】\n{}",
-        if note.trim().is_empty() { "按大纲自然推进" } else { note.trim() },
-        if hint.trim().is_empty() { "（无，按分场表写全且不重复）" } else { hint.trim() },
+        if note.trim().is_empty() {
+            "按大纲自然推进"
+        } else {
+            note.trim()
+        },
+        if hint.trim().is_empty() {
+            "（无，按分场表写全且不重复）"
+        } else {
+            hint.trim()
+        },
         tchars(ctx, 16000)
     );
     for attempt in 0..2 {
@@ -800,9 +901,18 @@ pub(super) fn revise_chapter_draft(
 【本章要求】\n{}\n\n\
 【本章分场表（仅作补漏参考）】\n{rows_txt}\n\n\
 【当前草稿（作者手动修改优先）】\n{}",
-        k, k,
-        if author_answers.trim().is_empty() { "（无）" } else { author_answers.trim() },
-        if note.trim().is_empty() { "按大纲自然推进" } else { note.trim() },
+        k,
+        k,
+        if author_answers.trim().is_empty() {
+            "（无）"
+        } else {
+            author_answers.trim()
+        },
+        if note.trim().is_empty() {
+            "按大纲自然推进"
+        } else {
+            note.trim()
+        },
         tchars(draft, 8000)
     );
     match draft_call(&q, 2048, 0.35) {
@@ -817,4 +927,3 @@ pub(super) fn revise_chapter_draft(
         None => draft.to_string(),
     }
 }
-

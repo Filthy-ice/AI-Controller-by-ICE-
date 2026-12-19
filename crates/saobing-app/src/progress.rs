@@ -1,5 +1,5 @@
 //! 阶段式任务进度：阶段顺序固定，权重按上次实测耗时自动校准（本地/远程分开记）。
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
@@ -32,7 +32,10 @@ impl StageMeter {
     pub fn load(data_dir: &Path, key: &str, plan: &[&'static str], base: f64, span: f64) -> Self {
         let all = read_all(data_dir);
         let mut weights = HashMap::new();
-        let saved = all.get(key).and_then(|v| v.get("weights")).and_then(Value::as_object);
+        let saved = all
+            .get(key)
+            .and_then(|v| v.get("weights"))
+            .and_then(Value::as_object);
         for p in plan {
             let w = saved
                 .and_then(|o| o.get(*p))
@@ -135,7 +138,12 @@ impl StageMeter {
             let wmap: serde_json::Map<String, Value> = self
                 .plan
                 .iter()
-                .map(|p| ((*p).to_string(), json!(self.weights.get(*p).copied().unwrap_or(1.0))))
+                .map(|p| {
+                    (
+                        (*p).to_string(),
+                        json!(self.weights.get(*p).copied().unwrap_or(1.0)),
+                    )
+                })
                 .collect();
             let at = SystemTime::now()
                 .duration_since(UNIX_EPOCH)

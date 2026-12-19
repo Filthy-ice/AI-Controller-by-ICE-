@@ -4,8 +4,16 @@ use super::*;
 pub(super) fn log_source_list(p: &Paths) -> Vec<(String, String, PathBuf)> {
     vec![
         ("app".into(), "软件日志".into(), p.logs().join("app.log")),
-        ("novel".into(), "小说工坊活动".into(), p.logs().join("act-novel.log")),
-        ("style".into(), "文笔库活动".into(), p.logs().join("act-style.log")),
+        (
+            "novel".into(),
+            "小说工坊活动".into(),
+            p.logs().join("act-novel.log"),
+        ),
+        (
+            "style".into(),
+            "文笔库活动".into(),
+            p.logs().join("act-style.log"),
+        ),
         ("st".into(), "SillyTavern".into(), st::log_path(p)),
         ("opencode".into(), "opencode".into(), opencode::web_log(p)),
         ("comfy".into(), "ComfyUI".into(), p.home.join("comfy.log")),
@@ -29,7 +37,10 @@ pub(super) fn logs_view(p: &Value) -> Value {
     let paths = Paths::detect();
     let key = p["key"].as_str().unwrap_or("app");
     let max_bytes = p["max_bytes"].as_u64().unwrap_or(16000) as usize;
-    let mut path: Option<PathBuf> = log_source_list(&paths).into_iter().find(|(k, _, _)| k == key).map(|(_, _, p)| p);
+    let mut path: Option<PathBuf> = log_source_list(&paths)
+        .into_iter()
+        .find(|(k, _, _)| k == key)
+        .map(|(_, _, p)| p);
     if path.is_none() {
         if let Some(port_s) = key.strip_prefix("srv:") {
             let st = store::load_state(&paths.state()).0;
@@ -38,7 +49,9 @@ pub(super) fn logs_view(p: &Value) -> Value {
             }
         }
     }
-    let Some(path) = path else { return fail("未知日志来源") };
+    let Some(path) = path else {
+        return fail("未知日志来源");
+    };
     match logs::tail(&path, max_bytes) {
         Ok(t) => json!({"ok": true, "text": t, "path": path.display().to_string()}),
         Err(e) => json!({"ok": false, "msg": e, "text": "", "path": path.display().to_string()}),
@@ -46,4 +59,3 @@ pub(super) fn logs_view(p: &Value) -> Value {
 }
 
 // ---------------------------------------------------------------- 第 8 页：安装向导
-

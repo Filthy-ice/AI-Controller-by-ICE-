@@ -2,20 +2,20 @@
 use super::*;
 use crate::cast as cast_mod;
 use crate::style as style_mod;
-use serde_json::{json, Value};
-use std::collections::{BTreeMap, HashMap, HashSet};
 use regex::Regex;
+use serde_json::{Value, json};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 /// 界面那张计划表最多列这么多行，再多就是刷屏（旧版 5009 行）
 pub const NOVEL_PLAN_ROWS_MAX: usize = 400;
 
-
-
-
 fn moods_any(v: &Value) -> bool {
     v.as_array()
-        .map(|a| a.iter().any(|x| x.as_str().map(|s| !s.is_empty()).unwrap_or(false)))
+        .map(|a| {
+            a.iter()
+                .any(|x| x.as_str().map(|s| !s.is_empty()).unwrap_or(false))
+        })
         .unwrap_or(false)
 }
 
@@ -23,7 +23,10 @@ fn moods_any(v: &Value) -> bool {
 /// asks=[(章号, 章名或概述, 正文), …] → (是否问通, {章号: 一行任务单}, 秒数, 说明)。
 /// 答得不合格的章这一趟不写回（宁可留着老行，下次再补）。老行里那句概述由模型排成
 /// 1.2.3. 那几场，章名栏只留真正像章名的那半截；整份大纲在写回前留底（见 novel_task_expand）。
-pub fn novel_task_ask(name: &str, asks: &[(i64, String, String)]) -> (bool, BTreeMap<i64, String>, f64, String) {
+pub fn novel_task_ask(
+    name: &str,
+    asks: &[(i64, String, String)],
+) -> (bool, BTreeMap<i64, String>, f64, String) {
     if asks.is_empty() {
         return (true, BTreeMap::new(), 0.0, String::new());
     }
@@ -85,11 +88,20 @@ pub fn novel_task_ask(name: &str, asks: &[(i64, String, String)]) -> (bool, BTre
         cast_part,
         take_chars(&_read(&d.join("前情摘要.md")), 1200),
         plot,
-        if tl_blk.trim().is_empty() { "（暂无时间线）" } else { tl_blk.trim() },
+        if tl_blk.trim().is_empty() {
+            "（暂无时间线）"
+        } else {
+            tl_blk.trim()
+        },
         blocks.join("\n\n")
     );
     // 只回前缀：think_only／一个字没吐／被 max_tokens 截了——这三种以前全都算"没答出来"。
-    let r = match chat_auto(&prompt, SYS_PROMPT, MAX_OUT.min(1200 + 220 * asks.len() as u64), 0.7) {
+    let r = match chat_auto(
+        &prompt,
+        SYS_PROMPT,
+        MAX_OUT.min(1200 + 220 * asks.len() as u64),
+        0.7,
+    ) {
         Ok(r) => r,
         Err(e) => return (false, BTreeMap::new(), 0.0, e),
     };
@@ -102,7 +114,12 @@ pub fn novel_task_ask(name: &str, asks: &[(i64, String, String)]) -> (bool, BTre
         );
     }
     if r.text.trim().is_empty() {
-        return (false, BTreeMap::new(), r.secs, format!("模型这趟一个字没答（用了 {} 秒）", r.secs as i64));
+        return (
+            false,
+            BTreeMap::new(),
+            r.secs,
+            format!("模型这趟一个字没答（用了 {} 秒）", r.secs as i64),
+        );
     }
     let mut got: BTreeMap<i64, String> = BTreeMap::new();
     let mut matched = 0usize;
@@ -126,10 +143,16 @@ pub fn novel_task_ask(name: &str, asks: &[(i64, String, String)]) -> (bool, BTre
         matched += 1;
         let no = asks[j].0;
         let seed = asks[j].1.clone();
-        let Some(t) = novel_task_parse(&format!("第{}章 {}", no, &c[2])) else { continue };
+        let Some(t) = novel_task_parse(&format!("第{}章 {}", no, &c[2])) else {
+            continue;
+        };
         if novel_task_ok(&t) {
             let title0 = vstr(&t["title"]);
-            let title = if title0.is_empty() { _task_seed_name(&seed) } else { title0 };
+            let title = if title0.is_empty() {
+                _task_seed_name(&seed)
+            } else {
+                title0
+            };
             let moods_nonempty = t
                 .get("moods")
                 .map(|m| m.as_array().map(|a| !a.is_empty()).unwrap_or(false))
@@ -139,23 +162,48 @@ pub fn novel_task_ask(name: &str, asks: &[(i64, String, String)]) -> (bool, BTre
             } else {
                 t.get("mood").cloned().unwrap_or_else(|| json!(""))
             };
-            got.insert(no, novel_task_line(no as u64, &title, &vstrs(&t["events"]), &mood, &vstr(&t["hook"]), None));
+            got.insert(
+                no,
+                novel_task_line(
+                    no as u64,
+                    &title,
+                    &vstrs(&t["events"]),
+                    &mood,
+                    &vstr(&t["hook"]),
+                    None,
+                ),
+            );
         }
     }
     let mut why = String::new();
     if got.is_empty() {
-        let cut = if r.finish == "length" { "；这趟答到一半被输出上限截了（finish=length）" } else { "" };
+        let cut = if r.finish == "length" {
+            "；这趟答到一半被输出上限截了（finish=length）"
+        } else {
+            ""
+        };
         let first: String = take_chars(
-            r.text.split('\n').map(|x| x.trim()).find(|x| !x.is_empty()).unwrap_or(""),
+            r.text
+                .split('\n')
+                .map(|x| x.trim())
+                .find(|x| !x.is_empty())
+                .unwrap_or(""),
             40,
         );
         why = if matched > 0 {
-            format!("答了 {} 行，但没有一行排够「3～5 场事件＋按场编号的情绪＋钩子」{}", matched, cut)
+            format!(
+                "答了 {} 行，但没有一行排够「3～5 场事件＋按场编号的情绪＋钩子」{}",
+                matched, cut
+            )
         } else {
             format!(
                 "答的都不是「（序号）｜事件：…｜情绪：…｜钩子：…」这样一行一章{}（它第一行是「{}」）",
                 cut,
-                if first.is_empty() { "空的".to_string() } else { first }
+                if first.is_empty() {
+                    "空的".to_string()
+                } else {
+                    first
+                }
             )
         };
     }
@@ -165,7 +213,10 @@ pub fn novel_task_ask(name: &str, asks: &[(i64, String, String)]) -> (bool, BTre
 /// 旧版 4551 `novel_mood_ask`：只问一件事：这一章已有的那几场，每一场人物是什么心情。
 /// items=[(章号, 章名, [事件…], 原来那条整章弧线), …] → ({章号: [每场心情]}, 秒)。
 /// 答不对的章不给（宁可留着弧线那条，也别把情绪编成跟事件无关的词）。
-pub fn novel_mood_ask(name: &str, items: &[(i64, String, Vec<String>, String)]) -> (BTreeMap<i64, Vec<String>>, f64) {
+pub fn novel_mood_ask(
+    name: &str,
+    items: &[(i64, String, Vec<String>, String)],
+) -> (BTreeMap<i64, Vec<String>>, f64) {
     if items.is_empty() {
         return (BTreeMap::new(), 0.0);
     }
@@ -185,7 +236,10 @@ pub fn novel_mood_ask(name: &str, items: &[(i64, String, Vec<String>, String)]) 
             .map(|(j, e)| format!("{}.{}", j + 1, e))
             .collect::<Vec<_>>()
             .join("\n");
-        blocks.push(format!("（{}）【第{}章 {}】{}\n{}", i, no, title, arc_txt, ev_txt));
+        blocks.push(format!(
+            "（{}）【第{}章 {}】{}\n{}",
+            i, no, title, arc_txt, ev_txt
+        ));
     }
     let prompt = format!(
         "《{}》下面每一章已经排好了要发生的事（一场一行，已经编号）。\n\
@@ -202,7 +256,12 @@ pub fn novel_mood_ask(name: &str, items: &[(i64, String, Vec<String>, String)]) 
         name,
         blocks.join("\n\n")
     );
-    let r = match chat_auto(&prompt, SYS_PROMPT, MAX_OUT.min(300 + 160 * items.len() as u64), 0.7) {
+    let r = match chat_auto(
+        &prompt,
+        SYS_PROMPT,
+        MAX_OUT.min(300 + 160 * items.len() as u64),
+        0.7,
+    ) {
         Ok(r) => r,
         Err(_) => return (BTreeMap::new(), 0.0),
     };
@@ -271,7 +330,11 @@ pub fn _task_seed_name(seed: &str) -> String {
         .unwrap_or("")
         .trim()
         .to_string();
-    let cut = if cut0.is_empty() { whole.to_string() } else { cut0 };
+    let cut = if cut0.is_empty() {
+        whole.to_string()
+    } else {
+        cut0
+    };
     take_chars(&cut, NOVEL_PLAN_TITLE_MAX)
 }
 
@@ -282,11 +345,18 @@ pub fn novel_task_expand(name: &str, progress: &mut dyn FnMut(&str, f64)) -> (bo
     let p = novel_plan(name);
     let plan_txt = vstr(&p["plan"]);
     if plan_txt.trim().is_empty() {
-        return (true, "这本书的大纲还没排【章节计划】，任务单等排完大纲再补".to_string());
+        return (
+            true,
+            "这本书的大纲还没排【章节计划】，任务单等排完大纲再补".to_string(),
+        );
     }
     let chs = novel_chapters(name);
     // 已经写到第几章：认**最大章号**，不认文件数。
-    let last_ch: i64 = chs.iter().filter_map(|c| novel_chapter_no(c).map(|x| x as i64)).max().unwrap_or(0);
+    let last_ch: i64 = chs
+        .iter()
+        .filter_map(|c| novel_chapter_no(c).map(|x| x as i64))
+        .max()
+        .unwrap_or(0);
     let mut want: Vec<i64> = Vec::new();
     let mut seeds: HashMap<i64, String> = HashMap::new();
     let mut mood_only: Vec<(i64, String, Vec<String>, String)> = Vec::new();
@@ -309,11 +379,17 @@ pub fn novel_task_expand(name: &str, progress: &mut dyn FnMut(&str, f64)) -> (bo
             continue; // 拆过了
         }
         want.push(no);
-        let seed = mm_re.captures(ln).map(|c| c[1].trim().to_string()).unwrap_or_default();
+        let seed = mm_re
+            .captures(ln)
+            .map(|c| c[1].trim().to_string())
+            .unwrap_or_default();
         seeds.insert(no, seed);
     }
     if want.is_empty() && mood_only.is_empty() {
-        return (true, "该排的章节计划都已经是任务单了，这次一趟没问".to_string());
+        return (
+            true,
+            "该排的章节计划都已经是任务单了，这次一趟没问".to_string(),
+        );
     }
     let mut out: BTreeMap<i64, String> = BTreeMap::new();
     let mut secs = 0.0f64;
@@ -322,7 +398,10 @@ pub fn novel_task_expand(name: &str, progress: &mut dyn FnMut(&str, f64)) -> (bo
     /// 问一批；**整批一章都没答出来就把这批拆小再问**（12 → 4 → 1）。
     fn shrink<T: Clone>(
         items: &[T],
-        ask: &mut dyn FnMut(&[T], &mut dyn FnMut(&str, f64)) -> (BTreeMap<i64, String>, f64, String),
+        ask: &mut dyn FnMut(
+            &[T],
+            &mut dyn FnMut(&str, f64),
+        ) -> (BTreeMap<i64, String>, f64, String),
         key: &dyn Fn(&[T]) -> Vec<i64>,
         out: &mut BTreeMap<i64, String>,
         secs: &mut f64,
@@ -349,23 +428,48 @@ pub fn novel_task_expand(name: &str, progress: &mut dyn FnMut(&str, f64)) -> (bo
                 why_log.push(format!(
                     "第 {} 章：{}",
                     key(&batch).first().copied().unwrap_or(0),
-                    if why.is_empty() { "没答出来".to_string() } else { why }
+                    if why.is_empty() {
+                        "没答出来".to_string()
+                    } else {
+                        why
+                    }
                 ));
                 continue;
             }
-            let n = NOVEL_TASK_RETRY_SIZES.iter().copied().find(|x| *x < batch.len()).unwrap_or(1);
-            progress(&format!("一次问 {} 章它没答出来，拆成每 {} 章一趟再问…", batch.len(), n), 0.3);
+            let n = NOVEL_TASK_RETRY_SIZES
+                .iter()
+                .copied()
+                .find(|x| *x < batch.len())
+                .unwrap_or(1);
+            progress(
+                &format!(
+                    "一次问 {} 章它没答出来，拆成每 {} 章一趟再问…",
+                    batch.len(),
+                    n
+                ),
+                0.3,
+            );
             for j in (0..batch.len()).step_by(n) {
                 stack.push(batch[j..(j + n).min(batch.len())].to_vec());
             }
         }
     }
 
-    let mut task_batch = |batch: &[i64], progress: &mut dyn FnMut(&str, f64)| -> (BTreeMap<i64, String>, f64, String) {
+    let mut task_batch = |batch: &[i64],
+                          progress: &mut dyn FnMut(&str, f64)|
+     -> (BTreeMap<i64, String>, f64, String) {
         let names: Vec<String> = batch.iter().take(4).map(|x| x.to_string()).collect();
-        let label = format!("{}{}", names.join("、"), if batch.len() > 4 { "…" } else { "" });
+        let label = format!(
+            "{}{}",
+            names.join("、"),
+            if batch.len() > 4 { "…" } else { "" }
+        );
         progress(
-            &format!("正在给第 {} 章补任务单（共 {} 章在这一趟）…", label, batch.len()),
+            &format!(
+                "正在给第 {} 章补任务单（共 {} 章在这一趟）…",
+                label,
+                batch.len()
+            ),
             0.3,
         );
         let asks: Vec<(i64, String, String)> = batch
@@ -383,11 +487,21 @@ pub fn novel_task_expand(name: &str, progress: &mut dyn FnMut(&str, f64)) -> (bo
         (got, s, why_out)
     };
 
-    let mut mood_batch = |batch: &[(i64, String, Vec<String>, String)], progress: &mut dyn FnMut(&str, f64)| -> (BTreeMap<i64, String>, f64, String) {
+    let mut mood_batch = |batch: &[(i64, String, Vec<String>, String)],
+                          progress: &mut dyn FnMut(&str, f64)|
+     -> (BTreeMap<i64, String>, f64, String) {
         let names: Vec<String> = batch.iter().take(4).map(|x| x.0.to_string()).collect();
-        let label = format!("{}{}", names.join("、"), if batch.len() > 4 { "…" } else { "" });
+        let label = format!(
+            "{}{}",
+            names.join("、"),
+            if batch.len() > 4 { "…" } else { "" }
+        );
         progress(
-            &format!("第 {} 章的事件你已经排好了，只问每场的心情（共 {} 章在这一趟）…", label, batch.len()),
+            &format!(
+                "第 {} 章的事件你已经排好了，只问每场的心情（共 {} 章在这一趟）…",
+                label,
+                batch.len()
+            ),
             0.3,
         );
         let (gotm, s) = novel_mood_ask(name, batch);
@@ -397,14 +511,33 @@ pub fn novel_task_expand(name: &str, progress: &mut dyn FnMut(&str, f64)) -> (bo
                 let mood_val = Value::Array(moods.into_iter().map(Value::String).collect());
                 got.insert(
                     no,
-                    novel_task_line(no as u64, &vstr(&t["title"]), &vstrs(&t["events"]), &mood_val, &vstr(&t["hook"]), None),
+                    novel_task_line(
+                        no as u64,
+                        &vstr(&t["title"]),
+                        &vstrs(&t["events"]),
+                        &mood_val,
+                        &vstr(&t["hook"]),
+                        None,
+                    ),
                 );
             }
         }
-        (got, s, "这几场的心情它没按场编号答出来（事件和钩子是你的原话，不会动）".to_string())
+        (
+            got,
+            s,
+            "这几场的心情它没按场编号答出来（事件和钩子是你的原话，不会动）".to_string(),
+        )
     };
 
-    shrink(&want, &mut task_batch, &|b: &[i64]| b.to_vec(), &mut out, &mut secs, &mut why_log, progress);
+    shrink(
+        &want,
+        &mut task_batch,
+        &|b: &[i64]| b.to_vec(),
+        &mut out,
+        &mut secs,
+        &mut why_log,
+        progress,
+    );
     shrink(
         &mood_only,
         &mut mood_batch,
@@ -415,8 +548,17 @@ pub fn novel_task_expand(name: &str, progress: &mut dyn FnMut(&str, f64)) -> (bo
         progress,
     );
     if out.is_empty() {
-        let joined = why_log.iter().take(6).cloned().collect::<Vec<_>>().join("；");
-        let j = if joined.is_empty() { "整趟一个字都没答出来".to_string() } else { joined };
+        let joined = why_log
+            .iter()
+            .take(6)
+            .cloned()
+            .collect::<Vec<_>>()
+            .join("；");
+        let j = if joined.is_empty() {
+            "整趟一个字都没答出来".to_string()
+        } else {
+            joined
+        };
         return (
             false,
             format!(
@@ -436,7 +578,10 @@ pub fn novel_task_expand(name: &str, progress: &mut dyn FnMut(&str, f64)) -> (bo
     }
     let mut all_nos: Vec<i64> = want.clone();
     all_nos.extend(mood_only.iter().map(|x| x.0));
-    let mut miss: Vec<i64> = all_nos.into_iter().filter(|n| !out.contains_key(n)).collect();
+    let mut miss: Vec<i64> = all_nos
+        .into_iter()
+        .filter(|n| !out.contains_key(n))
+        .collect();
     miss.sort();
     let miss_txt = if miss.is_empty() {
         String::new()
@@ -444,18 +589,39 @@ pub fn novel_task_expand(name: &str, progress: &mut dyn FnMut(&str, f64)) -> (bo
         format!(
             "，还有 {} 章这次没答出来：{}",
             miss.len(),
-            take_chars(&miss.iter().map(|x| x.to_string()).collect::<Vec<_>>().join("、"), 80)
+            take_chars(
+                &miss
+                    .iter()
+                    .map(|x| x.to_string())
+                    .collect::<Vec<_>>()
+                    .join("、"),
+                80
+            )
         )
     };
     let why_txt = if !miss.is_empty() && !why_log.is_empty() {
         format!(
             "（没答出来的：拆到一章一趟也过不去——{}）",
-            take_chars(&why_log.iter().take(4).cloned().collect::<Vec<_>>().join("；"), 200)
+            take_chars(
+                &why_log
+                    .iter()
+                    .take(4)
+                    .cloned()
+                    .collect::<Vec<_>>()
+                    .join("；"),
+                200
+            )
         )
     } else {
         String::new()
     };
-    let names_out = take_chars(&out.keys().map(|n| n.to_string()).collect::<Vec<_>>().join("、"), 120);
+    let names_out = take_chars(
+        &out.keys()
+            .map(|n| n.to_string())
+            .collect::<Vec<_>>()
+            .join("、"),
+        120,
+    );
     (
         true,
         format!(
@@ -472,7 +638,11 @@ pub fn novel_task_expand(name: &str, progress: &mut dyn FnMut(&str, f64)) -> (bo
 pub fn novel_split_scan(
     name: &str,
     only: Option<&HashSet<i64>>,
-) -> (Vec<(i64, String, Vec<String>, String)>, Vec<(i64, String)>, String) {
+) -> (
+    Vec<(i64, String, Vec<String>, String)>,
+    Vec<(i64, String)>,
+    String,
+) {
     let p = novel_plan(name);
     let plan_txt = vstr(&p["plan"]);
     if plan_txt.trim().is_empty() {
@@ -484,7 +654,11 @@ pub fn novel_split_scan(
     }
     let chs = novel_chapters(name);
     // 有正文的章认最大章号，不认文件数
-    let last_ch: i64 = chs.iter().filter_map(|x| novel_chapter_no(x).map(|n| n as i64)).max().unwrap_or(0);
+    let last_ch: i64 = chs
+        .iter()
+        .filter_map(|x| novel_chapter_no(x).map(|n| n as i64))
+        .max()
+        .unwrap_or(0);
     let mut cand: Vec<(i64, String, Vec<String>, String)> = Vec::new();
     let mut skip: Vec<(i64, String)> = Vec::new();
     let re_ch = Regex::new(r"^\s*[-*·、]?\s*第\s*\d+\s*章").unwrap();
@@ -500,7 +674,10 @@ pub fn novel_split_scan(
             }
         }
         if no <= last_ch {
-            skip.push((no, "已经有正文了（拆计划只动没写的章，你的正文和计划都不碰）".to_string()));
+            skip.push((
+                no,
+                "已经有正文了（拆计划只动没写的章，你的正文和计划都不碰）".to_string(),
+            ));
             continue;
         }
         if novel_task_parse(ln).is_some() {
@@ -512,7 +689,10 @@ pub fn novel_split_scan(
             continue;
         }
         let cl = novel_split_clauses(&body);
-        let bad: Vec<&String> = cl.iter().filter(|c| c.contains('：') || c.contains('｜') || c.contains('|')).collect();
+        let bad: Vec<&String> = cl
+            .iter()
+            .filter(|c| c.contains('：') || c.contains('｜') || c.contains('|'))
+            .collect();
         if !bad.is_empty() {
             skip.push((
                 no,
@@ -550,7 +730,10 @@ pub fn novel_split_scan(
             ));
             continue;
         }
-        let long: Vec<&String> = evs.iter().filter(|e| e.chars().count() > NOVEL_SPLIT_CLAUSE_CHARS).collect();
+        let long: Vec<&String> = evs
+            .iter()
+            .filter(|e| e.chars().count() > NOVEL_SPLIT_CLAUSE_CHARS)
+            .collect();
         if !long.is_empty() {
             let mx = long.iter().map(|e| e.chars().count()).max().unwrap_or(0);
             skip.push((
@@ -564,12 +747,25 @@ pub fn novel_split_scan(
             continue;
         }
         if hook.chars().count() > 40 {
-            skip.push((no, format!("结尾那句 {} 字，钩子最多 40 字；缩一下再拆", hook.chars().count())));
+            skip.push((
+                no,
+                format!(
+                    "结尾那句 {} 字，钩子最多 40 字；缩一下再拆",
+                    hook.chars().count()
+                ),
+            ));
             continue;
         }
-        let short: Vec<&String> = cl.iter().filter(|e| novel_flat(e).chars().count() < 4).collect();
+        let short: Vec<&String> = cl
+            .iter()
+            .filter(|e| novel_flat(e).chars().count() < 4)
+            .collect();
         if !short.is_empty() {
-            let mn = short.iter().map(|e| novel_flat(e).chars().count()).min().unwrap_or(0);
+            let mn = short
+                .iter()
+                .map(|e| novel_flat(e).chars().count())
+                .min()
+                .unwrap_or(0);
             skip.push((
                 no,
                 format!(
@@ -605,7 +801,11 @@ pub fn novel_task_split(
             if !skip.is_empty() {
                 format!(
                     "这些行拆不开，原话一个字没动：{}",
-                    skip.iter().take(10).map(|s| format!("第{}章：{}", s.0, s.1)).collect::<Vec<_>>().join("；")
+                    skip.iter()
+                        .take(10)
+                        .map(|s| format!("第{}章：{}", s.0, s.1))
+                        .collect::<Vec<_>>()
+                        .join("；")
                 )
             } else {
                 "没有要拆的行（要么已经排成任务单，要么不是「第N章」开头的行）".to_string()
@@ -621,8 +821,10 @@ pub fn novel_task_split(
     let mut i = 0usize;
     while i < todo.len() {
         let batch = &todo[i..(i + NOVEL_TASK_BATCH).min(todo.len())];
-        let items: Vec<(i64, String, Vec<String>, String)> =
-            batch.iter().map(|c| (c.0, c.1.clone(), c.2.clone(), String::new())).collect();
+        let items: Vec<(i64, String, Vec<String>, String)> = batch
+            .iter()
+            .map(|c| (c.0, c.1.clone(), c.2.clone(), String::new()))
+            .collect();
         let (m, s) = novel_mood_ask(name, &items);
         secs += s;
         gotm.extend(m);
@@ -634,11 +836,27 @@ pub fn novel_task_split(
         let moods: Vec<String> = gotm.get(no).cloned().unwrap_or_default();
         let filled = moods.iter().filter(|x| !novel_flat(x).is_empty()).count();
         if filled < evs.len() {
-            why.push((*no, format!("每场的心情没问齐（{}／{} 场）", filled, evs.len())));
+            why.push((
+                *no,
+                format!("每场的心情没问齐（{}／{} 场）", filled, evs.len()),
+            ));
             continue;
         }
-        let mood_val = Value::Array(moods.iter().take(evs.len()).map(|x| Value::String(x.clone())).collect());
-        let line = novel_task_line(*no as u64, title, evs, &mood_val, hook, Some(NOVEL_SPLIT_CLAUSE_CHARS));
+        let mood_val = Value::Array(
+            moods
+                .iter()
+                .take(evs.len())
+                .map(|x| Value::String(x.clone()))
+                .collect(),
+        );
+        let line = novel_task_line(
+            *no as u64,
+            title,
+            evs,
+            &mood_val,
+            hook,
+            Some(NOVEL_SPLIT_CLAUSE_CHARS),
+        );
         let t = match novel_task_parse(&line) {
             Some(t) if novel_task_ok(&t) => t,
             _ => {
@@ -659,31 +877,65 @@ pub fn novel_task_split(
         }
         let src = novel_flat(&format!("{}{}", evs.join(" "), hook));
         let raw = _raw_line(&p, *no);
-        let raw_cmp = if raw.is_empty() { src.clone() } else { novel_flat(&raw) };
-        let mismatch = vstrs(&t["events"]).iter().any(|e| !raw_cmp.contains(&novel_flat(e)))
+        let raw_cmp = if raw.is_empty() {
+            src.clone()
+        } else {
+            novel_flat(&raw)
+        };
+        let mismatch = vstrs(&t["events"])
+            .iter()
+            .any(|e| !raw_cmp.contains(&novel_flat(e)))
             || !src.contains(&novel_flat(&vstr(&t["hook"])));
         if mismatch {
-            why.push((*no, "切出来的字跟那一行原话对不上（不认这趟的结果，原行留着）".to_string()));
+            why.push((
+                *no,
+                "切出来的字跟那一行原话对不上（不认这趟的结果，原行留着）".to_string(),
+            ));
             continue;
         }
         out.insert(*no, line);
     }
     if out.is_empty() {
         let why_txt = {
-            let s = why.iter().take(8).map(|(n, w)| format!("第{}章 {}", n, w)).collect::<Vec<_>>().join("；");
-            if s.is_empty() { "模型没答出每场心情".to_string() } else { s }
+            let s = why
+                .iter()
+                .take(8)
+                .map(|(n, w)| format!("第{}章 {}", n, w))
+                .collect::<Vec<_>>()
+                .join("；");
+            if s.is_empty() {
+                "模型没答出每场心情".to_string()
+            } else {
+                s
+            }
         };
-        return (false, format!("一行都没拆成：{}（用了 {} 秒）。原行一个字没动。", why_txt, secs as i64));
+        return (
+            false,
+            format!(
+                "一行都没拆成：{}（用了 {} 秒）。原行一个字没动。",
+                why_txt, secs as i64
+            ),
+        );
     }
     let ts = stamp_short();
     _novel_bak(&_novel_dir(name), "大纲.md", &ts);
     _novel_bak(&_novel_dir(name), "章节计划.md", &ts);
     let hit = novel_plan_set_lines(name, &out);
-    let miss: Vec<i64> = todo.iter().map(|c| c.0).filter(|n| !out.contains_key(n)).collect();
+    let miss: Vec<i64> = todo
+        .iter()
+        .map(|c| c.0)
+        .filter(|n| !out.contains_key(n))
+        .collect();
     let mut bits: Vec<String> = vec![format!(
         "拆好了 {} 章（第 {} 章），每场都是你的原话，只多了一栏每场的心情",
         hit,
-        take_chars(&out.keys().map(|n| n.to_string()).collect::<Vec<_>>().join("、"), 120)
+        take_chars(
+            &out.keys()
+                .map(|n| n.to_string())
+                .collect::<Vec<_>>()
+                .join("、"),
+            120
+        )
     )];
     if !miss.is_empty() {
         let s = why
@@ -695,17 +947,27 @@ pub fn novel_task_split(
         bits.push(format!("还有 {} 章没拆：{}", miss.len(), take_chars(&s, 8)));
     }
     if !skip.is_empty() && only.is_none() {
-        let is_hard = |s: &(i64, String)| !(s.1.contains("已经有正文") || s.1.contains("已经是任务单"));
+        let is_hard =
+            |s: &(i64, String)| !(s.1.contains("已经有正文") || s.1.contains("已经是任务单"));
         let hard: Vec<&(i64, String)> = skip.iter().filter(|s| is_hard(s)).collect();
         let soft: Vec<&(i64, String)> = skip.iter().filter(|s| !is_hard(s)).collect();
         if !hard.is_empty() {
             bits.push(format!(
                 "这几章拆不开，原话留着：{}",
-                hard.iter().take(6).map(|(n, w)| format!("第{}章 {}", n, w)).collect::<Vec<_>>().join("；")
+                hard.iter()
+                    .take(6)
+                    .map(|(n, w)| format!("第{}章 {}", n, w))
+                    .collect::<Vec<_>>()
+                    .join("；")
             ));
         }
         if !soft.is_empty() {
-            let names = soft.iter().take(8).map(|s| s.0.to_string()).collect::<Vec<_>>().join("、");
+            let names = soft
+                .iter()
+                .take(8)
+                .map(|s| s.0.to_string())
+                .collect::<Vec<_>>()
+                .join("、");
             bits.push(format!(
                 "另外 {} 章不用拆（第 {} 章：已经排成任务单或已有正文）",
                 soft.len(),
@@ -713,9 +975,18 @@ pub fn novel_task_split(
             ));
         }
     }
-    bits.push(format!("改前整份大纲留底在 回收站／修改前／记忆卡／大纲.{}.md", ts));
-    act_log("小说工坊", &format!("《{}》拆原话计划：{}", name, bits.join("；")));
-    (true, format!("{}（用了 {} 秒）", bits.join("；"), secs as i64))
+    bits.push(format!(
+        "改前整份大纲留底在 回收站／修改前／记忆卡／大纲.{}.md",
+        ts
+    ));
+    act_log(
+        "小说工坊",
+        &format!("《{}》拆原话计划：{}", name, bits.join("；")),
+    );
+    (
+        true,
+        format!("{}（用了 {} 秒）", bits.join("；"), secs as i64),
+    )
 }
 
 /// 旧版 4880 `_raw_line`：那一行原来的文字（拿它证明切出来的每场都是原话）。
@@ -779,7 +1050,11 @@ pub fn novel_plan_set_lines(name: &str, lines_map: &BTreeMap<i64, String>) -> us
         return 0;
     }
     let re = Regex::new(r"^\s*[-*·、]?\s*第\s*(\d+)\s*章").unwrap();
-    let no_of = |ln: &str| -> i64 { re.captures(ln).and_then(|c| c[1].parse::<i64>().ok()).unwrap_or(0) };
+    let no_of = |ln: &str| -> i64 {
+        re.captures(ln)
+            .and_then(|c| c[1].parse::<i64>().ok())
+            .unwrap_or(0)
+    };
     let mut out: Vec<String> = Vec::new();
     let mut hit = 0usize;
     let mut seen: HashSet<i64> = HashSet::new();
@@ -793,15 +1068,21 @@ pub fn novel_plan_set_lines(name: &str, lines_map: &BTreeMap<i64, String>) -> us
             out.push(ln.clone());
         }
     }
-    let miss: Vec<i64> = lines_map.keys().copied().filter(|no| !seen.contains(no)).collect();
+    let miss: Vec<i64> = lines_map
+        .keys()
+        .copied()
+        .filter(|no| !seen.contains(no))
+        .collect();
     if !miss.is_empty() {
         for no in &miss {
             out.push(lines_map[no].clone());
         }
-        out.sort_by_key(|ln| match re.captures(ln).and_then(|c| c[1].parse::<i64>().ok()) {
-            Some(n) => (0i64, n),
-            None => (1i64, 0),
-        });
+        out.sort_by_key(
+            |ln| match re.captures(ln).and_then(|c| c[1].parse::<i64>().ok()) {
+                Some(n) => (0i64, n),
+                None => (1i64, 0),
+            },
+        );
         hit += miss.len();
     }
     if hit == 0 {
@@ -835,7 +1116,8 @@ pub fn novel_plan_put_line(name: &str, no: i64, line: &str) -> (bool, String) {
     if b == 0 {
         return (
             false,
-            "大纲里没有【章节计划】这一节。点「排大纲」排一次，程序会把这一节建出来再改。".to_string(),
+            "大纲里没有【章节计划】这一节。点「排大纲」排一次，程序会把这一节建出来再改。"
+                .to_string(),
         );
     }
 
@@ -845,16 +1127,26 @@ pub fn novel_plan_put_line(name: &str, no: i64, line: &str) -> (bool, String) {
         _novel_bak(&d, "章节计划.md", &ts);
         let _ = novel_outline_write(name, new_txt);
         novel_refresh_prewrite(name, &["大纲.md", "章节计划.md"], false);
-        format!("{}｜改前的 大纲.md 在 回收站／修改前／记忆卡／大纲.{}.md", act, ts)
+        format!(
+            "{}｜改前的 大纲.md 在 回收站／修改前／记忆卡／大纲.{}.md",
+            act, ts
+        )
     };
 
     let re_ch = Regex::new(r"^\s*[-*·、]?\s*第\s*(\d+)\s*章").unwrap();
     let mut one = one0;
     if one.is_empty() {
         let re_del = Regex::new(&format!(r"^\s*[-*·、]?\s*第\s*{}\s*章", no)).unwrap();
-        let kept: Vec<String> = lines.iter().filter(|ln| !re_del.is_match(ln)).cloned().collect();
+        let kept: Vec<String> = lines
+            .iter()
+            .filter(|ln| !re_del.is_match(ln))
+            .cloned()
+            .collect();
         if kept.len() == lines.len() {
-            return (false, format!("第 {} 章本来就没排在【章节计划】里，没东西可删", no));
+            return (
+                false,
+                format!("第 {} 章本来就没排在【章节计划】里，没东西可删", no),
+            );
         }
         return (
             true,
@@ -896,5 +1188,11 @@ pub fn novel_plan_put_line(name: &str, no: i64, line: &str) -> (bool, String) {
     } else {
         format!("给第 {} 章新排了一行计划", no)
     };
-    (true, save(&format!("{}{}{}", &txt[..a], out.join("\n"), &txt[b..]), &act))
+    (
+        true,
+        save(
+            &format!("{}{}{}", &txt[..a], out.join("\n"), &txt[b..]),
+            &act,
+        ),
+    )
 }

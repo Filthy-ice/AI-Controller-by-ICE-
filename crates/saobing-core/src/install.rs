@@ -13,7 +13,9 @@
 //! 按显存推荐模型档位、权重多路下载。前两项在本模块，第三项在 `fetch.rs`。
 
 use crate::bench::{civil, now};
-use crate::fetch::{self, Opt as FetchOpt, Progress, API_MAX_TIME_SECS, DEFAULT_MAX_TIME_SECS, HEAD_MAX_TIME_SECS};
+use crate::fetch::{
+    self, API_MAX_TIME_SECS, DEFAULT_MAX_TIME_SECS, HEAD_MAX_TIME_SECS, Opt as FetchOpt, Progress,
+};
 use crate::paths::home;
 use crate::{Paths, srv};
 use serde::Serialize;
@@ -127,25 +129,74 @@ pub struct Component {
     pub verified_here: bool,
 }
 
-fn c(key: &'static str, label: &'static str, installed: bool, detail: String, reason: String, fix: String, installable: bool) -> Component {
-    Component { key, label, installed, detail, reason, fix, installable, verified_here: cfg!(target_os = "linux") }
+fn c(
+    key: &'static str,
+    label: &'static str,
+    installed: bool,
+    detail: String,
+    reason: String,
+    fix: String,
+    installable: bool,
+) -> Component {
+    Component {
+        key,
+        label,
+        installed,
+        detail,
+        reason,
+        fix,
+        installable,
+        verified_here: cfg!(target_os = "linux"),
+    }
 }
 
 pub fn status() -> Vec<Component> {
-    let mut out = vec![llama_component(), kobold_component(), st_component(), comfy_component(), opencode_component()];
+    let mut out = vec![
+        llama_component(),
+        kobold_component(),
+        st_component(),
+        comfy_component(),
+        opencode_component(),
+    ];
     for (key, label, name, fix) in [
-        ("python3", "python3", "python3", "sudo apt install -y python3（install.sh:38 原话，软件不代跑）"),
-        ("curl", "curl（下载通道）", "curl", "sudo apt install -y curl"),
-        ("unzip", "unzip（解 zip 包）", "unzip", "sudo apt install -y unzip（install.sh:250 原话）"),
+        (
+            "python3",
+            "python3",
+            "python3",
+            "sudo apt install -y python3（install.sh:38 原话，软件不代跑）",
+        ),
+        (
+            "curl",
+            "curl（下载通道）",
+            "curl",
+            "sudo apt install -y curl",
+        ),
+        (
+            "unzip",
+            "unzip（解 zip 包）",
+            "unzip",
+            "sudo apt install -y unzip（install.sh:250 原话）",
+        ),
     ] {
         let found = which(name);
         out.push(c(
             key,
             label,
             found.is_some(),
-            found.as_ref().map(|p| p.display().to_string()).unwrap_or_default(),
-            if found.is_none() { format!("PATH 里没有 {name}") } else { String::new() },
-            if found.is_none() { fix.to_string() } else { String::new() },
+            found
+                .as_ref()
+                .map(|p| p.display().to_string())
+                .unwrap_or_default(),
+            if found.is_none() {
+                format!("PATH 里没有 {name}")
+            } else {
+                String::new()
+            },
+            if found.is_none() {
+                fix.to_string()
+            } else {
+                String::new()
+            },
             false,
         ));
     }
@@ -163,8 +214,20 @@ pub struct Source {
     pub note: &'static str,
 }
 
-fn src(key: &'static str, label: &'static str, domestic: &[&'static str], foreign: &[&'static str], note: &'static str) -> Source {
-    Source { key, label, domestic: domestic.to_vec(), foreign: foreign.to_vec(), note }
+fn src(
+    key: &'static str,
+    label: &'static str,
+    domestic: &[&'static str],
+    foreign: &[&'static str],
+    note: &'static str,
+) -> Source {
+    Source {
+        key,
+        label,
+        domestic: domestic.to_vec(),
+        foreign: foreign.to_vec(),
+        note,
+    }
 }
 
 pub fn sources() -> Vec<Source> {
@@ -206,7 +269,10 @@ pub fn sources() -> Vec<Source> {
             "opencode",
             "opencode",
             &["https://registry.npmmirror.com/"],
-            &["https://github.com/sst/opencode", "https://www.npmjs.com/package/opencode-ai"],
+            &[
+                "https://github.com/sst/opencode",
+                "https://www.npmjs.com/package/opencode-ai",
+            ],
             "npm 装：npm install -g opencode-ai；把 registry 换成 https://registry.npmmirror.com 就是国内源。",
         ),
         src(
@@ -228,7 +294,10 @@ pub fn sources() -> Vec<Source> {
         src(
             "apt",
             "python3／curl／unzip（系统包）",
-            &["https://mirrors.tuna.tsinghua.edu.cn/help/ubuntu/", "https://mirrors.ustc.edu.cn/repogen/"],
+            &[
+                "https://mirrors.tuna.tsinghua.edu.cn/help/ubuntu/",
+                "https://mirrors.ustc.edu.cn/repogen/",
+            ],
             &["https://packages.ubuntu.com/"],
             "apt 装，本软件不弹 sudo；换源页面在上面两个（清华／中科大），本机实测都通。",
         ),
@@ -239,7 +308,13 @@ fn which(name: &str) -> Option<PathBuf> {
     std::env::var("PATH").ok().and_then(|p| {
         p.split(if cfg!(windows) { ';' } else { ':' })
             .map(PathBuf::from)
-            .map(|d| d.join(if cfg!(windows) { format!("{name}.exe") } else { name.to_string() }))
+            .map(|d| {
+                d.join(if cfg!(windows) {
+                    format!("{name}.exe")
+                } else {
+                    name.to_string()
+                })
+            })
             .find(|p| p.is_file())
     })
 }
@@ -276,7 +351,8 @@ fn llama_component() -> Component {
             #[cfg(not(unix))]
             let ex = true;
             let reason = if !ex {
-                "文件在但没有可执行位，点「运行」会失败：chmod +x 这个目录下的 llama-* 与 ggml-*".to_string()
+                "文件在但没有可执行位，点「运行」会失败：chmod +x 这个目录下的 llama-* 与 ggml-*"
+                    .to_string()
             } else {
                 String::new()
             };
@@ -284,9 +360,17 @@ fn llama_component() -> Component {
                 "llama",
                 "llama.cpp 运行包",
                 true,
-                format!("目录 {dir}，可执行文件 {bin}", dir = dir.display(), bin = bin.display()),
+                format!(
+                    "目录 {dir}，可执行文件 {bin}",
+                    dir = dir.display(),
+                    bin = bin.display()
+                ),
                 reason,
-                if !ex { "sudo 不需要，普通用户就能改：chmod +x 该目录的 llama-* ggml-*".to_string() } else { String::new() },
+                if !ex {
+                    "sudo 不需要，普通用户就能改：chmod +x 该目录的 llama-* ggml-*".to_string()
+                } else {
+                    String::new()
+                },
                 true,
             )
         }
@@ -295,8 +379,13 @@ fn llama_component() -> Component {
             "llama.cpp 运行包",
             false,
             String::new(),
-            format!("$LLAMA_BIN、~/llama.cpp/llama-b*、~/llama.cpp/build/bin 三处都没找到 llama-server（没有它点「运行」必失败）"),
-            format!("点【安装】由本软件下 {ver}：按 install.sh 的镜像表逐个试，全不通会给原因", ver = llama_ver()),
+            format!(
+                "$LLAMA_BIN、~/llama.cpp/llama-b*、~/llama.cpp/build/bin 三处都没找到 llama-server（没有它点「运行」必失败）"
+            ),
+            format!(
+                "点【安装】由本软件下 {ver}：按 install.sh 的镜像表逐个试，全不通会给原因",
+                ver = llama_ver()
+            ),
             true,
         ),
     }
@@ -335,20 +424,43 @@ fn st_component() -> Component {
         if p.is_file() { Some(p) } else { None }
     });
     let (detail, reason) = if !installed {
-        (String::new(), "没找到 ~/SillyTavern，先把 SillyTavern 装到这个目录".to_string()) // llama-gui.py:606-607 原话
+        (
+            String::new(),
+            "没找到 ~/SillyTavern，先把 SillyTavern 装到这个目录".to_string(),
+        ) // llama-gui.py:606-607 原话
     } else if node.is_none() {
-        (format!("{}", dir.display()), "找不到 node，先装 Node.js".to_string()) // llama-console.py:1416-1417 原话
+        (
+            format!("{}", dir.display()),
+            "找不到 node，先装 Node.js".to_string(),
+        ) // llama-console.py:1416-1417 原话
     } else if !server_js.is_file() {
-        (format!("{}", dir.display()), format!("{} 里没有 server.js，SillyTavern 是不是没装在这", dir.display())) // :1418-1419 原话
+        (
+            format!("{}", dir.display()),
+            format!(
+                "{} 里没有 server.js，SillyTavern 是不是没装在这",
+                dir.display()
+            ),
+        ) // :1418-1419 原话
     } else {
-        (format!("{}（node：{}）", dir.display(), node.unwrap().display()), String::new())
+        (
+            format!("{}（node：{}）", dir.display(), node.unwrap().display()),
+            String::new(),
+        )
     };
     let fix = if reason.is_empty() {
         String::new()
     } else {
         "本软件不代装：装到 ~/SillyTavern 后点【重新检测】".to_string()
     };
-    c("st", "SillyTavern", installed && reason.is_empty(), detail, reason, fix, false)
+    c(
+        "st",
+        "SillyTavern",
+        installed && reason.is_empty(),
+        detail,
+        reason,
+        fix,
+        false,
+    )
 }
 
 fn comfy_component() -> Component {
@@ -370,7 +482,11 @@ fn comfy_component() -> Component {
         "comfy",
         "ComfyUI",
         reason.is_empty(),
-        format!("本体 {}，入口 {}", yesno(body.is_dir()), yesno(entry.is_file())),
+        format!(
+            "本体 {}，入口 {}",
+            yesno(body.is_dir()),
+            yesno(entry.is_file())
+        ),
         reason,
         fix,
         false,
@@ -382,12 +498,32 @@ fn yesno(b: bool) -> &'static str {
 }
 
 fn opencode_component() -> Component {
-    let bin = std::env::var("OPENCODE_BIN").map(PathBuf::from).ok().filter(|p| p.is_file()).or_else(|| which("opencode")).or_else(|| nvm_bin("opencode"));
+    let bin = std::env::var("OPENCODE_BIN")
+        .map(PathBuf::from)
+        .ok()
+        .filter(|p| p.is_file())
+        .or_else(|| which("opencode"))
+        .or_else(|| nvm_bin("opencode"));
     match bin {
         Some(b) => {
-            let ver = first_line(Command::new(&b).arg("--version").output().ok().and_then(|o| String::from_utf8(o.stdout).ok()).unwrap_or_default());
+            let ver = first_line(
+                Command::new(&b)
+                    .arg("--version")
+                    .output()
+                    .ok()
+                    .and_then(|o| String::from_utf8(o.stdout).ok())
+                    .unwrap_or_default(),
+            );
             // 旧版把版本缓存 60 秒（llama-console.py:932-948）；这里是命令行一次性读数，不做缓存。
-            c("opencode", "opencode", true, format!("{}（{ver}）", b.display()), String::new(), String::new(), false)
+            c(
+                "opencode",
+                "opencode",
+                true,
+                format!("{}（{ver}）", b.display()),
+                String::new(),
+                String::new(),
+                false,
+            )
         }
         None => c(
             "opencode",
@@ -470,19 +606,36 @@ fn ts() -> String {
 
 fn step(r: &mut LlamaReport, o: &LlamaOpt, msg: &str) -> Result<(), String> {
     r.steps.push(msg.to_string());
-    let p = Progress { state: "installing".into(), msg: msg.to_string(), dest: r.dest.clone(), ..snapshot_of(o) };
+    let p = Progress {
+        state: "installing".into(),
+        msg: msg.to_string(),
+        dest: r.dest.clone(),
+        ..snapshot_of(o)
+    };
     fetch::save_status(&o.status, &p).map_err(|e| format!("进度写不下去：{e}"))
 }
 
 fn snapshot_of(o: &LlamaOpt) -> Progress {
-    Progress { url: format!("llama.cpp {}", o.ver), dest: o.root.join(format!("llama-{}", o.ver)).display().to_string(), ..Default::default() }
+    Progress {
+        url: format!("llama.cpp {}", o.ver),
+        dest: o
+            .root
+            .join(format!("llama-{}", o.ver))
+            .display()
+            .to_string(),
+        ..Default::default()
+    }
 }
 
 /// "已有即不动"该看哪里：先看要落地的这个根目录，只有根目录就是本机默认的 `~/llama.cpp` 时
 /// 才再问一次全局发现（`$LLAMA_BIN`／别处的 llama-b*）。否则向导指到干净目录也会被本机已有的包短路，
 /// E3「空环境一键装」就永远验不到真链路。
 fn already_there(o: &LlamaOpt, dest: &Path) -> Option<String> {
-    let bin = dest.join(if cfg!(windows) { "llama-server.exe" } else { "llama-server" });
+    let bin = dest.join(if cfg!(windows) {
+        "llama-server.exe"
+    } else {
+        "llama-server"
+    });
     if bin.is_file() {
         return Some(dest.display().to_string());
     }
@@ -499,15 +652,27 @@ pub fn install_llama(o: &LlamaOpt) -> Result<LlamaReport, String> {
     if let Some(dir) = already_there(o, &dest) {
         let mut r = LlamaReport::new("已存在不动");
         r.dest = dir.clone();
-        r.steps.push(format!("已存在：{dir}（不动它，要换版本就先删掉这个目录）"));
-        let _ = fetch::save_status(&o.status, &Progress { state: "exists".into(), msg: r.steps[0].clone(), ..snapshot_of(o) });
+        r.steps
+            .push(format!("已存在：{dir}（不动它，要换版本就先删掉这个目录）"));
+        let _ = fetch::save_status(
+            &o.status,
+            &Progress {
+                state: "exists".into(),
+                msg: r.steps[0].clone(),
+                ..snapshot_of(o)
+            },
+        );
         return Ok(r);
     }
     let local_tar = o.tar.clone().or_else(|| {
         let t = o.root.join("llama.tar.gz");
         if t.is_file() { Some(t) } else { None }
     });
-    let mut r = LlamaReport::new(if local_tar.is_some() { "用本地包" } else { "下载" });
+    let mut r = LlamaReport::new(if local_tar.is_some() {
+        "用本地包"
+    } else {
+        "下载"
+    });
     r.dest = dest.display().to_string();
     r.dry_run = o.dry_run;
 
@@ -517,7 +682,8 @@ pub fn install_llama(o: &LlamaOpt) -> Result<LlamaReport, String> {
     let pkg = work.join("pkg");
     let x = work.join("x");
     if !o.dry_run {
-        std::fs::create_dir_all(&work).map_err(|e| format!("建临时目录 {} 失败：{e}", work.display()))?;
+        std::fs::create_dir_all(&work)
+            .map_err(|e| format!("建临时目录 {} 失败：{e}", work.display()))?;
     }
     if let Some(t) = &local_tar {
         if !t.is_file() {
@@ -530,14 +696,33 @@ pub fn install_llama(o: &LlamaOpt) -> Result<LlamaReport, String> {
     } else {
         let (mirror, asset) = resolve_asset(&o.ver)?;
         let url = download_url(&mirror, &o.ver, &asset);
-        let mlabel = if mirror.is_empty() { "GitHub 直连".to_string() } else { mirror.clone() };
+        let mlabel = if mirror.is_empty() {
+            "GitHub 直连".to_string()
+        } else {
+            mirror.clone()
+        };
         r.mirror = mlabel.clone();
         r.asset = asset.clone();
         r.url = url.clone();
         step(&mut r, o, &format!("下载 {asset}\n走镜像 {mlabel}"))?; // :240
         if o.dry_run {
-            step(&mut r, o, &format!("（只探测）将下到 {} 再解到 {}", pkg.display(), dest.display()))?;
-            let _ = fetch::save_status(&o.status, &Progress { state: "planned".into(), msg: "只探测，未下载".into(), ..snapshot_of(o) });
+            step(
+                &mut r,
+                o,
+                &format!(
+                    "（只探测）将下到 {} 再解到 {}",
+                    pkg.display(),
+                    dest.display()
+                ),
+            )?;
+            let _ = fetch::save_status(
+                &o.status,
+                &Progress {
+                    state: "planned".into(),
+                    msg: "只探测，未下载".into(),
+                    ..snapshot_of(o)
+                },
+            );
             return Ok(r);
         }
         let f = fetch::fetch(&FetchOpt {
@@ -566,44 +751,93 @@ pub fn install_llama(o: &LlamaOpt) -> Result<LlamaReport, String> {
     }
 
     if o.dry_run {
-        let _ = fetch::save_status(&o.status, &Progress { state: "planned".into(), msg: "只探测，未落盘".into(), ..snapshot_of(o) });
+        let _ = fetch::save_status(
+            &o.status,
+            &Progress {
+                state: "planned".into(),
+                msg: "只探测，未落盘".into(),
+                ..snapshot_of(o)
+            },
+        );
         return Ok(r);
     }
 
     unpack(&pkg, &x, &mut r, o)?;
-    let srv_src = find_first(&x, "llama-server").ok_or_else(|| "包里没找到 llama-server".to_string())?; // install.sh:256-257
-    let src = srv_src.parent().map(|p| p.to_path_buf()).unwrap_or(x.clone());
+    let srv_src =
+        find_first(&x, "llama-server").ok_or_else(|| "包里没找到 llama-server".to_string())?; // install.sh:256-257
+    let src = srv_src
+        .parent()
+        .map(|p| p.to_path_buf())
+        .unwrap_or(x.clone());
     std::fs::create_dir_all(&o.root).map_err(|e| format!("建 {} 失败：{e}", o.root.display()))?;
     if dest.exists() {
         let aside = format!("{}.old-{}", dest.display(), ts()); // install.sh:261
-        std::fs::rename(&dest, Path::new(&aside)).map_err(|e| format!("把旧的挪到 {aside} 失败：{e}"))?;
+        std::fs::rename(&dest, Path::new(&aside))
+            .map_err(|e| format!("把旧的挪到 {aside} 失败：{e}"))?;
         step(&mut r, o, &format!("原有目录不覆盖，挪去 {aside}"))?;
     }
     std::fs::rename(&src, &dest).map_err(|e| format!("移动到 {} 失败：{e}", dest.display()))?; // :262
     let chomked = chmod_exec(&dest); // :263
-    step(&mut r, o, &format!("llama.cpp 装到 {}（抬起可执行位 {} 个文件）", dest.display(), chomked))?;
+    step(
+        &mut r,
+        o,
+        &format!(
+            "llama.cpp 装到 {}（抬起可执行位 {} 个文件）",
+            dest.display(),
+            chomked
+        ),
+    )?;
     std::fs::remove_dir_all(&work).ok(); // install.sh:264 rm -rf "$TMP"：只删自己建的临时目录
 
-    let bin = dest.join(if cfg!(windows) { "llama-server.exe" } else { "llama-server" });
+    let bin = dest.join(if cfg!(windows) {
+        "llama-server.exe"
+    } else {
+        "llama-server"
+    });
     // install.sh:274 取的是 `--version` 的 2>&1 首行，所以 stdout 空时退回 stderr
     r.version_line = match Command::new(&bin).arg("--version").output() {
         Ok(o) => {
             let out = first_line(String::from_utf8_lossy(&o.stdout).into_owned());
-            if out.is_empty() { first_line(String::from_utf8_lossy(&o.stderr).into_owned()) } else { out }
+            if out.is_empty() {
+                first_line(String::from_utf8_lossy(&o.stderr).into_owned())
+            } else {
+                out
+            }
         }
         Err(_) => String::new(),
     };
     // install.sh:277-283：libggml-cuda.so 有 not found 就是要装同版本 CUDA Toolkit
-    let libcuda = dest.join(if cfg!(target_os = "macos") { "libggml-cuda.dylib" } else { "libggml-cuda.so" });
+    let libcuda = dest.join(if cfg!(target_os = "macos") {
+        "libggml-cuda.dylib"
+    } else {
+        "libggml-cuda.so"
+    });
     r.cuda_note = match Command::new("ldd").arg(&libcuda).output() {
         Ok(o) => {
-            let miss: Vec<String> =
-                String::from_utf8_lossy(&o.stdout).lines().filter(|l| l.contains("not found")).map(|l| l.trim().to_string()).collect();
-            if miss.is_empty() { "CUDA 库依赖齐全".into() } else { format!("libggml-cuda 有依赖没找到（多半是 CUDA 运行库）：{}；新机要先装同版本 CUDA Toolkit，否则只能跑 CPU", miss.join("；")) }
+            let miss: Vec<String> = String::from_utf8_lossy(&o.stdout)
+                .lines()
+                .filter(|l| l.contains("not found"))
+                .map(|l| l.trim().to_string())
+                .collect();
+            if miss.is_empty() {
+                "CUDA 库依赖齐全".into()
+            } else {
+                format!(
+                    "libggml-cuda 有依赖没找到（多半是 CUDA 运行库）：{}；新机要先装同版本 CUDA Toolkit，否则只能跑 CPU",
+                    miss.join("；")
+                )
+            }
         }
         Err(_) => "没跑成 ldd，CUDA 依赖没查".into(),
     };
-    let _ = fetch::save_status(&o.status, &Progress { state: "done".into(), msg: format!("装好：{}", r.version_line), ..snapshot_of(o) });
+    let _ = fetch::save_status(
+        &o.status,
+        &Progress {
+            state: "done".into(),
+            msg: format!("装好：{}", r.version_line),
+            ..snapshot_of(o)
+        },
+    );
     Ok(r)
 }
 
@@ -611,23 +845,57 @@ pub fn install_llama(o: &LlamaOpt) -> Result<LlamaReport, String> {
 fn unpack(pkg: &Path, into: &Path, r: &mut LlamaReport, o: &LlamaOpt) -> Result<(), String> {
     std::fs::create_dir_all(into).map_err(|e| format!("建 {} 失败：{e}", into.display()))?;
     let mut head = [0u8; 2];
-    let is_zip = std::fs::File::open(pkg).and_then(|mut f| {
-        use std::io::Read;
-        f.read_exact(&mut head).map(|_| head == *b"PK")
-    }).unwrap_or(false);
+    let is_zip = std::fs::File::open(pkg)
+        .and_then(|mut f| {
+            use std::io::Read;
+            f.read_exact(&mut head).map(|_| head == *b"PK")
+        })
+        .unwrap_or(false);
     let (cmd, args) = if is_zip {
         if which("unzip").is_none() {
             return Err("需要 unzip 解开：sudo apt install -y unzip".to_string());
         }
-        ("unzip", vec!["-q".to_string(), pkg.display().to_string(), "-d".to_string(), into.display().to_string()])
+        (
+            "unzip",
+            vec![
+                "-q".to_string(),
+                pkg.display().to_string(),
+                "-d".to_string(),
+                into.display().to_string(),
+            ],
+        )
     } else {
-        ("tar", vec!["xf".to_string(), pkg.display().to_string(), "-C".to_string(), into.display().to_string()])
+        (
+            "tar",
+            vec![
+                "xf".to_string(),
+                pkg.display().to_string(),
+                "-C".to_string(),
+                into.display().to_string(),
+            ],
+        )
     };
-    let ok = Command::new(cmd).args(&args).status().map(|s| s.success()).unwrap_or(false);
+    let ok = Command::new(cmd)
+        .args(&args)
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false);
     if !ok {
-        return Err(if is_zip { "解压失败".into() } else { "解压失败（既不是 tar 也不是 zip）".into() }); // :251/:254 原话
+        return Err(if is_zip {
+            "解压失败".into()
+        } else {
+            "解压失败（既不是 tar 也不是 zip）".into()
+        }); // :251/:254 原话
     }
-    step(r, o, &format!("解开 {}（{}）", if is_zip { "zip" } else { "tar" }, pkg.display()))?;
+    step(
+        r,
+        o,
+        &format!(
+            "解开 {}（{}）",
+            if is_zip { "zip" } else { "tar" },
+            pkg.display()
+        ),
+    )?;
     Ok(())
 }
 
@@ -662,7 +930,10 @@ fn chmod_exec(dir: &Path) -> usize {
     if let Ok(rd) = std::fs::read_dir(dir) {
         for e in rd.filter_map(|e| e.ok()) {
             let p = e.path();
-            let name = p.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+            let name = p
+                .file_name()
+                .map(|s| s.to_string_lossy().into_owned())
+                .unwrap_or_default();
             if (name.starts_with("llama-") || name.starts_with("ggml-")) && p.is_file() {
                 if let Ok(m) = std::fs::metadata(&p) {
                     let mut mode = m.permissions().mode();
@@ -685,7 +956,13 @@ mod tests {
     fn 镜像表与安装器逐字相同_顺序也不能变() {
         assert_eq!(
             MIRRORS,
-            &["https://mirror.ghproxy.com/", "https://mirror.ghproxy.net/", "https://ghproxy.net/", "https://ghfast.top/", ""]
+            &[
+                "https://mirror.ghproxy.com/",
+                "https://mirror.ghproxy.net/",
+                "https://ghproxy.net/",
+                "https://ghfast.top/",
+                ""
+            ]
         );
         assert_eq!(LLAMA_REPO, "ggml-org/llama.cpp");
         assert_eq!(LLAMA_VER_DEFAULT, "b11840");
@@ -695,14 +972,31 @@ mod tests {
     fn 下载来源表_每样东西都有国内和国外两条路() {
         let ss = sources();
         assert_eq!(ss.len(), 8, "八类东西一类不能少");
-        for k in ["llama", "comfy", "sillytavern", "kobold", "opencode", "node", "models", "apt"] {
+        for k in [
+            "llama",
+            "comfy",
+            "sillytavern",
+            "kobold",
+            "opencode",
+            "node",
+            "models",
+            "apt",
+        ] {
             assert!(ss.iter().any(|s| s.key == k), "缺 {k} 的来源");
         }
         for s in &ss {
-            assert!(!s.domestic.is_empty() && !s.foreign.is_empty(), "{} 得国内、国外都给", s.label);
+            assert!(
+                !s.domestic.is_empty() && !s.foreign.is_empty(),
+                "{} 得国内、国外都给",
+                s.label
+            );
             assert!(!s.note.is_empty(), "{} 得有一句说明", s.label);
             for u in s.domestic.iter().chain(s.foreign.iter()) {
-                assert!(u.starts_with("https://"), "{} 的地址不是 https：{u}", s.label);
+                assert!(
+                    u.starts_with("https://"),
+                    "{} 的地址不是 https：{u}",
+                    s.label
+                );
             }
         }
         let llama = ss.iter().find(|s| s.key == "llama").unwrap();
@@ -736,7 +1030,10 @@ mod tests {
             "llama-b11840-bin-win-cuda-x64.zip".to_string(),
         ];
         // 带 13 的优先，其次非 zip（安装器 p.sort 的第二个键就是 endswith .zip）
-        assert_eq!(pick_asset(&names).unwrap(), "llama-b11840-bin-ubuntu-cuda-13.4-x64.tar.gz");
+        assert_eq!(
+            pick_asset(&names).unwrap(),
+            "llama-b11840-bin-ubuntu-cuda-13.4-x64.tar.gz"
+        );
         // 一个都不合口径时必须给空，不许瞎挑一个 Windows 包
         assert_eq!(pick_asset(&["llama-b1-win-x64.zip".to_string()]), None);
     }
@@ -745,8 +1042,14 @@ mod tests {
     fn 从真实结构的_release_json_取名() {
         let json = r#"{"tag_name":"b11840","assets":[{"name":"a.zip"},{"name":"llama-b11840-bin-ubuntu-cuda-13.4-x64.tar.gz"}]}"#;
         assert_eq!(release_asset_names(json).len(), 2);
-        assert_eq!(pick_asset(&release_asset_names(json)).unwrap(), "llama-b11840-bin-ubuntu-cuda-13.4-x64.tar.gz");
-        assert!(release_asset_names("不是 json").is_empty(), "坏 JSON 要空着走第二步，不能报错说没有组件");
+        assert_eq!(
+            pick_asset(&release_asset_names(json)).unwrap(),
+            "llama-b11840-bin-ubuntu-cuda-13.4-x64.tar.gz"
+        );
+        assert!(
+            release_asset_names("不是 json").is_empty(),
+            "坏 JSON 要空着走第二步，不能报错说没有组件"
+        );
     }
 
     #[test]
@@ -755,7 +1058,10 @@ mod tests {
             download_url("https://ghfast.top/", "b11840", "x.tar.gz"),
             "https://ghfast.top/https://github.com/ggml-org/llama.cpp/releases/download/b11840/x.tar.gz"
         );
-        assert_eq!(download_url("", "b11840", "x.tar.gz"), "https://github.com/ggml-org/llama.cpp/releases/download/b11840/x.tar.gz");
+        assert_eq!(
+            download_url("", "b11840", "x.tar.gz"),
+            "https://github.com/ggml-org/llama.cpp/releases/download/b11840/x.tar.gz"
+        );
     }
 
     #[test]
@@ -802,12 +1108,19 @@ mod tests {
             Ok((action, steps)) => {
                 assert_eq!(action, "用本地包");
                 assert!(steps.iter().any(|s| s.contains("用本地包")));
-                assert!(!dir.join("empty-root/llama-b99999").exists(), "只探测不许建出目标目录");
+                assert!(
+                    !dir.join("empty-root/llama-b99999").exists(),
+                    "只探测不许建出目标目录"
+                );
             }
             Err(e) => panic!("本地包这条计划不该连网：{e}"),
         }
         let p = fetch::load_status(&st).unwrap();
-        assert!(matches!(p.state.as_str(), "planned" | "installing"), "状态得是计划态：{}", p.state);
+        assert!(
+            matches!(p.state.as_str(), "planned" | "installing"),
+            "状态得是计划态：{}",
+            p.state
+        );
         std::fs::remove_dir_all(&dir).ok();
     }
 
@@ -815,11 +1128,20 @@ mod tests {
     fn 组件表七项齐_且只有运行包能自己装() {
         let s = status();
         let keys: Vec<&str> = s.iter().map(|x| x.key).collect();
-        for k in ["llama", "kobold", "st", "comfy", "opencode", "python3", "curl"] {
+        for k in [
+            "llama", "kobold", "st", "comfy", "opencode", "python3", "curl",
+        ] {
             assert!(keys.contains(&k), "缺组件 {k}：{keys:?}");
         }
-        assert_eq!(s.iter().filter(|x| x.installable).count(), 1, "老安装器只装了 llama.cpp，别的都不许给【安装】按钮");
-        assert!(s.iter().all(|x| x.verified_here == cfg!(target_os = "linux")));
+        assert_eq!(
+            s.iter().filter(|x| x.installable).count(),
+            1,
+            "老安装器只装了 llama.cpp，别的都不许给【安装】按钮"
+        );
+        assert!(
+            s.iter()
+                .all(|x| x.verified_here == cfg!(target_os = "linux"))
+        );
     }
 
     #[test]
@@ -839,7 +1161,10 @@ mod tests {
         assert!(find_first(&dir, "llama-server").is_none());
         std::fs::create_dir_all(dir.join("a/b")).unwrap();
         std::fs::write(dir.join("a/b/llama-server"), b"x").unwrap();
-        assert!(find_first(&dir, "llama-server").is_some(), "安装包的 llama-server 在两层深目录里也要找到");
+        assert!(
+            find_first(&dir, "llama-server").is_some(),
+            "安装包的 llama-server 在两层深目录里也要找到"
+        );
         std::fs::remove_dir_all(&dir).ok();
     }
 }

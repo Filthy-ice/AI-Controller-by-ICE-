@@ -11,12 +11,15 @@ pub fn tail(path: &Path, max_bytes: usize) -> Result<String, String> {
         return Ok(String::new());
     }
     let start = len.saturating_sub(max_bytes);
-    let mut f = std::fs::File::open(path).map_err(|e| format!("打开 {} 失败：{e}", path.display()))?;
+    let mut f =
+        std::fs::File::open(path).map_err(|e| format!("打开 {} 失败：{e}", path.display()))?;
     if start > 0 {
-        f.seek(SeekFrom::Start(start as u64)).map_err(|e| format!("定位失败：{e}"))?;
+        f.seek(SeekFrom::Start(start as u64))
+            .map_err(|e| format!("定位失败：{e}"))?;
     }
     let mut buf = Vec::new();
-    f.read_to_end(&mut buf).map_err(|e| format!("读 {} 失败：{e}", path.display()))?;
+    f.read_to_end(&mut buf)
+        .map_err(|e| format!("读 {} 失败：{e}", path.display()))?;
     if start > 0 {
         // 起点落在多字节字符中间时跳到下一个字符起点
         let mut k = 0usize;
@@ -39,13 +42,23 @@ pub fn append_line(path: &Path, line: &str) {
                 .duration_since(std::time::UNIX_EPOCH)
                 .map(|d| d.as_secs())
                 .unwrap_or(0);
-            let stem = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "app".into());
-            let ext = path.extension().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "log".into());
+            let stem = path
+                .file_stem()
+                .map(|s| s.to_string_lossy().into_owned())
+                .unwrap_or_else(|| "app".into());
+            let ext = path
+                .extension()
+                .map(|s| s.to_string_lossy().into_owned())
+                .unwrap_or_else(|| "log".into());
             let old = path.with_file_name(format!("{stem}-{ts}.{ext}"));
             let _ = std::fs::rename(path, old);
         }
     }
-    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
+    if let Ok(mut f) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)
+    {
         let _ = writeln!(f, "{line}");
     }
 }

@@ -2,14 +2,10 @@
 use super::*;
 use crate::cast as cast_mod;
 use crate::style as style_mod;
-use serde_json::{json, Value};
-use std::collections::{BTreeMap, HashMap, HashSet};
 use regex::Regex;
+use serde_json::{Value, json};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
-
-
-
-
 
 /// Python `str(x)` 的味道：None→""，字符串原样，别的按 JSON 文本。
 fn py_str(v: Option<&Value>) -> String {
@@ -33,7 +29,9 @@ fn py_int_v(v: &Value) -> Option<i64> {
 /// 旧版 `re.search(r"\[.*\]", txt, re.S)` + `json.loads`：抠出数组；失败就是空表。
 fn parse_json_array(txt: &str) -> Vec<Value> {
     let re = Regex::new(r"(?s)\[.*\]").unwrap();
-    let Some(m) = re.find(txt) else { return Vec::new() };
+    let Some(m) = re.find(txt) else {
+        return Vec::new();
+    };
     match serde_json::from_str::<Value>(m.as_str()) {
         Ok(v) => v.as_array().cloned().unwrap_or_default(),
         Err(_) => Vec::new(),
@@ -42,7 +40,12 @@ fn parse_json_array(txt: &str) -> Vec<Value> {
 
 /// `s[start..]` 再取 n 个字之后的字节位置（等价 Python `s[start:start+n]` 的右端）。
 fn char_window_end(s: &str, start: usize, nchars: usize) -> usize {
-    start + s[start..].chars().take(nchars).map(|c| c.len_utf8()).sum::<usize>()
+    start
+        + s[start..]
+            .chars()
+            .take(nchars)
+            .map(|c| c.len_utf8())
+            .sum::<usize>()
 }
 
 /// 等价 `re.search(r"(?ms)^【{key}】.*?(?=^【|\Z)", txt)` 的字节区间 (起, 止)。
@@ -58,7 +61,9 @@ fn outline_sec_span(txt: &str, key: &str) -> Option<(usize, usize)> {
         }
         p = e + 1;
     }
-    let idx = lines.iter().position(|&(s, e)| txt[s..e].starts_with(&head))?;
+    let idx = lines
+        .iter()
+        .position(|&(s, e)| txt[s..e].starts_with(&head))?;
     let start = lines[idx].0;
     let mut stop = txt.len();
     for &(s, e) in &lines[idx + 1..] {
@@ -197,7 +202,10 @@ pub fn _plan_volume_split(line: &str) -> (String, String) {
 /// idx 不合法返回 None。
 pub fn _plan_volume_replace(txt: &str, idx: i64, new: &str) -> Option<String> {
     let (start, stop) = outline_sec_span(txt, "全书计划")?;
-    let mut lines: Vec<String> = txt[start..stop].split('\n').map(|s| s.to_string()).collect();
+    let mut lines: Vec<String> = txt[start..stop]
+        .split('\n')
+        .map(|s| s.to_string())
+        .collect();
     let re_single = Regex::new(r"^\s*分卷[:：]\s*(\S.*)$").unwrap();
     let re_hdr = Regex::new(r"^\s*分卷[:：]?\s*$").unwrap();
     let re_stop = Regex::new(r"^(总章数|结局)[:：]").unwrap();
@@ -268,13 +276,23 @@ pub fn _split_numbered(s: &str) -> Vec<String> {
 /// 旧版 5097 `novel_calibrate_plan`：校准大纲：以已写章节和全书计划为准，**只修正**还没写的计划行
 /// （时间、场景增减、人物状态），不重编、不改已排内容的意图、不动已写章节和【全书计划】。
 /// → (ok, patches, msg)；patches=[{no,field,old,new,why,old_line,new_line}]，预览确认后才落盘。
-pub fn novel_calibrate_plan(name: &str, progress: &mut dyn FnMut(&str, f64)) -> (bool, Vec<Value>, String) {
+pub fn novel_calibrate_plan(
+    name: &str,
+    progress: &mut dyn FnMut(&str, f64),
+) -> (bool, Vec<Value>, String) {
     let d = _novel_dir(name);
     let p = novel_plan(name);
-    let nos: Vec<i64> = novel_chapters(name).iter().filter_map(|c| novel_chapter_no(c).map(|x| x as i64)).collect();
+    let nos: Vec<i64> = novel_chapters(name)
+        .iter()
+        .filter_map(|c| novel_chapter_no(c).map(|x| x as i64))
+        .collect();
     let have: i64 = nos.iter().copied().max().unwrap_or(0);
     let all_rows = novel_plan_rows(name);
-    let mut rows: Vec<Value> = all_rows.iter().filter(|r| r["no"].as_i64().unwrap_or(0) > have).cloned().collect();
+    let mut rows: Vec<Value> = all_rows
+        .iter()
+        .filter(|r| r["no"].as_i64().unwrap_or(0) > have)
+        .cloned()
+        .collect();
     if rows.len() > 60 {
         // 长篇只校准接下来的 60 行，整本上万行不塞进一次提示词
         rows.truncate(60);
@@ -296,7 +314,11 @@ pub fn novel_calibrate_plan(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
                 ),
             );
         }
-        return (false, Vec::new(), "计划里没有已写之后的章，也没什么可校准的".to_string());
+        return (
+            false,
+            Vec::new(),
+            "计划里没有已写之后的章，也没什么可校准的".to_string(),
+        );
     }
     let full_plan = _outline_cut(&txt, "全书计划");
     let wsec = _outline_cut(&txt, "已写章节");
@@ -314,7 +336,11 @@ pub fn novel_calibrate_plan(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
     let row_line = |r: &Value| -> String { vstr(&r["line"]) };
     let lst = {
         let s = rows.iter().map(row_line).collect::<Vec<_>>().join("\n");
-        if s.is_empty() { "（还没排后面的章；这次只校分卷说明）".to_string() } else { s }
+        if s.is_empty() {
+            "（还没排后面的章；这次只校分卷说明）".to_string()
+        } else {
+            s
+        }
     };
     let vlist = {
         let s = vols
@@ -323,9 +349,17 @@ pub fn novel_calibrate_plan(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
             .map(|(i, ln)| format!("{}. {}", i, ln))
             .collect::<Vec<_>>()
             .join("\n");
-        if s.is_empty() { "（没写分卷）".to_string() } else { s }
+        if s.is_empty() {
+            "（没写分卷）".to_string()
+        } else {
+            s
+        }
     };
-    let wrows_all: Vec<Value> = all_rows.iter().filter(|r| r["no"].as_i64().unwrap_or(0) <= have).cloned().collect();
+    let wrows_all: Vec<Value> = all_rows
+        .iter()
+        .filter(|r| r["no"].as_i64().unwrap_or(0) <= have)
+        .cloned()
+        .collect();
     let wrows: Vec<Value> = if wrows_all.len() > 12 {
         wrows_all[wrows_all.len() - 12..].to_vec()
     } else {
@@ -333,7 +367,11 @@ pub fn novel_calibrate_plan(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
     };
     let wlst = {
         let s = wrows.iter().map(row_line).collect::<Vec<_>>().join("\n");
-        if s.is_empty() { "（没有）".to_string() } else { s }
+        if s.is_empty() {
+            "（没有）".to_string()
+        } else {
+            s
+        }
     };
     let _state = _read(&d.join("人物状态.md"));
     let _cast_blk: String = novel_cast_block(name, "", &vstr(&p["plan"]), &_state, "", "").0;
@@ -389,10 +427,21 @@ pub fn novel_calibrate_plan(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
     }
     let blist = {
         let s = bounds.join("\n\n");
-        if s.is_empty() { "（只有一卷，或卷行没写范围）".to_string() } else { s }
+        if s.is_empty() {
+            "（只有一卷，或卷行没写范围）".to_string()
+        } else {
+            s
+        }
     };
-    progress(&format!("正在对照已写章节校计划（{} 行）…", rows.len()), 0.4);
-    let wlines_txt = if wlines.is_empty() { "（没有）".to_string() } else { wlines.join("\n") };
+    progress(
+        &format!("正在对照已写章节校计划（{} 行）…", rows.len()),
+        0.4,
+    );
+    let wlines_txt = if wlines.is_empty() {
+        "（没有）".to_string()
+    } else {
+        wlines.join("\n")
+    };
     let cast_part = if _cast_blk.is_empty() {
         String::new()
     } else {
@@ -401,7 +450,10 @@ pub fn novel_calibrate_plan(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
     let tail_part = if _last_tail.is_empty() {
         String::new()
     } else {
-        format!("【上一章正文结尾·最高优先级事实】（第 {} 章实际写到了这里）\n{}\n\n", have, _last_tail)
+        format!(
+            "【上一章正文结尾·最高优先级事实】（第 {} 章实际写到了这里）\n{}\n\n",
+            have, _last_tail
+        )
     };
     let bp_part = novel_blueprint_block(name);
     let q = crate::prompts::render(
@@ -424,7 +476,13 @@ pub fn novel_calibrate_plan(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
             ("future_rows", lst),
         ],
     );
-    let q = format!("{}{}{}{}\n\n", novel_style_prompt_block(name), novel_requirements_block(name), NOVEL_CONSTRAINT_RULE, q);
+    let q = format!(
+        "{}{}{}{}\n\n",
+        novel_style_prompt_block(name),
+        novel_requirements_block(name),
+        NOVEL_CONSTRAINT_RULE,
+        q
+    );
     let r = match chat_opt_auto(
         &q,
         SYS_PROMPT,
@@ -438,10 +496,17 @@ pub fn novel_calibrate_plan(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
         Ok(r) => r,
         Err(e) => return (false, Vec::new(), e),
     };
-    let txt_out = if r.think_only { String::new() } else { r.text.trim().to_string() };
+    let txt_out = if r.think_only {
+        String::new()
+    } else {
+        r.text.trim().to_string()
+    };
     let arr: Vec<Value> = parse_json_array(&txt_out);
     let allowed: HashSet<i64> = rows.iter().filter_map(|r0| r0["no"].as_i64()).collect();
-    let by_no: HashMap<i64, Value> = rows.iter().filter_map(|r0| r0["no"].as_i64().map(|n| (n, r0.clone()))).collect();
+    let by_no: HashMap<i64, Value> = rows
+        .iter()
+        .filter_map(|r0| r0["no"].as_i64().map(|n| (n, r0.clone())))
+        .collect();
     let mut patches: Vec<Value> = Vec::new();
     let mut skipped: Vec<Value> = Vec::new();
     let re_ws = Regex::new(r"\s+").unwrap();
@@ -496,7 +561,9 @@ pub fn novel_calibrate_plan(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
             }));
             continue;
         }
-        let Some(no) = it.get("no").and_then(py_int_v) else { continue };
+        let Some(no) = it.get("no").and_then(py_int_v) else {
+            continue;
+        };
         let field = py_str(it.get("field")).trim().to_string();
         let new = py_str(it.get("new")).trim().to_string();
         let why = take_chars(&re_ws.replace_all(&py_str(it.get("why")), " "), 30);
@@ -549,13 +616,24 @@ pub fn novel_calibrate_plan(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
                 .join(" ")
         } else {
             let t = vstr(&task["mood"]);
-            if t.is_empty() { "（没定）".to_string() } else { t }
+            if t.is_empty() {
+                "（没定）".to_string()
+            } else {
+                t
+            }
         };
         let title = {
             let t = vstr(&task["title"]);
-            if t.is_empty() { "章名".to_string() } else { t }
+            if t.is_empty() {
+                "章名".to_string()
+            } else {
+                t
+            }
         };
-        let line = format!("第{}章 {}｜事件：{}｜情绪：{}｜钩子：{}", no, title, ev_s, md_s, hook);
+        let line = format!(
+            "第{}章 {}｜事件：{}｜情绪：{}｜钩子：{}",
+            no, title, ev_s, md_s, hook
+        );
         let old_val = if field == "事件" {
             ev0.iter()
                 .enumerate()
@@ -593,7 +671,11 @@ pub fn novel_calibrate_plan(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
         } else {
             format!("（模型答了 {} 条，都不合格已丢）", skipped.len())
         };
-        return (true, Vec::new(), format!("校准大纲：没有需要修正的行{}", tail));
+        return (
+            true,
+            Vec::new(),
+            format!("校准大纲：没有需要修正的行{}", tail),
+        );
     }
     // 卷界复核：主轮常常只改已写那一卷，漏掉"下一卷从旧地点/旧状态开始"。
     // 单独把每条交界拿出来问一遍，接不上就改后一卷说明。
@@ -634,7 +716,11 @@ pub fn novel_calibrate_plan(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
             );
             let arr2: Vec<Value> = match chat_auto(&q2, SYS_PROMPT, 1024, 0.2) {
                 Ok(r2) => {
-                    let tx2 = if r2.think_only { String::new() } else { r2.text.trim().to_string() };
+                    let tx2 = if r2.think_only {
+                        String::new()
+                    } else {
+                        r2.text.trim().to_string()
+                    };
                     parse_json_array(&tx2)
                 }
                 Err(_) => Vec::new(),
@@ -643,7 +729,9 @@ pub fn novel_calibrate_plan(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
                 if !it.is_object() || py_str(it.get("kind")) != "volume" {
                     continue;
                 }
-                let Some(idx) = it.get("idx").and_then(py_int_v) else { continue };
+                let Some(idx) = it.get("idx").and_then(py_int_v) else {
+                    continue;
+                };
                 if idx < 0 || idx >= vols.len() as i64 {
                     continue;
                 }
@@ -670,7 +758,9 @@ pub fn novel_calibrate_plan(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
                 {
                     continue;
                 }
-                patches.retain(|x| !(py_str(x.get("kind")) == "volume" && x["idx"].as_i64().unwrap_or(0) == idx));
+                patches.retain(|x| {
+                    !(py_str(x.get("kind")) == "volume" && x["idx"].as_i64().unwrap_or(0) == idx)
+                });
                 patches.push(json!({
                     "kind": "volume",
                     "idx": idx,
@@ -696,7 +786,10 @@ pub fn novel_calibrate_plan(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
     if !cn.is_empty() {
         bits.push(format!(
             "第 {} 章",
-            cn.iter().map(|x| x.to_string()).collect::<Vec<_>>().join("、")
+            cn.iter()
+                .map(|x| x.to_string())
+                .collect::<Vec<_>>()
+                .join("、")
         ));
     }
     if !vn.is_empty() {
@@ -707,7 +800,11 @@ pub fn novel_calibrate_plan(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
     } else {
         format!("；另有 {} 条不合格已丢", skipped.len())
     };
-    (true, patches, format!("校准大纲：{}要修正{}", bits.join("、"), tail))
+    (
+        true,
+        patches,
+        format!("校准大纲：{}要修正{}", bits.join("、"), tail),
+    )
 }
 
 /// 旧版 5349 `novel_calibrate_plan_apply`：应用校准补丁：只替换被点名的那几行，
@@ -720,9 +817,18 @@ pub fn novel_calibrate_plan_apply(name: &str, patches: &[Value]) -> (usize, Stri
     let bak_dir = d.join("回收站").join("修改前").join("记忆卡");
     let _ = std::fs::create_dir_all(&bak_dir);
     let ts = stamp_short();
-    let _ = _write(&bak_dir.join(format!("大纲.{}.md", ts)), &format!("{}\n", novel_outline_read(name)));
-    let vols: Vec<&Value> = patches.iter().filter(|x| py_str(x.get("kind")) == "volume").collect();
-    let chs: Vec<&Value> = patches.iter().filter(|x| py_str(x.get("kind")) != "volume").collect();
+    let _ = _write(
+        &bak_dir.join(format!("大纲.{}.md", ts)),
+        &format!("{}\n", novel_outline_read(name)),
+    );
+    let vols: Vec<&Value> = patches
+        .iter()
+        .filter(|x| py_str(x.get("kind")) == "volume")
+        .collect();
+    let chs: Vec<&Value> = patches
+        .iter()
+        .filter(|x| py_str(x.get("kind")) != "volume")
+        .collect();
     let mut vhit = 0usize;
     if !vols.is_empty() {
         let mut txt = novel_outline_read(name);
@@ -732,7 +838,11 @@ pub fn novel_calibrate_plan_apply(name: &str, patches: &[Value]) -> (usize, Stri
             let idx = v["idx"].as_i64().unwrap_or(0);
             let nl = {
                 let s = py_str(v.get("new_line"));
-                if s.is_empty() { py_str(v.get("new")) } else { s }
+                if s.is_empty() {
+                    py_str(v.get("new"))
+                } else {
+                    s
+                }
             };
             if let Some(t2) = _plan_volume_replace(&txt, idx, &nl) {
                 txt = t2;
@@ -752,7 +862,10 @@ pub fn novel_calibrate_plan_apply(name: &str, patches: &[Value]) -> (usize, Stri
     };
     act_log(
         "小说工坊",
-        &format!("《{}》校准大纲：改掉 {} 行计划、{} 条分卷说明", name, hits, vhit),
+        &format!(
+            "《{}》校准大纲：改掉 {} 行计划、{} 条分卷说明",
+            name, hits, vhit
+        ),
     );
     (
         hits + vhit,
@@ -795,13 +908,23 @@ pub fn novel_detail_beats(
     let Some((a, b)) = _vol_range(&vols[vol_idx as usize]) else {
         return (false, None, "这一卷没写章号范围，没法细化".to_string());
     };
-    let nos: Vec<i64> = novel_chapters(name).iter().filter_map(|c| novel_chapter_no(c).map(|x| x as i64)).collect();
+    let nos: Vec<i64> = novel_chapters(name)
+        .iter()
+        .filter_map(|c| novel_chapter_no(c).map(|x| x as i64))
+        .collect();
     let have: i64 = nos.iter().copied().max().unwrap_or(0);
     let rows = novel_plan_rows(name);
-    let by_no: HashMap<i64, Value> = rows.iter().filter_map(|r| r["no"].as_i64().map(|n| (n, r.clone()))).collect();
+    let by_no: HashMap<i64, Value> = rows
+        .iter()
+        .filter_map(|r| r["no"].as_i64().map(|n| (n, r.clone())))
+        .collect();
     let targets: Vec<i64> = (a..=b).filter(|no| *no > have).collect();
     if targets.is_empty() {
-        return (false, None, "这一卷的章都已经写完了，没什么可细化的".to_string());
+        return (
+            false,
+            None,
+            "这一卷的章都已经写完了，没什么可细化的".to_string(),
+        );
     }
     let mut existing: BTreeMap<i64, Value> = BTreeMap::new();
     if !overwrite {
@@ -811,8 +934,16 @@ pub fn novel_detail_beats(
             }
         }
     }
-    let free_nos: Vec<i64> = targets.iter().filter(|no| !existing.contains_key(no)).copied().collect();
-    let beat_nos: Vec<i64> = if free_nos.is_empty() { targets.clone() } else { free_nos.clone() };
+    let free_nos: Vec<i64> = targets
+        .iter()
+        .filter(|no| !existing.contains_key(no))
+        .copied()
+        .collect();
+    let beat_nos: Vec<i64> = if free_nos.is_empty() {
+        targets.clone()
+    } else {
+        free_nos.clone()
+    };
     let fixed: Vec<&Value> = rows
         .iter()
         .filter(|r| {
@@ -821,15 +952,35 @@ pub fn novel_detail_beats(
         })
         .collect();
     let fixed_txt = {
-        let s = fixed.iter().map(|r| vstr(&r["line"])).collect::<Vec<_>>().join("\n");
-        if s.is_empty() { "（这一卷前后还没有别的计划行）".to_string() } else { s }
+        let s = fixed
+            .iter()
+            .map(|r| vstr(&r["line"]))
+            .collect::<Vec<_>>()
+            .join("\n");
+        if s.is_empty() {
+            "（这一卷前后还没有别的计划行）".to_string()
+        } else {
+            s
+        }
     };
     let skel_txt = {
-        let s = existing.values().map(|r| vstr(&r["line"])).collect::<Vec<_>>().join("\n");
-        if s.is_empty() { "（这一卷还没有计划行）".to_string() } else { s }
+        let s = existing
+            .values()
+            .map(|r| vstr(&r["line"]))
+            .collect::<Vec<_>>()
+            .join("\n");
+        if s.is_empty() {
+            "（这一卷还没有计划行）".to_string()
+        } else {
+            s
+        }
     };
     let k_all = b - a + 1;
-    let written_in_vol = if have >= a { std::cmp::max(0, std::cmp::min(b, have) - a + 1) } else { 0 };
+    let written_in_vol = if have >= a {
+        std::cmp::max(0, std::cmp::min(b, have) - a + 1)
+    } else {
+        0
+    };
     let _state = _read(&d.join("人物状态.md"));
     let _cast_blk: String = novel_cast_block(
         name,
@@ -859,7 +1010,10 @@ pub fn novel_detail_beats(
     let tail_part = if _last_tail.is_empty() {
         String::new()
     } else {
-        format!("【上一章正文结尾·最高优先级事实】（第 {} 章实际写到了这里）\n{}\n\n", have, _last_tail)
+        format!(
+            "【上一章正文结尾·最高优先级事实】（第 {} 章实际写到了这里）\n{}\n\n",
+            have, _last_tail
+        )
     };
     let cast_part = if _cast_blk.is_empty() {
         String::new()
@@ -901,7 +1055,11 @@ pub fn novel_detail_beats(
         skel_txt = skel_txt,
         a = a,
         b = b,
-        beats_list = beat_nos.iter().map(|x| x.to_string()).collect::<Vec<_>>().join("、"),
+        beats_list = beat_nos
+            .iter()
+            .map(|x| x.to_string())
+            .collect::<Vec<_>>()
+            .join("、"),
         k_all = k_all,
         written = written_in_vol,
         n_beats = beat_nos.len()
@@ -919,9 +1077,17 @@ pub fn novel_detail_beats(
         Ok(r) => r,
         Err(e) => return (false, None, e),
     };
-    let fin = if r.finish.is_empty() { "None".to_string() } else { r.finish.clone() };
+    let fin = if r.finish.is_empty() {
+        "None".to_string()
+    } else {
+        r.finish.clone()
+    };
     if r.think_only || r.text.trim().is_empty() {
-        return (false, None, format!("模型没吐出节拍（finish={}），大纲没改", fin));
+        return (
+            false,
+            None,
+            format!("模型没吐出节拍（finish={}），大纲没改", fin),
+        );
     }
     let out = r.text.trim().to_string();
     if r.finish == "length" {
@@ -940,7 +1106,9 @@ pub fn novel_detail_beats(
         let re_num_head = Regex::new(r"^\d+\s*[.．、]\s*").unwrap();
         for ln in text.split('\n') {
             let s = ln.trim();
-            let Some(c) = re_line.captures(s) else { continue };
+            let Some(c) = re_line.captures(s) else {
+                continue;
+            };
             let no: i64 = c[1].parse().unwrap_or(0);
             let mut body = c[2].trim().to_string();
             let parts = split_before_numbered(&body);
@@ -969,12 +1137,19 @@ pub fn novel_detail_beats(
         return (false, None, "模型没给出按章的节拍，大纲没改".to_string());
     }
     // 每个还没写的章号都必须有节拍；缺的先整批补问一次
-    let miss: Vec<i64> = beat_nos.iter().filter(|no| !got.contains(no)).copied().collect();
+    let miss: Vec<i64> = beat_nos
+        .iter()
+        .filter(|no| !got.contains(no))
+        .copied()
+        .collect();
     if !miss.is_empty() {
         progress(
             &format!(
                 "还缺第 {} 章的节拍，正在补问…",
-                miss.iter().map(|x| x.to_string()).collect::<Vec<_>>().join("、")
+                miss.iter()
+                    .map(|x| x.to_string())
+                    .collect::<Vec<_>>()
+                    .join("、")
             ),
             0.5,
         );
@@ -986,12 +1161,19 @@ pub fn novel_detail_beats(
 只输出还缺的这些章，每章一行，不要解释。",
             name,
             vol_idx + 1,
-            miss.iter().map(|x| x.to_string()).collect::<Vec<_>>().join("、"),
+            miss.iter()
+                .map(|x| x.to_string())
+                .collect::<Vec<_>>()
+                .join("、"),
             vols[vol_idx as usize],
             merged.join("\n")
         );
         if let Ok(r2) = chat_auto(&qb, SYS_PROMPT, 2048, 0.5) {
-            let tx2 = if r2.think_only { String::new() } else { r2.text.trim().to_string() };
+            let tx2 = if r2.think_only {
+                String::new()
+            } else {
+                r2.text.trim().to_string()
+            };
             let (more, _got2) = merge_beats(&tx2);
             for ln in more {
                 if let Some(no) = beats_line_no(&ln) {
@@ -1005,7 +1187,11 @@ pub fn novel_detail_beats(
         }
     }
     // 还缺、且真的要新排计划行的章：逐章单独要一条节拍
-    let mut still: Vec<i64> = beat_nos.iter().filter(|x| !got.contains(x)).copied().collect();
+    let mut still: Vec<i64> = beat_nos
+        .iter()
+        .filter(|x| !got.contains(x))
+        .copied()
+        .collect();
     still.truncate(6);
     for no in still {
         progress(&format!("第 {} 章还没有节拍，单独问…", no), 0.6);
@@ -1020,7 +1206,11 @@ pub fn novel_detail_beats(
             merged.join("\n")
         );
         if let Ok(r3) = chat_auto(&qc, SYS_PROMPT, 400, 0.5) {
-            let tx3 = if r3.think_only { String::new() } else { r3.text.trim().to_string() };
+            let tx3 = if r3.think_only {
+                String::new()
+            } else {
+                r3.text.trim().to_string()
+            };
             let (one, _g) = merge_beats(&tx3);
             for ln in one {
                 if beats_line_no(&ln) == Some(no) {
@@ -1050,7 +1240,11 @@ pub fn novel_detail_beats(
         "a": a,
         "b": b
     });
-    (true, Some(data), format!("第 {} 卷拆出 {} 条节拍", vol_idx + 1, merged.len()))
+    (
+        true,
+        Some(data),
+        format!("第 {} 卷拆出 {} 条节拍", vol_idx + 1, merged.len()),
+    )
 }
 
 /// 解析【全书计划】里现有的分卷行 → [{start,end,content}]（给「全书计划…」表单预填）。

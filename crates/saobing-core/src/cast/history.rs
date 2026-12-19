@@ -5,7 +5,9 @@ use super::*;
 
 /// 旧版 `_cast_hist_root`：`.人物/历史/<表文件哈希>/`
 pub fn hist_root(style_root: &Path, anchor: &Path) -> PathBuf {
-    cast_dir(style_root).join(HIST_SUB).join(style::ckpt_key(&abspath(anchor)))
+    cast_dir(style_root)
+        .join(HIST_SUB)
+        .join(style::ckpt_key(&abspath(anchor)))
 }
 
 /// 旧版 `cast_hist_save`：留一份「并这一章之前」的整张表；空表也存 {}。
@@ -27,29 +29,43 @@ pub fn hist_save(style_root: &Path, anchor: &Path, cast: &Value, label: &str) ->
 /// 旧版 `cast_hist_list`：[(标签, 时间戳, 路径)]，按 (时间戳, 同秒序号) 从早到晚。
 pub fn hist_list(style_root: &Path, anchor: &Path) -> Vec<(String, String, PathBuf)> {
     let root = hist_root(style_root, anchor);
-    let Ok(rd) = std::fs::read_dir(&root) else { return Vec::new() };
+    let Ok(rd) = std::fs::read_dir(&root) else {
+        return Vec::new();
+    };
     let re = Regex::new(r"^(.+)\.(\d{8}-\d{6})(?:-(\d+))?\.json$").unwrap();
     let mut rows: Vec<((String, u64), String, PathBuf)> = Vec::new();
     for e in rd.flatten() {
         let fname = e.file_name().to_string_lossy().into_owned();
         if let Some(c) = re.captures(&fname) {
             let ts = c[2].to_string();
-            let seq = c.get(3).and_then(|m| m.as_str().parse::<u64>().ok()).unwrap_or(1);
+            let seq = c
+                .get(3)
+                .and_then(|m| m.as_str().parse::<u64>().ok())
+                .unwrap_or(1);
             rows.push(((ts, seq), c[1].to_string(), e.path()));
         }
     }
     rows.sort_by(|a, b| a.0.cmp(&b.0));
-    rows.into_iter().map(|((ts, _n), lb, p)| (lb, ts, p)).collect()
+    rows.into_iter()
+        .map(|((ts, _n), lb, p)| (lb, ts, p))
+        .collect()
 }
 
 /// 旧版 `cast_hist_pick`：这个标签最早的那一份。
 pub fn hist_pick(style_root: &Path, anchor: &Path, label: &str) -> Option<PathBuf> {
-    hist_list(style_root, anchor).into_iter().find(|(lb, _, _)| lb == label).map(|(_, _, p)| p)
+    hist_list(style_root, anchor)
+        .into_iter()
+        .find(|(lb, _, _)| lb == label)
+        .map(|(_, _, p)| p)
 }
 
 pub(super) fn stash_note(stash: &Path, txt: &str) {
     let _ = std::fs::create_dir_all(stash);
-    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(stash.join("还原说明.txt")) {
+    if let Ok(mut f) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(stash.join("还原说明.txt"))
+    {
         use std::io::Write;
         let _ = f.write_all(txt.as_bytes());
     }
@@ -58,14 +74,23 @@ pub(super) fn stash_note(stash: &Path, txt: &str) {
 /// 旧版 `cast_restore_snap`：把 fn 还原成 snap_path 那一份；现在这张先挪进 stash。
 pub fn restore_snap(fn_path: &Path, snap_path: &Path, stash: &Path, why: &str) -> (bool, String) {
     let Some(snap) = load_file(snap_path) else {
-        return (false, format!("回退用的那一份读不出来（{}），人物表没动", snap_path.display()));
+        return (
+            false,
+            format!(
+                "回退用的那一份读不出来（{}），人物表没动",
+                snap_path.display()
+            ),
+        );
     };
     let had = load_file(fn_path).unwrap_or_else(|| json!({}));
     let mut moved = String::new();
     let mut moved_path: Option<PathBuf> = None;
     if fn_path.is_file() {
         let _ = std::fs::create_dir_all(stash);
-        let base_name = fn_path.file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default();
+        let base_name = fn_path
+            .file_name()
+            .map(|x| x.to_string_lossy().into_owned())
+            .unwrap_or_default();
         let mut dst = stash.join(&base_name);
         let stem = base_name.trim_end_matches(".json").to_string();
         let mut k = 2;
@@ -85,7 +110,11 @@ pub fn restore_snap(fn_path: &Path, snap_path: &Path, stash: &Path, why: &str) -
             &format!(
                 "{why}（{}）。\n还原到的那时候这本书还没有表，所以这张表被撤掉了；要拿回来就把 {} 搬回 {}。\n\n",
                 stamp_human(),
-                if moved.is_empty() { "（原来没有表）" } else { &moved },
+                if moved.is_empty() {
+                    "（原来没有表）"
+                } else {
+                    &moved
+                },
                 fn_path.display()
             ),
         );
@@ -93,7 +122,11 @@ pub fn restore_snap(fn_path: &Path, snap_path: &Path, stash: &Path, why: &str) -
             true,
             format!(
                 "人物表撤掉了（还原到的那时候这本书还没建表）{}",
-                if moved.is_empty() { String::new() } else { format!("；原来那张在 {moved}") }
+                if moved.is_empty() {
+                    String::new()
+                } else {
+                    format!("；原来那张在 {moved}")
+                }
             ),
         );
     }
@@ -108,7 +141,11 @@ pub fn restore_snap(fn_path: &Path, snap_path: &Path, stash: &Path, why: &str) -
         &format!(
             "{why}（{}）。\n被换下来的那张表是 {}，要拿回来就把它搬回 {}。\n\n",
             stamp_human(),
-            if moved.is_empty() { "（原来没有表）" } else { &moved },
+            if moved.is_empty() {
+                "（原来没有表）"
+            } else {
+                &moved
+            },
             fn_path.display()
         ),
     );
@@ -120,7 +157,11 @@ pub fn restore_snap(fn_path: &Path, snap_path: &Path, stash: &Path, why: &str) -
             arr(&had, "edges").len(),
             arr(&snap, "people").len(),
             arr(&snap, "edges").len(),
-            if moved.is_empty() { String::new() } else { format!("；被换下来的那张在 {moved}") }
+            if moved.is_empty() {
+                String::new()
+            } else {
+                format!("；被换下来的那张在 {moved}")
+            }
         ),
     )
 }
@@ -138,9 +179,13 @@ pub fn hist_retire(paths: &[PathBuf], stash: &Path) {
 /// 旧版 `cast_rollback_chapter`：删了第 n 章，把那一章并进来的人和关系撤掉。
 /// 没有历史档就什么都不动（不猜）。返回要拼进提示的说明（可能为空）。
 pub fn rollback_chapter(novel_root: &Path, style_root: &Path, name: &str, n: u64) -> String {
-    let Some(a) = anchor(novel_root, style_root, name) else { return String::new() };
+    let Some(a) = anchor(novel_root, style_root, name) else {
+        return String::new();
+    };
     let label = format!("ch{n:03}");
-    let Some(snap) = hist_pick(style_root, &a, &label) else { return String::new() };
+    let Some(snap) = hist_pick(style_root, &a, &label) else {
+        return String::new();
+    };
     let d = novel::book_dir(novel_root, name);
     if !d.is_dir() {
         return String::new();
@@ -164,4 +209,3 @@ pub fn rollback_chapter(novel_root: &Path, style_root: &Path, name: &str, n: u64
     hist_retire(&olds, &stash);
     format!("\n人物表跟着回退了：{msg}")
 }
-

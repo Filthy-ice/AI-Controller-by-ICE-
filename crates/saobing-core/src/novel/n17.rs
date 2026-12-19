@@ -4,16 +4,15 @@
 use super::*;
 use crate::cast as cast_mod;
 use crate::style as style_mod;
-use serde_json::{json, Value};
-use std::collections::{BTreeMap, HashMap, HashSet};
 use regex::Regex;
+use serde_json::{Value, json};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 // ---------------------------------------------------------------- 本片常量（旧版 14185–14189、13463 段；底座没有的本地留一份）
 
 /// 旧版 `NOVEL_STRIP_SYS`：移除非正文那一步只让模型点名、不动手。
-const NOVEL_STRIP_SYS: &str =
-    "你是一名中文网文编辑，只做一件事：在稿子里认出哪些是夹带的非正文内容。\
+const NOVEL_STRIP_SYS: &str = "你是一名中文网文编辑，只做一件事：在稿子里认出哪些是夹带的非正文内容。\
 你不改正文、不润色、不补写、不翻译、不评价剧情，也不解释你做了什么。";
 
 /// 旧版 `NOVEL_STRIP_MAX_LINES`：只报前 400 段：更长的章分段删，别把提示词撑爆。
@@ -24,10 +23,7 @@ const NOVEL_REQ_DONE: f64 = 0.95;
 
 // ---------------------------------------------------------------- 小工具
 
-
-
 /// 旧版 `nws = lambda s: len(re.sub(r"\s", "", s))`：去掉所有空白后的字数。
-
 
 /// Python 真值判断（None／False／0／""／[]／{} 为假）。
 
@@ -53,9 +49,7 @@ fn py_int(v: &Value) -> i64 {
 /// 旧版 `int(x)`：失败给 None（`except (TypeError, ValueError)` 那条路）。
 fn py_int_try(v: &Value) -> Option<i64> {
     match v {
-        Value::Number(n) => n
-            .as_i64()
-            .or_else(|| n.as_f64().map(|x| x.trunc() as i64)),
+        Value::Number(n) => n.as_i64().or_else(|| n.as_f64().map(|x| x.trunc() as i64)),
         Value::String(s) => s.trim().parse::<i64>().ok(),
         Value::Bool(b) => Some(if *b { 1 } else { 0 }),
         _ => None,
@@ -183,7 +177,10 @@ fn sha1_hex8(data: &[u8]) -> String {
         out
     }
     let d = sha1(data);
-    d.iter().take(4).map(|b| format!("{:02x}", b)).collect::<String>()
+    d.iter()
+        .take(4)
+        .map(|b| format!("{:02x}", b))
+        .collect::<String>()
 }
 
 /// 旧版 `re.findall(r"【原】\s*(.*?)\s*【改】\s*(.*?)(?=\n\s*【原】|\Z)", text, re.S)`：
@@ -307,7 +304,7 @@ B 正文那段的尾巴上粘着一截非正文：{{\"no\":段号,\
                     "点名这一步没跑成（RuntimeError: {}），这一章一个字没动。",
                     e
                 ),
-            )
+            );
         }
     };
     if r.think_only || r.text.trim().is_empty() {
@@ -672,10 +669,7 @@ pub fn novel_append_chapter(
     };
     if r.finish == "length" && budget_tok + 1024 <= MAX_OUT {
         progress(
-            &format!(
-                "续写到 {} token 撞了上限，加大预算重试一次…",
-                budget_tok
-            ),
+            &format!("续写到 {} token 撞了上限，加大预算重试一次…", budget_tok),
             0.55,
         );
         let b2 = (budget_tok + 1024).min(token_cap(words, false));
@@ -808,24 +802,13 @@ pub fn novel_clean_then_append(
         if words == 0 {
             words = MIN_WORDS;
         }
-        progress(
-            &format!("第二步：只写新段落，目标约 {} 字…", words),
-            0.5,
-        );
+        progress(&format!("第二步：只写新段落，目标约 {} 字…", words), 0.5);
         let (ok, cont, arep_new) =
             novel_append_chapter(name, path, &note, words, &base, &mut *progress, "");
         arep = arep_new;
         if !ok {
             if strip && base != old {
-                _novel_write_cleaned(
-                    name,
-                    path,
-                    &old,
-                    &base,
-                    n,
-                    &srep,
-                    &mut *progress,
-                );
+                _novel_write_cleaned(name, path, &old, &base, n, &srep, &mut *progress);
                 return (
                     false,
                     format!(
@@ -1068,10 +1051,7 @@ pub fn novel_clean_then_append(
     body = b_jd;
     if _jd > 0 || _ji > 0 {
         if _jd > 0 {
-            warn += &format!(
-                "\n删了 {} 行漏进正文的分镜备注词（直接接／紧接着）",
-                _jd
-            );
+            warn += &format!("\n删了 {} 行漏进正文的分镜备注词（直接接／紧接着）", _jd);
         }
         if _ji > 0 {
             warn += &format!(
@@ -1082,11 +1062,7 @@ pub fn novel_clean_then_append(
     }
     let port_opt = {
         let p = cur_port();
-        if p == 0 {
-            None
-        } else {
-            Some(p)
-        }
+        if p == 0 { None } else { Some(p) }
     };
     let (b_pf, _pf, _pb) = punct_fix(&body, port_opt);
     body = b_pf;
@@ -1468,12 +1444,11 @@ pub fn novel_revise_chapter(
             py_disp(&scene_info["scenes"]),
             py_disp(&scene_info["people"]),
             {
-                let h = scene_info.get("hook").and_then(|v| v.as_str()).unwrap_or("");
-                if h.is_empty() {
-                    "没排"
-                } else {
-                    h
-                }
+                let h = scene_info
+                    .get("hook")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("");
+                if h.is_empty() { "没排" } else { h }
             }
         ),
     );
@@ -1503,7 +1478,12 @@ pub fn novel_revise_chapter(
             .unwrap_or_default();
         let events_all: Vec<String> = rows_all
             .iter()
-            .map(|r| r.get("event").and_then(|v| v.as_str()).unwrap_or("").to_string())
+            .map(|r| {
+                r.get("event")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string()
+            })
             .collect();
         let spans = if !rows_all.is_empty() {
             novel_scene_spans(&old, &events_all)
@@ -1584,7 +1564,13 @@ pub fn novel_revise_chapter(
                     .and_then(|v| v.as_str())
                     .filter(|x| !x.trim().is_empty())
                     .map(|x| x.to_string())
-                    .unwrap_or_else(|| format!("{}→{}", s_or(r.get("mood_owner"), "看不出来"), s_or(r.get("mood_how"), "")));
+                    .unwrap_or_else(|| {
+                        format!(
+                            "{}→{}",
+                            s_or(r.get("mood_owner"), "看不出来"),
+                            s_or(r.get("mood_how"), "")
+                        )
+                    });
                 format!(
                     "第{}场｜时间：{}｜地点：{}｜在场：{}｜{}｜转场：{}｜约 {} 字",
                     i,
@@ -1775,9 +1761,7 @@ pub fn novel_revise_chapter(
                 plot_clean.as_str()
             }
         ));
-        prompt.push_str(
-            "下面是上一章的全文，接它的结尾往下写，文风、称呼、场景以此为准。\n",
-        );
+        prompt.push_str("下面是上一章的全文，接它的结尾往下写，文风、称呼、场景以此为准。\n");
         prompt.push_str(&format!(
             "【上一章全文】\n{}\n\n",
             if prev.is_empty() {
@@ -1788,10 +1772,7 @@ pub fn novel_revise_chapter(
         ));
         prompt.push_str(&novel_style_std_line(&prev));
         prompt.push_str(&tl_blk);
-        prompt.push_str(&format!(
-            "【要改的这一章全文】\n{}\n\n{}",
-            old, ref_block
-        ));
+        prompt.push_str(&format!("【要改的这一章全文】\n{}\n\n{}", old, ref_block));
         prompt.push_str(&act_block);
         prompt.push_str("\n");
         prompt.push_str(&skill_blk);
@@ -1851,9 +1832,7 @@ pub fn novel_revise_chapter(
         // 撞 finish=length（就差一点写完了），整章作废。重写整章比写新章更容易超预算，
         // 因为没改动的段落它也得照抄一遍。撞了上限就再加 1024 重试一次，还不行才放弃。
         let mw = words.max(old_words);
-        let mut budget_tok = (budget(mw) + 512)
-            .min(MAX_OUT)
-            .min(token_cap(words, false));
+        let mut budget_tok = (budget(mw) + 512).min(MAX_OUT).min(token_cap(words, false));
         let full_prompt = format!("{}{}{}", prompt, hint, hook_last);
         let mut r = match chat_prose_auto(&full_prompt, SYS_PROMPT, budget_tok, 0.85, None) {
             Ok(c) => c,
@@ -1934,539 +1913,521 @@ pub fn novel_revise_chapter(
         got = nws(&body) as u64;
     }
     // 查重自检，跟写新章同一套规矩。改章要保住原来的剧情骨架，必然和自己的旧版雷同，
-        // 所以比对时把本章旧版排除掉，只跟文笔参考和别的章节比。
-        // 补写那趟不定点重写——替换是按子串来的，会动到必须逐字保护的原文部分。
-        let chs_all = novel_chapters(name);
-        let start = chs_all.len().saturating_sub(3);
-        let others: Vec<PathBuf> = chs_all[start..]
-            .iter()
-            .filter(|p| p.as_path() != path)
-            .cloned()
-            .collect();
-        let mut olds: Vec<String> = refs.iter().map(style_text).collect();
-        for p in &others {
-            olds.push(_read(p));
-        }
-        let (mut ov, mut frags) = style_overlap(&body, &olds);
-        let mut rewrote: usize = 0;
-        if ov > style_mod::MAX_OVERLAP && !frags.is_empty() && !bw {
-            progress(
-                &format!(
-                    "查到 {} 处跟已有文字雷同（重复率 {:.1}%），正在定点重写…",
-                    frags.len(),
-                    ov * 100.0
-                ),
-                0.6,
-            );
-            let mut q = String::new();
-            q.push_str(
-                "下面这一章有几处跟别的文字雷同，需要改写。剧情、人物、时间线都不许变，\
+    // 所以比对时把本章旧版排除掉，只跟文笔参考和别的章节比。
+    // 补写那趟不定点重写——替换是按子串来的，会动到必须逐字保护的原文部分。
+    let chs_all = novel_chapters(name);
+    let start = chs_all.len().saturating_sub(3);
+    let others: Vec<PathBuf> = chs_all[start..]
+        .iter()
+        .filter(|p| p.as_path() != path)
+        .cloned()
+        .collect();
+    let mut olds: Vec<String> = refs.iter().map(style_text).collect();
+    for p in &others {
+        olds.push(_read(p));
+    }
+    let (mut ov, mut frags) = style_overlap(&body, &olds);
+    let mut rewrote: usize = 0;
+    if ov > style_mod::MAX_OVERLAP && !frags.is_empty() && !bw {
+        progress(
+            &format!(
+                "查到 {} 处跟已有文字雷同（重复率 {:.1}%），正在定点重写…",
+                frags.len(),
+                ov * 100.0
+            ),
+            0.6,
+        );
+        let mut q = String::new();
+        q.push_str(
+            "下面这一章有几处跟别的文字雷同，需要改写。剧情、人物、时间线都不许变，\
 只换说法：换比喻、换动作、换感官出现的顺序、换句子的长短节奏。\n\n\
 【雷同的地方】\n",
-            );
-            q.push_str(
-                &frags
-                    .iter()
-                    .enumerate()
-                    .map(|(i, f)| format!("（{}）{}", i + 1, f))
-                    .collect::<Vec<_>>()
-                    .join("\n"),
-            );
-            q.push_str("\n\n【这一章全文】\n");
-            q.push_str(&body);
-            q.push_str(
-                "\n\n对上面每一处，严格按这个格式输出，不要输出别的内容：\n\
+        );
+        q.push_str(
+            &frags
+                .iter()
+                .enumerate()
+                .map(|(i, f)| format!("（{}）{}", i + 1, f))
+                .collect::<Vec<_>>()
+                .join("\n"),
+        );
+        q.push_str("\n\n【这一章全文】\n");
+        q.push_str(&body);
+        q.push_str(
+            "\n\n对上面每一处，严格按这个格式输出，不要输出别的内容：\n\
 【原】原来那段文字（照抄，一个字不改）\n\
 【改】改写后的那段文字",
-            );
-            let mt = budget(1200).min(token_cap(1200, false));
-            let rw = match chat_auto(&q, SYS_PROMPT, mt, 0.95) {
-                Ok(c) => c,
-                Err(e) => return (false, e),
-            };
-            secs += rw.secs;
-            if !rw.text.is_empty() && !rw.think_only {
-                for (o, g) in parse_rewrites(&rw.text) {
-                    let o = o.trim().to_string();
-                    let g = g.trim().to_string();
-                    if !o.is_empty()
-                        && !g.is_empty()
-                        && body.contains(&o)
-                        && _style_norm(&o) != _style_norm(&g)
-                    {
-                        body = body.replacen(&o, &g, 1);
-                        rewrote += 1;
-                    }
+        );
+        let mt = budget(1200).min(token_cap(1200, false));
+        let rw = match chat_auto(&q, SYS_PROMPT, mt, 0.95) {
+            Ok(c) => c,
+            Err(e) => return (false, e),
+        };
+        secs += rw.secs;
+        if !rw.text.is_empty() && !rw.think_only {
+            for (o, g) in parse_rewrites(&rw.text) {
+                let o = o.trim().to_string();
+                let g = g.trim().to_string();
+                if !o.is_empty()
+                    && !g.is_empty()
+                    && body.contains(&o)
+                    && _style_norm(&o) != _style_norm(&g)
+                {
+                    body = body.replacen(&o, &g, 1);
+                    rewrote += 1;
                 }
-                let (o2, f2) = style_overlap(&body, &olds);
-                ov = o2;
-                frags = f2;
             }
+            let (o2, f2) = style_overlap(&body, &olds);
+            ov = o2;
+            frags = f2;
         }
-        got = nws(&body) as u64;
-        // 章界闸门（同 novel_expand_whole）：只调字数、没点名要动结尾时，结尾之后多写的砍掉，
-        // 结尾整个被换掉的不落盘。作者写了要求且点到了结尾／续写的，这里不拦。
-        // 补写那趟不拦——是他点名加的场景，结尾往后移是预期（12-05 口径）。
-        if !anchors.is_empty() && end_guard && !bw && (act == "扩写" || act == "缩减") {
-            let (b2, ec, hit) = novel_end_cut(&body, &anchors);
-            body = b2;
-            endcut = ec;
-            if !hit && !novel_end_kept(&body, &anchors) {
-                return (
-                    false,
-                    format!(
-                        "改完这一章的结尾没了：原文最后那几句在新稿的篇尾找不着\
+    }
+    got = nws(&body) as u64;
+    // 章界闸门（同 novel_expand_whole）：只调字数、没点名要动结尾时，结尾之后多写的砍掉，
+    // 结尾整个被换掉的不落盘。作者写了要求且点到了结尾／续写的，这里不拦。
+    // 补写那趟不拦——是他点名加的场景，结尾往后移是预期（12-05 口径）。
+    if !anchors.is_empty() && end_guard && !bw && (act == "扩写" || act == "缩减") {
+        let (b2, ec, hit) = novel_end_cut(&body, &anchors);
+        body = b2;
+        endcut = ec;
+        if !hit && !novel_end_kept(&body, &anchors) {
+            return (
+                false,
+                format!(
+                    "改完这一章的结尾没了：原文最后那几句在新稿的篇尾找不着\
 （{} 字 → {} 字）——它顺着往下写，写到下一章去了。\
 这一章一个字没动。再改一次时在要求里点名\
 「结尾就停在……这件事上」。",
-                        old_words,
-                        nws(&body)
-                    ),
-                );
-            }
-            got = nws(&body) as u64;
-        }
-        // 砍复读可能把一整章砍得只剩几十字（整章都在循环里的时候会这样）。这种结果不许落盘，
-        // 否则好端端一章就被改没了——旧版虽然还在回收站，但用户看到的是"改成功了"。
-        if got < 200 {
-            return (
-                false,
-                format!(
-                    "改写完只剩 {} 字（砍掉原地复读 {} 字之后），这一章没有改动。\
-把要求拆小一点再改一次",
-                    got, cutn
+                    old_words,
+                    nws(&body)
                 ),
             );
         }
-        // 要求扩写、交回来却比原文还短：这不是扩写，是把原文重写短了。2026-10-26 实测
-        // （Noromaid 7B Q8_0，目标 4000 字）：3818 字被改成 1261 字，一句话原地重复 105 次，
-        // 开头 40 字都被改写——旧版虽然进了回收站，可界面上报的是"已按要求扩写好"，
-        // 用户得自己去备份里翻才知道少了三分之二。这种结果一律不落盘。
-        if act == "扩写" && got < old_words {
-            return (
-                false,
-                format!(
-                    "你要求扩写到 {} 字，模型交回来 {} 字，比原来的 {} 字还短{}——\
+        got = nws(&body) as u64;
+    }
+    // 砍复读可能把一整章砍得只剩几十字（整章都在循环里的时候会这样）。这种结果不许落盘，
+    // 否则好端端一章就被改没了——旧版虽然还在回收站，但用户看到的是"改成功了"。
+    if got < 200 {
+        return (
+            false,
+            format!(
+                "改写完只剩 {} 字（砍掉原地复读 {} 字之后），这一章没有改动。\
+把要求拆小一点再改一次",
+                got, cutn
+            ),
+        );
+    }
+    // 要求扩写、交回来却比原文还短：这不是扩写，是把原文重写短了。2026-10-26 实测
+    // （Noromaid 7B Q8_0，目标 4000 字）：3818 字被改成 1261 字，一句话原地重复 105 次，
+    // 开头 40 字都被改写——旧版虽然进了回收站，可界面上报的是"已按要求扩写好"，
+    // 用户得自己去备份里翻才知道少了三分之二。这种结果一律不落盘。
+    if act == "扩写" && got < old_words {
+        return (
+            false,
+            format!(
+                "你要求扩写到 {} 字，模型交回来 {} 字，比原来的 {} 字还短{}——\
 这是把原文重写短了，不是扩写。这一章一个字没动。\
 分两次填比一次要它翻上去管用：先填 {} 字改一次，再填 {} 字改一次；\
 或者在要求里点名要补哪一场。这个模型扩不动的时候，换一个更合适的模型再试。",
-                    words,
-                    got,
-                    old_words,
-                    if cutn > 0 {
-                        format!("（其中 {} 字是原地复读被砍掉的）", cutn)
-                    } else {
-                        String::new()
-                    },
-                    (old_words + words) / 2,
-                    words
-                ),
-            );
-        }
-        // 「严格按我的要求来」两道闸：
-        // ① 只填字数不填要求＝作者明说"别的都不要动"，可模型经常把整章重抄一遍。
-        //    这种用原文句子保留率判，保留得太少就不是扩写，是重写。
-        // ② 作者写了要求（＋大纲【章节计划】里对这一章那句概述），逐条交给验收模型判
-        //    （判「做到了」必须抄稿子里的句子当证据），程序复核证据和字面线索。
-        //    实现度（做到几条／该核几条）低于 NOVEL_REQ_DONE 就带着缺陷清单整章重写一遍；
-        //    重写一遍还有「没写」的硬缺口就不落盘——改章改的是作者已有的文字，
-        //    保存半听话的一章等于把原文挤掉，所以他宁可比照第 13 条那样知道"没改成"。
-        let kept = novel_keep_ratio(&old, &body);
-        // "只改点名的几处、文字不变"的硬闸：原文句子保留下来的不到六成＝它整章重写了，不许落盘。
-        // 12-05 他报第 18 章：要求明明写了"文字内容不变"，模型还是对场景大量扩写。
-        if targeted && kept < 0.6 {
-            return (
-                false,
-                format!(
-                    "这一章你要求「只改点名的那几处、文字内容不变」，交回来的稿子只留下 {:.0}% \
+                words,
+                got,
+                old_words,
+                if cutn > 0 {
+                    format!("（其中 {} 字是原地复读被砍掉的）", cutn)
+                } else {
+                    String::new()
+                },
+                (old_words + words) / 2,
+                words
+            ),
+        );
+    }
+    // 「严格按我的要求来」两道闸：
+    // ① 只填字数不填要求＝作者明说"别的都不要动"，可模型经常把整章重抄一遍。
+    //    这种用原文句子保留率判，保留得太少就不是扩写，是重写。
+    // ② 作者写了要求（＋大纲【章节计划】里对这一章那句概述），逐条交给验收模型判
+    //    （判「做到了」必须抄稿子里的句子当证据），程序复核证据和字面线索。
+    //    实现度（做到几条／该核几条）低于 NOVEL_REQ_DONE 就带着缺陷清单整章重写一遍；
+    //    重写一遍还有「没写」的硬缺口就不落盘——改章改的是作者已有的文字，
+    //    保存半听话的一章等于把原文挤掉，所以他宁可比照第 13 条那样知道"没改成"。
+    let kept = novel_keep_ratio(&old, &body);
+    // "只改点名的几处、文字不变"的硬闸：原文句子保留下来的不到六成＝它整章重写了，不许落盘。
+    // 12-05 他报第 18 章：要求明明写了"文字内容不变"，模型还是对场景大量扩写。
+    if targeted && kept < 0.6 {
+        return (
+            false,
+            format!(
+                "这一章你要求「只改点名的那几处、文字内容不变」，交回来的稿子只留下 {:.0}% \
 的原文句子（{} 字 → {} 字）——它把整章重写了一遍，不是只改那几处。\
 这一章没有改动。\n\
 再改一次时，把要改的那几句原文连着一块抄进要求里（让它只动这几句），\
 或者一次只点名改一处。",
-                    kept * 100.0,
-                    old_words,
-                    got
-                ),
-            );
-        }
-        if user_note.is_empty() && (act == "扩写" || act == "缩减") && kept < 0.25 {
-            return (
-                false,
-                format!(
-                    "这一章原来是 {} 字，交回来的版本里只有 {:.0}% 的原文句子还在\
+                kept * 100.0,
+                old_words,
+                got
+            ),
+        );
+    }
+    if user_note.is_empty() && (act == "扩写" || act == "缩减") && kept < 0.25 {
+        return (
+            false,
+            format!(
+                "这一章原来是 {} 字，交回来的版本里只有 {:.0}% 的原文句子还在\
 （{} 字 → {} 字）——你说的只是调字数，它却把整章重写了一遍，\
 剧情和用词都换掉了。这一章一个字没动，原来的文件还是改前那样。\n\
 再改一次时在要求里补一句「原有的句子尽量照抄，只加新段落」，\
 或者换一个更合适的模型再试。",
-                    old_words,
-                    kept * 100.0,
-                    old_words,
-                    got
-                ),
-            );
-        }
-        let pl = novel_plan(name);
-        let plan_plan = pl["plan"].as_str().unwrap_or("").to_string();
-        let (items, cut, cut_why) = novel_req_set(name, &user_note, &plan_plan, n);
-        let (audit, asecs) = novel_req_audit(&items, &body);
-        let hard = novel_req_hard(&audit);
-        let (score, ok_n, tot_n) = novel_req_score(&audit);
-        let gaps = novel_req_gaps(&audit);
-        let redo: i64 = if !hint.is_empty() { 1 } else { 0 };
-        secs += asecs;
-        let mut redo_bad = String::new();
-        if !gaps.is_empty() && score < NOVEL_REQ_DONE && hint.is_empty() && !bw {
-            progress(
-                &format!(
-                    "验收：{} 条里真写到的只有 {} 条（实现度 {:.0}%，要求 ≥95%），\
+                old_words,
+                kept * 100.0,
+                old_words,
+                got
+            ),
+        );
+    }
+    let pl = novel_plan(name);
+    let plan_plan = pl["plan"].as_str().unwrap_or("").to_string();
+    let (items, cut, cut_why) = novel_req_set(name, &user_note, &plan_plan, n);
+    let (audit, asecs) = novel_req_audit(&items, &body);
+    let hard = novel_req_hard(&audit);
+    let (score, ok_n, tot_n) = novel_req_score(&audit);
+    let gaps = novel_req_gaps(&audit);
+    let redo: i64 = if !hint.is_empty() { 1 } else { 0 };
+    secs += asecs;
+    let mut redo_bad = String::new();
+    if !gaps.is_empty() && score < NOVEL_REQ_DONE && hint.is_empty() && !bw {
+        progress(
+            &format!(
+                "验收：{} 条里真写到的只有 {} 条（实现度 {:.0}%，要求 ≥95%），\
 带着清单重写第 {} 章…",
-                    tot_n,
-                    ok_n,
-                    score * 100.0,
-                    n
-                ),
-                0.55,
-            );
-            let (ok2, msg2) = novel_revise_chapter(
-                name,
-                path,
-                &note,
-                &mut *progress,
-                words,
-                &gaps,
-                Some(&user_note),
-            );
-            if ok2 || !hard.is_empty() {
-                return (ok2, msg2);
-            }
-            // 重写那一遍被闸门拦下了（多半是它把结尾写丢了），可第一遍这份已经过了章界、
-            // 也没有"影子都没有"的硬缺口：不能因为重写失败就把已经改好的这一章整个丢掉
-            // （2026-10-26 他定的"闸门只能打掉那一条，不许连带整批"）。
-            redo_bad = msg2;
-            progress("重写那一遍没通过检查，保留第一遍改好的这一版", 0.7);
+                tot_n,
+                ok_n,
+                score * 100.0,
+                n
+            ),
+            0.55,
+        );
+        let (ok2, msg2) = novel_revise_chapter(
+            name,
+            path,
+            &note,
+            &mut *progress,
+            words,
+            &gaps,
+            Some(&user_note),
+        );
+        if ok2 || !hard.is_empty() {
+            return (ok2, msg2);
         }
-        if !hard.is_empty() {
-            let parts = hard
-                .iter()
-                .map(|d| {
-                    format!(
-                        "{}（{}）",
-                        tchars(d.get("text").and_then(|v| v.as_str()).unwrap_or(""), 24),
-                        tchars(d.get("why").and_then(|v| v.as_str()).unwrap_or(""), 40)
-                    )
-                })
-                .collect::<Vec<_>>()
-                .join("；");
-            return (
-                false,
+        // 重写那一遍被闸门拦下了（多半是它把结尾写丢了），可第一遍这份已经过了章界、
+        // 也没有"影子都没有"的硬缺口：不能因为重写失败就把已经改好的这一章整个丢掉
+        // （2026-10-26 他定的"闸门只能打掉那一条，不许连带整批"）。
+        redo_bad = msg2;
+        progress("重写那一遍没通过检查，保留第一遍改好的这一版", 0.7);
+    }
+    if !hard.is_empty() {
+        let parts = hard
+            .iter()
+            .map(|d| {
                 format!(
-                    "验收：你点名的这几条，带清单重写一遍之后仍然没写进第 {} 章：{}\n\
+                    "{}（{}）",
+                    tchars(d.get("text").and_then(|v| v.as_str()).unwrap_or(""), 24),
+                    tchars(d.get("why").and_then(|v| v.as_str()).unwrap_or(""), 40)
+                )
+            })
+            .collect::<Vec<_>>()
+            .join("；");
+        return (
+            false,
+            format!(
+                "验收：你点名的这几条，带清单重写一遍之后仍然没写进第 {} 章：{}\n\
 这一章没有改动（原文 {} 字还在原来的文件里）。\n\
 把这几条单独写清「要发生什么场面」再改一次，或者把它们拆成两次改。",
-                    n, parts, old_words
-                ),
-            );
-        }
-        let junk = junk_hits(&body);
-        let bak_dir = _novel_dir(name).join("回收站").join("修改前");
-        let _ = std::fs::create_dir_all(&bak_dir);
-        let base = path
-            .file_name()
-            .map(|s| s.to_string_lossy().into_owned())
-            .unwrap_or_default();
-        let bak = _novel_ch_bak(&bak_dir, &base);
-        let _ = _write(&bak, &format!("{}\n", old));
-        let _ = _write(path, &format!("{}\n", body));
-        let bw_scenes: Vec<usize> = new_rows.iter().map(|(i, _r)| *i).collect();
-        let note_val: String = if user_note.is_empty() {
-            format!("（只填了字数：{}到 {} 字）", act, words)
-        } else {
-            user_note.clone()
-        };
-        let note_val = tchars(&note_val, 120);
-        let req_plan_n = items
+                n, parts, old_words
+            ),
+        );
+    }
+    let junk = junk_hits(&body);
+    let bak_dir = _novel_dir(name).join("回收站").join("修改前");
+    let _ = std::fs::create_dir_all(&bak_dir);
+    let base = path
+        .file_name()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let bak = _novel_ch_bak(&bak_dir, &base);
+    let _ = _write(&bak, &format!("{}\n", old));
+    let _ = _write(path, &format!("{}\n", body));
+    let bw_scenes: Vec<usize> = new_rows.iter().map(|(i, _r)| *i).collect();
+    let note_val: String = if user_note.is_empty() {
+        format!("（只填了字数：{}到 {} 字）", act, words)
+    } else {
+        user_note.clone()
+    };
+    let note_val = tchars(&note_val, 120);
+    let req_plan_n = items
+        .iter()
+        .filter(|d| d.get("src").and_then(|v| v.as_str()) == Some("计划"))
+        .count();
+    let req_ok_n = audit
+        .iter()
+        .filter(|d| !d.get("bad").map(py_truthy).unwrap_or(false))
+        .count();
+    let entry = json!({
+        "no": n,
+        "file": base,
+        "chars": body.chars().count(),
+        "was": old.chars().count(),
+        "target": words,
+        "act": act,
+        "cut": cutn,
+        "junk": junk.len(),
+        "topup": grew,
+        "top_trunc": top_trunc,
+        "endcut": endcut,
+        "bw": bw,
+        "bw_scenes": bw_scenes,
+        "note": note_val,
+        "secs": round_n(secs, 1),
+        "finish": r_finish,
+        "style": refs.len(),
+        "overlap": round_n(ov, 4),
+        "rewrote": rewrote,
+        "kept": round_n(kept, 3),
+        "req": items.len(),
+        "req_plan": req_plan_n,
+        "req_cut": cut.len(),
+        "req_ok": req_ok_n,
+        "req_score": round_n(score, 3),
+        "req_hard": hard.len(),
+        "redo": redo,
+        "ts": now_ts()
+    });
+    let _ = _novel_meta_append(name, "revised", entry);
+    let mut warn = String::new();
+    if !redo_bad.is_empty() {
+        let first_line = redo_bad.split('\n').next().unwrap_or("");
+        warn += &format!(
+            "\n⚠ 带清单重写那一遍没通过检查，这一章保存的是**第一遍改好的版本**：{}",
+            tchars(first_line, 170)
+        );
+    }
+    if redo > 0 && score >= NOVEL_REQ_DONE {
+        warn += &format!(
+            "\n✓ 第一遍验收有没写够的，带着清单重写这一遍全部写进去了（实现度 {:.0}%）。",
+            score * 100.0
+        );
+    } else if tot_n > 0 && score < NOVEL_REQ_DONE {
+        // 到这一步说明没有"影子都没有"的硬缺口（那种上面直接不落盘返回了），
+        // 差的是"写了但不够"——这种只提醒不拦：验收员是本地 9B，它的"不够"是审美分歧，
+        // 拿它把整章改动作废等于白跑两分钟，还不给还原路径。
+        let parts = audit
             .iter()
-            .filter(|d| d.get("src").and_then(|v| v.as_str()) == Some("计划"))
-            .count();
-        let req_ok_n = audit
-            .iter()
-            .filter(|d| !d.get("bad").map(py_truthy).unwrap_or(false))
-            .count();
-        let entry = json!({
-            "no": n,
-            "file": base,
-            "chars": body.chars().count(),
-            "was": old.chars().count(),
-            "target": words,
-            "act": act,
-            "cut": cutn,
-            "junk": junk.len(),
-            "topup": grew,
-            "top_trunc": top_trunc,
-            "endcut": endcut,
-            "bw": bw,
-            "bw_scenes": bw_scenes,
-            "note": note_val,
-            "secs": round_n(secs, 1),
-            "finish": r_finish,
-            "style": refs.len(),
-            "overlap": round_n(ov, 4),
-            "rewrote": rewrote,
-            "kept": round_n(kept, 3),
-            "req": items.len(),
-            "req_plan": req_plan_n,
-            "req_cut": cut.len(),
-            "req_ok": req_ok_n,
-            "req_score": round_n(score, 3),
-            "req_hard": hard.len(),
-            "redo": redo,
-            "ts": now_ts()
-        });
-        let _ = _novel_meta_append(name, "revised", entry);
-        let mut warn = String::new();
-        if !redo_bad.is_empty() {
-            let first_line = redo_bad.split('\n').next().unwrap_or("");
-            warn += &format!(
-                "\n⚠ 带清单重写那一遍没通过检查，这一章保存的是**第一遍改好的版本**：{}",
-                tchars(first_line, 170)
-            );
-        }
-        if redo > 0 && score >= NOVEL_REQ_DONE {
-            warn += &format!(
-                "\n✓ 第一遍验收有没写够的，带着清单重写这一遍全部写进去了（实现度 {:.0}%）。",
-                score * 100.0
-            );
-        } else if tot_n > 0 && score < NOVEL_REQ_DONE {
-            // 到这一步说明没有"影子都没有"的硬缺口（那种上面直接不落盘返回了），
-            // 差的是"写了但不够"——这种只提醒不拦：验收员是本地 9B，它的"不够"是审美分歧，
-            // 拿它把整章改动作废等于白跑两分钟，还不给还原路径。
-            let parts = audit
-                .iter()
-                .filter(|d| d.get("bad").map(py_truthy).unwrap_or(false))
-                .map(|d| {
-                    let why = {
-                        let w = d.get("why");
-                        if w.map(py_truthy).unwrap_or(false) {
-                            py_str(w.unwrap())
-                        } else {
-                            match d.get("verdict") {
-                                Some(v) if py_truthy(v) => py_str(v),
-                                _ => String::new(),
-                            }
+            .filter(|d| d.get("bad").map(py_truthy).unwrap_or(false))
+            .map(|d| {
+                let why = {
+                    let w = d.get("why");
+                    if w.map(py_truthy).unwrap_or(false) {
+                        py_str(w.unwrap())
+                    } else {
+                        match d.get("verdict") {
+                            Some(v) if py_truthy(v) => py_str(v),
+                            _ => String::new(),
                         }
-                    };
-                    format!(
-                        "{}（{}）",
-                        tchars(d.get("text").and_then(|v| v.as_str()).unwrap_or(""), 24),
-                        tchars(&why, 40)
-                    )
-                })
-                .collect::<Vec<_>>()
-                .join("；");
-            warn += &format!(
-                "\n⚠ 实现度 {:.0}%（{}／{} 条），没到 95%，差在：{}\n{}\
+                    }
+                };
+                format!(
+                    "{}（{}）",
+                    tchars(d.get("text").and_then(|v| v.as_str()).unwrap_or(""), 24),
+                    tchars(&why, 40)
+                )
+            })
+            .collect::<Vec<_>>()
+            .join("；");
+        warn += &format!(
+            "\n⚠ 实现度 {:.0}%（{}／{} 条），没到 95%，差在：{}\n{}\
 这一章照常保存；再点一次「改这一章」、\
 把这几条原样贴进要求框，比一次要它全补上管用。",
-                score * 100.0,
-                ok_n,
-                tot_n,
-                parts,
-                if !redo_bad.is_empty() {
-                    "带清单重写那一遍被闸门拦下了（原因见上面那条 ⚠）。\n"
-                } else {
-                    "已经带清单重写了一遍还差这些。\n"
-                }
-            );
-        }
-        if cutn > 0 {
-            warn += &format!(
-                "\n⚠ 模型在这一章里原地复读了 {} 字（一句话最多重复 {} 次），\
+            score * 100.0,
+            ok_n,
+            tot_n,
+            parts,
+            if !redo_bad.is_empty() {
+                "带清单重写那一遍被闸门拦下了（原因见上面那条 ⚠）。\n"
+            } else {
+                "已经带清单重写了一遍还差这些。\n"
+            }
+        );
+    }
+    if cutn > 0 {
+        warn += &format!(
+            "\n⚠ 模型在这一章里原地复读了 {} 字（一句话最多重复 {} 次），\
 已从循环起点砍掉。这是模型自己退化，不是你的要求写错。",
-                cutn, worst0
-            );
-        }
-        if !bw && got < (words as f64 * 0.85) as u64 {
-            warn += &format!(
-                "\n⚠ 目标是 {} 字，改完还是只有 {} 字。按 12-05 的口径，改章这里不再\
+            cutn, worst0
+        );
+    }
+    if !bw && got < (words as f64 * 0.85) as u64 {
+        warn += &format!(
+            "\n⚠ 目标是 {} 字，改完还是只有 {} 字。按 12-05 的口径，改章这里不再\
 自动补写（补写只在你改了这一章任务单、或要求里写「补写／往下续／加场景」\
 时才走）；模型不肯写长时，分两次改比一次要它翻三倍管用：\
 先把目标填成 {} 字改一次，再填 {} 字改一次。",
-                words,
-                got,
-                (got + words) / 2,
-                words
-            );
-        }
-        if endcut > 0 {
-            warn += &format!(
-                "\n⚠ 它写到这一章的结尾之后去了，多出来的 {} 字已经删掉，\
+            words,
+            got,
+            (got + words) / 2,
+            words
+        );
+    }
+    if endcut > 0 {
+        warn += &format!(
+            "\n⚠ 它写到这一章的结尾之后去了，多出来的 {} 字已经删掉，\
 这一章还停在原来的结尾上。真要往下写就点「写下一章」。",
-                endcut
-            );
-        }
-        if act == "扩写" && got < old_words {
-            warn += &format!(
-                "\n⚠ 你要求扩写，改完却只有 {} 字，比原来的 {} 字还短——模型把原文重写短了。\
+            endcut
+        );
+    }
+    if act == "扩写" && got < old_words {
+        warn += &format!(
+            "\n⚠ 你要求扩写，改完却只有 {} 字，比原来的 {} 字还短——模型把原文重写短了。\
 旧版一字不差留在上面那个备份路径里，拷回来就能还原，\
 或者把目标字数分两次填（先填 {}，改完再填 {}）。",
-                got,
-                old_words,
-                (old_words + words) / 2,
-                words
-            );
-        }
-        if act == "缩减" && got > (words as f64 * 1.3) as u64 {
-            warn += &format!(
-                "\n⚠ 要求压到 {} 字，模型交了 {} 字，没压下去。\
+            got,
+            old_words,
+            (old_words + words) / 2,
+            words
+        );
+    }
+    if act == "缩减" && got > (words as f64 * 1.3) as u64 {
+        warn += &format!(
+            "\n⚠ 要求压到 {} 字，模型交了 {} 字，没压下去。\
 它不敢删情节是好事（删了就成半章），要真压短就再改一次，\
 并在要求里点名砍哪条支线。",
-                words, got
-            );
-        }
-        if !junk.is_empty() {
-            warn += &format!(
-                "\n⚠ 非正文内容没删干净，还剩：{}。程序不替你删——万一哪本书的正文里\
+            words, got
+        );
+    }
+    if !junk.is_empty() {
+        warn += &format!(
+            "\n⚠ 非正文内容没删干净，还剩：{}。程序不替你删——万一哪本书的正文里\
 真的出现这些字样，自动删就是毁原文。你自己看一眼，\
 或者再改一次、在要求里点名要删掉。",
-                fmt_junk(&junk)
-            );
-        }
-        warn += &novel_req_report(&audit, 0.0);
-        warn += &cut_why;
-        let (b_jd, _jd, _ji) = jargon_strip(&body);
-        body = b_jd;
-        if _jd > 0 || _ji > 0 {
-            if _jd > 0 {
-                warn += &format!(
-                    "\n删了 {} 行漏进正文的分镜备注词（直接接／紧接着）",
-                    _jd
-                );
-            }
-            if _ji > 0 {
-                warn += &format!(
-                    "\n⚠ 正文里有 {} 处像分镜备注的字眼（依据：／转场：），没动请目检",
-                    _ji
-                );
-            }
-        }
-        let port_opt = {
-            let p = cur_port();
-            if p == 0 {
-                None
-            } else {
-                Some(p)
-            }
-        };
-        let (b_pf, _pf, _pb) = punct_fix(&body, port_opt);
-        body = b_pf;
-        if _pf > 0 {
-            warn += &format!("\n补了 {} 段漏掉的标点（只加标点，字没动）", _pf);
-        }
-        if !_pb.is_empty() {
-            warn += &format!(
-                "\n⚠ 有 {} 段一个标点都没有、补标点那趟核不过，原样留着请目检：{}",
-                _pb.len(),
-                _pb.iter().take(2).cloned().collect::<Vec<_>>().join("、")
-            );
-        }
-        warn += &novel_break_note(
-            name,
-            n,
-            &body,
-            Some(&c),
-            task_now.as_ref(),
-            Some(&sb),
-            None,
+            fmt_junk(&junk)
         );
-        // 改的是最新一章：四张记忆卡全是按改前那一版算的，尤其故事线的「下一章接点」
-        // 还停在旧版结尾，下一章照着写就跟这一章撞成平行时空（2026-10-26 实测：
-        // 第 8 章 06:59 写完更新过记忆，07:00 又扩写了一遍，第 9 章把教室戏重写了一次）。
-        // 所以改完立刻按新版重算，不等作者手点「只更新记忆」。断点是按正文指纹存的，
-        // 正文变了四张卡都会重跑。
-        let mut mem = String::new();
-        if !chs.is_empty() && chs.last().map(|p| p.as_path()) == Some(path) {
-            progress(
-                &format!("第 {} 章改好了，正在按新版重算记忆卡…", n),
-                0.85,
+    }
+    warn += &novel_req_report(&audit, 0.0);
+    warn += &cut_why;
+    let (b_jd, _jd, _ji) = jargon_strip(&body);
+    body = b_jd;
+    if _jd > 0 || _ji > 0 {
+        if _jd > 0 {
+            warn += &format!("\n删了 {} 行漏进正文的分镜备注词（直接接／紧接着）", _jd);
+        }
+        if _ji > 0 {
+            warn += &format!(
+                "\n⚠ 正文里有 {} 处像分镜备注的字眼（依据：／转场：），没动请目检",
+                _ji
             );
-            let (ok, mmsg) = novel_update_memory(name, path, &mut *progress);
-            mem = if ok {
-                format!("\n记忆卡已按改后的版本重算：{}", mmsg)
-            } else {
-                format!(
-                    "\n⚠ 章节改好了，但记忆卡没能重算（{}）。点一次「只更新记忆」补上，\
-否则下一章会接着改前那一版的结尾写。",
-                    mmsg
-                )
-            };
+        }
+    }
+    let port_opt = {
+        let p = cur_port();
+        if p == 0 { None } else { Some(p) }
+    };
+    let (b_pf, _pf, _pb) = punct_fix(&body, port_opt);
+    body = b_pf;
+    if _pf > 0 {
+        warn += &format!("\n补了 {} 段漏掉的标点（只加标点，字没动）", _pf);
+    }
+    if !_pb.is_empty() {
+        warn += &format!(
+            "\n⚠ 有 {} 段一个标点都没有、补标点那趟核不过，原样留着请目检：{}",
+            _pb.len(),
+            _pb.iter().take(2).cloned().collect::<Vec<_>>().join("、")
+        );
+    }
+    warn += &novel_break_note(name, n, &body, Some(&c), task_now.as_ref(), Some(&sb), None);
+    // 改的是最新一章：四张记忆卡全是按改前那一版算的，尤其故事线的「下一章接点」
+    // 还停在旧版结尾，下一章照着写就跟这一章撞成平行时空（2026-10-26 实测：
+    // 第 8 章 06:59 写完更新过记忆，07:00 又扩写了一遍，第 9 章把教室戏重写了一次）。
+    // 所以改完立刻按新版重算，不等作者手点「只更新记忆」。断点是按正文指纹存的，
+    // 正文变了四张卡都会重跑。
+    let mut mem = String::new();
+    if !chs.is_empty() && chs.last().map(|p| p.as_path()) == Some(path) {
+        progress(&format!("第 {} 章改好了，正在按新版重算记忆卡…", n), 0.85);
+        let (ok, mmsg) = novel_update_memory(name, path, &mut *progress);
+        mem = if ok {
+            format!("\n记忆卡已按改后的版本重算：{}", mmsg)
         } else {
-            mem = "\n改的是中间的章节：前情摘要和故事线还是按旧版记的。程序不能拿中间一章\
+            format!(
+                "\n⚠ 章节改好了，但记忆卡没能重算（{}）。点一次「只更新记忆」补上，\
+否则下一章会接着改前那一版的结尾写。",
+                mmsg
+            )
+        };
+    } else {
+        mem = "\n改的是中间的章节：前情摘要和故事线还是按旧版记的。程序不能拿中间一章\
 重算全书记忆（那会把后面几章当成还没发生），要让记忆对上就用「重压记忆」\
 把这本书从头过一遍。"
-                .to_string();
-        }
-        let head = if bw {
-            let scenes_txt = new_rows
-                .iter()
-                .map(|(i, r)| {
-                    format!(
-                        "第{}场：{}→{}",
-                        i,
-                        s_or(r.get("time"), "紧接着"),
-                        s_or(r.get("place"), "（没定）")
-                    )
-                })
-                .collect::<Vec<_>>()
-                .join("、");
-            format!(
-                "第 {} 章补写好（{}）：新增 {} 场（{}），接在原文后面，\
+            .to_string();
+    }
+    let head = if bw {
+        let scenes_txt = new_rows
+            .iter()
+            .map(|(i, r)| {
+                format!(
+                    "第{}场：{}→{}",
+                    i,
+                    s_or(r.get("time"), "紧接着"),
+                    s_or(r.get("place"), "（没定）")
+                )
+            })
+            .collect::<Vec<_>>()
+            .join("、");
+        format!(
+            "第 {} 章补写好（{}）：新增 {} 场（{}），接在原文后面，\
 原文 {} 字一字未动（新增 {} 字，现在整章 {} 字），用时 {:.0} 秒\n",
-                n,
-                bw_why,
-                new_rows.len(),
-                scenes_txt,
-                old_words,
-                grew,
-                got,
-                secs
-            )
-        } else {
-            format!(
-                "第 {} 章已按要求{}好：{} 字 → {} 字（目标 {} 字，{}），用时 {:.0} 秒\n",
-                n, act, old_words, got, words, wsrc, secs
-            )
-        };
-        let style_rep = if !refs.is_empty() {
-            format!(
-                "参考了 {} 段文笔，重复率 {:.2}%{}{}",
-                refs.len(),
-                ov * 100.0,
-                if rewrote > 0 {
-                    format!("，定点重写 {} 处", rewrote)
-                } else {
-                    String::new()
-                },
-                style_mode_text()
-            )
-        } else {
-            pick.get("report")
-                .and_then(|v| v.as_str())
-                .unwrap_or("")
-                .to_string()
-        };
-        let tail = if warn.is_empty() {
-            mem.clone()
-        } else {
-            format!("{}\n{}", warn, mem)
-        };
-        return (
-            true,
-            format!(
-                "{}{}\n改之前的版本留在 {}\n{}",
-                head,
-                style_rep,
-                bak.display(),
-                tail
-            ),
-        );
+            n,
+            bw_why,
+            new_rows.len(),
+            scenes_txt,
+            old_words,
+            grew,
+            got,
+            secs
+        )
+    } else {
+        format!(
+            "第 {} 章已按要求{}好：{} 字 → {} 字（目标 {} 字，{}），用时 {:.0} 秒\n",
+            n, act, old_words, got, words, wsrc, secs
+        )
+    };
+    let style_rep = if !refs.is_empty() {
+        format!(
+            "参考了 {} 段文笔，重复率 {:.2}%{}{}",
+            refs.len(),
+            ov * 100.0,
+            if rewrote > 0 {
+                format!("，定点重写 {} 处", rewrote)
+            } else {
+                String::new()
+            },
+            style_mode_text()
+        )
+    } else {
+        pick.get("report")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string()
+    };
+    let tail = if warn.is_empty() {
+        mem.clone()
+    } else {
+        format!("{}\n{}", warn, mem)
+    };
+    return (
+        true,
+        format!(
+            "{}{}\n改之前的版本留在 {}\n{}",
+            head,
+            style_rep,
+            bak.display(),
+            tail
+        ),
+    );
 }

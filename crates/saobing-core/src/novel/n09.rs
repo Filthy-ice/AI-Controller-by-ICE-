@@ -5,9 +5,9 @@
 use super::*;
 use crate::cast as cast_mod;
 use crate::style as style_mod;
-use serde_json::{json, Value};
-use std::collections::{BTreeMap, HashMap, HashSet};
 use regex::Regex;
+use serde_json::{Value, json};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::time::UNIX_EPOCH;
@@ -37,12 +37,12 @@ pub const FORESHADOW_MARK: &str = "<!-- 手改版：程序只改 [已回收]/[�
 
 // ---------------------------------------------------------------- 文本小工具（按 chars 语义）
 
-
-
-
 /// 旧版 `_chapter_no`：从文件名里 `re.search(r"第\s*(\d+)\s*章", …)` 取章号，取不到给 0。
 fn _chapter_no(path: &Path) -> i64 {
-    let base = path.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+    let base = path
+        .file_name()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default();
     let re = Regex::new(r"第\s*(\d+)\s*章").unwrap();
     re.captures(&base)
         .and_then(|c| c.get(1))
@@ -87,7 +87,9 @@ fn brace_json(txt: &str) -> Option<String> {
 
 fn novel_simile_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"仿佛|宛如|犹如|好似|恍若|像是|像一|像只|像块|像条|像个|像在|像要").unwrap())
+    RE.get_or_init(|| {
+        Regex::new(r"仿佛|宛如|犹如|好似|恍若|像是|像一|像只|像块|像条|像个|像在|像要").unwrap()
+    })
 }
 
 fn novel_sent_split(s: &str) -> Vec<String> {
@@ -135,14 +137,23 @@ fn fourchar_findall(t: &str) -> Vec<String> {
 pub fn novel_context(name: &str) -> Value {
     let d = _novel_dir(name);
     let chs = novel_chapters(name);
-    let nos: Vec<i64> = chs.iter().filter_map(|p| novel_chapter_no(p)).filter(|x| *x != 0).collect();
-    let any_no = chs.iter().any(|p| novel_chapter_no(p).map(|x| x != 0).unwrap_or(false));
+    let nos: Vec<i64> = chs
+        .iter()
+        .filter_map(|p| novel_chapter_no(p))
+        .filter(|x| *x != 0)
+        .collect();
+    let any_no = chs
+        .iter()
+        .any(|p| novel_chapter_no(p).map(|x| x != 0).unwrap_or(false));
     let next_no: i64 = if any_no {
         nos.iter().copied().max().unwrap_or(0) + 1
     } else {
         chs.len() as i64 + 1
     };
-    let last = chs.last().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default();
+    let last = chs
+        .last()
+        .map(|p| p.to_string_lossy().into_owned())
+        .unwrap_or_default();
     json!({
         "设定卡": _read(&d.join("设定卡.md")),
         "人物状态": _read(&d.join("人物状态.md")),
@@ -177,7 +188,13 @@ pub fn novel_prev_chapter_block(name: &str, no: i64, cap: usize) -> (String, Str
         return (String::new(), String::new());
     };
     let raw = _read(&p);
-    let t = raw.split('\n').skip(1).collect::<Vec<_>>().join("\n").trim().to_string();
+    let t = raw
+        .split('\n')
+        .skip(1)
+        .collect::<Vec<_>>()
+        .join("\n")
+        .trim()
+        .to_string();
     let n = ch_len(&t);
     let _ = cap;
     (t, format!("上一章全文 {} 字", n))
@@ -188,7 +205,10 @@ pub fn novel_prev_chapter_block(name: &str, no: i64, cap: usize) -> (String, Str
 /// 旧版 `_novel_retr_on`：环境变量 NOVEL_RETRIEVE 关掉就整条链路停。
 pub fn _novel_retr_on() -> bool {
     let v = std::env::var("NOVEL_RETRIEVE").unwrap_or_else(|_| "1".to_string());
-    !matches!(v.trim().to_lowercase().as_str(), "0" | "off" | "false" | "no")
+    !matches!(
+        v.trim().to_lowercase().as_str(),
+        "0" | "off" | "false" | "no"
+    )
 }
 
 // ---------------------------------------------------------------- 8807
@@ -216,7 +236,11 @@ pub fn _novel_retr_chunks(body: &str, cap: usize) -> Vec<String> {
     for p0 in blocks {
         let mut p = p0;
         if ch_len(&cur) + ch_len(&p) + 1 <= cap {
-            cur = if cur.is_empty() { p } else { format!("{}\n{}", cur, p) };
+            cur = if cur.is_empty() {
+                p
+            } else {
+                format!("{}\n{}", cur, p)
+            };
             continue;
         }
         if !cur.is_empty() {
@@ -232,7 +256,11 @@ pub fn _novel_retr_chunks(body: &str, cap: usize) -> Vec<String> {
             };
             let cut = cut.min(chars.len());
             chunks.push(chars[..cut].iter().collect::<String>().trim().to_string());
-            p = chars[cut..].iter().collect::<String>().trim_start().to_string();
+            p = chars[cut..]
+                .iter()
+                .collect::<String>()
+                .trim_start()
+                .to_string();
         }
         cur = p;
     }
@@ -340,10 +368,7 @@ pub fn novel_retrieve_index(name: &str, report: Option<&mut Vec<String>>) -> Val
         if let Some(prev) = prev.as_ref() {
             let pm = py_int(prev.get("mtime"));
             let ps = py_int(prev.get("size"));
-            let has_parts = prev
-                .get("parts")
-                .map(py_truthy)
-                .unwrap_or(false);
+            let has_parts = prev.get("parts").map(py_truthy).unwrap_or(false);
             if pm == mtime && ps == size && has_parts {
                 out.push(prev.clone());
                 continue;
@@ -387,7 +412,11 @@ pub fn novel_retrieve_index(name: &str, report: Option<&mut Vec<String>>) -> Val
         rep.push(format!(
             "索引 {} 章{}",
             out.len(),
-            if failed > 0 { format!("（新编 {} 段失败）", failed) } else { String::new() }
+            if failed > 0 {
+                format!("（新编 {} 段失败）", failed)
+            } else {
+                String::new()
+            }
         ));
     }
     json!({"v": 1, "chapters": out_sorted})
@@ -411,7 +440,11 @@ pub fn novel_retrieve_block(
     if n <= 2 || query.trim().is_empty() {
         return (
             String::new(),
-            if n <= 2 { "没有可检索的旧章".to_string() } else { "没有检索词".to_string() },
+            if n <= 2 {
+                "没有可检索的旧章".to_string()
+            } else {
+                "没有检索词".to_string()
+            },
         );
     }
     let idx = novel_retrieve_index(name, report.as_mut().map(|x| &mut **x));
@@ -419,12 +452,22 @@ pub fn novel_retrieve_block(
         return (String::new(), "编码服务没起或没有章节".to_string());
     }
     let mut cand: Vec<(i64, Value)> = Vec::new();
-    for ch in idx.get("chapters").and_then(Value::as_array).cloned().unwrap_or_default() {
+    for ch in idx
+        .get("chapters")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default()
+    {
         let no = py_int(ch.get("no"));
         if no == 0 || no > n - 2 {
             continue;
         }
-        for pt in ch.get("parts").and_then(Value::as_array).cloned().unwrap_or_default() {
+        for pt in ch
+            .get("parts")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default()
+        {
             if pt.get("vec").map(py_truthy).unwrap_or(false) {
                 cand.push((no, pt));
             }
@@ -441,7 +484,14 @@ pub fn novel_retrieve_block(
     for (no, pt) in &cand {
         let vec = as_vec_f32(pt.get("vec"));
         if let Some(c) = _style_cos(&qv, &vec) {
-            scored.push((c, *no, pt.get("text").and_then(Value::as_str).unwrap_or("").to_string()));
+            scored.push((
+                c,
+                *no,
+                pt.get("text")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_string(),
+            ));
         }
     }
     scored.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal));
@@ -464,7 +514,10 @@ pub fn novel_retrieve_block(
         let hi = scored.first().map(|x| x.0).unwrap_or(0.0);
         return (
             String::new(),
-            format!("没有相似度达标的旧章（最高 {:.2}，门槛 {:.2}）", hi, NOVEL_RETR_MIN_COS),
+            format!(
+                "没有相似度达标的旧章（最高 {:.2}，门槛 {:.2}）",
+                hi, NOVEL_RETR_MIN_COS
+            ),
         );
     }
     let mut body = String::new();
@@ -488,7 +541,11 @@ pub fn novel_retrieve_block(
     let rep = format!(
         "召回 {} 段（{}，最高余弦 {:.2}）",
         picked.len(),
-        picked.iter().map(|x| format!("第{:03}章", x.0)).collect::<Vec<_>>().join("、"),
+        picked
+            .iter()
+            .map(|x| format!("第{:03}章", x.0))
+            .collect::<Vec<_>>()
+            .join("、"),
         picked[0].2
     );
     (block, rep)
@@ -535,7 +592,11 @@ pub fn novel_style_stats(text: &str) -> Value {
     } else {
         paras.iter().filter(|p| ch_len(p) <= 30).count() as f64 / paras.len() as f64
     };
-    let dialog = if total > 0 { dchars as f64 / total as f64 } else { 0.0 };
+    let dialog = if total > 0 {
+        dchars as f64 / total as f64
+    } else {
+        0.0
+    };
     let simile = if k > 0.0 { nsim as f64 / k } else { 0.0 };
     let fourchar = if k > 0.0 {
         fourchar_findall(t).len() as f64 / k
@@ -589,7 +650,10 @@ pub fn novel_style_drift(prev_text: &str, new_text: &str) -> Vec<String> {
     if ps > 0.0 && qs > 0.0 {
         let r = qs / ps;
         if !(0.6 <= r && r <= 1.67) {
-            out.push(format!("句均长 上章 {:.1} 字 → 本章 {:.1} 字（×{:.1}）", ps, qs, r));
+            out.push(format!(
+                "句均长 上章 {:.1} 字 → 本章 {:.1} 字（×{:.1}）",
+                ps, qs, r
+            ));
         }
     }
     let pd = gp("dialog");
@@ -610,7 +674,10 @@ pub fn novel_style_drift(prev_text: &str, new_text: &str) -> Vec<String> {
     if pp > 0.0 && qp > 0.0 {
         let pr = qp / pp;
         if !(0.6 <= pr && pr <= 1.67) {
-            out.push(format!("段均字数 上章 {:.0} 字 → 本章 {:.0} 字（×{:.1}）", pp, qp, pr));
+            out.push(format!(
+                "段均字数 上章 {:.0} 字 → 本章 {:.0} 字（×{:.1}）",
+                pp, qp, pr
+            ));
         }
     }
     let psim = gp("simile");
@@ -673,7 +740,12 @@ fn sha1_hex8(data: &[u8]) -> String {
         for chunk in msg.chunks(64) {
             let mut w = [0u32; 80];
             for i in 0..16 {
-                w[i] = u32::from_be_bytes([chunk[i * 4], chunk[i * 4 + 1], chunk[i * 4 + 2], chunk[i * 4 + 3]]);
+                w[i] = u32::from_be_bytes([
+                    chunk[i * 4],
+                    chunk[i * 4 + 1],
+                    chunk[i * 4 + 2],
+                    chunk[i * 4 + 3],
+                ]);
             }
             for i in 16..80 {
                 w[i] = (w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16]).rotate_left(1);
@@ -710,7 +782,11 @@ fn sha1_hex8(data: &[u8]) -> String {
         }
         out
     }
-    sha1(data).iter().take(4).map(|b| format!("{:02x}", b)).collect()
+    sha1(data)
+        .iter()
+        .take(4)
+        .map(|b| format!("{:02x}", b))
+        .collect()
 }
 
 /// 旧版 `difflib.SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks()` 的手写版：
@@ -743,7 +819,11 @@ fn fs_matching_blocks(a: &[char], b: &[char]) -> Vec<(usize, usize, usize)> {
                     if j >= bhi {
                         break;
                     }
-                    let prev = if j > 0 { j2len.get(&(j - 1)).copied().unwrap_or(0) } else { 0 };
+                    let prev = if j > 0 {
+                        j2len.get(&(j - 1)).copied().unwrap_or(0)
+                    } else {
+                        0
+                    };
                     let k = prev + 1;
                     newj2len.insert(j, k);
                     if k > bestsize {
@@ -760,7 +840,10 @@ fn fs_matching_blocks(a: &[char], b: &[char]) -> Vec<(usize, usize, usize)> {
             bestj -= 1;
             bestsize += 1;
         }
-        while besti + bestsize < ahi && bestj + bestsize < bhi && a[besti + bestsize] == b[bestj + bestsize] {
+        while besti + bestsize < ahi
+            && bestj + bestsize < bhi
+            && a[besti + bestsize] == b[bestj + bestsize]
+        {
             bestsize += 1;
         }
         (besti, bestj, bestsize)
@@ -873,7 +956,9 @@ pub fn _fs_verdicts(question: &str, keys: &[&str], yes: &str, no: &str) -> HashM
 
 /// 旧版 `_fs_names`：报告里点名用：去掉行首标记取前 width 字，超过 most 条写"等"。
 pub fn _fs_names(lines: &[String], idxs: &[usize], width: usize, most: usize) -> String {
-    let strip_re = Regex::new(r"^\[(?:未回收|已回收)\]\s*(?:第\s*\d+\s*章\s*(?:埋\s*[：:]?|[：:])?\s*)?").unwrap();
+    let strip_re =
+        Regex::new(r"^\[(?:未回收|已回收)\]\s*(?:第\s*\d+\s*章\s*(?:埋\s*[：:]?|[：:])?\s*)?")
+            .unwrap();
     let mut out: Vec<String> = Vec::new();
     for i in idxs.iter().take(most) {
         let s = lines.get(*i).map(|x| x.as_str()).unwrap_or("");
@@ -909,7 +994,11 @@ pub fn novel_foreshadow_update(
     let mut meta = novel_meta(name);
     let sha = sha1_hex8(old.as_bytes());
     let hand = old.contains(FORESHADOW_MARK)
-        || meta.get("foreshadow_sha").and_then(Value::as_str).unwrap_or("") != sha;
+        || meta
+            .get("foreshadow_sha")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            != sha;
     let mut lines: Vec<String> = old.split('\n').map(|s| s.to_string()).collect();
     // 只认行首的 [未回收]：手改标记行里也有"[未回收]"四个字，不能把它当成一条伏笔
     let open_idx: Vec<usize> = lines
@@ -957,7 +1046,12 @@ pub fn novel_foreshadow_update(
     // 一、回收：条号有效＋证据在正文里对得上，才拿去让模型复核"到结尾真兑现了吗"
     let mut ev_info: HashMap<i64, (bool, String)> = HashMap::new();
     let mut ev_order: Vec<i64> = Vec::new();
-    for it in data.get("recycled").and_then(Value::as_array).cloned().unwrap_or_default() {
+    for it in data
+        .get("recycled")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default()
+    {
         if !it.is_object() {
             continue;
         }
@@ -973,26 +1067,55 @@ pub fn novel_foreshadow_update(
         if ev_info.contains_key(&no) {
             continue;
         }
-        let ev = it.get("evidence").and_then(Value::as_str).unwrap_or("").to_string();
-        ev_info.insert(no, (_fs_ev_ok(&_style_norm(&ev), &body_norm), first_n(&ev, 60)));
+        let ev = it
+            .get("evidence")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string();
+        ev_info.insert(
+            no,
+            (_fs_ev_ok(&_style_norm(&ev), &body_norm), first_n(&ev, 60)),
+        );
         ev_order.push(no);
     }
-    let cand: Vec<i64> = ev_order.iter().copied().filter(|no| ev_info[no].0).collect();
-    let bad: Vec<i64> = ev_order.iter().copied().filter(|no| !ev_info[no].0).collect();
+    let cand: Vec<i64> = ev_order
+        .iter()
+        .copied()
+        .filter(|no| ev_info[no].0)
+        .collect();
+    let bad: Vec<i64> = ev_order
+        .iter()
+        .copied()
+        .filter(|no| !ev_info[no].0)
+        .collect();
     // 二、新埋：文案 ≤40 字、不跟清单重复、附了正文里对得上的原句
     let mut new_entries: Vec<(String, String)> = Vec::new();
     let mut new_noev = 0usize;
     let ws_re = Regex::new(r"\s+").unwrap();
-    let new_arr = data.get("new").and_then(Value::as_array).cloned().unwrap_or_default();
+    let new_arr = data
+        .get("new")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
     for it in new_arr.iter().take(8) {
         let (x_raw, ev_raw): (String, String) = if it.is_object() {
             (
-                it.get("text").filter(|v| py_truthy(v)).map(py_str_value).unwrap_or_default(),
-                it.get("evidence").filter(|v| py_truthy(v)).map(py_str_value).unwrap_or_default(),
+                it.get("text")
+                    .filter(|v| py_truthy(v))
+                    .map(py_str_value)
+                    .unwrap_or_default(),
+                it.get("evidence")
+                    .filter(|v| py_truthy(v))
+                    .map(py_str_value)
+                    .unwrap_or_default(),
             )
         } else {
             (
-                if py_truthy(it) { py_str_value(it) } else { String::new() },
+                if py_truthy(it) {
+                    py_str_value(it)
+                } else {
+                    String::new()
+                },
                 String::new(),
             )
         };
@@ -1018,7 +1141,10 @@ pub fn novel_foreshadow_update(
     let mut recycled: Vec<i64> = Vec::new();
     let mut unconf: Vec<i64> = Vec::new();
     if !cand.is_empty() {
-        progress(&format!("正在核伏笔清单（复核回收 {} 条）…", cand.len()), 0.92);
+        progress(
+            &format!("正在核伏笔清单（复核回收 {} 条）…", cand.len()),
+            0.92,
+        );
     }
     let open_strip_re = Regex::new(r"^\[未回收\]\s*").unwrap();
     for (idx0, &no) in cand.iter().enumerate() {
@@ -1035,7 +1161,12 @@ pub fn novel_foreshadow_update(
 「没有」＝还悬着：只是又提了一遍、有人答应以后再做、到结尾还没发生。\n\
 证据句只是帮你定位，判断以整章正文为准。\n\
 只输出一个 JSON 对象，形如 {{\"1\":\"…\"}}，把 … 换成 有 或 没有",
-            n, body, k, cand.len(), line_txt, ev_txt
+            n,
+            body,
+            k,
+            cand.len(),
+            line_txt,
+            ev_txt
         );
         let v = _fs_verdicts(&question, &["1"], "有", "没有");
         if v.get("1") != Some(&true) {
@@ -1054,7 +1185,10 @@ pub fn novel_foreshadow_update(
     let mut new_ok: Vec<String> = new_entries.iter().map(|x| x.0.clone()).collect();
     let mut new_rej: Vec<String> = Vec::new();
     if !new_entries.is_empty() && !hand {
-        progress(&format!("正在核伏笔清单（复核新埋 {} 条）…", new_entries.len()), 0.93);
+        progress(
+            &format!("正在核伏笔清单（复核新埋 {} 条）…", new_entries.len()),
+            0.93,
+        );
         let lst_o = open_idx
             .iter()
             .enumerate()
@@ -1071,7 +1205,13 @@ pub fn novel_foreshadow_update(
 以后要兑现的伏笔（悬念：没揭开的谜、不知道是谁／在哪／为什么；约定：说好以后要做的事；威胁；信物）？\n\
 「是」＝这一章新埋的、以后要兑现；「不是」＝跟上面已有的某一条是同一件事，或者只是普通事件、场景描写。\n\
 只输出一个 JSON 对象，形如 {{\"a\":\"…\"}}，把 … 换成 是 或 不是",
-                n, body, k, new_entries.len(), lst_o, x, ev
+                n,
+                body,
+                k,
+                new_entries.len(),
+                lst_o,
+                x,
+                ev
             );
             let v = _fs_verdicts(&question, &["a"], "是", "不是");
             if v.get("a") == Some(&true) {
@@ -1099,8 +1239,13 @@ pub fn novel_foreshadow_update(
     for x in &new_ok {
         lines.push(format!("[未回收] 第{}章 埋：{}", n, x));
     }
-    let at = |nos: &[i64]| -> Vec<usize> { nos.iter().map(|&i| open_idx[(i - 1) as usize]).collect() };
-    let mut note = format!("伏笔：回收 {} 条{}", recycled.len(), _fs_names(&lines, &at(&recycled), 10, 2));
+    let at =
+        |nos: &[i64]| -> Vec<usize> { nos.iter().map(|&i| open_idx[(i - 1) as usize]).collect() };
+    let mut note = format!(
+        "伏笔：回收 {} 条{}",
+        recycled.len(),
+        _fs_names(&lines, &at(&recycled), 10, 2)
+    );
     if !new_ok.is_empty() || dropped > 0 {
         note += &format!(
             "／新埋 {} 条{}",
@@ -1115,10 +1260,18 @@ pub fn novel_foreshadow_update(
         );
     }
     if !bad.is_empty() {
-        note += &format!("／证据不够没改 {} 条{}", bad.len(), _fs_names(&lines, &at(&bad), 10, 2));
+        note += &format!(
+            "／证据不够没改 {} 条{}",
+            bad.len(),
+            _fs_names(&lines, &at(&bad), 10, 2)
+        );
     }
     if !unconf.is_empty() {
-        note += &format!("／复核没过 {} 条{}", unconf.len(), _fs_names(&lines, &at(&unconf), 10, 2));
+        note += &format!(
+            "／复核没过 {} 条{}",
+            unconf.len(),
+            _fs_names(&lines, &at(&unconf), 10, 2)
+        );
     }
     if new_noev > 0 {
         note += &format!("／新埋没引到原句丢弃 {} 条", new_noev);
@@ -1131,12 +1284,18 @@ pub fn novel_foreshadow_update(
             _fs_names(&new_rej, &idxs, 10, 2)
         );
     }
-    if recycled.len() + new_ok.len() + dropped + bad.len() + unconf.len() + new_noev + new_rej.len() == 0 {
+    if recycled.len() + new_ok.len() + dropped + bad.len() + unconf.len() + new_noev + new_rej.len()
+        == 0
+    {
         note += "（这章没回收，也没新埋）";
     }
     if hand && !old.contains(FORESHADOW_MARK) {
         // 标记行插在标题下面：他一打开文件就能看到这张表是手改版
-        let k = if !lines.is_empty() && lines[0].starts_with('#') { 1 } else { 0 };
+        let k = if !lines.is_empty() && lines[0].starts_with('#') {
+            1
+        } else {
+            0
+        };
         lines.insert(k, FORESHADOW_MARK.to_string());
         lines.insert(k, String::new());
         note += "；已打上手改版标记";
@@ -1172,7 +1331,10 @@ pub fn novel_foreshadow_backfill(
     if !d.join("伏笔清单.md").is_file() {
         return (
             false,
-            format!("《{}》没有伏笔清单，没什么可补核的：导入或「让模型重读全书」之后才有", name),
+            format!(
+                "《{}》没有伏笔清单，没什么可补核的：导入或「让模型重读全书」之后才有",
+                name
+            ),
         );
     }
     let mut rows: Vec<(i64, PathBuf)> = novel_chapters(name)
@@ -1189,12 +1351,7 @@ pub fn novel_foreshadow_backfill(
     let last = rows.last().map(|x| x.0).unwrap_or(0);
     let (lo_i, hi_i) = match (lo.trim().parse::<i64>(), hi.trim().parse::<i64>()) {
         (Ok(a), Ok(b)) => (a, b),
-        _ => {
-            return (
-                false,
-                format!("范围要填章号：第 {}～{} 章看不懂", lo, hi),
-            )
-        }
+        _ => return (false, format!("范围要填章号：第 {}～{} 章看不懂", lo, hi)),
     };
     let (lo_ask, hi_ask) = (lo_i, hi_i);
     let lo = lo_i.max(1);
@@ -1202,7 +1359,10 @@ pub fn novel_foreshadow_backfill(
     if lo > hi {
         return (
             false,
-            format!("《{}》写到第 {} 章，没有第 {}～{} 章可核", name, last, lo_ask, hi_ask),
+            format!(
+                "《{}》写到第 {} 章，没有第 {}～{} 章可核",
+                name, last, lo_ask, hi_ask
+            ),
         );
     }
     rows.retain(|(no, _)| *no >= lo && *no <= hi);
@@ -1241,11 +1401,20 @@ pub fn novel_foreshadow_backfill(
     let last_no = rows.last().map(|x| x.0).unwrap_or(hi);
     let ok = ran == rows.len();
     let head = if ok {
-        format!("伏笔补核完成：第 {}～{} 章，共 {} 章", first_no, last_no, rows.len())
+        format!(
+            "伏笔补核完成：第 {}～{} 章，共 {} 章",
+            first_no,
+            last_no,
+            rows.len()
+        )
     } else {
         format!(
             "伏笔补核被中断：{}（范围第 {}～{} 章，核了 {} 章）",
-            if done == 0 { "一章都没核".to_string() } else { format!("核到第 {} 章", done) },
+            if done == 0 {
+                "一章都没核".to_string()
+            } else {
+                format!("核到第 {} 章", done)
+            },
             first_no,
             last_no,
             ran

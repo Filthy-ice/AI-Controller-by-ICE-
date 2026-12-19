@@ -22,7 +22,14 @@ pub fn save(style_root: &Path, path: &Path, cast: &Value) -> Result<PathBuf, Str
     let ap = abspath(path);
     m.insert("book".into(), json!(ap.display().to_string()));
     m.insert("key".into(), json!(style::ckpt_key(&ap)));
-    m.insert("title".into(), json!(path.file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default()));
+    m.insert(
+        "title".into(),
+        json!(
+            path.file_name()
+                .map(|x| x.to_string_lossy().into_owned())
+                .unwrap_or_default()
+        ),
+    );
     m.insert("ts".into(), json!(now_ts()));
     let fn_path = cast_file(style_root, path);
     pretty_write(&fn_path, &Value::Object(m))?;
@@ -63,7 +70,9 @@ pub struct CastRow {
 /// 旧版 `style_cast_list`：库里已经建了表的那几本，新的在前。
 pub fn list(style_root: &Path) -> Vec<CastRow> {
     let dir = cast_dir(style_root);
-    let Ok(rd) = std::fs::read_dir(&dir) else { return Vec::new() };
+    let Ok(rd) = std::fs::read_dir(&dir) else {
+        return Vec::new();
+    };
     let mut out = Vec::new();
     for e in rd.flatten() {
         let p = e.path();
@@ -85,14 +94,21 @@ pub fn list(style_root: &Path) -> Vec<CastRow> {
             if !t.is_empty() {
                 t
             } else if !bk.is_empty() {
-                Path::new(&bk).file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default()
+                Path::new(&bk)
+                    .file_name()
+                    .map(|x| x.to_string_lossy().into_owned())
+                    .unwrap_or_default()
             } else {
                 fname.clone()
             }
         };
         let key = {
             let k = s(&cast, "key");
-            if k.is_empty() { fname.trim_end_matches(".json").to_string() } else { k }
+            if k.is_empty() {
+                fname.trim_end_matches(".json").to_string()
+            } else {
+                k
+            }
         };
         out.push(CastRow {
             file: p.display().to_string(),
@@ -103,7 +119,10 @@ pub fn list(style_root: &Path) -> Vec<CastRow> {
             edges: arr(&cast, "edges").len(),
             offset: sc.get("offset").and_then(Value::as_u64).unwrap_or(0),
             chars: sc.get("chars").and_then(Value::as_u64).unwrap_or(0),
-            done: sc.get("done").map(|v| v.as_bool().unwrap_or(false)).unwrap_or(false),
+            done: sc
+                .get("done")
+                .map(|v| v.as_bool().unwrap_or(false))
+                .unwrap_or(false),
             schema: sc.get("schema").cloned().unwrap_or(Value::Null),
             mtime: mt,
             book: bk,
@@ -157,7 +176,9 @@ pub fn delete_file(style_root: &Path, fn_path: &Path, hard: bool) -> (Option<Str
             ),
         );
     }
-    let base = style_root.join("回收站").join(format!("人物表.{}", stamp()));
+    let base = style_root
+        .join("回收站")
+        .join(format!("人物表.{}", stamp()));
     let mut dst = base.clone();
     let mut n = 2;
     while dst.exists() {
@@ -176,7 +197,11 @@ pub fn delete_file(style_root: &Path, fn_path: &Path, hard: bool) -> (Option<Str
         fn_path.display(),
         {
             let b = s(&cast, "book");
-            if b.is_empty() { "（表里没记）".to_string() } else { b }
+            if b.is_empty() {
+                "（表里没记）".to_string()
+            } else {
+                b
+            }
         },
         arr(&cast, "people").len(),
         arr(&cast, "edges").len(),
@@ -216,6 +241,8 @@ pub(super) fn title_of(fn_path: &Path, cast: Option<&Value>) -> String {
             }
         }
     }
-    fn_path.file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default()
+    fn_path
+        .file_name()
+        .map(|x| x.to_string_lossy().into_owned())
+        .unwrap_or_default()
 }
-

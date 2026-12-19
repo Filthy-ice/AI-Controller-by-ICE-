@@ -54,7 +54,9 @@ impl Probe {
     }
 
     pub fn backend(&self) -> Backend {
-        self.primary().map(|g| g.backend).unwrap_or(Backend::Unknown)
+        self.primary()
+            .map(|g| g.backend)
+            .unwrap_or(Backend::Unknown)
     }
 }
 
@@ -69,7 +71,10 @@ pub fn probe() -> Probe {
     if cfg!(target_os = "macos") {
         p.gpus = apple_gpus();
         if p.gpus.is_empty() {
-            p.note = Some("system_profiler 没吐出显卡信息，显存按不可用来算（只会拒绝启动，不会误放行）".into());
+            p.note = Some(
+                "system_profiler 没吐出显卡信息，显存按不可用来算（只会拒绝启动，不会误放行）"
+                    .into(),
+            );
         } else {
             p.note = Some(
                 "macOS 是 Apple 芯片统一内存，没有独立显存：能给的 ctx 由内存余量算，且 llama.cpp 要走 Metal 版而非 CUDA 版"
@@ -82,9 +87,13 @@ pub fn probe() -> Probe {
         Ok(gpus) => p.gpus = gpus,
         Err(why) => {
             p.note = Some(if cfg!(target_os = "windows") {
-                format!("nvidia-smi 跑不通（{why}）。Windows 上要装 NVIDIA 驱动；没驱动就只能用 CPU 推理")
+                format!(
+                    "nvidia-smi 跑不通（{why}）。Windows 上要装 NVIDIA 驱动；没驱动就只能用 CPU 推理"
+                )
             } else {
-                format!("nvidia-smi 跑不通（{why}）。没装 CUDA 驱动或卡不是 NVIDIA，只能用 CPU 推理")
+                format!(
+                    "nvidia-smi 跑不通（{why}）。没装 CUDA 驱动或卡不是 NVIDIA，只能用 CPU 推理"
+                )
             });
         }
     }
@@ -111,7 +120,11 @@ pub fn probe_quick() -> Probe {
 }
 
 fn nvidia_smi() -> Result<Vec<Gpu>, String> {
-    let exe = if cfg!(target_os = "windows") { "nvidia-smi.exe" } else { "nvidia-smi" };
+    let exe = if cfg!(target_os = "windows") {
+        "nvidia-smi.exe"
+    } else {
+        "nvidia-smi"
+    };
     let out = Command::new(exe)
         .args([
             "--query-gpu=index,name,memory.total,memory.used,driver_version",
@@ -120,7 +133,11 @@ fn nvidia_smi() -> Result<Vec<Gpu>, String> {
         .output()
         .map_err(|e| format!("{e}"))?;
     if !out.status.success() {
-        return Err(format!("退出码 {:?}：{}", out.status.code(), String::from_utf8_lossy(&out.stderr).trim()));
+        return Err(format!(
+            "退出码 {:?}：{}",
+            out.status.code(),
+            String::from_utf8_lossy(&out.stderr).trim()
+        ));
     }
     let mut gpus = Vec::new();
     for line in String::from_utf8_lossy(&out.stdout).lines() {
@@ -145,7 +162,10 @@ fn nvidia_smi() -> Result<Vec<Gpu>, String> {
 
 /// Apple 芯片没有"显存"这个数，统一内存按整机内存报，口径写进 note。
 fn apple_gpus() -> Vec<Gpu> {
-    let out = match Command::new("system_profiler").args(["SPDisplaysDataType", "-json"]).output() {
+    let out = match Command::new("system_profiler")
+        .args(["SPDisplaysDataType", "-json"])
+        .output()
+    {
         Ok(o) if o.status.success() => o,
         _ => return Vec::new(),
     };

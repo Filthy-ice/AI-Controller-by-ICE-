@@ -40,13 +40,24 @@ pub fn queue_load(root: &Path) -> Vec<QueueItem> {
     let mut out = Vec::new();
     for it in v {
         let Some(o) = it.as_object() else { continue };
-        if o.get("path").and_then(|p| p.as_str()).unwrap_or("").is_empty() {
+        if o.get("path")
+            .and_then(|p| p.as_str())
+            .unwrap_or("")
+            .is_empty()
+        {
             continue;
         }
-        let done = o.get("done").map(|d| d.as_bool().unwrap_or(false)).unwrap_or(false);
+        let done = o
+            .get("done")
+            .map(|d| d.as_bool().unwrap_or(false))
+            .unwrap_or(false);
         let mut q: QueueItem = serde_json::from_value(it.clone()).unwrap_or_default();
         if q.status.is_empty() {
-            q.status = if done { "done".into() } else { "pending".into() };
+            q.status = if done {
+                "done".into()
+            } else {
+                "pending".into()
+            };
         }
         if q.max_entries == 0 {
             q.max_entries = QUEUE_MAX_ENTRIES;
@@ -63,7 +74,8 @@ pub fn queue_load(root: &Path) -> Vec<QueueItem> {
 pub fn queue_save(root: &Path, items: &[QueueItem]) -> Result<(), String> {
     std::fs::create_dir_all(root).map_err(|e| format!("建 {} 失败：{e}", root.display()))?;
     let start = items.len().saturating_sub(50);
-    let txt = serde_json::to_string_pretty(&items[start..]).map_err(|e| format!("队列序列化失败：{e}"))?;
+    let txt = serde_json::to_string_pretty(&items[start..])
+        .map_err(|e| format!("队列序列化失败：{e}"))?;
     novel::write(&queue_path(root), &txt)
 }
 

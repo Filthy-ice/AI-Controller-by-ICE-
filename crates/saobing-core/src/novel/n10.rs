@@ -2,9 +2,9 @@
 use super::*;
 use crate::cast as cast_mod;
 use crate::style as style_mod;
-use serde_json::{json, Value};
-use std::collections::{BTreeMap, HashMap, HashSet};
 use regex::Regex;
+use serde_json::{Value, json};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 // ---------------------------------------------------------------- 本片常量（旧版 9366–9603 段）
@@ -62,11 +62,7 @@ const NOVEL_SKILL_DEFAULT: &str = r#"# 写作技能（工坊每次动笔都读�
 
 // ---------------------------------------------------------------- 小工具
 
-
-
-
 /// 旧版 `len(re.sub(r"\s", "", s or ""))`。
-
 
 fn vf(v: &Value) -> f64 {
     v.as_f64()
@@ -74,7 +70,6 @@ fn vf(v: &Value) -> f64 {
         .or_else(|| v.as_u64().map(|x| x as f64))
         .unwrap_or(0.0)
 }
-
 
 /// 旧版 `re.search(tag + '(.*?)(?=stop|\Z)', text, re.S)`：从 tag 后取到最近一个 stop 或结尾。
 fn section_between(text: &str, tag: &str, stops: &[&str]) -> Option<String> {
@@ -114,7 +109,11 @@ fn lifecycle_lead_re() -> &'static Regex {
 // ---------------------------------------------------------------- 写作技能
 
 fn skill_file_name(remote: bool) -> &'static str {
-    if remote { NOVEL_SKILL_FILE_REMOTE } else { NOVEL_SKILL_FILE }
+    if remote {
+        NOVEL_SKILL_FILE_REMOTE
+    } else {
+        NOVEL_SKILL_FILE
+    }
 }
 
 fn current_is_remote_model() -> bool {
@@ -129,7 +128,11 @@ fn remote_skill_default() -> String {
     let local_default = NOVEL_SKILL_DEFAULT
         .trim_start_matches("# 写作技能（工坊每次动笔都读这一份，你可以直接改）")
         .trim_start();
-    format!("# 写作技能（远程模型版）\n\n{}{}\n", remote_skill_notice(), local_default)
+    format!(
+        "# 写作技能（远程模型版）\n\n{}{}\n",
+        remote_skill_notice(),
+        local_default
+    )
 }
 
 fn remote_skill_seed() -> String {
@@ -140,7 +143,11 @@ fn remote_skill_seed() -> String {
             if cur.contains("远程模型专用 Skill") {
                 return cur;
             }
-            return format!("# 写作技能（远程模型版）\n\n{}{}", remote_skill_notice(), cur.trim_start());
+            return format!(
+                "# 写作技能（远程模型版）\n\n{}{}",
+                remote_skill_notice(),
+                cur.trim_start()
+            );
         }
     }
     remote_skill_default()
@@ -178,7 +185,11 @@ pub fn novel_skill_block(name: &str, create: bool) -> (String, Value) {
     if txt.trim().is_empty() && create {
         let g = novel_root().join(skill_file_name(remote));
         let _ = std::fs::create_dir_all(novel_root());
-        let seed = if remote { remote_skill_seed() } else { NOVEL_SKILL_DEFAULT.to_string() };
+        let seed = if remote {
+            remote_skill_seed()
+        } else {
+            NOVEL_SKILL_DEFAULT.to_string()
+        };
         match _write(&g, &seed) {
             Ok(()) => {
                 txt = seed.trim().to_string();
@@ -221,10 +232,7 @@ pub fn novel_skill_block(name: &str, create: bool) -> (String, Value) {
         "remote": remote,
         "file": skill_file_name(remote)
     });
-    (
-        format!("【写作技能——每一场都照这个写】\n{}\n\n", txt),
-        info,
-    )
+    (format!("【写作技能——每一场都照这个写】\n{}\n\n", txt), info)
 }
 
 /// 列出小说工坊会用到的全部 Skill / 文笔和文风文件（全局 + 每本书；本地/远程分开）。
@@ -233,10 +241,19 @@ pub fn skill_files_list() -> Vec<Value> {
     let _ = std::fs::create_dir_all(&root);
     let _ = ensure_remote_skill_default();
     let mut out: Vec<Value> = Vec::new();
-    let mut push = |scope: &str, book: &str, model: &str, kind: &str, path: PathBuf, remote: Option<bool>, note: &str| {
+    let mut push = |scope: &str,
+                    book: &str,
+                    model: &str,
+                    kind: &str,
+                    path: PathBuf,
+                    remote: Option<bool>,
+                    note: &str| {
         let exists = path.is_file();
         let chars = if exists { nws(&_read(&path)) } else { 0 };
-        let file = path.file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_default();
+        let file = path
+            .file_name()
+            .map(|x| x.to_string_lossy().into_owned())
+            .unwrap_or_default();
         out.push(json!({
             "scope": scope,
             "book": book,
@@ -250,8 +267,24 @@ pub fn skill_files_list() -> Vec<Value> {
             "note": note,
         }));
     };
-    push("全局", "", "本地模型", "写作技能", root.join(NOVEL_SKILL_FILE), Some(false), "软件级本地模型写作 Skill；写章/改章/润色使用");
-    push("全局", "", "远程模型", "写作技能", root.join(NOVEL_SKILL_FILE_REMOTE), Some(true), "软件级远程模型写作 Skill；默认模板尚未调试，请自行修改适配");
+    push(
+        "全局",
+        "",
+        "本地模型",
+        "写作技能",
+        root.join(NOVEL_SKILL_FILE),
+        Some(false),
+        "软件级本地模型写作 Skill；写章/改章/润色使用",
+    );
+    push(
+        "全局",
+        "",
+        "远程模型",
+        "写作技能",
+        root.join(NOVEL_SKILL_FILE_REMOTE),
+        Some(true),
+        "软件级远程模型写作 Skill；默认模板尚未调试，请自行修改适配",
+    );
     out
 }
 
@@ -263,10 +296,16 @@ fn skill_path_checked(path: &str) -> Result<PathBuf, String> {
         return Err("只能在小说目录内操作 Skill/文笔和文风文件".to_string());
     }
     let fname = p.file_name().and_then(|x| x.to_str()).unwrap_or("");
-    if !matches!(fname, NOVEL_SKILL_FILE | NOVEL_SKILL_FILE_REMOTE | NOVEL_STYLE_FILE | NOVEL_STYLE_FILE_LEGACY) {
+    if !matches!(
+        fname,
+        NOVEL_SKILL_FILE | NOVEL_SKILL_FILE_REMOTE | NOVEL_STYLE_FILE | NOVEL_STYLE_FILE_LEGACY
+    ) {
         return Err("不是允许的 Skill/文笔和文风文件".to_string());
     }
-    let rel: Vec<_> = p.strip_prefix(&root).map(|x| x.components().collect()).unwrap_or_default();
+    let rel: Vec<_> = p
+        .strip_prefix(&root)
+        .map(|x| x.components().collect())
+        .unwrap_or_default();
     if rel.is_empty() || rel.len() > 2 {
         return Err("Skill/文笔文件路径层级不对".to_string());
     }
@@ -350,7 +389,10 @@ pub fn novel_style_prompt_block(name: &str) -> String {
     if t.is_empty() {
         String::new()
     } else {
-        format!("【本书文笔和文风（作者已确认；排大纲/章节计划的用词、句长、叙述腔调、节奏和题材味道也按这份来，不要改成通用模板）】\n{}\n\n", t)
+        format!(
+            "【本书文笔和文风（作者已确认；排大纲/章节计划的用词、句长、叙述腔调、节奏和题材味道也按这份来，不要改成通用模板）】\n{}\n\n",
+            t
+        )
     }
 }
 
@@ -414,11 +456,18 @@ pub fn novel_style_profile_propose(
     if simile >= 8.0 {
         mech.push(format!("比喻 {:.1}/千字，密度偏高", simile));
     }
-    let genre = novel_meta(name)["genre"].as_str().unwrap_or("").trim().to_string();
+    let genre = novel_meta(name)["genre"]
+        .as_str()
+        .unwrap_or("")
+        .trim()
+        .to_string();
     let genre_line = if genre.is_empty() {
         "（作者没填类型；从原文实际写法自己判断，不要套通用类型刻板印象）".to_string()
     } else {
-        format!("（作者填的类型：{}；只作参考，具体特征必须从原文提取，不能用通用类型印象覆盖原文）", genre)
+        format!(
+            "（作者填的类型：{}；只作参考，具体特征必须从原文提取，不能用通用类型印象覆盖原文）",
+            genre
+        )
     };
     let p1 = format!(
         "下面是《{}》已经写好的章节原文（最近几章）。本书{}。这次只做两件事，只谈写法，不谈剧情；不要写优化版。\n\n\
@@ -444,7 +493,10 @@ pub fn novel_style_profile_propose(
         };
         let r = match chat_semantic_auto(&ask, SYS_PROMPT, MAX_OUT, 0.3) {
             Ok(r) => r,
-            Err(e) => { last_err = format!("模型调用失败：{}", e); continue; }
+            Err(e) => {
+                last_err = format!("模型调用失败：{}", e);
+                continue;
+            }
         };
         if r.think_only || r.text.trim().is_empty() {
             last_err = format!("模型没吐出内容（finish={}）", r.finish);
@@ -475,7 +527,11 @@ pub fn novel_style_profile_propose(
             None,
             format!(
                 "文笔和文风没生成：{}",
-                if last_err.is_empty() { "模型没有返回完整的当前文笔和文风".to_string() } else { last_err }
+                if last_err.is_empty() {
+                    "模型没有返回完整的当前文笔和文风".to_string()
+                } else {
+                    last_err
+                }
             ),
         );
     }
@@ -517,7 +573,10 @@ pub fn novel_style_profile_propose(
         };
         let r = match chat_semantic_auto(&ask, SYS_PROMPT, MAX_OUT, 0.3) {
             Ok(r) => r,
-            Err(e) => { last_err2 = format!("模型调用失败：{}", e); continue; }
+            Err(e) => {
+                last_err2 = format!("模型调用失败：{}", e);
+                continue;
+            }
         };
         if r.think_only || r.text.trim().is_empty() {
             last_err2 = format!("模型没吐出内容（finish={}）", r.finish);
@@ -544,7 +603,11 @@ pub fn novel_style_profile_propose(
             None,
             format!(
                 "优化后的文笔和文风没生成：{}",
-                if last_err2.is_empty() { "模型没有返回优化版".to_string() } else { last_err2 }
+                if last_err2.is_empty() {
+                    "模型没有返回优化版".to_string()
+                } else {
+                    last_err2
+                }
             ),
         );
     }
@@ -566,7 +629,11 @@ pub fn novel_style_profile_propose(
     let current_final = if current.trim().is_empty() {
         format!(
             "分段：段均约 {:.0} 字（最长 {} 字），碎段占比 {:.0}%\n句子：句均约 {:.1} 字\n统计来自最近章节样本 {} 字（模型没单独写出文字版原文笔，可直接在这份统计上补充/修改）",
-            para_len, max_para, short_para * 100.0, sent_len, ch_len(&sample)
+            para_len,
+            max_para,
+            short_para * 100.0,
+            sent_len,
+            ch_len(&sample)
         )
     } else {
         current
@@ -593,9 +660,15 @@ pub fn novel_style_profile_apply_chosen(name: &str, choice: &str, text: &str) ->
         return (false, "所选的文笔和文风内容是空的，没写".to_string());
     }
     let (label, head) = if choice == "original" {
-        ("原文笔和文风", "# 文笔和文风（原文笔和文风；每次写章/改章/润色/排大纲自动注入，你可以直接改）\n\n## 写作规范（原文文笔和文风）\n")
+        (
+            "原文笔和文风",
+            "# 文笔和文风（原文笔和文风；每次写章/改章/润色/排大纲自动注入，你可以直接改）\n\n## 写作规范（原文文笔和文风）\n",
+        )
     } else {
-        ("优化版", "# 文笔和文风（优化版；每次写章/改章/润色/排大纲自动注入，你可以直接改）\n\n## 写作规范（优化后的文笔和文风）\n")
+        (
+            "优化版",
+            "# 文笔和文风（优化版；每次写章/改章/润色/排大纲自动注入，你可以直接改）\n\n## 写作规范（优化后的文笔和文风）\n",
+        )
     };
     let path = match novel_style_save_text(name, &format!("{}{}\n", head, text)) {
         Ok(p) => p,
@@ -603,11 +676,20 @@ pub fn novel_style_profile_apply_chosen(name: &str, choice: &str, text: &str) ->
     };
     act_log(
         "小说工坊",
-        &format!("《{}》应用文笔和文风（{}）→ {}", name, label, path.display()),
+        &format!(
+            "《{}》应用文笔和文风（{}）→ {}",
+            name,
+            label,
+            path.display()
+        ),
     );
     (
         true,
-        format!("已应用{}：{}（排大纲和写章都会按它来）", label, path.display()),
+        format!(
+            "已应用{}：{}（排大纲和写章都会按它来）",
+            label,
+            path.display()
+        ),
     )
 }
 
@@ -631,14 +713,31 @@ pub fn novel_style_profile_confirm(
         let Some(ans) = cb(&data) else {
             return (false, "已取消：文笔和文风没确认，没有写盘".to_string());
         };
-        let choice = ans.get("choice").and_then(|v| v.as_str()).unwrap_or("optimized").to_string();
-        let text = ans.get("text").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+        let choice = ans
+            .get("choice")
+            .and_then(|v| v.as_str())
+            .unwrap_or("optimized")
+            .to_string();
+        let text = ans
+            .get("text")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .trim()
+            .to_string();
         if text.is_empty() {
-            return (false, "已取消：所选的文笔和文风内容是空的，没有写盘".to_string());
+            return (
+                false,
+                "已取消：所选的文笔和文风内容是空的，没有写盘".to_string(),
+            );
         }
         (choice, text)
     } else {
-        let opt = data.get("optimized").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+        let opt = data
+            .get("optimized")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .trim()
+            .to_string();
         if opt.is_empty() {
             return (false, "优化后的文笔和文风是空的，没写".to_string());
         }
@@ -648,10 +747,7 @@ pub fn novel_style_profile_confirm(
 }
 
 /// 旧版 `novel_style_profile_gen`：兼容旧调用：propose + 直接应用优化版。
-pub fn novel_style_profile_gen(
-    name: &str,
-    progress: &mut dyn FnMut(&str, f64),
-) -> (bool, String) {
+pub fn novel_style_profile_gen(name: &str, progress: &mut dyn FnMut(&str, f64)) -> (bool, String) {
     novel_style_profile_confirm(name, progress, None)
 }
 
@@ -670,19 +766,13 @@ pub fn novel_ctx_checklist(
     sb: Option<&Value>,
     tl: Option<i64>,
 ) -> (String, Vec<String>) {
-    let skill_chars = skill_info
-        .and_then(|v| v.get("chars"))
-        .map(vi)
-        .unwrap_or(0);
+    let skill_chars = skill_info.and_then(|v| v.get("chars")).map(vi).unwrap_or(0);
     let card = vstr(&c["设定卡"]);
     let state = vstr(&c["人物状态"]);
     let summary = vstr(&c["前情摘要"]);
     let plot = vstr(&c["故事线"]);
     let threads = vstr(&c["伏笔清单"]);
-    let open_threads = threads
-        .split('\n')
-        .filter(|x| !x.trim().is_empty())
-        .count() as i64;
+    let open_threads = threads.split('\n').filter(|x| !x.trim().is_empty()).count() as i64;
     let prev_line = if !prev_note.is_empty() {
         prev_note.to_string()
     } else if !prev_txt.is_empty() {
@@ -704,7 +794,11 @@ pub fn novel_ctx_checklist(
         ("写作技能".to_string(), skill_chars, "字".to_string()),
         ("设定卡".to_string(), nws(&card) as i64, "字".to_string()),
         ("人物状态".to_string(), nws(&state) as i64, "字".to_string()),
-        ("前情摘要".to_string(), nws(&summary) as i64, "字".to_string()),
+        (
+            "前情摘要".to_string(),
+            nws(&summary) as i64,
+            "字".to_string(),
+        ),
         ("故事线".to_string(), nws(&plot) as i64, "字".to_string()),
         ("未回收伏笔".to_string(), open_threads, "条".to_string()),
         (prev_line, nws(prev_txt) as i64, String::new()),
@@ -771,10 +865,7 @@ pub fn novel_state_fmt(text: &str) -> String {
             }
             continue;
         }
-        let mut cells: Vec<String> = cell_re
-            .split(raw)
-            .map(|x| x.trim().to_string())
-            .collect();
+        let mut cells: Vec<String> = cell_re.split(raw).map(|x| x.trim().to_string()).collect();
         if cells.len() < 3 || cells[0].chars().count() < 1 || cells[0].chars().count() > 20 {
             out.push(raw.to_string());
             continue;
@@ -787,8 +878,16 @@ pub fn novel_state_fmt(text: &str) -> String {
             nc.extend(cells[2..].iter().cloned());
             cells = nc;
         }
-        let role = if cells.len() > 1 { cells[1].clone() } else { String::new() };
-        let place = if cells.len() > 2 { cells[2].clone() } else { String::new() };
+        let role = if cells.len() > 1 {
+            cells[1].clone()
+        } else {
+            String::new()
+        };
+        let place = if cells.len() > 2 {
+            cells[2].clone()
+        } else {
+            String::new()
+        };
         let mut block: Vec<String> = vec![format!("## {}", name)];
         if !sex.is_empty() {
             block.push(format!("- 性别：{}", sex));
@@ -826,7 +925,8 @@ pub fn _state_block_from_line(nm: &str, raw: &str) -> String {
             return b;
         }
     }
-    let re = Regex::new(r"^([^\s（(:：]{1,20})\s*[（(]([^）)]{1,12})[）)]\s*[:：]\s*(.*)$").unwrap();
+    let re =
+        Regex::new(r"^([^\s（(:：]{1,20})\s*[（(]([^）)]{1,12})[）)]\s*[:：]\s*(.*)$").unwrap();
     if let Some(m) = re.captures(raw) {
         return format!("## {}\n- 身份：{}\n- 状态：{}", nm, &m[2], &m[3]);
     }
@@ -917,8 +1017,7 @@ pub fn _state_fix_lifecycle(
 ) -> (Vec<String>, usize) {
     let _ = progress;
     let pat = Regex::new(r"未|还没|尚未|计划|打算|约定|预定|将|待|准备|未来|以后").unwrap();
-    let field_re =
-        Regex::new(r"^-\s*(性别|身份|位置|目标|关系|姓名|名字)[：:]").unwrap();
+    let field_re = Regex::new(r"^-\s*(性别|身份|位置|目标|关系|姓名|名字)[：:]").unwrap();
     let tag_line_re = Regex::new(r"^-\s*\[(进行中|未开始|已终结|不可逆)\]").unwrap();
     let any_tag_re = Regex::new(r"\[(进行中|未开始|已终结|不可逆)\]").unwrap();
     let lead_re = Regex::new(r"^-\s*(状态[：:])?\s*").unwrap();
@@ -930,9 +1029,8 @@ pub fn _state_fix_lifecycle(
         for ln0 in b.split('\n') {
             let mut ln = ln0.to_string();
             let st = ln.trim().to_string();
-            let untagged = st.starts_with("- ")
-                && !field_re.is_match(&st)
-                && !tag_line_re.is_match(&st);
+            let untagged =
+                st.starts_with("- ") && !field_re.is_match(&st) && !tag_line_re.is_match(&st);
             let cand = (ln.contains("[进行中]") && pat.is_match(&ln)) || untagged;
             if cand && cur_port() != 0 && asked < 200 {
                 asked += 1;
@@ -970,10 +1068,7 @@ pub fn _state_fix_lifecycle(
 }
 
 /// 旧版 `novel_state_upgrade`：把人物状态卡升级成一人一块。→ (ok, msg)。
-pub fn novel_state_upgrade(
-    name: &str,
-    progress: &mut dyn FnMut(&str, f64),
-) -> (bool, String) {
+pub fn novel_state_upgrade(name: &str, progress: &mut dyn FnMut(&str, f64)) -> (bool, String) {
     let _ = progress;
     let d = _novel_dir(name);
     let p = d.join("人物状态.md");
@@ -986,11 +1081,7 @@ pub fn novel_state_upgrade(
     }
     let old = {
         let a = _read(&orig_p);
-        if a.is_empty() {
-            _read(&p)
-        } else {
-            a
-        }
+        if a.is_empty() { _read(&p) } else { a }
     };
     if old.trim().is_empty() {
         return (false, "人物状态卡是空的，没什么可整理".to_string());
@@ -1064,7 +1155,11 @@ pub fn novel_state_upgrade(
                             Err(_) => String::new(),
                         };
                         asked += 1;
-                        let tagv = if a.starts_with("未发生") { "[未开始]" } else { "[进行中]" };
+                        let tagv = if a.starts_with("未发生") {
+                            "[未开始]"
+                        } else {
+                            "[进行中]"
+                        };
                         cache.insert(k.clone(), tagv.to_string());
                         if tagv == "[未开始]" {
                             fixed += 1;
@@ -1122,10 +1217,7 @@ pub fn novel_state_upgrade(
 }
 
 /// 旧版 `novel_state_rewrite`：让模型把当前人物状态卡整理成「一人一块」的新格式。
-pub fn novel_state_rewrite(
-    name: &str,
-    progress: &mut dyn FnMut(&str, f64),
-) -> (bool, String) {
+pub fn novel_state_rewrite(name: &str, progress: &mut dyn FnMut(&str, f64)) -> (bool, String) {
     let d = _novel_dir(name);
     let p = d.join("人物状态.md");
     let old_orig = _read(&p);
@@ -1185,8 +1277,16 @@ pub fn novel_state_rewrite(
 4. 只输出整理后的卡片正文，不要解释。\n\n\
 【旧人物状态卡】\n{}\n\n【大纲已写章节】\n{}\n\n【前情摘要】\n{}",
         old,
-        if ledger.is_empty() { "（没有）" } else { &ledger },
-        if summary.is_empty() { "（没有）" } else { &summary }
+        if ledger.is_empty() {
+            "（没有）"
+        } else {
+            &ledger
+        },
+        if summary.is_empty() {
+            "（没有）"
+        } else {
+            &summary
+        }
     );
     let r = match chat_auto(&q, SYS_PROMPT, 4096, 0.2) {
         Ok(r) => r,
@@ -1195,14 +1295,21 @@ pub fn novel_state_rewrite(
     if r.finish == "length" {
         return (false, "模型输出被截断了，状态卡没动，再点一次".to_string());
     }
-    let txt = if r.think_only { String::new() } else { r.text.trim().to_string() };
+    let txt = if r.think_only {
+        String::new()
+    } else {
+        r.text.trim().to_string()
+    };
     if txt.is_empty() {
         return (false, "模型没吐出内容，状态卡没动".to_string());
     }
     let (nb, norder) = card_blocks(&txt);
     let (ob, oorder) = card_blocks(&old);
     if nb.is_empty() {
-        return (false, "模型没按「## 姓名」格式给出卡片，状态卡没动".to_string());
+        return (
+            false,
+            "模型没按「## 姓名」格式给出卡片，状态卡没动".to_string(),
+        );
     }
     // 旧卡里的人一个都不能少：模型漏掉的用整理前的块补回去
     let mut out: Vec<String> = Vec::new();
@@ -1277,7 +1384,10 @@ pub fn novel_state_rewrite(
     let out = _state_dedupe(&out);
     let body = format!("# 人物状态\n\n{}\n", out.join("\n\n"));
     if (nws(&body) as f64) < 0.9 * (nws(&old) as f64) {
-        return (false, "整理后的卡片比原卡短太多，怕丢事实，没写盘".to_string());
+        return (
+            false,
+            "整理后的卡片比原卡短太多，怕丢事实，没写盘".to_string(),
+        );
     }
     let bak_dir = d.join("回收站").join("修改前").join("记忆卡");
     let _ = std::fs::create_dir_all(&bak_dir);

@@ -6,7 +6,7 @@ use crate::cast;
 use crate::novel::{self, Chat, ChatOpts};
 use crate::paths::Paths;
 use crate::style;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -131,7 +131,11 @@ pub fn act_log(kind: &str, text: &str) {
     };
     let e = env();
     let _ = std::fs::create_dir_all(&e.logs_dir);
-    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(e.logs_dir.join(fname)) {
+    if let Ok(mut f) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(e.logs_dir.join(fname))
+    {
         use std::io::Write;
         let _ = writeln!(f, "{text}");
     }
@@ -139,7 +143,12 @@ pub fn act_log(kind: &str, text: &str) {
 
 // ---------------------------------------------------------------- 模型调用（env 里的 port/model）
 
-pub fn chat_auto(user: &str, system: &str, max_tokens: u64, temperature: f64) -> Result<Chat, String> {
+pub fn chat_auto(
+    user: &str,
+    system: &str,
+    max_tokens: u64,
+    temperature: f64,
+) -> Result<Chat, String> {
     let e = env();
     novel::chat(e.port, user, system, max_tokens, temperature, &e.model)
 }
@@ -162,11 +171,22 @@ pub fn chat_opt_auto(
         max_tokens,
         temperature,
         &e.model,
-        ChatOpts { think, remote_think: None, top_p, top_k, presence_penalty },
+        ChatOpts {
+            think,
+            remote_think: None,
+            top_p,
+            top_k,
+            presence_penalty,
+        },
     )
 }
 
-pub fn chat_semantic_auto(user: &str, system: &str, max_tokens: u64, temperature: f64) -> Result<Chat, String> {
+pub fn chat_semantic_auto(
+    user: &str,
+    system: &str,
+    max_tokens: u64,
+    temperature: f64,
+) -> Result<Chat, String> {
     let e = env();
     novel::chat_opt(
         e.port,
@@ -175,11 +195,20 @@ pub fn chat_semantic_auto(user: &str, system: &str, max_tokens: u64, temperature
         max_tokens,
         temperature,
         &e.model,
-        ChatOpts { remote_think: Some(true), ..Default::default() },
+        ChatOpts {
+            remote_think: Some(true),
+            ..Default::default()
+        },
     )
 }
 
-pub fn chat_prose_auto(user: &str, system: &str, max_tokens: u64, temperature: f64, think: Option<bool>) -> Result<Chat, String> {
+pub fn chat_prose_auto(
+    user: &str,
+    system: &str,
+    max_tokens: u64,
+    temperature: f64,
+    think: Option<bool>,
+) -> Result<Chat, String> {
     let e = env();
     novel::chat_prose(e.port, user, system, max_tokens, temperature, think)
 }
@@ -192,7 +221,11 @@ pub fn novel_sampling_env(temperature: f64, think: Option<bool>) -> (f64, ChatOp
 
 pub fn novel_genre_line(name: Option<&str>, genre: Option<&str>) -> String {
     let g = match name {
-        Some(n) => novel_meta(n).get("genre").and_then(Value::as_str).unwrap_or("").to_string(),
+        Some(n) => novel_meta(n)
+            .get("genre")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string(),
         None => genre.unwrap_or("").to_string(),
     };
     novel::genre_line(&g)
@@ -302,7 +335,19 @@ pub fn style_pick_for_chapter(
     }
     let e = env();
     style::pick_for_chapter(
-        &e.style_root, e.port, &e.model, plan_text, require_text, state_text, n, max_chars, seed, kinds, rel, book, genre,
+        &e.style_root,
+        e.port,
+        &e.model,
+        plan_text,
+        require_text,
+        state_text,
+        n,
+        max_chars,
+        seed,
+        kinds,
+        rel,
+        book,
+        genre,
     )
 }
 
@@ -401,7 +446,12 @@ pub fn cast_hist_pick(anchor: &Path, label: &str) -> Option<PathBuf> {
     cast::hist_pick(&style_root(), anchor, label)
 }
 
-pub fn cast_restore_snap(fn_path: &Path, snap_path: &Path, stash: &Path, why: &str) -> (bool, String) {
+pub fn cast_restore_snap(
+    fn_path: &Path,
+    snap_path: &Path,
+    stash: &Path,
+    why: &str,
+) -> (bool, String) {
     cast::restore_snap(fn_path, snap_path, stash, why)
 }
 
@@ -432,8 +482,23 @@ pub fn style_cast_scan(
     genre: &str,
 ) -> (bool, String, Option<Value>) {
     let e = env();
-    let opts = cast::CastScanOpts { chunk_chars: 0, resume, merge, genre, known };
-    cast::cast_scan(&e.style_root, path, e.port, &e.model, e.ctx, &opts, progress, stop)
+    let opts = cast::CastScanOpts {
+        chunk_chars: 0,
+        resume,
+        merge,
+        genre,
+        known,
+    };
+    cast::cast_scan(
+        &e.style_root,
+        path,
+        e.port,
+        &e.model,
+        e.ctx,
+        &opts,
+        progress,
+        stop,
+    )
 }
 
 pub fn style_cast_merge(path: &Path, cast: &Value) -> (bool, String, Value) {
@@ -451,7 +516,11 @@ pub fn cast_drop_stale_suspects(name: &str, cast: &Value) -> (Value, usize, Stri
     cast::drop_stale_suspects(&e.novel_root, name, cast)
 }
 
-pub fn _cast_card_sync(cast: &Value, card_txt: &str, no: Option<u64>) -> (String, Value, Vec<String>) {
+pub fn _cast_card_sync(
+    cast: &Value,
+    card_txt: &str,
+    no: Option<u64>,
+) -> (String, Value, Vec<String>) {
     let e = env();
     let port = if e.port == 0 { None } else { Some(e.port) };
     cast::card_sync(cast, port, &e.model, card_txt, no)
@@ -470,20 +539,62 @@ pub fn cast_kin_dangling(state_txt: &str, cast: &Value) -> Vec<String> {
 }
 
 #[allow(clippy::too_many_arguments)]
-pub fn style_cast_prompt_block(cast: &Value, note: &str, plan: &str, state: &str, prev: &str, old: &str) -> (String, Value) {
+pub fn style_cast_prompt_block(
+    cast: &Value,
+    note: &str,
+    plan: &str,
+    state: &str,
+    prev: &str,
+    old: &str,
+) -> (String, Value) {
     cast::cast_prompt_block(cast, note, plan, state, prev, old, 10, 14)
 }
 
 #[allow(clippy::too_many_arguments)]
-pub fn novel_cast_block(name: &str, note: &str, plan: &str, state: &str, prev: &str, old: &str) -> (String, Value) {
+pub fn novel_cast_block(
+    name: &str,
+    note: &str,
+    plan: &str,
+    state: &str,
+    prev: &str,
+    old: &str,
+) -> (String, Value) {
     let e = env();
-    cast::novel_cast_block(&e.novel_root, &e.style_root, name, note, plan, state, prev, old)
+    cast::novel_cast_block(
+        &e.novel_root,
+        &e.style_root,
+        name,
+        note,
+        plan,
+        state,
+        prev,
+        old,
+    )
 }
 
-pub fn novel_cast_update(name: &str, texts: Option<Vec<String>>, no: Option<u64>, why: &str, progress: &mut dyn FnMut(&str, f64), stop: &dyn Fn() -> bool) -> (bool, String) {
+pub fn novel_cast_update(
+    name: &str,
+    texts: Option<Vec<String>>,
+    no: Option<u64>,
+    why: &str,
+    progress: &mut dyn FnMut(&str, f64),
+    stop: &dyn Fn() -> bool,
+) -> (bool, String) {
     let e = env();
     let port = if e.port == 0 { None } else { Some(e.port) };
-    cast::novel_cast_update(&e.novel_root, &e.style_root, name, port, &e.model, e.ctx, texts, no, why, progress, stop)
+    cast::novel_cast_update(
+        &e.novel_root,
+        &e.style_root,
+        name,
+        port,
+        &e.model,
+        e.ctx,
+        texts,
+        no,
+        why,
+        progress,
+        stop,
+    )
 }
 
 pub fn cast_graph_render(cast: &Value) -> (String, String, String) {
@@ -500,7 +611,9 @@ pub fn style_row_book(row: &style::Row) -> String {
 /// 旧版 `novel_list`：作品表（回收站不是一本书；字数是文件体积÷3）。
 pub fn novel_list() -> Vec<Value> {
     let root = novel_root();
-    let Ok(rd) = std::fs::read_dir(&root) else { return Vec::new() };
+    let Ok(rd) = std::fs::read_dir(&root) else {
+        return Vec::new();
+    };
     let mut rows: Vec<Value> = Vec::new();
     for e in rd.flatten() {
         let d = e.path();
@@ -512,7 +625,10 @@ pub fn novel_list() -> Vec<Value> {
             continue;
         }
         let chs = novel::chapters(&root, &name);
-        let words: u64 = chs.iter().map(|c| std::fs::metadata(c).map(|m| m.len() / 3).unwrap_or(0)).sum();
+        let words: u64 = chs
+            .iter()
+            .map(|c| std::fs::metadata(c).map(|m| m.len() / 3).unwrap_or(0))
+            .sum();
         let m = novel::meta(&root, &name);
         let updated = chs
             .last()
@@ -544,11 +660,21 @@ pub fn novel_list() -> Vec<Value> {
 /// 旧版 `novel_text_server`：就绪的纯文本模型（多模态/文生图的不算）。
 pub fn novel_text_server() -> Option<crate::srv::ServerRow> {
     let p = crate::paths::Paths::detect();
-    crate::srv::server_status(&p).into_iter().find(|r| r.ready && !r.rec.multimodal)
+    crate::srv::server_status(&p)
+        .into_iter()
+        .find(|r| r.ready && !r.rec.multimodal)
 }
 
 /// 旧版 `st_world_entry`：一条世界书条目（字段照 ST worlds 实测形状）。
-pub fn st_world_entry(uid: u64, keys: &[String], content: &str, comment: &str, constant: bool, order: i64, display: i64) -> Value {
+pub fn st_world_entry(
+    uid: u64,
+    keys: &[String],
+    content: &str,
+    comment: &str,
+    constant: bool,
+    order: i64,
+    display: i64,
+) -> Value {
     json!({
         "uid": uid,
         "key": keys,
@@ -591,14 +717,22 @@ pub const ST_WORLD_NOTE: &str = "下面这些条目来自「文笔库」：都�
 一次注入几条就够，不要为了用上参考而把剧情往那些标签上带。";
 
 /// 旧版 `st_export_style`：把文笔库整库导出成 ST 的世界书。
-pub fn st_export_style(style_root_dir: &Path, p: &crate::paths::Paths, name: &str, tag: Option<&str>) -> (bool, String) {
+pub fn st_export_style(
+    style_root_dir: &Path,
+    p: &crate::paths::Paths,
+    name: &str,
+    tag: Option<&str>,
+) -> (bool, String) {
     let rows = style::list(style_root_dir, tag);
     if rows.is_empty() {
         return (false, "文笔库是空的，没东西可导出".into());
     }
     let worlds = crate::st::worlds_dir(p);
     if !worlds.is_dir() {
-        return (false, format!("没找到 {}，SillyTavern 是不是没装在这", worlds.display()));
+        return (
+            false,
+            format!("没找到 {}，SillyTavern 是不是没装在这", worlds.display()),
+        );
     }
     let mut entries = serde_json::Map::new();
     entries.insert(
@@ -625,25 +759,55 @@ pub fn st_export_style(style_root_dir: &Path, p: &crate::paths::Paths, name: &st
         let comment = format!("{} {}", r.id, keys.join("、"));
         entries.insert(
             i.to_string(),
-            st_world_entry(i as u64, &keys, &body, &comment, false, 100 + i as i64, i as i64),
+            st_world_entry(
+                i as u64,
+                &keys,
+                &body,
+                &comment,
+                false,
+                100 + i as i64,
+                i as i64,
+            ),
         );
     }
     let path = worlds.join(format!("{name}.json"));
     let val = json!({"entries": entries});
-    if let Err(e) = novel::write(&path, &serde_json::to_string_pretty(&val).unwrap_or_default()) {
+    if let Err(e) = novel::write(
+        &path,
+        &serde_json::to_string_pretty(&val).unwrap_or_default(),
+    ) {
         return (false, e);
     }
-    let back: Value = std::fs::read_to_string(&path).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_else(|| json!({"entries": {}}));
-    let n_entries = back.get("entries").and_then(Value::as_object).map(|o| o.len()).unwrap_or(0);
-    let kb = std::fs::metadata(&path).map(|m| m.len() as f64 / 1024.0).unwrap_or(0.0);
+    let back: Value = std::fs::read_to_string(&path)
+        .ok()
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or_else(|| json!({"entries": {}}));
+    let n_entries = back
+        .get("entries")
+        .and_then(Value::as_object)
+        .map(|o| o.len())
+        .unwrap_or(0);
+    let kb = std::fs::metadata(&path)
+        .map(|m| m.len() as f64 / 1024.0)
+        .unwrap_or(0.0);
     let msg = format!(
         "导出完成：{} 条（含 1 条常驻说明）→ {}，{:.0} KB{}\nST 不用重启，浏览器里刷新页面 → 世界书 → 选「{}」→ 勾上启用。",
         n_entries,
         path.display(),
         kb,
-        if skipped > 0 { format!("，跳过 {skipped} 条空文件") } else { String::new() },
+        if skipped > 0 {
+            format!("，跳过 {skipped} 条空文件")
+        } else {
+            String::new()
+        },
         name
     );
-    act_log("文笔库", &format!("导出世界书 {name}：{n_entries} 条（跳过 {skipped}）→ {}", path.display()));
+    act_log(
+        "文笔库",
+        &format!(
+            "导出世界书 {name}：{n_entries} 条（跳过 {skipped}）→ {}",
+            path.display()
+        ),
+    );
     (true, msg)
 }

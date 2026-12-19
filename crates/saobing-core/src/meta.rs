@@ -38,7 +38,10 @@ pub struct Meta {
 impl Meta {
     /// 架构读不出来就当没有元信息（旧版 `if not arch: return None`，:328）。
     pub fn from_header(h: &GgufHeader) -> Option<Meta> {
-        let arch = h.field("general.architecture").map(|v| s(v)).unwrap_or_default();
+        let arch = h
+            .field("general.architecture")
+            .map(|v| s(v))
+            .unwrap_or_default();
         if arch.is_empty() {
             return None;
         }
@@ -46,14 +49,23 @@ impl Meta {
         let heads = num(h.field(&k("attention.head_count"))).unwrap_or(1).max(1);
         let embd = num(h.field(&k("embedding_length"))).unwrap_or(0);
         let layers = num(h.field(&k("block_count"))).unwrap_or(0);
-        let kvh = num(h.field(&k("attention.head_count_kv"))).unwrap_or(heads).max(1);
+        let kvh = num(h.field(&k("attention.head_count_kv")))
+            .unwrap_or(heads)
+            .max(1);
         Some(Meta {
-            name: h.field("general.name").map(|v| s(v)).unwrap_or_else(|| arch.clone()),
-            kv_layers: kv_layers(layers, num(h.field(&k("full_attention_interval"))).unwrap_or(0)),
+            name: h
+                .field("general.name")
+                .map(|v| s(v))
+                .unwrap_or_else(|| arch.clone()),
+            kv_layers: kv_layers(
+                layers,
+                num(h.field(&k("full_attention_interval"))).unwrap_or(0),
+            ),
             head_dim: (embd / heads).max(1),
-            multimodal: h.fields.iter().any(|(key, _)| {
-                key.starts_with("mmproj.") || key.starts_with("general.vision.")
-            }),
+            multimodal: h
+                .fields
+                .iter()
+                .any(|(key, _)| key.starts_with("mmproj.") || key.starts_with("general.vision.")),
             arch: arch.clone(),
             layers,
             train_ctx: num(h.field(&k("context_length"))).unwrap_or(0),
@@ -67,9 +79,21 @@ impl Meta {
 
     /// 每 token 的 KV 字节数 = 有 KV 的层数 × KV 头数 × (K 长 + V 长) × 2 字节(f16) + 附加（:524-530）
     pub fn kv_per_token(&self) -> u64 {
-        let layers = if self.kv_layers > 0 { self.kv_layers } else { self.layers };
-        let k = if self.key_length > 0 { self.key_length } else { self.head_dim };
-        let v = if self.value_length > 0 { self.value_length } else { k };
+        let layers = if self.kv_layers > 0 {
+            self.kv_layers
+        } else {
+            self.layers
+        };
+        let k = if self.key_length > 0 {
+            self.key_length
+        } else {
+            self.head_dim
+        };
+        let v = if self.value_length > 0 {
+            self.value_length
+        } else {
+            k
+        };
         layers * self.kvh * (k + v) * 2 + KV_EXTRA_BYTES
     }
 
@@ -107,14 +131,23 @@ impl Predict {
 /// 显存预估（:533-536）。判定不够就是不够，这里不参与放宽。
 pub fn predict(weights: u64, meta: &Meta, ctx: u64) -> Predict {
     let kv = meta.kv_per_token() * ctx;
-    Predict { weights, kv, overhead: OVERHEAD_BYTES, total: weights + kv + OVERHEAD_BYTES }
+    Predict {
+        weights,
+        kv,
+        overhead: OVERHEAD_BYTES,
+        total: weights + kv + OVERHEAD_BYTES,
+    }
 }
 
 /// KV 精度折算表，与旧版 `KV_TYPES` 一致（llama-console.py:97）。
 pub const KV_TYPES: [(&str, f64); 3] = [("f16", 1.0), ("q8_0", 0.65), ("q4_0", 0.42)];
 
 pub fn kv_scale(cache: &str) -> f64 {
-    KV_TYPES.iter().find(|(k, _)| *k == cache).map(|(_, v)| *v).unwrap_or(1.0)
+    KV_TYPES
+        .iter()
+        .find(|(k, _)| *k == cache)
+        .map(|(_, v)| *v)
+        .unwrap_or(1.0)
 }
 
 /// 一档实测点。旧档里没写 cache 的按 f16 算（`o.get("cache") or "f16"`）。
@@ -161,22 +194,35 @@ pub fn vram_estimate(
     let scale = kv_scale(cache);
     let kv = meta.kv_per_token() * ctx;
     for want in [cache, "f16"] {
-        if let Some(hit) =
-            ok.iter().find(|o| o.ctx == ctx && o.cache_of() == want && o.vram_mib > 0)
+        if let Some(hit) = ok
+            .iter()
+            .find(|o| o.ctx == ctx && o.cache_of() == want && o.vram_mib > 0)
         {
             let v = hit.vram_mib * 1024 * 1024;
-            return Est { bytes: if want == cache { v } else { (v as f64 - kv as f64 * (1.0 - scale)) as u64 }, measured: true };
+            return Est {
+                bytes: if want == cache {
+                    v
+                } else {
+                    (v as f64 - kv as f64 * (1.0 - scale)) as u64
+                },
+                measured: true,
+            };
         }
     }
     let pr = predict(weights, meta, ctx);
     if moe.unwrap_or(true) && meta.expert_count > 0 {
         // 专家层留内存（--cpu-moe）：专家不进显存，保守按「文件 × 12%」估
         return Est {
-            bytes: (pr.weights as f64 * 0.12) as u64 + moe_cache_mib * 1024 * 1024 + (kv as f64 * scale) as u64,
+            bytes: (pr.weights as f64 * 0.12) as u64
+                + moe_cache_mib * 1024 * 1024
+                + (kv as f64 * scale) as u64,
             measured: false,
         };
     }
-    Est { bytes: pr.weights + (kv as f64 * scale) as u64 + pr.overhead, measured: false }
+    Est {
+        bytes: pr.weights + (kv as f64 * scale) as u64 + pr.overhead,
+        measured: false,
+    }
 }
 
 /// 文件名拆成（家族名, 量化名）：一家几个量化档靠这个认（:582-590）。/// `MistralRP-Noromaid-NSFW-7B-Q5_K_M.gguf` → (`MistralRP-Noromaid-NSFW-7B`, `Q5_K_M`)；
@@ -210,7 +256,11 @@ fn strip_shard(base: &str) -> String {
         && t[1..6].iter().all(|x| x.is_ascii_digit())
         && &t[6..10] == b"-of-"
         && t[10..15].iter().all(|x| x.is_ascii_digit());
-    if ok { base[..n - 15].to_string() } else { base.to_string() }
+    if ok {
+        base[..n - 15].to_string()
+    } else {
+        base.to_string()
+    }
 }
 
 /// 尾缀形如 `-Q4_K_M` / `_IQ4_XS` / ` Q5_0`：`[-_ ]((IQ|Q)\d+(_[0-9A-Z]{1,3})*)$`。
@@ -263,7 +313,10 @@ fn is_quant_tag(t: &str) -> bool {
 }
 
 pub fn quant_rank(q: &str) -> usize {
-    QUANT_RANK.iter().position(|x| *x == q.to_uppercase()).unwrap_or(QUANT_RANK.len())
+    QUANT_RANK
+        .iter()
+        .position(|x| *x == q.to_uppercase())
+        .unwrap_or(QUANT_RANK.len())
 }
 
 /// 旧版清单的取名口径（llama-console.py:635）：认不出量化后缀的那些行，
@@ -271,7 +324,10 @@ pub fn quant_rank(q: &str) -> usize {
 pub fn list_names(file: &Path) -> (String, String) {
     let (fam, q) = model_quant(file);
     if fam.is_empty() {
-        let stem = file.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+        let stem = file
+            .file_stem()
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_default();
         return (stem, String::new());
     }
     (fam, q)
@@ -279,7 +335,9 @@ pub fn list_names(file: &Path) -> (String, String) {
 
 /// 转换留下的半成品（`*-f16.gguf`）：单独一行，不合并掉，不然他看不见也不好删（:626、:563）
 pub fn is_intermediate(file: &Path) -> bool {
-    file.file_name().map(|s| s.to_string_lossy().ends_with("-f16.gguf")).unwrap_or(false)
+    file.file_name()
+        .map(|s| s.to_string_lossy().ends_with("-f16.gguf"))
+        .unwrap_or(false)
 }
 
 pub fn s(v: &Value) -> String {
@@ -311,13 +369,27 @@ mod tests {
     #[test]
     fn 家族与量化按旧版口径拆() {
         let (fam, q) = model_quant(&PathBuf::from("MistralRP-Noromaid-NSFW-7B-Q5_K_M.gguf"));
-        assert_eq!((fam.as_str(), q.as_str()), ("MistralRP-Noromaid-NSFW-7B", "Q5_K_M"));
+        assert_eq!(
+            (fam.as_str(), q.as_str()),
+            ("MistralRP-Noromaid-NSFW-7B", "Q5_K_M")
+        );
         let (fam, q) = model_quant(&PathBuf::from("qwen3.8-9b-uncensored-Q4_K_M.gguf"));
-        assert_eq!((fam.as_str(), q.as_str()), ("qwen3.8-9b-uncensored", "Q4_K_M"));
+        assert_eq!(
+            (fam.as_str(), q.as_str()),
+            ("qwen3.8-9b-uncensored", "Q4_K_M")
+        );
         let (fam, q) = model_quant(&PathBuf::from("llama-3.2-3b-uncensored-f16.gguf"));
-        assert_eq!((fam.as_str(), q.as_str()), ("", "llama-3.2-3b-uncensored-f16"));
-        let (fam, q) = model_quant(&PathBuf::from("Qwen3.5-text-9B-NSFW-RP-RolePlay.i1-Q6_K.gguf"));
-        assert_eq!((fam.as_str(), q.as_str()), ("Qwen3.5-text-9B-NSFW-RP-RolePlay.i1", "Q6_K"));
+        assert_eq!(
+            (fam.as_str(), q.as_str()),
+            ("", "llama-3.2-3b-uncensored-f16")
+        );
+        let (fam, q) = model_quant(&PathBuf::from(
+            "Qwen3.5-text-9B-NSFW-RP-RolePlay.i1-Q6_K.gguf",
+        ));
+        assert_eq!(
+            (fam.as_str(), q.as_str()),
+            ("Qwen3.5-text-9B-NSFW-RP-RolePlay.i1", "Q6_K")
+        );
         let (fam, q) = model_quant(&PathBuf::from("Qwen4-35B-A3B-Q4_K_M-00001-of-00002.gguf"));
         assert_eq!((fam.as_str(), q.as_str()), ("Qwen4-35B-A3B", "Q4_K_M"));
         let (fam, q) = model_quant(&PathBuf::from("Qwen4-35B-A3B-00001-of-00002.gguf"));
@@ -337,7 +409,6 @@ mod tests {
         assert!(quant_rank("Q4_K_M") < quant_rank("Q2_K"));
         assert_eq!(quant_rank("不认识"), QUANT_RANK.len());
     }
-
 
     #[test]
     fn 实测点优先公式并且换精度只折kv() {
@@ -384,9 +455,18 @@ mod tests {
     #[test]
     fn 专家进内存时按文件百分之十二加缓存估() {
         let mut m = Meta {
-            arch: "qwen4".into(), name: "t".into(), layers: 1, head_dim: 4, kvh: 1,
-            train_ctx: 8, key_length: 4, value_length: 4, kv_layers: 1,
-            multimodal: false, tensors: 0, expert_count: 256,
+            arch: "qwen4".into(),
+            name: "t".into(),
+            layers: 1,
+            head_dim: 4,
+            kvh: 1,
+            train_ctx: 8,
+            key_length: 4,
+            value_length: 4,
+            kv_layers: 1,
+            multimodal: false,
+            tensors: 0,
+            expert_count: 256,
         };
         let e = vram_estimate(1_000_000, &m, 8, "f16", &[], None, 4096);
         assert_eq!(e.bytes, 120_000 + 4096 * 1024 * 1024 + m.kv_per_token() * 8);

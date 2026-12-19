@@ -2,9 +2,9 @@
 use super::*;
 use crate::cast as cast_mod;
 use crate::style as style_mod;
-use serde_json::{json, Value};
-use std::collections::{BTreeMap, HashMap, HashSet};
 use regex::Regex;
+use serde_json::{Value, json};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::time::UNIX_EPOCH;
@@ -53,9 +53,6 @@ const NOVEL_STORYBOARD_DIR: &str = "分镜";
 
 // ---------------------------------------------------------------- 文本小工具
 
-
-
-
 fn strip_md(s: &str) -> String {
     let v: Vec<char> = s.chars().collect();
     if v.len() <= 3 {
@@ -64,7 +61,6 @@ fn strip_md(s: &str) -> String {
         v[..v.len() - 3].iter().collect()
     }
 }
-
 
 fn bak_path(p: &Path) -> PathBuf {
     PathBuf::from(format!("{}.bak", p.to_string_lossy()))
@@ -79,9 +75,6 @@ fn os_err(exc: &std::io::Error) -> String {
     };
     format!("{}: {}", name, exc)
 }
-
-
-
 
 /// 旧版 `glob.glob(os.path.join(dir, "*.md"))` 排序后的结果。
 fn list_md(dir: &Path) -> Vec<PathBuf> {
@@ -226,7 +219,11 @@ fn sha1_hex12(data: &[u8]) -> String {
         }
         out
     }
-    sha1(data).iter().take(6).map(|b| format!("{:02x}", b)).collect()
+    sha1(data)
+        .iter()
+        .take(6)
+        .map(|b| format!("{:02x}", b))
+        .collect()
 }
 
 /// 旧版 `_chapter_no`：从文件名里 `re.search(r"第\s*(\d+)\s*章", …)` 取章号，取不到给 0。
@@ -379,7 +376,10 @@ pub fn cast_merge(old: &str, new: &str) -> (String, usize, usize, usize) {
         let mut nb = ncb.get(&hit).unwrap_or("").to_string();
         if hit != *name {
             // 认出来是同一个人：标题仍旧用旧卡那个写法，别让卡上的名字一章一个样
-            let body = nb.split_once('\n').map(|(_, b)| b.to_string()).unwrap_or_default();
+            let body = nb
+                .split_once('\n')
+                .map(|(_, b)| b.to_string())
+                .unwrap_or_default();
             nb = if body.is_empty() {
                 format!("## {}", name)
             } else {
@@ -389,10 +389,7 @@ pub fn cast_merge(old: &str, new: &str) -> (String, usize, usize, usize) {
         let old_body = ocb.get(name).unwrap_or("");
         let keep: Vec<String> = old_body
             .split('\n')
-            .filter(|x| {
-                NOVEL_CARD_KEEP.iter().any(|m| x.contains(*m))
-                    && !nb.contains(x.trim())
-            })
+            .filter(|x| NOVEL_CARD_KEEP.iter().any(|m| x.contains(*m)) && !nb.contains(x.trim()))
             .map(|x| x.trim().to_string())
             .collect();
         if !keep.is_empty() {
@@ -404,10 +401,7 @@ pub fn cast_merge(old: &str, new: &str) -> (String, usize, usize, usize) {
         out.push(nb);
     }
     for name in no {
-        let hit_none = hit_of
-            .get(name)
-            .map(|h| h.is_none())
-            .unwrap_or(true);
+        let hit_none = hit_of.get(name).map(|h| h.is_none()).unwrap_or(true);
         let alias_in_o = alias
             .get(name)
             .map(|v| ocb.get(v).is_some())
@@ -647,10 +641,14 @@ pub fn _plot_fact_merge(old: &str, new: &str, limit: usize) -> String {
                 .replace(ln, "")
                 .trim()
                 .to_string();
-            if ln.is_empty() || ln == "（没有）" || ln == "（空的）" || ln == "（暂无）" {
+            if ln.is_empty() || ln == "（没有）" || ln == "（空的）" || ln == "（暂无）"
+            {
                 continue;
             }
-            let key = Regex::new(r"\s+").unwrap().replace_all(&ln, "").into_owned();
+            let key = Regex::new(r"\s+")
+                .unwrap()
+                .replace_all(&ln, "")
+                .into_owned();
             if seen.contains(&key) {
                 continue;
             }
@@ -673,7 +671,8 @@ pub fn novel_other_facts_block(name: &str, cap: usize) -> String {
     let mut got: Vec<String> = Vec::new();
     for key in NOVEL_FACT_SECTIONS {
         let sec = plot_section(&txt, key);
-        if !sec.is_empty() && sec != "（没有）" && sec != "（空的）" && sec != "（暂无）" {
+        if !sec.is_empty() && sec != "（没有）" && sec != "（空的）" && sec != "（暂无）"
+        {
             got.push(format!("【{}】\n{}", key, sec));
         }
     }
@@ -722,11 +721,7 @@ fn drop_plot_section(txt: &str, name: &str, stops: &[&str]) -> String {
 
 /// 旧版 `plot_no_other`：去掉「其他」杂项。
 pub fn plot_no_other(txt: &str) -> String {
-    drop_plot_section(
-        txt,
-        "其他",
-        &["主线", "已发生", "在跑的线索", "下一章接点"],
-    )
+    drop_plot_section(txt, "其他", &["主线", "已发生", "在跑的线索", "下一章接点"])
 }
 
 /// 旧版 `plot_no_leads`：去掉「在跑的线索」。
@@ -776,14 +771,22 @@ pub fn plot_happened(name: &str, max_lines: usize) -> String {
 pub fn _happened_merge(old_sec: &str, rebuilt: &str) -> String {
     let mut rows: BTreeMap<i64, String> = BTreeMap::new();
     let mut loose: Vec<String> = Vec::new();
-    for ln in rebuilt.split('\n').map(|x| x.trim()).filter(|x| !x.is_empty()) {
+    for ln in rebuilt
+        .split('\n')
+        .map(|x| x.trim())
+        .filter(|x| !x.is_empty())
+    {
         let re = Regex::new(r"^第\s*(\d+)").unwrap();
         if let Some(c) = re.captures(ln) {
             let no = c[1].parse::<i64>().unwrap_or(0);
             rows.insert(no, ln.to_string()); // 大纲优先
         }
     }
-    for ln in old_sec.split('\n').map(|x| x.trim()).filter(|x| !x.is_empty()) {
+    for ln in old_sec
+        .split('\n')
+        .map(|x| x.trim())
+        .filter(|x| !x.is_empty())
+    {
         let re = Regex::new(r"第\s*(\d+)").unwrap();
         let ms: Vec<_> = re.captures_iter(ln).collect();
         if ms.is_empty() {
@@ -824,7 +827,10 @@ pub fn _happened_merge(old_sec: &str, rebuilt: &str) -> String {
 
 /// 旧版 `plot_tail_hook`：模型没交「下一章接点」时的兜底，直接取这一章结尾原文。
 pub fn plot_tail_hook(body: &str, limit: usize) -> String {
-    let no_ws = Regex::new(r"\s+").unwrap().replace_all(body, "").into_owned();
+    let no_ws = Regex::new(r"\s+")
+        .unwrap()
+        .replace_all(body, "")
+        .into_owned();
     let mut t = tail_chars(&no_ws, limit);
     let len = t.chars().count();
     let mut found: Option<(usize, usize)> = None; // (end byte, end char idx)
@@ -1001,15 +1007,20 @@ pub fn plot_build(
             hook = stripped;
         }
     }
-    let happened = _happened_merge(
-        &plot_section(old, "已发生"),
-        &plot_happened(name, 40),
-    );
+    let happened = _happened_merge(&plot_section(old, "已发生"), &plot_happened(name, 40));
     // 故事线只留主线和已发生；线索/接点/杂项放「其他.md」，卡结构不再被撑乱。
     let body = format!(
         "主线：{}\n已发生：\n{}",
-        if main.is_empty() { "（还没定）" } else { &main },
-        if happened.is_empty() { "（还没写）" } else { &happened }
+        if main.is_empty() {
+            "（还没定）"
+        } else {
+            &main
+        },
+        if happened.is_empty() {
+            "（还没写）"
+        } else {
+            &happened
+        }
     );
     let misc_src = format!(
         "{}\n{}",
@@ -1018,9 +1029,7 @@ pub fn plot_build(
     );
     let mut misc: Vec<String> = Vec::new();
     for _ln in misc_src.split('\n') {
-        let _ln = _ln
-            .trim()
-            .trim_start_matches(|c| "-*·、 ".contains(c));
+        let _ln = _ln.trim().trim_start_matches(|c| "-*·、 ".contains(c));
         if !_ln.is_empty() && !misc.iter().any(|x| x == _ln) {
             misc.push(_ln.to_string());
         }
@@ -1049,7 +1058,11 @@ pub fn plot_build(
     let other_body = format!(
         "在跑的线索：\n{}\n下一章接点：{}\n物品与资源：\n{}\n时间线：\n{}\n其他：\n{}",
         leads_txt,
-        if hook.is_empty() { "（还没写）" } else { &hook },
+        if hook.is_empty() {
+            "（还没写）"
+        } else {
+            &hook
+        },
         items,
         timeline,
         misc_txt
@@ -1106,9 +1119,7 @@ macro_rules! NOVEL_TWIN_ASK {
 
 fn twin_wrap_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| {
-        Regex::new(r"^[\s*#>_~`\-–—·•「」『』【】\[\]()（）:：、。，,]+").unwrap()
-    })
+    RE.get_or_init(|| Regex::new(r"^[\s*#>_~`\-–—·•「」『』【】\[\]()（）:：、。，,]+").unwrap())
 }
 
 /// 旧版 `novel_twin_clash`：材料跟人物状态卡对不上 → 回一句报给作者的话；对得上回空串。
@@ -1138,7 +1149,11 @@ pub fn novel_twin_clash(name: &str, body: &str, label: &str) -> String {
     let raw_desc = if raw.is_empty() {
         "回话被 think_only 吞成空串".to_string()
     } else {
-        let first = raw.chars().next().map(|c| c.to_string()).unwrap_or_default();
+        let first = raw
+            .chars()
+            .next()
+            .map(|c| c.to_string())
+            .unwrap_or_default();
         format!("首字符 '{}'", first)
     };
     let v_note = match v {
@@ -1274,10 +1289,7 @@ pub fn _novel_update_memory(
             notes.push(note);
             return;
         }
-        progress(
-            &format!("正在更新{}…", tip),
-            0.15 + 0.2 * (*step as f64),
-        );
+        progress(&format!("正在更新{}…", tip), 0.15 + 0.2 * (*step as f64));
         let r = match chat_semantic_auto(prompt, SYS_PROMPT, max_tokens, 0.4) {
             Ok(r) => r,
             Err(e) => Chat {
@@ -1311,7 +1323,10 @@ pub fn _novel_update_memory(
         let _ = _write(ckpt, &json_indent1(prog));
     }
 
-    let head = format!("《{}》刚写完新的一章。\n\n【新写的这一章全文】\n{}\n\n", name, body);
+    let head = format!(
+        "《{}》刚写完新的一章。\n\n【新写的这一章全文】\n{}\n\n",
+        name, body
+    );
     let tail = "\n这一章没有让这张卡发生任何变化时，只输出「（不变）」，不要输出别的。\
 不要重复卡里已有的内容，不要抄正文原文。";
     let mut n = _chapter_no(chapter_path);
@@ -1354,8 +1369,7 @@ pub fn _novel_update_memory(
         };
         let re_pref = Regex::new(r"^【[^】]*】\s*").unwrap();
         let one = re_pref.replace(&base, "").trim().to_string();
-        let re_line =
-            Regex::new(r"^第\s*(\d+)\s*章[\s·、:：]*(.*?)[：:]\s*(.+)$").unwrap();
+        let re_line = Regex::new(r"^第\s*(\d+)\s*章[\s·、:：]*(.*?)[：:]\s*(.+)$").unwrap();
         if let Some(c) = re_line.captures(&one) {
             let no = c
                 .get(1)
@@ -1615,12 +1629,7 @@ pub fn _novel_update_memory(
     }
 
     // ⑤ 伏笔清单（12-05）：这一章回收了哪几条，核证据后改标记；手改版只改标记不加新伏笔
-    notes.push(novel_foreshadow_update(
-        name,
-        n,
-        &body,
-        &mut *progress,
-    ));
+    notes.push(novel_foreshadow_update(name, n, &body, &mut *progress));
     // ⑥ 双胞胎对账（12-12）：正文跟人物状态卡对不上就报一句，不拦。
     let _tw = novel_twin_clash(name, &body, "这一章的正文");
     if !_tw.is_empty() {
@@ -1664,10 +1673,7 @@ pub fn _novel_update_memory(
         .chain(fails.into_iter())
         .collect::<Vec<_>>()
         .join("；");
-    (
-        true,
-        format!("{}；用时 {:.0} 秒{}", joined, secs, stale),
-    )
+    (true, format!("{}；用时 {:.0} 秒{}", joined, secs, stale))
 }
 
 // ---------------------------------------------------------------- 保存点（旧版 15931–16176）
@@ -1724,8 +1730,7 @@ pub fn novel_snap_save(name: &str, label: &str, title: &str) -> (bool, String, S
         if sb_src.is_dir() {
             for f in list_md(&sb_src) {
                 std::fs::create_dir_all(p.join(NOVEL_STORYBOARD_DIR))?;
-                std::fs::copy(&f, p.join(NOVEL_STORYBOARD_DIR).join(basename(&f)))
-                    .map(|_| ())?;
+                std::fs::copy(&f, p.join(NOVEL_STORYBOARD_DIR).join(basename(&f))).map(|_| ())?;
                 n_sb += 1;
             }
         }
@@ -1788,18 +1793,12 @@ pub fn novel_snap_save(name: &str, label: &str, title: &str) -> (bool, String, S
 pub fn novel_snap_delete(name: &str, ts: &str, hard: bool) -> (bool, String) {
     let p = _snap_root(name).join(ts);
     if !p.is_dir() {
-        return (
-            false,
-            format!("保存点 {} 已经不在了（可能刚删过）", ts),
-        );
+        return (false, format!("保存点 {} 已经不在了（可能刚删过）", ts));
     }
     if hard {
         match std::fs::remove_dir_all(&p) {
             Ok(_) => {
-                act_log(
-                    "小说工坊",
-                    &format!("《{}》彻底删除保存点 {}", name, ts),
-                );
+                act_log("小说工坊", &format!("《{}》彻底删除保存点 {}", name, ts));
                 return (true, format!("已彻底删掉保存点 {}（没进回收站）", ts));
             }
             Err(exc) => {
@@ -1842,10 +1841,7 @@ pub fn novel_snap_delete(name: &str, ts: &str, hard: bool) -> (bool, String) {
     let bn = basename(&dst);
     act_log(
         "小说工坊",
-        &format!(
-            "《{}》删掉保存点 {}（挪进 回收站/保存点/{}）",
-            name, ts, bn
-        ),
+        &format!("《{}》删掉保存点 {}（挪进 回收站/保存点/{}）", name, ts, bn),
     );
     (
         true,
@@ -1908,10 +1904,7 @@ pub fn novel_snap_list(name: &str) -> Vec<Value> {
             });
         }
         if let Some(obj) = man.as_object_mut() {
-            obj.insert(
-                "dir".to_string(),
-                json!(p.to_string_lossy().to_string()),
-            );
+            obj.insert("dir".to_string(), json!(p.to_string_lossy().to_string()));
         }
         rows.push(man);
     }
@@ -1992,17 +1985,12 @@ pub fn novel_snap_restore(name: &str, ts: &str, backup: bool) -> (bool, String) 
             }
         }
         for fn_ in &want_cards {
-            std::fs::copy(
-                src.join("记忆卡").join(fn_.as_str()),
-                d.join(fn_.as_str()),
-            )
-            .map(|_| ())?;
+            std::fs::copy(src.join("记忆卡").join(fn_.as_str()), d.join(fn_.as_str()))
+                .map(|_| ())?;
         }
         let back: Vec<String> = NOVEL_SNAP_CARDS
             .iter()
-            .filter(|fn_| {
-                !want_cards.iter().any(|x| x.as_str() == **fn_) && d.join(**fn_).exists()
-            })
+            .filter(|fn_| !want_cards.iter().any(|x| x.as_str() == **fn_) && d.join(**fn_).exists())
             .map(|fn_| strip_md(fn_))
             .collect();
         for cn in &back {
@@ -2033,8 +2021,7 @@ pub fn novel_snap_restore(name: &str, ts: &str, backup: bool) -> (bool, String) 
             if have.contains(b) {
                 continue; // 那个点有、现在没有 → 从保存点补回来
             }
-            std::fs::copy(src.join("章节").join(b), d.join("章节").join(b))
-                .map(|_| ())?;
+            std::fs::copy(src.join("章节").join(b), d.join("章节").join(b)).map(|_| ())?;
             restored.push(b.clone());
         }
         let snap_nj = src.join("novel.json");
@@ -2085,11 +2072,7 @@ pub fn novel_snap_restore(name: &str, ts: &str, backup: bool) -> (bool, String) 
                 String::new()
             }
         ));
-        rep.push(format!(
-            "正文 {} 章 → {} 章",
-            have.len(),
-            want_ch.len()
-        ));
+        rep.push(format!("正文 {} 章 → {} 章", have.len(), want_ch.len()));
         if !moved.is_empty() {
             let names: Vec<String> = moved.iter().take(6).map(|x| strip_md(x)).collect();
             rep.push(format!(
@@ -2155,6 +2138,3 @@ pub fn novel_snap_restore(name: &str, ts: &str, backup: bool) -> (bool, String) 
         format!("《{}》已回到 {}。{}", name, ts, rep.join("；")),
     )
 }
-
-
-

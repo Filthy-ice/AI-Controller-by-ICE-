@@ -5,7 +5,7 @@ use crate::paths::Paths;
 use crate::store;
 use regex::Regex;
 use serde::Serialize;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashMap};
 use std::io::{Read, Write};
 use std::net::{Ipv4Addr, SocketAddr, TcpStream};
@@ -76,8 +76,16 @@ PVC 地胶→塑料地胶、B 超→超声检查、CT→影像检查），\
 不要留拉丁字母，也不要拿拼音顶替。\n";
 
 pub const ROLE_STOPS: [&str; 10] = [
-    "<|im_start|>", "<|im_end|>", "<|endoftext|>", "<|eot_id|>", "<|assistant|>",
-    "<|user|>", "<|system|>", "<|/>", "<|>", "<|s|>",
+    "<|im_start|>",
+    "<|im_end|>",
+    "<|endoftext|>",
+    "<|eot_id|>",
+    "<|assistant|>",
+    "<|user|>",
+    "<|system|>",
+    "<|/>",
+    "<|>",
+    "<|s|>",
 ];
 
 pub const TRASH: &str = "回收站";
@@ -119,7 +127,9 @@ pub fn genre_line(genre: &str) -> String {
     if g.is_empty() {
         String::new()
     } else {
-        format!("【类型】这本书是「{g}」。反推设定、人物状态、人物关系和称呼都按这个类型该有的口径来，不要把它写成别的类型。\n")
+        format!(
+            "【类型】这本书是「{g}」。反推设定、人物状态、人物关系和称呼都按这个类型该有的口径来，不要把它写成别的类型。\n"
+        )
     }
 }
 
@@ -130,7 +140,11 @@ pub fn read_text_file(path: &Path, max_chars: usize) -> Result<(String, String, 
     let truncated = raw.len() > max_chars;
     let raw = &raw[..raw.len().min(max_chars)];
     if let Ok(s) = std::str::from_utf8(raw) {
-        return Ok((s.trim_start_matches('\u{feff}').to_string(), "utf-8-sig".into(), truncated));
+        return Ok((
+            s.trim_start_matches('\u{feff}').to_string(),
+            "utf-8-sig".into(),
+            truncated,
+        ));
     }
     let be = raw.starts_with(&[0xFE, 0xFF]);
     if be || raw.starts_with(&[0xFF, 0xFE]) {
@@ -138,7 +152,13 @@ pub fn read_text_file(path: &Path, max_chars: usize) -> Result<(String, String, 
         if body.len() % 2 == 0 {
             let units: Vec<u16> = body
                 .chunks_exact(2)
-                .map(|c| if be { u16::from_be_bytes([c[0], c[1]]) } else { u16::from_le_bytes([c[0], c[1]]) })
+                .map(|c| {
+                    if be {
+                        u16::from_be_bytes([c[0], c[1]])
+                    } else {
+                        u16::from_le_bytes([c[0], c[1]])
+                    }
+                })
                 .collect();
             if let Ok(t) = String::from_utf16(&units) {
                 return Ok((t, "utf-16".into(), truncated));
@@ -150,7 +170,11 @@ pub fn read_text_file(path: &Path, max_chars: usize) -> Result<(String, String, 
             return Ok((s, enc.to_string(), truncated));
         }
     }
-    Ok((String::from_utf8_lossy(raw).into_owned(), "utf-8（有乱码）".into(), truncated))
+    Ok((
+        String::from_utf8_lossy(raw).into_owned(),
+        "utf-8（有乱码）".into(),
+        truncated,
+    ))
 }
 
 fn iconv_decode(raw: &[u8], enc: &str) -> Option<String> {
@@ -163,7 +187,11 @@ fn iconv_decode(raw: &[u8], enc: &str) -> Option<String> {
     ));
     std::fs::write(&tmp, raw).ok()?;
     let out = std::process::Command::new("iconv")
-        .arg("-f").arg(enc).arg("-t").arg("UTF-8").arg(&tmp)
+        .arg("-f")
+        .arg(enc)
+        .arg("-t")
+        .arg("UTF-8")
+        .arg(&tmp)
         .output();
     let _ = std::fs::remove_file(&tmp);
     let out = out.ok()?;
@@ -218,7 +246,9 @@ pub fn chapters_dir(root: &Path, name: &str) -> PathBuf {
 /// 旧版 `novel_chapters`：`glob(<书>/章节/*.md)` 按文件名排序。
 pub fn chapters(root: &Path, name: &str) -> Vec<PathBuf> {
     let dir = chapters_dir(root, name);
-    let Ok(rd) = std::fs::read_dir(&dir) else { return Vec::new() };
+    let Ok(rd) = std::fs::read_dir(&dir) else {
+        return Vec::new();
+    };
     let mut out: Vec<PathBuf> = rd
         .filter_map(|e| e.ok().map(|e| e.path()))
         .filter(|p| p.extension().and_then(|s| s.to_str()) == Some("md"))
@@ -229,7 +259,9 @@ pub fn chapters(root: &Path, name: &str) -> Vec<PathBuf> {
 
 /// 旧版 `_read`：读不出、空文件都当空串；trim 掉首尾空白。
 pub fn read(p: &Path) -> String {
-    std::fs::read_to_string(p).map(|s| s.trim().to_string()).unwrap_or_default()
+    std::fs::read_to_string(p)
+        .map(|s| s.trim().to_string())
+        .unwrap_or_default()
 }
 
 /// 旧版 `_write`：先写同目录临时文件再改名，临时名带 PID＋线程号。
@@ -237,14 +269,19 @@ pub fn write(path: &Path, text: &str) -> Result<(), String> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|e| format!("建 {} 失败：{e}", dir.display()))?;
     }
-    let file = path.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+    let file = path
+        .file_name()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default();
     let tmp = path.with_file_name(format!(
         ".{file}.{}.{:?}.tmp",
         std::process::id(),
         std::thread::current().id()
     ));
-    let mut f = std::fs::File::create(&tmp).map_err(|e| format!("建 {} 失败：{e}", tmp.display()))?;
-    f.write_all(text.as_bytes()).map_err(|e| format!("写 {} 失败：{e}", tmp.display()))?;
+    let mut f =
+        std::fs::File::create(&tmp).map_err(|e| format!("建 {} 失败：{e}", tmp.display()))?;
+    f.write_all(text.as_bytes())
+        .map_err(|e| format!("写 {} 失败：{e}", tmp.display()))?;
     f.sync_all().ok();
     drop(f);
     std::fs::rename(&tmp, path).map_err(|e| format!("{} 换成正式文件失败：{e}", tmp.display()))
@@ -263,7 +300,9 @@ pub fn save_meta(root: &Path, name: &str, v: &Value) -> Result<(), String> {
 }
 
 pub fn stamp_short() -> String {
-    let out = std::process::Command::new("date").arg("+%m%d-%H%M%S").output();
+    let out = std::process::Command::new("date")
+        .arg("+%m%d-%H%M%S")
+        .output();
     out.ok()
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
         .filter(|s| !s.is_empty())
@@ -271,16 +310,26 @@ pub fn stamp_short() -> String {
 }
 
 pub fn now_ts() -> u64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
 }
 
 pub fn mtime(p: &Path) -> u64 {
-    std::fs::metadata(p).and_then(|m| m.modified()).ok().and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map(|d| d.as_secs()).unwrap_or(0)
+    std::fs::metadata(p)
+        .and_then(|m| m.modified())
+        .ok()
+        .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
 }
 
 /// 文件名时间戳（旧版 `time.strftime("%Y%m%d-%H%M%S")`）。
 pub fn stamp() -> String {
-    let out = std::process::Command::new("date").arg("+%Y%m%d-%H%M%S").output();
+    let out = std::process::Command::new("date")
+        .arg("+%Y%m%d-%H%M%S")
+        .output();
     out.ok()
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
         .filter(|s| !s.is_empty())
@@ -295,9 +344,15 @@ pub fn clean(text: &str) -> (String, bool, bool) {
         .replace_all(&t, "")
         .into_owned();
     let leak = role_re().is_match(&t);
-    let t = if leak { role_re().splitn(&t, 2).next().unwrap_or("").to_string() } else { t };
+    let t = if leak {
+        role_re().splitn(&t, 2).next().unwrap_or("").to_string()
+    } else {
+        t
+    };
     let t = POLITE_RE
-        .get_or_init(|| Regex::new(r"(?i)^\s*(好的|当然|没问题|以下是|下面是)[，,：:][^\n]{0,80}\n+").unwrap())
+        .get_or_init(|| {
+            Regex::new(r"(?i)^\s*(好的|当然|没问题|以下是|下面是)[，,：:][^\n]{0,80}\n+").unwrap()
+        })
         .replace(&t, "")
         .trim()
         .to_string();
@@ -307,12 +362,19 @@ pub fn clean(text: &str) -> (String, bool, bool) {
 
 /// 旧版 `novel_sections`：按【标题】切段；模型没照格式来就把整段当第一块。
 pub fn sections(text: &str, keys: &[&str]) -> BTreeMap<String, String> {
-    let mut out: BTreeMap<String, String> = keys.iter().map(|k| (k.to_string(), String::new())).collect();
+    let mut out: BTreeMap<String, String> = keys
+        .iter()
+        .map(|k| (k.to_string(), String::new()))
+        .collect();
     let pat = Regex::new(&format!(r"(?m)^[\s#]*【({})】[\s:：]*$", keys.join("|"))).unwrap();
     let hits: Vec<_> = pat.find_iter(text).collect();
     for (i, m) in hits.iter().enumerate() {
         let end = hits.get(i + 1).map(|x| x.start()).unwrap_or(text.len());
-        let key = pat.captures(m.as_str()).and_then(|c| c.get(1)).map(|g| g.as_str().to_string()).unwrap_or_default();
+        let key = pat
+            .captures(m.as_str())
+            .and_then(|c| c.get(1))
+            .map(|g| g.as_str().to_string())
+            .unwrap_or_default();
         out.insert(key, text[m.end()..end].trim().to_string());
     }
     if hits.is_empty() {
@@ -341,7 +403,11 @@ pub fn budget(words: u64) -> u64 {
 
 /// 旧版 `novel_budget(words, think=…)`：这一趟显式要思考时给它 4096 的思考额度。
 pub fn budget_think(words: u64, think: bool) -> u64 {
-    let pad = if think || THINK_DEFAULT { THINK_TOKENS } else { SLACK_TOKENS };
+    let pad = if think || THINK_DEFAULT {
+        THINK_TOKENS
+    } else {
+        SLACK_TOKENS
+    };
     (words as f64 * TOKENS_PER_CHAR + pad as f64).clamp(1024.0, MAX_OUT as f64) as u64
 }
 
@@ -359,16 +425,21 @@ pub fn revise_words(target: &str, old_words: u64) -> (u64, String) {
         return (t, format!("你在框里填的 {t} 字"));
     }
     let w = old_words.max(MIN_WORDS);
-    (w, format!("没填目标字数，保持原来的 {old_words} 字（不许改短）"))
+    (
+        w,
+        format!("没填目标字数，保持原来的 {old_words} 字（不许改短）"),
+    )
 }
 
 /// 旧版 `_REVISE_LOCK_RE` + `novel_revise_targeted`：要求里写了"只改/文字不变"就不按字数框扩写/缩写。
 pub fn revise_targeted(note: &str) -> bool {
     static RE: OnceLock<Regex> = OnceLock::new();
     RE.get_or_init(|| {
-        Regex::new(r"文字内容不变|一字不动|一字不改|原样保留|保持原样|不扩写|别扩写|不要扩写|\
-不缩写|只改|只做|只加|只补|不改动|尽量照抄|其它不变|其他不变")
-            .unwrap()
+        Regex::new(
+            r"文字内容不变|一字不动|一字不改|原样保留|保持原样|不扩写|别扩写|不要扩写|\
+不缩写|只改|只做|只加|只补|不改动|尽量照抄|其它不变|其他不变",
+        )
+        .unwrap()
     })
     .is_match(note)
 }
@@ -378,8 +449,10 @@ pub fn revise_act(old_words: u64, words: u64) -> (String, String) {
     let ratio = words as f64 / old_words.max(1) as f64;
     let ceiling = (words as f64 * WORDS_SLACK) as u64;
     if ratio >= 1.02 {
-        return ("扩写".into(), format!(
-            "【这一章要扩写】原文一共 {old_words} 字（这个数是把非正文内容一起算进去的，\
+        return (
+            "扩写".into(),
+            format!(
+                "【这一章要扩写】原文一共 {old_words} 字（这个数是把非正文内容一起算进去的，\
 删干净之后实际正文更少），要写到 {words} 字左右（封顶 {ceiling} 字，含标点，到顶就收尾）。\n\
 **按这个顺序做，不许颠倒：**\n\
 第一步 先把非正文内容全部删掉：作者的话、求票求收藏、首发站点和网址、\
@@ -390,11 +463,15 @@ pub fn revise_act(old_words: u64, words: u64) -> (String, String) {
 话说一半）。没写完的部分要顺着已有的情节把它写完。\n\
 第三步 才是把字数写够：往原有情节里面加对话来回、加动作和感官细节、\
 加人物当下的心理活动，把原来一笔带过的场面铺开写。\n\
-不许另起一条新情节，不许改变已经发生的事，不许把结尾往后推到下一章。\n"));
+不许另起一条新情节，不许改变已经发生的事，不许把结尾往后推到下一章。\n"
+            ),
+        );
     }
     if ratio <= 0.98 {
-        return ("缩减".into(), format!(
-            "【这一章要缩减】原文 {old_words} 字，要压到 {words} 字左右（封顶 {ceiling} 字，含标点），\
+        return (
+            "缩减".into(),
+            format!(
+                "【这一章要缩减】原文 {old_words} 字，要压到 {words} 字左右（封顶 {ceiling} 字，含标点），\
 得砍掉约 {} 字。\n\
 先把非正文内容全部删掉（作者的话、求票求收藏、首发站点和网址、\
 下一章预告、后续剧情安排、本章完、广告、成排的分隔线），\
@@ -405,14 +482,21 @@ pub fn revise_act(old_words: u64, words: u64) -> (String, String) {
 开头接住上一章，中间该发生的都发生，结尾照旧留钩子。\n\
 **压缩不等于截断**：不许写到一半就停笔，不许把后半章的情节当成\
 「要砍的字」直接扔掉、也不许挪到下一章去。宁可每一场都写得短，\
-也不能少一场。\n", old_words - words));
+也不能少一场。\n",
+                old_words - words
+            ),
+        );
     }
-    ("字数基本不变".into(), format!(
-        "【这一章字数基本不变】原文 {old_words} 字，目标 {words} 字（封顶 {ceiling} 字，含标点），\
+    (
+        "字数基本不变".into(),
+        format!(
+            "【这一章字数基本不变】原文 {old_words} 字，目标 {words} 字（封顶 {ceiling} 字，含标点），\
 不需要加也不需要砍。\n\
 非正文内容（作者的话、求票、首发站点和网址、下一章预告、本章完、\
 成排的分隔线）仍然要删掉，删掉之后不足的字数用正文补回来。\n\
-除此之外只做作者要求的改动，要求里没提到的段落照原样保留，别顺手重写一遍。\n"))
+除此之外只做作者要求的改动，要求里没提到的段落照原样保留，别顺手重写一遍。\n"
+        ),
+    )
 }
 
 /// 旧版 `novel_junk_hits`：返回 [("网址", N), …]，干净就是空。
@@ -501,12 +585,19 @@ pub fn cut_loop(body: &str, gram: usize) -> (String, usize) {
     }
     if onset.is_none() {
         let re = Regex::new(r"(?:…+\s*[\u{4e00}-\u{9fff}]\s*){2,}…+").unwrap();
-        onset = re.find(body).map(|m| body[..m.start()].chars().count()).or_else(|| Some(chars.len().saturating_sub(300)));
+        onset = re
+            .find(body)
+            .map(|m| body[..m.start()].chars().count())
+            .or_else(|| Some(chars.len().saturating_sub(300)));
     }
     let onset = onset.unwrap_or(0);
     let head: String = chars[..onset.min(chars.len())].iter().collect();
     let cut_re = Regex::new(r"[。！？\n]").unwrap();
-    let cut = cut_re.find_iter(&head).last().map(|m| m.end()).unwrap_or(head.len());
+    let cut = cut_re
+        .find_iter(&head)
+        .last()
+        .map(|m| m.end())
+        .unwrap_or(head.len());
     let kept: String = body[..cut].trim_end().to_string();
     let n = body.chars().count().saturating_sub(kept.chars().count());
     (kept, n)
@@ -522,7 +613,9 @@ pub fn tail_degenerate(body: &str) -> bool {
     if ell_chain(&tail) >= ELL_CHAIN {
         return true;
     }
-    !Regex::new(r"[。！？…”』）)]\s*$").unwrap().is_match(body.trim_end())
+    !Regex::new(r"[。！？…”』）)]\s*$")
+        .unwrap()
+        .is_match(body.trim_end())
 }
 
 /// 旧版 `novel_jargon_strip`：分镜表的备注词漏进正文——孤立成段的「直接接／第N场｜…」整行删掉，
@@ -531,9 +624,12 @@ pub fn jargon_strip(body: &str) -> (String, usize, usize) {
     static LINE: OnceLock<Regex> = OnceLock::new();
     static ROW: OnceLock<Regex> = OnceLock::new();
     static INLINE: OnceLock<Regex> = OnceLock::new();
-    let line_re = LINE.get_or_init(|| Regex::new(r"^\s*[（(]?(直接接|紧接着|看不出来|没排|没定|没写)[)）]?[。.．]?\s*$").unwrap());
+    let line_re = LINE.get_or_init(|| {
+        Regex::new(r"^\s*[（(]?(直接接|紧接着|看不出来|没排|没定|没写)[)）]?[。.．]?\s*$").unwrap()
+    });
     let row_re = ROW.get_or_init(|| Regex::new(r"^\s*第\d+场[｜|]").unwrap());
-    let inline_re = INLINE.get_or_init(|| Regex::new(r"[（(]依据：|转场：|情绪词：|字数预算[：:]").unwrap());
+    let inline_re =
+        INLINE.get_or_init(|| Regex::new(r"[（(]依据：|转场：|情绪词：|字数预算[：:]").unwrap());
     let mut keep: Vec<&str> = Vec::new();
     let (mut dropped, mut inline) = (0usize, 0usize);
     for p in body.split('\n') {
@@ -548,7 +644,10 @@ pub fn jargon_strip(body: &str) -> (String, usize, usize) {
         return (body.to_string(), 0, inline);
     }
     let out = keep.join("\n");
-    let out = Regex::new(r"\n{3,}").unwrap().replace_all(&out, "\n\n").into_owned();
+    let out = Regex::new(r"\n{3,}")
+        .unwrap()
+        .replace_all(&out, "\n\n")
+        .into_owned();
     (out, dropped, inline)
 }
 
@@ -589,7 +688,9 @@ pub fn punct_runs(body: &str) -> Vec<(usize, usize)> {
 /// → (正文, 修了几段, [没修成的段头])
 pub fn punct_fix(body: &str, port: Option<u16>) -> (String, usize, Vec<String>) {
     let runs = punct_runs(body);
-    let Some(port) = port else { return (body.to_string(), 0, Vec::new()) };
+    let Some(port) = port else {
+        return (body.to_string(), 0, Vec::new());
+    };
     if runs.is_empty() {
         return (body.to_string(), 0, Vec::new());
     }
@@ -609,9 +710,16 @@ pub fn punct_fix(body: &str, port: Option<u16>) -> (String, usize, Vec<String>) 
 只输出补好标点后的这一段。\n\n【这一段】\n{seg}"
         );
         let max_tokens = seg.chars().count() as u64 * 2 + 64;
-        let new = chat(port, &prompt, "你是标点校对。只补标点，不改字。", max_tokens, 0.0, &model)
-            .map(|r| r.text.trim().to_string())
-            .unwrap_or_default();
+        let new = chat(
+            port,
+            &prompt,
+            "你是标点校对。只补标点，不改字。",
+            max_tokens,
+            0.0,
+            &model,
+        )
+        .map(|r| r.text.trim().to_string())
+        .unwrap_or_default();
         if !new.is_empty() && norm(&new) == norm(seg) {
             out.push_str(&body[pos..s]);
             out.push_str(&new);
@@ -652,7 +760,8 @@ pub fn state_people(state_txt: &str) -> Vec<Value> {
         let item_strip = Regex::new(r"^[-*·]\s*").unwrap();
         for (head, body) in secs {
             let mut name: String = head.trim().chars().take(20).collect();
-            let (mut sex, mut role, mut place, mut age) = (String::new(), String::new(), String::new(), String::new());
+            let (mut sex, mut role, mut place, mut age) =
+                (String::new(), String::new(), String::new(), String::new());
             let mut facts: Vec<String> = Vec::new();
             let mut extra: Vec<String> = Vec::new();
             for ln in &body {
@@ -664,12 +773,20 @@ pub fn state_people(state_txt: &str) -> Vec<Value> {
                     let k = c[1].trim();
                     let v = c[2].trim();
                     match k {
-                        "姓名" | "名字" => { if !v.is_empty() { name = v.to_string(); } }
+                        "姓名" | "名字" => {
+                            if !v.is_empty() {
+                                name = v.to_string();
+                            }
+                        }
                         "性别" => sex = v.to_string(),
                         "年龄" => age = v.to_string(),
                         "身份" | "角色" => role = v.to_string(),
                         "位置" | "地点" | "当前所在地" => place = v.to_string(),
-                        "状态" | "状态事实" => { if !v.is_empty() { facts.push(v.to_string()); } }
+                        "状态" | "状态事实" => {
+                            if !v.is_empty() {
+                                facts.push(v.to_string());
+                            }
+                        }
                         _ => extra.push(v.to_string()),
                     }
                 } else if item_re.is_match(t) {
@@ -688,19 +805,28 @@ pub fn state_people(state_txt: &str) -> Vec<Value> {
         return out;
     }
     let sex_re = Regex::new(r"^(男|女|雄性|雌性|双性)$").unwrap();
-    let paren_re = Regex::new(r"^([^\s（(:：]{1,8})\s*[（(]([^）)]{1,12})[）)]\s*[:：]\s*(.*)$").unwrap();
+    let paren_re =
+        Regex::new(r"^([^\s（(:：]{1,8})\s*[（(]([^）)]{1,12})[）)]\s*[:：]\s*(.*)$").unwrap();
     for ln in state_txt.split('\n') {
-        let t = ln.trim().trim_start_matches(['-', '*', '·', '、', '#', ' ']).trim();
+        let t = ln
+            .trim()
+            .trim_start_matches(['-', '*', '·', '、', '#', ' '])
+            .trim();
         if t.is_empty() || t.starts_with('#') {
             continue;
         }
         let cells: Vec<String> = t.split(['｜', '|']).map(|x| x.trim().to_string()).collect();
-        if cells.len() >= 2 && (1..=8).contains(&cells[0].chars().count()) && !cells[0].contains('：') {
+        if cells.len() >= 2
+            && (1..=8).contains(&cells[0].chars().count())
+            && !cells[0].contains('：')
+        {
             let mut cells = cells;
             let mut sex = String::new();
             if cells.len() >= 3 && sex_re.is_match(&cells[1]) {
                 sex = cells[1].clone();
-                cells = std::iter::once(cells[0].clone()).chain(cells[2..].iter().cloned()).collect();
+                cells = std::iter::once(cells[0].clone())
+                    .chain(cells[2..].iter().cloned())
+                    .collect();
             }
             out.push(json!({
                 "name": cells[0],
@@ -712,7 +838,9 @@ pub fn state_people(state_txt: &str) -> Vec<Value> {
             continue;
         }
         if let Some(c) = paren_re.captures(t) {
-            out.push(json!({"name": c[1].trim(), "role": c[2].trim(), "place": "", "desc": c[3].trim()}));
+            out.push(
+                json!({"name": c[1].trim(), "role": c[2].trim(), "place": "", "desc": c[3].trim()}),
+            );
         }
     }
     out
@@ -783,7 +911,12 @@ fn read_http(stream: &mut TcpStream, deadline: Duration) -> Result<(u16, String)
                     }
                 }
             }
-            Err(e) if e.kind() == std::io::ErrorKind::WouldBlock || e.kind() == std::io::ErrorKind::TimedOut => continue,
+            Err(e)
+                if e.kind() == std::io::ErrorKind::WouldBlock
+                    || e.kind() == std::io::ErrorKind::TimedOut =>
+            {
+                continue;
+            }
             Err(e) => return Err(format!("读回答失败：{e}")),
         }
     }
@@ -796,12 +929,17 @@ fn find_headers_end(buf: &[u8]) -> Option<usize> {
 }
 
 fn content_length(head: &str) -> Option<usize> {
-    head.lines().find_map(|l| l.strip_prefix("content-length:")).and_then(|v| v.trim().parse().ok())
+    head.lines()
+        .find_map(|l| l.strip_prefix("content-length:"))
+        .and_then(|v| v.trim().parse().ok())
 }
 
 fn finish_parse(head: &[u8], body: Vec<u8>) -> Result<(u16, String), String> {
     let text = String::from_utf8_lossy(head);
-    let status = text.split_whitespace().nth(1).and_then(|n| n.parse::<u16>().ok())
+    let status = text
+        .split_whitespace()
+        .nth(1)
+        .and_then(|n| n.parse::<u16>().ok())
         .ok_or_else(|| "模型回的东西不像 HTTP".to_string())?;
     Ok((status, String::from_utf8_lossy(&body).into_owned()))
 }
@@ -824,7 +962,12 @@ fn decode_chunked(mut data: &[u8]) -> Option<Vec<u8>> {
     }
 }
 
-fn http_post(port: u16, path: &str, body: &str, timeout: Duration) -> Result<(u16, String), String> {
+fn http_post(
+    port: u16,
+    path: &str,
+    body: &str,
+    timeout: Duration,
+) -> Result<(u16, String), String> {
     let addr = SocketAddr::from((Ipv4Addr::LOCALHOST, port));
     let mut s = TcpStream::connect_timeout(&addr, Duration::from_millis(4000))
         .map_err(|e| format!("连 127.0.0.1:{port} 失败：{e}"))?;
@@ -834,11 +977,18 @@ Content-Type: application/json\r\nContent-Length: {}\r\nAccept: */*\r\n\r\n{}",
         body.as_bytes().len(),
         body
     );
-    s.write_all(req.as_bytes()).map_err(|e| format!("发请求失败：{e}"))?;
-    s.set_read_timeout(Some(Duration::from_millis(1500))).map_err(|e| format!("设超时失败：{e}"))?;
+    s.write_all(req.as_bytes())
+        .map_err(|e| format!("发请求失败：{e}"))?;
+    s.set_read_timeout(Some(Duration::from_millis(1500)))
+        .map_err(|e| format!("设超时失败：{e}"))?;
     let key = KEY.fetch_add(1, Ordering::SeqCst);
     let clone = s.try_clone().map_err(|e| format!("复制连接失败：{e}"))?;
-    inflight().lock().unwrap().entry(port).or_default().push((key, clone));
+    inflight()
+        .lock()
+        .unwrap()
+        .entry(port)
+        .or_default()
+        .push((key, clone));
     let got = read_http(&mut s, timeout);
     let mut m = inflight().lock().unwrap();
     if let Some(v) = m.get_mut(&port) {
@@ -880,13 +1030,22 @@ pub fn is_gguf_qwen4(info: &SvcInfo) -> bool {
     if info.engine == "strata" {
         return false;
     }
-    let p = if !info.path.is_empty() { info.path.clone() } else { info.file.clone() }.to_lowercase();
+    let p = if !info.path.is_empty() {
+        info.path.clone()
+    } else {
+        info.file.clone()
+    }
+    .to_lowercase();
     p.ends_with(".gguf") && p.contains("qwen4")
 }
 
 /// 旧版 `_qwen4_srv`：model_id 优先，其次文件名里带 qwen4。
 pub fn is_qwen4(info: &SvcInfo) -> bool {
-    let mid = if !info.model_id.is_empty() { info.model_id.clone() } else { info.file.clone() };
+    let mid = if !info.model_id.is_empty() {
+        info.model_id.clone()
+    } else {
+        info.file.clone()
+    };
     mid.to_lowercase().contains("qwen4")
 }
 
@@ -894,16 +1053,47 @@ pub fn is_qwen4(info: &SvcInfo) -> bool {
 /// 其它模型原样用调用方的 temperature、不追加字段。
 pub fn sampling(info: &SvcInfo, temperature: f64, think: Option<bool>) -> (f64, ChatOpts) {
     if info.engine == "remote" {
-        return (temperature, ChatOpts { think, presence_penalty: Some(0.5), ..Default::default() });
+        return (
+            temperature,
+            ChatOpts {
+                think,
+                presence_penalty: Some(0.5),
+                ..Default::default()
+            },
+        );
     }
     if !is_qwen4(info) {
-        return (temperature, ChatOpts { think, ..Default::default() });
+        return (
+            temperature,
+            ChatOpts {
+                think,
+                ..Default::default()
+            },
+        );
     }
     let on = think.unwrap_or(THINK_DEFAULT);
     if on {
-        (1.0, ChatOpts { think, remote_think: None, top_p: Some(0.95), top_k: Some(20), presence_penalty: Some(0.0) })
+        (
+            1.0,
+            ChatOpts {
+                think,
+                remote_think: None,
+                top_p: Some(0.95),
+                top_k: Some(20),
+                presence_penalty: Some(0.0),
+            },
+        )
     } else {
-        (0.7, ChatOpts { think, remote_think: None, top_p: Some(0.80), top_k: Some(20), presence_penalty: Some(1.5) })
+        (
+            0.7,
+            ChatOpts {
+                think,
+                remote_think: None,
+                top_p: Some(0.80),
+                top_k: Some(20),
+                presence_penalty: Some(1.5),
+            },
+        )
     }
 }
 
@@ -938,7 +1128,9 @@ pub fn chat_payload(
         reason = Some(if on { "high" } else { "none" });
         ctk = None;
     } else if is_gguf_qwen4(info) {
-        ctk = Some(json!({"enable_thinking": on, "reasoning_effort": if on { "high" } else { "off" }}));
+        ctk = Some(
+            json!({"enable_thinking": on, "reasoning_effort": if on { "high" } else { "off" }}),
+        );
     }
     if let Some(c) = ctk {
         p["chat_template_kwargs"] = c;
@@ -959,8 +1151,23 @@ pub fn chat_payload(
 }
 
 /// 发一次聊天补全；失败按旧版原话报（HTTP 500 的上下文池占满要翻成中文）。
-pub fn chat(port: u16, user: &str, system: &str, max_tokens: u64, temperature: f64, model: &str) -> Result<Chat, String> {
-    chat_opt(port, user, system, max_tokens, temperature, model, ChatOpts::default())
+pub fn chat(
+    port: u16,
+    user: &str,
+    system: &str,
+    max_tokens: u64,
+    temperature: f64,
+    model: &str,
+) -> Result<Chat, String> {
+    chat_opt(
+        port,
+        user,
+        system,
+        max_tokens,
+        temperature,
+        model,
+        ChatOpts::default(),
+    )
 }
 
 pub fn chat_opt(
@@ -980,7 +1187,12 @@ pub fn chat_opt(
     let payload = chat_payload(&info, user, system, max_tokens, temperature, model, &opts);
     let body = serde_json::to_string(&payload).map_err(|e| format!("拼请求失败：{e}"))?;
     let t0 = Instant::now();
-    let (status, body) = http_post(port, "/v1/chat/completions", &body, Duration::from_secs(3600))?;
+    let (status, body) = http_post(
+        port,
+        "/v1/chat/completions",
+        &body,
+        Duration::from_secs(3600),
+    )?;
     if status != 200 {
         let detail: String = body.chars().take(200).collect();
         let low = detail.to_ascii_lowercase();
@@ -995,18 +1207,41 @@ pub fn chat_opt(
         return Err(format!("模型回 HTTP {status}：{}", detail.trim()));
     }
     let v: Value = serde_json::from_str(&body).map_err(|e| format!("模型回的不是 JSON：{e}"))?;
-    let ch = v.get("choices").and_then(|c| c.get(0)).ok_or_else(|| format!("模型回答里没有 choices：{}", body.chars().take(200).collect::<String>()))?;
-    let raw = ch.get("message").and_then(|m| m.get("content")).and_then(|s| s.as_str()).unwrap_or("");
-    let reasoning = ch.get("message").and_then(|m| m.get("reasoning_content")).and_then(|s| s.as_str()).unwrap_or("");
+    let ch = v.get("choices").and_then(|c| c.get(0)).ok_or_else(|| {
+        format!(
+            "模型回答里没有 choices：{}",
+            body.chars().take(200).collect::<String>()
+        )
+    })?;
+    let raw = ch
+        .get("message")
+        .and_then(|m| m.get("content"))
+        .and_then(|s| s.as_str())
+        .unwrap_or("");
+    let reasoning = ch
+        .get("message")
+        .and_then(|m| m.get("reasoning_content"))
+        .and_then(|s| s.as_str())
+        .unwrap_or("");
     let (text, think, leak) = clean(raw);
     let usage = v.get("usage").cloned().unwrap_or_else(|| json!({}));
     Ok(Chat {
         think_only: think && text.is_empty(),
         text,
-        finish: ch.get("finish_reason").and_then(|s| s.as_str()).unwrap_or("").to_string(),
+        finish: ch
+            .get("finish_reason")
+            .and_then(|s| s.as_str())
+            .unwrap_or("")
+            .to_string(),
         secs: t0.elapsed().as_secs_f64(),
-        tokens: usage.get("completion_tokens").and_then(|x| x.as_u64()).unwrap_or(0),
-        prompt_tokens: usage.get("prompt_tokens").and_then(|x| x.as_u64()).unwrap_or(0),
+        tokens: usage
+            .get("completion_tokens")
+            .and_then(|x| x.as_u64())
+            .unwrap_or(0),
+        prompt_tokens: usage
+            .get("prompt_tokens")
+            .and_then(|x| x.as_u64())
+            .unwrap_or(0),
         reasoning_len: reasoning.chars().count(),
         role_leak: leak,
     })
@@ -1023,7 +1258,11 @@ pub fn chat_prose(
 ) -> Result<Chat, String> {
     let info = srv_info(port);
     let (t, opts) = sampling(&info, temperature, think);
-    let model = if info.file.is_empty() { "local".to_string() } else { info.file.clone() };
+    let model = if info.file.is_empty() {
+        "local".to_string()
+    } else {
+        info.file.clone()
+    };
     chat_opt(port, prompt, system, max_tokens, t, &model, opts)
 }
 
@@ -1096,20 +1335,6 @@ mod tests {
         std::fs::create_dir_all(&d).unwrap();
         d
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     #[test]
     fn 人物状态认三种格式() {

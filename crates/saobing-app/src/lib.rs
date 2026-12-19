@@ -1,26 +1,36 @@
 //! saobing-app 调度层（不依赖 tauri）：界面的每个动作都走 `dispatch(name, p)` → JSON。
 //! 规则：从不让命令 panic/抛错，统一回 `{ok, msg, ...}`。
 
-mod progress;
-mod remote_ui;
-mod style_ui;
 mod cast_ui;
 mod logs_ui;
 mod models_ui;
 mod novel_ui;
-use remote_ui::*;
-use style_ui::*;
+mod progress;
+mod remote_ui;
+mod style_ui;
 use cast_ui::*;
 use logs_ui::*;
 use models_ui::*;
 use novel_ui::*;
+use remote_ui::*;
+use style_ui::*;
 
-const WRITE_PROGRESS_PLAN: &[&str] = &["prepare", "draft", "draft_revise", "prose", "check", "memory", "cast"];
+const WRITE_PROGRESS_PLAN: &[&str] = &[
+    "prepare",
+    "draft",
+    "draft_revise",
+    "prose",
+    "check",
+    "memory",
+    "cast",
+];
 
-use saobing_core::paths::Paths;
 use saobing_core::novel::{self, rt};
-use saobing_core::{bench, cast, comfy, fetch, gpu, install, logs, opencode, remote, scan, srv, st, store, style};
-use serde_json::{json, Value};
+use saobing_core::paths::Paths;
+use saobing_core::{
+    bench, cast, comfy, fetch, gpu, install, logs, opencode, remote, scan, srv, st, store, style,
+};
+use serde_json::{Value, json};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -40,7 +50,11 @@ pub fn dispatch(name: &str, p: Value) -> Value {
         "autostart_run_sync" => {
             let paths = Paths::detect();
             let obj = prefs_obj(&paths);
-            let entries = obj.get("autostart_models").and_then(|v| v.as_object()).cloned().unwrap_or_default();
+            let entries = obj
+                .get("autostart_models")
+                .and_then(|v| v.as_object())
+                .cloned()
+                .unwrap_or_default();
             if entries.is_empty() {
                 ok("没有设置随软件启动的模型")
             } else {
@@ -54,7 +68,10 @@ pub fn dispatch(name: &str, p: Value) -> Value {
         "system_theme_get" => system_theme_get(),
         "engine_check" => engine_check(&p),
         "engine_remove" => engine_remove(&p),
-        "service_stop" => from_pair(srv::stop(&Paths::detect(), p["port"].as_u64().unwrap_or(0) as u16)),
+        "service_stop" => from_pair(srv::stop(
+            &Paths::detect(),
+            p["port"].as_u64().unwrap_or(0) as u16,
+        )),
         "service_stop_all" => {
             let paths = Paths::detect();
             let svcs = srv::server_status(&paths);
@@ -74,7 +91,9 @@ pub fn dispatch(name: &str, p: Value) -> Value {
         }
         "comfy_view" => comfy_view(),
         "comfy_act" => comfy_act(&p),
-        "opencode_view" => serde_json::to_value(opencode::state(&Paths::detect())).unwrap_or(json!({})),
+        "opencode_view" => {
+            serde_json::to_value(opencode::state(&Paths::detect())).unwrap_or(json!({}))
+        }
         "opencode_act" => opencode_act(&p),
         "st_view" => st_view(),
         "st_act" => st_act(&p),
@@ -129,8 +148,12 @@ pub fn dispatch(name: &str, p: Value) -> Value {
         "novel_root_set" => novel_root_set(&p),
         "style_check" => style_check(&p),
         "cast_save" => cast_save(&p),
-        "style_dir_open" => open_path_cmd(&json!({"path": style_root_of(&Paths::detect()).display().to_string()})),
-        "cast_dir_open" => open_path_cmd(&json!({"path": style_root_of(&Paths::detect()).join(".人物").display().to_string()})),
+        "style_dir_open" => {
+            open_path_cmd(&json!({"path": style_root_of(&Paths::detect()).display().to_string()}))
+        }
+        "cast_dir_open" => open_path_cmd(
+            &json!({"path": style_root_of(&Paths::detect()).join(".人物").display().to_string()}),
+        ),
         "novel_dir_open" => {
             let paths = Paths::detect();
             let dir = novel_root_of(&paths).join(p["name"].as_str().unwrap_or(""));
@@ -189,7 +212,17 @@ fn pick_text_server(p: &Paths, pref_port: Option<u16>) -> Option<(u16, String, u
     let pick = pref_port
         .and_then(|pt| rows.iter().find(|r| r.rec.port == pt && r.ready))
         .or_else(|| rows.iter().find(|r| r.ready && !r.rec.multimodal));
-    pick.map(|r| (r.rec.port, if r.rec.file.is_empty() { "local".to_string() } else { r.rec.file.clone() }, r.rec.ctx))
+    pick.map(|r| {
+        (
+            r.rec.port,
+            if r.rec.file.is_empty() {
+                "local".to_string()
+            } else {
+                r.rec.file.clone()
+            },
+            r.rec.ctx,
+        )
+    })
 }
 
 // ---------------------------------------------------------------- 任务（长动作）管理
@@ -277,7 +310,11 @@ fn job_finish(ok_: bool, msg: String, kind: &str) {
     clear_pending();
     if let Ok(mut j) = job_state().lock() {
         j.busy = false;
-        j.stage = if ok_ { "完成".into() } else { "失败".into() };
+        j.stage = if ok_ {
+            "完成".into()
+        } else {
+            "失败".into()
+        };
         j.pct = 1.0;
         j.last_ok = Some(ok_);
         j.last_msg = msg;
@@ -287,11 +324,10 @@ fn job_finish(ok_: bool, msg: String, kind: &str) {
 
 fn job_status() -> Value {
     let j = job_state().lock().unwrap();
-    let ask = pending_state()
-        .0
-        .lock()
-        .ok()
-        .and_then(|g| g.as_ref().map(|p| json!({"kind": p.kind, "payload": p.payload})));
+    let ask = pending_state().0.lock().ok().and_then(|g| {
+        g.as_ref()
+            .map(|p| json!({"kind": p.kind, "payload": p.payload}))
+    });
     let mut v = json!({
         "busy": j.busy, "kind": j.kind, "name": j.name,
         "stage": j.stage, "pct": j.pct,
@@ -348,13 +384,19 @@ fn pending_state() -> &'static (Mutex<Option<PendingAsk>>, std::sync::Condvar) {
 fn ask_ui(kind: &str, payload: Value) -> Option<Value> {
     let (m, cv) = pending_state();
     let mut g = m.lock().unwrap();
-    *g = Some(PendingAsk { kind: kind.to_string(), payload, answer: None });
+    *g = Some(PendingAsk {
+        kind: kind.to_string(),
+        payload,
+        answer: None,
+    });
     loop {
         if JOB_CANCEL.load(Ordering::SeqCst) {
             *g = None;
             return None;
         }
-        let (g2, _) = cv.wait_timeout(g, std::time::Duration::from_millis(200)).unwrap();
+        let (g2, _) = cv
+            .wait_timeout(g, std::time::Duration::from_millis(200))
+            .unwrap();
         g = g2;
         if let Some(p) = g.as_mut() {
             if let Some(a) = p.answer.take() {
@@ -431,7 +473,9 @@ pub fn cpu_topology() -> (usize, usize, String) {
                 in_block = true;
             }
         }
-        let logical = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(0);
+        let logical = std::thread::available_parallelism()
+            .map(|n| n.get())
+            .unwrap_or(0);
         let threads = if threads > 0 { threads } else { logical };
         let cores = if !pairs.is_empty() {
             pairs.len()
@@ -502,7 +546,9 @@ fn cpu_stats() -> (f64, usize, usize, String) {
 
 fn legacy_prefs_value() -> Option<Value> {
     let lp = saobing_core::paths::legacy().prefs;
-    std::fs::read_to_string(lp).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok())
+    std::fs::read_to_string(lp)
+        .ok()
+        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
 }
 
 fn settings_path() -> PathBuf {
@@ -552,10 +598,20 @@ fn autostart_apply(on: bool) -> Result<String, String> {
 
 fn settings_get() -> Value {
     let o = settings_obj();
-    let theme = o.get("theme").and_then(|v| v.as_str()).unwrap_or("system").to_string();
+    let theme = o
+        .get("theme")
+        .and_then(|v| v.as_str())
+        .unwrap_or("system")
+        .to_string();
     let autostart = autostart_file().is_file();
-    let close_to_tray = o.get("close_to_tray").and_then(|v| v.as_bool()).unwrap_or(false);
-    let topbar_monitor = o.get("topbar_monitor").and_then(|v| v.as_bool()).unwrap_or(true);
+    let close_to_tray = o
+        .get("close_to_tray")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
+    let topbar_monitor = o
+        .get("topbar_monitor")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(true);
     let cfg = Paths::detect();
     json!({
         "ok": true,
@@ -578,7 +634,13 @@ fn gsettings_text(schema: &str, key: &str) -> String {
         .output()
         .ok()
         .filter(|o| o.status.success())
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().trim_matches('\'').trim().to_string())
+        .map(|o| {
+            String::from_utf8_lossy(&o.stdout)
+                .trim()
+                .trim_matches('\'')
+                .trim()
+                .to_string()
+        })
         .unwrap_or_default()
 }
 
@@ -629,7 +691,11 @@ fn settings_set(p: &Value) -> Value {
             if let Err(e) = store::write_json(&path, &Value::Object(obj)) {
                 return fail(e);
             }
-            ok(if on { "已开启：关闭主窗口时最小化到托盘" } else { "已关闭：关闭主窗口直接退出" })
+            ok(if on {
+                "已开启：关闭主窗口时最小化到托盘"
+            } else {
+                "已关闭：关闭主窗口直接退出"
+            })
         }
         "topbar_monitor" => {
             let on = p["value"].as_bool().unwrap_or(true);
@@ -637,7 +703,11 @@ fn settings_set(p: &Value) -> Value {
             if let Err(e) = store::write_json(&path, &Value::Object(obj)) {
                 return fail(e);
             }
-            ok(if on { "标题栏已显示系统监控" } else { "标题栏已隐藏系统监控" })
+            ok(if on {
+                "标题栏已显示系统监控"
+            } else {
+                "标题栏已隐藏系统监控"
+            })
         }
         _ => fail("不认识的设置项"),
     }
@@ -656,7 +726,10 @@ pub fn ram_used_total_mib() -> (u64, u64) {
             .and_then(|v| v.parse::<u64>().ok())
     };
     let total = get("MemTotal:").unwrap_or(0) / 1024;
-    let avail = get("MemAvailable:").or_else(|| get("MemFree:")).unwrap_or(0) / 1024;
+    let avail = get("MemAvailable:")
+        .or_else(|| get("MemFree:"))
+        .unwrap_or(0)
+        / 1024;
     (total.saturating_sub(avail), total)
 }
 
@@ -686,18 +759,33 @@ fn snapshot() -> Value {
     let services = srv::server_status(&p);
     let profiles = ctx_profiles_view(&p);
     let cache = prefs.kv_cache.clone().unwrap_or_else(|| "f16".to_string());
-    let raw_models: Vec<scan::ModelRow> = scan::model_list(&items, &running, prefs.quant_pref.as_deref())
-        .into_iter()
-        .filter(|m| !m.group.contains("扩散"))
-        .collect();
+    let raw_models: Vec<scan::ModelRow> =
+        scan::model_list(&items, &running, prefs.quant_pref.as_deref())
+            .into_iter()
+            .filter(|m| !m.group.contains("扩散"))
+            .collect();
     let text_count = items.iter().filter(|it| !it.group.contains("扩散")).count();
     let free_mib = probe.primary().map(|g| g.free_mib()).unwrap_or(0);
     let (cpu_pct, cpu_cores, cpu_threads, cpu_model) = cpu_stats();
-    let saved_engines = prefs.rest.get("model_engine").and_then(|v| v.as_object()).cloned().unwrap_or_default();
-    let autostart_models = prefs.rest.get("autostart_models").and_then(|v| v.as_object()).cloned().unwrap_or_default();
+    let saved_engines = prefs
+        .rest
+        .get("model_engine")
+        .and_then(|v| v.as_object())
+        .cloned()
+        .unwrap_or_default();
+    let autostart_models = prefs
+        .rest
+        .get("autostart_models")
+        .and_then(|v| v.as_object())
+        .cloned()
+        .unwrap_or_default();
     let legacy = legacy_prefs_value();
     // 没单独选过引擎的模型用旧版记下的默认引擎（basalt），不跟着别的模型改动走
-    let last_engine = match legacy.as_ref().and_then(|v| v.get("engine")).and_then(|v| v.as_str()) {
+    let last_engine = match legacy
+        .as_ref()
+        .and_then(|v| v.get("engine"))
+        .and_then(|v| v.as_str())
+    {
         Some(e) if matches!(e, "llama" | "kobold" | "strata" | "basalt") => e.to_string(),
         _ => "llama".to_string(),
     };
@@ -710,7 +798,11 @@ fn snapshot() -> Value {
     let locked_ports: HashSet<u16> = raw_models
         .iter()
         .filter_map(|m| {
-            let mid = if m.family.trim().is_empty() { scan::clean_model_id(&m.file) } else { scan::clean_model_id(&m.family) };
+            let mid = if m.family.trim().is_empty() {
+                scan::clean_model_id(&m.file)
+            } else {
+                scan::clean_model_id(&m.family)
+            };
             let (pl, pv, _, _) = lock_of(&p, &mid, &m.file);
             if pl { pv.map(|x| x as u16) } else { None }
         })
@@ -720,7 +812,10 @@ fn snapshot() -> Value {
         .iter()
         .filter_map(|(_mid, cfg)| {
             let path = cfg["path"].as_str().unwrap_or("").to_string();
-            if path.is_empty() || !Path::new(&path).is_file() || services.iter().any(|s| s.rec.path == path) {
+            if path.is_empty()
+                || !Path::new(&path).is_file()
+                || services.iter().any(|s| s.rec.path == path)
+            {
                 return None;
             }
             let engine = autostart_cfg_engine(cfg, &path);
@@ -850,7 +945,10 @@ fn snapshot() -> Value {
     let reach = reach_state().lock().map(|g| g.clone()).unwrap_or_default();
     for m in &mut remote_models {
         let port = m["port"].as_u64().unwrap_or(0) as u16;
-        let (st, msg) = reach.get(&port).cloned().unwrap_or((None, "测试中…".to_string()));
+        let (st, msg) = reach
+            .get(&port)
+            .cloned()
+            .unwrap_or((None, "测试中…".to_string()));
         m["reachable"] = match st {
             Some(v) => json!(v),
             None => Value::Null,
@@ -915,7 +1013,10 @@ fn pref_set(p: &Value) -> Value {
         .and_then(|t| serde_json::from_str::<Value>(&t).ok())
         .and_then(|v| v.as_object().cloned())
         .unwrap_or_default();
-    obj.insert(key.to_string(), p.get("value").cloned().unwrap_or(Value::Null));
+    obj.insert(
+        key.to_string(),
+        p.get("value").cloned().unwrap_or(Value::Null),
+    );
     match store::write_json(&path, &Value::Object(obj)) {
         Ok(_) => ok(format!("偏好已保存：{key}")),
         Err(e) => fail(e),
@@ -935,7 +1036,11 @@ fn ctx_default_set(p: &Value) -> Value {
         .and_then(|t| serde_json::from_str::<Value>(&t).ok())
         .and_then(|v| v.as_object().cloned())
         .unwrap_or_default();
-    let mut tbl = obj.get("ctx_default").and_then(|v| v.as_object()).cloned().unwrap_or_default();
+    let mut tbl = obj
+        .get("ctx_default")
+        .and_then(|v| v.as_object())
+        .cloned()
+        .unwrap_or_default();
     tbl.insert(family.clone(), json!(ctx));
     obj.insert("ctx_default".into(), Value::Object(tbl));
     match store::write_json(&path, &Value::Object(obj)) {
@@ -955,7 +1060,15 @@ fn model_feasible(p: &Value) -> Value {
     let cache = p["cache"].as_str().unwrap_or("f16");
     let moe = p["moe"].as_bool().unwrap_or(false);
     let moe_cache = p["moe_cache"].as_u64().unwrap_or(4096);
-    let fe = srv::engine_feasible(&paths, engine, Path::new(path), ctx, cache, Some(moe), moe_cache);
+    let fe = srv::engine_feasible(
+        &paths,
+        engine,
+        Path::new(path),
+        ctx,
+        cache,
+        Some(moe),
+        moe_cache,
+    );
     let reserved = autostart_reserved_vram(&paths, path);
     let (fit_ok, why) = if reserved > 0 {
         let free_eff = srv::gpu_free_mib().saturating_sub(reserved);
@@ -965,7 +1078,10 @@ fn model_feasible(p: &Value) -> Value {
             if fits {
                 format!("{}；已扣除其他随软件启动预留 {} MiB", fe.why, reserved)
             } else {
-                format!("{}；扣除其他随软件启动预留 {} MiB 后只剩 {} MiB，装不下", fe.why, reserved, free_eff)
+                format!(
+                    "{}；扣除其他随软件启动预留 {} MiB 后只剩 {} MiB，装不下",
+                    fe.why, reserved, free_eff
+                )
             },
         )
     } else {
@@ -998,8 +1114,14 @@ fn service_start(p: &Value) -> Value {
     );
     spec.alias = p["alias"].as_str().unwrap_or("").to_string();
     spec.force = p["force"].as_bool().unwrap_or(false);
-    spec.cache = p["cache"].as_str().filter(|s| !s.is_empty()).map(|s| s.to_string());
-    spec.engine = p["engine"].as_str().filter(|s| !s.is_empty()).map(|s| s.to_string());
+    spec.cache = p["cache"]
+        .as_str()
+        .filter(|s| !s.is_empty())
+        .map(|s| s.to_string());
+    spec.engine = p["engine"]
+        .as_str()
+        .filter(|s| !s.is_empty())
+        .map(|s| s.to_string());
     spec.moe = p["moe"].as_bool();
     spec.moe_cache = p["moe_cache"].as_i64().unwrap_or(4096);
     spec.expert_cache = p["expert_cache"].as_u64();
@@ -1045,7 +1167,10 @@ fn comfy_view() -> Value {
     let paths = Paths::detect();
     let mut v = serde_json::to_value(comfy::state(&paths)).unwrap_or(json!({}));
     if let Some(obj) = v.as_object_mut() {
-        obj.insert("catalog".into(), serde_json::to_value(comfy::catalog(&paths)).unwrap_or(json!([])));
+        obj.insert(
+            "catalog".into(),
+            serde_json::to_value(comfy::catalog(&paths)).unwrap_or(json!([])),
+        );
     }
     v
 }
@@ -1058,7 +1183,10 @@ fn comfy_act(p: &Value) -> Value {
             if comfy::state(&paths).alive {
                 return ok("ComfyUI 已经在跑了，直接打开页面");
             }
-            let svcs: Vec<srv::ServerRow> = srv::server_status(&paths).into_iter().filter(|s| s.ready).collect();
+            let svcs: Vec<srv::ServerRow> = srv::server_status(&paths)
+                .into_iter()
+                .filter(|s| s.ready)
+                .collect();
             if !svcs.is_empty() {
                 let stop_them = p["stop_services"].as_bool().unwrap_or(false);
                 if !stop_them {
@@ -1068,7 +1196,10 @@ fn comfy_act(p: &Value) -> Value {
                         .collect::<Vec<_>>()
                         .join("\n");
                     let g = gpu::probe_quick();
-                    let vram_note = g.primary().map(|x| format!("当前显存 {} / {} MiB。", x.used_mib, x.total_mib)).unwrap_or_default();
+                    let vram_note = g
+                        .primary()
+                        .map(|x| format!("当前显存 {} / {} MiB。", x.used_mib, x.total_mib))
+                        .unwrap_or_default();
                     return json!({"ok":false, "need_stop":true,
                         "msg": format!("显存可能不够，先停掉模型服务？现在有 {} 个模型服务在跑：\n{}\n\nComfyUI 出图会占用较多显存，{}先停掉这些模型服务再启动？", svcs.len(), list, vram_note)});
                 }
@@ -1117,7 +1248,10 @@ fn opencode_act(p: &Value) -> Value {
 
 fn st_view() -> Value {
     let paths = Paths::detect();
-    let ports: Vec<u16> = srv::server_status(&paths).into_iter().map(|r| r.rec.port).collect();
+    let ports: Vec<u16> = srv::server_status(&paths)
+        .into_iter()
+        .map(|r| r.rec.port)
+        .collect();
     let st_obj = st::state(&paths, &ports);
     let mut v = serde_json::to_value(&st_obj).unwrap_or(json!({}));
     let services: Vec<Value> = srv::server_status(&paths)
@@ -1152,8 +1286,16 @@ fn st_act(p: &Value) -> Value {
 fn style_st_export(p: &Value) -> Value {
     let paths = Paths::detect();
     let root = style_root_of(&paths);
-    let name = p["name"].as_str().filter(|s| !s.is_empty()).unwrap_or("文笔库");
-    from_pair(rt::st_export_style(&root, &paths, name, p["tag"].as_str().filter(|s| !s.is_empty())))
+    let name = p["name"]
+        .as_str()
+        .filter(|s| !s.is_empty())
+        .unwrap_or("文笔库");
+    from_pair(rt::st_export_style(
+        &root,
+        &paths,
+        name,
+        p["tag"].as_str().filter(|s| !s.is_empty()),
+    ))
 }
 
 // ---------------------------------------------------------------- 第 7 页：日志
@@ -1180,56 +1322,90 @@ fn wizard_job(p: &Value) -> Value {
     let paths = Paths::detect();
     let kind2 = kind.clone();
     std::thread::spawn(move || {
-        let run = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || -> (bool, String) {
-        let mut prog = |stage: &str, pct: f64| job_progress(stage, pct);
-        let res: (bool, String) = match kind.as_str() {
-            "install_llama" => {
-                let mut o = install::LlamaOpt::from(&paths);
-                o.dry_run = a["dry_run"].as_bool().unwrap_or(false);
-                if let Some(v) = a["ver"].as_str().filter(|s| !s.is_empty()) {
-                    o.ver = v.to_string();
-                }
-                if let Some(t) = a["tar"].as_str().filter(|s| !s.is_empty()) {
-                    o.tar = Some(PathBuf::from(t));
-                }
-                prog("正在检查/下载 llama.cpp 运行包…", 0.1);
-                match install::install_llama(&o) {
-                    Ok(rep) => (true, format!("[{}] {} → {}\n{}", rep.action, rep.url, rep.dest, rep.steps.join("\n"))),
-                    Err(e) => (false, e),
-                }
-            }
-            "download" => {
-                let url = a["url"].as_str().unwrap_or("").to_string();
-                let fname = a["file"].as_str().filter(|s| !s.is_empty()).map(|s| s.to_string()).unwrap_or_else(|| {
-                    url.rsplit('/').next().unwrap_or("download.bin").split('?').next().unwrap_or("download.bin").to_string()
-                });
-                let dest = paths.download_dir.join(&fname);
-                let status = paths.cache().join("download-status.json");
-                let o = fetch::Opt { url: url.clone(), dest: dest.clone(), status: status.clone(), max_time_secs: fetch::DEFAULT_MAX_TIME_SECS, overwrite: a["overwrite"].as_bool().unwrap_or(false) };
-                prog(&format!("下载 {fname} …"), 0.05);
-                match fetch::fetch(&o) {
-                    Ok(pr) => (true, format!("{} → {}（{} 字节）", pr.msg, dest.display(), pr.got_bytes.max(pr.total_bytes))),
-                    Err(e) => (false, e),
-                }
-            }
-            "cancel_download" => {
-                let status = paths.cache().join("download-status.json");
-                match fetch::cancel(&status) {
-                    Ok(m) => (true, m),
-                    Err(e) => (false, e),
-                }
-            }
-            "install_llama_cancel" => {
-                let status = paths.cache().join("install-llama.json");
-                match fetch::cancel(&status) {
-                    Ok(m) => (true, m),
-                    Err(e) => (false, e),
-                }
-            }
-            _ => (false, format!("未知向导任务：{kind}")),
-        };
-        res
-        }));
+        let run =
+            std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || -> (bool, String) {
+                let mut prog = |stage: &str, pct: f64| job_progress(stage, pct);
+                let res: (bool, String) = match kind.as_str() {
+                    "install_llama" => {
+                        let mut o = install::LlamaOpt::from(&paths);
+                        o.dry_run = a["dry_run"].as_bool().unwrap_or(false);
+                        if let Some(v) = a["ver"].as_str().filter(|s| !s.is_empty()) {
+                            o.ver = v.to_string();
+                        }
+                        if let Some(t) = a["tar"].as_str().filter(|s| !s.is_empty()) {
+                            o.tar = Some(PathBuf::from(t));
+                        }
+                        prog("正在检查/下载 llama.cpp 运行包…", 0.1);
+                        match install::install_llama(&o) {
+                            Ok(rep) => (
+                                true,
+                                format!(
+                                    "[{}] {} → {}\n{}",
+                                    rep.action,
+                                    rep.url,
+                                    rep.dest,
+                                    rep.steps.join("\n")
+                                ),
+                            ),
+                            Err(e) => (false, e),
+                        }
+                    }
+                    "download" => {
+                        let url = a["url"].as_str().unwrap_or("").to_string();
+                        let fname = a["file"]
+                            .as_str()
+                            .filter(|s| !s.is_empty())
+                            .map(|s| s.to_string())
+                            .unwrap_or_else(|| {
+                                url.rsplit('/')
+                                    .next()
+                                    .unwrap_or("download.bin")
+                                    .split('?')
+                                    .next()
+                                    .unwrap_or("download.bin")
+                                    .to_string()
+                            });
+                        let dest = paths.download_dir.join(&fname);
+                        let status = paths.cache().join("download-status.json");
+                        let o = fetch::Opt {
+                            url: url.clone(),
+                            dest: dest.clone(),
+                            status: status.clone(),
+                            max_time_secs: fetch::DEFAULT_MAX_TIME_SECS,
+                            overwrite: a["overwrite"].as_bool().unwrap_or(false),
+                        };
+                        prog(&format!("下载 {fname} …"), 0.05);
+                        match fetch::fetch(&o) {
+                            Ok(pr) => (
+                                true,
+                                format!(
+                                    "{} → {}（{} 字节）",
+                                    pr.msg,
+                                    dest.display(),
+                                    pr.got_bytes.max(pr.total_bytes)
+                                ),
+                            ),
+                            Err(e) => (false, e),
+                        }
+                    }
+                    "cancel_download" => {
+                        let status = paths.cache().join("download-status.json");
+                        match fetch::cancel(&status) {
+                            Ok(m) => (true, m),
+                            Err(e) => (false, e),
+                        }
+                    }
+                    "install_llama_cancel" => {
+                        let status = paths.cache().join("install-llama.json");
+                        match fetch::cancel(&status) {
+                            Ok(m) => (true, m),
+                            Err(e) => (false, e),
+                        }
+                    }
+                    _ => (false, format!("未知向导任务：{kind}")),
+                };
+                res
+            }));
         let res = match run {
             Ok(r) => r,
             Err(e) => (false, format!("任务内部出错，已中断：{}", panic_text(e))),
@@ -1242,7 +1418,9 @@ fn wizard_job(p: &Value) -> Value {
 fn wizard_progress() -> Value {
     let paths = Paths::detect();
     let dl = fetch::load_status(&paths.cache().join("download-status.json"));
-    let dlv = dl.map(|p| serde_json::to_value(p).unwrap_or(Value::Null)).unwrap_or(Value::Null);
+    let dlv = dl
+        .map(|p| serde_json::to_value(p).unwrap_or(Value::Null))
+        .unwrap_or(Value::Null);
     json!({"job": job_status(), "download": dlv})
 }
 
@@ -1250,15 +1428,25 @@ fn open_url(url: &str) -> Value {
     if !(url.starts_with("http://") || url.starts_with("https://")) {
         return fail("只放行 http/https 链接");
     }
-    let prog = if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
-    match std::process::Command::new(prog).arg(url).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn() {
+    let prog = if cfg!(target_os = "macos") {
+        "open"
+    } else {
+        "xdg-open"
+    };
+    match std::process::Command::new(prog)
+        .arg(url)
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+    {
         Ok(_) => ok(format!("已交给系统浏览器打开 {url}")),
         Err(e) => fail(format!("起 {prog} 失败：{e}")),
     }
 }
 
 fn regex_lite_strip_no(line: &str, no: i64) -> String {
-    let t = line.trim_start_matches(|c: char| c.is_whitespace() || matches!(c, '-' | '*' | '·' | '、'));
+    let t =
+        line.trim_start_matches(|c: char| c.is_whitespace() || matches!(c, '-' | '*' | '·' | '、'));
     if let Some(rest) = t.strip_prefix('第') {
         let rest = rest.trim_start();
         let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
@@ -1276,11 +1464,16 @@ fn ctx_profiles_view(p: &Paths) -> Value {
     let own = store::import_ctx_profiles(&p.ctx_profiles());
     let rows = match own {
         Ok((r, _)) if !r.is_empty() => r,
-        _ => store::import_ctx_profiles(&saobing_core::paths::legacy().ctx_profiles).map(|x| x.0).unwrap_or_default(),
+        _ => store::import_ctx_profiles(&saobing_core::paths::legacy().ctx_profiles)
+            .map(|x| x.0)
+            .unwrap_or_default(),
     };
     let mut m = serde_json::Map::new();
     for r in rows {
-        m.insert(r.key.clone(), json!({"max": r.max, "rec": r.rec, "file": r.file, "tested": r.tested}));
+        m.insert(
+            r.key.clone(),
+            json!({"max": r.max, "rec": r.rec, "file": r.file, "tested": r.tested}),
+        );
     }
     Value::Object(m)
 }
@@ -1290,8 +1483,17 @@ fn open_path_cmd(p: &Value) -> Value {
     if path.is_empty() || !Path::new(path).exists() {
         return fail(format!("找不到 {path}"));
     }
-    let prog = if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
-    match std::process::Command::new(prog).arg(path).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn() {
+    let prog = if cfg!(target_os = "macos") {
+        "open"
+    } else {
+        "xdg-open"
+    };
+    match std::process::Command::new(prog)
+        .arg(path)
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+    {
         Ok(_) => ok(format!("已交给系统打开：{path}")),
         Err(e) => fail(format!("起 {prog} 失败：{e}")),
     }
@@ -1358,10 +1560,26 @@ fn style_check(p: &Value) -> Value {
     let (chars, rate, frags, over) = style::check(&new, &olds);
     let mut lines = vec![
         format!("新文字 {chars} 字；对照：{}", labels.join(" + ")),
-        format!("重复率：{:.3}%（阈值 0.500%），{}", rate * 100.0, if over { "超过阈值：在重复自己或抄参考" } else { "没超阈值" }),
+        format!(
+            "重复率：{:.3}%（阈值 0.500%），{}",
+            rate * 100.0,
+            if over {
+                "超过阈值：在重复自己或抄参考"
+            } else {
+                "没超阈值"
+            }
+        ),
     ];
     if !frags.is_empty() {
-        lines.push(format!("雷同片段：{}", frags.iter().take(5).cloned().collect::<Vec<_>>().join(" ｜ ")));
+        lines.push(format!(
+            "雷同片段：{}",
+            frags
+                .iter()
+                .take(5)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join(" ｜ ")
+        ));
     }
     json!({"ok": true, "msg": lines.join("\n"), "chars": chars, "rate": rate, "over": over, "frags": frags})
 }
@@ -1398,10 +1616,18 @@ mod tests {
             assert!(v.is_object(), "{name} 没返回对象");
         }
         let snap = dispatch("snapshot", json!({}));
-        assert!(snap.get("models").and_then(|x| x.as_array()).is_some(), "模型表要在");
+        assert!(
+            snap.get("models").and_then(|x| x.as_array()).is_some(),
+            "模型表要在"
+        );
         assert!(snap.get("gpu").is_some());
         let wiz = dispatch("wizard_view", json!({}));
-        assert!(wiz.get("components").and_then(|x| x.as_array()).map(|a| !a.is_empty()).unwrap_or(false));
+        assert!(
+            wiz.get("components")
+                .and_then(|x| x.as_array())
+                .map(|a| !a.is_empty())
+                .unwrap_or(false)
+        );
         let unknown = dispatch("no_such_cmd", json!({}));
         assert_eq!(unknown["ok"], false);
     }

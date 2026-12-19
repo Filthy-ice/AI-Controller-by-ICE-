@@ -25,7 +25,13 @@ pub fn union(base: &Value, extra: &Value) -> Value {
             let n0 = q.get("n").and_then(Value::as_i64).unwrap_or(0);
             q["n"] = json!(n0 + i64_of(&p, "n"));
             for al in str_arr(&p, "aliases") {
-                if !al.is_empty() && !q["aliases"].as_array().unwrap().iter().any(|x| x.as_str() == Some(al.as_str())) {
+                if !al.is_empty()
+                    && !q["aliases"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .any(|x| x.as_str() == Some(al.as_str()))
+                {
                     q["aliases"].as_array_mut().unwrap().push(json!(al));
                 }
             }
@@ -37,7 +43,13 @@ pub fn union(base: &Value, extra: &Value) -> Value {
                 }
             }
             for kd in ks {
-                if !kd.is_empty() && !q["kinds"].as_array().unwrap().iter().any(|x| x.as_str() == Some(kd.as_str())) {
+                if !kd.is_empty()
+                    && !q["kinds"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .any(|x| x.as_str() == Some(kd.as_str()))
+                {
                     q["kinds"].as_array_mut().unwrap().push(json!(kd));
                 }
             }
@@ -46,7 +58,11 @@ pub fn union(base: &Value, extra: &Value) -> Value {
             }
             for c in str_arr(&p, "cues") {
                 if !c.is_empty()
-                    && !q["cues"].as_array().unwrap().iter().any(|x| x.as_str() == Some(c.as_str()))
+                    && !q["cues"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .any(|x| x.as_str() == Some(c.as_str()))
                     && q["cues"].as_array().unwrap().len() < 3
                 {
                     q["cues"].as_array_mut().unwrap().push(json!(c));
@@ -78,7 +94,11 @@ pub fn union(base: &Value, extra: &Value) -> Value {
             if a.is_empty() || b.is_empty() || rel.is_empty() || a == b {
                 continue;
             }
-            let pair = if a <= b { format!("{a}|{b}") } else { format!("{b}|{a}") };
+            let pair = if a <= b {
+                format!("{a}|{b}")
+            } else {
+                format!("{b}|{a}")
+            };
             let k = format!("{rel}|{pair}");
             if !edges_map.contains_key(&k) {
                 let ar = s(e, "ar");
@@ -86,7 +106,8 @@ pub fn union(base: &Value, extra: &Value) -> Value {
                 let mut carry_aa: Vec<Value> = Vec::new();
                 let mut carry_ba: Vec<Value> = Vec::new();
                 for qv in edges_map.values() {
-                    if s(qv, "a") == a && s(qv, "b") == b && s(qv, "ar") == ar && s(qv, "br") == br {
+                    if s(qv, "a") == a && s(qv, "b") == b && s(qv, "ar") == ar && s(qv, "br") == br
+                    {
                         carry_aa = arr(qv, "aa").to_vec();
                         carry_ba = arr(qv, "ba").to_vec();
                         break;
@@ -112,8 +133,16 @@ pub fn union(base: &Value, extra: &Value) -> Value {
             }
             for fld in ["aa", "ba"] {
                 for t in str_arr(e, fld) {
-                    let cur = q.get(fld).and_then(Value::as_array).map(|a| a.len()).unwrap_or(0);
-                    let has = q.get(fld).and_then(Value::as_array).map(|a| a.iter().any(|x| x.as_str() == Some(t.as_str()))).unwrap_or(false);
+                    let cur = q
+                        .get(fld)
+                        .and_then(Value::as_array)
+                        .map(|a| a.len())
+                        .unwrap_or(0);
+                    let has = q
+                        .get(fld)
+                        .and_then(Value::as_array)
+                        .map(|a| a.iter().any(|x| x.as_str() == Some(t.as_str())))
+                        .unwrap_or(false);
                     if !t.is_empty() && !has && cur < 4 {
                         if q.get(fld).is_none() {
                             q[fld] = json!([]);
@@ -124,7 +153,10 @@ pub fn union(base: &Value, extra: &Value) -> Value {
             }
             for c in str_arr(e, "cues") {
                 let cur = q["cues"].as_array().map(|a| a.len()).unwrap_or(0);
-                let has = q["cues"].as_array().map(|a| a.iter().any(|x| x.as_str() == Some(c.as_str()))).unwrap_or(false);
+                let has = q["cues"]
+                    .as_array()
+                    .map(|a| a.iter().any(|x| x.as_str() == Some(c.as_str())))
+                    .unwrap_or(false);
                 if !c.is_empty() && !has && cur < 3 {
                     q["cues"].as_array_mut().unwrap().push(json!(c));
                 }
@@ -132,9 +164,15 @@ pub fn union(base: &Value, extra: &Value) -> Value {
         }
     }
     let mut out = base.as_object().cloned().unwrap_or_default();
-    let mut ppl: Vec<Value> = people_order.iter().filter_map(|k| people.remove(k)).collect();
+    let mut ppl: Vec<Value> = people_order
+        .iter()
+        .filter_map(|k| people.remove(k))
+        .collect();
     ppl.sort_by(|x, y| i64_of(y, "n").cmp(&i64_of(x, "n")));
-    let mut eds: Vec<Value> = edges_order.iter().filter_map(|k| edges_map.remove(k)).collect();
+    let mut eds: Vec<Value> = edges_order
+        .iter()
+        .filter_map(|k| edges_map.remove(k))
+        .collect();
     eds.sort_by(|x, y| i64_of(y, "n").cmp(&i64_of(x, "n")));
     out.insert("people".into(), Value::Array(ppl));
     out.insert("edges".into(), Value::Array(eds));
@@ -245,11 +283,18 @@ pub fn fix_relation_words(edges: &mut Vec<Value>, sex_of: &HashMap<String, Strin
             }
         }
         if fixed_child {
-            notes.push(format!("按依据改 {a_nm}-{}-{b_nm}（原 {old_rel}）", s(x, "rel")));
+            notes.push(format!(
+                "按依据改 {a_nm}-{}-{b_nm}（原 {old_rel}）",
+                s(x, "rel")
+            ));
             continue;
         }
         let lc2: Vec<char> = rel.chars().collect();
-        let tail2: String = if lc2.len() >= 2 { lc2[lc2.len() - 2..].iter().collect() } else { String::new() };
+        let tail2: String = if lc2.len() >= 2 {
+            lc2[lc2.len() - 2..].iter().collect()
+        } else {
+            String::new()
+        };
         if matches!(tail2.as_str(), "兄妹" | "姐弟" | "兄弟" | "姐妹") {
             let pfx = if ar.starts_with('堂') || br.starts_with('堂') {
                 Some("堂")
@@ -260,12 +305,14 @@ pub fn fix_relation_words(edges: &mut Vec<Value>, sex_of: &HashMap<String, Strin
             };
             if let Some(pf) = pfx {
                 let want = format!("{pf}{tail2}");
-                if rel != want && (rel.starts_with('堂') || rel.starts_with('表') || lc2.len() == 2) {
+                if rel != want && (rel.starts_with('堂') || rel.starts_with('表') || lc2.len() == 2)
+                {
                     rel = want;
                 }
             }
         }
-        let has_bo = |w: &str| ar.contains(w) || br.contains(w) || w.contains(&ar) || w.contains(&br);
+        let has_bo =
+            |w: &str| ar.contains(w) || br.contains(w) || w.contains(&ar) || w.contains(&br);
         if rel == "叔侄" && (has_bo("伯") || has_bo("大娘") || has_bo("大伯")) {
             rel = "伯侄".to_string();
         } else if rel == "伯侄" && (has_bo("叔") || has_bo("婶")) {
@@ -273,15 +320,36 @@ pub fn fix_relation_words(edges: &mut Vec<Value>, sex_of: &HashMap<String, Strin
         }
         if rel != old_rel {
             x["rel"] = json!(rel);
-            notes.push(format!("关系词对齐 {a_nm}-{}-{b_nm}（原 {old_rel}）", s(x, "rel")));
+            notes.push(format!(
+                "关系词对齐 {a_nm}-{}-{b_nm}（原 {old_rel}）",
+                s(x, "rel")
+            ));
         }
     }
     notes
 }
 
 /// 角色跟年龄明显颠倒的祖孙/父母边：把「外婆/祖父」这类角色放回年长的一头。
-pub fn fix_ancestor_roles_by_age(edges: &mut Vec<Value>, ages: &HashMap<String, f64>) -> Vec<String> {
-    let ancestor_roles = ["父亲", "母亲", "爸爸", "妈妈", "爹", "娘", "祖父", "祖母", "爷爷", "奶奶", "外公", "外婆", "外祖父", "外祖母"];
+pub fn fix_ancestor_roles_by_age(
+    edges: &mut Vec<Value>,
+    ages: &HashMap<String, f64>,
+) -> Vec<String> {
+    let ancestor_roles = [
+        "父亲",
+        "母亲",
+        "爸爸",
+        "妈妈",
+        "爹",
+        "娘",
+        "祖父",
+        "祖母",
+        "爷爷",
+        "奶奶",
+        "外公",
+        "外婆",
+        "外祖父",
+        "外祖母",
+    ];
     let desc_roles = ["儿子", "女儿", "孙子", "孙女", "外孙", "外孙女"];
     let is_anc = |r: &str| ancestor_roles.iter().any(|x| r == *x || r.starts_with(x));
     let is_desc = |r: &str| desc_roles.iter().any(|x| r == *x || r.ends_with(x));
@@ -291,7 +359,9 @@ pub fn fix_ancestor_roles_by_age(edges: &mut Vec<Value>, ages: &HashMap<String, 
         let b = s(e, "b");
         let ar = s(e, "ar");
         let br = s(e, "br");
-        let (Some(&aa), Some(&bb)) = (ages.get(&a), ages.get(&b)) else { continue };
+        let (Some(&aa), Some(&bb)) = (ages.get(&a), ages.get(&b)) else {
+            continue;
+        };
         if (aa - bb).abs() < 1.0 {
             continue;
         }
@@ -311,7 +381,11 @@ pub(super) fn cast_age_map(cast: &Value) -> HashMap<String, f64> {
     for p in arr(cast, "people") {
         let nm = s(p, "name");
         let ag = s(p, "age");
-        let digits: String = ag.chars().skip_while(|c| !c.is_ascii_digit()).take_while(|c| c.is_ascii_digit()).collect();
+        let digits: String = ag
+            .chars()
+            .skip_while(|c| !c.is_ascii_digit())
+            .take_while(|c| c.is_ascii_digit())
+            .collect();
         if !nm.is_empty() {
             if let Ok(n) = digits.parse::<f64>() {
                 ages.insert(nm, n);
@@ -350,54 +424,97 @@ pub fn fix_rank_and_dup_sex(
         let b_nm = s(x, "b");
         let ar = s(x, "ar");
         let br = s(x, "br");
-        let (Some((pa, oa, ma_role)), Some((pb, ob, mb_role))) = (rank_parts(&ar), rank_parts(&br)) else {
+        let (Some((pa, oa, ma_role)), Some((pb, ob, mb_role))) = (rank_parts(&ar), rank_parts(&br))
+        else {
             continue;
         };
-        let (Some(&aa), Some(&bb)) = (ages.get(&a_nm), ages.get(&b_nm)) else { continue };
+        let (Some(&aa), Some(&bb)) = (ages.get(&a_nm), ages.get(&b_nm)) else {
+            continue;
+        };
         if (aa - bb).abs() < 0.5 {
             continue;
         }
         let a_older = aa > bb;
         let sex_male = |nm: &str, role_male: bool| -> bool {
-            sexes
-                .get(nm)
-                .map(|x| x == "男")
-                .unwrap_or(role_male)
+            sexes.get(nm).map(|x| x == "男").unwrap_or(role_male)
         };
         let a_male = sex_male(&a_nm, ma_role);
         let b_male = sex_male(&b_nm, mb_role);
-        let elder_role = if oa { Some(ar.clone()) } else if ob { Some(br.clone()) } else { None };
-        let young_role = if !oa { Some(ar.clone()) } else if !ob { Some(br.clone()) } else { None };
+        let elder_role = if oa {
+            Some(ar.clone())
+        } else if ob {
+            Some(br.clone())
+        } else {
+            None
+        };
+        let young_role = if !oa {
+            Some(ar.clone())
+        } else if !ob {
+            Some(br.clone())
+        } else {
+            None
+        };
         let role_gender_matches = |role: &str, male: bool| -> bool {
-            role.chars().last().map(|c| matches!(c, '兄' | '哥' | '弟') == male).unwrap_or(false)
+            role.chars()
+                .last()
+                .map(|c| matches!(c, '兄' | '哥' | '弟') == male)
+                .unwrap_or(false)
         };
         let mut want_a;
         let mut want_b;
         if a_older {
-            want_a = elder_role.clone().filter(|r| role_gender_matches(r, a_male)).unwrap_or_else(|| {
-                let suffix = if a_male { if pa.contains('兄') { "兄" } else { "哥" } } else { "姐" };
-                format!("{pa}{suffix}")
-            });
-            want_b = young_role.clone().filter(|r| role_gender_matches(r, b_male)).unwrap_or_else(|| {
-                let suffix = if b_male { "弟" } else { "妹" };
-                format!("{pb}{suffix}")
-            });
+            want_a = elder_role
+                .clone()
+                .filter(|r| role_gender_matches(r, a_male))
+                .unwrap_or_else(|| {
+                    let suffix = if a_male {
+                        if pa.contains('兄') { "兄" } else { "哥" }
+                    } else {
+                        "姐"
+                    };
+                    format!("{pa}{suffix}")
+                });
+            want_b = young_role
+                .clone()
+                .filter(|r| role_gender_matches(r, b_male))
+                .unwrap_or_else(|| {
+                    let suffix = if b_male { "弟" } else { "妹" };
+                    format!("{pb}{suffix}")
+                });
         } else {
-            want_a = young_role.clone().filter(|r| role_gender_matches(r, a_male)).unwrap_or_else(|| {
-                let suffix = if a_male { "弟" } else { "妹" };
-                format!("{pa}{suffix}")
-            });
-            want_b = elder_role.clone().filter(|r| role_gender_matches(r, b_male)).unwrap_or_else(|| {
-                let suffix = if b_male { if pb.contains('兄') { "兄" } else { "哥" } } else { "姐" };
-                format!("{pb}{suffix}")
-            });
+            want_a = young_role
+                .clone()
+                .filter(|r| role_gender_matches(r, a_male))
+                .unwrap_or_else(|| {
+                    let suffix = if a_male { "弟" } else { "妹" };
+                    format!("{pa}{suffix}")
+                });
+            want_b = elder_role
+                .clone()
+                .filter(|r| role_gender_matches(r, b_male))
+                .unwrap_or_else(|| {
+                    let suffix = if b_male {
+                        if pb.contains('兄') { "兄" } else { "哥" }
+                    } else {
+                        "姐"
+                    };
+                    format!("{pb}{suffix}")
+                });
         }
         let rel_old = s(x, "rel");
         let lc: Vec<char> = rel_old.chars().collect();
-        let tail2: String = if lc.len() >= 2 { lc[lc.len() - 2..].iter().collect() } else { String::new() };
+        let tail2: String = if lc.len() >= 2 {
+            lc[lc.len() - 2..].iter().collect()
+        } else {
+            String::new()
+        };
         let rel_new = if matches!(tail2.as_str(), "兄妹" | "姐弟" | "兄弟" | "姐妹") {
             let pfx: String = lc[..lc.len() - 2].iter().collect();
-            let (om, ym) = if a_older { (a_male, b_male) } else { (b_male, a_male) };
+            let (om, ym) = if a_older {
+                (a_male, b_male)
+            } else {
+                (b_male, a_male)
+            };
             let tail = if om {
                 if ym { "兄弟" } else { "兄妹" }
             } else if ym {
@@ -425,7 +542,11 @@ pub fn fix_rank_and_dup_sex(
     for x in out.iter() {
         let a = s(x, "a");
         let b = s(x, "b");
-        let pair = if a <= b { format!("{a}|{b}") } else { format!("{b}|{a}") };
+        let pair = if a <= b {
+            format!("{a}|{b}")
+        } else {
+            format!("{b}|{a}")
+        };
         let mut roles = vec![format!("{a}:{}", s(x, "ar")), format!("{b}:{}", s(x, "br"))];
         roles.sort();
         let key = format!("{pair}##{}", roles.join("|"));
@@ -436,7 +557,10 @@ pub fn fix_rank_and_dup_sex(
         ded.push(x.clone());
     }
     if ded.len() != out.len() {
-        fixed.push(format!("去掉同一种人-角色关系的重复 {} 条", out.len() - ded.len()));
+        fixed.push(format!(
+            "去掉同一种人-角色关系的重复 {} 条",
+            out.len() - ded.len()
+        ));
     }
     *out = ded;
     fixed
@@ -484,13 +608,18 @@ pub fn fix_aa_dir(edges: &mut Vec<Value>, people_v: &Value) -> Vec<String> {
     };
     let mut notes: Vec<String> = Vec::new();
     for i in 0..edges.len() {
-        let aa: Vec<String> = str_arr(&edges[i], "aa").into_iter().filter(|t| !t.is_empty()).collect();
+        let aa: Vec<String> = str_arr(&edges[i], "aa")
+            .into_iter()
+            .filter(|t| !t.is_empty())
+            .collect();
         if aa.is_empty() {
             continue;
         }
         let a = s(&edges[i], "a");
         let b = s(&edges[i], "b");
-        let (Some(a_set), Some(b_set)) = (names.get(&a), names.get(&b)) else { continue };
+        let (Some(a_set), Some(b_set)) = (names.get(&a), names.get(&b)) else {
+            continue;
+        };
         let ga: Option<&'static str> = role_gender(&s(&edges[i], "ar")).or_else(|| sex_as(&a));
         let gb: Option<&'static str> = role_gender(&s(&edges[i], "br")).or_else(|| sex_as(&b));
         let mut keep: Vec<String> = Vec::new();
@@ -538,7 +667,11 @@ pub fn fix_aa_dir(edges: &mut Vec<Value>, people_v: &Value) -> Vec<String> {
             for j in 0..edges.len() {
                 if j != i && s(&edges[j], "a") == b && s(&edges[j], "b") == a {
                     let has = str_arr(&edges[j], "aa").iter().any(|x| *x == t);
-                    let cur = edges[j].get("aa").and_then(Value::as_array).map(|x| x.len()).unwrap_or(0);
+                    let cur = edges[j]
+                        .get("aa")
+                        .and_then(Value::as_array)
+                        .map(|x| x.len())
+                        .unwrap_or(0);
                     if !has && cur < 4 {
                         tgt = Some(j);
                         break;
@@ -568,7 +701,10 @@ pub fn fix_aa_dir(edges: &mut Vec<Value>, people_v: &Value) -> Vec<String> {
             edges[i]["br"] = json!(ar_old);
             let r4: Vec<String> = rest.iter().take(4).cloned().collect();
             edges[i]["aa"] = json!(r4);
-            notes.push(format!("{b}称{a}「{}」（这条关系整条翻了过来）", rest.join("、")));
+            notes.push(format!(
+                "{b}称{a}「{}」（这条关系整条翻了过来）",
+                rest.join("、")
+            ));
             let _ = rel_old;
         } else if !rest.is_empty() {
             let rel = s(&edges[i], "rel");
@@ -581,4 +717,3 @@ pub fn fix_aa_dir(edges: &mut Vec<Value>, people_v: &Value) -> Vec<String> {
     }
     notes
 }
-

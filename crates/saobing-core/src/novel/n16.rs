@@ -4,9 +4,9 @@
 use super::*;
 use crate::cast as cast_mod;
 use crate::style as style_mod;
-use serde_json::{json, Value};
-use std::collections::{BTreeMap, HashMap, HashSet};
 use regex::Regex;
+use serde_json::{Value, json};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 // ---------------------------------------------------------------- 本片常量（旧版同名常量，本片自留一份）
@@ -16,7 +16,15 @@ const NOVEL_REQ_DONE: f64 = 0.95;
 /// 旧版 `NOVEL_MAX_OUT`：单次请求最多要这么多输出 token。
 const NOVEL_MAX_OUT: u64 = 8192;
 /// 旧版 `NOVEL_CARD_NAMES`：记忆卡的七张卡名（顺序照旧版）。
-const NOVEL_CARD_NAMES: [&str; 7] = ["设定卡", "人物状态", "大纲", "前情摘要", "故事线", "其他", "开书备注"];
+const NOVEL_CARD_NAMES: [&str; 7] = [
+    "设定卡",
+    "人物状态",
+    "大纲",
+    "前情摘要",
+    "故事线",
+    "其他",
+    "开书备注",
+];
 /// 旧版 `NOVEL_REQ_MAX_ITEMS`：一次最多验这几条，多了模型开始串行答错行。
 const NOVEL_REQ_MAX_ITEMS: usize = 8;
 /// 旧版 `NOVEL_REQ_ITEM_CAP`：短条目（任务单那种一句一场）可以一次多核到这几条。
@@ -39,7 +47,13 @@ fn nw(s: &str) -> usize {
 fn disp(v: &Value) -> String {
     match v {
         Value::Null => "None".to_string(),
-        Value::Bool(b) => if *b { "True".to_string() } else { "False".to_string() },
+        Value::Bool(b) => {
+            if *b {
+                "True".to_string()
+            } else {
+                "False".to_string()
+            }
+        }
         Value::String(s) => s.clone(),
         Value::Number(n) => n.to_string(),
         other => other.to_string(),
@@ -50,7 +64,11 @@ fn disp(v: &Value) -> String {
 
 /// 旧版 `novel_req_hard`：验收里"铁定没做到"的那几条。
 pub fn novel_req_hard(audit: &[Value]) -> Vec<Value> {
-    audit.iter().filter(|d| py_truthy(&d["hard"])).cloned().collect()
+    audit
+        .iter()
+        .filter(|d| py_truthy(&d["hard"]))
+        .cloned()
+        .collect()
 }
 
 /// 旧版 `novel_req_soft`：模型说没做到、可字面线索明明在稿子里——这种不拦，只写进报告。
@@ -90,7 +108,10 @@ pub fn novel_req_soft_txt(soft: &[Value]) -> String {
 /// 旧版 `novel_req_score`：实现度＝做到的条数／能核对的条数。验收模型没答的那几条不进分母（那是它的锅）。
 /// 在 ≤8 条的清单上 95% 约等于"一条都不许多"：6 条里缺 1 条就只剩 83%。
 pub fn novel_req_score(audit: &[Value]) -> (f64, usize, usize) {
-    let judged: Vec<&Value> = audit.iter().filter(|d| d["verdict"].as_str() != Some("没答")).collect();
+    let judged: Vec<&Value> = audit
+        .iter()
+        .filter(|d| d["verdict"].as_str() != Some("没答"))
+        .collect();
     if judged.is_empty() {
         return (1.0, 0, 0);
     }
@@ -121,9 +142,17 @@ pub fn novel_card_items(name: &str, n: i64) -> Vec<Value> {
         .filter(|p| py_truthy(&p["name"]))
         .map(|p| {
             let sex0 = p["sex"].as_str().unwrap_or("").trim().to_string();
-            let sex = if sex0.is_empty() { "性别不明".to_string() } else { sex0 };
+            let sex = if sex0.is_empty() {
+                "性别不明".to_string()
+            } else {
+                sex0
+            };
             let role0 = p["role"].as_str().unwrap_or("").to_string();
-            let role = if role0.is_empty() { "身份不明".to_string() } else { role0 };
+            let role = if role0.is_empty() {
+                "身份不明".to_string()
+            } else {
+                role0
+            };
             format!("{}（{}；{}）", disp(&p["name"]), sex, role)
         })
         .collect();
@@ -202,7 +231,7 @@ pub fn novel_card_items(name: &str, n: i64) -> Vec<Value> {
         .filter_map(|t| {
             let flat = ws_re.replace_all(t, "").into_owned();
             if flat.chars().count() >= 4 {
-                        Some(json!({
+                Some(json!({
                     "text": tchars(&flat, NOVEL_REQ_ITEM_CHARS),
                     "terms": novel_req_terms(t),
                     "约束": true,
@@ -225,17 +254,24 @@ pub fn novel_ledger_line(name: &str, n: i64, plan: Option<&Value>) -> String {
     };
     let st = p.get("search_txt").and_then(|v| v.as_str()).unwrap_or("");
     let re = Regex::new(&format!(r"(?m)^.*第\s*{}\s*章.*$", n)).unwrap();
-    re.find(st).map(|m| m.as_str().trim().to_string()).unwrap_or_default()
+    re.find(st)
+        .map(|m| m.as_str().trim().to_string())
+        .unwrap_or_default()
 }
 
 /// 旧版 `_req_meta_only`：这条要求是不是在说写作资料（状态表/设定卡/标注/规划），而不是正文里的事。
 /// 这种条目不能拿去要求正文出现：稿子里当然没有"人物状态表"，拿它验会误判硬缺口。
 pub fn _req_meta_only(txt: &str) -> bool {
     let t = Regex::new(r"\s+").unwrap().replace_all(txt, "");
-    if !Regex::new(r"(人物状态表|状态卡|设定卡|记忆卡|故事线|伏笔清单|人物关系表)").unwrap().is_match(&t) {
+    if !Regex::new(r"(人物状态表|状态卡|设定卡|记忆卡|故事线|伏笔清单|人物关系表)")
+        .unwrap()
+        .is_match(&t)
+    {
         return false;
     }
-    Regex::new(r"(标注|标记|规划|未出生|状态|记录|表中|卡里)").unwrap().is_match(&t)
+    Regex::new(r"(标注|标记|规划|未出生|状态|记录|表中|卡里)")
+        .unwrap()
+        .is_match(&t)
 }
 
 /// 旧版 `novel_req_set`：这一章落盘前要核对哪几条＝作者点名的要求＋大纲【章节计划】里这一章的任务单＋记忆卡两条。
@@ -249,10 +285,19 @@ pub fn _req_meta_only(txt: &str) -> bool {
 /// ② 短条目（任务单一句一场，都在 30 字内）一次最多核 NOVEL_REQ_ITEM_CAP 条，
 ///   长句子还是 8 条一到就收——那是模型串行答错行的实测边界，不许为了多核几条把验收搞坏。
 /// 返回 (条目, 被挤掉的条目, 一句"本次有哪些没核"的说明)；说明为空表示核全了。
-pub fn novel_req_set(name: &str, note: &str, plan_txt: &str, n: i64) -> (Vec<Value>, Vec<Value>, String) {
+pub fn novel_req_set(
+    name: &str,
+    note: &str,
+    plan_txt: &str,
+    n: i64,
+) -> (Vec<Value>, Vec<Value>, String) {
     let nu = n as u64;
     let tl = novel_plan_title_only(plan_txt, nu);
-    let beats: Vec<Value> = if !tl.is_empty() { Vec::new() } else { novel_outline_beats(plan_txt, nu) };
+    let beats: Vec<Value> = if !tl.is_empty() {
+        Vec::new()
+    } else {
+        novel_outline_beats(plan_txt, nu)
+    };
     let mut req = novel_req_items(note, "");
     for it in req.iter_mut() {
         it["src"] = json!("要求");
@@ -323,7 +368,8 @@ pub fn novel_req_set(name: &str, note: &str, plan_txt: &str, n: i64) -> (Vec<Val
     let cut: Vec<Value> = Vec::new();
     if !pool.is_empty() {
         let mut limit = NOVEL_REQ_MAX_ITEMS;
-        while limit < NOVEL_REQ_ITEM_CAP && pool.len() > limit && py_truthy(&pool[limit - 1]["短"]) {
+        while limit < NOVEL_REQ_ITEM_CAP && pool.len() > limit && py_truthy(&pool[limit - 1]["短"])
+        {
             limit += 1;
         }
         // 12-12 他定的口径：「核对不能靠代码」。条数上限本来就是代码替模型做取舍——
@@ -401,7 +447,11 @@ pub fn novel_req_gaps(audit: &[Value]) -> String {
         .iter()
         .map(|d| {
             let why = d["why"].as_str().unwrap_or("");
-            let why = if !why.is_empty() { why } else { d["verdict"].as_str().unwrap_or("") };
+            let why = if !why.is_empty() {
+                why
+            } else {
+                d["verdict"].as_str().unwrap_or("")
+            };
             format!("- {} → {}", d["text"].as_str().unwrap_or(""), why)
         })
         .collect::<Vec<_>>()
@@ -423,7 +473,8 @@ pub fn novel_mood_trace(audit: &[Value]) -> String {
     if rows.is_empty() {
         return String::new();
     }
-    let mut out: Vec<String> = vec!["\n情绪落点（计划要演的那一场 → 文里演成什么样）：".to_string()];
+    let mut out: Vec<String> =
+        vec!["\n情绪落点（计划要演的那一场 → 文里演成什么样）：".to_string()];
     for d in rows {
         let verdict = d["verdict"].as_str().unwrap_or("");
         let mark = match verdict {
@@ -433,7 +484,11 @@ pub fn novel_mood_trace(audit: &[Value]) -> String {
             "没答" => "？ 验收模型没答",
             other => other,
         };
-        let fld = if py_truthy(&d["场"]) { disp(&d["场"]) } else { "?".to_string() };
+        let fld = if py_truthy(&d["场"]) {
+            disp(&d["场"])
+        } else {
+            "?".to_string()
+        };
         let mut line = format!("第{}场 要演「{}」→ {}", fld, disp(&d["要演"]), mark);
         if verdict == "做到了" && py_truthy(&d["quote"]) {
             line += &format!("｜文中：{}", tchars(d["quote"].as_str().unwrap_or(""), 46));
@@ -452,7 +507,10 @@ pub fn novel_req_report(audit: &[Value], secs: f64) -> String {
     if audit.is_empty() {
         return String::new();
     }
-    let weak = audit.iter().filter(|d| d["verdict"].as_str() == Some("写得不够")).count();
+    let weak = audit
+        .iter()
+        .filter(|d| d["verdict"].as_str() == Some("写得不够"))
+        .count();
     let (score, ok_n, tot_n) = novel_req_score(audit);
     let miss = audit.len().saturating_sub(tot_n); // 验收模型没答的那几条（不进分母，但要说出来）
     let miss_txt = if miss > 0 {
@@ -500,10 +558,21 @@ pub fn novel_req_report(audit: &[Value], secs: f64) -> String {
 /// 旧版 `novel_card_verify`：改卡结果的硬校验（全是程序判定）：没写、被截断、缩水、抄进提示词脚手架、
 /// 删掉结构性行、大纲段落跑偏、点名的章号没动。返回 (错误消息, 上下文)；
 /// 通过时错误消息是空串，上下文里带着后面落盘和报告要用的数。
-pub fn novel_card_verify(r: &Chat, oldf: &str, card: &str, ol: bool, note: &str) -> (String, Value) {
+pub fn novel_card_verify(
+    r: &Chat,
+    oldf: &str,
+    card: &str,
+    ol: bool,
+    note: &str,
+) -> (String, Value) {
     if r.think_only || r.text.trim().is_empty() {
         return (
-            format!("{}，「{}」一个字没改（finish={}）", novel_blank_reason(r), card, r.finish),
+            format!(
+                "{}，「{}」一个字没改（finish={}）",
+                novel_blank_reason(r),
+                card,
+                r.finish
+            ),
             json!({}),
         );
     }
@@ -581,7 +650,10 @@ pub fn novel_card_verify(r: &Chat, oldf: &str, card: &str, ol: bool, note: &str)
             json!({}),
         );
     }
-    ("".to_string(), json!({"new": new, "nw": nw(&new), "hit": hit, "changed": changed}))
+    (
+        "".to_string(),
+        json!({"new": new, "nw": nw(&new), "hit": hit, "changed": changed}),
+    )
 }
 
 /// 旧版 `novel_keep_ratio`：原文里那句话还在不在改后的版本里（按去掉标点的形态比）。
@@ -596,7 +668,10 @@ pub fn novel_keep_ratio(old: &str, new: &str) -> f64 {
         return 1.0;
     }
     let flat = _req_norm(new);
-    let hit = sents.iter().filter(|s| flat.contains(&_req_norm(s))).count();
+    let hit = sents
+        .iter()
+        .filter(|s| flat.contains(&_req_norm(s)))
+        .count();
     hit as f64 / sents.len() as f64
 }
 
@@ -713,7 +788,12 @@ pub fn novel_revise_card(
     let mut tot_n: usize = 0;
     let mut ctx = Value::Null;
     for attempt in 1..=2 {
-        let r = match chat_auto(&format!("{}{}", prompt, hint), SYS_PROMPT, NOVEL_MAX_OUT, 0.7) {
+        let r = match chat_auto(
+            &format!("{}{}", prompt, hint),
+            SYS_PROMPT,
+            NOVEL_MAX_OUT,
+            0.7,
+        ) {
             Ok(c) => c,
             Err(e) => return (false, e),
         };
@@ -761,7 +841,11 @@ pub fn novel_revise_card(
                         .filter(|d| py_truthy(&d["bad"]))
                         .map(|d| {
                             let w0 = d["why"].as_str().unwrap_or("");
-                            let w = if !w0.is_empty() { w0 } else { d["verdict"].as_str().unwrap_or("") };
+                            let w = if !w0.is_empty() {
+                                w0
+                            } else {
+                                d["verdict"].as_str().unwrap_or("")
+                            };
                             format!(
                                 "{}〔{}〕",
                                 tchars(d["text"].as_str().unwrap_or(""), 24),
@@ -789,7 +873,11 @@ pub fn novel_revise_card(
     let nw_new = ctx["nw"].as_u64().unwrap_or(0) as usize;
     let hit = ctx["hit"].as_u64().unwrap_or(0) as usize;
     let changed = ctx["changed"].as_u64().unwrap_or(0) as usize;
-    let body = if ol { outline_splice(&new, &old) } else { new.clone() };
+    let body = if ol {
+        outline_splice(&new, &old)
+    } else {
+        new.clone()
+    };
     let bak = {
         let mut os = p.clone().into_os_string();
         os.push(".bak");
@@ -817,7 +905,12 @@ pub fn novel_revise_card(
         log += &format!("（点名 {} 行，改到位 {} 行）", hit, changed);
     }
     if !audit.is_empty() {
-        log += &format!("（验收 {} 条做到 {} 条，实现度 {:.0}%）", tot_n, ok_n, score * 100.0);
+        log += &format!(
+            "（验收 {} 条做到 {} 条，实现度 {:.0}%）",
+            tot_n,
+            ok_n,
+            score * 100.0
+        );
     }
     if ol {
         log += "（只改了【全书计划】【章节计划】，【已写章节】【原书目录】原样留着）";
@@ -903,7 +996,10 @@ pub fn novel_revise_cards(
         }
     }
     if !miss.is_empty() {
-        return (false, format!("《{}》没有这几张卡：{}", name, miss.join("、")));
+        return (
+            false,
+            format!("《{}》没有这几张卡：{}", name, miss.join("、")),
+        );
     }
     if note.trim().is_empty() {
         return (false, "改记忆卡得写一句要怎么改".to_string());
@@ -911,7 +1007,14 @@ pub fn novel_revise_cards(
     // 大纲只把"给作者改"的那两段放进提示词（另两段是程序记账，见 outline_free）
     let mut oldf: HashMap<String, String> = HashMap::new();
     for (c, v) in &olds {
-        oldf.insert(c.clone(), if c == "大纲" { outline_free(v) } else { v.clone() });
+        oldf.insert(
+            c.clone(),
+            if c == "大纲" {
+                outline_free(v)
+            } else {
+                v.clone()
+            },
+        );
     }
     let total: usize = oldf.values().map(|v| v.chars().count()).sum(); // 带空白算，预算宁可留宽
     // TOKENS_PER_CHAR=0.65 是按正文散文量的。记忆卡里全是小标题、换行和「- [未回收]」
@@ -970,7 +1073,13 @@ pub fn novel_revise_cards(
     ) -> Result<Chat, String> {
         let blocks = subset
             .iter()
-            .map(|c| format!("〖{}〗\n{}", c, oldf.get(c).map(|s| s.as_str()).unwrap_or("")))
+            .map(|c| {
+                format!(
+                    "〖{}〗\n{}",
+                    c,
+                    oldf.get(c).map(|s| s.as_str()).unwrap_or("")
+                )
+            })
             .collect::<Vec<_>>()
             .join("\n\n");
         let align_txt = aligned
@@ -1094,7 +1203,11 @@ pub fn novel_revise_cards(
         }
         let oldc = oldf.get(c).map(|s| s.as_str()).unwrap_or("");
         if (nw(new) as f64) < nw(oldc) as f64 * 0.25 {
-            return format!("只交回 {} 字（原来 {} 字），像是把内容弄丢了", nw(new), nw(oldc));
+            return format!(
+                "只交回 {} 字（原来 {} 字），像是把内容弄丢了",
+                nw(new),
+                nw(oldc)
+            );
         }
         let leak = novel_card_leak(new, c);
         if !leak.is_empty() {
@@ -1140,7 +1253,11 @@ pub fn novel_revise_cards(
     // 改好的几张又抄一遍，不切开就会被当成这张卡自己的内容，leak 检查误判这张废了
     let split_re = Regex::new(&format!(
         r"(?m)^(?:【|〖)\s*({})\s*(?:】|〗)\s*$",
-        cards.iter().map(|c| regex::escape(c)).collect::<Vec<_>>().join("|")
+        cards
+            .iter()
+            .map(|c| regex::escape(c))
+            .collect::<Vec<_>>()
+            .join("|")
     ))
     .unwrap();
     while !subset.is_empty() {
@@ -1174,7 +1291,11 @@ pub fn novel_revise_cards(
         for caps in split_re.captures_iter(&text) {
             let m = caps.get(0).unwrap();
             parts.push(text[prev..m.start()].to_string());
-            parts.push(caps.get(1).map(|g| g.as_str().to_string()).unwrap_or_default());
+            parts.push(
+                caps.get(1)
+                    .map(|g| g.as_str().to_string())
+                    .unwrap_or_default(),
+            );
             prev = m.end();
         }
         parts.push(text[prev..].to_string());
@@ -1217,7 +1338,11 @@ pub fn novel_revise_cards(
                             .filter(|d| py_truthy(&d["bad"]))
                             .map(|d| {
                                 let w0 = d["why"].as_str().unwrap_or("");
-                                let w = if !w0.is_empty() { w0 } else { d["verdict"].as_str().unwrap_or("") };
+                                let w = if !w0.is_empty() {
+                                    w0
+                                } else {
+                                    d["verdict"].as_str().unwrap_or("")
+                                };
                                 format!(
                                     "{}〔{}〕",
                                     tchars(d["text"].as_str().unwrap_or(""), 24),
@@ -1265,11 +1390,24 @@ pub fn novel_revise_cards(
             0.6,
         );
     }
-    let good_get = |c: &str| -> Option<&String> { good.iter().find(|(k, _)| k == c).map(|(_, v)| v) };
-    let done: Vec<String> = cards.iter().filter(|c| good_get(c).is_some()).cloned().collect();
-    let dropped: Vec<String> = cards.iter().filter(|c| good_get(c).is_none()).cloned().collect();
+    let good_get =
+        |c: &str| -> Option<&String> { good.iter().find(|(k, _)| k == c).map(|(_, v)| v) };
+    let done: Vec<String> = cards
+        .iter()
+        .filter(|c| good_get(c).is_some())
+        .cloned()
+        .collect();
+    let dropped: Vec<String> = cards
+        .iter()
+        .filter(|c| good_get(c).is_none())
+        .cloned()
+        .collect();
     if done.is_empty() {
-        let reason = if !why_stop.is_empty() { why_stop.clone() } else { fixes.clone() };
+        let reason = if !why_stop.is_empty() {
+            why_stop.clone()
+        } else {
+            fixes.clone()
+        };
         return (
             false,
             format!(
@@ -1387,7 +1525,11 @@ pub fn novel_revise_cards(
     let drop_warn = if dropped.is_empty() {
         String::new()
     } else {
-        let reason = if !why_stop.is_empty() { why_stop.clone() } else { fixes.clone() };
+        let reason = if !why_stop.is_empty() {
+            why_stop.clone()
+        } else {
+            fixes.clone()
+        };
         let above = bak_dir
             .parent()
             .map(|p| p.to_string_lossy().into_owned())
@@ -1420,7 +1562,8 @@ pub fn novel_revise_cards(
             part.join("；")
         )
     };
-    let tip = if !cards.iter().any(|c| c == "前情摘要") && !cards.iter().any(|c| c == "故事线") {
+    let tip = if !cards.iter().any(|c| c == "前情摘要") && !cards.iter().any(|c| c == "故事线")
+    {
         "提示：设定变了之后点一次「只更新记忆」，让前情摘要和故事线跟上新设定。"
     } else {
         ""
@@ -1585,7 +1728,6 @@ pub fn novel_revise_hint(problems: &[Value], answers: &[Value]) -> String {
     )
 }
 
-
 /// 人物状态卡按「## 姓名」切块：返回 [(姓名, 块正文)]。
 fn state_blocks(txt: &str) -> Vec<(String, String)> {
     let mut out: Vec<(String, String)> = Vec::new();
@@ -1647,8 +1789,16 @@ fn state_future_hits(name: &str, old_state: &str) -> HashMap<String, String> {
             }
         }
         if !plan_nos.is_empty() {
-            let shown: Vec<String> = plan_nos.iter().take(8).map(|x| format!("第{}章", x)).collect();
-            let more = if plan_nos.len() > shown.len() { format!(" 等共 {} 章计划", plan_nos.len()) } else { String::new() };
+            let shown: Vec<String> = plan_nos
+                .iter()
+                .take(8)
+                .map(|x| format!("第{}章", x))
+                .collect();
+            let more = if plan_nos.len() > shown.len() {
+                format!(" 等共 {} 章计划", plan_nos.len())
+            } else {
+                String::new()
+            };
             bits.push(format!("后续章节计划提到（{}{}）", shown.join("、"), more));
         }
         if !bits.is_empty() {
@@ -1684,13 +1834,22 @@ fn block_field_names(body: &str) -> Vec<String> {
         .filter_map(|l| {
             let t = l.trim().strip_prefix("- ")?;
             let name = t.split(['：', ':']).next().unwrap_or("").trim();
-            if name.is_empty() { None } else { Some(name.to_string()) }
+            if name.is_empty() {
+                None
+            } else {
+                Some(name.to_string())
+            }
         })
         .collect()
 }
 
 /// 压缩后必须保持原卡片格式：首行 # 卡名；故事线/其他保留原有小节标题顺序；人物状态保持人块+字段列表。
-fn validate_compressed_card(card: &str, old: &str, new_txt: &str, future_hits: &HashMap<String, String>) -> Result<(), String> {
+fn validate_compressed_card(
+    card: &str,
+    old: &str,
+    new_txt: &str,
+    future_hits: &HashMap<String, String>,
+) -> Result<(), String> {
     let mut lines = new_txt.lines();
     let first = lines.next().unwrap_or("").trim();
     if first != format!("# {}", card) {
@@ -1742,7 +1901,9 @@ fn validate_compressed_card(card: &str, old: &str, new_txt: &str, future_hits: &
         for (nm, old_body) in &old_blocks {
             let alive = !state_block_dead(old_body);
             let must_keep = alive || future_hits.contains_key(nm);
-            let nb = new_blocks.iter().find(|(n, _)| n.contains(nm.as_str()) || nm.contains(n.as_str()));
+            let nb = new_blocks
+                .iter()
+                .find(|(n, _)| n.contains(nm.as_str()) || nm.contains(n.as_str()));
             if must_keep && nb.is_none() {
                 return Err(format!("丢了必须保留的人物块「{}」", nm));
             }
@@ -1757,7 +1918,11 @@ fn validate_compressed_card(card: &str, old: &str, new_txt: &str, future_hits: &
                     }
                 }
                 if !missing.is_empty() {
-                    return Err(format!("人物「{}」的字段格式少了：{}", nm, missing.join("、")));
+                    return Err(format!(
+                        "人物「{}」的字段格式少了：{}",
+                        nm,
+                        missing.join("、")
+                    ));
                 }
             }
         }
@@ -1771,14 +1936,28 @@ fn other_protected_lines(txt: &str) -> Vec<String> {
     let mut in_sec = false;
     for ln in txt.lines() {
         let t = ln.trim();
-        let is_head = ["在跑的线索：", "在跑的线索:", "下一章接点：", "下一章接点:", "物品与资源：", "物品与资源:", "时间线：", "时间线:"]
-            .iter()
-            .any(|k| t.starts_with(k));
+        let is_head = [
+            "在跑的线索：",
+            "在跑的线索:",
+            "下一章接点：",
+            "下一章接点:",
+            "物品与资源：",
+            "物品与资源:",
+            "时间线：",
+            "时间线:",
+        ]
+        .iter()
+        .any(|k| t.starts_with(k));
         if is_head {
             in_sec = true;
             continue;
         }
-        if t.starts_with("其他：") || t.starts_with("其他:") || t.starts_with("主线：") || t.starts_with("主线:") || t.starts_with('#') {
+        if t.starts_with("其他：")
+            || t.starts_with("其他:")
+            || t.starts_with("主线：")
+            || t.starts_with("主线:")
+            || t.starts_with('#')
+        {
             in_sec = false;
             continue;
         }
@@ -1805,7 +1984,11 @@ pub fn novel_compress_memory(
         .filter(|x| seen.insert(x.clone()))
         .collect();
     if targets.is_empty() {
-        targets = allowed.iter().filter(|c| d.join(format!("{}.md", c)).is_file()).map(|c| c.to_string()).collect();
+        targets = allowed
+            .iter()
+            .filter(|c| d.join(format!("{}.md", c)).is_file())
+            .map(|c| c.to_string())
+            .collect();
     }
     if targets.is_empty() {
         return (false, "没有可压缩的记忆卡".to_string());
@@ -1813,7 +1996,10 @@ pub fn novel_compress_memory(
     let mut notes: Vec<String> = Vec::new();
     let mut okn = 0usize;
     let mut failed: Vec<String> = Vec::new();
-    if targets.iter().any(|c| matches!(c.as_str(), "前情摘要" | "故事线" | "其他")) {
+    if targets
+        .iter()
+        .any(|c| matches!(c.as_str(), "前情摘要" | "故事线" | "其他"))
+    {
         let max_ch = novel_chapters(name)
             .iter()
             .filter_map(|p| novel_chapter_no(p))
@@ -1842,7 +2028,11 @@ pub fn novel_compress_memory(
             0.05 + 0.9 * i as f64 / targets.len().max(1) as f64,
         );
         let old_show = old.trim();
-        let future_hits = if card == "人物状态" { state_future_hits(name, old_show) } else { HashMap::new() };
+        let future_hits = if card == "人物状态" {
+            state_future_hits(name, old_show)
+        } else {
+            HashMap::new()
+        };
         let state_extra = if card == "人物状态" {
             let hits_txt = if future_hits.is_empty() {
                 "（程序没在后续章节计划和续写蓝图里检索到这些人物；但仍按下面规则判断）".to_string()
@@ -1880,7 +2070,11 @@ pub fn novel_compress_memory(
             }
         };
         if r.think_only || r.text.trim().is_empty() {
-            failed.push(format!("{}：模型没返回内容（{}）", card, novel_blank_reason(&r)));
+            failed.push(format!(
+                "{}：模型没返回内容（{}）",
+                card,
+                novel_blank_reason(&r)
+            ));
             continue;
         }
         if r.finish == "length" {
@@ -1913,7 +2107,11 @@ pub fn novel_compress_memory(
             .map(|l| l.to_string())
             .collect();
         if !lost_open.is_empty() {
-            failed.push(format!("{}：压缩后丢了未回收线索（{}），未保存", card, lost_open.len()));
+            failed.push(format!(
+                "{}：压缩后丢了未回收线索（{}），未保存",
+                card,
+                lost_open.len()
+            ));
             continue;
         }
         if card == "其他" {
@@ -1924,7 +2122,12 @@ pub fn novel_compress_memory(
             if !missing.is_empty() {
                 failed.push(format!(
                     "其他：压缩后改动了必须原样保留的线索/物品/时间线内容（{}），未保存",
-                    missing.iter().take(2).cloned().collect::<Vec<_>>().join("；")
+                    missing
+                        .iter()
+                        .take(2)
+                        .cloned()
+                        .collect::<Vec<_>>()
+                        .join("；")
                 ));
                 continue;
             }
@@ -1940,7 +2143,10 @@ pub fn novel_compress_memory(
                 .filter(|nm| !state_heading_has(&new_txt, nm))
                 .collect();
             if !missing.is_empty() {
-                failed.push(format!("人物状态：压缩后丢了必须保留的人物块（{}），未保存", missing.join("、")));
+                failed.push(format!(
+                    "人物状态：压缩后丢了必须保留的人物块（{}），未保存",
+                    missing.join("、")
+                ));
                 continue;
             }
         }
@@ -1951,7 +2157,12 @@ pub fn novel_compress_memory(
         match _write(&p, &format!("{}\n", new_txt)) {
             Ok(_) => {
                 okn += 1;
-                notes.push(format!("{}：{}→{} 字", card, old_show.chars().count(), new_txt.trim().chars().count()));
+                notes.push(format!(
+                    "{}：{}→{} 字",
+                    card,
+                    old_show.chars().count(),
+                    new_txt.trim().chars().count()
+                ));
             }
             Err(e) => failed.push(format!("{}：写盘失败（{}）", card, e)),
         }
@@ -1963,7 +2174,16 @@ pub fn novel_compress_memory(
         "压缩记忆：一张都没改".to_string()
     };
     if !failed.is_empty() {
-        msg.push_str(&format!("；{} 张没动（{}）", failed.len(), failed.iter().take(3).cloned().collect::<Vec<_>>().join("；")));
+        msg.push_str(&format!(
+            "；{} 张没动（{}）",
+            failed.len(),
+            failed
+                .iter()
+                .take(3)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join("；")
+        ));
     }
     (okn > 0, msg)
 }
@@ -1978,7 +2198,10 @@ mod revise_tests {
 
     #[test]
     fn problems_hard_first_then_fact() {
-        let hard = vec![hard_item("甲必须发生", "没写"), hard_item("乙必须发生", "写得不够")];
+        let hard = vec![
+            hard_item("甲必须发生", "没写"),
+            hard_item("乙必须发生", "写得不够"),
+        ];
         let p = novel_revise_problems(&hard, true, "双胞胎叫错");
         assert_eq!(p.len(), 3);
         assert_eq!(p[0]["src"].as_str(), Some("硬缺口"));

@@ -19,8 +19,10 @@ pub fn is_generic(name: &str) -> bool {
     if chars.len() >= 3 && DEIXIS.contains(chars[0]) {
         let rest: String = chars[1..].iter().collect();
         let rest_after: String = chars[2..].iter().collect();
-        if generic().contains(rest.as_str()) || generic().contains(rest_after.as_str())
-            || kin().contains(rest.as_str()) || kin().contains(rest_after.as_str())
+        if generic().contains(rest.as_str())
+            || generic().contains(rest_after.as_str())
+            || kin().contains(rest.as_str())
+            || kin().contains(rest_after.as_str())
         {
             return true;
         }
@@ -39,12 +41,18 @@ pub fn kin_notes(cast: &Value, text: &str) -> Vec<String> {
     for p in people(cast) {
         let mut terms: Vec<String> = vec![s(p, "name")];
         terms.extend(str_arr(p, "aliases"));
-        let kin_terms: Vec<String> = terms.into_iter().filter(|t| !t.is_empty() && is_kin(t)).collect();
+        let kin_terms: Vec<String> = terms
+            .into_iter()
+            .filter(|t| !t.is_empty() && is_kin(t))
+            .collect();
         if kin_terms.is_empty() {
             continue;
         }
         let hits: i64 = if !text.is_empty() {
-            kin_terms.iter().map(|t| text.matches(t.as_str()).count() as i64).sum()
+            kin_terms
+                .iter()
+                .map(|t| text.matches(t.as_str()).count() as i64)
+                .sum()
         } else {
             i64_of(p, "hits")
         };
@@ -57,4 +65,3 @@ pub fn kin_notes(cast: &Value, text: &str) -> Vec<String> {
     }
     notes
 }
-

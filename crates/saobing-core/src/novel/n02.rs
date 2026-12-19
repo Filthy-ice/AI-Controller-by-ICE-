@@ -4,9 +4,9 @@
 use super::*;
 use crate::cast as cast_mod;
 use crate::style as style_mod;
-use serde_json::{json, Value};
-use std::collections::{BTreeMap, HashMap, HashSet};
 use regex::Regex;
+use serde_json::{Value, json};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
@@ -133,7 +133,11 @@ pub fn novel_plan_task_gap(name: &str, plan_txt: Option<&str>) -> (Vec<u64>, Vec
     let p = novel_plan(name);
     let txt: String = match plan_txt {
         Some(t) => t.to_string(),
-        None => p.get("plan").and_then(Value::as_str).unwrap_or("").to_string(),
+        None => p
+            .get("plan")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string(),
     };
     if txt.trim().is_empty() {
         return (Vec::new(), Vec::new());
@@ -202,11 +206,7 @@ pub fn novel_plan_gap_warn(name: &str, plan_txt: Option<&str>) -> String {
             .map(|x| x.to_string())
             .collect::<Vec<_>>()
             .join("、");
-        if xs.len() > 8 {
-            format!("{}…", s)
-        } else {
-            s
-        }
+        if xs.len() > 8 { format!("{}…", s) } else { s }
     }
 
     let mut parts: Vec<String> = Vec::new();
@@ -240,7 +240,9 @@ pub fn novel_plan_gap_warn(name: &str, plan_txt: Option<&str>) -> String {
 pub fn novel_plan(name: &str) -> Value {
     let txt = novel_outline_read(name);
     let m = Regex::new(r"总章数[:：]\s*(\d+)").unwrap().captures(&txt);
-    let e = Regex::new(r"(?m)^\s*结局[:：]\s*(.+)$").unwrap().captures(&txt);
+    let e = Regex::new(r"(?m)^\s*结局[:：]\s*(.+)$")
+        .unwrap()
+        .captures(&txt);
     let parts: Vec<&str> = Regex::new(r"(?m)^【章节计划】\s*$")
         .unwrap()
         .split(&txt)
@@ -333,7 +335,8 @@ pub const NOVEL_TASK_MOOD_CHARS: usize = 100;
 
 /// 情绪栏统一口径：按事件编号，每条写本场各人物「人物：起→终」。
 pub const NOVEL_MOOD_FORMAT_RULE: &str = "情绪按场编号、一场一条、编号跟事件一一对应；每条写这一场里各个人物的情绪变化，格式「人物：起始情绪→结束情绪」，多个人物用「；」隔开（例：1.周伯：平静→严肃；小陈：轻松→紧张 2.周伯：严肃→缓和；小陈：紧张→释然 3.…）；必须用「→」写出从什么过渡到什么，不能只写一个固定心情，也不要整章只写一条弧线；每条不超过 100 字";
-pub const NOVEL_MOOD_EXAMPLE: &str = "1.人物甲：平静→紧张；人物乙：轻松→担心 2.人物甲：紧张→缓和；人物乙：担心→安心 3.…";
+pub const NOVEL_MOOD_EXAMPLE: &str =
+    "1.人物甲：平静→紧张；人物乙：轻松→担心 2.人物甲：紧张→缓和；人物乙：担心→安心 3.…";
 // 「按原话拆」（GUI 按钮名，2026-11-05 他要的）：把他自己写好的那一行**原话**切成一场一场，
 // 模型只干一件事——给每场标个心情。程序一个字都不替他改，改字就等于改他的剧情。
 // 拆分模式下一场最长这么长（他的原话常比 30 字长）
@@ -345,7 +348,18 @@ pub const NOVEL_SPLIT_MIN_EVENTS: usize = 2;
 // regex crate 不支持前后瞻，改由 NOVEL_SPLIT_KWS + split_lookahead_kw 手写扫描。
 pub const NOVEL_SPLIT_SEPS: [&str; 2] = [r"[。！？；\n｜|]+", r"[，,、]+"];
 pub const NOVEL_SPLIT_KWS: [&str; 12] = [
-    "然后", "接着", "于是", "可是", "但是", "但", "最后", "没想到", "忽然", "突然", "这时", "转身",
+    "然后",
+    "接着",
+    "于是",
+    "可是",
+    "但是",
+    "但",
+    "最后",
+    "没想到",
+    "忽然",
+    "突然",
+    "这时",
+    "转身",
 ];
 
 /// 比字面用：去掉空白和标点，只留字。
@@ -397,7 +411,8 @@ pub fn novel_split_clauses(text: &str) -> Vec<String> {
         parts = vec![txt.clone()];
     }
     let trim_re =
-        Regex::new(r"^[\s，,。.、；;：:！!？?—－\-–~《》]+|[\s，,。.、；;：:！!？?—－\-–~]+$").unwrap();
+        Regex::new(r"^[\s，,。.、；;：:！!？?—－\-–~《》]+|[\s，,。.、；;：:！!？?—－\-–~]+$")
+            .unwrap();
     parts
         .iter()
         .map(|p| trim_re.replace_all(p, "").into_owned())
@@ -646,11 +661,7 @@ pub fn novel_mood_split(v: &str) -> (String, Vec<String>) {
         while moods.len() <= idx {
             moods.push(String::new());
         }
-        moods[idx] = m[2]
-            .trim()
-            .chars()
-            .take(NOVEL_TASK_MOOD_CHARS)
-            .collect();
+        moods[idx] = m[2].trim().chars().take(NOVEL_TASK_MOOD_CHARS).collect();
     }
     (String::new(), moods)
 }
@@ -667,10 +678,15 @@ pub fn novel_mood_join(mood: &str, moods: &[String]) -> String {
         return format!("情绪：{}", items.join(" "));
     }
     if !mood.is_empty() {
-        let txt = Regex::new(r"\s+").unwrap().replace_all(mood, "").into_owned();
+        let txt = Regex::new(r"\s+")
+            .unwrap()
+            .replace_all(mood, "")
+            .into_owned();
         return format!(
             "情绪：{}",
-            txt.chars().take(NOVEL_TASK_MOOD_CHARS * 3).collect::<String>()
+            txt.chars()
+                .take(NOVEL_TASK_MOOD_CHARS * 3)
+                .collect::<String>()
         );
     }
     String::new()
@@ -742,7 +758,12 @@ pub fn novel_task_line(
         parts.push(mk);
     }
     if !hook.is_empty() {
-        let h: String = ws.replace_all(hook, "").into_owned().chars().take(40).collect();
+        let h: String = ws
+            .replace_all(hook, "")
+            .into_owned()
+            .chars()
+            .take(40)
+            .collect();
         parts.push(format!("钩子：{}", h));
     }
     parts.join(NOVEL_TASK_SEP).trim().to_string()
@@ -943,7 +964,11 @@ pub fn novel_task_beats(t: &Value) -> Vec<Value> {
         .and_then(Value::as_array)
         .map(|a| {
             a.iter()
-                .map(|x| x.as_str().map(String::from).unwrap_or_else(|| x.to_string()))
+                .map(|x| {
+                    x.as_str()
+                        .map(String::from)
+                        .unwrap_or_else(|| x.to_string())
+                })
                 .collect()
         })
         .unwrap_or_default();
@@ -1004,7 +1029,11 @@ pub fn novel_task_ok(d: &Value) -> bool {
         .and_then(Value::as_array)
         .map(|a| {
             a.iter()
-                .map(|x| x.as_str().map(String::from).unwrap_or_else(|| x.to_string()))
+                .map(|x| {
+                    x.as_str()
+                        .map(String::from)
+                        .unwrap_or_else(|| x.to_string())
+                })
                 .collect()
         })
         .unwrap_or_default();
@@ -1015,7 +1044,11 @@ pub fn novel_task_ok(d: &Value) -> bool {
     if n < 2 {
         return false;
     }
-    let has_mood = !d.get("mood").and_then(Value::as_str).unwrap_or("").is_empty()
+    let has_mood = !d
+        .get("mood")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .is_empty()
         || d.get("moods")
             .and_then(Value::as_array)
             .map(|a| {
@@ -1023,7 +1056,11 @@ pub fn novel_task_ok(d: &Value) -> bool {
                     .any(|x| x.as_str().map(|s| !s.is_empty()).unwrap_or(false))
             })
             .unwrap_or(false);
-    let has_hook = !d.get("hook").and_then(Value::as_str).unwrap_or("").is_empty();
+    let has_hook = !d
+        .get("hook")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .is_empty();
     has_mood && has_hook
 }
 
@@ -1102,7 +1139,6 @@ pub fn novel_plan_title_only(plan_txt: &str, n: u64) -> String {
     }
 }
 
-
 #[cfg(test)]
 mod mood_transition_tests {
     use super::*;
@@ -1123,8 +1159,20 @@ mod mood_transition_tests {
         assert!(moods[0].contains("小陈：轻松→紧张"));
         assert!(moods[1].contains("小陈：紧张→从容"));
         assert!(moods[2].contains("小周：释然→坚定"));
-        let evs: Vec<String> = t["events"].as_array().unwrap().iter().map(|x| x.as_str().unwrap_or("").to_string()).collect();
-        let line = novel_task_line(6, "家宴定了", &evs, &t["moods"], t["hook"].as_str().unwrap_or(""), None);
+        let evs: Vec<String> = t["events"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|x| x.as_str().unwrap_or("").to_string())
+            .collect();
+        let line = novel_task_line(
+            6,
+            "家宴定了",
+            &evs,
+            &t["moods"],
+            t["hook"].as_str().unwrap_or(""),
+            None,
+        );
         assert!(line.contains("周伯：平静→严肃；小陈：轻松→紧张"));
         assert!(line.contains("小周：释然→坚定"));
     }

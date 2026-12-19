@@ -1,12 +1,12 @@
 //! ctx 实测跑分。逐档口径抄 `~/llama-ctx-probe.py`（括号里是它的行号），不自创：
 //! 爬阶梯→每档真发一条请求→过一档写一档档→测前腾显存、测后按原样恢复服务。
 
+use crate::Paths;
 use crate::gguf::GgufHeader;
 use crate::gpu;
 use crate::meta::{self, CtxPoint};
 use crate::srv::{self, Engine, StartSpec};
 use crate::store::{self, CtxProfile, FailPoint, RestoreTarget};
-use crate::Paths;
 use serde::{Deserialize, Serialize};
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
@@ -15,7 +15,9 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 /// 探活端口（probe:23）。跟正常服务端口分开，恢复时才知道哪个该留。
 pub const PROBE_PORT: u16 = 8099;
 /// 阶梯（probe:24）。
-pub const LADDER: [u64; 12] = [2048, 4096, 8192, 16384, 24576, 32768, 49152, 65536, 98304, 131072, 196608, 262144];
+pub const LADDER: [u64; 12] = [
+    2048, 4096, 8192, 16384, 24576, 32768, 49152, 65536, 98304, 131072, 196608, 262144,
+];
 /// 就绪等待上限（probe:25）。
 pub const READY_TIMEOUT: Duration = Duration::from_secs(150);
 /// 只读日志尾部，绝不整份读（probe:94）。
@@ -60,7 +62,12 @@ pub struct Bench<'a> {
 
 impl<'a> Bench<'a> {
     pub fn new(paths: &'a Paths) -> Bench<'a> {
-        Bench { paths, status_path: paths.cache().join("ctx-probe.status.json"), no_restore: false, allow_foreign: false }
+        Bench {
+            paths,
+            status_path: paths.cache().join("ctx-probe.status.json"),
+            no_restore: false,
+            allow_foreign: false,
+        }
     }
 
     fn say(&self, st: &mut Status, stage: &str, log: &Path) {
@@ -69,7 +76,11 @@ impl<'a> Bench<'a> {
         let _ = store::write_json(&self.status_path, st);
         let line = format!("{} {}", clock(), stage);
         println!("{line}");
-        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(log) {
+        if let Ok(mut f) = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(log)
+        {
             let _ = f.write_all(format!("{line}\n").as_bytes());
         }
     }
@@ -106,7 +117,11 @@ impl<'a> Bench<'a> {
             if let Ok((200, body)) = srv::http_get(port, "/v1/models", 3000) {
                 let has = serde_json::from_str::<serde_json::Value>(&body)
                     .ok()
-                    .and_then(|v| v.get("data").and_then(|d| d.as_array()).map(|a| !a.is_empty()))
+                    .and_then(|v| {
+                        v.get("data")
+                            .and_then(|d| d.as_array())
+                            .map(|a| !a.is_empty())
+                    })
                     .unwrap_or(false);
                 if has {
                     return (true, t0.elapsed().as_secs_f64());
@@ -132,27 +147,46 @@ impl<'a> Bench<'a> {
             log: log.to_string_lossy().into_owned(),
             ..Default::default()
         };
-        let stem = model.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+        let stem = model
+            .file_stem()
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_default();
 
         if !model.is_file() {
             st.done = true;
             st.error = "文件不存在".into();
             self.say(&mut st, &format!("文件不存在：{}", model.display()), &log);
-            return Report { rec: blank(&stem, model), status: st, exit: 1 };
+            return Report {
+                rec: blank(&stem, model),
+                status: st,
+                exit: 1,
+            };
         }
         let m = match GgufHeader::parse(model).map(|h| meta::Meta::from_header(&h)) {
             Ok(Some(m)) => m,
             Ok(None) => {
                 st.done = true;
                 st.error = "不是可识别的 GGUF".into();
-                self.say(&mut st, "不是可识别的 GGUF（头里没有 general.architecture）", &log);
-                return Report { rec: blank(&stem, model), status: st, exit: 1 };
+                self.say(
+                    &mut st,
+                    "不是可识别的 GGUF（头里没有 general.architecture）",
+                    &log,
+                );
+                return Report {
+                    rec: blank(&stem, model),
+                    status: st,
+                    exit: 1,
+                };
             }
             Err(e) => {
                 st.done = true;
                 st.error = "不是可识别的 GGUF".into();
                 self.say(&mut st, &format!("不是可识别的 GGUF：{e}"), &log);
-                return Report { rec: blank(&stem, model), status: st, exit: 1 };
+                return Report {
+                    rec: blank(&stem, model),
+                    status: st,
+                    exit: 1,
+                };
             }
         };
         let size = std::fs::metadata(model).map(|f| f.len()).unwrap_or(0);
@@ -163,7 +197,11 @@ impl<'a> Bench<'a> {
             &format!(
                 "准备实测 {stem}（权重 {:.2} GiB，训练 ctx {}）",
                 size as f64 / 1024f64.powi(3),
-                if train == 0 { "?".to_string() } else { train.to_string() }
+                if train == 0 {
+                    "?".to_string()
+                } else {
+                    train.to_string()
+                }
             ),
             &log,
         );
@@ -173,8 +211,16 @@ impl<'a> Bench<'a> {
         let prev: Vec<RestoreTarget> = state.servers.values().map(RestoreTarget::from).collect();
         st.was_running = prev.clone();
         if !prev.is_empty() {
-            let list = prev.iter().map(|p| format!(":{}", p.port)).collect::<Vec<_>>().join(", ");
-            self.say(&mut st, &format!("先停掉 {} 个正在跑的服务腾显存：{list}", prev.len()), &log);
+            let list = prev
+                .iter()
+                .map(|p| format!(":{}", p.port))
+                .collect::<Vec<_>>()
+                .join(", ");
+            self.say(
+                &mut st,
+                &format!("先停掉 {} 个正在跑的服务腾显存：{list}", prev.len()),
+                &log,
+            );
             self.stop_all();
         }
 
@@ -197,14 +243,20 @@ impl<'a> Bench<'a> {
                 .map(|t| format!("{} MiB（pid {} {}）", t.mib, t.pid, t.name))
                 .collect::<Vec<_>>()
                 .join("、");
-            rec.note = format!("显存里还有别人的进程：{list}。先停掉再测，否则上限偏低；确认要照测就加 --allow-foreign。");
+            rec.note = format!(
+                "显存里还有别人的进程：{list}。先停掉再测，否则上限偏低；确认要照测就加 --allow-foreign。"
+            );
             st.done = true;
             st.error = "显存被占用".into();
             self.say(&mut st, &rec.note, &log);
             // 拒测不写档案：这是当时的机器状态，不是这个模型的属性，写进去会盖掉上一次的真实测。
             self.restore(&prev, &mut st, &log, cancel);
             self.stop_probe();
-            return Report { rec, status: st, exit: 5 };
+            return Report {
+                rec,
+                status: st,
+                exit: 5,
+            };
         }
 
         // 探不到显卡（nvidia-smi 缺失/驱动异常）时不能把 0 当总显存，更不能用 0 覆盖旧档案
@@ -215,7 +267,11 @@ impl<'a> Bench<'a> {
             self.say(&mut st, &rec.note, &log);
             self.restore(&prev, &mut st, &log, cancel);
             self.stop_probe();
-            return Report { rec, status: st, exit: 4 };
+            return Report {
+                rec,
+                status: st,
+                exit: 4,
+            };
         }
 
         // 权重 + 固定开销就已超总显存：一档都不用试（probe:160-166）
@@ -231,10 +287,18 @@ impl<'a> Bench<'a> {
             let _ = store::profile_set(&self.paths.ctx_profiles(), &stem, &rec);
             self.restore(&prev, &mut st, &log, cancel);
             self.stop_probe();
-            return Report { rec, status: st, exit: 2 };
+            return Report {
+                rec,
+                status: st,
+                exit: 2,
+            };
         }
 
-        let ladder: Vec<u64> = LADDER.iter().copied().filter(|c| train == 0 || *c <= train).collect();
+        let ladder: Vec<u64> = LADDER
+            .iter()
+            .copied()
+            .filter(|c| train == 0 || *c <= train)
+            .collect();
         let mut cancelled = false;
         for (i, ctx) in ladder.iter().enumerate() {
             self.stop_all();
@@ -255,7 +319,11 @@ impl<'a> Bench<'a> {
             let spent = now().saturating_sub(st.started);
             self.say(
                 &mut st,
-                &format!("第 {}/{} 档：ctx {ctx} 启动中（已用 {spent} 秒）", i + 1, ladder.len()),
+                &format!(
+                    "第 {}/{} 档：ctx {ctx} 启动中（已用 {spent} 秒）",
+                    i + 1,
+                    ladder.len()
+                ),
                 &log,
             );
             let mut spec = StartSpec::new(model.to_path_buf(), PROBE_PORT, *ctx, srv::NGL_ALL);
@@ -267,7 +335,10 @@ impl<'a> Bench<'a> {
             let started = match srv::start(self.paths, &spec) {
                 Ok(s) => s,
                 Err(e) => {
-                    let f = FailPoint { ctx: *ctx, why: e.clone() };
+                    let f = FailPoint {
+                        ctx: *ctx,
+                        why: e.clone(),
+                    };
                     rec.fail.push(f.clone());
                     st.fail.push(f);
                     self.say(&mut st, &format!("ctx {ctx} 启动被拒：{e}"), &log);
@@ -291,15 +362,26 @@ impl<'a> Bench<'a> {
                 } else {
                     format!("模型加载失败：{err}")
                 };
-                let f = FailPoint { ctx: *ctx, why: why.clone() };
+                let f = FailPoint {
+                    ctx: *ctx,
+                    why: why.clone(),
+                };
                 rec.fail.push(f.clone());
                 st.fail.push(f);
-                self.say(&mut st, &format!("ctx {ctx} 未就绪（{secs:.0} 秒）→ {why}"), &log);
+                self.say(
+                    &mut st,
+                    &format!("ctx {ctx} 未就绪（{secs:.0} 秒）→ {why}"),
+                    &log,
+                );
                 self.stop_all();
                 break;
             }
             let vram = srv::process_vram_mib(started.record.pid);
-            self.say(&mut st, &format!("ctx {ctx} 已就绪（{secs:.0} 秒，{vram} MiB），试发一条请求"), &log);
+            self.say(
+                &mut st,
+                &format!("ctx {ctx} 已就绪（{secs:.0} 秒，{vram} MiB），试发一条请求"),
+                &log,
+            );
             match ask(PROBE_PORT, &stem) {
                 Ok(out) => {
                     let left = gpu::probe().gpus.first().map(|g| g.free_mib()).unwrap_or(0);
@@ -326,14 +408,18 @@ impl<'a> Bench<'a> {
                     // 过一档写一档：中途崩了前面的结果还在（probe:212）
                     let _ = store::profile_set(&self.paths.ctx_profiles(), &stem, &rec);
                     if left < 1024 {
-                        rec.note = format!("ctx {ctx} 时剩余显存不足 1 GiB（ComfyUI 还要用），停止上探");
+                        rec.note =
+                            format!("ctx {ctx} 时剩余显存不足 1 GiB（ComfyUI 还要用），停止上探");
                         self.say(&mut st, &rec.note, &log);
                         break;
                     }
                 }
                 Err(e) => {
                     let why = format!("推理失败：{e}");
-                    let f = FailPoint { ctx: *ctx, why: why.clone() };
+                    let f = FailPoint {
+                        ctx: *ctx,
+                        why: why.clone(),
+                    };
                     rec.fail.push(f.clone());
                     st.fail.push(f);
                     self.say(&mut st, &format!("ctx {ctx} 就绪但{why}"), &log);
@@ -375,20 +461,44 @@ impl<'a> Bench<'a> {
         if cancelled {
             self.say(&mut st, &rec.note, &log);
         } else {
-            self.say(&mut st, &format!("实测完成：最大 ctx {}，推荐 ctx {}", cn(rec.max), cn(rec.rec)), &log);
+            self.say(
+                &mut st,
+                &format!(
+                    "实测完成：最大 ctx {}，推荐 ctx {}",
+                    cn(rec.max),
+                    cn(rec.rec)
+                ),
+                &log,
+            );
         }
         self.restore(&prev, &mut st, &log, cancel);
         let left = gpu::probe().gpus.first().map(|g| g.free_mib()).unwrap_or(0);
-        let residue: Vec<String> = store::load_state(&self.paths.state()).0.servers.keys().cloned().collect();
+        let residue: Vec<String> = store::load_state(&self.paths.state())
+            .0
+            .servers
+            .keys()
+            .cloned()
+            .collect();
         st.done = true;
         self.say(
             &mut st,
-            &format!("收尾：空闲显存 {left} MiB，残留服务 {}", if residue.is_empty() { "无".to_string() } else { residue.join(",") }),
+            &format!(
+                "收尾：空闲显存 {left} MiB，残留服务 {}",
+                if residue.is_empty() {
+                    "无".to_string()
+                } else {
+                    residue.join(",")
+                }
+            ),
             &log,
         );
         self.stop_probe();
         let exit = if st.ok { 0 } else { 3 };
-        Report { rec, status: st, exit }
+        Report {
+            rec,
+            status: st,
+            exit,
+        }
     }
 
     fn log_of_probe(&self) -> PathBuf {
@@ -398,14 +508,26 @@ impl<'a> Bench<'a> {
     /// 测完把原服务按原样起回去，一个都不漏（probe:112-126）。
     /// `ngl` 为 0 时按旧版一样抬成 99（`int(s.get("ngl") or 99)`）：编码器的档案会被起回显卡，
     /// 这是旧版既有行为，先保持一致，别在这里顺手改。
-    fn restore(&self, prev: &[RestoreTarget], st: &mut Status, log: &Path, cancel: &dyn Fn() -> bool) {
+    fn restore(
+        &self,
+        prev: &[RestoreTarget],
+        st: &mut Status,
+        log: &Path,
+        cancel: &dyn Fn() -> bool,
+    ) {
         if self.no_restore || prev.is_empty() {
             return;
         }
         for t in prev {
             let mut spec = StartSpec::new(
-                t.path.clone(), t.port, t.ctx,
-                if t.ngl == 0 { srv::NGL_ALL } else { t.ngl as i64 },
+                t.path.clone(),
+                t.port,
+                t.ctx,
+                if t.ngl == 0 {
+                    srv::NGL_ALL
+                } else {
+                    t.ngl as i64
+                },
             );
             spec.cache = Some(t.cache.clone());
             spec.engine = Some(Engine::parse(&t.engine).key().into());
@@ -415,14 +537,28 @@ impl<'a> Bench<'a> {
                     let (ready, _) = self.wait_ready(t.port, cancel);
                     self.say(
                         st,
-                        &format!("恢复测试前在跑的服务 :{} → {}", t.port, if ready { "已就绪" } else { "已启动，但还没就绪" }),
+                        &format!(
+                            "恢复测试前在跑的服务 :{} → {}",
+                            t.port,
+                            if ready {
+                                "已就绪"
+                            } else {
+                                "已启动，但还没就绪"
+                            }
+                        ),
                         log,
                     );
-                    st.restored.push(serde_json::json!({"port": t.port, "ok": true}));
+                    st.restored
+                        .push(serde_json::json!({"port": t.port, "ok": true}));
                 }
                 Err(e) => {
-                    self.say(st, &format!("恢复测试前在跑的服务 :{} 失败：{e}", t.port), log);
-                    st.restored.push(serde_json::json!({"port": t.port, "ok": false, "msg": e}));
+                    self.say(
+                        st,
+                        &format!("恢复测试前在跑的服务 :{} 失败：{e}", t.port),
+                        log,
+                    );
+                    st.restored
+                        .push(serde_json::json!({"port": t.port, "ok": false, "msg": e}));
                 }
             }
         }
@@ -432,7 +568,10 @@ impl<'a> Bench<'a> {
 fn blank(stem: &str, model: &Path) -> CtxProfile {
     CtxProfile {
         key: stem.to_string(),
-        file: model.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default(),
+        file: model
+            .file_name()
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_default(),
         train_ctx: 0,
         size_gib: 0.0,
         ok: Vec::new(),
@@ -462,10 +601,9 @@ pub fn ask(port: u16, model: &str) -> Result<String, String> {
     if status != 200 {
         return Err(format!("HTTP {status} {}", clip(text.trim(), 120)));
     }
-    let v: serde_json::Value =
-        serde_json::from_str(&text).map_err(|e| format!("回的 JSON 读不懂：{e} {}", clip(text.trim(), 120)))?;
-    Ok(v
-        .get("choices")
+    let v: serde_json::Value = serde_json::from_str(&text)
+        .map_err(|e| format!("回的 JSON 读不懂：{e} {}", clip(text.trim(), 120)))?;
+    Ok(v.get("choices")
         .and_then(|c| c.get(0))
         .and_then(|c| c.get("message"))
         .and_then(|m| m.get("content"))
@@ -511,11 +649,18 @@ fn clip(s: &str, n: usize) -> String {
 }
 
 fn cn(v: u64) -> String {
-    if v == 0 { "无".to_string() } else { v.to_string() }
+    if v == 0 {
+        "无".to_string()
+    } else {
+        v.to_string()
+    }
 }
 
 pub(crate) fn now() -> u64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or_default()
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or_default()
 }
 
 /// 秒 → civil 日期（Howard Hinnant 的 days_from_civil 逆运算，不拉时区库）。

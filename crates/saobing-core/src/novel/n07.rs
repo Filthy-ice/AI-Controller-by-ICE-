@@ -2,9 +2,9 @@
 use super::*;
 use crate::cast as cast_mod;
 use crate::style as style_mod;
-use serde_json::{json, Value};
-use std::collections::{BTreeMap, HashMap, HashSet};
 use regex::Regex;
+use serde_json::{Value, json};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::time::Instant;
@@ -33,9 +33,6 @@ pub const NOVEL_MATERIAL_FEED_MAX: usize = 60000;
 
 // ---------------------------------------------------------------- 文本小工具
 
-
-
-
 /// 旧版 `re.split(r"(?<=[…])", s)`：在每个分隔字之后断开、分隔字留在前一段。
 
 fn placeholder_re() -> &'static Regex {
@@ -45,7 +42,9 @@ fn placeholder_re() -> &'static Regex {
 
 fn ad_title_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"(?i)(www\.|\.com|\.net|下载自|Download|搜书吧|搜索吧|域名)").unwrap())
+    RE.get_or_init(|| {
+        Regex::new(r"(?i)(www\.|\.com|\.net|下载自|Download|搜书吧|搜索吧|域名)").unwrap()
+    })
 }
 
 fn chapter_no_re() -> &'static Regex {
@@ -76,7 +75,12 @@ fn sha1_hex8(data: &[u8]) -> String {
         for chunk in msg.chunks(64) {
             let mut w = [0u32; 80];
             for i in 0..16 {
-                w[i] = u32::from_be_bytes([chunk[i * 4], chunk[i * 4 + 1], chunk[i * 4 + 2], chunk[i * 4 + 3]]);
+                w[i] = u32::from_be_bytes([
+                    chunk[i * 4],
+                    chunk[i * 4 + 1],
+                    chunk[i * 4 + 2],
+                    chunk[i * 4 + 3],
+                ]);
             }
             for i in 16..80 {
                 w[i] = (w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16]).rotate_left(1);
@@ -113,9 +117,12 @@ fn sha1_hex8(data: &[u8]) -> String {
         }
         out
     }
-    sha1(data).iter().take(4).map(|b| format!("{:02x}", b)).collect()
+    sha1(data)
+        .iter()
+        .take(4)
+        .map(|b| format!("{:02x}", b))
+        .collect()
 }
-
 
 // ---------------------------------------------------------------- 7424
 
@@ -213,12 +220,18 @@ pub fn novel_audit_residue(name: &str, next_no: Option<u64>) -> String {
         let stamp = stamp();
         let re = chapter_no_re();
         let mut names: Vec<String> = std::fs::read_dir(&sbd)
-            .map(|rd| rd.filter_map(|e| e.ok()).map(|e| e.file_name().to_string_lossy().into_owned()).collect())
+            .map(|rd| {
+                rd.filter_map(|e| e.ok())
+                    .map(|e| e.file_name().to_string_lossy().into_owned())
+                    .collect()
+            })
             .unwrap_or_default();
         names.sort();
         for fn_ in names {
             let Some(c) = re.captures(&fn_) else { continue };
-            let Some(k) = c.get(1).and_then(|m| m.as_str().parse::<u64>().ok()) else { continue };
+            let Some(k) = c.get(1).and_then(|m| m.as_str().parse::<u64>().ok()) else {
+                continue;
+            };
             if !gone.contains(&k) {
                 continue;
             }
@@ -242,7 +255,11 @@ pub fn novel_audit_residue(name: &str, next_no: Option<u64>) -> String {
     if proot.is_dir() {
         let re_full = Regex::new(r"^第\s*(\d+)\s*章$").unwrap();
         let mut names: Vec<String> = std::fs::read_dir(&proot)
-            .map(|rd| rd.filter_map(|e| e.ok()).map(|e| e.file_name().to_string_lossy().into_owned()).collect())
+            .map(|rd| {
+                rd.filter_map(|e| e.ok())
+                    .map(|e| e.file_name().to_string_lossy().into_owned())
+                    .collect()
+            })
             .unwrap_or_default();
         names.sort();
         for fn_ in names {
@@ -250,7 +267,10 @@ pub fn novel_audit_residue(name: &str, next_no: Option<u64>) -> String {
                 if let Some(k) = c.get(1).and_then(|m| m.as_str().parse::<u64>().ok()) {
                     if gone.contains(&k) {
                         let _ = std::fs::remove_dir_all(proot.join(&fn_));
-                        done.push(format!("第{}章动笔前快照清掉", c.get(1).map(|m| m.as_str()).unwrap_or("")));
+                        done.push(format!(
+                            "第{}章动笔前快照清掉",
+                            c.get(1).map(|m| m.as_str()).unwrap_or("")
+                        ));
                     }
                 }
             }
@@ -273,7 +293,11 @@ pub fn novel_audit_residue(name: &str, next_no: Option<u64>) -> String {
         } else if !p.is_file() {
             continue;
         }
-        let txt = if is_outline { novel_outline_read_at(&d) } else { _read(&p) };
+        let txt = if is_outline {
+            novel_outline_read_at(&d)
+        } else {
+            _read(&p)
+        };
         if !re_ch.is_match(&txt) {
             continue;
         }
@@ -310,7 +334,10 @@ pub fn novel_audit_residue(name: &str, next_no: Option<u64>) -> String {
             for i in 0..blocks.len() {
                 let b = blocks[i].clone();
                 if b.trim().starts_with("##") && !b.contains("- 状态") {
-                    blocks[i] = format!("{}\n- 状态：（这一章删了，等下一趟写章重算）", b.trim_end_matches('\n'));
+                    blocks[i] = format!(
+                        "{}\n- 状态：（这一章删了，等下一趟写章重算）",
+                        b.trim_end_matches('\n')
+                    );
                 }
             }
             new = blocks.join("\n\n");
@@ -355,8 +382,9 @@ pub fn _novel_rollback_chapter_raw(name: &str, path: &Path) -> (bool, String) {
         None => {
             return (
                 false,
-                "文件名里没有章号（得是 第008章·xxx.md 这种），程序不知道要回退第几章的记忆".to_string(),
-            )
+                "文件名里没有章号（得是 第008章·xxx.md 这种），程序不知道要回退第几章的记忆"
+                    .to_string(),
+            );
         }
     };
     let d = _novel_dir(name);
@@ -404,7 +432,10 @@ pub fn _novel_rollback_chapter_raw(name: &str, path: &Path) -> (bool, String) {
             k += 1;
         }
         if std::fs::rename(&sbp, &dst).is_ok() {
-            push_msg(format!("分镜关联文件挪进了 回收站/{}", file_name_of(&dst)), &mut cast_msg);
+            push_msg(
+                format!("分镜关联文件挪进了 回收站/{}", file_name_of(&dst)),
+                &mut cast_msg,
+            );
         }
     }
     // 伏笔清单跟着退。
@@ -446,7 +477,10 @@ pub fn _novel_rollback_chapter_raw(name: &str, path: &Path) -> (bool, String) {
             }
             touch = true;
         }
-        let done_no = meta.get("foreshadow_done").and_then(|v| v.as_u64()).unwrap_or(0);
+        let done_no = meta
+            .get("foreshadow_done")
+            .and_then(|v| v.as_u64())
+            .unwrap_or(0);
         if done_no >= n {
             if let Some(obj) = meta.as_object_mut() {
                 obj.insert("foreshadow_done".to_string(), json!(n - 1));
@@ -470,7 +504,10 @@ pub fn _novel_rollback_chapter_raw(name: &str, path: &Path) -> (bool, String) {
         }
         let _ = std::fs::create_dir_all(&trash);
         if std::fs::copy(path, &dst).is_ok() {
-            push_msg(format!("正文留底 回收站/{}", file_name_of(&dst)), &mut cast_msg);
+            push_msg(
+                format!("正文留底 回收站/{}", file_name_of(&dst)),
+                &mut cast_msg,
+            );
         }
     }
     let pruned = _prune_stale_prewrite(name, n);
@@ -478,12 +515,20 @@ pub fn _novel_rollback_chapter_raw(name: &str, path: &Path) -> (bool, String) {
         let pm = format!(
             "清掉比第 {} 章大、正文已不在的动笔前快照：{}",
             n,
-            pruned.iter().map(|k| format!("第{:03}章", k)).collect::<Vec<_>>().join("、")
+            pruned
+                .iter()
+                .map(|k| format!("第{:03}章", k))
+                .collect::<Vec<_>>()
+                .join("、")
         );
         push_msg(pm, &mut cast_msg);
     }
     if snap_n > 0 {
-        let cast_part = if cast_msg.is_empty() { String::new() } else { format!("{}；", cast_msg) };
+        let cast_part = if cast_msg.is_empty() {
+            String::new()
+        } else {
+            format!("{}；", cast_msg)
+        };
         return (
             true,
             format!(
@@ -526,7 +571,11 @@ pub fn _novel_rollback_chapter_raw(name: &str, path: &Path) -> (bool, String) {
                 continue;
             }
             let lines: Vec<&str> = block.split('\n').collect();
-            let left: Vec<&str> = lines.iter().copied().filter(|ln| !pred.is_match(ln)).collect();
+            let left: Vec<&str> = lines
+                .iter()
+                .copied()
+                .filter(|ln| !pred.is_match(ln))
+                .collect();
             if left.len() != lines.len() {
                 cur = cur.replace(&block, &left.join("\n"));
                 hits.push(format!("「{}」少 {} 行", key, lines.len() - left.len()));
@@ -551,7 +600,8 @@ pub fn _novel_rollback_chapter_raw(name: &str, path: &Path) -> (bool, String) {
                     continue;
                 }
                 let bits = split_after_chars(ln, "。！？，,；;");
-                let keep: Vec<String> = bits.iter().filter(|b| !re_n.is_match(b)).cloned().collect();
+                let keep: Vec<String> =
+                    bits.iter().filter(|b| !re_n.is_match(b)).cloned().collect();
                 drop_n += bits.len() - keep.len();
                 out.push(keep.concat());
             }
@@ -561,7 +611,10 @@ pub fn _novel_rollback_chapter_raw(name: &str, path: &Path) -> (bool, String) {
                 let out_chars = new_txt.chars().filter(|c| !c.is_whitespace()).count();
                 olds.insert("前情摘要", ptxt.clone());
                 news.insert("前情摘要", new_txt);
-                done.push(format!("前情摘要删掉 {} 小句（{} 字 → {} 字）", drop_n, now_chars, out_chars));
+                done.push(format!(
+                    "前情摘要删掉 {} 小句（{} 字 → {} 字）",
+                    drop_n, now_chars, out_chars
+                ));
             }
         }
     }
@@ -591,20 +644,32 @@ pub fn _novel_rollback_chapter_raw(name: &str, path: &Path) -> (bool, String) {
             bak = bak_dir.join(format!("{}.{}-{}.md", c, ts, k));
             k += 1;
         }
-        let _ = _write(&bak, &format!("{}\n", olds.get(c).cloned().unwrap_or_default()));
+        let _ = _write(
+            &bak,
+            &format!("{}\n", olds.get(c).cloned().unwrap_or_default()),
+        );
         if c == "大纲" {
             let _ = novel_outline_write_at(&d, &news.get(c).cloned().unwrap_or_default());
         } else {
-            let _ = _write(&d.join(format!("{}.md", c)), &format!("{}\n", news.get(c).cloned().unwrap_or_default()));
+            let _ = _write(
+                &d.join(format!("{}.md", c)),
+                &format!("{}\n", news.get(c).cloned().unwrap_or_default()),
+            );
         }
     }
-    let left: Vec<Option<i64>> = novel_chapters(name).iter().map(|x| novel_chapter_no(x)).collect();
+    let left: Vec<Option<i64>> = novel_chapters(name)
+        .iter()
+        .map(|x| novel_chapter_no(x))
+        .collect();
     let after: Vec<i64> = left
         .iter()
         .filter_map(|x| *x)
         .filter(|x| *x > n as i64)
         .collect();
-    act_log("小说工坊", &format!("《{}》删第 {} 章，记忆回退：{}", name, n, done.join("；")));
+    act_log(
+        "小说工坊",
+        &format!("《{}》删第 {} 章，记忆回退：{}", name, n, done.join("；")),
+    );
     let after_part = if after.is_empty() {
         String::new()
     } else {
@@ -615,7 +680,10 @@ pub fn _novel_rollback_chapter_raw(name: &str, path: &Path) -> (bool, String) {
             after.len()
         )
     };
-    let not_touch = if ["大纲", "故事线", "前情摘要"].iter().any(|x| news.contains_key(*x)) {
+    let not_touch = if ["大纲", "故事线", "前情摘要"]
+        .iter()
+        .any(|x| news.contains_key(*x))
+    {
         "（人物状态和设定卡没动，那两张不按章号记事，要清它们就选中点「让模型改…」）"
     } else {
         ""
@@ -655,7 +723,10 @@ pub fn novel_give_real_names(
                 continue;
             }
         }
-        let stem = p.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+        let stem = p
+            .file_stem()
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_default();
         let cur = match stem.split_once('·') {
             Some((_, b)) => b.to_string(),
             None => String::new(),
@@ -680,11 +751,18 @@ pub fn novel_give_real_names(
         }
         // 分镜关联文件跟着章节改名。
         if let Some(sbp) = _novel_storyboard_find(name, i as i64) {
-            let _ = std::fs::rename(&sbp, _novel_storyboard_dir(name).join(format!("第{:03}章·{}.md", i, ti)));
+            let _ = std::fs::rename(
+                &sbp,
+                _novel_storyboard_dir(name).join(format!("第{:03}章·{}.md", i, ti)),
+            );
         }
         let cp = d.join(CKPT_FILE);
         let ck_raw = _read(&cp);
-        if let Ok(mut ck) = serde_json::from_str::<Value>(if ck_raw.is_empty() { "{}" } else { ck_raw.as_str() }) {
+        if let Ok(mut ck) = serde_json::from_str::<Value>(if ck_raw.is_empty() {
+            "{}"
+        } else {
+            ck_raw.as_str()
+        }) {
             let p_str = p.to_string_lossy().into_owned();
             let np_str = np.to_string_lossy().into_owned();
             if ck.get("chapter").and_then(|v| v.as_str()) == Some(p_str.as_str()) {
@@ -699,7 +777,9 @@ pub fn novel_give_real_names(
         if !sec.is_empty() {
             let re = Regex::new(&format!(r"(?m)^第\s*{}\s*章：.*$", i)).unwrap();
             let repl = format!("第{}章：{}", i, ti);
-            let new_sec = re.replacen(&sec, 1, |_: &regex::Captures| repl.clone()).into_owned();
+            let new_sec = re
+                .replacen(&sec, 1, |_: &regex::Captures| repl.clone())
+                .into_owned();
             let _ = novel_outline_write_at(&d, &txt.replace(&sec, &new_sec));
         }
         fixed.push((i, ti));
@@ -778,7 +858,12 @@ pub fn novel_import_summaries(
         ));
         let max_tokens = MAX_OUT.min(budget(70 * items.len() as u64));
         let r = match chat_semantic_auto(&prompt, SYS_PROMPT, max_tokens, 0.2) {
-            Ok(r) => SumRes { text: r.text, think_only: r.think_only, finish: r.finish, tokens: r.tokens },
+            Ok(r) => SumRes {
+                text: r.text,
+                think_only: r.think_only,
+                finish: r.finish,
+                tokens: r.tokens,
+            },
             Err(e) => SumRes {
                 text: String::new(),
                 think_only: true,
@@ -789,7 +874,11 @@ pub fn novel_import_summaries(
         out[k] = Some(r);
         let dn = out.iter().filter(|x| x.is_some()).count();
         progress(
-            &format!("正在让模型给每一章写一行摘要：{} / {} 批…", dn, batches.len()),
+            &format!(
+                "正在让模型给每一章写一行摘要：{} / {} 批…",
+                dn,
+                batches.len()
+            ),
             0.6 + 0.3 * dn as f64 / batches.len().max(1) as f64,
         );
     }
@@ -815,12 +904,19 @@ pub fn novel_import_summaries(
         }
         let nos_set: HashSet<usize> = nos.iter().copied().collect();
         let got = novel_sum_parse(&r.text, &nos_set);
-        let miss: Vec<usize> = nos.iter().copied().filter(|n| !got.contains_key(n)).collect();
+        let miss: Vec<usize> = nos
+            .iter()
+            .copied()
+            .filter(|n| !got.contains_key(n))
+            .collect();
         if !miss.is_empty() {
             bad.push(format!(
                 "{}漏了第 {} 章",
                 rng,
-                miss.iter().map(|x| x.to_string()).collect::<Vec<_>>().join("、")
+                miss.iter()
+                    .map(|x| x.to_string())
+                    .collect::<Vec<_>>()
+                    .join("、")
             ));
         }
         if r.finish == "length" {
@@ -838,7 +934,11 @@ pub fn novel_import_summaries(
         };
         novel_outline_mark_written(name, *n as i64, &title, sm);
     }
-    let nline = if rows.is_empty() { 0 } else { plot_refresh_happened(name) };
+    let nline = if rows.is_empty() {
+        0
+    } else {
+        plot_refresh_happened(name)
+    };
     let named: Vec<(usize, String)> = if rows.is_empty() {
         Vec::new()
     } else {
@@ -850,14 +950,21 @@ pub fn novel_import_summaries(
         rows.len(),
         batches.len(),
         secs,
-        if npath > 1 { format!(" / {} 路并行", npath) } else { String::new() },
+        if npath > 1 {
+            format!(" / {} 路并行", npath)
+        } else {
+            String::new()
+        },
         if nline != 0 {
             format!("，故事线的「已发生」已换成 {} 行逐章摘要", nline)
         } else {
             String::new()
         },
         if !named.is_empty() {
-            format!("，{} 章的「第N段」换成了模型起的真章名（文件名和目录一起改）", named.len())
+            format!(
+                "，{} 章的「第N段」换成了模型起的真章名（文件名和目录一起改）",
+                named.len()
+            )
         } else {
             String::new()
         },
@@ -877,7 +984,10 @@ pub fn novel_import_summaries(
             bad.join("；")
         ));
     }
-    act_log("小说工坊", &format!("《{}》{}", name, msg.replace('\n', " ")));
+    act_log(
+        "小说工坊",
+        &format!("《{}》{}", name, msg.replace('\n', " ")),
+    );
     (bad.is_empty(), msg)
 }
 

@@ -58,7 +58,10 @@ impl Progress {
 }
 
 fn now_secs() -> u64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or_default()
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or_default()
 }
 
 /// 状态文件写于多少秒前：界面用它说"最后一次更新是 N 秒前"，卡住看得见。
@@ -73,7 +76,9 @@ pub fn save_status(path: &Path, p: &Progress) -> Result<(), String> {
 }
 
 pub fn load_status(path: &Path) -> Option<Progress> {
-    std::fs::read_to_string(path).ok().and_then(|s| serde_json::from_str(&s).ok())
+    std::fs::read_to_string(path)
+        .ok()
+        .and_then(|s| serde_json::from_str(&s).ok())
 }
 
 /// `https://<endpoint>/<repo>/resolve/<rev>/<file>` —— HF 的原始文件地址格式。
@@ -95,13 +100,25 @@ pub fn head_total(url: &str, max_time_secs: u64) -> (Option<u64>, Option<String>
         .stderr(Stdio::piped())
         .output();
     match out {
-        Err(e) => (None, Some(format!("调 curl 失败：{e}（curl 是下载的唯一通道，缺它装不了）"))),
+        Err(e) => (
+            None,
+            Some(format!(
+                "调 curl 失败：{e}（curl 是下载的唯一通道，缺它装不了）"
+            )),
+        ),
         Ok(o) => {
             if !o.status.success() {
                 let code = o.status.code().unwrap_or(-1);
                 // curl 22 = HTTP >= 400（-f 的作用），其余是连不上/超时
-                let why = if code == 22 { "服务器拒绝（地址或文件名不对）" } else { "连不上或超时" };
-                return (None, Some(format!("HEAD {url} 失败：{why}（curl 退出码 {code}）")));
+                let why = if code == 22 {
+                    "服务器拒绝（地址或文件名不对）"
+                } else {
+                    "连不上或超时"
+                };
+                return (
+                    None,
+                    Some(format!("HEAD {url} 失败：{why}（curl 退出码 {code}）")),
+                );
             }
             let body = String::from_utf8_lossy(&o.stdout).to_lowercase();
             let total = body
@@ -121,7 +138,10 @@ pub fn get_text(url: &str, max_time_secs: u64) -> Result<String, String> {
         .output()
         .map_err(|e| format!("调 curl 失败：{e}"))?;
     if !o.status.success() {
-        return Err(format!("取 {url} 失败（curl 退出码 {}）", o.status.code().unwrap_or(-1)));
+        return Err(format!(
+            "取 {url} 失败（curl 退出码 {}）",
+            o.status.code().unwrap_or(-1)
+        ));
     }
     Ok(String::from_utf8_lossy(&o.stdout).into_owned())
 }
@@ -207,7 +227,10 @@ fn verify(o: &Opt, total: Option<u64>) -> Result<String, String> {
 /// 下载一个文件：先 HEAD，再 `curl -C -` 续传到 `.part`，成功后改名落位。
 /// 全程把进度写进 `o.status`，返回最终那份 Progress。
 pub fn fetch(o: &Opt) -> Result<Progress, String> {
-    let dir = o.dest.parent().ok_or_else(|| "目标路径没有目录部分".to_string())?;
+    let dir = o
+        .dest
+        .parent()
+        .ok_or_else(|| "目标路径没有目录部分".to_string())?;
     std::fs::create_dir_all(dir).map_err(|e| format!("建目录 {} 失败：{e}", dir.display()))?;
     o.status.parent().map(|d| std::fs::create_dir_all(d).ok());
 
@@ -261,7 +284,10 @@ pub fn fetch(o: &Opt) -> Result<Progress, String> {
     let mut p = Progress {
         state: "downloading".into(),
         msg: if resuming > 0 {
-            format!("接着上次已下的 {resuming} 字节继续（共 {} 字节）{no_len}", total.unwrap_or(0))
+            format!(
+                "接着上次已下的 {resuming} 字节继续（共 {} 字节）{no_len}",
+                total.unwrap_or(0)
+            )
         } else {
             format!("开始下载（共 {} 字节）{no_len}", total.unwrap_or(0))
         },
@@ -289,8 +315,9 @@ pub fn fetch(o: &Opt) -> Result<Progress, String> {
                 p.total_bytes = total.unwrap_or_default();
                 p.pid = None;
                 if code == 0 {
-                    std::fs::rename(&part, &o.dest)
-                        .map_err(|e| format!("把 {} 挪到 {} 失败：{e}", part.display(), o.dest.display()))?;
+                    std::fs::rename(&part, &o.dest).map_err(|e| {
+                        format!("把 {} 挪到 {} 失败：{e}", part.display(), o.dest.display())
+                    })?;
                     match verify(o, total) {
                         Ok(msg) => {
                             p.state = "done".into();
@@ -301,14 +328,20 @@ pub fn fetch(o: &Opt) -> Result<Progress, String> {
                         Err(why) => {
                             // 校验不过：留在原地的坏文件不删也不认，让用户自己决定
                             p.state = "failed".into();
-                            p.msg = format!("下载完了但校验没过：{why}；文件留在 {}", o.dest.display());
+                            p.msg =
+                                format!("下载完了但校验没过：{why}；文件留在 {}", o.dest.display());
                             let _ = save_status(&o.status, &p);
                             return Err(p.msg.clone());
                         }
                     }
                 }
                 let tail = read_log_tail(&log);
-                p.state = if code == -1 || code > 128 { "cancelled" } else { "failed" }.into();
+                p.state = if code == -1 || code > 128 {
+                    "cancelled"
+                } else {
+                    "failed"
+                }
+                .into();
                 p.msg = format!(
                     "下载中断（curl 退出码 {code}）；已下到 {} 字节，重跑会接着下。日志尾部：{tail}",
                     got
@@ -335,17 +368,28 @@ fn read_log_tail(path: &Path) -> String {
     };
     let start = bytes.len().saturating_sub(64 * 1024);
     let s = String::from_utf8_lossy(&bytes[start..]);
-    s.lines().rev().find(|l| !l.trim().is_empty()).unwrap_or("").trim().to_string()
+    s.lines()
+        .rev()
+        .find(|l| !l.trim().is_empty())
+        .unwrap_or("")
+        .trim()
+        .to_string()
 }
 
 /// 取消：状态文件里记的是哪个数字 PID 就停哪个，绝不按名字找进程。
 pub fn cancel(status_path: &Path) -> Result<String, String> {
-    let p = load_status(status_path).ok_or_else(|| format!("读不到状态文件 {}", status_path.display()))?;
+    let p = load_status(status_path)
+        .ok_or_else(|| format!("读不到状态文件 {}", status_path.display()))?;
     match p.pid {
         None => Ok(format!("下载进程已经不在跑了（状态 {}）", p.state)),
         Some(pid) => {
             let r = srv::stop_graceful(pid)?;
-            let p = Progress { state: "cancelled".into(), msg: format!("手动取消：{r}"), pid: None, ..p };
+            let p = Progress {
+                state: "cancelled".into(),
+                msg: format!("手动取消：{r}"),
+                pid: None,
+                ..p
+            };
             save_status(status_path, &p)?;
             Ok(r)
         }
@@ -359,11 +403,19 @@ mod tests {
     #[test]
     fn hf_地址拼法与默认镜像() {
         assert_eq!(
-            hf_url(HF_ENDPOINT_DEFAULT, "mtmlxx/Qwen3.5-9B-Uncensored", "Qwen3.5-9B-Uncensored-Q4_K_M.gguf", "main"),
+            hf_url(
+                HF_ENDPOINT_DEFAULT,
+                "mtmlxx/Qwen3.5-9B-Uncensored",
+                "Qwen3.5-9B-Uncensored-Q4_K_M.gguf",
+                "main"
+            ),
             "https://hf-mirror.com/mtmlxx/Qwen3.5-9B-Uncensored/resolve/main/Qwen3.5-9B-Uncensored-Q4_K_M.gguf"
         );
         // 末尾斜杠重复、地址带斜杠都不能改变结果
-        assert_eq!(hf_url("https://huggingface.co/", "/a/b/", "x.gguf", "v1"), "https://huggingface.co/a/b/resolve/v1/x.gguf");
+        assert_eq!(
+            hf_url("https://huggingface.co/", "/a/b/", "x.gguf", "v1"),
+            "https://huggingface.co/a/b/resolve/v1/x.gguf"
+        );
     }
 
     #[test]
@@ -374,7 +426,11 @@ mod tests {
 
     #[test]
     fn 百分比按字节算且封顶一百() {
-        let mut p = Progress { got_bytes: 500, total_bytes: 1000, ..Default::default() };
+        let mut p = Progress {
+            got_bytes: 500,
+            total_bytes: 1000,
+            ..Default::default()
+        };
         assert_eq!(p.pct(), Some(50));
         p.got_bytes = 1200;
         assert_eq!(p.pct(), Some(100));
@@ -399,8 +455,19 @@ mod tests {
         };
         save_status(&f, &p).unwrap();
         let back = load_status(&f).unwrap();
-        assert_eq!((back.state.as_str(), back.got_bytes, back.total_bytes, back.pid), ("downloading", 7, 11, Some(4242)));
-        assert!(back.updated > 0, "写状态必须带上时间，界面据此判断是不是卡住了");
+        assert_eq!(
+            (
+                back.state.as_str(),
+                back.got_bytes,
+                back.total_bytes,
+                back.pid
+            ),
+            ("downloading", 7, 11, Some(4242))
+        );
+        assert!(
+            back.updated > 0,
+            "写状态必须带上时间，界面据此判断是不是卡住了"
+        );
         std::fs::remove_dir_all(&dir).ok();
     }
 }

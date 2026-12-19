@@ -2,11 +2,11 @@
 use super::*;
 use crate::cast as cast_mod;
 use crate::style as style_mod;
-use serde_json::{json, Value};
-use std::collections::{BTreeMap, HashMap, HashSet};
 use regex::Regex;
-use std::path::{Path, PathBuf};
+use serde_json::{Value, json};
 use std::cell::RefCell;
+use std::collections::{BTreeMap, HashMap, HashSet};
+use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 // ---------------------------------------------------------------- 本片常量（旧版 10741–10759、11228 段）
@@ -15,7 +15,8 @@ use std::sync::OnceLock;
 const NOVEL_ENTER_RE_PAT: &str = r"(推门|进门|进了门|走进来|走了进来|走入|进屋|走进店|跨进|迈进门|出现在门口|站在门口|走到门口|来到门口)";
 
 /// 旧版 `NOVEL_LEAVE_RE`：离场动作。
-const NOVEL_LEAVE_RE_PAT: &str = r"(离开|走了出去|走出去|出门|转身走|消失在|离去|走远|退出|退了出去|送走)";
+const NOVEL_LEAVE_RE_PAT: &str =
+    r"(离开|走了出去|走出去|出门|转身走|消失在|离去|走远|退出|退了出去|送走)";
 
 /// 旧版 `NOVEL_QUOTE_RE`：引号里的话。
 const NOVEL_QUOTE_RE_PAT: &str = r#"[「“]([^」”]{2,120})[」”]"#;
@@ -32,7 +33,8 @@ const NOVEL_COLOR_NOT: [&str; 6] = ["黑白", "泛黄", "发黄", "黄旧", "褪
 const NOVEL_TIME_CLUE_PAT: &str = r"\d+\s*(?:天|日|周|小时|分钟|个月)|次日|第二天|隔天|几天后|过了|傍晚|夜里|清晨|早上|中午|下午|周[一二三四五六日天]";
 
 /// 旧版 `NOVEL_SPAN_NUM_RE`：从分镜 time 里抠「三天／10月」这种数字时段。
-const NOVEL_SPAN_NUM_PAT: &str = r"[一二三四五六七八九十百半两\d]{1,3}\s*(?:天|日|周|小时|分钟|个月|月|年)";
+const NOVEL_SPAN_NUM_PAT: &str =
+    r"[一二三四五六七八九十百半两\d]{1,3}\s*(?:天|日|周|小时|分钟|个月|月|年)";
 
 fn enter_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
@@ -111,13 +113,6 @@ pub fn novel_lock_msg(name: &str) -> String {
 
 // ---------------------------------------------------------------- 文本小工具
 
-
-
-
-
-
-
-
 fn find_from(s: &str, pat: &str, from: usize) -> Option<usize> {
     if from > s.len() {
         return None;
@@ -161,11 +156,7 @@ fn back_chars(s: &str, byte: usize, n: usize) -> usize {
             break;
         }
     }
-    if cnt < n {
-        0
-    } else {
-        pos
-    }
+    if cnt < n { 0 } else { pos }
 }
 
 /// 从字节位置 `byte` 往后数 `n` 个字符，返回那儿的字节位置（不够就到结尾）。
@@ -434,7 +425,11 @@ pub fn novel_scene_find(
             }
         }
         let empty_row = json!({});
-        let row: &Value = if k < _rows.len() { _rows[k] } else { &empty_row };
+        let row: &Value = if k < _rows.len() {
+            _rows[k]
+        } else {
+            &empty_row
+        };
         let mut r2 = false;
         let mut r3 = false;
         let mk = moods
@@ -494,10 +489,17 @@ pub fn novel_break_scan(
 ) -> Vec<Value> {
     let txt = body;
     let mut out: Vec<Value> = Vec::new();
-    let quotes: Vec<(usize, usize)> = quote_re().find_iter(txt).map(|m| (m.start(), m.end())).collect();
+    let quotes: Vec<(usize, usize)> = quote_re()
+        .find_iter(txt)
+        .map(|m| (m.start(), m.end()))
+        .collect();
     let names: Vec<String> = people
         .iter()
-        .filter_map(|p| p.get("name").and_then(|v| v.as_str()).map(|s| s.to_string()))
+        .filter_map(|p| {
+            p.get("name")
+                .and_then(|v| v.as_str())
+                .map(|s| s.to_string())
+        })
         .filter(|n| ch_len(n) >= 2)
         .collect();
     // ① 位置回退／二次进场：这个动作的主语＝紧挨在它前面那个人名（24 字内）。
@@ -594,7 +596,11 @@ pub fn novel_break_scan(
             continue;
         }
         let pos: Vec<usize> = fams.iter().map(|(_, p)| *p).collect();
-        let fam_txt = fams.iter().map(|(f, _)| f.as_str()).collect::<Vec<_>>().join("／");
+        let fam_txt = fams
+            .iter()
+            .map(|(f, _)| f.as_str())
+            .collect::<Vec<_>>()
+            .join("／");
         out.push(json!({
             "kind": "道具变色",
             "msg": format!("同一件「{}」前后写了 {} 两种颜色，物件属性写定了就不许变", noun, fam_txt),
@@ -630,7 +636,11 @@ pub fn novel_break_scan(
     }
     // ⑤ 转场核对 + ⑥ 吞章核对：只有递了分镜才核。
     let raw_rows: Vec<Value> = match sb {
-        Some(Value::Object(o)) => o.get("rows").and_then(|v| v.as_array()).cloned().unwrap_or_default(),
+        Some(Value::Object(o)) => o
+            .get("rows")
+            .and_then(|v| v.as_array())
+            .cloned()
+            .unwrap_or_default(),
         Some(Value::Array(a)) => a.clone(),
         _ => Vec::new(),
     };
@@ -644,7 +654,10 @@ pub fn novel_break_scan(
                 if i < _evs.len() {
                     _evs[i].clone()
                 } else {
-                    r.get("event").and_then(|v| v.as_str()).unwrap_or("").to_string()
+                    r.get("event")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("")
+                        .to_string()
                 }
             })
             .collect();
@@ -659,7 +672,10 @@ pub fn novel_break_scan(
             let k = idx + 1;
             let sp = spans.get(idx).copied().flatten();
             let Some(sp) = sp else {
-                let pres = _pres.get(idx).copied().unwrap_or((false, false, false, false));
+                let pres = _pres
+                    .get(idx)
+                    .copied()
+                    .unwrap_or((false, false, false, false));
                 if !(pres.0 || pres.1 || pres.2 || pres.3) {
                     out.push(json!({
                         "kind": "转场",
@@ -727,8 +743,16 @@ pub fn novel_break_scan(
                 }
                 if miss {
                     let q = take_chars(&_novel_sent(txt, sp.0), 40);
-                    let tt = if t1.is_empty() { "紧接着".to_string() } else { t1.clone() };
-                    let pp = if p1.is_empty() { "（没定）".to_string() } else { p1.clone() };
+                    let tt = if t1.is_empty() {
+                        "紧接着".to_string()
+                    } else {
+                        t1.clone()
+                    };
+                    let pp = if p1.is_empty() {
+                        "（没定）".to_string()
+                    } else {
+                        p1.clone()
+                    };
                     out.push(json!({
                         "kind": "转场",
                         "msg": format!("转场缺线索：分镜要『{}／{}』，这一场开头 150 字里没有时间或地点变化的痕迹", tt, pp),
@@ -738,14 +762,25 @@ pub fn novel_break_scan(
                 let who_vec = |r: &Value| -> Vec<String> {
                     r.get("who")
                         .and_then(Value::as_array)
-                        .map(|a| a.iter().filter_map(|x| x.as_str()).map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect())
+                        .map(|a| {
+                            a.iter()
+                                .filter_map(|x| x.as_str())
+                                .map(|s| s.trim().to_string())
+                                .filter(|s| !s.is_empty())
+                                .collect()
+                        })
                         .unwrap_or_default()
                 };
                 let prev_who = who_vec(prev_row);
                 let cur_who = who_vec(r);
-                let new_who: Vec<String> = cur_who.into_iter().filter(|nm| !prev_who.contains(nm)).collect();
+                let new_who: Vec<String> = cur_who
+                    .into_iter()
+                    .filter(|nm| !prev_who.contains(nm))
+                    .collect();
                 if !new_who.is_empty() {
-                    let named = new_who.iter().any(|nm| win.contains(nm.as_str()) || tr.contains(nm.as_str()));
+                    let named = new_who
+                        .iter()
+                        .any(|nm| win.contains(nm.as_str()) || tr.contains(nm.as_str()));
                     if !named {
                         out.push(json!({
                             "kind": "转场",
@@ -768,7 +803,9 @@ pub fn novel_break_scan(
                 .collect();
             let tot: i64 = seg.iter().sum();
             let pct: Vec<i64> = if tot != 0 {
-                seg.iter().map(|&x| ((100.0 * x as f64) / tot as f64).round() as i64).collect()
+                seg.iter()
+                    .map(|&x| ((100.0 * x as f64) / tot as f64).round() as i64)
+                    .collect()
             } else {
                 Vec::new()
             };
@@ -822,12 +859,36 @@ fn novel_cross_chapter_breaks(name: &str, n: i64, body: &str, rows: &[Value]) ->
         return Vec::new();
     };
     let cur = &rows[0];
-    let clean_t = |s: &str| s.split('（').next().unwrap_or("").split('(').next().unwrap_or("").trim().to_string();
+    let clean_t = |s: &str| {
+        s.split('（')
+            .next()
+            .unwrap_or("")
+            .split('(')
+            .next()
+            .unwrap_or("")
+            .trim()
+            .to_string()
+    };
     let t0 = clean_t(prev.get("time").and_then(Value::as_str).unwrap_or(""));
-    let p0 = prev.get("place").and_then(Value::as_str).unwrap_or("").trim().to_string();
-    let raw_t1 = cur.get("time").and_then(Value::as_str).unwrap_or("").trim().to_string();
+    let p0 = prev
+        .get("place")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .trim()
+        .to_string();
+    let raw_t1 = cur
+        .get("time")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .trim()
+        .to_string();
     let t1 = clean_t(&raw_t1);
-    let p1 = cur.get("place").and_then(Value::as_str).unwrap_or("").trim().to_string();
+    let p1 = cur
+        .get("place")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .trim()
+        .to_string();
     let same_t = t0 == t1 && t0 != "紧接着";
     let same_p = p0 == p1 || p1.is_empty() || p1 == "（没定）";
     if same_t && same_p {
@@ -840,7 +901,10 @@ fn novel_cross_chapter_breaks(name: &str, n: i64, body: &str, rows: &[Value]) ->
     };
     let win = take_chars(after_title.trim_start(), 240);
     let has_time = _novel_time_clue(&win, &raw_t1) || trans_near_re().is_match(&win);
-    let p_chars: String = p1.chars().filter(|c| ('\u{4e00}'..='\u{9fff}').contains(c)).collect();
+    let p_chars: String = p1
+        .chars()
+        .filter(|c| ('\u{4e00}'..='\u{9fff}').contains(c))
+        .collect();
     let mut p_hit = false;
     let pc: Vec<char> = p_chars.chars().collect();
     for w in [2usize, 3, 4] {
@@ -915,7 +979,9 @@ pub fn novel_break_report(breaks: &[Value]) -> String {
             }
         }
     }
-    out.push("这一章照常保存。要修就选中它点「让模型改…」，把上面这几条原样贴进要求框。".to_string());
+    out.push(
+        "这一章照常保存。要修就选中它点「让模型改…」，把上面这几条原样贴进要求框。".to_string(),
+    );
     let mut s = out.join("\n");
     s.push('\n');
     s
@@ -970,7 +1036,10 @@ pub fn novel_break_note(
         })
         .unwrap_or_default();
     if t_moods.is_empty() {
-        if let Some(m) = task_ref.and_then(|t| t.get("mood")).and_then(|v| v.as_str()) {
+        if let Some(m) = task_ref
+            .and_then(|t| t.get("mood"))
+            .and_then(|v| v.as_str())
+        {
             if !m.is_empty() {
                 t_moods = vec![m.to_string()];
             }
@@ -989,7 +1058,11 @@ pub fn novel_break_note(
                 .collect()
         })
         .unwrap_or_default();
-    let events_opt = if events_vec.is_empty() { None } else { Some(events_vec.as_slice()) };
+    let events_opt = if events_vec.is_empty() {
+        None
+    } else {
+        Some(events_vec.as_slice())
+    };
     let people = state_people(c_ref.get("人物状态").and_then(|v| v.as_str()).unwrap_or(""));
     let mut br = novel_break_scan(
         body,
@@ -1016,16 +1089,32 @@ pub fn novel_break_note(
     if !br.is_empty() {
         let joined = br
             .iter()
-            .map(|b| b.get("msg").and_then(|v| v.as_str()).unwrap_or("").to_string())
+            .map(|b| {
+                b.get("msg")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string()
+            })
             .collect::<Vec<_>>()
             .join("；");
-        act_log("小说工坊", &format!("‖ 断裂核对（第 {} 章）：{}", n, joined));
+        act_log(
+            "小说工坊",
+            &format!("‖ 断裂核对（第 {} 章）：{}", n, joined),
+        );
     }
-    let mut rep = if !br.is_empty() { novel_break_report(&br) } else { String::new() };
+    let mut rep = if !br.is_empty() {
+        novel_break_report(&br)
+    } else {
+        String::new()
+    };
     if !prev_txt.is_empty() {
         let line = format!(
             "文风偏移（以上章为尺）：{}",
-            if drift.is_empty() { "无".to_string() } else { drift.join("；") }
+            if drift.is_empty() {
+                "无".to_string()
+            } else {
+                drift.join("；")
+            }
         );
         rep = if !rep.is_empty() {
             format!("{}\n{}\n", rep.trim_end_matches('\n'), line)
@@ -1095,7 +1184,11 @@ pub fn novel_book_lock(name: &str, block: bool) -> Result<NovelBookLock, String>
         NOVEL_LOCKS_OWNED.with(|m| {
             *m.borrow_mut().entry(name.to_string()).or_insert(0) += 1;
         });
-        return Ok(NovelBookLock { file: None, name: name.to_string(), reent: true });
+        return Ok(NovelBookLock {
+            file: None,
+            name: name.to_string(),
+            reent: true,
+        });
     }
     let dir = _novel_dir(name);
     std::fs::create_dir_all(&dir).map_err(|e| format!("建 {} 失败：{e}", dir.display()))?;
@@ -1105,14 +1198,22 @@ pub fn novel_book_lock(name: &str, block: bool) -> Result<NovelBookLock, String>
         .truncate(false)
         .open(dir.join(LOCK_FILE))
         .map_err(|e| format!("打开书锁失败：{e}"))?;
-    let locked = if block { f.lock().is_ok() } else { f.try_lock().is_ok() };
+    let locked = if block {
+        f.lock().is_ok()
+    } else {
+        f.try_lock().is_ok()
+    };
     if !locked {
         return Err(novel_lock_msg(name));
     }
     NOVEL_LOCKS_OWNED.with(|m| {
         *m.borrow_mut().entry(name.to_string()).or_insert(0) += 1;
     });
-    Ok(NovelBookLock { file: Some(f), name: name.to_string(), reent: false })
+    Ok(NovelBookLock {
+        file: Some(f),
+        name: name.to_string(),
+        reent: false,
+    })
 }
 
 /// 旧版 `novel_write_chapter`：写下一章的入口（拿书锁 → 对删章残留 → 调 `_novel_write_chapter`）。
@@ -1144,7 +1245,17 @@ pub fn novel_write_chapter(
         act_log("小说工坊", &format!("‖ 开写前{}", _rm));
     }
     let out = _novel_write_chapter(
-        name, note, words, progress, hint, style_ref, stop, confirm, ask, revise, draft_review,
+        name,
+        note,
+        words,
+        progress,
+        hint,
+        style_ref,
+        stop,
+        confirm,
+        ask,
+        revise,
+        draft_review,
     );
     drop(guard);
     out

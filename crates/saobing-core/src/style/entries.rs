@@ -57,19 +57,22 @@ pub fn save_index(root: &Path, rows: &[Row]) -> Result<(), String> {
 pub fn entry_text(root: &Path, row: &Row) -> String {
     let t = novel::read(&entries_dir(root).join(&row.file));
     match t.lines().position(|l| l.starts_with("- 存入：")) {
-        Some(i) => t.lines().skip(i + 1).collect::<Vec<_>>().join("\n").trim().to_string(),
+        Some(i) => t
+            .lines()
+            .skip(i + 1)
+            .collect::<Vec<_>>()
+            .join("\n")
+            .trim()
+            .to_string(),
         None => t,
     }
 }
 
 pub fn get(root: &Path, eid: &str) -> Option<(Row, String)> {
-    index(root)
-        .into_iter()
-        .find(|r| r.id == eid)
-        .map(|r| {
-            let t = entry_text(root, &r);
-            (r, t)
-        })
+    index(root).into_iter().find(|r| r.id == eid).map(|r| {
+        let t = entry_text(root, &r);
+        (r, t)
+    })
 }
 
 pub fn list(root: &Path, tag: Option<&str>) -> Vec<Row> {
@@ -101,7 +104,11 @@ pub fn split_tags(tags: &[String]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for raw in tags {
         for part in raw.split([',', '，', '、', ';', '；', '/', '|', '\n']) {
-            let t: String = part.chars().filter(|c| !c.is_whitespace()).take(16).collect();
+            let t: String = part
+                .chars()
+                .filter(|c| !c.is_whitespace())
+                .take(16)
+                .collect();
             if !t.is_empty() && !out.contains(&t) {
                 out.push(t);
             }
@@ -117,7 +124,11 @@ pub fn split_tags(tags: &[String]) -> Vec<String> {
 pub fn clean_tags(tags: &[String]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for raw in tags {
-        let t: String = raw.chars().filter(|c| !c.is_whitespace()).take(16).collect();
+        let t: String = raw
+            .chars()
+            .filter(|c| !c.is_whitespace())
+            .take(16)
+            .collect();
         if !t.is_empty() && !out.contains(&t) {
             out.push(t);
         }
@@ -132,7 +143,12 @@ pub fn clean_tags(tags: &[String]) -> Vec<String> {
 pub(super) fn tags_value(v: Option<&Value>) -> Vec<String> {
     match v {
         Some(Value::String(s)) => split_tags(std::slice::from_ref(s)),
-        Some(Value::Array(a)) => clean_tags(&a.iter().filter_map(Value::as_str).map(str::to_string).collect::<Vec<_>>()),
+        Some(Value::Array(a)) => clean_tags(
+            &a.iter()
+                .filter_map(Value::as_str)
+                .map(str::to_string)
+                .collect::<Vec<_>>(),
+        ),
         _ => Vec::new(),
     }
 }
@@ -178,8 +194,18 @@ pub(super) fn save_busy(root: &Path, ids: &[String]) -> Result<(), String> {
 /// 旧版 `_style_next_ids`：从 S0001 起找没被索引或占用表用掉的号。
 pub(super) fn next_ids(n: usize, rows: &[Row], busy: &[String]) -> Vec<String> {
     let mut used: HashSet<u64> = HashSet::new();
-    for s in rows.iter().map(|r| r.id.as_str()).chain(busy.iter().map(|s| s.as_str())) {
-        if let Some(num) = s.chars().filter(|c| c.is_ascii_digit()).collect::<String>().parse::<u64>().ok() {
+    for s in rows
+        .iter()
+        .map(|r| r.id.as_str())
+        .chain(busy.iter().map(|s| s.as_str()))
+    {
+        if let Some(num) = s
+            .chars()
+            .filter(|c| c.is_ascii_digit())
+            .collect::<String>()
+            .parse::<u64>()
+            .ok()
+        {
             used.insert(num);
         }
     }
@@ -187,7 +213,11 @@ pub(super) fn next_ids(n: usize, rows: &[Row], busy: &[String]) -> Vec<String> {
     let mut i = 1u64;
     while out.len() < n {
         if !used.contains(&i) {
-            out.push(if i < 10000 { format!("S{i:04}") } else { format!("S{i}") });
+            out.push(if i < 10000 {
+                format!("S{i:04}")
+            } else {
+                format!("S{i}")
+            });
         }
         i += 1;
     }
@@ -244,14 +274,27 @@ pub fn style_md_full(
         format!("\n- 在场：{}", who.join("、"))
     };
     let why = if why.is_empty() { "（没写）" } else { why };
-    let source = if source.is_empty() { "（没写）" } else { source };
+    let source = if source.is_empty() {
+        "（没写）"
+    } else {
+        source
+    };
     format!(
         "# {title}\n\n- 为什么好：{why}\n- 来源：{source}{who_line}\n- 符合度：{fl}\n- 存入：{ts}\n\n{text}\n"
     )
 }
 
-pub(super) fn style_md(title: &str, why: &str, source: &str, who: &[String], ts: &str, text: &str) -> String {
-    style_md_full(title, why, source, who, ts, text, None, "", "", "", None, "")
+pub(super) fn style_md(
+    title: &str,
+    why: &str,
+    source: &str,
+    who: &[String],
+    ts: &str,
+    text: &str,
+) -> String {
+    style_md_full(
+        title, why, source, who, ts, text, None, "", "", "", None, "",
+    )
 }
 
 pub(super) fn cut_text(text: &str) -> String {
@@ -354,7 +397,10 @@ pub fn add_ex(root: &Path, text: &str, tags: &[String], opts: &AddOpts) -> Resul
             }
         }
     }
-    let mut judge: Option<String> = opts.judge.clone().filter(|j| matches!(j.as_str(), "是" | "部分" | "否"));
+    let mut judge: Option<String> = opts
+        .judge
+        .clone()
+        .filter(|j| matches!(j.as_str(), "是" | "部分" | "否"));
     let mut fit: Option<f64> = None;
     let mut cat = String::new();
     let mut fit_state = String::new();
@@ -371,7 +417,11 @@ pub fn add_ex(root: &Path, text: &str, tags: &[String], opts: &AddOpts) -> Resul
         fit_state = st.into();
         fit_by = by.into();
     }
-    let q_vec = if opts.vec { embed(&vec_head(&tags, &opts.why, &text)) } else { None };
+    let q_vec = if opts.vec {
+        embed(&vec_head(&tags, &opts.why, &text))
+    } else {
+        None
+    };
     let _lock = gate(root)?;
     let rows = index(root); // 锁里重读：必须是最新的，不然会撞号
     let busy = busy_ids(root);
@@ -411,7 +461,10 @@ pub fn add_ex(root: &Path, text: &str, tags: &[String], opts: &AddOpts) -> Resul
     rest.insert("fit_tag".into(), json!(cat));
     rest.insert("fit_state".into(), json!(fit_state));
     rest.insert("fit_note".into(), json!(fit_note));
-    rest.insert("fit_judge".into(), judge.as_ref().map(|j| json!(j)).unwrap_or(Value::Null));
+    rest.insert(
+        "fit_judge".into(),
+        judge.as_ref().map(|j| json!(j)).unwrap_or(Value::Null),
+    );
     rest.insert("fit_by".into(), json!(fit_by));
     rest.insert(
         "pos".into(),
@@ -455,7 +508,13 @@ pub fn add(
         root,
         text,
         tags,
-        &AddOpts { why: why.into(), source: source.into(), who: who.to_vec(), book: book.into(), ..Default::default() },
+        &AddOpts {
+            why: why.into(),
+            source: source.into(),
+            who: who.to_vec(),
+            book: book.into(),
+            ..Default::default()
+        },
     )
 }
 
@@ -505,7 +564,9 @@ pub fn ids_reserve(root: &Path, n: usize) -> Vec<String> {
     if n == 0 {
         return Vec::new();
     }
-    let Ok(_g) = gate(root) else { return Vec::new() };
+    let Ok(_g) = gate(root) else {
+        return Vec::new();
+    };
     let rows = index(root);
     let busy = busy_ids(root);
     let ids = next_ids(n, &rows, &busy);

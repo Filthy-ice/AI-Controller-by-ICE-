@@ -1,6 +1,6 @@
 //! 功能提示词模板：可编辑周边提示词，固定占位符由程序插入数据；本地/远程模板分开。
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::path::{Component, Path, PathBuf};
 
 pub struct PromptSpec {
@@ -17,7 +17,14 @@ pub const PROMPTS: &[PromptSpec] = &[
         id: "plan_from_blueprint",
         name: "全书计划（按续写蓝图）",
         file: "plan_from_blueprint.md",
-        placeholders: &["name", "blueprint", "state_cards", "last_tail", "archive", "plan_fmt"],
+        placeholders: &[
+            "name",
+            "blueprint",
+            "state_cards",
+            "last_tail",
+            "archive",
+            "plan_fmt",
+        ],
         default_text: include_str!("prompt_defaults/plan_from_blueprint.md"),
         note: "按续写蓝图生成全书计划/章节计划；占位符由程序插入，必须保留。",
     },
@@ -25,7 +32,19 @@ pub const PROMPTS: &[PromptSpec] = &[
         id: "plan_extend",
         name: "细化章节计划",
         file: "plan_extend.md",
-        placeholders: &["intro", "last_state", "state_cards", "cast", "summary", "blueprint", "archive", "plan_sections", "written_rows", "anchor", "total_rule"],
+        placeholders: &[
+            "intro",
+            "last_state",
+            "state_cards",
+            "cast",
+            "summary",
+            "blueprint",
+            "archive",
+            "plan_sections",
+            "written_rows",
+            "anchor",
+            "total_rule",
+        ],
         default_text: include_str!("prompt_defaults/plan_extend.md"),
         note: "从已排/已写章往后续排章节计划；占位符由程序插入，必须保留。",
     },
@@ -33,7 +52,22 @@ pub const PROMPTS: &[PromptSpec] = &[
         id: "plan_calibrate",
         name: "校准大纲",
         file: "plan_calibrate.md",
-        placeholders: &["name", "full_plan", "written_chapters", "state", "cast", "last_tail", "summary", "plot", "blueprint", "written_rows", "volumes", "boundaries", "have_next", "future_rows"],
+        placeholders: &[
+            "name",
+            "full_plan",
+            "written_chapters",
+            "state",
+            "cast",
+            "last_tail",
+            "summary",
+            "plot",
+            "blueprint",
+            "written_rows",
+            "volumes",
+            "boundaries",
+            "have_next",
+            "future_rows",
+        ],
         default_text: include_str!("prompt_defaults/plan_calibrate.md"),
         note: "对照已写章节校准分卷说明与未写计划行；占位符由程序插入，必须保留。",
     },
@@ -41,7 +75,32 @@ pub const PROMPTS: &[PromptSpec] = &[
         id: "detail_volume",
         name: "细化本卷",
         file: "detail_volume.md",
-        placeholders: &["name", "vol_idx", "full_plan", "vol_desc", "last_tail", "prev_plan", "state", "cast", "summary", "plot", "blueprint", "archive", "fixed_rows", "existing_rows", "free_rows", "range_a", "range_b", "todo_rows", "vol_total", "written_in_vol", "todo_count", "vol_beats_max", "cont_source", "thicken_block"],
+        placeholders: &[
+            "name",
+            "vol_idx",
+            "full_plan",
+            "vol_desc",
+            "last_tail",
+            "prev_plan",
+            "state",
+            "cast",
+            "summary",
+            "plot",
+            "blueprint",
+            "archive",
+            "fixed_rows",
+            "existing_rows",
+            "free_rows",
+            "range_a",
+            "range_b",
+            "todo_rows",
+            "vol_total",
+            "written_in_vol",
+            "todo_count",
+            "vol_beats_max",
+            "cont_source",
+            "thicken_block",
+        ],
         default_text: include_str!("prompt_defaults/detail_volume.md"),
         note: "把一卷说明细化成章计划（需先拆节拍）；占位符由程序插入，必须保留。",
     },
@@ -49,7 +108,28 @@ pub const PROMPTS: &[PromptSpec] = &[
         id: "detail_volume_confirmed",
         name: "细化本卷（按确认节拍）",
         file: "detail_volume_confirmed.md",
-        placeholders: &["name", "vol_idx", "full_plan", "vol_desc", "last_tail", "prev_plan", "state", "cast", "summary", "plot", "blueprint", "archive", "fixed_rows", "existing_rows", "free_rows", "beats", "range_a", "range_b", "todo_rows", "thicken_block"],
+        placeholders: &[
+            "name",
+            "vol_idx",
+            "full_plan",
+            "vol_desc",
+            "last_tail",
+            "prev_plan",
+            "state",
+            "cast",
+            "summary",
+            "plot",
+            "blueprint",
+            "archive",
+            "fixed_rows",
+            "existing_rows",
+            "free_rows",
+            "beats",
+            "range_a",
+            "range_b",
+            "todo_rows",
+            "thicken_block",
+        ],
         default_text: include_str!("prompt_defaults/detail_volume_confirmed.md"),
         note: "按用户确认过的节拍排章计划；占位符由程序插入，必须保留。",
     },
@@ -57,12 +137,40 @@ pub const PROMPTS: &[PromptSpec] = &[
         id: "write_chapter",
         name: "写下一章",
         file: "write_chapter.md",
-        placeholders: &["name", "n", "setting_card", "state", "cast", "summary", "plot", "blueprint", "archive", "facts", "retrieval", "foreshadow", "prev", "timeline", "end_anchor", "outline_hint", "cs_block", "scene_block", "ask_block", "note_block", "refs", "names", "skill", "words", "words_cap", "reg_line", "rule7", "en_line"],
+        placeholders: &[
+            "name",
+            "n",
+            "setting_card",
+            "state",
+            "cast",
+            "summary",
+            "plot",
+            "blueprint",
+            "archive",
+            "facts",
+            "retrieval",
+            "foreshadow",
+            "prev",
+            "timeline",
+            "end_anchor",
+            "outline_hint",
+            "cs_block",
+            "scene_block",
+            "ask_block",
+            "note_block",
+            "refs",
+            "names",
+            "skill",
+            "words",
+            "words_cap",
+            "reg_line",
+            "rule7",
+            "en_line",
+        ],
         default_text: include_str!("prompt_defaults/write_chapter.md"),
         note: "写下一章主提示词；记忆卡/计划/摘要等由程序插入，占位符不可改。",
     },
 ];
-
 
 pub fn placeholder_desc(name: &str) -> &'static str {
     match name {
@@ -152,7 +260,8 @@ pub fn ensure_defaults(root: &Path) -> Result<(), String> {
         for name in [sp.file.to_string(), remote_file_name(sp)] {
             let p = dir.join(&name);
             if !p.is_file() {
-                std::fs::write(&p, sp.default_text).map_err(|e| format!("写默认提示词失败 {}：{e}", p.display()))?;
+                std::fs::write(&p, sp.default_text)
+                    .map_err(|e| format!("写默认提示词失败 {}：{e}", p.display()))?;
             }
         }
     }
@@ -174,7 +283,11 @@ fn placeholder_tokens(text: &str) -> Result<Vec<String>, String> {
                 return Err("存在未闭合的占位符 {{".to_string());
             }
             let name = text[start..j].trim();
-            if name.is_empty() || !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-') {
+            if name.is_empty()
+                || !name
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+            {
                 return Err(format!("占位符名字不合法：{{{{{}}}}}", name));
             }
             out.push(name.to_string());
@@ -197,7 +310,14 @@ pub fn validate_template(spec: &PromptSpec, text: &str) -> Result<(), String> {
         }
     }
     if !missing.is_empty() {
-        return Err(format!("缺少必需占位符，无法保存：{}", missing.iter().map(|x| format!("{{{{{x}}}}}")).collect::<Vec<_>>().join("、")));
+        return Err(format!(
+            "缺少必需占位符，无法保存：{}",
+            missing
+                .iter()
+                .map(|x| format!("{{{{{x}}}}}"))
+                .collect::<Vec<_>>()
+                .join("、")
+        ));
     }
     let mut unknown: Vec<String> = Vec::new();
     for t in &toks {
@@ -206,7 +326,14 @@ pub fn validate_template(spec: &PromptSpec, text: &str) -> Result<(), String> {
         }
     }
     if !unknown.is_empty() {
-        return Err(format!("存在未定义占位符：{}", unknown.iter().map(|x| format!("{{{{{x}}}}}")).collect::<Vec<_>>().join("、")));
+        return Err(format!(
+            "存在未定义占位符：{}",
+            unknown
+                .iter()
+                .map(|x| format!("{{{{{x}}}}}"))
+                .collect::<Vec<_>>()
+                .join("、")
+        ));
     }
     Ok(())
 }
@@ -233,7 +360,13 @@ pub fn list_files(root: &Path) -> Vec<Value> {
         for (remote, file) in [(false, sp.file.to_string()), (true, remote_file_name(sp))] {
             let p = dir.join(&file);
             let exists = p.is_file();
-            let chars = if exists { std::fs::read_to_string(&p).map(|t| t.chars().count()).unwrap_or(0) } else { 0 };
+            let chars = if exists {
+                std::fs::read_to_string(&p)
+                    .map(|t| t.chars().count())
+                    .unwrap_or(0)
+            } else {
+                0
+            };
             out.push(json!({
                 "scope": "软件",
                 "book": "",
@@ -270,7 +403,11 @@ pub fn write_file(root: &Path, path: &str, text: &str) -> Result<String, String>
         std::fs::create_dir_all(par).map_err(|e| format!("建目录失败：{e}"))?;
     }
     std::fs::write(&p, text).map_err(|e| format!("保存失败：{e}"))?;
-    Ok(format!("已保存 {}（{} 字）", p.display(), text.chars().count()))
+    Ok(format!(
+        "已保存 {}（{} 字）",
+        p.display(),
+        text.chars().count()
+    ))
 }
 
 pub fn render(root: &Path, id: &str, vars: &[(&str, String)]) -> String {
@@ -278,7 +415,11 @@ pub fn render(root: &Path, id: &str, vars: &[(&str, String)]) -> String {
         Some(s) => s,
         None => return String::new(),
     };
-    let file = if is_remote_model() { remote_file_name(sp) } else { sp.file.to_string() };
+    let file = if is_remote_model() {
+        remote_file_name(sp)
+    } else {
+        sp.file.to_string()
+    };
     let p = prompt_dir(root).join(&file);
     let mut text = sp.default_text.to_string();
     if p.is_file() {
@@ -289,7 +430,11 @@ pub fn render(root: &Path, id: &str, vars: &[(&str, String)]) -> String {
         }
     }
     for name in sp.placeholders {
-        let val = vars.iter().find(|(k, _)| k == name).map(|(_, v)| v.clone()).unwrap_or_default();
+        let val = vars
+            .iter()
+            .find(|(k, _)| k == name)
+            .map(|(_, v)| v.clone())
+            .unwrap_or_default();
         text = text.replace(&format!("{{{{{name}}}}}"), &val);
     }
     text
@@ -313,7 +458,11 @@ mod tests {
         for sp in PROMPTS {
             for p in sp.placeholders {
                 let d = placeholder_desc(p);
-                assert_ne!(d, "程序插入的固定内容", "{} 的占位符 {} 缺少含义说明", sp.id, p);
+                assert_ne!(
+                    d, "程序插入的固定内容",
+                    "{} 的占位符 {} 缺少含义说明",
+                    sp.id, p
+                );
             }
         }
     }
@@ -322,8 +471,16 @@ mod tests {
     fn missing_or_unknown_placeholder_rejected() {
         let sp = spec("plan_from_blueprint").unwrap();
         let bad = sp.default_text.replace("{{name}}", "某本书");
-        assert!(validate_template(sp, &bad).unwrap_err().contains("缺少必需占位符"));
+        assert!(
+            validate_template(sp, &bad)
+                .unwrap_err()
+                .contains("缺少必需占位符")
+        );
         let unk = format!("{}{{{{not_a_real_placeholder}}}}", sp.default_text);
-        assert!(validate_template(sp, &unk).unwrap_err().contains("未定义占位符"));
+        assert!(
+            validate_template(sp, &unk)
+                .unwrap_err()
+                .contains("未定义占位符")
+        );
     }
 }
