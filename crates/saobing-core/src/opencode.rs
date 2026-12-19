@@ -300,6 +300,8 @@ pub fn web_start_at(p: &Paths, bin: Option<&Path>) -> Result<String, String> {
     );
     let _ = log.flush();
     drop(log);
+    let (out_log, err_log) = crate::logs::open_log_pair(&log_path, false)
+        .map_err(|e| format!("打开 {} 失败：{e}", log_path.display()))?;
     let mut cmd = Command::new(bin);
     cmd.args([
         "serve",
@@ -310,8 +312,8 @@ pub fn web_start_at(p: &Paths, bin: Option<&Path>) -> Result<String, String> {
     ])
     .current_dir(&p.home)
     .stdin(Stdio::null())
-    .stdout(Stdio::piped())
-    .stderr(Stdio::piped());
+    .stdout(Stdio::from(out_log))
+    .stderr(Stdio::from(err_log));
     #[cfg(unix)]
     {
         use std::os::unix::process::CommandExt;
@@ -320,12 +322,6 @@ pub fn web_start_at(p: &Paths, bin: Option<&Path>) -> Result<String, String> {
     let mut child = cmd
         .spawn()
         .map_err(|e| format!("起 {} serve 失败：{e}", bin.display()))?;
-    if let Some(out) = child.stdout.take() {
-        crate::logs::spawn_pump(out, log_path.clone());
-    }
-    if let Some(err) = child.stderr.take() {
-        crate::logs::spawn_pump(err, log_path.clone());
-    }
     for _ in 0..BOOT_WAIT_SECS * 2 {
         let (alive, ver) = health(PORT);
         if alive {

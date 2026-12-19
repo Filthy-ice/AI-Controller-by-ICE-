@@ -155,13 +155,8 @@ pub fn start(p: &Paths) -> Result<String, String> {
     let py = comfy_dir.join("venv/bin/python");
     if py.is_file() && comfy_dir.join("main.py").is_file() {
         let log_path = p.home.join("comfy.log");
-        let log = OpenOptions::new()
-            .create(true)
-            .truncate(true)
-            .write(true)
-            .open(&log_path)
+        let (out_log, err_log) = crate::logs::open_log_pair(&log_path, true)
             .map_err(|e| format!("打开 {} 失败：{e}", log_path.display()))?;
-        drop(log);
         let mut child = Command::new("setsid")
             .arg(&py)
             .arg("main.py")
@@ -175,16 +170,10 @@ pub fn start(p: &Paths) -> Result<String, String> {
             ])
             .current_dir(&comfy_dir)
             .stdin(Stdio::null())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
+            .stdout(Stdio::from(out_log))
+            .stderr(Stdio::from(err_log))
             .spawn()
             .map_err(|e| format!("起 ComfyUI 的 python 失败：{e}"))?;
-        if let Some(out) = child.stdout.take() {
-            crate::logs::spawn_pump(out, log_path.clone());
-        }
-        if let Some(err) = child.stderr.take() {
-            crate::logs::spawn_pump(err, log_path.clone());
-        }
         let _ = std::fs::write(p.home.join("comfy.pid"), child.id().to_string());
         let t0 = Instant::now();
         loop {

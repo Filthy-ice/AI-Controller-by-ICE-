@@ -58,6 +58,25 @@ fn write_stamped(f: &mut std::fs::File, raw: &[u8]) {
     let _ = f.write_all(out.as_bytes());
 }
 
+/// 给长期子进程直接把 stdout/stderr 重定向到日志文件（不依赖控制器进程内的泵线程）。
+/// 服务重启后模型/界面等子进程若继续存活，写日志不会撞到断掉的管道。
+pub fn open_log_pair(
+    path: &Path,
+    truncate: bool,
+) -> std::io::Result<(std::fs::File, std::fs::File)> {
+    if let Some(dir) = path.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let f = std::fs::OpenOptions::new()
+        .create(true)
+        .write(true)
+        .append(!truncate)
+        .truncate(truncate)
+        .open(path)?;
+    let e = f.try_clone()?;
+    Ok((f, e))
+}
+
 /// 把子进程 stdout/stderr 逐行读取并加本地时间戳写入日志文件。
 pub fn spawn_pump<R: Read + Send + 'static>(mut reader: R, path: PathBuf) {
     std::thread::spawn(move || {

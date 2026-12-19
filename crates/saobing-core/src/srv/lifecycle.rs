@@ -446,17 +446,19 @@ pub fn start(paths: &Paths, spec: &StartSpec) -> Result<StartOut, String> {
             }
         }
     }
-    let lf = std::fs::OpenOptions::new()
+    let out_log = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
         .open(&log)
         .map_err(|e| format!("开日志 {} 失败：{e}", log.display()))?;
-    drop(lf);
+    let err_log = out_log
+        .try_clone()
+        .map_err(|e| format!("复制日志句柄 {} 失败：{e}", log.display()))?;
     let mut c = Command::new(&cmd[0]);
     c.args(&cmd[1..])
         .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
+        .stdout(Stdio::from(out_log))
+        .stderr(Stdio::from(err_log));
     if let Some(d) = &cwd {
         c.current_dir(d);
     }
@@ -465,14 +467,8 @@ pub fn start(paths: &Paths, spec: &StartSpec) -> Result<StartOut, String> {
         use std::os::unix::process::CommandExt;
         c.process_group(0);
     }
-    let mut child = c.spawn().map_err(|e| format!("启动失败：{e}"))?;
+    let child = c.spawn().map_err(|e| format!("启动失败：{e}"))?;
     let pid = child.id();
-    if let Some(out) = child.stdout.take() {
-        crate::logs::spawn_pump(out, log.clone());
-    }
-    if let Some(err) = child.stderr.take() {
-        crate::logs::spawn_pump(err, log.clone());
-    }
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs())

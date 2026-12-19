@@ -263,12 +263,14 @@ pub fn start_wait(p: &Paths, wait_secs: u64) -> Result<String, String> {
         crate::logs::now_human()
     );
     drop(f);
+    let (out_log, err_log) = crate::logs::open_log_pair(&log, false)
+        .map_err(|e| format!("开日志 {} 失败：{e}", log.display()))?;
     let mut cmd = Command::new(&node);
     cmd.arg("server.js")
         .current_dir(&home)
         .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
+        .stdout(Stdio::from(out_log))
+        .stderr(Stdio::from(err_log));
     // 脱离界面：关了本软件它照跑。
     #[cfg(unix)]
     {
@@ -278,12 +280,6 @@ pub fn start_wait(p: &Paths, wait_secs: u64) -> Result<String, String> {
     let mut child = cmd
         .spawn()
         .map_err(|e| format!("起 {} server.js 失败：{e}", node.display()))?;
-    if let Some(out) = child.stdout.take() {
-        crate::logs::spawn_pump(out, log.clone());
-    }
-    if let Some(err) = child.stderr.take() {
-        crate::logs::spawn_pump(err, log.clone());
-    }
     for _ in 0..wait_secs * 2 {
         if http_ready(port) {
             return Ok(format!(

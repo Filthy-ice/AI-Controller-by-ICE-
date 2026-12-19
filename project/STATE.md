@@ -224,3 +224,4 @@
 | [QCK-213](../quick/QCK-213/spec.md) | v0.1 | ACCEPTED | 草稿改后仍有问题可让模型按最优方式再改 |
 | [QCK-214](../quick/QCK-214/spec.md) | v0.1 | ACCEPTED | 草稿按最优方式再改后自动进入正文 |
 | [QCK-215](../quick/QCK-215/spec.md) | v0.1 | ACCEPTED | 草稿检查改为只报明确问题不硬找问题 |
+| [QCK-216](../quick/QCK-216/spec.md) | v0.1 | ACCEPTED | 修复控制器重启后模型进程日志管道断开导致写章失败 |

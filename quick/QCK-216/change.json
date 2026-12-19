@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "id": "QCK-216",
+  "title": "修复控制器重启后模型进程日志管道断开导致写章失败",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-19T15:54:03+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-19T15:54:03+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-19T15:54:03+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-19T15:54:07+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "3d676010a4eb0d707b63d46170dfa3617aca8aae50f73a71eb8220159e4439e5",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 修复写章失败日志断管",
+        "at": "2026-12-19T15:54:07+00:00",
+        "snapshot": "approvals/v0.1-3d676010a4eb0d707b63d46170dfa3617aca8aae50f73a71eb8220159e4439e5.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-19T15:54:07+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-216",
+        "version": "v0.1",
+        "spec_hash": "3d676010a4eb0d707b63d46170dfa3617aca8aae50f73a71eb8220159e4439e5"
+      }
+    },
+    {
+      "at": "2026-12-19T15:54:08+00:00",
+      "action": "seal-plan",
+      "detail": "f0881ecd6cd825b8d1c169fd7c8689bbd7a19c1c426c728d9bcb0be3b48f934f"
+    },
+    {
+      "at": "2026-12-19T15:54:08+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-19T15:54:50+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-19T15:54:50+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-19T15:54:51+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "failed"
+      }
+    },
+    {
+      "at": "2026-12-19T15:54:56+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-19T15:54:59+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-19T15:55:00+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-19T15:55:00+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收：写章失败日志断管修复通过",
+        "baseline": {
+          "change": "QCK-216",
+          "version": "v0.1",
+          "spec_hash": "3d676010a4eb0d707b63d46170dfa3617aca8aae50f73a71eb8220159e4439e5"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "3d676010a4eb0d707b63d46170dfa3617aca8aae50f73a71eb8220159e4439e5",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 修复写章失败日志断管",
+    "at": "2026-12-19T15:54:07+00:00",
+    "snapshot": "approvals/v0.1-3d676010a4eb0d707b63d46170dfa3617aca8aae50f73a71eb8220159e4439e5.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "f0881ecd6cd825b8d1c169fd7c8689bbd7a19c1c426c728d9bcb0be3b48f934f",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-19T15:55:00+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收：写章失败日志断管修复通过",
+    "baseline": {
+      "change": "QCK-216",
+      "version": "v0.1",
+      "spec_hash": "3d676010a4eb0d707b63d46170dfa3617aca8aae50f73a71eb8220159e4439e5"
+    }
+  }
+}
