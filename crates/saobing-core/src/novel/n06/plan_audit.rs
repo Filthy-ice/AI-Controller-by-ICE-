@@ -20,7 +20,7 @@ pub fn audit_plan_continuity(
 1. 前文已经确认、完成或发生的事实与人物状态是既定状态：本批后面的章节一律不能再把它们写成“尚未发生/未确认/初次确认/再次确认/还在怀疑/还不知道”；已经确认的状态只能写后续推进，不能再重复确认。\n\
 2. 人物关系、身份、地点、时间、认知和状态不能倒退；同批内部前面章节已经发生的事件，后续章节也不能重复当作首次发生。\n\
 3. 每章必须有新推进，不能把同一件事拆成多章重复确认；如果有疑点必须明确是疑点，不能推翻已经确认的事实。\n\
-4. 不能改章号，不能改本批之外的章节。只输出需要改写的完整行，格式照原：第N章 章名｜事件：…｜情绪：…｜钩子：…；没有问题只输出「无」。不要解释、不要正文。\n\n\
+4. 不能改章号，不能改本批之外的章节。只输出需要改写的完整行，格式照原：第N章 原标题｜事件：…｜情绪：…｜钩子：…（原标题照抄输入行，不要写字面「章名」或「原标题」）；没有问题只输出「无」。不要解释、不要正文。\n\n\
 【前文计划/已发生事实】\n{}\n\n【本批章节计划】\n{}",
         name,
         if prior.is_empty() {
@@ -44,7 +44,7 @@ pub fn audit_plan_continuity(
                 base, last_err
             )
         };
-        let r = match chat_semantic_auto(&q, SYS_PROMPT, MAX_OUT, 0.2) {
+        let r = match chat_semantic_auto(&q, PLAN_CONTINUITY_SYS, MAX_OUT, 0.1) {
             Ok(r) => r,
             Err(e) => {
                 last_err = format!("模型调用失败：{}", e);
@@ -63,17 +63,7 @@ pub fn audit_plan_continuity(
         if txt == "无" || txt.starts_with("无\n") || txt.starts_with("无。") {
             return Ok(0);
         }
-        let mut fixes: HashMap<u64, String> = HashMap::new();
-        for raw in txt.lines() {
-            let ln = raw.trim().trim_start_matches(['-', '*', '·', '、', ' ']);
-            let Some(no) = lead_num(ln) else { continue };
-            if known.contains_key(&no)
-                && (ln.contains('｜') || ln.contains('|'))
-                && ln.contains('章')
-            {
-                fixes.insert(no, ln.to_string());
-            }
-        }
+        let fixes = extract_fix_lines(txt, &known);
         if fixes.is_empty() {
             last_err = "没有返回可解析的章节计划修正行".to_string();
             continue;
@@ -101,29 +91,119 @@ pub fn audit_plan_continuity(
     ))
 }
 
-/// 让模型按现实常识和人物档案审查本批章节行：年龄/性别/身份/亲属关系/生命周期阶段
-/// 必须与事件相容；只改写不合常识或状态阶段错位的行。
-pub fn audit_plan_plausibility(
-    name: &str,
-    facts: &str,
-    batch_lines: &mut Vec<String>,
-) -> Result<usize, String> {
-    if batch_lines.is_empty() || facts.trim().is_empty() {
-        return Ok(0);
+/// 给计划生成、续排和校准提示词共用的人物现实常识规则。
+pub const PLAN_PLAUSIBILITY_RULE: &str = "人物年龄、身份、亲属关系与生命阶段必须符合人物表/人物状态且随故事时间向前推进：同一人物年龄只增不减；不同人物的年龄、身份、阶段不得互换、串写或共用；亲属之间的年龄差和代际关系必须始终成立，长辈年龄必须大于晚辈并随故事时间同步增长；不能把某个人物的早期生命阶段写回已过该阶段的同一人，也不能写到其他人物身上；事件、行为和生理过程必须与角色当时的年龄、性别、身份、关系相容。";
+
+const PLAN_PLAUSIBILITY_SYS: &str = "你是小说章节计划的现实常识与人物事实校对员。只逐条审查并改写有问题的章节计划行，保持章节号、原格式和作者既定剧情方向；不写解释、不写正文，判断只依据给出的人物表、人物状态、关系、蓝图中的人物事实与现实常识。";
+
+const PLAN_AGE_SYS: &str = "你是小说人物年龄、身份与生命阶段连续性校对员。只逐章核对并改写年龄、生日、人生阶段、代际关系或身份归属写错的章节行，保持章节号、原格式和既定剧情方向；不写解释、不写正文。";
+
+pub(crate) const PLAN_BLUEPRINT_SYS: &str = "你是小说章节计划对照续写蓝图的审查校对员。只逐条核对并改写有问题的章节行，保持章节号、原标题和既定剧情方向；不写正文、不写解释，只依据给出的蓝图、硬性要求、人物状态和现实常识判断。";
+
+const PLAN_CONTINUITY_SYS: &str = "你是小说章节计划的连续性与事实校对员。只逐条核对并改写与前文计划/已发生事实重复、倒退或冲突的章节行，保持章节号、原标题和原格式；不写解释、不写正文。";
+
+fn clip_facts(s: &str, max: usize) -> String {
+    let cs: Vec<char> = s.chars().collect();
+    if cs.len() <= max {
+        return s.to_string();
     }
-    let batch = batch_lines.join("\n");
-    let base = format!(
-        "你是《{}》的章节计划现实常识与人物阶段校对员。请对照【人物与关系事实】【人物状态/前情】审查【本批章节计划】，只改写不符合现实常识、人物年龄/性别/身份/关系或生命阶段的行。\n\
-规则：\n\
-1. 每个人的年龄、性别、身份、亲属关系、身体/生命阶段必须与事实表一致；年龄和阶段只能随时间向前，不能倒退，不能把成年人写成未成年人或把已有事实改写回早期阶段；\n\
-2. 事件、行为、身体/生理过程、疾病、能力、物品、社会关系必须符合现实世界常识（或设定中明确的规则）；人物不能做出与其年龄、性别、身份、关系或已知经历不相容的事；\n\
-3. 不得把甲的身份/年龄/经历写到乙名下，不得把两个角色合并；不得用与事实表冲突的人物属性推动剧情；\n\
-4. 保留作者蓝图/必须遵守要求和章节号、原格式；只改写有问题的完整章节行；没有问题只输出「无」。不要解释、不要正文。\n\n\
-【人物与关系事实】\n{}\n\n【本批章节计划】\n{}",
-        name,
-        tail_chars(facts.trim(), 18000),
-        batch
-    );
+    let head = max * 3 / 5;
+    let tail = max.saturating_sub(head);
+    let a: String = cs[..head].iter().collect();
+    let b: String = cs[cs.len() - tail..].iter().collect();
+    format!("{a}\n…（中间省略）…\n{b}")
+}
+
+pub(crate) fn normalize_plan_line(raw: &str) -> String {
+    let mut ln = raw
+        .replace("**", "")
+        .replace('`', "")
+        .trim()
+        .trim_start_matches(['-', '·', '、', ' '])
+        .trim()
+        .to_string();
+    let re_q = Regex::new(r#"^(第\s*\d+\s*章)\s*章名\s*["“]([^"”]+)["”]\s*(.*)$"#).unwrap();
+    if let Some(c) = re_q.captures(&ln) {
+        let rest = c.get(3).map(|m| m.as_str()).unwrap_or("");
+        ln = format!("{} {}{}", &c[1], &c[2], rest);
+    } else {
+        let re_p = Regex::new(r"^(第\s*\d+\s*章)\s*章名\s*").unwrap();
+        if let Some(c) = re_p.captures(&ln) {
+            ln = ln.replacen(c.get(0).unwrap().as_str(), &format!("{} ", &c[1]), 1);
+        }
+    }
+    ln.trim().to_string()
+}
+
+pub(crate) fn extract_fix_lines(txt: &str, known: &HashMap<u64, String>) -> HashMap<u64, String> {
+    let mut fixes: HashMap<u64, String> = HashMap::new();
+    for raw in txt.lines() {
+        let ln = normalize_plan_line(raw);
+        let Some(no) = lead_num(&ln) else { continue };
+        if known.contains_key(&no) && is_plan_fix_line(&ln) {
+            fixes.insert(no, ln);
+        }
+    }
+    fixes
+}
+
+fn is_plan_fix_line(ln: &str) -> bool {
+    let Some(no) = lead_num(ln) else {
+        return false;
+    };
+    let body = ln.replacen(&format!("第{no}章"), "", 1);
+    let has_event = body.contains("｜事件：")
+        || body.contains("｜ 事件：")
+        || body.contains("|事件:")
+        || body.contains("| 事件:")
+        || body.contains("|事件：")
+        || body.contains("｜事件:");
+    let has_hook = body.contains("｜钩子：")
+        || body.contains("|钩子:")
+        || body.contains("|钩子：")
+        || body.contains("｜钩子:");
+    has_event && has_hook && !ln.contains("有问题") && !ln.contains("问题：")
+}
+
+fn parse_fix_verdicts(
+    txt: &str,
+    known: &HashMap<u64, String>,
+) -> (HashMap<u64, String>, Vec<String>) {
+    let mut fixes: HashMap<u64, String> = HashMap::new();
+    let mut covered: HashSet<u64> = HashSet::new();
+    let mut flagged: HashSet<u64> = HashSet::new();
+    for raw in txt.lines() {
+        let ln = normalize_plan_line(raw);
+        let Some(no) = lead_num(&ln) else { continue };
+        if !known.contains_key(&no) {
+            continue;
+        }
+        if ln.contains("无问题")
+            || ln.eq_ignore_ascii_case("OK")
+            || ln.eq_ignore_ascii_case(&format!("{}章｜ok", no))
+        {
+            covered.insert(no);
+            continue;
+        }
+        if ln.contains("有问题") || ln.contains("问题：") {
+            covered.insert(no);
+            flagged.insert(no);
+            continue;
+        }
+        if is_plan_fix_line(&ln) {
+            fixes.insert(no, ln);
+            covered.insert(no);
+        }
+    }
+    let missing: Vec<String> = known
+        .keys()
+        .filter(|n| !covered.contains(n) || (flagged.contains(n) && !fixes.contains_key(n)))
+        .map(|n| n.to_string())
+        .collect();
+    (fixes, missing)
+}
+
+fn run_fix_audit(base: &str, system: &str, batch_lines: &mut Vec<String>) -> Result<usize, String> {
     let known: HashMap<u64, String> = batch_lines
         .iter()
         .filter_map(|l| lead_num(l.trim()).map(|n| (n, l.trim().to_string())))
@@ -131,14 +211,14 @@ pub fn audit_plan_plausibility(
     let mut last_err = String::new();
     for attempt in 0..2 {
         let q = if attempt == 0 {
-            base.clone()
+            base.to_string()
         } else {
             format!(
-                "{}\n\n【上一次输出不合格：{}】请重新只输出需要改写的章节行，或输出「无」。",
+                "{}\n\n【上一次输出不合格：{}】请重新逐章列出本批每一章，或只输出需要改写的完整章节行。",
                 base, last_err
             )
         };
-        let r = match chat_semantic_auto(&q, SYS_PROMPT, MAX_OUT, 0.2) {
+        let r = match chat_semantic_auto(&q, system, MAX_OUT, 0.1) {
             Ok(r) => r,
             Err(e) => {
                 last_err = format!("模型调用失败：{}", e);
@@ -157,20 +237,17 @@ pub fn audit_plan_plausibility(
         if txt == "无" || txt.starts_with("无\n") || txt.starts_with("无。") {
             return Ok(0);
         }
-        let mut fixes: HashMap<u64, String> = HashMap::new();
-        for raw in txt.lines() {
-            let ln = raw.trim().trim_start_matches(['-', '*', '·', '、', ' ']);
-            let Some(no) = lead_num(ln) else { continue };
-            if known.contains_key(&no)
-                && (ln.contains('｜') || ln.contains('|'))
-                && ln.contains('章')
-            {
-                fixes.insert(no, ln.to_string());
-            }
+        let (fixes, missing) = parse_fix_verdicts(txt, &known);
+        if !missing.is_empty() && attempt == 0 {
+            last_err = format!("逐章检查漏了第{}章，请逐章列出每一章", missing.join("、"));
+            continue;
         }
         if fixes.is_empty() {
-            last_err = "没有返回可解析的章节计划修正行".to_string();
-            continue;
+            if !missing.is_empty() {
+                last_err = format!("逐章检查漏了第{}章且没有给出修正行", missing.join("、"));
+                continue;
+            }
+            return Ok(0);
         }
         let mut changed = 0usize;
         for line in batch_lines.iter_mut() {
@@ -185,12 +262,82 @@ pub fn audit_plan_plausibility(
         }
         return Ok(changed);
     }
-    Err(format!(
-        "章节计划现实常识审查失败：{}",
-        if last_err.is_empty() {
-            "模型没有返回可用结果".to_string()
-        } else {
-            last_err
-        }
-    ))
+    Err(if last_err.is_empty() {
+        "模型没有返回可用结果".to_string()
+    } else {
+        last_err
+    })
+}
+
+/// 让模型按现实常识和人物档案审查本批章节行：年龄/性别/身份/亲属关系/生命周期阶段
+/// 必须与事件相容；只改写不合常识或状态阶段错位的行。
+pub fn audit_plan_plausibility(
+    name: &str,
+    facts: &str,
+    batch_lines: &mut Vec<String>,
+) -> Result<usize, String> {
+    if batch_lines.is_empty() || facts.trim().is_empty() {
+        return Ok(0);
+    }
+    let fact_txt = clip_facts(facts.trim(), 26000);
+    let batch = batch_lines.join("\n");
+    let base = format!(
+        "你是《{}》的章节计划现实常识与人物阶段校对员。请对照【人物与关系事实】【人物状态/前情】审查【本批章节计划】，只改写不符合现实常识、人物年龄/性别/身份/关系或生命阶段的行。\n\
+规则：\n\
+1. 每个人的年龄、性别、身份、亲属关系、身体/生命阶段必须与事实表一致；年龄和阶段只能随时间向前，不能倒退，不能把成年人写成未成年人或把已有事实改写回早期阶段；\n\
+2. 同一人物的年龄、生命阶段随故事时间只能增加，不能倒退；晚辈成长时长辈的年龄也同步增加，长辈不能写成晚辈的年龄阶段；不同人物的年龄/身份/阶段不能互换或共用；\n\
+3. 必须逐章逐条核对其中的每个人名是否回到事实表核对年龄、性别、身份、关系，不能因为前文出现过就沿用错误；不得把甲的身份/年龄/经历写到乙名下，不得把两个角色合并；不得用与事实表冲突的人物属性推动剧情；\n\
+4. 事件、行为、身体/生理过程、疾病、能力、物品、社会关系必须符合现实世界常识（或设定中明确的规则）；人物不能做出与其当时的年龄、性别、身份、关系或已知经历不相容的事；\n\
+5. 必须逐章列出本批每一章，不能省略：没有问题的写「第N章｜无问题」；有问题的直接写出改写后的完整行「第N章 原标题｜事件：…｜情绪：…｜钩子：…」（原标题照抄输入行，不要写字面「章名」或「原标题」），保留作者蓝图/必须遵守要求和章节号、原格式；不要解释、不要正文。\n\n\
+【人物与关系事实】\n{}\n\n【本批章节计划】\n{}",
+        name, fact_txt, batch
+    );
+    let mut changed = run_fix_audit(&base, PLAN_PLAUSIBILITY_SYS, batch_lines)?;
+    let batch2 = batch_lines.join("\n");
+    let age_base = format!(
+        "你是《{}》的人物年龄、身份与生命阶段连续性校对员。只看【人物与关系事实】中的人物表年龄/身份、人物状态、蓝图时间跨度与人物成长，专注核对【本批章节计划】里每个角色被写到的年龄、生日、生命阶段、身体发育阶段、身份和代际关系。\n\
+规则：\n\
+1. 先按事实确定每个角色在本批各章对应的年龄和阶段：同一角色随故事时间只能增长不能倒退；亲属长辈的年龄必须大于晚辈并随故事同步增长；不同角色年龄/身份/阶段不能互换、共用或串写；\n\
+2. 对话、钩子、旁白和事件里出现的年龄/生日/生命阶段说法，也必须属于同一个人并符合该角色当时的年龄和阶段；不得把某人的年龄/阶段安到另一人身上或复制回已过该阶段的人；\n\
+3. 只审查年龄、身份、生命阶段、代际关系这些事实，不要改动其他正常剧情；\n\
+4. 必须逐章列出本批每一章，不能省略：没有问题的写「第N章｜无问题」；有问题的直接写出改写后的完整行「第N章 原标题｜事件：…｜情绪：…｜钩子：…」（原标题照抄输入行，不要写字面「章名」或「原标题」），保留作者既定剧情方向、章节号、原格式；不要解释、不要正文。\n\n\
+【人物与关系事实】\n{}\n\n【本批章节计划】\n{}",
+        name, fact_txt, batch2
+    );
+    changed += run_fix_audit(&age_base, PLAN_AGE_SYS, batch_lines)?;
+    Ok(changed)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn normalizes_literal_title_placeholder_and_markdown() {
+        let raw =
+            "**第42章 章名\"标题\"｜事件：1.甲 2.乙 3.丙｜情绪：1.甲：紧张→放松｜钩子：悬念**";
+        let ln = normalize_plan_line(raw);
+        assert!(ln.starts_with("第42章 标题｜事件："));
+        assert!(!ln.contains("章名"));
+    }
+
+    #[test]
+    fn verdict_parser_ignores_analysis_lines_and_accepts_clean_rewrite() {
+        let known: HashMap<u64, String> = HashMap::from([(
+            42,
+            "第42章 标题｜事件：1.甲 2.乙 3.丙｜情绪：1.甲：紧张→放松｜钩子：悬念".to_string(),
+        )]);
+        let txt = "**第42章｜有问题**（年龄写错）\n**第42章 章名\"标题\"｜事件：1.甲 2.乙 3.丙｜情绪：1.甲：紧张→放松｜钩子：悬念**";
+        let (fixes, missing) = parse_fix_verdicts(txt, &known);
+        assert!(missing.is_empty());
+        assert!(
+            fixes
+                .get(&42)
+                .map(|s| s.contains("｜事件："))
+                .unwrap_or(false)
+        );
+        let (fixes2, missing2) = parse_fix_verdicts("第42章｜无问题", &known);
+        assert!(missing2.is_empty());
+        assert!(fixes2.is_empty());
+    }
 }

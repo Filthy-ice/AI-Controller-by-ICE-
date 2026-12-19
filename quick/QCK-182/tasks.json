@@ -1,0 +1,51 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "人物年龄/阶段常识规则与审查上下文",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/plan_audit.rs",
+        "crates/saobing-core/src/novel/n06/novel_extend_outline.rs",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "作者卷数优先与计划模板分卷修正",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n01.rs",
+        "crates/saobing-core/src/novel/n06/plan_volume.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "分批计划只注入当前卷蓝图分支与审查输出规范化",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/plan_volume.rs",
+        "crates/saobing-core/src/novel/n06/novel_extend_outline.rs",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs",
+        "crates/saobing-core/src/novel/n06/plan_audit.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-182",
+    "version": "v0.1",
+    "spec_hash": "38b0da499b5b7f164b7fd0a2016e08b603b9e336d7f4eaddaa60aca71226118f"
+  }
+}

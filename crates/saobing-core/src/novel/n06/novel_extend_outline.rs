@@ -446,7 +446,12 @@ fn extend_plan_one_batch(
     let plan_str = plan["plan"].as_str().unwrap_or("").to_string();
     let cast_plan = format!("{}\n{}", plan_str, wlst);
     let _cast_blk = novel_cast_block(name, "", &cast_plan, &_state, &last_n(&last_tail, 200), "").0;
-    let bp_blk = novel_blueprint_block(name);
+    let bp_all = novel_blueprint_read(name);
+    let bp_for_batch = match &cur_vol {
+        Some(v) => blueprint_branch_text(&bp_all, v.start, v.end),
+        None => bp_all.clone(),
+    };
+    let bp_blk = novel_blueprint_block_text(&bp_for_batch);
     let prior_all: Vec<String> = {
         let mut rs: Vec<(i64, String)> = rows
             .iter()
@@ -613,10 +618,11 @@ fn extend_plan_one_batch(
         ],
     );
     let prompt = format!(
-        "{}{}{}{}\n\n",
+        "{}{}{}{}{}\n\n",
         novel_style_prompt_block(name),
         novel_requirements_block(name),
         NOVEL_CONSTRAINT_RULE,
+        format!("人物现实常识硬规则：{}\n\n", PLAN_PLAUSIBILITY_RULE),
         prompt
     );
     if stop() {
@@ -881,10 +887,12 @@ fn extend_plan_one_batch(
             .iter()
             .map(|v| v.as_str().unwrap_or("").to_string())
             .collect();
-        let cast_facts = novel_cast_block(name, "", &recent_plan.join("\n"), &state_txt, "", "").0;
+        let cast_facts = novel_cast_block(name, "", &bl.join("\n"), &state_txt, "", "").0;
         let facts = format!(
-            "【人物与关系事实】\n{}\n\n【人物状态（临时副本）】\n{}\n\n【前情摘要（临时副本）】\n{}",
+            "【人物与关系事实】\n{}\n\n【续写蓝图（时间跨度/人物成长与年龄事实）】\n{}\n\n【时间线】\n{}\n\n【人物状态（临时副本）】\n{}\n\n【前情摘要（临时副本）】\n{}",
             cast_facts.trim(),
+            first_n(bp_txt.trim(), 6000),
+            first_n(tl_blk_plan.trim(), 3000),
             state_txt.trim(),
             summary_txt.trim()
         );

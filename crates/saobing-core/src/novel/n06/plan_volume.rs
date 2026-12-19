@@ -61,6 +61,97 @@ pub fn parse_stage_ranges(text: &str, total: u64) -> Vec<(u64, u64)> {
     out
 }
 
+fn stage_text_overlaps(text: &str, start: u64, end: u64) -> bool {
+    let re = Regex::new(r"第\s*(\d+)\s*[~～—\-–到至]\s*(\d+)\s*章").unwrap();
+    re.captures_iter(text).any(|c| {
+        let a: u64 = c.get(1).and_then(|m| m.as_str().parse().ok()).unwrap_or(0);
+        let b: u64 = c.get(2).and_then(|m| m.as_str().parse().ok()).unwrap_or(0);
+        a > 0 && b >= a && a <= end && b >= start
+    })
+}
+
+fn is_blueprint_section_after_stage(t: &str) -> bool {
+    [
+        "建议总章数",
+        "说明：",
+        "说明:",
+        "作者",
+        "必须遵守",
+        "结局",
+        "时间跨度",
+        "重要人物成长",
+        "【",
+    ]
+    .iter()
+    .any(|k| t.starts_with(k))
+}
+
+fn is_stage_item_start(line: &str) -> bool {
+    let t = line.trim_start();
+    let mut chars = t.chars();
+    if let Some(c) = chars.next() {
+        if c.is_ascii_digit() || c == '第' || c == '-' || c == '*' || c == '·' {
+            return true;
+        }
+    }
+    false
+}
+
+/// 按当前卷章号范围，从续写蓝图里只取出全局约束和与本卷重叠的关键阶段分支。
+/// 蓝图没有关键阶段或没有可识别章号时原样返回整份蓝图，避免丢信息。
+pub fn blueprint_branch_text(blueprint: &str, start: u64, end: u64) -> String {
+    let bp = blueprint.trim();
+    if bp.is_empty() || start == 0 || end < start {
+        return bp.to_string();
+    }
+    let lines: Vec<&str> = bp.lines().collect();
+    let Some(stage_i) = lines
+        .iter()
+        .position(|l| l.trim_start().starts_with("关键阶段"))
+    else {
+        return bp.to_string();
+    };
+    let mut stage_end = lines.len();
+    for (i, line) in lines.iter().enumerate().skip(stage_i + 1) {
+        let t = line.trim_start();
+        if is_blueprint_section_after_stage(t) && !stage_text_overlaps(t, 0, u64::MAX) {
+            stage_end = i;
+            break;
+        }
+    }
+    let stage_lines: Vec<&str> = lines[stage_i..stage_end].to_vec();
+    let mut blocks: Vec<Vec<String>> = Vec::new();
+    for line in &stage_lines {
+        if blocks.is_empty() || is_stage_item_start(line) {
+            blocks.push(vec![line.to_string()]);
+        } else if let Some(last) = blocks.last_mut() {
+            last.push(line.to_string());
+        }
+    }
+    let mut picked: Vec<String> = Vec::new();
+    for b in &blocks {
+        let txt = b.join("\n");
+        if stage_text_overlaps(&txt, start, end) {
+            picked.push(txt);
+        }
+    }
+    if picked.is_empty() {
+        picked = blocks.iter().map(|b| b.join("\n")).collect();
+    }
+    if picked.is_empty() {
+        return bp.to_string();
+    }
+    let mut out: Vec<String> = Vec::new();
+    out.extend(lines[..stage_i].iter().map(|x| x.to_string()));
+    out.push(format!(
+        "关键阶段（仅注入与第 {}-{} 章重叠的本卷分支）：",
+        start, end
+    ));
+    out.push(picked.join("\n"));
+    out.extend(lines[stage_end..].iter().map(|x| x.to_string()));
+    out.join("\n").trim().to_string()
+}
+
 fn cn_num(s: &str) -> Option<u64> {
     let s = s.trim();
     if let Ok(n) = s.parse::<u64>() {
@@ -106,10 +197,31 @@ pub fn parse_volume_count_hint(text: &str) -> Option<u64> {
             }
         }
     }
-    let re2 = Regex::new(r"(?m)^\s*([一二三四五六七八九十]{1,3})\s*卷(?:\s|$|[，。：:])").ok()?;
-    re2.captures(text)
+    let re2 =
+        Regex::new(r"(?m)^\s*([一二两三四五六七八九十]{1,3})\s*卷(?:\s|$|[，。；;：:、])").ok()?;
+    if let Some(n) = re2
+        .captures(text)
         .and_then(|c| c.get(1).and_then(|m| cn_num(m.as_str())))
         .filter(|n| (1..=100).contains(n))
+    {
+        return Some(n);
+    }
+    let re3 = Regex::new(r"(?:^|([\s\S]))([一二两三四五六七八九十]{1,3})\s*卷").ok()?;
+    for c in re3.captures_iter(text) {
+        let prev = c.get(1).map(|m| m.as_str()).unwrap_or("");
+        if matches!(
+            prev,
+            "第" | "上" | "下" | "前" | "后" | "每" | "本" | "该" | "同" | "这" | "那"
+        ) {
+            continue;
+        }
+        if let Some(n) = c.get(2).and_then(|m| cn_num(m.as_str())) {
+            if (1..=100).contains(&n) {
+                return Some(n);
+            }
+        }
+    }
+    None
 }
 
 fn planning_hint_text(name: &str, blueprint: &str) -> String {
@@ -512,6 +624,34 @@ mod tests {
             },
         ];
         assert!(volume_breaks_stage(&bad, &ranges).is_some());
+    }
+
+    #[test]
+    fn parse_explicit_volume_count_from_blueprint_or_idea() {
+        assert_eq!(parse_volume_count_hint("作者想法：这本书按三卷写"), Some(3));
+        assert_eq!(
+            parse_volume_count_hint("续写蓝图：\n三卷，分别写少年、成家、收尾"),
+            Some(3)
+        );
+        assert_eq!(parse_volume_count_hint("全书共 5 卷"), Some(5));
+        assert_eq!(
+            parse_volume_count_hint("第一卷（第1-10章）：开局\n第二卷（第11-20章）：收尾"),
+            None
+        );
+    }
+
+    #[test]
+    fn blueprint_branch_keeps_global_and_current_stage_only() {
+        let bp = "时间跨度：3年\n结局走向：收束\n重要人物成长：\n- 甲：12岁→15岁\n关键阶段：\n1. 第1～10章：开局\n2. 第11～20章：推进\n3. 第21～30章：收尾\n建议总章数：30\n说明：保留约束";
+        let b = blueprint_branch_text(bp, 11, 20);
+        assert!(b.contains("时间跨度：3年"));
+        assert!(b.contains("结局走向：收束"));
+        assert!(b.contains("建议总章数：30"));
+        assert!(b.contains("第11～20章"));
+        assert!(!b.contains("第1～10章"));
+        assert!(!b.contains("第21～30章"));
+        let fallback = blueprint_branch_text("自由蓝图：没有阶段章号", 11, 20);
+        assert_eq!(fallback, "自由蓝图：没有阶段章号");
     }
 
     #[test]

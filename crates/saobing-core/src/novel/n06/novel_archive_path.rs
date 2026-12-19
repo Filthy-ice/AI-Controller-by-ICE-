@@ -271,15 +271,18 @@ pub fn novel_blueprint_save(name: &str, text: &str) -> (bool, String) {
 }
 
 /// 给后续生成/细化/写章提示词用的硬约束块；没保存蓝图时返回空串。
-pub fn novel_blueprint_block(name: &str) -> String {
-    let bp = novel_blueprint_read(name);
-    if bp.is_empty() {
+pub fn novel_blueprint_block_text(bp: &str) -> String {
+    if bp.trim().is_empty() {
         return String::new();
     }
     format!(
         "【续写蓝图（作者已确认，必须遵守：结局走向、重要人物成长/婚姻/子女/师承、关键阶段不得改写；作者可能按固定格式写，也可能随手写成自由文本，请按语义理解，不要因格式不工整而拒绝、遗漏或改成别的走向；蓝图没写到的地方由你补全，但不得和它冲突）】\n{}\n\n",
-        bp
+        bp.trim()
     )
+}
+
+pub fn novel_blueprint_block(name: &str) -> String {
+    novel_blueprint_block_text(&novel_blueprint_read(name))
 }
 
 pub(super) fn blueprint_after_confirm(
@@ -438,13 +441,12 @@ pub(super) fn audit_plan_against_blueprint(
 逐章对照蓝图和硬性要求检查所有偏差：1) 蓝图里的结局走向、重要人物成长/婚姻/子女/师承/关键转折、关键阶段（顺序、预计章序、时间跨度、地点、人物、结果）是否逐条落实；2) 计划是否与蓝图矛盾、擅自改成别的剧情/阶段/结局/人物成长、跳过或挤压阶段、时间或年龄倒退；3) 是否出现蓝图/作者明确禁止、限定或写明“没有/不出现/不要/不能/只能/不会/不许”的人物类型、身份、关系、事件；4) 是否为了凑场面新增了蓝图+现有设定/人物状态里都没有的角色（包括路人、司机、医生、老师、同学等）。\n\
 优先级：本书必须遵守的硬性要求最高；其次是作者最终覆盖保存的续写蓝图；设定卡/人物状态里与蓝图冲突的旧走向、旧阶段、旧结局一律以蓝图为准，不得沿用。\n\
 改写要求：凡有上述偏差的章节行都改写，使计划严格对齐蓝图；只能用蓝图或现有设定/人物状态里已有的角色，删掉违规角色或换成已有角色/改成不需要该角色的写法；没问题章节不要改；不要改章节号。\n\
-只输出需要改写的章节行，每行一条，格式照原样：「第N章 章名｜事件：…｜情绪：…｜钩子：…」；没有任何需要改写就只输出「无」。不要解释、不要正文。\n\n{}\n\n【续写蓝图】\n{}\n\n{}\n\n【章节计划】\n{}",
+只输出需要改写的章节行，每行一条，格式照原样：「第N章 原标题｜事件：…｜情绪：…｜钩子：…」（原标题照抄输入行，不要写字面「章名」或「原标题」）；没有任何需要改写就只输出「无」。不要解释、不要正文。\n\n{}\n\n【续写蓝图】\n{}\n\n{}\n\n【章节计划】\n{}",
         req_blk.trim(),
         blueprint.trim(),
         state_ref,
         plan_txt
     );
-    let existing_nos: HashSet<u64> = lines.iter().filter_map(|l| lead_num(l.trim())).collect();
     let mut last_err = String::new();
     for attempt in 0..2 {
         let q = if attempt == 0 {
@@ -455,7 +457,7 @@ pub(super) fn audit_plan_against_blueprint(
                 base, last_err
             )
         };
-        let r = match chat_semantic_auto(&q, SYS_PROMPT, MAX_OUT, 0.2) {
+        let r = match chat_semantic_auto(&q, PLAN_BLUEPRINT_SYS, MAX_OUT, 0.1) {
             Ok(r) => r,
             Err(e) => {
                 last_err = format!("模型调用失败：{}", e);
@@ -474,17 +476,11 @@ pub(super) fn audit_plan_against_blueprint(
         if txt == "无" || txt.starts_with("无\n") || txt.starts_with("无。") {
             return Ok(0);
         }
-        let mut fixes: HashMap<u64, String> = HashMap::new();
-        for raw in txt.lines() {
-            let ln = raw.trim().trim_start_matches(['-', '*', '·', '、', ' ']);
-            let Some(no) = lead_num(ln) else { continue };
-            if existing_nos.contains(&no)
-                && (ln.contains('｜') || ln.contains('|'))
-                && ln.contains('章')
-            {
-                fixes.insert(no, ln.to_string());
-            }
-        }
+        let known: HashMap<u64, String> = lines
+            .iter()
+            .filter_map(|l| lead_num(l.trim()).map(|no| (no, l.trim().to_string())))
+            .collect();
+        let fixes = extract_fix_lines(txt, &known);
         if fixes.is_empty() {
             last_err = "没有返回可解析的章节计划修正行".to_string();
             continue;
@@ -594,12 +590,13 @@ pub fn generate_plan_from_blueprint(
     );
     let bp_override = "本次的【续写蓝图】是作者最终确认/覆盖保存的版本，优先级高于旧记忆卡、旧故事线、旧大纲和旧章节计划：如果设定卡、人物状态、前情摘要、故事线或旧计划与新蓝图有冲突，一律以新蓝图为准，不得沿用旧蓝图/旧计划/旧记忆中的不同走向、阶段、人物成长或结局；蓝图的结局走向、重要人物成长（婚姻/子女/师承/关键转折）、关键阶段（含时间/预计章序）必须逐条落实到本次【全书计划】和【章节计划】。\n\n";
     let prompt = format!(
-        "{}{}{}{}{}{}\n\n",
+        "{}{}{}{}{}{}{}\n\n",
         novel_style_prompt_block(name),
         plan_mode,
         novel_requirements_block(name),
         bp_override,
         NOVEL_CONSTRAINT_RULE,
+        format!("人物现实常识硬规则：{}\n\n", PLAN_PLAUSIBILITY_RULE),
         prompt
     );
     progress("正在按续写蓝图排大纲与章节计划…", 0.3);
@@ -785,9 +782,10 @@ pub fn generate_plan_from_blueprint(
         let cast_facts = novel_cast_block(name, "", &cl_lines.join("\n"), "", "", "").0;
         let state_txt = _read(&_novel_dir(name).join("人物状态.md"));
         let facts = format!(
-            "【人物与关系事实】\n{}\n\n【人物状态】\n{}",
+            "【人物与关系事实】\n{}\n\n【续写蓝图（时间跨度/人物成长与年龄事实）】\n{}\n\n【人物状态】\n{}",
             cast_facts.trim(),
-            first_n(&state_txt, 8000)
+            first_n(bp.trim(), 6000),
+            first_n(&state_txt, 12000)
         );
         if let Err(e) = audit_plan_plausibility(name, &facts, &mut cl_lines) {
             act_log(
@@ -870,12 +868,13 @@ pub fn novel_plan_align_blueprint(
         );
     }
     let rows = novel_plan_rows(name);
-    let mut lines: Vec<String> = rows
+    let raw_lines: Vec<String> = rows
         .iter()
         .filter(|r| !r["written"].as_bool().unwrap_or(false))
         .filter_map(|r| r["line"].as_str().map(|x| x.trim().to_string()))
         .filter(|x| lead_num(x).is_some())
         .collect();
+    let mut lines: Vec<String> = raw_lines.iter().map(|x| normalize_plan_line(x)).collect();
     if lines.is_empty() {
         return (
             false,
@@ -893,7 +892,7 @@ pub fn novel_plan_align_blueprint(
         );
     }
     progress("正在按当前续写蓝图逐章校准章节计划…", 0.3);
-    let before = lines.clone();
+    let before = raw_lines.clone();
     match audit_plan_against_blueprint(name, &bp, &mut lines) {
         Ok(_) => {
             let prior_ctx = rows
@@ -921,9 +920,10 @@ pub fn novel_plan_align_blueprint(
             let cast_facts = novel_cast_block(name, "", &lines.join("\n"), "", "", "").0;
             let state_txt = _read(&_novel_dir(name).join("人物状态.md"));
             let facts = format!(
-                "【人物与关系事实】\n{}\n\n【人物状态】\n{}",
+                "【人物与关系事实】\n{}\n\n【续写蓝图（时间跨度/人物成长与年龄事实）】\n{}\n\n【人物状态】\n{}",
                 cast_facts.trim(),
-                first_n(&state_txt, 8000)
+                first_n(bp.trim(), 6000),
+                first_n(&state_txt, 12000)
             );
             match audit_plan_plausibility(name, &facts, &mut lines) {
                 Ok(0) => {}
