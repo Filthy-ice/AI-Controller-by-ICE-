@@ -2648,20 +2648,16 @@ async function handleNovelAsk(ask) {
       }
     } else if (k === 'revise') {
       const probs = pl.problems || [];
-      const html = `<p class="muted small">下面每一条都是这一章没通过验收的（硬缺口或事实矛盾）。点一个候选修改口径，或者选「其他」自己写；\
-选完点「按我答的整章重写」，改完会再验一次，不过还会再摆给你，直到通过或你取消本章。</p>` +
+      const html = `<p class="muted small">下面每一条都是这一章没通过验收的（硬缺口或事实矛盾）。这次不再让你逐条选口径；点「让模型按最优解重写」，模型会按最优、最稳妥且不破坏已写内容的方式把所有问题一起改掉，改完会再验一次，直到通过或你取消本章。</p>` +
         probs.map((d, i) => {
-          const opts = (d.opts || []).map((o, j) => `<label class="qa-opt"><input type="radio" name="q${i}_r" value="${j}"> ${esc(o)}</label>`).join('');
           return `<div class="qa-item"><div class="qa-q"><b>${i + 1}. [${esc(d.src || '')}] ${esc(d.text || '')}</b></div>` +
-            `<div class="qa-why">判词：${esc((d.why || '').slice(0, 200))}</div>` +
-            `${opts}<label class="qa-opt"><input type="radio" name="q${i}_r" value="__other__"> 其他（自己写）</label>` +
-            `<input class="qa-other" data-qi="${i}" placeholder="自己写一句修改口径——会原样注进重写提示词">` +
+            `<div class="qa-why">判词：${esc((d.why || '').slice(0, 240))}</div>` +
             `</div>`;
         }).join('');
-      const res = await modal(`第 ${pl.no} 章·校验没通过 ${probs.length} 处 · 选修改口径`, html, [
+      const res = await modal(`第 ${pl.no} 章·校验没通过 ${probs.length} 处`, html, [
         { label: '取消本章', value: 'cancel', cls: 'btn-ghost' },
-        { label: '按我答的整章重写', cls: 'btn-primary', collectKind: 'revise' },
-      ], { width: 880, height: 720 });
+        { label: '让模型按最优解重写', cls: 'btn-primary', collectKind: 'revise' },
+      ], { width: 880, height: 680 });
       if (res === null || res === undefined || res === 'cancel') {
         // 关闭弹框等同于取消这次写章，本章不落盘
         await call('novel_job_cancel', {});

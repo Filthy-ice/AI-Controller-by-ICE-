@@ -120,7 +120,7 @@ pub fn novel_revise_hint(problems: &[Value], answers: &[Value]) -> String {
         } else if !chosen.is_empty() {
             chosen
         } else {
-            "按你的判断补足这一条，但必须在正文里真的写出来".to_string()
+            "按最优方式解决这一条（优先与人物状态、上下文和作者已确认口径一致，不引入新矛盾），并必须在正文里真的写出来".to_string()
         };
         body.push_str(&format!(
             "- [{}]{}：{}（判词：{}）\n  重写口径：{}\n",
@@ -132,9 +132,10 @@ pub fn novel_revise_hint(problems: &[Value], answers: &[Value]) -> String {
         ));
     }
     format!(
-        "\n\n== 上一版这些地方没通过验收，作者已给口径，整章重写必须逐条改掉 ==\n{}\n\
+        "\n\n== 上一版这些地方没通过验收，整章重写必须逐条改掉 ==\n{}\n\
 每一条都要在正文里有对应的具体文字（谁做了什么、说了哪句话），不许只在结尾概括一句带过，\
-也不许删掉已经写好的场面来换；作者没点到的地方保持原意。\n",
+也不许删掉已经写好的场面来换；作者没点到的地方保持原意。\n\
+最后一句：上面列出的所有问题都要逐一解决；没有特别指定口径的，按最优、最稳妥且不破坏已写内容的方式解决，不要遗漏，不要引入新矛盾。\n",
         body
     )
 }
@@ -656,7 +657,8 @@ mod revise_tests {
     fn hint_falls_back_when_no_choice_made() {
         let problems = vec![json!({"src": "硬缺口", "text": "甲", "why": "没写"})];
         let h = novel_revise_hint(&problems, &[]);
-        assert!(h.contains("按你的判断补足这一条"));
+        assert!(h.contains("按最优方式解决这一条"));
+        assert!(h.contains("最后一句"));
     }
 
     #[test]

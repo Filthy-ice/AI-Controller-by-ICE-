@@ -1,0 +1,23 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "校验未通过弹框裁掉答案并最优重写",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-core/src/novel/n16/novel_revise_problems.rs",
+        "crates/saobing-core/src/novel/n14.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-221",
+    "version": "v0.1",
+    "spec_hash": "1ca9374d71790b30d68fefa8e98f7f9f971149873c510bcb14595477ef9757d3"
+  }
+}

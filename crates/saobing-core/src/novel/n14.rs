@@ -2650,6 +2650,15 @@ mod draft_tests {
     }
 
     #[test]
+    fn 校验重写无答案时按最优解口径生成() {
+        let problems = vec![json!({"src": "硬缺口", "text": "剧情要点A", "why": "正文没有写到"})];
+        let hint = novel_revise_hint(&problems, &[]);
+        assert!(hint.contains("按最优方式解决这一条"));
+        assert!(hint.contains("最后一句"));
+        assert!(hint.contains("不要引入新矛盾"));
+    }
+
+    #[test]
     fn 草稿问题修改口径取选项或自写() {
         let issues = vec![
             json!({"src": "草稿", "text": "第1场：事件重复", "opts": ["删掉第二场重复", "把重复合并到第一场"]}),
