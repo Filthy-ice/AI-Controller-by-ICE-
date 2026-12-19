@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 // ---------------------------------------------------------------- 本片常量（旧版 2930–2986 段；底座 novel.rs 没收这几个）
 
 /// 旧版 `NOVEL_THINK_MAX_OUT`：Qwen4 思考档的单次上限（模型卡 high 档就是 12288）。
-const NOVEL_THINK_MAX_OUT: u64 = 12288;
+const NOVEL_THINK_MAX_OUT: u64 = 24576;
 /// 旧版 `NOVEL_DRAFT_RETRY`：第一版字数相差太大就重写，最多写这么多遍。
 const NOVEL_DRAFT_RETRY: usize = 3;
 /// 旧版 `NOVEL_FACT_AUDIT`：落盘前事实一致性复核（模型语义判断）。

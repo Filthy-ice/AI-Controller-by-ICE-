@@ -1260,7 +1260,7 @@ pub fn novel_open_questions(
     q.push_str("\n\n【程序已经查出来的】\n");
     q.push_str(&mech_txt);
     q.push('\n');
-    let r = match chat_auto(&q, SYS_PROMPT, 1600, 0.2) {
+    let r = match chat_auto(&q, SYS_PROMPT, 4096, 0.2) {
         Ok(r) => r,
         Err(_) => return Vec::new(),
     };

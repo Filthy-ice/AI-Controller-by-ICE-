@@ -407,7 +407,7 @@ pub fn cast_update_from_text(
         .replace("__PEOPLE__", &people_txt)
         .replace("__EDGES__", &edges_txt)
         .replace("__TEXT__", &body);
-    let r = match novel::chat_opt(port, &prompt, CAST_SYS, 3072, 0.1, model, semantic_opts()) {
+    let r = match novel::chat_opt(port, &prompt, CAST_SYS, 16384, 0.1, model, semantic_opts()) {
         Ok(r) => r,
         Err(e) => return (false, format!("人物表更新模型调用失败：{e}"), base.clone()),
     };
@@ -565,7 +565,7 @@ pub fn novel_cast_fill_profiles(
         .replace("__CARD__", &tchar_take(&card_txt, 7000))
         .replace("__BP__", &tchar_take(&bp_txt, 7000));
     progress("人物表：正在按人物状态卡和续写蓝图补全年龄/性别…", 0.5);
-    let r = match novel::chat_opt(port, &q, CAST_SYS, 2048, 0.1, model, semantic_opts()) {
+    let r = match novel::chat_opt(port, &q, CAST_SYS, 16384, 0.1, model, semantic_opts()) {
         Ok(r) => r,
         Err(e) => return (false, format!("补全年龄/性别模型调用失败：{e}")),
     };

@@ -180,8 +180,7 @@ fn ask_volumes(
         &format!("正在让模型规划分卷（第 {}～{} 章）…", start, end),
         0.04,
     );
-    let stage_ranges =
-        parse_stage_ranges(&format!("{}\n{}\n{}", blueprint, block_body, ending), total);
+    let stage_ranges = parse_stage_ranges(blueprint, total);
     let mut last_err = String::new();
     let mut last_txt = String::new();
     for attempt in 0..2 {
@@ -267,6 +266,50 @@ pub fn ensure_volumes_in_block(
 ) -> Result<(String, Vec<PlanVol>), String> {
     if total == 0 {
         return Ok((block_body.to_string(), Vec::new()));
+    }
+    let bp_ranges = parse_stage_ranges(blueprint, total);
+    if !bp_ranges.is_empty() {
+        let target: Vec<PlanVol> = bp_ranges
+            .iter()
+            .map(|(a, b)| PlanVol {
+                start: *a,
+                end: *b,
+                content: String::new(),
+            })
+            .collect();
+        if volumes_covered_end(&target, floor_no + 1, total) >= total {
+            let existing_now = parse_volume_lines(block_body);
+            let vols: Vec<PlanVol> = target
+                .into_iter()
+                .map(|v| {
+                    let content = existing_now
+                        .iter()
+                        .find(|x| x.start == v.start && x.end == v.end)
+                        .map(|x| x.content.clone())
+                        .unwrap_or_default();
+                    PlanVol { content, ..v }
+                })
+                .collect();
+            if vols.iter().all(|v| !v.content.trim().is_empty()) {
+                let new_block = apply_volumes_to_block(block_body, &vols);
+                return Ok((new_block, vols));
+            }
+            let clean = apply_volumes_to_block(block_body, &[]);
+            let add = ask_volumes(
+                name,
+                total,
+                ending,
+                &clean,
+                blueprint,
+                &[],
+                floor_no + 1,
+                total,
+                progress,
+                stop,
+            )?;
+            let new_block = apply_volumes_to_block(block_body, &add);
+            return Ok((new_block, add));
+        }
     }
     let stage_ranges = parse_stage_ranges(&format!("{}\n{}", blueprint, block_body), total);
     let existing0 = parse_volume_lines(block_body);

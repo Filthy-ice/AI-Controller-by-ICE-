@@ -288,7 +288,7 @@ pub fn novel_reparagraph_chapter(
         );
         let mut got = String::new();
         for k in 0..2 {
-            let r = chat_auto(&qq, super::SYS_PROMPT, 1200, if k == 0 { 0.2 } else { 0.1 });
+            let r = chat_auto(&qq, super::SYS_PROMPT, 4096, if k == 0 { 0.2 } else { 0.1 });
             let t = match r {
                 Ok(r) => {
                     if r.think_only {

@@ -921,7 +921,7 @@ fn py_str_value(v: &Value) -> String {
 /// 旧版 `_fs_verdicts`：复核回包解析：{"1":"有","2":"没有"} → {"1": True, "2": False}。
 pub fn _fs_verdicts(question: &str, keys: &[&str], yes: &str, no: &str) -> HashMap<String, bool> {
     let mut out: HashMap<String, bool> = HashMap::new();
-    let r = match chat_auto(question, "你是伏笔复核员。只输出 JSON。", 200, 0.0) {
+    let r = match chat_auto(question, "你是伏笔复核员。只输出 JSON。", 1024, 0.0) {
         Ok(r) => r,
         Err(_) => return out,
     };
@@ -1032,7 +1032,7 @@ pub fn novel_foreshadow_update(
         n, lst, n, body
     );
     progress("正在核伏笔清单（这一章回收了哪几条）…", 0.92);
-    let r = match chat_auto(&prompt, "你是伏笔核对员。只输出 JSON。", 1200, 0.2) {
+    let r = match chat_auto(&prompt, "你是伏笔核对员。只输出 JSON。", 4096, 0.2) {
         Ok(r) => r,
         Err(e) => return format!("伏笔：核对模型调用失败（{}），没更新", e),
     };

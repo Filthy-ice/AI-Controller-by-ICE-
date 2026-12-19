@@ -32,7 +32,7 @@ pub fn tag_passage(
     }
     prompt.push_str("只输出 JSON：{\"tags\":[\"对象类型\",\"手法1\",\"手法2\"],\"why\":\"好在哪\"}\n\n【这段文字】\n");
     prompt.extend(text.chars().take(2000));
-    let r = novel::chat(port, &prompt, HARVEST_SYS, 1024, 0.2, model)?;
+    let r = novel::chat(port, &prompt, HARVEST_SYS, 4096, 0.2, model)?;
     let raw = r.text;
     let Some(obj) = first_json_object(&raw) else {
         return Ok((Vec::new(), String::new()));

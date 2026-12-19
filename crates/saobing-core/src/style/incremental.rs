@@ -887,7 +887,7 @@ pub fn review_who(
             text.chars().take(4000).collect::<String>()
         );
         let row_id = r.id.clone();
-        let rr = match novel::chat(pt, &prompt, REVIEW_SYS, 384, 0.1, model) {
+        let rr = match novel::chat(pt, &prompt, REVIEW_SYS, 1024, 0.1, model) {
             Ok(x) => x,
             Err(e) => {
                 fails += 1;
@@ -1682,7 +1682,7 @@ pub fn harvest_judge_fit(port: u16, text: &str, cat: &str, model: &str) -> Optio
         return None;
     }
     if ans.is_empty() && r.reasoning_len > 0 {
-        let r2 = novel::chat(port, &prompt, sys_j, 128, 0.0, model).ok()?;
+        let r2 = novel::chat(port, &prompt, sys_j, 512, 0.0, model).ok()?;
         ans = han.replace_all(&r2.text, "").into_owned();
     }
     if ans.starts_with("部分") {

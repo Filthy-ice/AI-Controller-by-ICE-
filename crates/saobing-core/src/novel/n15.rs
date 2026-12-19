@@ -46,7 +46,7 @@ pub const NOVEL_REQ_ITEM_CAP: usize = 11;
 /// 旧版 `NOVEL_REQ_ITEM_CHARS`：单条要求最多留这么多字。
 pub const NOVEL_REQ_ITEM_CHARS: usize = 60;
 /// 旧版 `NOVEL_AUDIT_TOKENS`：验收提示词的输出 token 基数。
-pub const NOVEL_AUDIT_TOKENS: u64 = 1200;
+pub const NOVEL_AUDIT_TOKENS: u64 = 3000;
 /// 旧版 `NOVEL_REQ_COVER`：字面线索覆盖率低于这个数才算铁定没做到。
 pub const NOVEL_REQ_COVER: f64 = 0.35;
 
@@ -854,7 +854,7 @@ pub fn _novel_req_audit_batch(items: &[Value], text: &str) -> (Vec<Value>, f64) 
     for rnd in 1..=2 {
         let kin = cast_mod::novel_kin_candidates(text);
         let prompt = _audit_prompt(items, text, Some(kin.as_slice()));
-        let max_tokens = (NOVEL_AUDIT_TOKENS + 60 * items.len() as u64).min(MAX_OUT);
+        let max_tokens = (NOVEL_AUDIT_TOKENS + 150 * items.len() as u64).min(MAX_OUT);
         let temperature = if rnd == 1 { 0.15 } else { 0.4 };
         let r = match chat_auto(&prompt, AUDIT_SYS, max_tokens, temperature) {
             Ok(c) => c,
@@ -920,7 +920,7 @@ why/quote 留空。**第一个字符就得是 {**，不要写分析过程、也�
     q.push_str("\n\n【这一章计划/任务单】\n");
     q.push_str(plan_text);
     q.push('\n');
-    let Ok(r) = chat_auto(&q, SYS_PROMPT, 700, 0.1) else {
+    let Ok(r) = chat_auto(&q, SYS_PROMPT, 2048, 0.1) else {
         return (false, String::new());
     };
     let t = if r.think_only {
@@ -973,7 +973,7 @@ pub fn novel_plan_fact_check(plan_text: &str, state_text: &str) -> (bool, String
     q.push_str("\n\n【这一章计划/任务单】\n");
     q.push_str(plan_text);
     q.push('\n');
-    let Ok(r) = chat_auto(&q, SYS_PROMPT, 300, 0.1) else {
+    let Ok(r) = chat_auto(&q, SYS_PROMPT, 1024, 0.1) else {
         return (false, String::new());
     };
     let t = if r.think_only {
@@ -1033,7 +1033,7 @@ pub fn novel_de_en(body: &str) -> (String, String) {
             .collect::<Vec<_>>()
             .join("\n\n"),
     );
-    let Ok(r) = chat_auto(&ask, SYS_PROMPT, 900, 0.2) else {
+    let Ok(r) = chat_auto(&ask, SYS_PROMPT, 2048, 0.2) else {
         return (body.to_string(), String::new());
     };
     let t = if r.think_only {
@@ -1280,7 +1280,7 @@ pub fn novel_fix_sex_slip(text: &str, sex_of: Option<&Vec<(String, String)>>) ->
             .collect::<Vec<_>>()
             .join("\n\n"),
     );
-    let Ok(r) = chat_auto(&ask, SYS_PROMPT, 900, 0.2) else {
+    let Ok(r) = chat_auto(&ask, SYS_PROMPT, 2048, 0.2) else {
         return (text.to_string(), String::new());
     };
     let t = if r.think_only {
@@ -1402,7 +1402,7 @@ pub fn novel_fact_audit(body: &str, state_text: &str, author_answers: &str) -> (
     q.push_str("\n\n【本章正文】\n");
     q.push_str(body);
     q.push('\n');
-    let Ok(r) = chat_auto(&q, SYS_PROMPT, 900, 0.1) else {
+    let Ok(r) = chat_auto(&q, SYS_PROMPT, 2048, 0.1) else {
         return (false, String::new());
     };
     let t = if r.think_only {

@@ -258,7 +258,7 @@ pub fn novel_detail_volume(
         NOVEL_CONSTRAINT_RULE,
         q
     );
-    let max_tokens = MAX_OUT.min(6144 + THINK_TOKENS);
+    let max_tokens = MAX_OUT;
     let r = match chat_opt_auto(
         &q,
         SYS_PROMPT,
@@ -415,7 +415,7 @@ pub fn novel_detail_volume(
                 _state,
                 existing_line(&existing, no)
             );
-            let tf = match chat_auto(&qf, SYS_PROMPT, 900, 0.4) {
+            let tf = match chat_auto(&qf, SYS_PROMPT, 2048, 0.4) {
                 Ok(rf) => {
                     if rf.think_only {
                         String::new()
@@ -489,7 +489,7 @@ pub fn novel_detail_volume(
             reason_txt,
             bad_txt
         );
-        if let Ok(r2) = chat_auto(&q2, SYS_PROMPT, 3072, 0.5) {
+        if let Ok(r2) = chat_auto(&q2, SYS_PROMPT, 8192, 0.5) {
             let tx2 = if r2.think_only {
                 String::new()
             } else {
@@ -539,7 +539,7 @@ pub fn novel_detail_volume(
             reason_txt,
             bad_txt
         );
-        if let Ok(r3) = chat_auto(&q3, SYS_PROMPT, 4096, 0.3) {
+        if let Ok(r3) = chat_auto(&q3, SYS_PROMPT, 12288, 0.3) {
             let tx3 = if r3.think_only {
                 String::new()
             } else {
@@ -577,7 +577,7 @@ pub fn novel_detail_volume(
             reason_txt,
             bad_txt
         );
-        if let Ok(r4) = chat_auto(&q4, SYS_PROMPT, 4096, 0.3) {
+        if let Ok(r4) = chat_auto(&q4, SYS_PROMPT, 12288, 0.3) {
             let tx4 = if r4.think_only {
                 String::new()
             } else {
@@ -656,7 +656,7 @@ pub fn novel_detail_volume(
             qq.push_str("这一章已有计划时先对照【上一章的落点】和【人物状态】：对不上就整行修正；对得上就只给新增的场（别重复原事件）。\n只输出一行，两种格式之一：\n· 没有计划/需要整行修正：第N章 章名｜事件：1.… 2.… 3.…｜情绪：1.人物甲：平静→紧张；人物乙：轻松→担心 2.人物甲：紧张→缓和；人物乙：担心→安心 3.…｜钩子：…\n· 已有计划且不冲突：第N章｜新增：1.… 2.…｜心情：1.人物甲：平静→紧张；人物乙：轻松→担心 2.…\n3～5 场，情绪条数与事件相同（每条写本场各人物「人物：起始情绪→结束情绪」，用→表示变化，多人用「；」隔开）；这一章开头必须紧接着【上一章的落点】（时间、地点、人物状态），不许跳跃、不许倒退、不许超出这本书。");
             let mut row: Option<Value> = None;
             for _try in 0..2 {
-                let txr = match chat_auto(&qq, SYS_PROMPT, 900, 0.4) {
+                let txr = match chat_auto(&qq, SYS_PROMPT, 2048, 0.4) {
                     Ok(rr) => {
                         if rr.think_only {
                             String::new()
@@ -789,7 +789,7 @@ pub fn novel_detail_volume(
                 "下面每对是相邻两章的结尾/开头计划。判断后一章的起点是否接着前一章（时间、地点、人物状态）；不接的，把后一章的章号列出来。\n\n{}\n\n只输出 JSON：{{\"bad\":[章号,…]}}；都接得上就输出 {{\"bad\":[]}}。",
                 _pairs.join("\n\n")
             );
-            let bads: Vec<i64> = match chat_auto(&qa, SYS_PROMPT, 120, 0.1) {
+            let bads: Vec<i64> = match chat_auto(&qa, SYS_PROMPT, 1024, 0.1) {
                 Ok(ra) => {
                     let ta = if ra.think_only {
                         String::new()
@@ -844,7 +844,7 @@ pub fn novel_detail_volume(
                     },
                     _state
                 );
-                let tb = match chat_auto(&qb, SYS_PROMPT, 900, 0.4) {
+                let tb = match chat_auto(&qb, SYS_PROMPT, 2048, 0.4) {
                     Ok(rb) => {
                         if rb.think_only {
                             String::new()
@@ -906,7 +906,7 @@ pub fn novel_detail_volume(
                 v_str(&pv["line"]),
                 v_str(&nx["line"])
             );
-            let td = match chat_auto(&qd, SYS_PROMPT, 900, 0.5) {
+            let td = match chat_auto(&qd, SYS_PROMPT, 2048, 0.5) {
                 Ok(rd) => {
                     if rd.think_only {
                         String::new()
@@ -1013,7 +1013,7 @@ pub fn novel_detail_volume(
             );
             let mut _rr: Vec<Value> = Vec::new();
             for _try in 0..2 {
-                let tg = match chat_auto(&qg, SYS_PROMPT, 900, 0.4) {
+                let tg = match chat_auto(&qg, SYS_PROMPT, 2048, 0.4) {
                     Ok(rg) => {
                         if rg.think_only {
                             String::new()

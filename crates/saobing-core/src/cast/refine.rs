@@ -84,7 +84,7 @@ pub(super) fn repair_relations_from_text(
         let q = REL_REPAIR_Q
             .replace("__EDGES__", &edge_lines.join("\n"))
             .replace("__TEXT__", &text);
-        let Ok(r) = novel::chat_opt(port, &q, novel::SYS_PROMPT, 1800, 0.1, model, opts) else {
+        let Ok(r) = novel::chat_opt(port, &q, novel::SYS_PROMPT, 8192, 0.1, model, opts) else {
             continue;
         };
         if r.think_only || r.text.trim().is_empty() {
@@ -273,7 +273,7 @@ pub(super) fn refine_relations_round(
         remote_think: Some(true),
         ..Default::default()
     };
-    let Ok(r) = novel::chat_opt(port, &q, novel::SYS_PROMPT, 2200, 0.1, model, opts) else {
+    let Ok(r) = novel::chat_opt(port, &q, novel::SYS_PROMPT, 8192, 0.1, model, opts) else {
         return (
             format!("第{round}轮完善：模型调用失败"),
             false,
@@ -720,7 +720,7 @@ pub fn novel_cast_infer_calls(
             .replace("__PEOPLE__", &people_desc.join("\n"))
             .replace("__EDGES__", &lines.join("\n"))
             .replace("__TEXT__", &text);
-        let max_tok = (1000 + chunk.len() as u64 * 160).min(3000);
+        let max_tok = (1000 + chunk.len() as u64 * 160).min(8192);
         let Ok(r) = novel::chat_opt(port, &q, novel::SYS_PROMPT, max_tok, 0.1, model, opts) else {
             skipped.push(format!("第{}批模型调用失败", ci + 1));
             continue;

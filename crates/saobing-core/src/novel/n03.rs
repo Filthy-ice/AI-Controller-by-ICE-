@@ -99,7 +99,7 @@ pub fn novel_task_ask(
     let r = match chat_auto(
         &prompt,
         SYS_PROMPT,
-        MAX_OUT.min(1200 + 220 * asks.len() as u64),
+        MAX_OUT.min(3072 + 450 * asks.len() as u64),
         0.7,
     ) {
         Ok(r) => r,
@@ -259,7 +259,7 @@ pub fn novel_mood_ask(
     let r = match chat_auto(
         &prompt,
         SYS_PROMPT,
-        MAX_OUT.min(300 + 160 * items.len() as u64),
+        MAX_OUT.min(2048 + 320 * items.len() as u64),
         0.7,
     ) {
         Ok(r) => r,

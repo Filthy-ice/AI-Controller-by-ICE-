@@ -65,7 +65,10 @@ pub fn novel_plan_health(name: &str) -> (Vec<Value>, String) {
         }
     }
     for no in &sorted_nos {
-        if !rngs.is_empty() && !rngs.iter().any(|(_i, a, b, _n)| *a <= *no && *no <= *b) {
+        if *no > have
+            && !rngs.is_empty()
+            && !rngs.iter().any(|(_i, a, b, _n)| *a <= *no && *no <= *b)
+        {
             issues.push(json!({"kind": "out_vol", "where": format!("第{}章", no),
                                "text": format!("第 {} 章不在任何分卷范围里", no)}));
         }

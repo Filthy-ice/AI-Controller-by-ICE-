@@ -109,7 +109,7 @@ pub fn _cast_title_alias(old_names: &[String], new_names: &[String]) -> HashMap<
             .collect::<Vec<_>>()
             .join("\n")
     );
-    let r = match chat_auto(&prompt, SYS_PROMPT, 512, 0.1) {
+    let r = match chat_auto(&prompt, SYS_PROMPT, 2048, 0.1) {
         Ok(r) => r,
         Err(_) => return HashMap::new(),
     };

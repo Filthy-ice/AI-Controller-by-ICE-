@@ -57,7 +57,7 @@ pub fn novel_revise_options(problems: &[Value], body: &str) -> Vec<Value> {
         tchars(body, 3000)
     );
     let mut out = problems.to_vec();
-    if let Ok(r) = chat_auto(&q, SYS_PROMPT, 600, 0.2) {
+    if let Ok(r) = chat_auto(&q, SYS_PROMPT, 2048, 0.2) {
         let t = if r.think_only {
             String::new()
         } else {

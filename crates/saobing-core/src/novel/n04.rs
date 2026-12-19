@@ -483,16 +483,7 @@ pub fn novel_calibrate_plan(
         NOVEL_CONSTRAINT_RULE,
         q
     );
-    let r = match chat_opt_auto(
-        &q,
-        SYS_PROMPT,
-        MAX_OUT.min(2048 + THINK_TOKENS),
-        0.2,
-        Some(true),
-        None,
-        None,
-        None,
-    ) {
+    let r = match chat_opt_auto(&q, SYS_PROMPT, MAX_OUT, 0.2, Some(true), None, None, None) {
         Ok(r) => r,
         Err(e) => return (false, Vec::new(), e),
     };
@@ -714,7 +705,7 @@ pub fn novel_calibrate_plan(
 都能接上就输出 []。",
                 lines_q.join("\n\n")
             );
-            let arr2: Vec<Value> = match chat_auto(&q2, SYS_PROMPT, 1024, 0.2) {
+            let arr2: Vec<Value> = match chat_auto(&q2, SYS_PROMPT, 4096, 0.2) {
                 Ok(r2) => {
                     let tx2 = if r2.think_only {
                         String::new()
@@ -1064,16 +1055,7 @@ pub fn novel_detail_beats(
         written = written_in_vol,
         n_beats = beat_nos.len()
     );
-    let r = match chat_opt_auto(
-        &q,
-        SYS_PROMPT,
-        MAX_OUT.min(4096 + THINK_TOKENS),
-        0.6,
-        Some(true),
-        None,
-        None,
-        None,
-    ) {
+    let r = match chat_opt_auto(&q, SYS_PROMPT, MAX_OUT, 0.6, Some(true), None, None, None) {
         Ok(r) => r,
         Err(e) => return (false, None, e),
     };
@@ -1168,7 +1150,7 @@ pub fn novel_detail_beats(
             vols[vol_idx as usize],
             merged.join("\n")
         );
-        if let Ok(r2) = chat_auto(&qb, SYS_PROMPT, 2048, 0.5) {
+        if let Ok(r2) = chat_auto(&qb, SYS_PROMPT, 8192, 0.5) {
             let tx2 = if r2.think_only {
                 String::new()
             } else {
@@ -1205,7 +1187,7 @@ pub fn novel_detail_beats(
             vols[vol_idx as usize],
             merged.join("\n")
         );
-        if let Ok(r3) = chat_auto(&qc, SYS_PROMPT, 400, 0.5) {
+        if let Ok(r3) = chat_auto(&qc, SYS_PROMPT, 1024, 0.5) {
             let tx3 = if r3.think_only {
                 String::new()
             } else {

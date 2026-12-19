@@ -387,7 +387,7 @@ pub(super) fn fill_card_relations(
         remote_think: Some(true),
         ..Default::default()
     };
-    let Ok(r) = novel::chat_opt(port, &q, novel::SYS_PROMPT, 3000, 0.1, model, opts) else {
+    let Ok(r) = novel::chat_opt(port, &q, novel::SYS_PROMPT, 16384, 0.1, model, opts) else {
         return (String::new(), cast.clone());
     };
     if r.think_only || r.text.trim().is_empty() {

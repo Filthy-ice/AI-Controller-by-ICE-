@@ -856,7 +856,7 @@ pub fn novel_import_summaries(
 {}",
             name, first_no, last_no, body
         ));
-        let max_tokens = MAX_OUT.min(budget(70 * items.len() as u64));
+        let max_tokens = MAX_OUT.min(budget(180 * items.len() as u64)).max(2048);
         let r = match chat_semantic_auto(&prompt, SYS_PROMPT, max_tokens, 0.2) {
             Ok(r) => SumRes {
                 text: r.text,

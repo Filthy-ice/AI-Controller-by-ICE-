@@ -1288,7 +1288,7 @@ pub fn novel_state_rewrite(name: &str, progress: &mut dyn FnMut(&str, f64)) -> (
             &summary
         }
     );
-    let r = match chat_auto(&q, SYS_PROMPT, 4096, 0.2) {
+    let r = match chat_auto(&q, SYS_PROMPT, MAX_OUT, 0.2) {
         Ok(r) => r,
         Err(e) => return (false, e),
     };

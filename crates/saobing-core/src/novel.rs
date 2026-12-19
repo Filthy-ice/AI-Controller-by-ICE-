@@ -17,7 +17,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 // ---------------------------------------------------------------- 常量
 pub const TOKENS_PER_CHAR: f64 = 0.65;
 
-pub const MAX_OUT: u64 = 8192;
+pub const MAX_OUT: u64 = 32768;
 
 pub const MIN_WORDS: u64 = 300;
 

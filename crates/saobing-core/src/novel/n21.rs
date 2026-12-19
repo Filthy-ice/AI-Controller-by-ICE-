@@ -792,7 +792,7 @@ fn timeline_review_time(
     let r = chat_auto(
         &q,
         "你是中文小说时间线时间校验员，只输出指定的两行，不写正文，不解释。",
-        200,
+        1024,
         0.1,
     )
     .ok()?;
@@ -898,7 +898,7 @@ pub fn timeline_apply_chapter(name: &str, chapter: i64, body: &str) -> (bool, St
         let r = match chat_auto(
             &q,
             "你是中文网络小说的细纲编辑，只输出时间线节点，不写正文，不解释，不用客套话。",
-            1400,
+            8192,
             0.2,
         ) {
             Ok(r) => r,

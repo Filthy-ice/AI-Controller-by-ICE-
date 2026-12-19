@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 /// 旧版 `NOVEL_REQ_DONE`（13463）：实现度低于这个数就带着缺陷清单让它自己重写一遍。
 const NOVEL_REQ_DONE: f64 = 0.95;
 /// 旧版 `NOVEL_MAX_OUT`：单次请求最多要这么多输出 token。
-const NOVEL_MAX_OUT: u64 = 8192;
+const NOVEL_MAX_OUT: u64 = super::MAX_OUT;
 /// 旧版 `NOVEL_CARD_NAMES`：记忆卡的七张卡名（顺序照旧版）。
 const NOVEL_CARD_NAMES: [&str; 7] = [
     "设定卡",

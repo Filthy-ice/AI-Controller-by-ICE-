@@ -25,7 +25,7 @@ pub(super) fn cats_model(
         port,
         &prompt,
         "你是分类员。只输出 JSON 数组，不解释。",
-        160,
+        512,
         0.2,
         model,
     ) else {

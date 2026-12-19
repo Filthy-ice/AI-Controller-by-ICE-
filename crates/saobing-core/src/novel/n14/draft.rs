@@ -689,7 +689,7 @@ pub fn sync_plan_with_answers(name: &str, n: i64, qa: &[(String, String)]) -> (b
                 tchars(&last_txt, 400)
             )
         };
-        let r = match chat_auto(&q, sys, 900, 0.25) {
+        let r = match chat_auto(&q, sys, 2048, 0.25) {
             Ok(r) => r,
             Err(e) => {
                 last_err = format!("调用失败：{}", e);

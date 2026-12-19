@@ -566,7 +566,7 @@ pub(super) fn infer_relation_for_call(
         remote_think: Some(true),
         ..Default::default()
     };
-    let r = novel::chat_opt(port, &q, novel::SYS_PROMPT, 220, 0.1, model, opts).ok()?;
+    let r = novel::chat_opt(port, &q, novel::SYS_PROMPT, 1024, 0.1, model, opts).ok()?;
     if r.think_only || r.text.trim().is_empty() {
         return None;
     }
@@ -612,7 +612,7 @@ pub(super) fn infer_relation_for_call(
         cb,
         calls.join("」「")
     );
-    let vr = novel::chat_opt(port, &vq, novel::SYS_PROMPT, 220, 0.1, model, opts).ok()?;
+    let vr = novel::chat_opt(port, &vq, novel::SYS_PROMPT, 1024, 0.1, model, opts).ok()?;
     if vr.think_only || vr.text.trim().is_empty() {
         return None;
     }

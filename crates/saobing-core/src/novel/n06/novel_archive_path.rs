@@ -110,7 +110,7 @@ pub(super) fn archive_summarize_text(
             lines.join("\n")
         )
     };
-    let r = chat_auto(&prompt, SYS_PROMPT, 360, 0.2).ok()?;
+    let r = chat_auto(&prompt, SYS_PROMPT, 1024, 0.2).ok()?;
     if r.think_only || r.text.trim().is_empty() {
         return None;
     }

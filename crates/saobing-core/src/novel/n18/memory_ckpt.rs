@@ -60,7 +60,7 @@ pub fn novel_twin_clash(name: &str, body: &str, label: &str) -> String {
     }
     let card = novel_state_fmt(&_read(&_novel_dir(name).join("人物状态.md")));
     let prompt = format!(NOVEL_TWIN_ASK!(), label, card, body);
-    let r = match chat_auto(&prompt, SYS_PROMPT, 600, 0.2) {
+    let r = match chat_auto(&prompt, SYS_PROMPT, 2048, 0.2) {
         Ok(r) => r,
         Err(_) => return String::new(),
     };

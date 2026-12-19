@@ -983,7 +983,7 @@ pub fn novel_storyboard(name: &str, no: i64, target_chars: i64, force: bool, not
     let mut why = String::new();
     let mut rows: Option<Vec<Value>> = None;
     for _try in 0..2 {
-        let r = match chat_opt_auto(&user, SYS_PROMPT, 600, 0.2, Some(false), None, None, None) {
+        let r = match chat_opt_auto(&user, SYS_PROMPT, 2048, 0.2, Some(false), None, None, None) {
             Ok(r) => r,
             Err(e) => {
                 why = format!("问模型这一趟没成（{}）", first_n(&e, 80));
@@ -1150,7 +1150,7 @@ pub fn novel_storyboard_from_text(name: &str, no: i64, text: &str) -> (bool, Str
         nws_n
     );
     let body_chars = body.chars().count() as i64;
-    let mut mt: i64 = std::cmp::max(800, std::cmp::min(2400, 200 + body_chars / 12));
+    let mut mt: i64 = std::cmp::max(1600, std::cmp::min(MAX_OUT as i64, 400 + body_chars / 8));
     let mut user = prompt.clone();
     let mut why = String::new();
     let mut rows: Option<Vec<Value>> = None;

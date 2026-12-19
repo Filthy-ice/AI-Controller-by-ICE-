@@ -304,7 +304,7 @@ pub fn card_alias(
             .collect::<Vec<_>>()
             .join("\n")
     );
-    let Ok(r) = chat_plain(port, model, &prompt, 512, 0.1) else {
+    let Ok(r) = chat_plain(port, model, &prompt, 2048, 0.1) else {
         return HashMap::new();
     };
     let mut alias: HashMap<String, String> = HashMap::new();
@@ -408,7 +408,7 @@ pub fn card_now(
             },
         )
         .replace("__WANT__", &want.join("\n"));
-    let r = match chat_plain(port, model, &prompt, 900, 0.1) {
+    let r = match chat_plain(port, model, &prompt, 2048, 0.1) {
         Ok(r) => r,
         Err(e) => {
             return (
@@ -801,7 +801,7 @@ pub fn card_reconcile(
         .replace("__CUR__", &cur_txt)
         .replace("__CARD__", &card_txt2)
         .replace("__HELD__", &held_line);
-    let Ok(r) = chat_plain(port, model, &q, 2400, 0.1) else {
+    let Ok(r) = chat_plain(port, model, &q, 16384, 0.1) else {
         return (String::new(), cast.clone());
     };
     let t = chat_text(&r);
@@ -1153,7 +1153,7 @@ pub fn drop_folded(
     let prompt = CAST_FOLD_ASK
         .replace("__FEED__", &feed.join("\n"))
         .replace("__CARD__", &card);
-    let r = match chat_plain(port, model, &prompt, 700, 0.1) {
+    let r = match chat_plain(port, model, &prompt, 2048, 0.1) {
         Ok(r) => r,
         Err(e) => {
             return (

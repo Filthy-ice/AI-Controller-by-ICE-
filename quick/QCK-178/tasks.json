@@ -1,0 +1,38 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "全局与调用点输出Token上限提高",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel.rs",
+        "crates/saobing-core/src/novel/n16.rs",
+        "crates/saobing-core/src/novel/n14.rs",
+        "crates/saobing-core/src/novel/n15.rs",
+        "crates/saobing-core/src/novel/n21.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "分卷严格按蓝图阶段且不额外造已写卷",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/plan_volume.rs",
+        "crates/saobing-core/src/novel/n05/plan_rows.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-178",
+    "version": "v0.1",
+    "spec_hash": "11ec46edfb64cab41ef8d601bbe0e3f541d154ad1c9fd0cf82a2efbe30afc658"
+  }
+}

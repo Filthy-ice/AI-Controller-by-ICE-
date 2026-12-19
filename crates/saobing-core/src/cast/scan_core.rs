@@ -238,7 +238,7 @@ pub fn cast_scan(
             },
         );
         let mt_raw = ctx as i64 - (step as f64 * 1.5) as i64 - 512;
-        let max_tokens = 512i64.max(mt_raw).min(2048) as u64;
+        let max_tokens = 1024i64.max(mt_raw).min(16384) as u64;
         let r = match novel::chat_opt(
             port,
             &prompt,
@@ -661,7 +661,7 @@ pub fn cast_merge(
 2. 只输出 JSON 数组，形如 [[\"王芳\", [\"王芳\", \"芳姐\"]], [\"小美\", [\"小美\", \"美美\"]]]；没有可并的就输出 []。\n\
 3. 一组里最多 6 个写法，标准名用大家最熟的那个。\n\n【人物行】\n{lst}"
     );
-    let r = match novel::chat_opt(port, &prompt, CAST_SYS, 2048, 0.1, model, semantic_opts()) {
+    let r = match novel::chat_opt(port, &prompt, CAST_SYS, 16384, 0.1, model, semantic_opts()) {
         Ok(r) => r,
         Err(e) => {
             return (
