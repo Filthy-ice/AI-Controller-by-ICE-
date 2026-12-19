@@ -1,0 +1,31 @@
+{
+  "design": [
+    {
+      "requirement": "REQ-001",
+      "section": "## 实现与验证"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--workspace"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-168",
+    "version": "v0.1",
+    "spec_hash": "99a7fd33abbfc79dc0553e0f4eb9904ad3f31e750e78d2854b72d9d5eba7afb5"
+  }
+}

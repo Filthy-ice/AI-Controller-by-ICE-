@@ -125,6 +125,7 @@ pub fn timeline_normalize(mut v: Value) -> Value {
         };
         key(a).cmp(&key(b))
     });
+    repair_actual_time_rollovers(&mut events);
     // 当前故事时间：优先取最后一个已发生（非回忆）节点；没有就从已有 current 兜底。
     let last_actual = events.iter().rev().find(|e| {
         let st = e.get("status").and_then(Value::as_str).unwrap_or("actual");
@@ -173,7 +174,31 @@ pub fn timeline_normalize(mut v: Value) -> Value {
 pub fn timeline_load(name: &str) -> Value {
     let raw = _read(&timeline_path(name));
     let v = serde_json::from_str::<Value>(&raw).unwrap_or_else(|_| timeline_empty());
-    timeline_normalize(v)
+    let raw_sum: i64 = v
+        .get("events")
+        .and_then(Value::as_array)
+        .map(|arr| {
+            arr.iter()
+                .filter(|e| e.get("status").and_then(Value::as_str).unwrap_or("actual") == "actual")
+                .map(|e| v_i64(e.get("day")))
+                .sum()
+        })
+        .unwrap_or(0);
+    let norm = timeline_normalize(v);
+    let norm_sum: i64 = norm
+        .get("events")
+        .and_then(Value::as_array)
+        .map(|arr| {
+            arr.iter()
+                .filter(|e| e.get("status").and_then(Value::as_str).unwrap_or("actual") == "actual")
+                .map(|e| v_i64(e.get("day")))
+                .sum()
+        })
+        .unwrap_or(0);
+    if norm_sum > raw_sum {
+        let _ = timeline_save(name, &norm);
+    }
+    norm
 }
 
 pub fn timeline_save(name: &str, v: &Value) -> (bool, String) {
@@ -631,6 +656,91 @@ fn validate_monotonic_nodes(nodes: &[Value], base_day: i64) -> Result<(), String
     Ok(())
 }
 
+/// 时段先后：清晨=0 … 夜里=5；认不出返回 None（不猜）。
+fn time_slot_index(t: &str) -> Option<i64> {
+    let t = t.trim();
+    if t.is_empty() {
+        return None;
+    }
+    if t.contains("凌晨")
+        || t.contains("黎明")
+        || t.contains("拂晓")
+        || t.contains("清晨")
+        || t.contains("早晨")
+        || t.contains("早上")
+    {
+        Some(0)
+    } else if t.contains("上午") {
+        Some(1)
+    } else if t.contains("中午") || t.contains("正午") {
+        Some(2)
+    } else if t.contains("下午") {
+        Some(3)
+    } else if t.contains("傍晚") || t.contains("黄昏") || t.contains("晚上") {
+        Some(4)
+    } else if t.contains("夜里")
+        || t.contains("夜晚")
+        || t.contains("深夜")
+        || t.contains("半夜")
+        || t.contains("夜间")
+    {
+        Some(5)
+    } else {
+        None
+    }
+}
+
+/// 同一故事日内时段倒退（如夜里→清晨）说明跨夜到了第二天。
+fn time_crosses_next_day(prev_time: &str, cur_time: &str) -> bool {
+    match (time_slot_index(prev_time), time_slot_index(cur_time)) {
+        (Some(p), Some(c)) => c < p,
+        _ => false,
+    }
+}
+
+fn effective_chapter_advance(adv: Option<i64>, base_time: &str, first_time: &str) -> Option<i64> {
+    let a = adv.unwrap_or(0);
+    if a <= 0 && time_crosses_next_day(base_time, first_time) {
+        Some(1)
+    } else {
+        adv
+    }
+}
+
+/// 修正已有时间线里“同一天但时段倒退”的节点：夜里后的清晨自动归到第二天。
+fn repair_actual_time_rollovers(events: &mut [Value]) -> usize {
+    let mut prev_day = 0i64;
+    let mut prev_time = String::new();
+    let mut extra = 0i64;
+    let mut fixed = 0usize;
+    for e in events.iter_mut() {
+        let st = e.get("status").and_then(Value::as_str).unwrap_or("actual");
+        if st != "actual" {
+            continue;
+        }
+        let cur_time = e
+            .get("time")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string();
+        let orig_day = v_i64(e.get("day")).max(1);
+        let mut day = orig_day + extra;
+        if prev_day > 0 && day == prev_day && time_crosses_next_day(&prev_time, &cur_time) {
+            extra += 1;
+            day += 1;
+        }
+        if day != orig_day {
+            if let Some(o) = e.as_object_mut() {
+                o.insert("day".to_string(), json!(day));
+            }
+            fixed += 1;
+        }
+        prev_day = day;
+        prev_time = cur_time;
+    }
+    fixed
+}
+
 fn parse_timeline_advance(text: &str) -> Option<i64> {
     let re = Regex::new(
         r"时间推进\s*[=＝:：]\s*(?:约|大约|近|将近)?\s*(-?\d+(?:\.\d+)?)\s*(个月|月|年|周|天|日)?",
@@ -713,7 +823,7 @@ pub fn timeline_apply_chapter(name: &str, chapter: i64, body: &str) -> (bool, St
     let base_q = format!(
         "下面是《{name}》已有时间线和第 {chapter} 章正文。请只提取本章最重要的时间线节点（最多 8 条）。\n\
 要求：\n\
-0. **第一行必须先写**：时间推进=X（X=从上一章最后节点到本章**开头**过了多少天，整数；本章开头之后发生的事只体现在节点故事日里，不要算进 X）。**第二行写**：时间依据=正文中决定本章开头时间的那句原文和换算过程（只给作者核对，不写成节点）。先把正文里的时间词、年龄、时长逐项换算再相加减（年×365、月×30、周×7、日×1），最后只取整数天；同日=0；次日/第二天=1；几天按实际天数。换算参考：孕育/十月怀胎≈280天；满月≈30；周岁=365；从2岁长到10岁=8×365=2920；闭关/沉睡/衰老/成长/恢复期/周期循环等任何持续或周期状态，都按正文写明的时长或周期换算（几百年=年数×365，几千年=年数×365，一个月=30，一周=7），并按每次发生/结束记录，不能把一次性/周期性状态写成永久状态；正文明确写了持续多久或过了多久就按该时长换算（年数×365、月数×30），绝不能把多月/多年/几百年压缩成几天或几十天；正文没有依据时不要编造精确时长；没有任何时间线索才写0或1。\n\
+0. **第一行必须先写**：时间推进=X（X=从上一章最后节点到本章**开头**过了多少天，整数；本章开头之后发生的事只体现在节点故事日里，不要算进 X）。**第二行写**：时间依据=正文中决定本章开头时间的那句原文和换算过程（只给作者核对，不写成节点）。先把正文里的时间词、年龄、时长逐项换算再相加减（年×365、月×30、周×7、日×1），最后只取整数天；同日=0；次日/第二天=1；几天按实际天数。换算参考：孕育/十月怀胎≈280天；满月≈30；周岁=365；从2岁长到10岁=8×365=2920；闭关/沉睡/衰老/成长/恢复期/周期循环等任何持续或周期状态，都按正文写明的时长或周期换算（几百年=年数×365，几千年=年数×365，一个月=30，一周=7），并按每次发生/结束记录，不能把一次性/周期性状态写成永久状态；正文明确写了持续多久或过了多久就按该时长换算（年数×365、月数×30），绝不能把多月/多年/几百年压缩成几天或几十天；正文没有依据时不要编造精确时长；没有任何时间线索才写0或1。**跨夜规则**：上一章最后时段是夜里/深夜/晚上，而本章开头是清晨/早上/上午/下午等更早时段时，视为跨到第二天，时间推进至少=1（夜里→清晨不能记成同一天清晨）。\n\
 1. 只记重要事件和会改变人物状态/关系/身份/地点的事，不要记闲聊和重复描写；\n\
 2. 本章必须从【当前故事时间】接着往后推进，**不能每章都重新从起始日算**：正文里出现「次日/第二天/三天后/一周后/一个月后/几年后/新的一天」等时间，必须按当前故事时间 + 时间推进换算成绝对故事日；故事日=第X天必须等于「当前第{base_day}天 + 时间推进 + 本章内后续相对时间」；\n\
 3. 故事日只能是整数「第X天」，不要写日期或模糊词；普通推进不得早于当前第{base_day}天；章内普通推进后面节点不得比前面更早；\n\
@@ -769,6 +879,12 @@ pub fn timeline_apply_chapter(name: &str, chapter: i64, body: &str) -> (bool, St
             last_err = "没按「字段名=值｜…」格式返回可解析节点".to_string();
             continue;
         }
+        let first_time = nodes
+            .iter()
+            .find(|n| n.get("status").and_then(Value::as_str).unwrap_or("actual") == "actual")
+            .and_then(|n| n.get("time").and_then(Value::as_str))
+            .unwrap_or("");
+        let adv = effective_chapter_advance(adv, &base_time, first_time);
         apply_chapter_advance(&mut nodes, base_day, adv);
         if let Err(e) = validate_node_fields(&nodes) {
             last_err = e;
@@ -1414,6 +1530,35 @@ mod timeline_tests {
         assert_eq!(story_day_label(366), "第2年 第1天");
         assert_eq!(story_day_label(731), "第3年 第1天");
         assert_eq!(story_day_label(3650000), "第10000年 第365天");
+    }
+
+    #[test]
+    fn 夜里到清晨自动跨到第二天() {
+        assert!(time_crosses_next_day("夜里", "清晨"));
+        assert!(time_crosses_next_day("深夜", "上午"));
+        assert!(!time_crosses_next_day("清晨", "上午"));
+        assert_eq!(effective_chapter_advance(Some(0), "夜里", "清晨"), Some(1));
+        assert_eq!(effective_chapter_advance(None, "夜里", "清晨"), Some(1));
+        assert_eq!(effective_chapter_advance(Some(1), "夜里", "清晨"), Some(1));
+        assert_eq!(effective_chapter_advance(Some(5), "夜里", "清晨"), Some(5));
+        assert_eq!(effective_chapter_advance(Some(0), "清晨", "上午"), Some(0));
+        let mut ev = json!([
+            {"day": 2, "time": "夜里", "chapter": 12, "scene": 1, "event": "a", "status": "actual"},
+            {"day": 2, "time": "清晨", "chapter": 13, "scene": 1, "event": "b", "status": "actual"},
+            {"day": 2, "time": "清晨", "chapter": 14, "scene": 1, "event": "c", "status": "actual"}
+        ]);
+        let fixed = repair_actual_time_rollovers(ev.as_array_mut().unwrap());
+        assert!(fixed >= 1);
+        let days: Vec<i64> = ev
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|x| x["day"].as_i64().unwrap())
+            .collect();
+        assert_eq!(days, vec![2, 3, 3]);
+        let tl = timeline_normalize(json!({"events": ev, "current": {"day": 2, "time": "清晨"}}));
+        assert_eq!(tl["current"]["day"], 3);
+        assert_eq!(tl["current"]["time"], "清晨");
     }
 
     #[test]
