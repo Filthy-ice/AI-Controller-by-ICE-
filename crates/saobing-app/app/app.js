@@ -2619,7 +2619,7 @@ async function handleNovelAsk(ask) {
       }).join('');
       const roundTxt = round ? `（第 ${round + 1} 轮）` : '';
       const tip = round >= 1 && hasProbs
-        ? `这是第 ${pl.no} 章按上一轮口径改完后的分场草稿（第 ${round + 1} 轮）。右边是剩余问题和候选修改口径：可以选一个口径（或自己写）后点「按我选的改完并写正文」，也可以直接点「按最优解重写并写正文」；两种都会先把当前草稿改好再直接写正文，不再弹第三次确认。也可以自己改左边草稿或确认当前稿没问题直接写正文。`
+        ? `这是第 ${pl.no} 章按上一轮口径改完后的分场草稿（第 ${round + 1} 轮）。右边是剩余问题和候选修改口径：可以选一个口径（或自己写）后点「按我选的改完并写正文」，也可以直接点「按最优解重写并写正文」；两种都会以当前草稿（含你手动改的内容）为底稿改好后直接写正文，不再弹第三次确认。`
         : hasProbs
           ? `这是第 ${pl.no} 章分场草稿。左边可直接改草稿（你手动改的地方优先保留）；右边每条问题有短口径（默认选中建议口径），点一个或自己写，勾了「顺手写进人物状态卡」的那几条会记进卡里；选好后点「按我选的改一遍草稿」，改完把新草稿给你看，确认后再写正文。`
           : `这是第 ${pl.no} 章分场草稿，复查没发现明显问题。你看一下草稿：可以直接改，也可以直接点「确认草稿，写正文」开始写。`;
@@ -2639,8 +2639,8 @@ async function handleNovelAsk(ask) {
           btns.push({ label: '按我选的改一遍草稿', cls: 'btn-primary', collectKind: 'draft_revise' });
         }
       }
-      if (!hasProbs || round >= 1) {
-        btns.push({ label: '确认草稿，写正文', cls: hasProbs ? 'btn-ghost' : 'btn-primary', collectKind: 'draft_use' });
+      if (!hasProbs) {
+        btns.push({ label: '确认草稿，写正文', cls: 'btn-primary', collectKind: 'draft_use' });
       }
       const res = await modal(`第 ${pl.no} 章·${hasProbs ? '检查草稿' : '草稿复查'}${roundTxt}`, html, btns, { width: hasProbs ? 1100 : 900, height: 820 });
       if (res === null || res === undefined || res === 'cancel' || (res && res.action === 'cancel')) {

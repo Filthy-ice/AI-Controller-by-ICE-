@@ -1,0 +1,21 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "草稿二轮按钮精简",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-224",
+    "version": "v0.1",
+    "spec_hash": "963b546c7c71a59f2180e154338627452e9419e7912271ab4ef7a36e0819b6ce"
+  }
+}

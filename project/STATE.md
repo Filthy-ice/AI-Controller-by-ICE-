@@ -232,3 +232,4 @@
 | [QCK-221](../quick/QCK-221/spec.md) | v0.1 | ACCEPTED | 校验未通过弹框只展示问题并让模型按最优解重写 |
 | [QCK-222](../quick/QCK-222/spec.md) | v0.1 | ACCEPTED | 校验未通过恢复候选答案并保留整章写作问答与草稿 |
 | [QCK-223](../quick/QCK-223/spec.md) | v0.1 | ACCEPTED | 草稿二轮弹框提供答案或最优解并直接写正文 |
+| [QCK-224](../quick/QCK-224/spec.md) | v0.1 | ACCEPTED | 精简草稿二轮弹框按钮并明确两轮上限流程 |
