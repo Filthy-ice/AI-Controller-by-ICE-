@@ -406,6 +406,89 @@ pub fn audit_blueprint_characters(name: &str, draft: &str, roster: &str) -> Stri
     draft.to_string()
 }
 
+const BLUEPRINT_PLAN_SYS: &str = "你是续写蓝图与作者原始规划的一致性校对员。只逐项核对并改写有问题的蓝图内容，保持作者既定方向与蓝图格式；不写解释、不写正文、不写代码块。";
+
+/// 续写蓝图与作者原始规划/必须遵守要求的一致性校对：人物与事件对应不上、漏写、错配或改写作者要求时修回蓝图。
+pub fn audit_blueprint_against_plan(name: &str, draft: &str, author_idea: &str) -> String {
+    let draft = draft.trim();
+    if draft.is_empty() {
+        return draft.to_string();
+    }
+    let meta = novel_meta(name);
+    let given = author_idea.trim();
+    let idea = if !given.is_empty() {
+        given.to_string()
+    } else {
+        let a = meta
+            .get("author_idea")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .trim()
+            .to_string();
+        if !a.is_empty() {
+            a
+        } else if meta.get("imported").and_then(Value::as_bool) != Some(true) {
+            meta.get("idea")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .trim()
+                .to_string()
+        } else {
+            String::new()
+        }
+    };
+    let req = novel_requirements_read(name);
+    if idea.is_empty() && req.trim().is_empty() {
+        return draft.to_string();
+    }
+    let mut plan_block = String::new();
+    if !idea.is_empty() {
+        plan_block.push_str(&format!("【作者原始续写规划/想法】\n{}\n\n", idea));
+    }
+    if !req.trim().is_empty() {
+        plan_block.push_str(&format!("【本书必须遵守的要求】\n{}\n\n", req.trim()));
+    }
+    let base = format!(
+        "你是《{}》的续写蓝图与作者规划一致性校对员。请对照【作者原始规划与必须遵守要求】检查【续写蓝图草稿】：\n\
+规则：\n\
+1. 作者原始规划中明确写到的人物、人物对应的事件/经历/关系/成长转折/关键阶段/结局，必须在蓝图里保持一致：不得遗漏、不得把某个人物的事件或结果写到另一人物名下、不得把人物与事件对应错位、不得把作者明确要求改成别的剧情方向；\n\
+2. 作者明确写的否定约束和限定必须保留且不得改反；\n\
+3. 作者没写到的细节可以保留蓝图补全，但不得与作者原始规划冲突；\n\
+4. 发现对不上就改写蓝图对应部分使其与作者规划一致，保持原蓝图结构和格式（包括分卷/总章数等已有字段）；\n\
+5. 只输出修正后的完整续写蓝图正文，不要解释、不要正文、不要代码块。\n\n\
+{}【续写蓝图草稿】\n{}",
+        name, plan_block, draft
+    );
+    let mut last_err = String::new();
+    for attempt in 0..2 {
+        let q = if attempt == 0 {
+            base.clone()
+        } else {
+            format!(
+                "{}\n\n【上一次输出不合格：{}】请重新输出修正后的完整续写蓝图正文。",
+                base, last_err
+            )
+        };
+        let r = match chat_semantic_auto(&q, BLUEPRINT_PLAN_SYS, MAX_OUT, 0.15) {
+            Ok(r) => r,
+            Err(e) => {
+                last_err = format!("调用失败：{}", e);
+                continue;
+            }
+        };
+        if r.think_only || r.text.trim().is_empty() {
+            last_err = format!("模型没吐出内容（finish={}）", r.finish);
+            continue;
+        }
+        if r.finish == "length" {
+            last_err = "校对输出被截断（finish=length）".to_string();
+            continue;
+        }
+        return r.text.trim().to_string();
+    }
+    draft.to_string()
+}
+
 /// 按作者确认过的续写蓝图生成【全书计划】+【章节计划】并保存到 大纲.md。
 pub(super) fn blueprint_with_total(bp: &str, total: u64) -> String {
     let re = Regex::new(r"(?m)^\s*建议总章数[:：].*$").unwrap();

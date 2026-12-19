@@ -113,7 +113,9 @@ pub fn _novel_import_memory(
                     cast_blk.trim(),
                     state_txt.trim()
                 );
-                audit_blueprint_characters(name, &blueprint_raw, &roster)
+                let bp0 = audit_blueprint_characters(name, &blueprint_raw, &roster);
+                progress("正在对照作者规划检查续写蓝图…", 0.22);
+                audit_blueprint_against_plan(name, &bp0, author_idea)
             };
             progress("正在等待作者确认续写蓝图…", 0.25);
             let Some(final_bp) = blueprint_after_confirm(&draft, author_idea, blueprint_cb) else {

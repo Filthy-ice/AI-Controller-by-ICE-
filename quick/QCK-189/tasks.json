@@ -1,0 +1,23 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "蓝图对照作者规划模型校对并接入生成入口",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs",
+        "crates/saobing-core/src/novel/n06/import_plan_judged_finished.rs",
+        "crates/saobing-core/src/novel/n06/novel_create.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-189",
+    "version": "v0.1",
+    "spec_hash": "74d83ddfa4975fc88d20ced464bd7e95aba89a06ae15e0c3696e09e1064e4da9"
+  }
+}

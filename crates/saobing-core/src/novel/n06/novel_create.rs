@@ -188,6 +188,8 @@ pub fn novel_create(
         set_card, _status, _story
     );
     let bp_draft = audit_blueprint_characters(&name, &bp_draft, &roster);
+    progress("正在对照作者规划检查续写蓝图…", 0.435);
+    let bp_draft = audit_blueprint_against_plan(&name, &bp_draft, idea);
     progress("正在确认续写蓝图…", 0.45);
     let Some(final_bp0) = blueprint_after_confirm(&bp_draft, idea, blueprint_cb) else {
         let _ = std::fs::remove_dir_all(&d);
