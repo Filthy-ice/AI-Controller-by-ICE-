@@ -608,6 +608,7 @@ pub fn novel_import(
         "imported": true,
         "src": abspath(path),
         "idea": format!("导入自 {}（{} 编码，{} 字，{} 章，按{}切）", base_name, enc, ch_len(&text), parts.len(), style_or),
+        "author_idea": author_idea.trim(),
         "created": now_ts(),
         "history": []
     });

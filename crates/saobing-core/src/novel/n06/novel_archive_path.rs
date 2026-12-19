@@ -363,7 +363,7 @@ pub fn audit_blueprint_characters(name: &str, draft: &str, roster: &str) -> Stri
 规则：\n\
 1. 蓝图中的人名必须使用事实表里的标准姓名；不得把两个角色合并、改名或互换，不得把甲的经历/关系/结果写到乙名下；\n\
 2. 人物的性别、年龄、身份、关系必须与事实表一致；任何事件、结果、生理或身份变化只能写给具备相应性别、年龄、身份和关系条件的角色，不能写给不相容的角色；不相容的事件应改成相容角色或不写；\n\
-3. 保留作者必须遵守的要求和否定约束；保留原蓝图的结构与原有格式（时间跨度/结局走向/重要人物成长/关键阶段/建议总章数等）；\n\
+3. 保留作者必须遵守的要求和否定约束，以及作者明确写的分卷数量/各卷范围；保留原蓝图的结构与原有格式（时间跨度/结局走向/重要人物成长/关键阶段/建议总章数等）；\n\
 4. 只输出修正后的完整续写蓝图正文，不要解释、不要正文、不要代码块。\n\n\
 {}【人物与关系事实表】\n{}\n\n【续写蓝图草稿】\n{}",
         name,
@@ -782,6 +782,23 @@ pub fn generate_plan_from_blueprint(
                 ),
             );
         }
+        let cast_facts = novel_cast_block(name, "", &cl_lines.join("\n"), "", "", "").0;
+        let state_txt = _read(&_novel_dir(name).join("人物状态.md"));
+        let facts = format!(
+            "【人物与关系事实】\n{}\n\n【人物状态】\n{}",
+            cast_facts.trim(),
+            first_n(&state_txt, 8000)
+        );
+        if let Err(e) = audit_plan_plausibility(name, &facts, &mut cl_lines) {
+            act_log(
+                "小说工坊",
+                &format!(
+                    "《{}》首批章节计划现实常识审查未生效，保留原批：{}",
+                    name,
+                    first_n(&e, 120)
+                ),
+            );
+        }
     }
     let extra = cl_lines.join("\n");
     let pb = if cl_block.trim().is_empty() {
@@ -899,6 +916,20 @@ pub fn novel_plan_align_blueprint(
                             first_n(&e, 120)
                         ),
                     );
+                }
+            }
+            let cast_facts = novel_cast_block(name, "", &lines.join("\n"), "", "", "").0;
+            let state_txt = _read(&_novel_dir(name).join("人物状态.md"));
+            let facts = format!(
+                "【人物与关系事实】\n{}\n\n【人物状态】\n{}",
+                cast_facts.trim(),
+                first_n(&state_txt, 8000)
+            );
+            match audit_plan_plausibility(name, &facts, &mut lines) {
+                Ok(0) => {}
+                Ok(n) => cont_note.push_str(&format!("；现实常识修正 {} 章", n)),
+                Err(e) => {
+                    cont_note.push_str(&format!("；⚠ 现实常识审查未生效：{}", first_n(&e, 80)));
                 }
             }
             let mut changed = 0usize;

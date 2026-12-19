@@ -61,6 +61,71 @@ pub fn parse_stage_ranges(text: &str, total: u64) -> Vec<(u64, u64)> {
     out
 }
 
+fn cn_num(s: &str) -> Option<u64> {
+    let s = s.trim();
+    if let Ok(n) = s.parse::<u64>() {
+        return Some(n);
+    }
+    let mut total = 0u64;
+    let mut cur = 0u64;
+    for ch in s.chars() {
+        match ch {
+            '一' => cur = 1,
+            '二' | '两' => cur = 2,
+            '三' => cur = 3,
+            '四' => cur = 4,
+            '五' => cur = 5,
+            '六' => cur = 6,
+            '七' => cur = 7,
+            '八' => cur = 8,
+            '九' => cur = 9,
+            '十' => {
+                if cur == 0 {
+                    cur = 1;
+                }
+                total += cur * 10;
+                cur = 0;
+            }
+            _ => return None,
+        }
+    }
+    total += cur;
+    if total == 0 { None } else { Some(total) }
+}
+
+/// 作者明确写的“共N卷/分成N卷/分N卷”等卷数指令。
+pub fn parse_volume_count_hint(text: &str) -> Option<u64> {
+    let re = Regex::new(
+        r"(?:一共|总共|共|分成|拆成|分为|划分为|设为|写成|做成|规划为|分)\s*([0-9]{1,3}|[一二两三四五六七八九十]{1,3})\s*卷",
+    )
+    .ok()?;
+    if let Some(c) = re.captures(text) {
+        if let Some(n) = c.get(1).and_then(|m| cn_num(m.as_str())) {
+            if (1..=100).contains(&n) {
+                return Some(n);
+            }
+        }
+    }
+    let re2 = Regex::new(r"(?m)^\s*([一二三四五六七八九十]{1,3})\s*卷(?:\s|$|[，。：:])").ok()?;
+    re2.captures(text)
+        .and_then(|c| c.get(1).and_then(|m| cn_num(m.as_str())))
+        .filter(|n| (1..=100).contains(n))
+}
+
+fn planning_hint_text(name: &str, blueprint: &str) -> String {
+    let meta = novel_meta(name);
+    let mut out = blueprint.to_string();
+    for key in ["author_idea", "idea"] {
+        if let Some(v) = meta.get(key).and_then(Value::as_str) {
+            if !v.trim().is_empty() {
+                out.push('\n');
+                out.push_str(v);
+            }
+        }
+    }
+    out
+}
+
 fn volume_breaks_stage(vols: &[PlanVol], ranges: &[(u64, u64)]) -> Option<String> {
     for v in vols {
         for (a, b) in ranges {
@@ -158,16 +223,26 @@ fn ask_volumes(
             .collect::<Vec<_>>()
             .join("\n")
     };
+    let hint = planning_hint_text(name, blueprint);
+    let want_count = parse_volume_count_hint(&hint);
+    let count_rule = match want_count {
+        Some(n) => format!(
+            "作者/蓝图明确指定全书共 {} 卷：必须严格只输出 {} 卷，不得多拆或合并成别的卷数；每卷章数按内容和剧情阶段合理分配（蓝图关键阶段可作为内容参考，但不要把每个阶段机械当成一卷）",
+            n, n
+        ),
+        None => "卷数按剧情阶段/总章数和蓝图节奏合理拆分；蓝图关键阶段可作为内容参考，但不要把每个关键阶段机械拆成同数卷；作者明确写了分卷章节范围时必须沿用其范围".to_string(),
+    };
     let plan_txt = first_n(block_body.trim(), 6000);
     let next_idx = existing.len() + 1;
     let base = format!(
-        "你是《{}》的章节计划分卷规划员。请为全书第 {}～{} 章补出分卷规划，只输出分卷行，每行一条：\n第N卷（第A-B章）：本卷剧情阶段、关键事件、人物成长与结果（1～2 句）\n\n规则：\n1. 必须连续覆盖第 {} 到第 {} 章，不重叠、不断档、不超过总章数 {}；\n2. 每卷章数按剧情阶段/蓝图阶段合理拆分，不要机械按每卷 10 章，卷数不限制；\n3. 如果下面已有分卷，必须原样沿用已有分卷的章节范围，只补缺口，卷号从第 {} 卷开始；但续写蓝图的关键阶段里明确写出章号范围的，必须逐阶段原样沿用其起止章，不得合并相邻阶段、拆分阶段或改号；\n4. 用户已在续写蓝图/全书计划里写出的分卷阶段、结局走向、人物成长和禁止项必须遵守，不能改写、不能新增禁止的人物/关系/事件；\n5. 只输出分卷行，不要输出章节行、解释、正文、代码块。\n\n【全书总章数】{}\n【结局】{}\n【全书计划】\n{}\n{}\n【续写蓝图】\n{}\n【已有分卷（必须保留）】\n{}",
+        "你是《{}》的章节计划分卷规划员。请为全书第 {}～{} 章补出分卷规划，只输出分卷行，每行一条：\n第N卷（第A-B章）：本卷剧情阶段、关键事件、人物成长与结果（1～2 句）\n\n规则：\n1. 必须连续覆盖第 {} 到第 {} 章，不重叠、不断档、不超过总章数 {}；\n2. 每卷章数按剧情阶段/蓝图阶段合理拆分，不要机械按每卷 10 章；{}；\n3. 如果下面已有分卷，必须原样沿用已有分卷的章节范围，只补缺口，卷号从第 {} 卷开始；\n4. 用户已在续写蓝图/全书计划里写出的分卷阶段、结局走向、人物成长和禁止项必须遵守，不能改写、不能新增禁止的人物/关系/事件；\n5. 只输出分卷行，不要输出章节行、解释、正文、代码块。\n\n【全书总章数】{}\n【结局】{}\n【全书计划】\n{}\n{}\n【续写蓝图】\n{}\n【已有分卷（必须保留）】\n{}",
         name,
         start,
         end,
         start,
         end,
         total,
+        count_rule,
         next_idx,
         total,
         ending,
@@ -180,7 +255,6 @@ fn ask_volumes(
         &format!("正在让模型规划分卷（第 {}～{} 章）…", start, end),
         0.04,
     );
-    let stage_ranges = parse_stage_ranges(blueprint, total);
     let mut last_err = String::new();
     let mut last_txt = String::new();
     for attempt in 0..2 {
@@ -228,17 +302,15 @@ fn ask_volumes(
             );
             continue;
         }
-        let check_vols: Vec<PlanVol> = existing
-            .iter()
-            .cloned()
-            .chain(parsed.iter().cloned())
-            .collect();
-        if let Some(bad) = volume_breaks_stage(&check_vols, &stage_ranges) {
-            last_err = format!(
-                "{}；蓝图关键阶段有明确章号范围，分卷必须严格按这些起止章拆，不得合并/拆分/改号，请重新输出分卷行",
-                bad
-            );
-            continue;
+        if let Some(n) = want_count {
+            let total_n = existing.len() as u64 + parsed.len() as u64;
+            if total_n != n {
+                last_err = format!(
+                    "作者明确要求共 {} 卷，但这次输出后有 {} 卷；请严格按 {} 卷重排，不要多拆或少拆",
+                    n, total_n, n
+                );
+                continue;
+            }
         }
         return Ok(parsed);
     }
@@ -267,61 +339,16 @@ pub fn ensure_volumes_in_block(
     if total == 0 {
         return Ok((block_body.to_string(), Vec::new()));
     }
-    let bp_ranges = parse_stage_ranges(blueprint, total);
-    if !bp_ranges.is_empty() {
-        let target: Vec<PlanVol> = bp_ranges
-            .iter()
-            .map(|(a, b)| PlanVol {
-                start: *a,
-                end: *b,
-                content: String::new(),
-            })
-            .collect();
-        if volumes_covered_end(&target, floor_no + 1, total) >= total {
-            let existing_now = parse_volume_lines(block_body);
-            let vols: Vec<PlanVol> = target
-                .into_iter()
-                .map(|v| {
-                    let content = existing_now
-                        .iter()
-                        .find(|x| x.start == v.start && x.end == v.end)
-                        .map(|x| x.content.clone())
-                        .unwrap_or_default();
-                    PlanVol { content, ..v }
-                })
-                .collect();
-            if vols.iter().all(|v| !v.content.trim().is_empty()) {
-                let new_block = apply_volumes_to_block(block_body, &vols);
-                return Ok((new_block, vols));
-            }
-            let clean = apply_volumes_to_block(block_body, &[]);
-            let add = ask_volumes(
-                name,
-                total,
-                ending,
-                &clean,
-                blueprint,
-                &[],
-                floor_no + 1,
-                total,
-                progress,
-                stop,
-            )?;
-            let new_block = apply_volumes_to_block(block_body, &add);
-            return Ok((new_block, add));
-        }
-    }
-    let stage_ranges = parse_stage_ranges(&format!("{}\n{}", blueprint, block_body), total);
+    let hint = planning_hint_text(name, blueprint);
+    let want_count = parse_volume_count_hint(&hint);
     let existing0 = parse_volume_lines(block_body);
-    let broken = volume_breaks_stage(&existing0, &stage_ranges);
-    let existing = if broken.is_some() {
-        Vec::new()
-    } else {
-        existing0
-    };
+    let count_bad = want_count
+        .map(|n| existing0.len() as u64 != n)
+        .unwrap_or(false);
+    let existing = if count_bad { Vec::new() } else { existing0 };
     let check_from = if existing.is_empty() { 1 } else { floor_no + 1 };
     let covered = volumes_covered_end(&existing, check_from, total);
-    if covered >= total && broken.is_none() {
+    if covered >= total && !count_bad {
         return Ok((block_body.to_string(), existing));
     }
     let missing_start = covered.saturating_add(1);
@@ -329,7 +356,7 @@ pub fn ensure_volumes_in_block(
         .into_iter()
         .filter(|v| v.end < missing_start)
         .collect();
-    let ask_block = if broken.is_some() {
+    let ask_block = if count_bad {
         apply_volumes_to_block(block_body, &[])
     } else {
         block_body.to_string()

@@ -876,6 +876,42 @@ fn extend_plan_one_batch(
             }
         }
     }
+    if let Some(arr) = cl["lines"].as_array() {
+        let mut bl: Vec<String> = arr
+            .iter()
+            .map(|v| v.as_str().unwrap_or("").to_string())
+            .collect();
+        let cast_facts = novel_cast_block(name, "", &recent_plan.join("\n"), &state_txt, "", "").0;
+        let facts = format!(
+            "【人物与关系事实】\n{}\n\n【人物状态（临时副本）】\n{}\n\n【前情摘要（临时副本）】\n{}",
+            cast_facts.trim(),
+            state_txt.trim(),
+            summary_txt.trim()
+        );
+        match audit_plan_plausibility(name, &facts, &mut bl) {
+            Ok(changed) if changed > 0 => {
+                let check = validate_plan_chunk(&bl, n, want_end, have, total_hint);
+                if check.is_ok() {
+                    cl["lines"] = json!(bl);
+                    progress(
+                        &format!("本批计划现实常识自查：模型改写 {} 行不合理内容", changed),
+                        0.82,
+                    );
+                }
+            }
+            Ok(_) => {}
+            Err(e) => {
+                act_log(
+                    "小说工坊",
+                    &format!(
+                        "《{}》章节计划现实常识审查未生效，保留原批：{}",
+                        name,
+                        first_n(&e, 120)
+                    ),
+                );
+            }
+        }
+    }
     if stop() {
         return (false, "已取消".to_string());
     }

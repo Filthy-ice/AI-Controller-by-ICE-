@@ -1,0 +1,38 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "计划现实常识审查接入",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/plan_audit.rs",
+        "crates/saobing-core/src/novel/n06/novel_extend_outline.rs",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "作者卷数指令优先与解除阶段强制成卷",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/plan_volume.rs",
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs",
+        "crates/saobing-core/src/novel/n06/novel_memory_prompt.rs",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-181",
+    "version": "v0.1",
+    "spec_hash": "ef065c5136345213ea8919e75cfe6ec20752c9d5810283b3fd6fb110b92fad2c"
+  }
+}

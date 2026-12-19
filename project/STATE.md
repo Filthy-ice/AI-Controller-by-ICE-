@@ -189,3 +189,4 @@
 | [QCK-178](../quick/QCK-178/spec.md) | v0.1 | ACCEPTED | 全局输出Token上限审计提高与分卷按蓝图阶段不额外加已写卷 |
 | [QCK-179](../quick/QCK-179/spec.md) | v0.1 | ACCEPTED | 作品列表删除按钮移到每本书操作列 |
 | [QCK-180](../quick/QCK-180/spec.md) | v0.1 | ACCEPTED | 导入先生成人物表/关系表并注入蓝图，蓝图人物事实模型校对 |
+| [QCK-181](../quick/QCK-181/spec.md) | v0.1 | ACCEPTED | 计划现实常识与人物阶段审查、作者卷数指令优先 |
