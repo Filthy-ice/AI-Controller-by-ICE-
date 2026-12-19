@@ -1397,18 +1397,11 @@ fn write_chapter_impl(
                     if !revised.trim().is_empty() {
                         cur = revised;
                     }
-                    if round >= 1 {
-                        act_log(
-                            "小说工坊",
-                            &format!(
-                                "‖ 第 {} 章草稿已按本轮回答/最优方式改完，自动确认并直接写正文",
-                                n
-                            ),
-                        );
-                        break cur;
-                    }
-                    round += 1;
-                    continue;
+                    act_log(
+                        "小说工坊",
+                        &format!("‖ 第 {} 章草稿已按本轮回答修改一次，直接写正文", n),
+                    );
+                    break cur;
                 }
                 if !edited.is_empty() {
                     cur = edited;

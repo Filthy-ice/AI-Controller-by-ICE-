@@ -90,13 +90,9 @@ function collect(kind) {
     });
     return { answers };
   }
-  if (kind === 'draft_use' || kind === 'draft_revise' || kind === 'draft_revise_opt') {
+  if (kind === 'draft_use' || kind === 'draft_revise') {
     const el = body.querySelector('#draft_edit');
     const out = { action: kind === 'draft_use' ? 'use' : 'revise', draft: el ? el.value : '' };
-    if (kind === 'draft_revise_opt') {
-      out.answers = [];
-      return out;
-    }
     const items = [...body.querySelectorAll('#draft_probs .qa-item')];
     out.answers = items.map((it, i) => {
       const sel = it.querySelector(`input[name="dq${i}_r"]:checked`);
