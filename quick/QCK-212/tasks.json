@@ -1,0 +1,22 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "草稿复核携带已确认口径且不重复旧问题",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n14.rs",
+        "crates/saobing-core/src/novel/n14/draft.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-212",
+    "version": "v0.1",
+    "spec_hash": "d3d0a4363e8aded400c802cff98ae4d247df0630bd7f885fd952c14f55e143c9"
+  }
+}

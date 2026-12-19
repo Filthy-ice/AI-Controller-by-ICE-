@@ -1187,6 +1187,9 @@ fn write_chapter_impl(
         } else {
             let mut cur = d0;
             let mut round = 0usize;
+            // 复核草稿时把作者已确认口径作为独立的高优先级要求传入；
+            // 不塞进会被截断的 draft_ctx 尾部，避免复核时看不到答案而重复报旧问题。
+            let mut draft_check_hint = hint.to_string();
             loop {
                 if stop() {
                     return (false, "已中断，本章没有保存".to_string());
@@ -1195,8 +1198,16 @@ fn write_chapter_impl(
                     &phase_stage("draft", &format!("第 {} 章：正在检查草稿问题…", n)),
                     0.85,
                 );
-                let issues =
-                    check_chapter_draft(name, n, &draft_ctx, note, hint, &cur, &rows, &hook_last);
+                let issues = check_chapter_draft(
+                    name,
+                    n,
+                    &draft_ctx,
+                    note,
+                    &draft_check_hint,
+                    &cur,
+                    &rows,
+                    &hook_last,
+                );
                 act_log(
                     "小说工坊",
                     &format!(
@@ -1301,8 +1312,19 @@ fn write_chapter_impl(
                         author_blk.push_str("\n\n");
                     }
                     author_blk.push_str(&raw);
-                    draft_ctx.push_str(&blk);
                     draft_hint.push_str(&blk);
+                    let check_raw = qa_pairs
+                        .iter()
+                        .enumerate()
+                        .map(|(i, (q, a))| {
+                            format!("{}. 上一轮问题：{}\n   作者确认口径：{}", i + 1, q, a)
+                        })
+                        .collect::<Vec<_>>()
+                        .join("\n");
+                    draft_check_hint.push_str(&format!(
+                        "\n\n【作者对上一轮草稿问题的确认口径（已按此改过当前草稿；复核时逐条核对这些口径：已改好的旧问题不要再重复报；仍有缺口的才列出当前稿实际还剩什么，不要照抄旧问题原句）】\n{}\n",
+                        check_raw
+                    ));
                 }
                 if action == "revise" {
                     if !edited.is_empty() && edited != cur {
@@ -1333,6 +1355,12 @@ fn write_chapter_impl(
                                     "\n\n【作者已确认并回写章节计划的最新计划（优先级最高；旧计划/旧分场表冲突以这里为准）】\n{}\n{}",
                                     latest, prev_hint
                                 );
+                                if !draft_check_hint.contains(&latest) {
+                                    draft_check_hint.push_str(&format!(
+                                        "\n\n【作者确认并回写章节计划的最新计划（复核当前草稿与后续正文以此为准；旧计划冲突以这里为准）】\n{}\n",
+                                        latest
+                                    ));
+                                }
                                 if !author_blk.contains(&latest) {
                                     author_blk.push_str(&format!(
                                         "\n\n【回写到章节计划的最新计划（最新，优先于旧计划/旧分场表）】\n{}\n",

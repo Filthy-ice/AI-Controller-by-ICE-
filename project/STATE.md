@@ -220,3 +220,4 @@
 | [QCK-209](../quick/QCK-209/spec.md) | v0.1 | ACCEPTED | 时间线表格固定锁定操作列其余均分可拖动 |
 | [QCK-210](../quick/QCK-210/spec.md) | v0.1 | ACCEPTED | 时间线年份输入框自适应并居中固定内容列 |
 | [QCK-211](../quick/QCK-211/spec.md) | v0.1 | ACCEPTED | 时间线年份输入实时按位数撑列 |
+| [QCK-212](../quick/QCK-212/spec.md) | v0.1 | ACCEPTED | 修复草稿改后复核重复报告已处理问题 |
