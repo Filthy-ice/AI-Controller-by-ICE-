@@ -442,7 +442,20 @@ fn ensure_import_cast_for_blueprint(
         .and_then(Value::as_array)
         .map(|a| !a.is_empty())
         .unwrap_or(false);
-    if has_people || cur_port() == 0 || stop() {
+    if has_people {
+        if cur_port() != 0 && !stop() {
+            progress("正在按原文证据复核已有原书人物关系表…", 0.04);
+            let _ = crate::cast::novel_cast_audit_relations(
+                &novel_root(),
+                &style_root(),
+                name,
+                cur_port(),
+                &cur_model(),
+            );
+        }
+        return;
+    }
+    if cur_port() == 0 || stop() {
         return;
     }
     let src = novel_meta(name)
@@ -472,6 +485,16 @@ fn ensure_import_cast_for_blueprint(
             genre.trim(),
         );
     }));
+    if cur_port() != 0 && !stop() {
+        progress("正在按原文证据复核人物关系表…", 0.06);
+        let _ = crate::cast::novel_cast_audit_relations(
+            &novel_root(),
+            &style_root(),
+            name,
+            cur_port(),
+            &cur_model(),
+        );
+    }
 }
 
 /// 旧版 `novel_import`：把一本现成的小说导入工坊当自己的书：切章落盘 ＋ 反推长期记忆。

@@ -328,6 +328,160 @@ pub fn sanitize_relation_gender(cast: &Value) -> (Vec<String>, Value) {
             ));
         }
     }
+    // 同一对人物之间的多个关系层必须彼此相容：按关系类别（配偶/父母子女/兄弟姐妹/祖孙/其他亲属）
+    // 统一判断排斥关系，不针对单个关系词写特判。
+    let layer_of = |e: &Value| -> &'static str {
+        let rel = s(e, "rel");
+        let ar = s(e, "ar");
+        let br = s(e, "br");
+        let any = |ks: &[&str]| {
+            let r = rel.trim();
+            ks.iter().any(|k| *k == r)
+                || ks.iter().any(|k| ar.trim() == *k)
+                || ks.iter().any(|k| br.trim() == *k)
+        };
+        if any(&["夫妻", "夫妇", "丈夫", "妻子", "老公", "老婆"]) {
+            "spouse"
+        } else if any(&[
+            "父子", "父女", "母子", "母女", "父亲", "母亲", "爸爸", "妈妈", "儿子", "女儿",
+        ]) {
+            "parent_child"
+        } else if any(&[
+            "兄弟",
+            "姐妹",
+            "兄妹",
+            "姐弟",
+            "兄弟姐妹",
+            "哥哥",
+            "姐姐",
+            "弟弟",
+            "妹妹",
+        ]) {
+            "sibling"
+        } else if any(&[
+            "祖孙",
+            "爷爷",
+            "奶奶",
+            "外公",
+            "外婆",
+            "祖父",
+            "祖母",
+            "外祖父",
+            "外祖母",
+            "孙子",
+            "孙女",
+            "外孙",
+            "外孙女",
+        ]) {
+            "grand"
+        } else if any(&[
+            "伯侄",
+            "叔侄",
+            "姑侄",
+            "舅甥",
+            "堂兄弟",
+            "表兄弟",
+            "堂姐妹",
+            "表姐妹",
+            "岳婿",
+            "婆媳",
+            "公媳",
+            "翁婿",
+            "其他亲属",
+            "伯父",
+            "叔父",
+            "姑姑",
+            "舅舅",
+            "姨妈",
+            "侄子",
+            "侄女",
+            "外甥",
+            "儿媳",
+            "女婿",
+            "岳父",
+            "岳母",
+            "公公",
+            "婆婆",
+        ]) {
+            "kin"
+        } else {
+            "other"
+        }
+    };
+    let layers_conflict = |a: &str, b: &str| -> bool {
+        let pair = if a <= b { (a, b) } else { (b, a) };
+        matches!(
+            pair,
+            ("parent_child", "spouse")
+                | ("sibling", "spouse")
+                | ("grand", "spouse")
+                | ("kin", "spouse")
+                | ("parent_child", "sibling")
+                | ("grand", "sibling")
+        )
+    };
+    let mut pairs: HashMap<String, Vec<usize>> = HashMap::new();
+    for (i, e) in out.iter().enumerate() {
+        let a = s(e, "a");
+        let b = s(e, "b");
+        let pair = if a <= b {
+            format!("{a}|{b}")
+        } else {
+            format!("{b}|{a}")
+        };
+        pairs.entry(pair).or_default().push(i);
+    }
+    let mut drop_conflict: HashSet<usize> = HashSet::new();
+    for idxs in pairs.values() {
+        if idxs.len() < 2 {
+            continue;
+        }
+        let mut ordered = idxs.clone();
+        ordered.sort_by_key(|&i| {
+            (
+                str_arr(&out[i], "cues").len(),
+                i64_of(&out[i], "n"),
+                std::cmp::Reverse(i),
+            )
+        });
+        ordered.reverse();
+        let mut kept_by_layer: HashMap<&'static str, usize> = HashMap::new();
+        for i in &ordered {
+            let ly = layer_of(&out[*i]);
+            let mut conflict_with: Option<(usize, &'static str)> = None;
+            for (other_ly, oi) in &kept_by_layer {
+                if layers_conflict(ly, other_ly) {
+                    conflict_with = Some((*oi, *other_ly));
+                    break;
+                }
+            }
+            if let Some((keep_i, _)) = conflict_with {
+                if drop_conflict.insert(*i) {
+                    let e = &out[*i];
+                    let k = &out[keep_i];
+                    notes.push(format!(
+                        "摘掉与 {}-{}-{} 关系层互相排斥的 {}-{}-{}",
+                        s(k, "a"),
+                        s(k, "rel"),
+                        s(k, "b"),
+                        s(e, "a"),
+                        s(e, "rel"),
+                        s(e, "b")
+                    ));
+                }
+            } else {
+                kept_by_layer.entry(ly).or_insert(*i);
+            }
+        }
+    }
+    if !drop_conflict.is_empty() {
+        out = out
+            .into_iter()
+            .enumerate()
+            .filter(|(i, _)| !drop_conflict.contains(i))
+            .map(|(_, e)| e)
+            .collect();
+    }
     if let Some(o) = next.as_object_mut() {
         o.insert("edges".into(), Value::Array(out));
     }
@@ -888,6 +1042,22 @@ mod relation_gender_tests {
         assert!(relation_gender_ok(
             "甲", "丙", "母亲", "女儿", "母女", &sex_of
         ));
+    }
+
+    #[test]
+    fn sanitizer_drops_mutually_exclusive_relation_layers() {
+        let cast = json!({
+            "people": [person("甲", "男"), person("乙", "女")],
+            "edges": [
+                {"a": "甲", "ar": "丈夫", "rel": "夫妻", "b": "乙", "br": "妻子", "n": 2, "cues": ["甲娶了乙", "二人成婚"]},
+                {"a": "甲", "ar": "父亲", "rel": "父女", "b": "乙", "br": "女儿", "n": 1, "cues": ["甲看向乙"]}
+            ]
+        });
+        let (notes, clean) = sanitize_relation_gender(&cast);
+        let es = arr(&clean, "edges");
+        assert_eq!(es.len(), 1);
+        assert_eq!(s(&es[0], "rel"), "夫妻");
+        assert!(notes.iter().any(|x| x.contains("关系层互相排斥")));
     }
 
     #[test]

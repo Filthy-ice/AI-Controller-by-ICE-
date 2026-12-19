@@ -198,3 +198,4 @@
 | [QCK-187](../quick/QCK-187/spec.md) | v0.1 | ACCEPTED | 夫妻与父母子女关系互斥及未完成导入彻底删除 |
 | [QCK-188](../quick/QCK-188/spec.md) | v0.1 | ACCEPTED | 关系互斥规则通用化不写特例 |
 | [QCK-189](../quick/QCK-189/spec.md) | v0.1 | ACCEPTED | 续写蓝图生成后对照作者规划校对 |
+| [QCK-190](../quick/QCK-190/spec.md) | v0.1 | ACCEPTED | 关系层类别相容兜底与导入前复核已有关系表 |
