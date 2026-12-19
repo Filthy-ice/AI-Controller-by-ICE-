@@ -185,3 +185,4 @@
 | [QCK-174](../quick/QCK-174/spec.md) | v0.1 | ACCEPTED | 清理剩余固定10章的计划提示词与按钮说明 |
 | [QCK-175](../quick/QCK-175/spec.md) | v0.1 | ACCEPTED | 大卷内按每批最多10章推进并滚动临时记忆卡 |
 | [QCK-176](../quick/QCK-176/spec.md) | v0.1 | ACCEPTED | 分卷严格沿用蓝图关键阶段章号，禁止合并/改号 |
+| [QCK-177](../quick/QCK-177/spec.md) | v0.1 | ACCEPTED | 临时记忆卡按卡分别更新避免截断并显式记录续排失败原因 |

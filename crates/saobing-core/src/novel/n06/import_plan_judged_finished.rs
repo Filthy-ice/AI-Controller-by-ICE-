@@ -117,7 +117,13 @@ pub fn _novel_import_memory(
             match generate_plan_from_blueprint(name, &final_bp, parts.len() as u64, None, progress)
             {
                 Ok(s) => got.push(s),
-                Err(e) => got.push(format!("续写计划没排出来：{}", e)),
+                Err(e) => {
+                    act_log(
+                        "小说工坊",
+                        &format!("《{}》续写计划自动续排未完成：{}", name, e),
+                    );
+                    got.push(format!("续写计划没排出来：{}", e));
+                }
             }
         }
     } else if cont && !plan_txt.is_empty() {

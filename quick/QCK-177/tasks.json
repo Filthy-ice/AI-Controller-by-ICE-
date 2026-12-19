@@ -1,0 +1,23 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "临时记忆卡按卡更新与续排失败日志",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/plan_state.rs",
+        "crates/saobing-core/src/novel/n06/novel_extend_outline.rs",
+        "crates/saobing-core/src/novel/n06/import_plan_judged_finished.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-177",
+    "version": "v0.1",
+    "spec_hash": "4205b36e70ef69445ac7b12336e38e14694fc1743950114363d8e94cc736dd1f"
+  }
+}

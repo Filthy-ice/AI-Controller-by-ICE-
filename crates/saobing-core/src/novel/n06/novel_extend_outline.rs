@@ -118,6 +118,10 @@ pub fn novel_extend_outline_stop(
             ensure_plan_volumes_for_book(name, &novel_blueprint_read(name), progress, stop)
         {
             last_err = format!("分卷固化失败：{}", e);
+            act_log(
+                "小说工坊",
+                &format!("《{}》章节计划续排中断：{}", name, last_err),
+            );
             break;
         }
         let plan = novel_plan(name);
@@ -185,6 +189,15 @@ pub fn novel_extend_outline_stop(
         if !ok_batch {
             if !fail_msg.is_empty() {
                 last_err = fail_msg;
+                act_log(
+                    "小说工坊",
+                    &format!(
+                        "《{}》章节计划第 {} 章起这一批续排失败：{}",
+                        name,
+                        pmax0 + 1,
+                        first_n(&last_err, 200)
+                    ),
+                );
             }
             break;
         }
@@ -230,6 +243,7 @@ pub fn novel_extend_outline_stop(
                     "章节计划已排到第 {} 章，但临时记忆卡副本更新失败：{}",
                     pmax1, e
                 );
+                act_log("小说工坊", &format!("《{}》{}", name, last_err));
                 break;
             }
         }
