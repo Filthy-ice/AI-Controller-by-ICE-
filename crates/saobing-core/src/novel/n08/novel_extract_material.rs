@@ -46,13 +46,29 @@ pub fn novel_extract_material(
     // 直接传 60 字/章会让一批 20 章只拿到地板额度，砍在半句话上。
     let ask = |items: &[(usize, String, String)]| -> AskRes {
         let prompt = _novel_extract_prompt(name, items);
+        let ckey = material_cache_key(&prompt);
+        if let Some(raw) = load_material_cache(&ckey) {
+            return AskRes {
+                text: raw,
+                finish: "stop".to_string(),
+                tokens: 0,
+            };
+        }
         let max_tokens = MAX_OUT.min(budget(400 * items.len() as u64)).max(2048);
         match chat_semantic_auto(&prompt, SYS_PROMPT, max_tokens, 0.3) {
-            Ok(r) => AskRes {
-                text: r.text,
-                finish: r.finish,
-                tokens: r.tokens,
-            },
+            Ok(r) => {
+                if r.finish == "stop"
+                    && !r.text.trim().is_empty()
+                    && _novel_groups(&r.text, items).is_some()
+                {
+                    save_material_cache(&ckey, &r.text);
+                }
+                AskRes {
+                    text: r.text,
+                    finish: r.finish,
+                    tokens: r.tokens,
+                }
+            }
             Err(e) => AskRes {
                 text: String::new(),
                 finish: format!("出错：{}", e),

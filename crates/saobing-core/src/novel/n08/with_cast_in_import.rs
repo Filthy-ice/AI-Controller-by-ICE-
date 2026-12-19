@@ -564,7 +564,19 @@ pub fn novel_import(
             ),
         );
     }
-    let (parts, style_opt) = novel_split_chapters(&text, 4000);
+    let (parts, style_opt) = match load_split_cache(&text, 4000) {
+        Some((p, st)) => {
+            progress("复用已切好的章节缓存…", 0.002);
+            (p, st)
+        }
+        None => {
+            let (p, st) = novel_split_chapters(&text, 4000);
+            if !p.is_empty() {
+                save_split_cache(&text, 4000, &p, &st);
+            }
+            (p, st)
+        }
+    };
     if parts.is_empty() {
         return (false, format!("切不出章节：全文才 {} 字", ch_len(&text)));
     }

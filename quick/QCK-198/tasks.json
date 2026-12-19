@@ -1,0 +1,25 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "导入切章、文笔和逐章提料缓存复用",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/novel_import_cache.rs",
+        "crates/saobing-core/src/novel/n08.rs",
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs",
+        "crates/saobing-core/src/novel/n08/novel_extract_material.rs",
+        "crates/saobing-core/src/novel/n10.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-198",
+    "version": "v0.1",
+    "spec_hash": "66ddc0997445d42267630a116632e759042168934e6b41215387d359d8efe6c2"
+  }
+}

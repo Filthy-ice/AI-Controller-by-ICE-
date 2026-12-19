@@ -469,6 +469,22 @@ pub fn novel_style_profile_propose(
             genre
         )
     };
+    let style_ckey = style_cache_key(name, &genre, &sample);
+    if let Some(data) = load_style_cache(&style_ckey) {
+        let n = data
+            .get("flaws")
+            .and_then(Value::as_array)
+            .map(|a| a.len())
+            .unwrap_or(0);
+        return (
+            true,
+            Some(data),
+            format!(
+                "复用已缓存的文笔和文风：当前文笔和文风 + 缺点 {} 条 + 优化版（未写盘）",
+                n
+            ),
+        );
+    }
     let p1 = format!(
         "下面是《{}》已经写好的章节原文（最近几章）。本书{}。这次只做两件事，只谈写法，不谈剧情；不要写优化版。\n\n\
 第一，如实总结**当前文笔和文风**，必须从原文提取具体特征，不能写通用模板：\n\
@@ -646,6 +662,7 @@ pub fn novel_style_profile_propose(
         "sample_chars": ch_len(&sample)
     });
     let n = flaws.len();
+    save_style_cache(&style_ckey, &data);
     (
         true,
         Some(data),

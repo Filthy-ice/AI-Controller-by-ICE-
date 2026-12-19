@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-198",
+  "title": "导入流程结果缓存复用",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-19T13:18:47+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-19T13:18:47+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-19T13:18:47+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-19T13:18:48+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "66ddc0997445d42267630a116632e759042168934e6b41215387d359d8efe6c2",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 导入结果缓存复用",
+        "at": "2026-12-19T13:18:48+00:00",
+        "snapshot": "approvals/v0.1-66ddc0997445d42267630a116632e759042168934e6b41215387d359d8efe6c2.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-19T13:18:48+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-198",
+        "version": "v0.1",
+        "spec_hash": "66ddc0997445d42267630a116632e759042168934e6b41215387d359d8efe6c2"
+      }
+    },
+    {
+      "at": "2026-12-19T13:18:49+00:00",
+      "action": "seal-plan",
+      "detail": "f21f4834bd0d484b796c31f238c9adccd69fef820fb19d86ba8a739bc51d1f25"
+    },
+    {
+      "at": "2026-12-19T13:18:49+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-19T13:18:49+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-19T13:18:51+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-19T13:18:52+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-19T13:18:53+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-19T13:18:53+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收：导入缓存复用通过",
+        "baseline": {
+          "change": "QCK-198",
+          "version": "v0.1",
+          "spec_hash": "66ddc0997445d42267630a116632e759042168934e6b41215387d359d8efe6c2"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "66ddc0997445d42267630a116632e759042168934e6b41215387d359d8efe6c2",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 导入结果缓存复用",
+    "at": "2026-12-19T13:18:48+00:00",
+    "snapshot": "approvals/v0.1-66ddc0997445d42267630a116632e759042168934e6b41215387d359d8efe6c2.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "f21f4834bd0d484b796c31f238c9adccd69fef820fb19d86ba8a739bc51d1f25",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-19T13:18:53+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收：导入缓存复用通过",
+    "baseline": {
+      "change": "QCK-198",
+      "version": "v0.1",
+      "spec_hash": "66ddc0997445d42267630a116632e759042168934e6b41215387d359d8efe6c2"
+    }
+  }
+}
