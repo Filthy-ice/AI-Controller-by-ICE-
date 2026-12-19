@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "id": "QCK-179",
+  "title": "作品列表删除按钮移到每本书操作列",
+  "version": "v0.1",
+  "status": "APPROVED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-19T11:00:37+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-19T11:00:46+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-19T11:00:46+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-19T11:00:47+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "a3337f70866499fbcd04cebbc46a648159f2806ee4359eaf765a3e1bb7d01cc0",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 删除按钮放到每本书操作列",
+        "at": "2026-12-19T11:00:47+00:00",
+        "snapshot": "approvals/v0.1-a3337f70866499fbcd04cebbc46a648159f2806ee4359eaf765a3e1bb7d01cc0.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-19T11:00:47+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-179",
+        "version": "v0.1",
+        "spec_hash": "a3337f70866499fbcd04cebbc46a648159f2806ee4359eaf765a3e1bb7d01cc0"
+      }
+    }
+  ],
+  "approval": {
+    "hash": "a3337f70866499fbcd04cebbc46a648159f2806ee4359eaf765a3e1bb7d01cc0",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 删除按钮放到每本书操作列",
+    "at": "2026-12-19T11:00:47+00:00",
+    "snapshot": "approvals/v0.1-a3337f70866499fbcd04cebbc46a648159f2806ee4359eaf765a3e1bb7d01cc0.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": null,
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

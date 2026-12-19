@@ -2039,7 +2039,7 @@ async function loadNovel() {
         <td class="ctr">${b.has_cards ? '<span class="badge ok">有</span>' : '<span class="badge warn">无</span>'}</td>
         <td class="ctr">${b.has_cast ? '<span class="badge ok">有</span>' : '<span class="badge warn">无</span>'}</td>
         <td class="mono">${tsFmt(b.updated)}</td>
-        <td class="ctr"><button type="button" class="ibtn ibtn-sm" data-book-export="${esc(b.name)}" data-tip="导出…&#10;&#10;导出成 TXT / Markdown / HTML / EPUB（可勾按章拆分）" title="导出">${ICONS.export}</button> <button type="button" class="ibtn ibtn-sm ibtn-primary" data-book-open="${esc(b.name)}" data-tip="进入这本书\n\n打开这本书的写作台/记忆卡/章节/计划/大纲（同双击）" title="进入">${enterSvg}</button></td></tr>`
+        <td class="ctr"><button type="button" class="ibtn ibtn-sm" data-book-export="${esc(b.name)}" data-tip="导出…&#10;&#10;导出成 TXT / Markdown / HTML / EPUB（可勾按章拆分）" title="导出">${ICONS.export}</button> <button type="button" class="ibtn ibtn-sm ibtn-primary" data-book-open="${esc(b.name)}" data-tip="进入这本书\n\n打开这本书的写作台/记忆卡/章节/计划/大纲（同双击）" title="进入">${enterSvg}</button> <button type="button" class="ibtn ibtn-sm ibtn-danger" data-book-del="${esc(b.name)}" data-tip="删除这本书\n\n整本挪进回收站（可还原）" title="删除这本书">${ICONS.del}</button></td></tr>`
       )
       .join('');
     tb.querySelectorAll('tr[data-book]').forEach((tr) => {
@@ -2067,6 +2067,13 @@ async function loadNovel() {
     tb.querySelectorAll('[data-book-open]').forEach((b) => b.addEventListener('click', (ev) => {
       ev.stopPropagation();
       openBookDetail(b.dataset.bookOpen);
+    }));
+    tb.querySelectorAll('[data-book-del]').forEach((b) => b.addEventListener('click', async (ev) => {
+      ev.stopPropagation();
+      listSelBook = b.dataset.bookDel;
+      const tr = b.closest('tr');
+      if (tr) tb.querySelectorAll('tr').forEach((x) => x.classList.toggle('sel', x === tr));
+      await onNvButton('delete');
     }));
     tb.querySelectorAll('td.genre-cell').forEach((td) => {
       td.addEventListener('click', (ev) => {

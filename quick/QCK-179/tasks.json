@@ -1,0 +1,22 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "作品列表删除按钮移到行操作列",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-179",
+    "version": "v0.1",
+    "spec_hash": "a3337f70866499fbcd04cebbc46a648159f2806ee4359eaf765a3e1bb7d01cc0"
+  }
+}
