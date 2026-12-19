@@ -1,0 +1,636 @@
+//! n08::with_cast_in_import
+use super::*;
+
+// ---------------------------------------------------------------- 8510
+
+/// 旧版 `novel_import` 里的嵌套 `_with_cast`：导入完顺手把人物表接上。
+pub(super) fn _with_cast_in_import(
+    name: &str,
+    path: &str,
+    msg: String,
+    progress: &mut dyn FnMut(&str, f64),
+    stop: &dyn Fn() -> bool,
+    genre: &str,
+) -> String {
+    if cur_port() == 0 {
+        return msg;
+    }
+    let (a0, have) = novel_cast_load(name);
+    if let Some(a0p) = a0.as_ref() {
+        // 导入之前那张表留一份（没有表就留个空档）。
+        let empty = json!({});
+        let h = have.as_ref().unwrap_or(&empty);
+        let _ = cast_hist_save(a0p, h, "import");
+    }
+    let people_n = have
+        .as_ref()
+        .and_then(|h| h.get("people"))
+        .and_then(Value::as_array)
+        .map(|a| a.len())
+        .unwrap_or(0);
+    if people_n > 0 {
+        let edges_n = have
+            .as_ref()
+            .and_then(|h| h.get("edges"))
+            .and_then(Value::as_array)
+            .map(|a| a.len())
+            .unwrap_or(0);
+        let mut say = format!(
+            "沿用已有（{} 人 / {} 条关系），没再整本扫，继续补档案和多轮完善",
+            people_n, edges_n
+        );
+        let mut notes: Vec<String> = Vec::new();
+        let card_txt =
+            crate::novel::read(&crate::novel::book_dir(&novel_root(), name).join("人物状态.md"));
+        if let (Some(a0p), Some(cur0)) = (a0.as_ref(), have.as_ref()) {
+            let mut c = cur0.clone();
+            c = crate::cast::fill_sex_from_card(&c, &card_txt);
+            let (pm, c2) = crate::cast::fill_profile_from_card(&c, &card_txt);
+            c = c2;
+            if !pm.is_empty() {
+                notes.extend(pm);
+            }
+            let _ = crate::cast::save(&style_root(), a0p, &c);
+        }
+        let pt = cur_port();
+        if pt != 0 {
+            progress("人物关系表：正在用人物状态卡对账关系和档案…", 0.80);
+            let (_, rmsg) = crate::cast::novel_cast_reconcile_card(
+                &novel_root(),
+                &style_root(),
+                name,
+                pt,
+                &cur_model(),
+            );
+            if !rmsg.is_empty() {
+                notes.push(rmsg);
+            }
+            progress("人物关系表：正在按原文补缺失关系…", 0.83);
+            let (_, fmsg) = crate::cast::novel_cast_fill_relations(
+                &novel_root(),
+                &style_root(),
+                name,
+                pt,
+                &cur_model(),
+            );
+            if !fmsg.is_empty() {
+                notes.push(fmsg);
+            }
+            progress("人物关系表：正在按状态卡/蓝图补全年龄性别…", 0.845);
+            let mut pprog = |st: &str, pc: f64| progress(st, 0.845 + 0.01 * pc.clamp(0.0, 1.0));
+            let (_, pfmsg) = crate::cast::novel_cast_fill_profiles(
+                &novel_root(),
+                &style_root(),
+                name,
+                pt,
+                &cur_model(),
+                &mut pprog,
+            );
+            if !pfmsg.is_empty() {
+                notes.push(pfmsg);
+            }
+            progress("人物关系表：正在多轮完善关系和称呼（2 轮）…", 0.86);
+            let mut rprog = |st: &str, pc: f64| progress(st, 0.86 + 0.09 * pc.clamp(0.0, 1.0));
+            let (_, rnmsg) = crate::cast::novel_cast_refine_p(
+                &novel_root(),
+                &style_root(),
+                name,
+                pt,
+                &cur_model(),
+                2,
+                &mut rprog,
+            );
+            if !rnmsg.is_empty() {
+                notes.push(rnmsg);
+            }
+            progress("人物关系表：正在核对关系里的称呼…", 0.96);
+            let (_, amsg) = crate::cast::novel_cast_fill_calls(
+                &novel_root(),
+                &style_root(),
+                name,
+                pt,
+                &cur_model(),
+            );
+            if !amsg.is_empty() {
+                notes.push(amsg);
+            }
+            progress("人物关系表：正在自动补全空称呼…", 0.97);
+            let mut iprog = |st: &str, pc: f64| progress(st, 0.97 + 0.025 * pc.clamp(0.0, 1.0));
+            let (_, imsg) = crate::cast::novel_cast_infer_calls(
+                &novel_root(),
+                &style_root(),
+                name,
+                pt,
+                &cur_model(),
+                &mut iprog,
+            );
+            if !imsg.is_empty() {
+                notes.push(imsg);
+            }
+        }
+        if !notes.is_empty() {
+            say += &format!("；{}", notes.join("；"));
+        }
+        act_log(
+            "小说工坊",
+            &format!("《{}》导入：人物表已有，{}", name, say),
+        );
+        return _timeline_import_tail(
+            name,
+            format!("{}\n人物关系表：{}", msg, say),
+            progress,
+            stop,
+        );
+    }
+    progress(
+        "正在建人物关系表（写作时按表锁人名和辈分；整本书再过一遍）…",
+        0.54,
+    );
+    let mut adapt = |s2: &str, f: f64| {
+        progress(
+            &format!("建人物关系表：{}", s2),
+            0.54 + 0.085 * 1.0f64.min(f),
+        )
+    };
+    let (cok, mut cmsg, _c) = style_cast_scan(
+        Path::new(&abspath(path)),
+        &mut adapt,
+        stop,
+        true,
+        true,
+        None,
+        genre.trim(),
+    );
+    if cok {
+        // 把人物状态卡里的性别补进人物表并落盘（novel_cast_load 只在内存补）
+        if let (Some(a_opt), Some(c_opt)) =
+            crate::cast::novel_cast_load(&novel_root(), &style_root(), name)
+        {
+            if c_opt.is_object() {
+                let _ = crate::cast::save(&style_root(), &a_opt, &c_opt);
+            }
+        }
+        // 导入建表后用人物状态卡对账补关系（与写章后对账同一套）
+        let pt = cur_port();
+        if pt != 0 {
+            progress("人物关系表：正在用人物状态卡对账关系…", 0.63);
+            let (_, rmsg) = crate::cast::novel_cast_reconcile_card(
+                &novel_root(),
+                &style_root(),
+                name,
+                pt,
+                &cur_model(),
+            );
+            if !rmsg.is_empty() {
+                cmsg = format!("{}；卡对账：{}", cmsg, rmsg);
+            }
+            progress("人物关系表：正在按原文补缺失关系…", 0.67);
+            let (_, fmsg) = crate::cast::novel_cast_fill_relations(
+                &novel_root(),
+                &style_root(),
+                name,
+                pt,
+                &cur_model(),
+            );
+            if !fmsg.is_empty() {
+                cmsg = format!("{}；{}", cmsg, fmsg);
+            }
+            progress("人物关系表：正在按状态卡/蓝图补全年龄性别…", 0.685);
+            let mut pprog = |st: &str, pc: f64| progress(st, 0.685 + 0.02 * pc.clamp(0.0, 1.0));
+            let (_, pfmsg) = crate::cast::novel_cast_fill_profiles(
+                &novel_root(),
+                &style_root(),
+                name,
+                pt,
+                &cur_model(),
+                &mut pprog,
+            );
+            if !pfmsg.is_empty() {
+                cmsg = format!("{}；{}", cmsg, pfmsg);
+            }
+            progress("人物关系表：正在多轮完善关系和称呼（2 轮）…", 0.71);
+            let mut rprog = |st: &str, pc: f64| progress(st, 0.71 + 0.22 * pc.clamp(0.0, 1.0));
+            let (_, rnmsg) = crate::cast::novel_cast_refine_p(
+                &novel_root(),
+                &style_root(),
+                name,
+                pt,
+                &cur_model(),
+                2,
+                &mut rprog,
+            );
+            if !rnmsg.is_empty() {
+                cmsg = format!("{}；{}", cmsg, rnmsg);
+            }
+            progress("人物关系表：正在核对关系里的称呼…", 0.94);
+            let (_, amsg) = crate::cast::novel_cast_fill_calls(
+                &novel_root(),
+                &style_root(),
+                name,
+                pt,
+                &cur_model(),
+            );
+            if !amsg.is_empty() {
+                cmsg = format!("{}；{}", cmsg, amsg);
+            }
+            progress("人物关系表：正在自动补全空称呼…", 0.945);
+            let mut iprog = |st: &str, pc: f64| progress(st, 0.945 + 0.035 * pc.clamp(0.0, 1.0));
+            let (_, imsg) = crate::cast::novel_cast_infer_calls(
+                &novel_root(),
+                &style_root(),
+                name,
+                pt,
+                &cur_model(),
+                &mut iprog,
+            );
+            if !imsg.is_empty() {
+                cmsg = format!("{}；{}", cmsg, imsg);
+            }
+            progress("人物关系表：正在入库…", 0.985);
+        }
+        act_log(
+            "小说工坊",
+            &format!("《{}》导入后建人物关系表：{}", name, cmsg),
+        );
+        return _timeline_import_tail(
+            name,
+            format!("{}\n人物关系表：{}", msg, cmsg),
+            progress,
+            stop,
+        );
+    }
+    act_log(
+        "小说工坊",
+        &format!("《{}》导入后建人物关系表失败：{}", name, cmsg),
+    );
+    _timeline_import_tail(
+        name,
+        format!(
+            "{}\n⚠ 人物关系表没建成（{}）；文笔库 → 人物表 可以单独补建",
+            msg, cmsg
+        ),
+        progress,
+        stop,
+    )
+}
+
+pub(super) fn _timeline_import_tail(
+    name: &str,
+    msg: String,
+    progress: &mut dyn FnMut(&str, f64),
+    stop: &dyn Fn() -> bool,
+) -> String {
+    if cur_port() == 0 || stop() {
+        return msg;
+    }
+    let mut p2 = |st: &str, pc: f64| {
+        progress(
+            &format!("时间线：{}", st),
+            0.985 + 0.01 * pc.clamp(0.0, 1.0),
+        );
+    };
+    let (ok, m) = novel_timeline_rebuild(name, &mut p2, stop);
+    if ok {
+        format!("{}\n时间线：{}", msg, m)
+    } else {
+        format!("{}\n⚠ 时间线没建成：{}", msg, m)
+    }
+}
+
+/// 旧版 `novel_import`：把一本现成的小说导入工坊当自己的书：切章落盘 ＋ 反推长期记忆。
+#[allow(clippy::too_many_arguments)]
+pub fn novel_import(
+    path: &str,
+    name: Option<&str>,
+    progress: &mut dyn FnMut(&str, f64),
+    stop: &dyn Fn() -> bool,
+    memory: bool,
+    reread: bool,
+    genre: &str,
+    cont: bool,
+    author_idea: &str,
+    blueprint_cb: Option<BlueprintCb>,
+    styleprofile: bool,
+    style_cb: Option<StyleCb>,
+    requirements: &str,
+) -> (bool, String) {
+    if !Path::new(path).is_file() {
+        return (false, format!("没有 {} 这个文件", path));
+    }
+    let given = name.map(|s| s.trim().to_string()).unwrap_or_default();
+    let raw_name = if given.is_empty() {
+        Path::new(path)
+            .file_stem()
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_default()
+    } else {
+        given
+    };
+    let clean_re = Regex::new(r#"[/\\:*?"<>|]"#).unwrap();
+    let name: String = clean_re
+        .replace_all(&raw_name, "")
+        .chars()
+        .take(40)
+        .collect();
+    if name.is_empty() {
+        return (false, "书名取不出来，自己填一个".to_string());
+    }
+    let d = _novel_dir(&name);
+    let exist_chs = novel_chapters(&name);
+    if !exist_chs.is_empty() {
+        return (
+            false,
+            format!(
+                "《{}》已经有 {} 章了。换个书名，或先把那本移到回收站",
+                name,
+                exist_chs.len()
+            ),
+        );
+    }
+    let made_dir = !d.exists();
+    let base_name = file_name_of(Path::new(path));
+    progress(&format!("正在读《{}》…", base_name), 0.002);
+    let (text, enc, truncated) = match read_text_file(Path::new(path), 40_000_000) {
+        Ok(x) => x,
+        Err(e) => return (false, e),
+    };
+    if ch_len(&text) < 200 {
+        return (
+            false,
+            format!(
+                "只读出 {} 字（识别为 {} 编码），不像一本小说",
+                ch_len(&text),
+                enc
+            ),
+        );
+    }
+    let (parts, style_opt) = novel_split_chapters(&text, 4000);
+    if parts.is_empty() {
+        return (false, format!("切不出章节：全文才 {} 字", ch_len(&text)));
+    }
+    let style = style_opt.unwrap_or_default();
+    let style_or = if style.is_empty() {
+        "段落边界"
+    } else {
+        style.as_str()
+    };
+    let titles: Vec<String> = parts
+        .iter()
+        .enumerate()
+        .map(|(i, (t, _b))| {
+            let h = novel_head_title(t);
+            if h.is_empty() {
+                format!("第{}章", i + 1)
+            } else {
+                h
+            }
+        })
+        .collect();
+    let _ = std::fs::create_dir_all(d.join("章节"));
+    if !requirements.trim().is_empty() {
+        let _ = novel_requirements_save(&name, requirements);
+    }
+    if made_dir {
+        let _ = _write(&d.join(".导入中"), &format!("{}\n", now_ts()));
+    }
+
+    // 本次新建的书没做完：整本移进 作品目录/回收站/未完成/，不留半本书当作品
+    let drop_half = || -> String {
+        if !made_dir {
+            return String::new();
+        }
+        let trash = novel_root().join("回收站").join("未完成");
+        let _ = std::fs::create_dir_all(&trash);
+        let dst = trash.join(format!("{}.{}", name, stamp_short()));
+        match fs_move(&d, &dst) {
+            Ok(()) => "；没做完的部分已移到 回收站/未完成/".to_string(),
+            Err(_) => String::new(),
+        }
+    };
+
+    let safe_re = Regex::new(r#"[/\\:*?"<>|\s]"#).unwrap();
+    for (i, ((_title, body), short)) in parts.iter().zip(titles.iter()).enumerate() {
+        let n = i + 1;
+        if stop() {
+            return (false, format!("已取消：切到第 {} 章{}", i, drop_half()));
+        }
+        let safe: String = safe_re.replace_all(short, "").chars().take(40).collect();
+        let safe = if safe.is_empty() {
+            "正文".to_string()
+        } else {
+            safe
+        };
+        if let Err(e) = _write(
+            &d.join("章节").join(format!("第{:03}章·{}.md", n, safe)),
+            &format!("{}\n", body),
+        ) {
+            return (false, format!("写第 {} 章失败：{}{}", n, e, drop_half()));
+        }
+        if n % 10 == 0 || n == parts.len() {
+            progress(
+                &format!("切章中：{} / {}…", n, parts.len()),
+                0.002 + 0.008 * n as f64 / parts.len() as f64,
+            );
+        }
+    }
+    let toc_init = titles
+        .iter()
+        .enumerate()
+        .map(|(i, t)| format!("第{}章：{}", i + 1, t))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let _ = novel_outline_write(
+        &name,
+        &format!(
+            "# 大纲\n\n这本是从《{}》导入的：原书 {} 章（按{}切的），续写从第 {} 章开始。\n\n\
+【原书目录】\n{}\n",
+            base_name,
+            parts.len(),
+            style_or,
+            parts.len() + 1,
+            toc_init
+        ),
+    );
+    let meta = json!({
+        "name": name,
+        "genre": genre.trim(),
+        "imported": true,
+        "src": abspath(path),
+        "idea": format!("导入自 {}（{} 编码，{} 字，{} 章，按{}切）", base_name, enc, ch_len(&text), parts.len(), style_or),
+        "created": now_ts(),
+        "history": []
+    });
+    let _ = _novel_save_meta(&name, &meta);
+    let g = genre.trim();
+    act_log(
+        "小说工坊",
+        &format!(
+            "导入《{}》：{} 字 → {} 章（来源 {}，编码 {}，按{}切{}）{}",
+            name,
+            ch_len(&text),
+            parts.len(),
+            path,
+            enc,
+            style_or,
+            if g.is_empty() {
+                String::new()
+            } else {
+                format!("，类型「{}」", g)
+            },
+            if truncated {
+                "；截断了，只导入前面部分"
+            } else {
+                ""
+            }
+        ),
+    );
+    let ph = "导入的书还没生成长期记忆。选中这本，点「让模型重读全书」让模型逐章读一遍补上\
+（设定卡、人物状态、伏笔清单、每章一行摘要和章名一次做完）；\
+或者直接点「写下一章」，它至少能靠结尾几章接着写。";
+    for fn_ in ["设定卡.md", "人物状态.md", "前情摘要.md", "故事线.md"] {
+        let p = d.join(fn_);
+        if !p.exists() {
+            let key = fn_.trim_end_matches(".md");
+            let _ = _write(&p, &format!("# {}\n\n{}\n", key, ph));
+        }
+    }
+    let srv_on = cur_port() != 0;
+    let mut style_msg = String::new();
+    if styleprofile && srv_on {
+        let (sok, smsg) = {
+            let mut sprite = |st: &str, pc: f64| progress(st, 0.011 + 0.035 * pc.clamp(0.0, 1.0));
+            novel_style_profile_confirm(&name, &mut sprite, style_cb)
+        };
+        if !sok && smsg.contains("已取消") {
+            return (false, format!("{}{}", smsg, drop_half()));
+        }
+        style_msg = if sok {
+            format!("\n{}", smsg)
+        } else {
+            format!("\n⚠ 文笔和文风：{}", smsg)
+        };
+    }
+    if !(memory && srv_on) {
+        let msg = format!(
+            "《{}》导入完成：{} 字 → {} 章（按{}切），在 {}\n{}{}",
+            name,
+            ch_len(&text),
+            parts.len(),
+            style_or,
+            d.display(),
+            if !srv_on {
+                ph
+            } else {
+                "没让模型生成记忆（没指定服务）"
+            },
+            style_msg
+        );
+        let _ = std::fs::remove_file(d.join(".导入中"));
+        return (
+            true,
+            _with_cast_in_import(&name, path, msg, progress, stop, genre),
+        );
+    }
+    if !reread {
+        // 老路子留着：只反推四张卡 + 逐章补摘要，不动章名、不出场表和伏笔清单。
+        progress(
+            &format!(
+                "切好了 {} 章，正在让模型读原文生成设定卡 / 人物状态 / 故事线…",
+                parts.len()
+            ),
+            0.05,
+        );
+        let (ok, msg) =
+            _novel_import_memory(&name, &parts, progress, "", cont, author_idea, blueprint_cb);
+        if !ok && msg.contains("已取消") {
+            return (false, format!("{}{}", msg, drop_half()));
+        }
+        act_log(
+            "小说工坊",
+            &format!(
+                "《{}》导入后的长期记忆：{}（{}）",
+                name,
+                msg,
+                if ok { "成功" } else { "失败" }
+            ),
+        );
+        progress("长期记忆好了，正在给每一章补一行摘要…", 0.38);
+        let mut adapt = |s2: &str, f: f64| progress(s2, 0.38 + 0.10 * f);
+        let (_sok, smsg) =
+            novel_import_summaries(&name, &parts, &titles, &mut adapt, stop, NOVEL_SUM_PATHS);
+        // 拆已有章节的场景表：老路子导入的末尾也拆。拆不成不算导入失败。
+        let mut sb_msg = String::new();
+        if !stop() {
+            let mut adapt3 =
+                |t: &str, f: f64| progress(&format!("拆解场景：{}", t), 0.48 + 0.06 * f);
+            let (_sb_ok, m) = novel_storyboard_decompose_book(&name, &mut adapt3, stop, true, None);
+            sb_msg = m;
+        }
+        let mut msg0 = format!(
+            "《{}》导入完成：{} 字 → {} 章（按{}切），在 {}\n长期记忆：{}{}\n{}{}",
+            name,
+            ch_len(&text),
+            parts.len(),
+            style_or,
+            d.display(),
+            msg,
+            if ok {
+                String::new()
+            } else {
+                "\n卡里先放着占位说明，可以点「重压记忆」再来一次".to_string()
+            },
+            smsg,
+            style_msg
+        );
+        if !sb_msg.is_empty() {
+            msg0.push_str(&format!("\n场景表：{}", sb_msg));
+        }
+        let _ = std::fs::remove_file(d.join(".导入中"));
+        return (
+            true,
+            _with_cast_in_import(&name, path, msg0, progress, stop, genre),
+        );
+    }
+    progress(
+        &format!(
+            "切好了 {} 章，正在让模型逐章读一遍（多线程提料 → 混总 → 拆成记忆卡）…",
+            parts.len()
+        ),
+        0.01,
+    );
+    let (ok, msg) = novel_model_reread(
+        &name,
+        progress,
+        stop,
+        Some(&parts),
+        Some(&titles),
+        author_idea,
+        blueprint_cb,
+    );
+    if !ok && msg.contains("已取消") {
+        return (false, format!("{}{}", msg, drop_half()));
+    }
+    act_log(
+        "小说工坊",
+        &format!(
+            "《{}》导入后交给模型重读：{}",
+            name,
+            if ok { "成功" } else { "有缺" }
+        ),
+    );
+    let msg0 = format!(
+        "《{}》导入完成：{} 字 → {} 章（按{}切），在 {}\n{}{}",
+        name,
+        ch_len(&text),
+        parts.len(),
+        style_or,
+        d.display(),
+        msg,
+        style_msg
+    );
+    let _ = std::fs::remove_file(d.join(".导入中"));
+    (
+        true,
+        _with_cast_in_import(&name, path, msg0, progress, stop, genre),
+    )
+}

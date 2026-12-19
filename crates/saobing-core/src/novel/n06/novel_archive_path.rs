@@ -1,0 +1,746 @@
+//! n06::novel_archive_path
+use super::*;
+
+// ---------------------------------------------------------------- 续写蓝图（导入 / 新书共用）
+
+/// 作者确认后的续写蓝图：[draft]=模型初稿，idea=作者原话；回调返回 None 表示取消生成。
+pub type BlueprintCb<'a> = &'a dyn Fn(&str, &str) -> Option<String>;
+
+pub const NOVEL_ARCHIVE_FILE: &str = "摘要归档.md";
+pub const NOVEL_ARCHIVE_CHUNK: usize = 5;
+pub(super) const NOVEL_ARCHIVE_LEVEL_MAX: usize = 20;
+
+pub fn novel_archive_path(name: &str) -> PathBuf {
+    _novel_dir(name).join(NOVEL_ARCHIVE_FILE)
+}
+
+pub fn novel_archive_read(name: &str) -> String {
+    let p = novel_archive_path(name);
+    if !p.is_file() {
+        return String::new();
+    }
+    _read(&p).trim().to_string()
+}
+
+pub(super) fn archive_parse_entries(txt: &str) -> Vec<(i64, i64, String)> {
+    let re = Regex::new(r"^\s*第\s*(\d+)\s*[-~—到至]\s*(\d+)\s*章\s*[｜|]\s*(.+)$").unwrap();
+    let mut out: Vec<(i64, i64, String)> = Vec::new();
+    for ln in txt.lines() {
+        let t = ln.trim();
+        let Some(c) = re.captures(t) else { continue };
+        let a: i64 = c.get(1).and_then(|m| m.as_str().parse().ok()).unwrap_or(0);
+        let b: i64 = c.get(2).and_then(|m| m.as_str().parse().ok()).unwrap_or(0);
+        let sm = c
+            .get(3)
+            .map(|m| m.as_str().trim().to_string())
+            .unwrap_or_default();
+        if a > 0 && b >= a && !sm.is_empty() {
+            out.push((a, b, sm));
+        }
+    }
+    out.sort_by_key(|x| (x.0, x.1));
+    out
+}
+
+pub(super) fn archive_write_entries(name: &str, entries: &[(i64, i64, String)]) {
+    let mut out = String::from("# 摘要归档\n\n");
+    let mut sorted = entries.to_vec();
+    sorted.sort_by_key(|x| (x.0, x.1));
+    for (a, b, sm) in sorted {
+        out.push_str(&format!("第{}-{}章｜{}\n", a, b, sm.trim()));
+    }
+    let _ = _write(&novel_archive_path(name), &out);
+}
+
+/// 长篇/无限流用：旧的阶段摘要归档，全部按范围顺序注入（层级合并后条数受控）。
+pub fn novel_archive_block(name: &str, _max_chunks: usize) -> String {
+    let t = novel_archive_read(name);
+    let entries = archive_parse_entries(&t);
+    if entries.is_empty() {
+        return String::new();
+    }
+    let lines: Vec<String> = entries
+        .iter()
+        .map(|(a, b, sm)| format!("第{}-{}章｜{}", a, b, sm))
+        .collect();
+    format!(
+        "【历史阶段摘要（旧章已归档摘要；完整保留，不得省略，且不得与最近正文/人物状态冲突）】\n{}\n\n",
+        lines.join("\n")
+    )
+}
+
+pub(super) fn archive_chapter_summary_lines(name: &str, upto: i64) -> BTreeMap<i64, String> {
+    let outline = _read(&_novel_dir(name).join("大纲.md"));
+    let sec = _outline_cut(&outline, "已写章节");
+    let re_no = Regex::new(r"^\s*第\s*(\d+)\s*章").unwrap();
+    let mut map = BTreeMap::new();
+    for l in sec.lines() {
+        let l = l.trim();
+        let Some(m) = re_no.captures(l) else { continue };
+        let no: i64 = m.get(1).and_then(|x| x.as_str().parse().ok()).unwrap_or(0);
+        if no > 0 && no <= upto {
+            map.insert(no, l.to_string());
+        }
+    }
+    map
+}
+
+pub(super) fn archive_summarize_text(
+    name: &str,
+    label: &str,
+    lines: &[String],
+    prev_children: bool,
+) -> Option<String> {
+    if lines.is_empty() {
+        return None;
+    }
+    let bp = novel_blueprint_read(name);
+    let prompt = if prev_children {
+        format!(
+            "把下面这组相邻阶段摘要合并压缩成一条更粗的阶段摘要（{}），不得遗漏主线推进、重要人物成长/关系/婚姻/子女/师承变化、关键伏笔/物品、时间推进；保留人物标准姓名，不能把不同角色的事串人；不要编造、不要截断、不要分点，只输出一行摘要正文。\\n\\n【续写蓝图（背景，可参考）】\\n{}\\n\\n【要合并的阶段摘要】\\n{}",
+            label,
+            bp.trim(),
+            lines.join("\n")
+        )
+    } else {
+        format!(
+            "把下面这些章的小说摘要压缩成一条阶段摘要（{}），不得遗漏主线推进、重要人物成长/关系/婚姻/子女/师承变化、关键伏笔/物品、时间推进；保留人物标准姓名，不能把不同角色的事串人；不要编造、不要截断、不要分点，只输出一行摘要正文。\\n\\n【续写蓝图（背景，可参考）】\\n{}\\n\\n【章节摘要】\\n{}",
+            label,
+            bp.trim(),
+            lines.join("\n")
+        )
+    };
+    let r = chat_auto(&prompt, SYS_PROMPT, 360, 0.2).ok()?;
+    if r.think_only || r.text.trim().is_empty() {
+        return None;
+    }
+    let summary = r
+        .text
+        .lines()
+        .map(|x| x.trim())
+        .find(|x| !x.is_empty())
+        .unwrap_or("")
+        .trim()
+        .to_string();
+    if summary.is_empty() {
+        None
+    } else {
+        Some(summary)
+    }
+}
+
+/// 分层剧情归档：每 5 章一条基础概述；某一层超过 20 条时把最旧相邻两条合并成上一级
+/// （5→10→20→40…，层级自动滚动，上下文随章数对数增长）。不碰伏笔/人物/时间线。
+pub fn novel_archive_sync(
+    name: &str,
+    upto: i64,
+    progress: &mut dyn FnMut(&str, f64),
+) -> (usize, String) {
+    if upto < 1 {
+        return (0, String::new());
+    }
+    let old = novel_archive_read(name);
+    let mut entries = archive_parse_entries(&old);
+    let summary_lines = archive_chapter_summary_lines(name, upto);
+    let base = NOVEL_ARCHIVE_CHUNK as i64;
+    let mut added = 0usize;
+    let blocks: Vec<(i64, i64)> = (1..=upto)
+        .step_by(base as usize)
+        .filter_map(|st| {
+            let en = st + base - 1;
+            if en <= upto { Some((st, en)) } else { None }
+        })
+        .collect();
+    let total_steps = blocks.len().max(1) as f64;
+    for (bi, (st, en)) in blocks.iter().enumerate() {
+        // 已有任意摘要覆盖该块就不再重复生成
+        if entries.iter().any(|(a, b, _)| *a <= *st && *b >= *en) {
+            continue;
+        }
+        let lines: Vec<String> = (*st..=*en)
+            .filter_map(|no| summary_lines.get(&no).cloned())
+            .collect();
+        if lines.is_empty() {
+            continue;
+        }
+        let label = format!("第{}-{}章", st, en);
+        progress(
+            &format!("剧情归档：正在压缩{}…", label),
+            0.05 + 0.5 * bi as f64 / total_steps,
+        );
+        if let Some(sm) = archive_summarize_text(name, &label, &lines, false) {
+            entries.push((*st, *en, sm));
+            added += 1;
+        }
+    }
+    // 层级滚动：每层最多 20 条，超出把最旧相邻两条合并为上一级
+    let mut guard = 0usize;
+    loop {
+        guard += 1;
+        if guard > 64 {
+            break;
+        }
+        let mut spans: Vec<i64> = entries
+            .iter()
+            .map(|(a, b, _)| b - a + 1)
+            .filter(|x| *x >= base)
+            .collect();
+        spans.sort_unstable();
+        spans.dedup();
+        let mut changed = false;
+        for span in spans {
+            let mut idxs: Vec<usize> = entries
+                .iter()
+                .enumerate()
+                .filter(|(_, (a, b, _))| b - a + 1 == span)
+                .map(|(i, _)| i)
+                .collect();
+            if idxs.len() <= NOVEL_ARCHIVE_LEVEL_MAX {
+                continue;
+            }
+            idxs.sort_by_key(|i| entries[*i].0);
+            let mut pair: Option<(usize, usize)> = None;
+            for w in idxs.windows(2) {
+                if entries[w[0]].1 + 1 == entries[w[1]].0 {
+                    pair = Some((w[0], w[1]));
+                    break;
+                }
+            }
+            let Some((i0, i1)) = pair else { continue };
+            let label = format!("第{}-{}章", entries[i0].0, entries[i1].1);
+            progress(&format!("剧情归档：正在合并旧概述{}…", label), 0.6);
+            let children = vec![entries[i0].2.clone(), entries[i1].2.clone()];
+            if let Some(sm) = archive_summarize_text(name, &label, &children, true) {
+                let a = entries[i0].0;
+                let b = entries[i1].1;
+                // 删除大索引先，避免位移
+                let (hi, lo) = if i0 > i1 { (i0, i1) } else { (i1, i0) };
+                entries.remove(hi);
+                entries.remove(lo);
+                entries.push((a, b, sm));
+                added += 1;
+                changed = true;
+                break;
+            }
+        }
+        if !changed {
+            break;
+        }
+    }
+    if added > 0 {
+        archive_write_entries(name, &entries);
+        return (added, format!("剧情归档已更新：新增/合并 {} 条概述", added));
+    }
+    (0, String::new())
+}
+
+/// 每写完一章调用：只在完成一个 5 章块（或层级滚动时）才生成归档；兼容旧调用。
+pub fn novel_archive_maybe(name: &str, n: i64, progress: &mut dyn FnMut(&str, f64)) -> String {
+    if n < NOVEL_ARCHIVE_CHUNK as i64 || n % NOVEL_ARCHIVE_CHUNK as i64 != 0 {
+        return String::new();
+    }
+    let (_, msg) = novel_archive_sync(name, n, progress);
+    msg
+}
+
+pub fn novel_blueprint_path(name: &str) -> PathBuf {
+    _novel_dir(name).join("续写蓝图.md")
+}
+
+pub fn novel_blueprint_read(name: &str) -> String {
+    let p = novel_blueprint_path(name);
+    if !p.is_file() {
+        return String::new();
+    }
+    _read(&p).trim().to_string()
+}
+
+pub fn novel_blueprint_save(name: &str, text: &str) -> (bool, String) {
+    let p = novel_blueprint_path(name);
+    let d = _novel_dir(name);
+    if p.is_file() {
+        let bak_dir = d.join("回收站").join("修改前").join("记忆卡");
+        let _ = std::fs::create_dir_all(&bak_dir);
+        let ts = stamp_short();
+        let _ = std::fs::copy(&p, bak_dir.join(format!("续写蓝图.{}.md", ts)));
+    }
+    match _write(&p, &format!("{}\n", text.trim())) {
+        Ok(_) => (true, format!("续写蓝图已保存（{} 字）", ch_len(text))),
+        Err(e) => (false, format!("续写蓝图保存失败：{}", e)),
+    }
+}
+
+/// 给后续生成/细化/写章提示词用的硬约束块；没保存蓝图时返回空串。
+pub fn novel_blueprint_block(name: &str) -> String {
+    let bp = novel_blueprint_read(name);
+    if bp.is_empty() {
+        return String::new();
+    }
+    format!(
+        "【续写蓝图（作者已确认，必须遵守：结局走向、重要人物成长/婚姻/子女/师承、关键阶段不得改写；作者可能按固定格式写，也可能随手写成自由文本，请按语义理解，不要因格式不工整而拒绝、遗漏或改成别的走向；蓝图没写到的地方由你补全，但不得和它冲突）】\n{}\n\n",
+        bp
+    )
+}
+
+pub(super) fn blueprint_after_confirm(
+    draft: &str,
+    idea: &str,
+    cb: Option<BlueprintCb>,
+) -> Option<String> {
+    let d = draft.trim().to_string();
+    match cb {
+        None => Some(d),
+        Some(f) => match f(&d, idea) {
+            Some(s) => {
+                let t = s.trim();
+                Some(if t.is_empty() { d } else { t.to_string() })
+            }
+            None => None,
+        },
+    }
+}
+
+pub(super) const NOVEL_BLUEPRINT_IMPORT_FMT: &str = "【续写蓝图】\n先判断原书到结尾是否已经完结（主线已经收束、结局已经写出来）：\n· 已经完结：第一行只写「已完结：是」，然后停止，不要编后续剧情、不要排计划；\n· 还没完结 / 写断 / 烂尾：第一行写「已完结：否」，然后写续写蓝图：\n时间跨度：从原书结尾的时间/人物年龄起，到结局经过多久（例：3年/15年；主角从12岁到18岁）；后续关键阶段和章节必须按这个时间跨度推进，不能把大量章节挤在同一天。\n结局走向：一句话讲清楚最后要走向什么结局（最大的伏笔怎么揭晓、主角/这一家人/关键人物最终落到什么结果）。\n重要人物成长：\n- 姓名：起止年龄/时间→成长/关键转折（和谁结婚、生了孩子叫什么、孩子成长、师承/引导者/关键遭遇等）→最终结果\n关键阶段：\n1. 时间/阶段/预计章序：地点｜涉及人物｜遇到谁/发生什么｜结果（推进哪条线）\n建议总章数：只写一个阿拉伯数字（包含原书章数的总章数）\n若是无限流/副本/单元剧：关键阶段按每个副本/世界分别写清世界规则、进入方式、主要人物、任务/冲突、时间跨度、离开时的收获与收束。\n说明：作者想法里明确写到的人物、婚姻、子女姓名、师承、关键遭遇和结局必须原样落实；作者想法里的否定约束（没有/不出现/禁止/不要/不能/只能/不会/不许）必须原样保留进蓝图，不得删除或改成相反写法；作者只给大概想法时，由你结合原书和类型补全具体地点、涉及人物、时间和年龄、遇到的事情和结果；蓝图没定死的细节留白，后续章节计划再展开。";
+
+/// 作者/蓝图的否定约束是硬规则：所有排蓝图/计划的入口都要注入。
+pub const NOVEL_CONSTRAINT_RULE: &str = "作者/蓝图的禁止与限定是硬约束：作者想法或续写蓝图里明确写「没有/不出现/禁止/不要/只能/不能/不会/不许」的人物类型、身份、关系、事件，必须原样保留并落实到蓝图、全书计划和每一章计划；不得为了凑场面新增该类角色，也不得用路人、司机、医生、老师、同学等身份绕过；计划里只允许使用蓝图、设定卡、人物状态里已有的角色；蓝图没写到的地方可以补，但不得违反这些否定约束。";
+
+/// 每本书独立的「必须遵守的要求」文件名。
+pub const NOVEL_REQUIREMENTS_FILE: &str = "必须遵守.md";
+
+/// 读本书必须遵守的要求（原样文本）。
+pub fn novel_requirements_read(name: &str) -> String {
+    let p = _novel_dir(name).join(NOVEL_REQUIREMENTS_FILE);
+    if p.is_file() {
+        _read(&p).trim().to_string()
+    } else {
+        String::new()
+    }
+}
+
+/// 保存本书必须遵守的要求；空内容清除文件。
+pub fn novel_requirements_save(name: &str, text: &str) -> Result<String, String> {
+    let p = _novel_dir(name).join(NOVEL_REQUIREMENTS_FILE);
+    let t = text.trim();
+    if t.is_empty() {
+        if p.is_file() {
+            let _ = std::fs::remove_file(&p);
+        }
+        return Ok("必须遵守的要求已清空".to_string());
+    }
+    _write(&p, &format!("{}\n", t))?;
+    Ok("必须遵守的要求已保存（之后蓝图/计划/写章/改章都会按它执行）".to_string())
+}
+
+/// 注入提示词的本书硬性要求块；没有时返回空串。
+pub fn novel_requirements_block(name: &str) -> String {
+    let t = novel_requirements_read(name);
+    if t.is_empty() {
+        String::new()
+    } else {
+        format!(
+            "【本书必须遵守的硬性要求（作者明确指定；蓝图、章节计划、写章、改章、验收全程必须遵守，不能忽略、不能改写成相反意思）】\n{}\n\n",
+            t
+        )
+    }
+}
+
+/// 没有蓝图时给作者/模型直接套用的固定格式与例子。
+pub const NOVEL_BLUEPRINT_TEMPLATE: &str = "时间跨度：从原书结尾/开书的时间与年龄起，到结局经过多久（例：从小满3岁到18岁，跨15年；修仙从入门到成帝跨300年）。\n结局走向：写最终结局（例：阿明接手家族事务，小满考上大学，一家人和好）。\n重要人物成长：\n- 人物名：起止年龄/时间→关键转折（婚姻：和谁结婚；子女：孩子叫什么、成长如何；师承/引导者/关键遭遇）→最终结果\n  （例：小满：3岁→在青云山遇到师父引导→考上大学→18岁成为家里主心骨）\n关键阶段：\n1. 时间/阶段/预计章序：地点｜涉及人物｜遇到谁/发生什么｜结果（推进哪条线）\n  （例：第6-10章·约半年后：县城｜阿明、小满｜阿明接店铺受挫、小满遇到师父｜阿明站稳脚跟、主角踏上修行线）\n建议总章数：只写一个阿拉伯数字（含原书章数的全书总章数）\n";
+
+pub(super) const NOVEL_BLUEPRINT_NEW_FMT: &str = "【续写蓝图】\n时间跨度：从开书的时间/人物年龄起，到结局经过多久（例：3年/15年；主角从8岁到18岁）；关键阶段和章节必须按这个时间跨度推进，不能把大量章节挤在同一天。\n结局走向：一句话讲清楚最后要走向什么结局（主线怎么收尾、主角和重要人物最终落到什么结果）。\n重要人物成长：\n- 姓名：起止年龄/时间→成长/关键转折（和谁结婚、生了孩子叫什么、孩子成长、师承/引导者/关键遭遇等）→最终结果\n关键阶段：\n1. 时间/阶段/预计章序：地点｜涉及人物｜遇到谁/发生什么｜结果（推进哪条线）\n建议总章数：只写一个阿拉伯数字\n若是无限流/副本/单元剧：关键阶段按每个副本/世界分别写清世界规则、进入方式、主要人物、任务/冲突、时间跨度、离开时的收获与收束。\n说明：作者构想可能很简略；根据类型和构想补全主要人物成长、婚姻/子女、师承/关键遭遇、时间推进、阶段和最终结局；作者明确写到的必须落实，作者写明的否定约束（没有/不出现/禁止/不要/只能/不能/不会/不许）必须原样保留进蓝图，不得删除或改反，没写到的地点、人物、事件由你规划。";
+
+/// 按作者确认过的续写蓝图生成【全书计划】+【章节计划】并保存到 大纲.md。
+pub(super) fn blueprint_with_total(bp: &str, total: u64) -> String {
+    let re = Regex::new(r"(?m)^\s*建议总章数[:：].*$").unwrap();
+    let line = format!("建议总章数：{}", total);
+    if re.is_match(bp) {
+        re.replace(bp, line).into_owned()
+    } else {
+        format!("{}\n{}", bp.trim_end(), line)
+    }
+}
+
+/// 生成章节计划后，对照续写蓝图和现有设定/人物状态做一次硬约束审查，只改写违规章节行。
+pub(super) fn audit_plan_against_blueprint(
+    name: &str,
+    blueprint: &str,
+    lines: &mut Vec<String>,
+) -> Result<usize, String> {
+    if lines.is_empty() {
+        return Ok(0);
+    }
+    let d = _novel_dir(name);
+    let state_ref = format!(
+        "【设定卡】\n{}\n\n【人物状态】\n{}",
+        first_n(&_read(&d.join("设定卡.md")), 4000),
+        first_n(&_read(&d.join("人物状态.md")), 6000)
+    );
+    let plan_txt = lines.join("\n");
+    let req_blk = novel_requirements_block(name);
+    let base = format!(
+        "下面是一部小说的【续写蓝图】、现有设定/人物状态、本书必须遵守的硬性要求和刚生成的【章节计划】。请对照蓝图和硬性要求审查章节计划并只改写有问题的章节行：\n\
+逐章对照蓝图和硬性要求检查所有偏差：1) 蓝图里的结局走向、重要人物成长/婚姻/子女/师承/关键转折、关键阶段（顺序、预计章序、时间跨度、地点、人物、结果）是否逐条落实；2) 计划是否与蓝图矛盾、擅自改成别的剧情/阶段/结局/人物成长、跳过或挤压阶段、时间或年龄倒退；3) 是否出现蓝图/作者明确禁止、限定或写明“没有/不出现/不要/不能/只能/不会/不许”的人物类型、身份、关系、事件；4) 是否为了凑场面新增了蓝图+现有设定/人物状态里都没有的角色（包括路人、司机、医生、老师、同学等）。\n\
+优先级：本书必须遵守的硬性要求最高；其次是作者最终覆盖保存的续写蓝图；设定卡/人物状态里与蓝图冲突的旧走向、旧阶段、旧结局一律以蓝图为准，不得沿用。\n\
+改写要求：凡有上述偏差的章节行都改写，使计划严格对齐蓝图；只能用蓝图或现有设定/人物状态里已有的角色，删掉违规角色或换成已有角色/改成不需要该角色的写法；没问题章节不要改；不要改章节号。\n\
+只输出需要改写的章节行，每行一条，格式照原样：「第N章 章名｜事件：…｜情绪：…｜钩子：…」；没有任何需要改写就只输出「无」。不要解释、不要正文。\n\n{}\n\n【续写蓝图】\n{}\n\n{}\n\n【章节计划】\n{}",
+        req_blk.trim(),
+        blueprint.trim(),
+        state_ref,
+        plan_txt
+    );
+    let existing_nos: HashSet<u64> = lines.iter().filter_map(|l| lead_num(l.trim())).collect();
+    let mut last_err = String::new();
+    for attempt in 0..2 {
+        let q = if attempt == 0 {
+            base.clone()
+        } else {
+            format!(
+                "{}\n\n【上一次输出不合格：{}】请重新只输出需要改写的章节行，或输出「无」。",
+                base, last_err
+            )
+        };
+        let r = match chat_semantic_auto(&q, SYS_PROMPT, MAX_OUT, 0.2) {
+            Ok(r) => r,
+            Err(e) => {
+                last_err = format!("模型调用失败：{}", e);
+                continue;
+            }
+        };
+        if r.think_only || r.text.trim().is_empty() {
+            last_err = format!("模型没吐出内容（finish={}）", r.finish);
+            continue;
+        }
+        if r.finish == "length" {
+            last_err = "审查输出被截断（finish=length）".to_string();
+            continue;
+        }
+        let txt = r.text.trim();
+        if txt == "无" || txt.starts_with("无\n") || txt.starts_with("无。") {
+            return Ok(0);
+        }
+        let mut fixes: HashMap<u64, String> = HashMap::new();
+        for raw in txt.lines() {
+            let ln = raw.trim().trim_start_matches(['-', '*', '·', '、', ' ']);
+            let Some(no) = lead_num(ln) else { continue };
+            if existing_nos.contains(&no)
+                && (ln.contains('｜') || ln.contains('|'))
+                && ln.contains('章')
+            {
+                fixes.insert(no, ln.to_string());
+            }
+        }
+        if fixes.is_empty() {
+            last_err = "没有返回可解析的章节计划修正行".to_string();
+            continue;
+        }
+        let n = fixes.len();
+        for line in lines.iter_mut() {
+            if let Some(no) = lead_num(line.trim()) {
+                if let Some(fix) = fixes.get(&no) {
+                    *line = fix.clone();
+                }
+            }
+        }
+        return Ok(n);
+    }
+    Err(format!(
+        "章节计划对照蓝图校验失败：{}",
+        if last_err.is_empty() {
+            "模型没有返回可用结果".to_string()
+        } else {
+            last_err
+        }
+    ))
+}
+
+/// floor_no：已经写到的章号（新书=0，导入=原书章数）；forced_total=作者指定总章数（可空）。
+pub fn generate_plan_from_blueprint(
+    name: &str,
+    blueprint: &str,
+    floor_no: u64,
+    forced_total: Option<u64>,
+    progress: &mut dyn FnMut(&str, f64),
+) -> Result<String, String> {
+    let bp = blueprint.trim();
+    if bp.is_empty() {
+        return Err("续写蓝图是空的".to_string());
+    }
+    let d = _novel_dir(name);
+    let chs = novel_chapters(name);
+    let mut last_tail = String::new();
+    if floor_no > 0 {
+        if let Some(last) = chs.last() {
+            last_tail = last_n(_read(last).trim(), 1200);
+        }
+    }
+    let start_no = floor_no + 1;
+    let state_cards = format!(
+        "【设定卡】\n{}\n\n【人物状态】\n{}\n\n【前情摘要】\n{}\n\n【故事线】\n{}\n\n",
+        _read(&d.join("设定卡.md")),
+        _read(&d.join("人物状态.md")),
+        _read(&d.join("前情摘要.md")),
+        _novel_plot_card(&d, 3000)
+    );
+    let tail_blk = if last_tail.is_empty() {
+        String::new()
+    } else {
+        format!(
+            "【上一章正文结尾·最高优先级事实】（第 {} 章实际写到了这里）\n{}\n\n",
+            floor_no, last_tail
+        )
+    };
+    let arch = novel_archive_block(name, 9);
+    let plan_fmt = NOVEL_PLAN_FMT.replace(
+        "从下一章开始往下排 10 章",
+        &format!("从第 {} 章开始往下排 10 章", start_no),
+    );
+    let hinted_total = forced_total.or_else(|| {
+        Regex::new(r"建议总章数[:：]\s*(\d+)")
+            .ok()
+            .and_then(|re| re.captures(bp))
+            .and_then(|c| c.get(1))
+            .and_then(|m| m.as_str().parse::<u64>().ok())
+    });
+    let plan_mode = match hinted_total {
+        Some(t) if t > 0 && t as usize > NOVEL_BIG_BOOK_CHAPS => format!(
+            "本书规划总章数 {} 章（第{}章完结），属于大书：全书计划/分卷请按每卷约 50～100 章拆分并标清起止章，关键阶段标注阶段/预计章序；本次仍只从第 {} 章起往下排 10 章，后续按卷分段继续细化，不要把全书塞进一次输出，但结局必须落在第 {} 章。\n\n",
+            t, t, start_no, t
+        ),
+        Some(t) if t > 0 => format!(
+            "本书规划总章数 {} 章（第{}章完结），属于小书：按总章数排，本次从第 {} 章起往下排 10 章（不足 10 章就排到第 {} 章），结局必须落在第 {} 章。\n\n",
+            t, t, start_no, t, t
+        ),
+        _ => String::new(),
+    };
+    let prompt = crate::prompts::render(
+        &crate::novel::novel_root(),
+        "plan_from_blueprint",
+        &[
+            ("name", name.to_string()),
+            ("blueprint", bp.to_string()),
+            ("state_cards", state_cards),
+            ("last_tail", tail_blk),
+            ("archive", arch),
+            ("plan_fmt", plan_fmt),
+        ],
+    );
+    let bp_override = "本次的【续写蓝图】是作者最终确认/覆盖保存的版本，优先级高于旧记忆卡、旧故事线、旧大纲和旧章节计划：如果设定卡、人物状态、前情摘要、故事线或旧计划与新蓝图有冲突，一律以新蓝图为准，不得沿用旧蓝图/旧计划/旧记忆中的不同走向、阶段、人物成长或结局；蓝图的结局走向、重要人物成长（婚姻/子女/师承/关键转折）、关键阶段（含时间/预计章序）必须逐条落实到本次【全书计划】和【章节计划】。\n\n";
+    let prompt = format!(
+        "{}{}{}{}{}{}\n\n",
+        novel_style_prompt_block(name),
+        plan_mode,
+        novel_requirements_block(name),
+        bp_override,
+        NOVEL_CONSTRAINT_RULE,
+        prompt
+    );
+    progress("正在按续写蓝图排大纲与章节计划…", 0.3);
+    let mut out = String::new();
+    let mut last_err = String::new();
+    for attempt in 0..2 {
+        let ask = if attempt == 0 {
+            prompt.clone()
+        } else {
+            format!(
+                "{}\n\n【上一次输出不合格：{}】请重新输出完整的【全书计划】和【章节计划】两段；章节计划必须从第 {} 章起，每章一行可解析的任务单行（「第N章 章名｜事件：…｜情绪：…｜钩子：…」），至少要有第 {} 章这一行；不要只写全书计划，也不能中途截断。",
+                prompt, last_err, start_no, start_no
+            )
+        };
+        let r = match chat_semantic_auto(&ask, SYS_PROMPT, MAX_OUT, 0.5) {
+            Ok(r) => r,
+            Err(e) => return Err(format!("模型调用失败：{}", e)),
+        };
+        if r.think_only || r.text.trim().is_empty() {
+            last_err = format!("模型没写出大纲（{}）", novel_blank_reason(&r));
+            continue;
+        }
+        if r.finish == "length" {
+            last_err = format!("输出到上限被截断（finish=length，{} token）", r.tokens);
+            continue;
+        }
+        let text = r.text.trim().to_string();
+        let sec_chk = sections(&text, &["全书计划", "章节计划"]);
+        let mut pm_chk = sec_chk.get("全书计划").cloned().unwrap_or_default();
+        if let Some(t) = forced_total {
+            let re_total = Regex::new(r"(?m)^(\s*总章数[:：])\s*\d+").unwrap();
+            if re_total.is_match(&pm_chk) {
+                pm_chk = re_total
+                    .replace(&pm_chk, format!("${{1}}{}", t))
+                    .into_owned();
+            } else {
+                pm_chk = format!("总章数：{}\n{}", t, pm_chk);
+            }
+        }
+        let cm_chk = sec_chk.get("章节计划").cloned().unwrap_or_default();
+        if pm_chk.trim().is_empty() || cm_chk.trim().is_empty() {
+            last_err = "缺少【全书计划】或【章节计划】段".to_string();
+            continue;
+        }
+        let test_cl = novel_plan_clean(&pm_chk, &cm_chk, floor_no);
+        let lines_ok = test_cl["lines"]
+            .as_array()
+            .map(|a| !a.is_empty())
+            .unwrap_or(false);
+        if !lines_ok {
+            last_err = format!(
+                "没有可解析的章节计划行（必须从第 {} 章起逐章一行）",
+                start_no
+            );
+            continue;
+        }
+        out = text;
+        break;
+    }
+    if out.is_empty() {
+        return Err(if last_err.is_empty() {
+            "模型没交出可用的全书计划/章节计划".to_string()
+        } else {
+            last_err
+        });
+    }
+    let sec = sections(&out, &["全书计划", "章节计划"]);
+    let mut pm_str = sec.get("全书计划").cloned().unwrap_or_default();
+    if let Some(t) = forced_total {
+        let re_total = Regex::new(r"(?m)^(\s*总章数[:：])\s*\d+").unwrap();
+        if re_total.is_match(&pm_str) {
+            pm_str = re_total
+                .replace(&pm_str, format!("${{1}}{}", t))
+                .into_owned();
+        } else {
+            pm_str = format!("总章数：{}\n{}", t, pm_str);
+        }
+    }
+    let cm_str = sec.get("章节计划").cloned().unwrap_or_default();
+    if pm_str.trim().is_empty() && cm_str.trim().is_empty() {
+        return Err("模型没按【全书计划】【章节计划】输出".to_string());
+    }
+    let mut cl = novel_plan_clean(&pm_str, &cm_str, floor_no);
+    if cl["total"].is_null() {
+        let t = floor_no + 30;
+        cl["total"] = json!(t);
+        let blk_old = cl["block"].as_str().unwrap_or("").to_string();
+        cl["block"] = json!(format!("总章数：{}\n{}", t, blk_old));
+    }
+    if let Some(total) = cl["total"].as_u64() {
+        let mut seen: HashSet<u64> = HashSet::new();
+        if let Some(arr) = cl["lines"].as_array_mut() {
+            arr.retain(|v| {
+                let Some(no) = lead_num(v.as_str().unwrap_or("")) else {
+                    return false;
+                };
+                no > floor_no && no <= total && seen.insert(no)
+            });
+        }
+    }
+    let mut cl_lines: Vec<String> = cl["lines"]
+        .as_array()
+        .map(|a| {
+            a.iter()
+                .map(|v| v.as_str().unwrap_or("").to_string())
+                .collect()
+        })
+        .unwrap_or_default();
+    let cl_block = cl["block"].as_str().unwrap_or("").to_string();
+    if cl_lines.is_empty() && cl_block.trim().is_empty() {
+        return Err("模型没给出可用的全书计划和章节计划".to_string());
+    }
+    if !cl_lines.is_empty() {
+        progress("正在对照蓝图检查章节计划硬约束…", 0.42);
+        audit_plan_against_blueprint(name, bp, &mut cl_lines)?;
+    }
+    let extra = cl_lines.join("\n");
+    let pb = if cl_block.trim().is_empty() {
+        None
+    } else {
+        Some(cl_block.as_str())
+    };
+    let ec = if extra.trim().is_empty() {
+        None
+    } else {
+        Some(extra.as_str())
+    };
+    novel_outline_set(name, pb, ec);
+    let new = novel_plan(name);
+    Ok(format!(
+        "续写计划（总章数 {}，排到第 {} 章）",
+        new["total"]
+            .as_u64()
+            .map(|x| x.to_string())
+            .unwrap_or_else(|| "未定".to_string()),
+        new["planned_max"].as_u64().unwrap_or(0)
+    ))
+}
+
+/// 按当前已保存的续写蓝图校准未写章节计划：逐行做模型审查，只替换被改写的计划行。
+pub fn novel_plan_align_blueprint(
+    name: &str,
+    progress: &mut dyn FnMut(&str, f64),
+) -> (bool, String) {
+    let bp = novel_blueprint_read(name);
+    if bp.trim().is_empty() {
+        return (
+            false,
+            "还没有续写蓝图：先在「续写蓝图…」里写/确认蓝图，再按蓝图校准章节计划".to_string(),
+        );
+    }
+    let rows = novel_plan_rows(name);
+    let mut lines: Vec<String> = rows
+        .iter()
+        .filter(|r| !r["written"].as_bool().unwrap_or(false))
+        .filter_map(|r| r["line"].as_str().map(|x| x.trim().to_string()))
+        .filter(|x| lead_num(x).is_some())
+        .collect();
+    if lines.is_empty() {
+        return (
+            false,
+            "还没有未写的章节计划行：先点「细化章节计划…」生成，再按蓝图校准".to_string(),
+        );
+    }
+    progress("正在按当前续写蓝图逐章校准章节计划…", 0.3);
+    let before = lines.clone();
+    match audit_plan_against_blueprint(name, &bp, &mut lines) {
+        Ok(_) => {
+            let mut changed = 0usize;
+            let mut errs: Vec<String> = Vec::new();
+            for (old, new) in before.iter().zip(lines.iter()) {
+                if old.trim() == new.trim() {
+                    continue;
+                }
+                if let Some(no) = lead_num(old.trim()) {
+                    let (ok, msg) = novel_plan_put_line(name, no as i64, new);
+                    if ok {
+                        changed += 1;
+                    } else {
+                        errs.push(format!("第{}章：{}", no, msg));
+                    }
+                }
+            }
+            if !errs.is_empty() {
+                return (
+                    false,
+                    format!(
+                        "按蓝图校准有 {} 章写回失败：{}",
+                        errs.len(),
+                        errs.join("；")
+                    ),
+                );
+            }
+            if changed == 0 {
+                (
+                    true,
+                    "章节计划与当前续写蓝图一致，没有需要改的章节".to_string(),
+                )
+            } else {
+                (
+                    true,
+                    format!(
+                        "已按当前续写蓝图校准 {} 章章节计划（只改未写章节行）",
+                        changed
+                    ),
+                )
+            }
+        }
+        Err(e) => (false, format!("按蓝图校准章节计划失败：{}", e)),
+    }
+}

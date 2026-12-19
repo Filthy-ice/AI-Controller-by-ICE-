@@ -1,0 +1,26 @@
+{
+  "baseline": {
+    "change": "QCK-162",
+    "version": "v0.1",
+    "spec_hash": "6ca00b9905350557630ffe0805d026f2612dad1e208b98682877f6f16b0323a4"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "novel剩余大模块拆分与回归",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06.rs",
+        "crates/saobing-core/src/novel/n08.rs",
+        "crates/saobing-core/src/novel/n11.rs",
+        "crates/saobing-core/src/novel/n16.rs",
+        "crates/saobing-core/src/novel/n17.rs",
+        "crates/saobing-core/src/novel/n18.rs"
+      ]
+    }
+  ]
+}
