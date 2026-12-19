@@ -149,7 +149,7 @@ const BTN_META = {
   'nvact:rebuild': ['rebuild', '重压记忆', '按已有章节重新压长期记忆'],
   'nvact:compress_memory': ['compress', '压缩记忆…', '手动把勾选/默认记忆卡压缩（不截断、保持原卡片格式、不丢未回收线索，改前留底）'],
   'nvact:genre': ['genre', '类型…', '改这本书的类型'],
-  'nvact:plan_extend': ['plan_extend', '细化章节计划…', '按【全书计划】（总章数/结局/分卷）自动分批续排章节计划行：每批 10 章、带上下文与校验/断点，一直排到总章数（或分卷结束）'],
+  'nvact:plan_extend': ['plan_extend', '细化章节计划…', '按【全书计划】（总章数/结局/分卷）按卷续排章节计划：已有分卷按用户卷章数，没写卷先让模型按剧情阶段拆卷；带临时记忆卡副本、蓝图/连续性校验与断点，一直排到总章数'],
   'nvact:plan_align_blueprint': ['plan_align_blueprint', '按蓝图校准计划', '对照当前续写蓝图逐章审查未写章节计划，只改写与蓝图不一致的章节行'],
   'nvact:plan_calibrate': ['plan_calibrate', '校准大纲…', '让模型只做修正、不重编；补丁自动应用到 大纲.md'],
   'nvact:blueprint': ['blueprint', '续写蓝图…', '导入/新建时模型补全并让你确认（可跳过）的续写蓝图；这里可回看/修改（结局走向、重要人物成长/婚姻/子女/师承、关键阶段）'],
@@ -2790,7 +2790,7 @@ async function onNvButton(act) {
   } else if (act === 'detail_volume') {
     const vols = Array.isArray(nvDetail && nvDetail.plan_volumes) ? nvDetail.plan_volumes : [];
     if (!vols.length) {
-      const go = await confirmBox('还没有分卷', '这本书的【全书计划】里还没有分卷（「第16-30章：这一卷干什么」那种行），细化本卷没有可细化的卷。\n\n点「确定」直接改用「细化章节计划…」（按总章数自动分批续排，每批 10 章，一直排到总章数）；点「取消」先去「全书计划…」里加分卷。');
+      const go = await confirmBox('还没有分卷', '这本书的【全书计划】里还没有分卷（「第16-30章：这一卷干什么」那种行），细化本卷没有可细化的卷。\n\n点「确定」直接改用「细化章节计划…」（按总章数先让模型拆卷，再按卷续排到总章数）；点「取消」先去「全书计划…」里加分卷。');
       if (go) await startNovelJob('plan_extend', { ...s });
       return;
     }

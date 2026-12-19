@@ -2492,7 +2492,7 @@ fn write_chapter_impl(
             let pmax = plan["planned_max"].as_u64().unwrap_or(0);
             if pmax > 0 && (n as u64) >= pmax.saturating_sub(1) {
                 warn += &format!(
-                    "\n大纲只排到第 {} 章：写下一章之前先点「排大纲」再排 10 章，\
+                    "\n大纲只排到第 {} 章：写下一章之前先点「细化章节计划…」按卷续排，\
 不然第 {} 章往后就是模型自己瞎编",
                     pmax,
                     pmax + 1

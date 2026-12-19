@@ -492,8 +492,11 @@ pub fn generate_plan_from_blueprint(
     };
     let arch = novel_archive_block(name, 9);
     let plan_fmt = NOVEL_PLAN_FMT.replace(
-        "从下一章开始往下排 10 章",
-        &format!("从第 {} 章开始往下排 10 章", start_no),
+        "从下一章开始排本卷的章节计划",
+        &format!(
+            "从第 {} 章开始排当前卷（第一/下一卷）的章节计划；没有分卷时先按剧情阶段和总章数分卷、不要固定每卷 10 章，再按卷排",
+            start_no
+        ),
     );
     let hinted_total = forced_total.or_else(|| {
         Regex::new(r"建议总章数[:：]\s*(\d+)")
@@ -504,11 +507,11 @@ pub fn generate_plan_from_blueprint(
     });
     let plan_mode = match hinted_total {
         Some(t) if t > 0 && t as usize > NOVEL_BIG_BOOK_CHAPS => format!(
-            "本书规划总章数 {} 章（第{}章完结），属于大书：全书计划/分卷请按每卷约 50～100 章拆分并标清起止章，关键阶段标注阶段/预计章序；本次仍只从第 {} 章起往下排 10 章，后续按卷分段继续细化，不要把全书塞进一次输出，但结局必须落在第 {} 章。\n\n",
+            "本书规划总章数 {} 章（第{}章完结），属于大书：全书计划/分卷请按剧情阶段拆分并标清每卷起止章（每卷章数按阶段定，不要机械固定 10 章），关键阶段标注阶段/预计章序；本次只从第 {} 章起排当前卷的章节计划，后续按卷分段继续细化，不要把全书塞进一次输出，但结局必须落在第 {} 章。\n\n",
             t, t, start_no, t
         ),
         Some(t) if t > 0 => format!(
-            "本书规划总章数 {} 章（第{}章完结），属于小书：按总章数排，本次从第 {} 章起往下排 10 章（不足 10 章就排到第 {} 章），结局必须落在第 {} 章。\n\n",
+            "本书规划总章数 {} 章（第{}章完结），属于小书：先按总章数和剧情阶段拆卷，本次从第 {} 章起排当前卷的章节计划（排到本卷结尾/总章数 {}），结局必须落在第 {} 章。\n\n",
             t, t, start_no, t, t
         ),
         _ => String::new(),

@@ -1,0 +1,25 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "清理固定10章计划提示词与界面文案",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n01.rs",
+        "crates/saobing-core/src/novel/n06/novel_extend_outline.rs",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs",
+        "crates/saobing-core/src/novel/n14.rs",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-174",
+    "version": "v0.1",
+    "spec_hash": "16dd4ac3d9a7f016889901337a50d5377168bfb604326f31de08649aeb18f1db"
+  }
+}
