@@ -292,15 +292,14 @@ pub fn web_start_at(p: &Paths, bin: Option<&Path>) -> Result<String, String> {
         .append(true)
         .open(&log_path)
         .map_err(|e| format!("打开 {} 失败：{e}", log_path.display()))?;
+    use std::io::Write;
     let _ = writeln!(
         log,
         "\n===== {} 启动 opencode serve（:{PORT}）=====",
-        now_human()
+        crate::logs::now_human()
     );
     let _ = log.flush();
-    let err_log = log
-        .try_clone()
-        .map_err(|e| format!("复制日志句柄失败：{e}"))?;
+    drop(log);
     let mut cmd = Command::new(bin);
     cmd.args([
         "serve",
@@ -311,8 +310,8 @@ pub fn web_start_at(p: &Paths, bin: Option<&Path>) -> Result<String, String> {
     ])
     .current_dir(&p.home)
     .stdin(Stdio::null())
-    .stdout(Stdio::from(log))
-    .stderr(Stdio::from(err_log));
+    .stdout(Stdio::piped())
+    .stderr(Stdio::piped());
     #[cfg(unix)]
     {
         use std::os::unix::process::CommandExt;
@@ -321,6 +320,12 @@ pub fn web_start_at(p: &Paths, bin: Option<&Path>) -> Result<String, String> {
     let mut child = cmd
         .spawn()
         .map_err(|e| format!("起 {} serve 失败：{e}", bin.display()))?;
+    if let Some(out) = child.stdout.take() {
+        crate::logs::spawn_pump(out, log_path.clone());
+    }
+    if let Some(err) = child.stderr.take() {
+        crate::logs::spawn_pump(err, log_path.clone());
+    }
     for _ in 0..BOOT_WAIT_SECS * 2 {
         let (alive, ver) = health(PORT);
         if alive {
@@ -870,10 +875,6 @@ fn cmd_out(cmd: &str, args: &[&str]) -> Option<String> {
 
 fn stamp() -> String {
     cmd_out("date", &["+%Y%m%d-%H%M%S"]).unwrap_or_else(|| now_epoch().to_string())
-}
-
-fn now_human() -> String {
-    cmd_out("date", &["+%F %T"]).unwrap_or_else(|| format!("epoch {}", now_epoch()))
 }
 
 fn now_epoch() -> u64 {

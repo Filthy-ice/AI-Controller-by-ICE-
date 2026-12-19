@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "id": "QCK-166",
+  "title": "日志统一加本地时间戳（活动/软件/引擎/外部进程日志）",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-19T08:53:43+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-19T08:53:50+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-19T08:53:50+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-19T08:53:51+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "0ae6c73b115b15ba4bd1f7f892ce77095f64f9fb08bdfb1d8a58d89f425869fb",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 日志统一加时间戳",
+        "at": "2026-12-19T08:53:51+00:00",
+        "snapshot": "approvals/v0.1-0ae6c73b115b15ba4bd1f7f892ce77095f64f9fb08bdfb1d8a58d89f425869fb.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-19T08:53:51+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-166",
+        "version": "v0.1",
+        "spec_hash": "0ae6c73b115b15ba4bd1f7f892ce77095f64f9fb08bdfb1d8a58d89f425869fb"
+      }
+    },
+    {
+      "at": "2026-12-19T08:53:52+00:00",
+      "action": "seal-plan",
+      "detail": "c5370ac2c5bc6a58177a56311cbe77691b7050a4acee6ec6826408c492b0fc74"
+    },
+    {
+      "at": "2026-12-19T08:53:52+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-19T08:53:52+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-19T08:53:52+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-19T08:53:54+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-19T08:53:55+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-19T08:53:56+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-19T08:53:56+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收：日志时间戳回归通过",
+        "baseline": {
+          "change": "QCK-166",
+          "version": "v0.1",
+          "spec_hash": "0ae6c73b115b15ba4bd1f7f892ce77095f64f9fb08bdfb1d8a58d89f425869fb"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "0ae6c73b115b15ba4bd1f7f892ce77095f64f9fb08bdfb1d8a58d89f425869fb",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 日志统一加时间戳",
+    "at": "2026-12-19T08:53:51+00:00",
+    "snapshot": "approvals/v0.1-0ae6c73b115b15ba4bd1f7f892ce77095f64f9fb08bdfb1d8a58d89f425869fb.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "c5370ac2c5bc6a58177a56311cbe77691b7050a4acee6ec6826408c492b0fc74",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-19T08:53:56+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收：日志时间戳回归通过",
+    "baseline": {
+      "change": "QCK-166",
+      "version": "v0.1",
+      "spec_hash": "0ae6c73b115b15ba4bd1f7f892ce77095f64f9fb08bdfb1d8a58d89f425869fb"
+    }
+  }
+}

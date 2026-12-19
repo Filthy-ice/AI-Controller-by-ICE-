@@ -74,7 +74,7 @@ impl<'a> Bench<'a> {
         st.stage = stage.to_string();
         st.updated = now();
         let _ = store::write_json(&self.status_path, st);
-        let line = format!("{} {}", clock(), stage);
+        let line = format!("{} {}", crate::logs::now_human(), stage);
         println!("{line}");
         if let Ok(mut f) = std::fs::OpenOptions::new()
             .create(true)
@@ -682,9 +682,4 @@ pub(crate) fn civil(epoch: i64) -> (i64, i64, i64, i64, i64, i64) {
 fn stamp() -> String {
     let (y, mo, d, h, mi, s) = civil(now() as i64);
     format!("{y:04}-{mo:02}-{d:02} {h:02}:{mi:02}:{s:02}")
-}
-
-fn clock() -> String {
-    let (_, _, _, h, mi, s) = civil(now() as i64);
-    format!("{h:02}:{mi:02}:{s:02}")
 }

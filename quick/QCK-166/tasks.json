@@ -1,0 +1,39 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "活动/软件/probe日志加时间戳",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/logs.rs",
+        "crates/saobing-core/src/novel/rt.rs",
+        "crates/saobing-core/src/bench.rs",
+        "crates/saobing-core/Cargo.toml"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "托管子进程日志时间戳泵",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/srv/lifecycle.rs",
+        "crates/saobing-core/src/comfy.rs",
+        "crates/saobing-core/src/st.rs",
+        "crates/saobing-core/src/opencode.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-166",
+    "version": "v0.1",
+    "spec_hash": "0ae6c73b115b15ba4bd1f7f892ce77095f64f9fb08bdfb1d8a58d89f425869fb"
+  }
+}

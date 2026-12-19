@@ -161,9 +161,7 @@ pub fn start(p: &Paths) -> Result<String, String> {
             .write(true)
             .open(&log_path)
             .map_err(|e| format!("打开 {} 失败：{e}", log_path.display()))?;
-        let log2 = log
-            .try_clone()
-            .map_err(|e| format!("复制日志句柄失败：{e}"))?;
+        drop(log);
         let mut child = Command::new("setsid")
             .arg(&py)
             .arg("main.py")
@@ -177,10 +175,16 @@ pub fn start(p: &Paths) -> Result<String, String> {
             ])
             .current_dir(&comfy_dir)
             .stdin(Stdio::null())
-            .stdout(Stdio::from(log))
-            .stderr(Stdio::from(log2))
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
             .spawn()
             .map_err(|e| format!("起 ComfyUI 的 python 失败：{e}"))?;
+        if let Some(out) = child.stdout.take() {
+            crate::logs::spawn_pump(out, log_path.clone());
+        }
+        if let Some(err) = child.stderr.take() {
+            crate::logs::spawn_pump(err, log_path.clone());
+        }
         let _ = std::fs::write(p.home.join("comfy.pid"), child.id().to_string());
         let t0 = Instant::now();
         loop {

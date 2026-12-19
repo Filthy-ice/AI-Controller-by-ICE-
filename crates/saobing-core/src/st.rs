@@ -260,15 +260,15 @@ pub fn start_wait(p: &Paths, wait_secs: u64) -> Result<String, String> {
     let _ = writeln!(
         f,
         "\n===== {} 启动 SillyTavern（:{port}）=====",
-        now_human()
+        crate::logs::now_human()
     );
-    let err_log = f.try_clone().map_err(|e| format!("复日志句柄失败：{e}"))?;
+    drop(f);
     let mut cmd = Command::new(&node);
     cmd.arg("server.js")
         .current_dir(&home)
         .stdin(Stdio::null())
-        .stdout(Stdio::from(f))
-        .stderr(Stdio::from(err_log));
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
     // 脱离界面：关了本软件它照跑。
     #[cfg(unix)]
     {
@@ -278,6 +278,12 @@ pub fn start_wait(p: &Paths, wait_secs: u64) -> Result<String, String> {
     let mut child = cmd
         .spawn()
         .map_err(|e| format!("起 {} server.js 失败：{e}", node.display()))?;
+    if let Some(out) = child.stdout.take() {
+        crate::logs::spawn_pump(out, log.clone());
+    }
+    if let Some(err) = child.stderr.take() {
+        crate::logs::spawn_pump(err, log.clone());
+    }
     for _ in 0..wait_secs * 2 {
         if http_ready(port) {
             return Ok(format!(
@@ -565,17 +571,6 @@ fn open_url(url: &str) -> Result<(), String> {
         .spawn()
         .map(|_| ())
         .map_err(|e| format!("起 start 失败：{e}"))
-}
-
-fn now_human() -> String {
-    // 只给日志分隔行用，不追求时区精确：本地时间由系统 `date` 给。
-    Command::new("date")
-        .arg("+%F %T")
-        .output()
-        .ok()
-        .and_then(|o| String::from_utf8(o.stdout).ok())
-        .map(|s| s.trim().to_string())
-        .unwrap_or_else(|| "?".into())
 }
 
 #[cfg(test)]

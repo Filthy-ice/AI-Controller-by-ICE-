@@ -144,7 +144,8 @@ pub fn act_log(kind: &str, text: &str) {
             .open(e.logs_dir.join(fname))
         {
             use std::io::Write;
-            let _ = writeln!(f, "{text}");
+            let body = crate::logs::prefix_lines(text.trim_end_matches('\n'));
+            let _ = writeln!(f, "{body}");
         }
     }
 }
