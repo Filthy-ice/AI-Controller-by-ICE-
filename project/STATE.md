@@ -171,3 +171,4 @@
 | [QCK-160](../quick/QCK-160/spec.md) | v0.1 | ACCEPTED | Rust代码整理收尾：全仓rustfmt统一格式 |
 | [QCK-161](../quick/QCK-161/spec.md) | v0.1 | ACCEPTED | 脱敏远程模型测试夹具中的假密钥字面量 |
 | [QCK-162](../quick/QCK-162/spec.md) | v0.1 | ACCEPTED | Rust代码整理第四阶段：剩余小说大模块按章节拆分并回归 |
+| [QCK-163](../quick/QCK-163/spec.md) | v0.1 | ACCEPTED | Rust代码整理收尾：计划模块n05拆分并回归 |

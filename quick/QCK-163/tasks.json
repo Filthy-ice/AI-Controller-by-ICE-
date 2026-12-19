@@ -1,0 +1,21 @@
+{
+  "baseline": {
+    "change": "QCK-163",
+    "version": "v0.1",
+    "spec_hash": "cc08311d04be6ec45b554b83a52e20518a89a6c8f6677f38e26ef344cda396c9"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "n05计划模块拆分",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n05.rs"
+      ]
+    }
+  ]
+}
