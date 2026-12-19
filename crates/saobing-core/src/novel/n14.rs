@@ -2121,24 +2121,45 @@ fn write_chapter_impl(
     }
     let mut _fact_bad = false;
     let mut _fact_why = String::new();
+    let mut _repeat_why = String::new();
     if NOVEL_FACT_AUDIT && nws(&body) >= 1500 {
         let state_now = novel_state_fmt(c["人物状态"].as_str().unwrap_or(""));
         let prev_audit = tail_chars(&prev_txt, 1600);
-        let (fb, fw) = novel_fact_audit(&body, &state_now, &author_blk, &prev_audit);
+        let (fb, fw, rw) = novel_fact_audit(&body, &state_now, &author_blk, &prev_audit);
         _fact_bad = fb;
         _fact_why = fw;
+        _repeat_why = rw;
     }
-    // 修订闭环（CHG-001）：交互写章（给了 revise）不再静默重写，硬缺口与事实矛盾
-    // 汇成问题清单走问答；没给 revise 的调用方（改章/双书等）保持旧的一轮静默重写。
-    if _fact_bad && hint.is_empty() && revise.is_none() {
+    // 修订闭环（CHG-001）：交互写章（给了 revise）不再静默重写，硬缺口与非重复事实矛盾
+    // 汇成问题清单走问答；重复类问题不进问答，自动按最优解整章重写。
+    // 没给 revise 的调用方（改章/双书等）保持旧的一轮静默重写。
+    if (_fact_bad || !_repeat_why.is_empty()) && hint.is_empty() && revise.is_none() {
         progress(
             &phase_stage(
                 "check",
-                &format!("事实复核：{}；带着这条整章重写…", tchars(&_fact_why, 60)),
+                &format!(
+                    "事实/重复复核：{}；带着这些整章重写…",
+                    tchars(
+                        &[_fact_why.as_str(), _repeat_why.as_str()]
+                            .iter()
+                            .filter(|s| !s.is_empty())
+                            .cloned()
+                            .collect::<Vec<_>>()
+                            .join("；"),
+                        60
+                    )
+                ),
             ),
             0.3,
         );
-        let new_hint = format!("\n\n【上一版与人物状态冲突，重写必须避开】\n{}", _fact_why);
+        let mut new_hint = String::new();
+        if _fact_bad {
+            new_hint.push_str(&format!(
+                "\n\n【上一版与人物状态冲突，重写必须避开】\n{}",
+                _fact_why
+            ));
+        }
+        new_hint.push_str(&novel_repeat_fix_hint(&_repeat_why));
         return write_chapter_impl(
             name,
             note,
@@ -2168,62 +2189,97 @@ fn write_chapter_impl(
     let (score, ok_n, tot_n) = novel_req_score(&audit);
     let gaps = novel_req_gaps(&audit);
     let redo: i64 = if hint.is_empty() { 0 } else { 1 };
-    // 修订闭环（CHG-001）：硬缺口＋事实矛盾汇成问题清单，模型给候选口径，问答后整章重写再验；
+    // 修订闭环（CHG-001）：硬缺口＋非重复事实矛盾汇成问题清单，模型给候选口径，问答后整章重写再验；
     // 循环无次数上限，直到通过或取消。软缺口与实现度分数不进循环。
+    // 重复类问题不进问答弹窗：不进 problems，重写口径自动合并"按最优解消除重复"的要求。
     let problems = novel_revise_problems(&hard, _fact_bad, &_fact_why);
     if stop() {
         return (false, "已中断，本章没有保存".to_string());
     }
-    if !problems.is_empty() {
+    if !problems.is_empty() || !_repeat_why.is_empty() {
         if let Some(rev) = revise {
-            let with_opts = novel_revise_options(&problems, &body);
-            if stop() {
-                return (false, "已中断，本章没有保存".to_string());
-            }
-            progress(
-                &phase_stage(
-                    "check",
-                    &format!(
-                        "校验没通过：{} 处问题（硬缺口/事实矛盾），摆给你选修改口径…",
-                        with_opts.len()
-                    ),
-                ),
-                0.45,
-            );
-            match rev(&with_opts) {
-                None => return (false, "已取消，本章没有保存".to_string()),
-                Some(answers) => {
-                    if stop() {
-                        return (false, "已中断，本章没有保存".to_string());
-                    }
-                    let qa_raw = novel_revise_qa_records(&with_opts, &answers);
-                    let mut next_author = author_blk.clone();
-                    if !qa_raw.is_empty() && !next_author.contains(&qa_raw) {
-                        if !next_author.is_empty() {
-                            next_author.push_str("\n\n");
-                        }
-                        next_author.push_str(&format!(
-                            "【作者对正文校验问题的回答（整章重写与后续复核必须遵守；已按此改好的旧问题不得再重复报）】\n{}",
-                            qa_raw
-                        ));
-                    }
-                    let new_hint = novel_revise_hint(&with_opts, &answers);
-                    return write_chapter_impl(
-                        name,
-                        note,
-                        words,
-                        &mut *progress,
-                        &new_hint,
-                        style_ref,
-                        stop,
-                        confirm,
-                        ask,
-                        revise,
-                        draft_review,
-                        Some(&draft_full),
-                        &next_author,
-                    );
+            if !problems.is_empty() {
+                let with_opts = novel_revise_options(&problems, &body);
+                if stop() {
+                    return (false, "已中断，本章没有保存".to_string());
                 }
+                progress(
+                    &phase_stage(
+                        "check",
+                        &format!(
+                            "校验没通过：{} 处问题（硬缺口/非重复事实矛盾），摆给你选修改口径；重复内容重写时自动按最优解消除…",
+                            with_opts.len()
+                        ),
+                    ),
+                    0.45,
+                );
+                match rev(&with_opts) {
+                    None => return (false, "已取消，本章没有保存".to_string()),
+                    Some(answers) => {
+                        if stop() {
+                            return (false, "已中断，本章没有保存".to_string());
+                        }
+                        let qa_raw = novel_revise_qa_records(&with_opts, &answers);
+                        let mut next_author = author_blk.clone();
+                        if !qa_raw.is_empty() && !next_author.contains(&qa_raw) {
+                            if !next_author.is_empty() {
+                                next_author.push_str("\n\n");
+                            }
+                            next_author.push_str(&format!(
+                                "【作者对正文校验问题的回答（整章重写与后续复核必须遵守；已按此改好的旧问题不得再重复报）】\n{}",
+                                qa_raw
+                            ));
+                        }
+                        let new_hint = format!(
+                            "{}{}",
+                            novel_revise_hint(&with_opts, &answers),
+                            novel_repeat_fix_hint(&_repeat_why)
+                        );
+                        return write_chapter_impl(
+                            name,
+                            note,
+                            words,
+                            &mut *progress,
+                            &new_hint,
+                            style_ref,
+                            stop,
+                            confirm,
+                            ask,
+                            revise,
+                            draft_review,
+                            Some(&draft_full),
+                            &next_author,
+                        );
+                    }
+                }
+            } else {
+                // 只剩重复问题：不弹问答，直接带最优解要求整章重写；author_blk 原样传。
+                progress(
+                    &phase_stage(
+                        "check",
+                        &format!(
+                            "校验发现重复内容：{}；自动按最优解整章重写消除…",
+                            tchars(&_repeat_why, 60)
+                        ),
+                    ),
+                    0.45,
+                );
+                let new_hint = novel_repeat_fix_hint(&_repeat_why);
+                return write_chapter_impl(
+                    name,
+                    note,
+                    words,
+                    &mut *progress,
+                    &new_hint,
+                    style_ref,
+                    stop,
+                    confirm,
+                    ask,
+                    revise,
+                    draft_review,
+                    Some(&draft_full),
+                    &author_blk,
+                );
             }
         }
     }

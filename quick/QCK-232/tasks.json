@@ -1,0 +1,21 @@
+{
+  "baseline": {
+    "change": "QCK-232",
+    "version": "v0.1",
+    "spec_hash": "97498911b091776740af60e79bc34ee01d90b0c51dba8a55f8e3476098a7daee"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "事实复核拆分重复问题并自动按最优解整章重写",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n16/novel_revise_problems.rs"
+      ]
+    }
+  ]
+}

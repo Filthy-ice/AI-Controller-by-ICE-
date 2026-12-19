@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-232",
+  "title": "校验重复问题自动按最优解重写不再问答",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-19T17:47:07+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-19T17:47:42+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-19T17:47:42+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-19T17:47:43+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "97498911b091776740af60e79bc34ee01d90b0c51dba8a55f8e3476098a7daee",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-20 校验重复问题自动最优解重写不再问答",
+        "at": "2026-12-19T17:47:43+00:00",
+        "snapshot": "approvals/v0.1-97498911b091776740af60e79bc34ee01d90b0c51dba8a55f8e3476098a7daee.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-19T17:47:43+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-232",
+        "version": "v0.1",
+        "spec_hash": "97498911b091776740af60e79bc34ee01d90b0c51dba8a55f8e3476098a7daee"
+      }
+    },
+    {
+      "at": "2026-12-19T17:47:44+00:00",
+      "action": "seal-plan",
+      "detail": "860764c6ff77b68190c6f1044deb4d702571463ea20a5bbf65b290b28fe4e345"
+    },
+    {
+      "at": "2026-12-19T17:47:44+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-19T17:47:44+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-19T17:47:50+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-19T17:47:51+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-19T17:47:52+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-19T17:47:52+00:00",
+        "by": "user",
+        "reference": "2026-12-20 验收：校验重复问题自动最优解重写不再问答通过",
+        "baseline": {
+          "change": "QCK-232",
+          "version": "v0.1",
+          "spec_hash": "97498911b091776740af60e79bc34ee01d90b0c51dba8a55f8e3476098a7daee"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "97498911b091776740af60e79bc34ee01d90b0c51dba8a55f8e3476098a7daee",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-20 校验重复问题自动最优解重写不再问答",
+    "at": "2026-12-19T17:47:43+00:00",
+    "snapshot": "approvals/v0.1-97498911b091776740af60e79bc34ee01d90b0c51dba8a55f8e3476098a7daee.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "860764c6ff77b68190c6f1044deb4d702571463ea20a5bbf65b290b28fe4e345",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-19T17:47:52+00:00",
+    "by": "user",
+    "reference": "2026-12-20 验收：校验重复问题自动最优解重写不再问答通过",
+    "baseline": {
+      "change": "QCK-232",
+      "version": "v0.1",
+      "spec_hash": "97498911b091776740af60e79bc34ee01d90b0c51dba8a55f8e3476098a7daee"
+    }
+  }
+}

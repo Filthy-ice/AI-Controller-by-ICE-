@@ -187,6 +187,20 @@ pub fn novel_revise_qa_records(problems: &[Value], answers: &[Value]) -> String 
     lines.join("\n")
 }
 
+/// 重复类问题不进问答弹窗：生成"整章重写自动按最优解消除"的修改要求。空输入返回空串。
+pub fn novel_repeat_fix_hint(repeat_why: &str) -> String {
+    if repeat_why.trim().is_empty() {
+        return String::new();
+    }
+    format!(
+        "\n\n== 上一版存在重复内容，整章重写必须自动消除（不需要作者选择口径）==\n{}\n\
+按最优方式逐条处理：删掉多余的一句/一段、合并重复叙述、换一种不重复的表达、调整或重写相关句子；\
+保留必要信息与已写场面，不许把该交代的内容整块删没，不引入新矛盾；\
+已按此改好的重复不得在下一版再重复报。\n",
+        repeat_why
+    )
+}
+
 /// 人物状态卡按「## 姓名」切块：返回 [(姓名, 块正文)]。
 pub(super) fn state_blocks(txt: &str) -> Vec<(String, String)> {
     let mut out: Vec<(String, String)> = Vec::new();
@@ -732,5 +746,23 @@ mod revise_tests {
         assert_eq!(out.len(), 1);
         assert_eq!(out[0]["src"].as_str(), Some("硬缺口"));
         assert!(out[0].get("opts").is_none());
+    }
+
+    #[test]
+    fn repeat_fix_hint_empty_for_blank() {
+        assert_eq!(novel_repeat_fix_hint(""), "");
+        assert_eq!(novel_repeat_fix_hint("   \n  "), "");
+    }
+
+    #[test]
+    fn repeat_fix_hint_carries_best_fix_actions() {
+        let h = novel_repeat_fix_hint("剧情要点A写了两遍；人物甲的台词重复");
+        assert!(h.contains("剧情要点A写了两遍"));
+        assert!(h.contains("不需要作者选择口径"));
+        assert!(h.contains("删掉多余"));
+        assert!(h.contains("合并重复叙述"));
+        assert!(h.contains("换一种不重复的表达"));
+        assert!(h.contains("调整或重写相关句子"));
+        assert!(h.contains("不引入新矛盾"));
     }
 }
