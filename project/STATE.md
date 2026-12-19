@@ -194,3 +194,4 @@
 | [QCK-183](../quick/QCK-183/spec.md) | v0.1 | ACCEPTED | 人物表关系性别与方向一致校验 |
 | [QCK-184](../quick/QCK-184/spec.md) | v0.1 | ACCEPTED | 人物表先补档案再重跑关系 |
 | [QCK-185](../quick/QCK-185/spec.md) | v0.1 | ACCEPTED | 关系链路全分支读取注入与清理顺序兜底 |
+| [QCK-186](../quick/QCK-186/spec.md) | v0.1 | ACCEPTED | 关系表按人物表与原文证据逐条复核 |

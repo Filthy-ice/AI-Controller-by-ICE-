@@ -140,6 +140,19 @@ pub(super) fn _with_cast_in_import(
             if !pfmsg.is_empty() {
                 notes.push(pfmsg);
             }
+            progress("人物关系表：正在按完整人物表复核现有关系…", 0.83);
+            let (_, qmsg) = guarded_cast_step("按原文证据复核现有关系", || {
+                crate::cast::novel_cast_audit_relations(
+                    &novel_root(),
+                    &style_root(),
+                    name,
+                    pt,
+                    &cur_model(),
+                )
+            });
+            if !qmsg.is_empty() {
+                notes.push(qmsg);
+            }
             progress("人物关系表：正在按完整人物表补缺失关系…", 0.84);
             let (_, fmsg) = guarded_cast_step("按原文补缺失关系", || {
                 crate::cast::novel_cast_fill_relations(
@@ -281,6 +294,19 @@ pub(super) fn _with_cast_in_import(
             });
             if !pfmsg.is_empty() {
                 cmsg = format!("{}；{}", cmsg, pfmsg);
+            }
+            progress("人物关系表：正在按完整人物表复核现有关系…", 0.675);
+            let (_, qmsg) = guarded_cast_step("按原文证据复核现有关系", || {
+                crate::cast::novel_cast_audit_relations(
+                    &novel_root(),
+                    &style_root(),
+                    name,
+                    pt,
+                    &cur_model(),
+                )
+            });
+            if !qmsg.is_empty() {
+                cmsg = format!("{}；{}", cmsg, qmsg);
             }
             progress("人物关系表：正在按完整人物表补缺失关系…", 0.68);
             let (_, fmsg) = guarded_cast_step("按原文补缺失关系", || {

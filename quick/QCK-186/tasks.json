@@ -1,0 +1,35 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "关系证据复核模块与单测",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/relation_audit.rs",
+        "crates/saobing-core/src/cast.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "接入导入/清理/写章更新链路",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs",
+        "crates/saobing-core/src/cast/reconcile.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-186",
+    "version": "v0.1",
+    "spec_hash": "d892a986d65819b204af2a7fcc86f151cda3626e6b1b65e86ed3058b832c8086"
+  }
+}

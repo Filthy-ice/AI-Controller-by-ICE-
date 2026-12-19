@@ -99,6 +99,10 @@ pub fn novel_cast_cleanup(
         }
     }
     let _ = save(style_root, &a, &cast);
+    let (_, qmsg) = novel_cast_audit_relations(novel_root, style_root, name, port, model);
+    if !qmsg.is_empty() {
+        msgs.push(qmsg);
+    }
     let (_, fmsg) = novel_cast_fill_relations(novel_root, style_root, name, port, model);
     if !fmsg.is_empty() {
         msgs.push(fmsg);
@@ -385,6 +389,15 @@ pub fn novel_cast_update(
         }
         let _ = save(style_root, &a, &merged);
         if let Some(pt) = port {
+            progress("人物表：正在按原文证据复核现有关系…", 0.58);
+            let (_, qmsg) = novel_cast_audit_relations(novel_root, style_root, name, pt, model);
+            if !qmsg.is_empty() {
+                cs = if cs.is_empty() {
+                    qmsg
+                } else {
+                    format!("{cs}；{qmsg}")
+                };
+            }
             progress("人物表：正在按原文补缺失关系…", 0.60);
             let (_, rmsg) = novel_cast_fill_relations(novel_root, style_root, name, pt, model);
             if !rmsg.is_empty() {
