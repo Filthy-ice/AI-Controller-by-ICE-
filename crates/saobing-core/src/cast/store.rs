@@ -18,7 +18,8 @@ pub fn load(style_root: &Path, path: &Path) -> Option<Value> {
 
 /// 旧版 `style_cast_save`：更新 book/key/title/ts 后写回。
 pub fn save(style_root: &Path, path: &Path, cast: &Value) -> Result<PathBuf, String> {
-    let mut m = cast.as_object().cloned().unwrap_or_default();
+    let clean = sanitize_relation_gender(cast).1;
+    let mut m = clean.as_object().cloned().unwrap_or_default();
     let ap = abspath(path);
     m.insert("book".into(), json!(ap.display().to_string()));
     m.insert("key".into(), json!(style::ckpt_key(&ap)));
@@ -45,7 +46,8 @@ pub fn load_file(fn_path: &Path) -> Option<Value> {
 
 /// 旧版 `style_cast_save_file`：写回指定表文件（不重算路径）。
 pub fn save_file(fn_path: &Path, cast: &Value) -> Result<PathBuf, String> {
-    let mut m = cast.as_object().cloned().unwrap_or_default();
+    let clean = sanitize_relation_gender(cast).1;
+    let mut m = clean.as_object().cloned().unwrap_or_default();
     m.insert("ts".into(), json!(now_ts()));
     pretty_write(fn_path, &Value::Object(m))?;
     Ok(fn_path.to_path_buf())

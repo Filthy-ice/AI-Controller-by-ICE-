@@ -18,6 +18,44 @@ pub const HIST_SUB: &str = "历史";
 pub const SCHEMA: u64 = 2;
 pub const DEIXIS: &str = "这那他它该此某哪";
 
+/// 关系词按「甲在左、乙在右」的性别要求；方向不明确或不限性别的返回 None。
+pub(crate) fn rel_expected_sexes(rel: &str) -> Option<(&'static str, &'static str)> {
+    Some(match rel.trim() {
+        "父子" => ("男", "男"),
+        "父女" => ("男", "女"),
+        "母子" => ("女", "男"),
+        "母女" => ("女", "女"),
+        "兄弟" => ("男", "男"),
+        "姐妹" => ("女", "女"),
+        "兄妹" => ("男", "女"),
+        "姐弟" => ("女", "男"),
+        "婆媳" => ("女", "女"),
+        "夫妻" | "夫妇" => return None,
+        _ => return None,
+    })
+}
+
+/// 角色词归属：返回 (是否长辈/父母, 该角色性别)；只认父母子女这组清晰角色。
+pub(crate) fn role_parent_child(role: &str) -> Option<(bool, &'static str)> {
+    Some(match role.trim() {
+        "父亲" | "爸爸" | "爹" | "父" | "养父" | "继父" => (true, "男"),
+        "母亲" | "妈妈" | "娘" | "母" | "养母" | "继母" => (true, "女"),
+        "儿子" | "子" | "养子" | "继子" => (false, "男"),
+        "女儿" | "闺女" | "女" | "养女" | "继女" => (false, "女"),
+        _ => return None,
+    })
+}
+
+pub(crate) fn rel_from_parent_child(parent_sex: &str, child_sex: &str) -> Option<&'static str> {
+    Some(match (parent_sex, child_sex) {
+        ("男", "男") => "父子",
+        ("男", "女") => "父女",
+        ("女", "男") => "母子",
+        ("女", "女") => "母女",
+        _ => return None,
+    })
+}
+
 pub fn generic() -> &'static HashSet<&'static str> {
     static G: std::sync::OnceLock<HashSet<&'static str>> = std::sync::OnceLock::new();
     G.get_or_init(|| {

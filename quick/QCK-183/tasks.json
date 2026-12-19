@@ -1,0 +1,43 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "关系方向性别校验与提示词规则",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast.rs",
+        "crates/saobing-core/src/cast/card_relations.rs",
+        "crates/saobing-core/src/cast/prompt_graph.rs",
+        "crates/saobing-core/src/cast/scan_core.rs",
+        "crates/saobing-core/src/cast/update.rs",
+        "crates/saobing-core/src/cast/refine.rs",
+        "crates/saobing-core/src/cast/relations.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "关系边落盘兜底修正",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/merge.rs",
+        "crates/saobing-core/src/cast/store.rs",
+        "crates/saobing-core/src/cast/scan_core.rs",
+        "crates/saobing-core/src/cast/reconcile.rs",
+        "crates/saobing-core/src/cast/refine.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-183",
+    "version": "v0.1",
+    "spec_hash": "eee48dbe95e37e7dc292424e64071920e0ede30fe19f3eaafb59b5eed9966909"
+  }
+}

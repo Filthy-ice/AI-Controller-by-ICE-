@@ -61,6 +61,13 @@ pub fn novel_cast_cleanup(
     if !fanc.is_empty() {
         msgs.push(format!("角色年龄修正：{}", fanc.join("；")));
     }
+    {
+        let (sg, cleaned) = sanitize_relation_gender(&cast);
+        cast = cleaned;
+        if !sg.is_empty() {
+            msgs.push(format!("关系性别/方向修正：{}", sg.join("；")));
+        }
+    }
     // 清掉角色写成人物名的坏边（修错时可能被模型写进人名当角色）
     {
         let mut names_all: HashSet<String> = HashSet::new();
@@ -158,6 +165,11 @@ pub fn novel_cast_reconcile_card(
     cast = ckg;
     if !kg.is_empty() {
         notes.push(kg.join("；"));
+    }
+    let (sg, cleaned) = sanitize_relation_gender(&cast);
+    cast = cleaned;
+    if !sg.is_empty() {
+        notes.push(sg.join("；"));
     }
     let _ = save(style_root, &a, &cast);
     (true, notes.join("；"))

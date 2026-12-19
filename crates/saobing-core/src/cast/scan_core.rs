@@ -87,7 +87,7 @@ pub(super) const SCAN_PROMPT: &str = "__GENRE__这是长篇小说《__FNAME__》
 4. name 优先用姓名；代词（她／那个女人）绝对不能当 name（程序不拿代词匹配段落）。\n\
    如果这一块里这个人**只以「爸爸／妈妈／哥哥」这类称呼出现**，就照抄那个称呼——程序会按字面匹配并在报告里提醒你可能串人。\n\
 5. 最多交回 20 条，这块里没有就输出 []。\n\
-6. 关系两头的角色必须和人物性别一致：父亲/儿子/兄弟是男性，母亲/女儿/姐妹是女性；两个女性之间不能写父女/父子，两个男性之间不能写母女/母子。性别优先按原文的称呼/代词/身份推断；原文没明说但上下文能推出性别时必须推断后再写关系，只有这一块完全看不出性别才不写这条关系，不要只凭名字常见乱猜。\n\
+6. 关系两头的角色、性别和关系词方向必须同时一致：关系词按「甲在左、乙在右」读——父女＝甲父亲(男)、乙女儿(女)，父子＝甲父亲(男)、乙儿子(男)，母女＝甲母亲(女)、乙女儿(女)，母子＝甲母亲(女)、乙儿子(男)，兄妹＝甲兄(男)、乙妹(女)，姐弟＝甲姐(女)、乙弟(男)，姐妹同为女、兄弟同为男、夫妻/夫妇一男一女。a/ar 对应甲，b/br 对应乙，不能把女儿写前面、父亲写后面；关系词、两端性别和角色称谓对不上就不写这条关系，不要改人物性别来凑；性别优先按原文的称呼/代词/身份推断；原文没明说但上下文能推出性别时必须推断后再写关系，只有这一块完全看不出性别才不写这条关系，不要只凭名字常见乱猜。\n\
 7. 排行词照原话里的方向抄：原话里甲管乙叫「大姐／二姐／哥哥」，那就是乙是姐（br）、甲是妹（ar）；甲管乙叫「小妹／弟弟」就反过来。看不出谁大谁小就写「姐妹」「兄妹」这种不排行的关系词，别硬排大姐／小妹。\n\
 8. 同一片段里有多个角色时，人物条目的身份/年龄/性别/cue 必须严格对应该 name 本人：cue 要能直接看出是这个人自己的依据，不能拿甲的动作/称谓当乙的依据；关系条目的 a/b 按原句动作主语和对象填，不要调换或把两个人的关系串一起；原文用「他/她/对方/那人」或称呼分不清是谁时不要硬认到某个人。\n\
 __KNOWN__\n【片段开始】\n__PIECE__\n【片段结束】";
@@ -584,6 +584,11 @@ pub fn cast_scan(
         });
     }
     cast["scan"]["done"] = json!(off >= total);
+    let (sg, cleaned) = sanitize_relation_gender(&cast);
+    cast = cleaned;
+    if !sg.is_empty() {
+        msg += &format!("\n{}", sg.join("；"));
+    }
     let _ = save(style_root, path, &cast);
     if opts.merge && off >= total {
         let (ok, m2, c2) = cast_merge(style_root, path, &cast, port, model);
@@ -812,6 +817,8 @@ pub fn cast_merge(
     }
     out.sort_by(|a, b| i64_of(b, "n").cmp(&i64_of(a, "n")));
     cast2["people"] = json!(out);
+    let (sg, cleaned) = sanitize_relation_gender(&cast2);
+    cast2 = cleaned;
     let _ = save(style_root, anchor, &cast2);
     let m = if !merged.is_empty() {
         format!(
@@ -835,6 +842,11 @@ pub fn cast_merge(
         )
     } else {
         "并组：一组都没并上（模型认为这些是不同的人）".into()
+    };
+    let m = if sg.is_empty() {
+        m
+    } else {
+        format!("{}；{}", m, sg.join("；"))
     };
     (true, m, cast2)
 }

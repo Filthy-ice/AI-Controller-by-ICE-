@@ -191,3 +191,4 @@
 | [QCK-180](../quick/QCK-180/spec.md) | v0.1 | ACCEPTED | 导入先生成人物表/关系表并注入蓝图，蓝图人物事实模型校对 |
 | [QCK-181](../quick/QCK-181/spec.md) | v0.1 | ACCEPTED | 计划现实常识与人物阶段审查、作者卷数指令优先 |
 | [QCK-182](../quick/QCK-182/spec.md) | v0.1 | ACCEPTED | 计划人物年龄一致性与分卷提示修正 |
+| [QCK-183](../quick/QCK-183/spec.md) | v0.1 | ACCEPTED | 人物表关系性别与方向一致校验 |

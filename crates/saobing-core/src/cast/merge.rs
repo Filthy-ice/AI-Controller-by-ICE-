@@ -188,7 +188,150 @@ pub fn union(base: &Value, extra: &Value) -> Value {
         sus.truncate(60);
         out.insert("未核".into(), Value::Array(sus));
     }
-    Value::Object(out)
+    sanitize_relation_gender(&Value::Object(out)).1
+}
+
+fn flip_edge(e: &mut Value) {
+    let a = e.get("a").cloned().unwrap_or(Value::Null);
+    let b = e.get("b").cloned().unwrap_or(Value::Null);
+    e["a"] = b;
+    e["b"] = a;
+    let ar = e.get("ar").cloned().unwrap_or(Value::Null);
+    let br = e.get("br").cloned().unwrap_or(Value::Null);
+    e["ar"] = br;
+    e["br"] = ar;
+    let aa = e.get("aa").cloned().unwrap_or(json!([]));
+    let ba = e.get("ba").cloned().unwrap_or(json!([]));
+    e["aa"] = ba;
+    e["ba"] = aa;
+}
+
+/// 关系边性别/方向兜底：按人物性别和关系词方向修正反向/关系词错配，修不好就摘掉。
+pub fn sanitize_relation_gender(cast: &Value) -> (Vec<String>, Value) {
+    let mut next = cast.clone();
+    let mut sex_of: HashMap<String, String> = HashMap::new();
+    for p in arr(&next, "people") {
+        let nm = s(p, "name");
+        let sx = norm_sex(&s(p, "sex"));
+        if !nm.is_empty() && !sx.is_empty() {
+            sex_of.insert(nm.clone(), sx.to_string());
+            for al in str_arr(p, "aliases") {
+                if !al.is_empty() {
+                    sex_of.entry(al).or_insert_with(|| sx.to_string());
+                }
+            }
+        }
+    }
+    let mut notes: Vec<String> = Vec::new();
+    let mut out: Vec<Value> = Vec::new();
+    let mut seen_keys: HashSet<String> = HashSet::new();
+    for mut e in arr(&next, "edges").to_vec() {
+        if !e.is_object() {
+            continue;
+        }
+        let a0 = s(&e, "a");
+        let b0 = s(&e, "b");
+        let rel0 = s(&e, "rel");
+        if a0.is_empty() || b0.is_empty() || a0 == b0 || rel0.is_empty() {
+            continue;
+        }
+        let ar0 = s(&e, "ar");
+        let br0 = s(&e, "br");
+        if relation_gender_ok(&a0, &b0, &ar0, &br0, &rel0, &sex_of) {
+            let pair = if a0 <= b0 {
+                format!("{a0}|{b0}")
+            } else {
+                format!("{b0}|{a0}")
+            };
+            if seen_keys.insert(format!("{rel0}|{pair}")) {
+                out.push(e);
+            } else {
+                notes.push(format!("合并重复关系 {}-{}-{}", a0, rel0, b0));
+            }
+            continue;
+        }
+        let mut changed = false;
+        let ap = role_parent_child(&ar0);
+        let bp = role_parent_child(&br0);
+        if let (Some((a_par, _a_sex)), Some((b_par, _b_sex))) = (ap, bp) {
+            if !a_par && b_par {
+                flip_edge(&mut e);
+                let na = s(&e, "a");
+                let nb = s(&e, "b");
+                let psex = sex_of
+                    .get(&na)
+                    .cloned()
+                    .or_else(|| role_parent_child(&s(&e, "ar")).map(|x| x.1.to_string()))
+                    .unwrap_or_default();
+                let csex = sex_of
+                    .get(&nb)
+                    .cloned()
+                    .or_else(|| role_parent_child(&s(&e, "br")).map(|x| x.1.to_string()))
+                    .unwrap_or_default();
+                if let Some(nr) = rel_from_parent_child(&psex, &csex) {
+                    e["rel"] = json!(nr);
+                }
+                changed = true;
+            } else if a_par && !b_par {
+                let psex = sex_of
+                    .get(&a0)
+                    .cloned()
+                    .or_else(|| role_parent_child(&s(&e, "ar")).map(|x| x.1.to_string()))
+                    .unwrap_or_default();
+                let csex = sex_of
+                    .get(&b0)
+                    .cloned()
+                    .or_else(|| role_parent_child(&s(&e, "br")).map(|x| x.1.to_string()))
+                    .unwrap_or_default();
+                if let Some(nr) = rel_from_parent_child(&psex, &csex) {
+                    e["rel"] = json!(nr);
+                    changed = true;
+                }
+            }
+        }
+        if !changed {
+            if let Some((wa, wb)) = rel_expected_sexes(&rel0) {
+                let ga = sex_of.get(&a0).map(String::as_str);
+                let gb = sex_of.get(&b0).map(String::as_str);
+                if ga == Some(wb) && gb == Some(wa) {
+                    flip_edge(&mut e);
+                    changed = true;
+                }
+            }
+        }
+        let na = s(&e, "a");
+        let nb = s(&e, "b");
+        let nar = s(&e, "ar");
+        let nbr = s(&e, "br");
+        let nrel = s(&e, "rel");
+        if relation_gender_ok(&na, &nb, &nar, &nbr, &nrel, &sex_of) {
+            let pair = if na <= nb {
+                format!("{na}|{nb}")
+            } else {
+                format!("{nb}|{na}")
+            };
+            if !seen_keys.insert(format!("{nrel}|{pair}")) {
+                notes.push(format!("关系修正后与已有关系重复：{}-{}-{}", na, nrel, nb));
+                continue;
+            }
+            if changed {
+                notes.push(format!(
+                    "关系修正：{}-{}-{} → {}-{}-{}",
+                    a0, rel0, b0, na, nrel, nb
+                ));
+            }
+            out.push(e);
+        } else {
+            notes.push(format!(
+                "摘掉关系 {}-{}-{}（性别/角色对不上）",
+                a0, rel0, b0
+            ));
+        }
+    }
+    if let Some(o) = next.as_object_mut() {
+        o.insert("edges".into(), Value::Array(out));
+    }
+    (notes, next)
 }
 
 pub(super) fn children_people(src: &Value) -> Vec<Value> {
@@ -716,4 +859,65 @@ pub fn fix_aa_dir(edges: &mut Vec<Value>, people_v: &Value) -> Vec<String> {
         }
     }
     notes
+}
+
+#[cfg(test)]
+mod relation_gender_tests {
+    use super::*;
+
+    fn person(name: &str, sex: &str) -> Value {
+        json!({"name": name, "sex": sex, "aliases": [], "kinds": []})
+    }
+
+    #[test]
+    fn rejects_directional_relation_gender_mismatch() {
+        let sex_of: HashMap<String, String> = HashMap::from([
+            ("甲".to_string(), "女".to_string()),
+            ("乙".to_string(), "男".to_string()),
+            ("丙".to_string(), "女".to_string()),
+        ]);
+        assert!(!relation_gender_ok(
+            "甲", "乙", "女儿", "父亲", "父女", &sex_of
+        ));
+        assert!(!relation_gender_ok(
+            "丙", "甲", "女儿", "母亲", "父女", &sex_of
+        ));
+        assert!(relation_gender_ok(
+            "乙", "甲", "父亲", "女儿", "父女", &sex_of
+        ));
+        assert!(relation_gender_ok(
+            "甲", "丙", "母亲", "女儿", "母女", &sex_of
+        ));
+    }
+
+    #[test]
+    fn sanitizer_flips_and_renames_relations_then_drops_unfixable() {
+        let cast = json!({
+            "people": [person("甲", "女"), person("乙", "男"), person("丙", "女")],
+            "edges": [
+                {"a": "甲", "ar": "女儿", "rel": "父女", "b": "乙", "br": "父亲"},
+                {"a": "丙", "ar": "女儿", "rel": "父女", "b": "甲", "br": "母亲"},
+                {"a": "甲", "ar": "母亲", "rel": "母女", "b": "丙", "br": "女儿"},
+                {"a": "甲", "ar": "", "rel": "父女", "b": "丙", "br": ""}
+            ]
+        });
+        let (notes, clean) = sanitize_relation_gender(&cast);
+        let es = arr(&clean, "edges");
+        assert_eq!(
+            es.len(),
+            2,
+            "unfixable same-sex father-daughter edge should be dropped"
+        );
+        assert!(es.iter().any(|e| s(e, "a") == "乙"
+            && s(e, "rel") == "父女"
+            && s(e, "b") == "甲"
+            && s(e, "ar") == "父亲"
+            && s(e, "br") == "女儿"));
+        assert!(es.iter().any(|e| s(e, "a") == "甲"
+            && s(e, "rel") == "母女"
+            && s(e, "b") == "丙"
+            && s(e, "ar") == "母亲"
+            && s(e, "br") == "女儿"));
+        assert!(!notes.is_empty());
+    }
 }
