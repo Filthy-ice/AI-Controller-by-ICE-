@@ -3468,6 +3468,7 @@ function renderTimelineGraph(evs) {
     box.innerHTML = '<p class="muted small">还没有时间线节点。写章后会自动提取，也可以点「从全书重建时间线…」。</p>';
     return;
   }
+  const seqOf = new Map(list.map((e, i) => [e, i + 1]));
   const byDay = new Map();
   const groups = [];
   const groupKeyOf = (e) => {
@@ -3508,13 +3509,15 @@ function renderTimelineGraph(evs) {
       const place = e.place ? `@${e.place}` : '';
       const who = Array.isArray(e.who) ? e.who.join('、') : String(e.who || '');
       const st = Array.isArray(e.state_changes) ? e.state_changes.join('；') : String(e.state_changes || '');
-      const tip = `${tlDayLabel(d)}（第${d}天） ${e.time || ''}｜${e.place || ''}｜${who}｜${e.event || ''}${st ? '｜状态：' + st : ''}`;
+      const seq = seqOf.get(e) || 0;
+      const tip = `#${seq} ${tlDayLabel(d)}（第${d}天） ${e.time || ''}｜${e.place || ''}｜${who}｜${e.event || ''}${st ? '｜状态：' + st : ''}`;
       const cid = `tlclip_${i}_${j}`;
       defs += `<clipPath id="${cid}"><rect x="${x + 4}" y="${y + 2}" width="${cardW - 8}" height="${cardH - 4}"/></clipPath>`;
-      svg += `<g class="tl-card ${status}${e.locked ? ' locked' : ''}" data-tlid="${esc(String(e.id || ''))}"><title>${esc(tip)}</title>`;
+      svg += `<g class="tl-card ${status}${e.locked ? ' locked' : ''}" data-tlid="${esc(String(e.id || ''))}" data-tlseq="${seq}"><title>${esc(tip)}</title>`;
       svg += `<rect x="${x}" y="${y}" width="${cardW}" height="${cardH}" rx="8"/>`;
       svg += `<g clip-path="url(#${cid})">`;
-      svg += `<text x="${x + 10}" y="${y + 17}" class="tl-card-head">${esc(trunc(head, 17))}</text>`;
+      svg += `<text x="${x + 10}" y="${y + 17}" class="tl-card-head">${esc(trunc(head, 14))}</text>`;
+      svg += `<text x="${x + cardW - 10}" y="${y + 17}" text-anchor="end" class="tl-card-seq">#${seq}</text>`;
       svg += `<text x="${x + 10}" y="${y + 35}" class="tl-card-sub">${esc(trunc(`${place} ${who}`, 18))}</text>`;
       svg += `<text x="${x + 10}" y="${y + 56}" class="tl-card-ev">${esc(trunc(e.event || '', 16))}</text>`;
       if (st) svg += `<text x="${x + 10}" y="${y + 73}" class="tl-card-state">状态：${esc(trunc(st, 16))}</text>`;
@@ -3619,7 +3622,8 @@ function renderTimelineTab() {
           const who = Array.isArray(e.who) ? e.who.join('、') : (e.who || '');
           const states = Array.isArray(e.state_changes) ? e.state_changes.join('；') : (e.state_changes || '');
           const badge = e.status === 'planned' ? ' <span class="badge dim">计划</span>' : (e.status === 'flashback' ? ' <span class="badge">回忆</span>' : (e.status === 'jump' ? ' <span class="badge warn">时间跳转</span>' : (e.status === 'preview' ? ' <span class="badge">闪前/序章</span>' : '')));
-          return `<tr data-tli="${i}" data-tlid="${esc(String(e.id || ''))}">
+          return `<tr data-tli="${i}" data-tlid="${esc(String(e.id || ''))}" data-tlseq="${i + 1}">
+            <td class="tl-seq" title="与左侧时间线卡片序号对应">#${i + 1}</td>
             <td><input data-tlf="day" type="number" min="1" value="${Number(e.day || 1)}" title="${tlDayLabel(e.day || 1)}"><div class="tl-dayfmt">${esc(tlDayLabel(e.day || 1))}</div></td>
             <td><input data-tlf="time" value="${esc(e.time || '')}" placeholder="傍晚" title="${esc(e.time || '')}"></td>
             <td><input data-tlf="chapter" type="number" min="0" value="${ch}" title="第${ch}章"></td>
@@ -3632,7 +3636,7 @@ function renderTimelineTab() {
             <td><div class="tl-rowbtns"><button type="button" class="btn-ghost tl-rowview" data-tlrow="${i}" title="展开查看/编辑整行">全</button><button type="button" class="btn-danger small" data-tldel="${i}">删</button></div></td>
           </tr>`;
         }).join('')
-      : '<tr><td colspan="10" class="empty">还没有时间线节点：写章后会自动提取，也可以点「从全书重建时间线…」</td></tr>';
+      : '<tr><td colspan="11" class="empty">还没有时间线节点：写章后会自动提取，也可以点「从全书重建时间线…」</td></tr>';
     tb.querySelectorAll('input[data-tlf],input[data-tlck]').forEach((el) => {
       el.addEventListener('input', () => { nvTimelineDirty = true; });
       el.addEventListener('change', () => { nvTimelineDirty = true; });

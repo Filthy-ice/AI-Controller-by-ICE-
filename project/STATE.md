@@ -213,3 +213,4 @@
 | [QCK-202](../quick/QCK-202/spec.md) | v0.1 | ACCEPTED | 移除蓝图校对里保留分卷字段的残留提示 |
 | [QCK-203](../quick/QCK-203/spec.md) | v0.1 | ACCEPTED | 计划事件截断修复、缺章名兜底与导入计划失败回退 |
 | [QCK-204](../quick/QCK-204/spec.md) | v0.1 | ACCEPTED | 移除章节计划内容截断并按提示控制模型精简 |
+| [QCK-205](../quick/QCK-205/spec.md) | v0.1 | ACCEPTED | 时间线卡片表格序号关联与按蓝图时间跨度生成计划时间线 |

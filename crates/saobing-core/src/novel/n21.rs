@@ -2,7 +2,7 @@
 use super::*;
 use regex::Regex;
 use serde_json::{Value, json};
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashSet};
 
 pub const TIMELINE_FILE: &str = "时间线.json";
 
@@ -1186,6 +1186,273 @@ pub fn novel_timeline_plan_sync_from(name: &str, from_no: i64) -> (bool, String)
     novel_timeline_plan_sync_scope(name, None, Some(from_no.max(1)))
 }
 
+fn parse_plan_anchor_lines(text: &str, allowed: &HashSet<i64>) -> BTreeMap<i64, i64> {
+    let num_re = Regex::new(r"-?\d+").unwrap();
+    let mut out = BTreeMap::new();
+    for raw in text.lines() {
+        let ln = raw.trim().trim_start_matches('`').trim();
+        if ln.is_empty() {
+            continue;
+        }
+        let parts: Vec<&str> = ln
+            .split(|c| c == '｜' || c == '|')
+            .map(|x| x.trim())
+            .collect();
+        let mut ch = 0i64;
+        let mut day: Option<i64> = None;
+        for part in &parts {
+            let Some((k, v)) = split_label(part) else {
+                continue;
+            };
+            match k.as_str() {
+                "章" | "章节" | "第几章" => {
+                    ch = num_re
+                        .find(&v)
+                        .and_then(|m| m.as_str().parse::<i64>().ok())
+                        .unwrap_or(0);
+                }
+                "故事日" | "日" | "天" | "第几天" => day = parse_day(&v),
+                _ => {}
+            }
+        }
+        if ch <= 0 || !allowed.contains(&ch) {
+            continue;
+        }
+        if let Some(d) = day {
+            if d >= 1 {
+                out.insert(ch, d);
+            }
+        }
+    }
+    out
+}
+
+fn validate_plan_anchors(
+    anchors: &BTreeMap<i64, i64>,
+    chapters: &[i64],
+    base_day: i64,
+    next_day: Option<i64>,
+) -> Result<(), String> {
+    let mut prev = base_day;
+    for ch in chapters {
+        let Some(&d) = anchors.get(ch) else {
+            return Err(format!("锚点表缺少第{}章", ch));
+        };
+        if d < base_day {
+            return Err(format!(
+                "第{}章锚点第{}天早于当前/上一节点第{}天",
+                ch, d, base_day
+            ));
+        }
+        if d < prev {
+            return Err(format!(
+                "锚点倒退：第{}章锚点第{}天早于上一章锚点第{}天",
+                ch, d, prev
+            ));
+        }
+        if let Some(nd) = next_day {
+            if d > nd {
+                return Err(format!(
+                    "第{}章锚点第{}天越过了后续已排计划的上限第{}天",
+                    ch, d, nd
+                ));
+            }
+        }
+        prev = d;
+    }
+    Ok(())
+}
+
+fn plan_timeline_anchors(
+    name: &str,
+    pending_lines: &[(i64, String)],
+    base_day: i64,
+    base_time: &str,
+    base_tail: &str,
+    next_day: Option<i64>,
+    tail_to_end: bool,
+) -> BTreeMap<i64, i64> {
+    if pending_lines.is_empty() || cur_port() == 0 {
+        return BTreeMap::new();
+    }
+    let chapters: Vec<i64> = pending_lines.iter().map(|(no, _)| *no).collect();
+    let allowed: HashSet<i64> = chapters.iter().copied().collect();
+    let bp = novel_blueprint_block(name);
+    let plan_txt = pending_lines
+        .iter()
+        .map(|(_, line)| line.trim().to_string())
+        .collect::<Vec<_>>()
+        .join("\n");
+    let time_part = if base_time.trim().is_empty() {
+        String::new()
+    } else {
+        format!(" {}", base_time.trim())
+    };
+    let next_rule = match next_day {
+        Some(nd) => format!(
+            "5. 本批之后已有已排计划节点在第{}天，本批所有锚点必须不大于第{}天。\n",
+            nd, nd
+        ),
+        None => String::new(),
+    };
+    let end_rule = if tail_to_end {
+        "2. **必须严格服从续写蓝图的总时间跨度、人物成长起止年龄和各关键阶段时间**：先把蓝图里的时间跨度/年龄差换算成天数（1年=365天、1月=30天、1周=7天），再把关键阶段和结局时间落到对应的章节位置；最后一章必须达到蓝图结局对应的故事日/人物年龄，不得把蓝图写的多年跨度压缩成几年或几个月，也不得无依据拖到远超蓝图跨度。\n"
+    } else {
+        "2. **必须严格服从续写蓝图的时间跨度、人物成长起止年龄和各关键阶段时间**：先把蓝图里的时间跨度/年龄差换算成天数（1年=365天、1月=30天、1周=7天），按蓝图阶段位置给本批章节排时间；本批不是全书最后一批，不能把蓝图结局时间提前压进本批，也不能把本阶段压缩成几天。\n"
+    };
+    let anchor_rule = if tail_to_end {
+        "6. 每章输出一行，固定格式：章=数字｜故事日=第X天｜时间依据=简述来自蓝图的哪个时间跨度/阶段/年龄或计划衔接；只输出锚点行，不要解释、不要正文、不要代码块。必须覆盖下面每一章，一章不漏。\n"
+    } else {
+        "6. 每章输出一行，固定格式：章=数字｜故事日=第X天｜时间依据=简述来自蓝图的哪个时间跨度/阶段/年龄或计划衔接；只输出锚点行，不要解释、不要正文、不要代码块。必须覆盖下面每一章，一章不漏，并给后续章节留出蓝图后续阶段的时间。\n"
+    };
+    let q = format!(
+        "你是《{name}》的计划时间线锚点规划员。请依据【续写蓝图（作者已确认，硬约束）】【已有时间线末端】和【未写章节计划】，为每一章指定该章第一场的绝对故事日（第X天）。\n\
+规则：\n\
+1. 起始锚点不得早于当前已发生时间第{base_day}天{time_part}；之后各章按时间顺序不得倒退，章与章之间可按剧情同日、次日或按需跳跃。\n\
+{end_rule}\
+3. 如果蓝图没有明确写时间跨度，就按章节计划的事件连续性、人物年龄变化和阶段推进合理推断，不能每章都停在同一两天，也不能无依据大跳。\n\
+4. 章节计划里的具体事件/地点/人物必须保留；这里只排时间锚点，不改章节计划内容。\n\
+{next_rule}\
+{anchor_rule}\
+\n{bp}\
+【已有时间线末端】\n第{base_day}天 {base_time}｜{base_tail}\n\n\
+【未写章节计划】\n{plan_txt}\n"
+    );
+    let sys = "你是小说时间线锚点规划员，只输出指定格式的锚点行，不写正文，不解释。";
+    let mut best: Option<BTreeMap<i64, i64>> = None;
+    let mut last_err = String::new();
+    for attempt in 0..3 {
+        let q2 = if attempt == 0 {
+            q.clone()
+        } else {
+            format!(
+                "{}\n\n【上一次输出不合格】{}\n请严格按「章=｜故事日=第X天｜时间依据=…」为每一章输出一行，覆盖全部章节。",
+                q, last_err
+            )
+        };
+        let r = match chat_auto(&q2, sys, 4096, 0.15) {
+            Ok(r) => r,
+            Err(e) => {
+                last_err = format!("调用失败：{}", e);
+                continue;
+            }
+        };
+        if r.think_only {
+            last_err = "只输出了思考块，没有锚点行".to_string();
+            continue;
+        }
+        if r.finish == "length" {
+            last_err = "锚点输出到上限被截断".to_string();
+            continue;
+        }
+        let text = r.text.trim().to_string();
+        if text.is_empty() {
+            last_err = "输出为空".to_string();
+            continue;
+        }
+        let parsed = parse_plan_anchor_lines(&text, &allowed);
+        if let Err(e) = validate_plan_anchors(&parsed, &chapters, base_day, next_day) {
+            last_err = e;
+            continue;
+        }
+        best = Some(parsed);
+        break;
+    }
+    let Some(mut anchors) = best else {
+        return BTreeMap::new();
+    };
+    // 独立审查：检查是否真的覆盖蓝图总时间跨度/阶段/年龄，避免把多年压缩成几年。
+    let anchor_text = anchors
+        .iter()
+        .map(|(ch, d)| format!("章={}｜故事日=第{}天", ch, d))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let audit_q = format!(
+        "你是《{name}》的时间线锚点审查员。请对照【续写蓝图（硬约束）】核对下面的【章节故事日锚点表】，检查：①蓝图写的总时间跨度和结局时间/人物最终年龄是否在最后一章达到（若本批不是全书最后一批，则检查本批是否落在蓝图对应阶段时间位置，且没有提前压进结局）；②蓝图每个关键阶段/人物成长时间是否落在对应章节；③有没有把多年跨度压缩到更短、阶段时间错位、年龄倒退或章节停滞；④锚点是否从第{base_day}天起且不倒退、不超过后续已排上限。\n\
+有问题就输出修正后的完整锚点表；没问题就原样输出完整锚点表。只输出锚点行，格式：章=数字｜故事日=第X天｜时间依据=……，不要解释、不要正文。\n\n\
+{bp}\
+【已有时间线末端】\n第{base_day}天 {base_time}｜{base_tail}\n\n\
+【章节故事日锚点表】\n{anchor_text}\n\n\
+【未写章节计划（用于核对阶段对应）】\n{plan_txt}\n"
+    );
+    last_err.clear();
+    for attempt in 0..2 {
+        let q2 = if attempt == 0 {
+            audit_q.clone()
+        } else {
+            format!(
+                "{}\n\n【上一次输出不合格】{}\n请输出覆盖全部章节的完整锚点表。",
+                audit_q, last_err
+            )
+        };
+        let Ok(r) = chat_auto(&q2, sys, 4096, 0.1) else {
+            break;
+        };
+        if r.think_only {
+            last_err = "只输出了思考块".to_string();
+            continue;
+        }
+        if r.finish == "length" {
+            last_err = "锚点审查输出到上限被截断".to_string();
+            continue;
+        }
+        let parsed = parse_plan_anchor_lines(r.text.trim(), &allowed);
+        match validate_plan_anchors(&parsed, &chapters, base_day, next_day) {
+            Ok(()) => {
+                anchors = parsed;
+                break;
+            }
+            Err(e) => last_err = e,
+        }
+    }
+    anchors
+}
+
+fn validate_plan_nodes_with_anchors(
+    nodes: &[Value],
+    base_day: i64,
+    chapters: &[i64],
+    anchors: &BTreeMap<i64, i64>,
+    all_anchors: &BTreeMap<i64, i64>,
+    next_day: Option<i64>,
+) -> Result<(), String> {
+    validate_plan_nodes(nodes, base_day, chapters)?;
+    for ch in chapters {
+        let days: Vec<i64> = nodes
+            .iter()
+            .filter(|n| v_i64(n.get("chapter")) == *ch)
+            .map(|n| v_i64(n.get("day")))
+            .collect();
+        let Some(&first) = days.first() else {
+            continue;
+        };
+        if let Some(&target) = anchors.get(ch) {
+            if first != target {
+                return Err(format!(
+                    "第{}章第一场故事日必须严格等于锚点第{}天，现在写成了第{}天；请按【本批故事日锚点】排时间，不得自行压缩/推后/提前",
+                    ch, target, first
+                ));
+            }
+        }
+        if let Some(&last) = days.last() {
+            let next_anchor = all_anchors
+                .range((*ch + 1)..)
+                .next()
+                .map(|(_, d)| *d)
+                .or(next_day);
+            if let Some(nd) = next_anchor {
+                if last > nd {
+                    return Err(format!(
+                        "第{}章最后一个节点写成第{}天，越过了下一章已排时间第{}天；同一章内可同日或顺延但不得越过下一章锚点",
+                        ch, last, nd
+                    ));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 fn novel_timeline_plan_sync_scope(
     name: &str,
     only: Option<i64>,
@@ -1294,6 +1561,56 @@ fn novel_timeline_plan_sync_scope(
             );
         }
     }
+    let anchor_base_day = last_day;
+    let base_time = base_tl["current"]
+        .get("time")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_string();
+    let mut anchor_tail = last_tail.clone();
+    if anchor_tail.is_empty() {
+        let recent: Vec<String> = base_tl["events"]
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter(|e| {
+                        matches!(
+                            e.get("status").and_then(Value::as_str).unwrap_or("actual"),
+                            "actual" | "jump"
+                        )
+                    })
+                    .rev()
+                    .take(8)
+                    .collect::<Vec<_>>()
+                    .into_iter()
+                    .rev()
+                    .map(ev_line)
+                    .collect()
+            })
+            .unwrap_or_default();
+        anchor_tail = recent.join("\n");
+    }
+    if anchor_tail.is_empty() {
+        anchor_tail = "（暂无已发生节点）".to_string();
+    }
+    let max_pending = pending.last().map(|(n, _)| *n).unwrap_or(0);
+    let next_day = base_tl["events"].as_array().and_then(|a| {
+        a.iter()
+            .filter(|e| v_i64(e.get("chapter")) > max_pending)
+            .filter_map(|e| e.get("day").and_then(Value::as_i64))
+            .min()
+    });
+    let plan_end_no = total.max(row_nos.iter().copied().max().unwrap_or(0));
+    let tail_to_end = pending.last().map_or(true, |(n, _)| *n >= plan_end_no);
+    let anchors = plan_timeline_anchors(
+        name,
+        &pending,
+        anchor_base_day,
+        &base_time,
+        &anchor_tail,
+        next_day,
+        tail_to_end,
+    );
     let mut order_base = base_tl["events"]
         .as_array()
         .map(|a| {
@@ -1319,19 +1636,41 @@ fn novel_timeline_plan_sync_scope(
             cur.get("time").and_then(Value::as_str).unwrap_or(""),
             cur.get("place").and_then(Value::as_str).unwrap_or("")
         );
+        let anchor_lines = batch
+            .iter()
+            .filter_map(|(no, _)| {
+                anchors
+                    .get(no)
+                    .map(|d| format!("第{}章：第一场故事日=第{}天", no, d))
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+        let anchor_block = if anchor_lines.is_empty() {
+            String::new()
+        } else {
+            format!(
+                "【本批故事日锚点（由续写蓝图总时间跨度/人物年龄/阶段统一排定，必须严格遵守）】\n{}\n\
+每章第一场故事日必须严格等于该章锚点；同章后续场次可同日或顺延，但不得超过下一章锚点；不得把多年跨度压成几天/几月，也不得提前到锚点之前。\n\n",
+                anchor_lines
+            )
+        };
+        let blueprint_block = novel_blueprint_block(name);
         let base_q = format!(
             "下面是《{name}》已发生时间线、上一批已排计划时间线和未写章节计划。请给这些未写章节生成「计划时间线」（只是计划，不写正文）。\n\
 要求：\n\
-1. 故事时间必须从【当前真实故事时间】和【上一批计划末段】往后顺排：不能倒退；同一章内按场次顺序；跨章要按计划内容合理推进（次日/几天后/同一天），**不要把所有章都卡在同一天**；\n\
+1. 故事时间必须从【当前真实故事时间】和【上一批计划末段】往后顺排：不能倒退；同一章内按场次顺序；跨章要按计划内容合理推进（次日/几天后/同一天），并按【续写蓝图】的总时间跨度、人物年龄和关键阶段分布，**不要把所有章都卡在同一天，也不要把蓝图写的多年跨度压缩成更短时间**；若给出【本批故事日锚点】，每章第一场必须严格使用该锚点，不能自行压缩/提前/推后；\n\
 2. 每章按计划的事件/场数拆成对应行，每场一行；\n\
 3. **每条一行，必须带字段名，固定这 8 段，用全角竖线「｜」分隔，不要改字段名、不要少字段、不要 JSON**：\n\
 章=数字｜场=数字｜故事日=第X天｜时段=清晨/上午/中午/下午/傍晚/夜里｜地点=……｜人物=甲、乙｜事件=这一场要发生的核心事件（不超过40字）｜状态变化=人物：旧→新（多条用分号，没有写无）\n\
 4. 场次从 1 开始；人物只写本场在场角色标准姓名（顿号分隔）；地点按计划/上下文推断且只写场所（不要把人物名/事件写进地点或人物）；\n\
 5. 本批若某章标了「尚未细化章节计划，只有全书分卷规划」：不要跳过该章，也不要编出新分卷；按该章所在分卷规划和前后计划衔接，只生成 1 条概略计划节点（场=1），事件写该章要推进的核心节点；\n\
 6. 不要解释、不要标题、不要写正文；没有计划只输出「无」。\n\n\
+{}{}\
 【当前真实故事时间】\n{cur_txt}\n\n\
 【上一批计划末段】\n{}\n\n\
 【本批未写章节计划】\n{}\n",
+            blueprint_block,
+            anchor_block,
             if last_tail.is_empty() {
                 "（无）"
             } else {
@@ -1387,7 +1726,9 @@ fn novel_timeline_plan_sync_scope(
                 last_err = e;
                 continue;
             }
-            if let Err(e) = validate_plan_nodes(&parsed, last_day, &chapters) {
+            if let Err(e) = validate_plan_nodes_with_anchors(
+                &parsed, last_day, &chapters, &anchors, &anchors, next_day,
+            ) {
                 last_err = e;
                 continue;
             }
@@ -1756,6 +2097,51 @@ mod timeline_tests {
                 .as_str()
                 .unwrap_or("")
                 .contains("时间跳转")
+        );
+    }
+
+    #[test]
+    fn 计划锚点解析与校验要求覆盖且递增() {
+        let allowed: HashSet<i64> = [3, 4, 5].into_iter().collect();
+        let txt = "章=3｜故事日=第10天｜时间依据=阶段一\n章=4｜故事日=第400天｜时间依据=阶段二\n章=5｜故事日=第800天｜时间依据=阶段三";
+        let parsed = parse_plan_anchor_lines(txt, &allowed);
+        assert_eq!(parsed.get(&3), Some(&10));
+        assert_eq!(parsed.get(&4), Some(&400));
+        assert_eq!(parsed.get(&5), Some(&800));
+        assert!(validate_plan_anchors(&parsed, &[3, 4, 5], 1, None).is_ok());
+        assert!(validate_plan_anchors(&parsed, &[3, 4, 5], 11, None).is_err());
+        assert!(validate_plan_anchors(&parsed, &[3, 4, 5], 1, Some(799)).is_err());
+        let missing = parse_plan_anchor_lines("章=3｜故事日=第10天", &allowed);
+        assert!(validate_plan_anchors(&missing, &[3, 4, 5], 1, None).is_err());
+    }
+
+    #[test]
+    fn 计划节点必须落到锚点且不越过下一章锚点() {
+        let anchors: BTreeMap<i64, i64> = [(3, 10), (4, 400)].into_iter().collect();
+        let good = vec![
+            json!({"chapter": 3, "scene": 1, "day": 10, "event": "a", "status": "planned"}),
+            json!({"chapter": 3, "scene": 2, "day": 12, "event": "b", "status": "planned"}),
+            json!({"chapter": 4, "scene": 1, "day": 400, "event": "c", "status": "planned"}),
+        ];
+        assert!(
+            validate_plan_nodes_with_anchors(&good, 1, &[3, 4], &anchors, &anchors, None).is_ok()
+        );
+        let bad_start = vec![
+            json!({"chapter": 3, "scene": 1, "day": 11, "event": "a", "status": "planned"}),
+            json!({"chapter": 4, "scene": 1, "day": 400, "event": "c", "status": "planned"}),
+        ];
+        assert!(
+            validate_plan_nodes_with_anchors(&bad_start, 1, &[3, 4], &anchors, &anchors, None)
+                .is_err()
+        );
+        let bad_over = vec![
+            json!({"chapter": 3, "scene": 1, "day": 10, "event": "a", "status": "planned"}),
+            json!({"chapter": 3, "scene": 2, "day": 401, "event": "b", "status": "planned"}),
+            json!({"chapter": 4, "scene": 1, "day": 400, "event": "c", "status": "planned"}),
+        ];
+        assert!(
+            validate_plan_nodes_with_anchors(&bad_over, 1, &[3, 4], &anchors, &anchors, None)
+                .is_err()
         );
     }
 
