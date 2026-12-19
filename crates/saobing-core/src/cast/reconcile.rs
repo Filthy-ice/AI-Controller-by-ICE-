@@ -18,11 +18,7 @@ pub fn novel_cast_cleanup(
     let card_txt = novel::read(&novel::book_dir(novel_root, name).join("人物状态.md"));
     let _ = &book_text;
     let mut msgs: Vec<String> = Vec::new();
-    let (cm, c2) = fill_card_relations(&cast, &card_txt, port, model);
-    cast = c2;
-    if !cm.is_empty() {
-        msgs.push(cm);
-    }
+    // 先补全人物性别/年龄/身份，再用完整人物表跑状态卡关系补全。
     cast = fill_sex_from_card(&cast, &card_txt);
     let (pm, c3) = fill_profile_from_card(&cast, &card_txt);
     cast = c3;
@@ -33,6 +29,11 @@ pub fn novel_cast_cleanup(
     cast = c4;
     if !kg.is_empty() {
         msgs.push(kg.join("；"));
+    }
+    let (cm, c2) = fill_card_relations(&cast, &card_txt, port, model);
+    cast = c2;
+    if !cm.is_empty() {
+        msgs.push(cm);
     }
     let mut ef = arr(&cast, "edges").to_vec();
     let fa = fix_aa_dir(&mut ef, &cast);

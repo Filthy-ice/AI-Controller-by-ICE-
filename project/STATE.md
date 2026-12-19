@@ -193,3 +193,4 @@
 | [QCK-182](../quick/QCK-182/spec.md) | v0.1 | ACCEPTED | 计划人物年龄一致性与分卷提示修正 |
 | [QCK-183](../quick/QCK-183/spec.md) | v0.1 | ACCEPTED | 人物表关系性别与方向一致校验 |
 | [QCK-184](../quick/QCK-184/spec.md) | v0.1 | ACCEPTED | 人物表先补档案再重跑关系 |
+| [QCK-185](../quick/QCK-185/spec.md) | v0.1 | ACCEPTED | 关系链路全分支读取注入与清理顺序兜底 |

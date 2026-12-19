@@ -1561,20 +1561,47 @@ pub fn cast_prompt_block(
         }
         plines.push(seg);
     }
+    let mut sex_map: HashMap<String, String> = HashMap::new();
+    for p in &people {
+        let sx = s(p, "sex").trim().to_string();
+        if sx == "男" || sx == "女" {
+            let nm = s(p, "name");
+            if !nm.is_empty() {
+                sex_map.insert(nm.clone(), sx.clone());
+            }
+            for al in str_arr(p, "aliases") {
+                if !al.is_empty() {
+                    sex_map.entry(al).or_insert_with(|| sx.clone());
+                }
+            }
+        }
+    }
     let mut elines: Vec<String> = Vec::new();
     for e in all_edges(cast) {
-        if chosen.contains(&s(&e, "a")) && chosen.contains(&s(&e, "b")) {
+        let ea = s(&e, "a");
+        let eb = s(&e, "b");
+        let ar = s(&e, "ar");
+        let br = s(&e, "br");
+        if chosen.contains(&ea)
+            && chosen.contains(&eb)
+            && super::card_relations::relation_gender_ok(
+                &ea,
+                &eb,
+                &ar,
+                &br,
+                &s(&e, "rel"),
+                &sex_map,
+            )
+        {
             let aa = str_arr(&e, "aa");
             let ba = str_arr(&e, "ba");
             let mut cn = String::new();
             if !aa.is_empty() {
-                cn += &format!("；{} 称 {}「{}」", s(&e, "a"), s(&e, "b"), aa.join("」「"));
+                cn += &format!("；{} 称 {}「{}」", ea, eb, aa.join("」「"));
             }
             if !ba.is_empty() {
-                cn += &format!("；{} 称 {}「{}」", s(&e, "b"), s(&e, "a"), ba.join("」「"));
+                cn += &format!("；{} 称 {}「{}」", eb, ea, ba.join("」「"));
             }
-            let ar = s(&e, "ar");
-            let br = s(&e, "br");
             elines.push(format!(
                 "- {} 是 {} 的{}；{} 是 {} 的{}{}{}",
                 s(&e, "a"),
@@ -1656,6 +1683,7 @@ pub fn novel_cast_block(
         );
     };
     fill_sex(&mut cast, state);
+    cast = sanitize_relation_gender(&cast).1;
     cast_prompt_block(&cast, note, plan, state, prev, old, 10, 14)
 }
 

@@ -29,7 +29,6 @@ pub(crate) fn rel_expected_sexes(rel: &str) -> Option<(&'static str, &'static st
         "姐妹" => ("女", "女"),
         "兄妹" => ("男", "女"),
         "姐弟" => ("女", "男"),
-        "婆媳" => ("女", "女"),
         "夫妻" | "夫妇" => return None,
         _ => return None,
     })

@@ -1,0 +1,35 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "人物表读取与提示注入关系兜底过滤",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/book.rs",
+        "crates/saobing-core/src/cast/prompt_graph.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "清理分支顺序与关系词约束修正",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/reconcile.rs",
+        "crates/saobing-core/src/cast.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-185",
+    "version": "v0.1",
+    "spec_hash": "3f5d6a78ab0f47d1c7bd7398663bb4cc4447325a899b26aa7412906e75df9cc0"
+  }
+}

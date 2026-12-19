@@ -99,6 +99,7 @@ pub fn novel_cast_load(
     if let Some(c) = cast.as_mut() {
         let d = novel::book_dir(novel_root, name);
         fill_sex(c, &novel::read(&d.join("人物状态.md")));
+        *c = sanitize_relation_gender(c).1;
     }
     (Some(a), cast)
 }

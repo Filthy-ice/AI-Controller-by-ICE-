@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "id": "QCK-185",
+  "title": "关系链路全分支读取注入与清理顺序兜底",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-19T11:48:06+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-19T11:48:14+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-19T11:48:14+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-19T11:48:15+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "3f5d6a78ab0f47d1c7bd7398663bb4cc4447325a899b26aa7412906e75df9cc0",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 关系链路全分支兜底",
+        "at": "2026-12-19T11:48:15+00:00",
+        "snapshot": "approvals/v0.1-3f5d6a78ab0f47d1c7bd7398663bb4cc4447325a899b26aa7412906e75df9cc0.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-19T11:48:15+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-185",
+        "version": "v0.1",
+        "spec_hash": "3f5d6a78ab0f47d1c7bd7398663bb4cc4447325a899b26aa7412906e75df9cc0"
+      }
+    },
+    {
+      "at": "2026-12-19T11:48:16+00:00",
+      "action": "seal-plan",
+      "detail": "19054f98ef0fa0c7ee0b2be819e08b5110ddd7e96836e2a7e91abf3d65038d5a"
+    },
+    {
+      "at": "2026-12-19T11:48:16+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-19T11:48:16+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-19T11:48:16+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-19T11:48:19+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-19T11:48:20+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-19T11:48:21+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-19T11:48:21+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收：全分支关系兜底通过",
+        "baseline": {
+          "change": "QCK-185",
+          "version": "v0.1",
+          "spec_hash": "3f5d6a78ab0f47d1c7bd7398663bb4cc4447325a899b26aa7412906e75df9cc0"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "3f5d6a78ab0f47d1c7bd7398663bb4cc4447325a899b26aa7412906e75df9cc0",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 关系链路全分支兜底",
+    "at": "2026-12-19T11:48:15+00:00",
+    "snapshot": "approvals/v0.1-3f5d6a78ab0f47d1c7bd7398663bb4cc4447325a899b26aa7412906e75df9cc0.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "19054f98ef0fa0c7ee0b2be819e08b5110ddd7e96836e2a7e91abf3d65038d5a",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-19T11:48:21+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收：全分支关系兜底通过",
+    "baseline": {
+      "change": "QCK-185",
+      "version": "v0.1",
+      "spec_hash": "3f5d6a78ab0f47d1c7bd7398663bb4cc4447325a899b26aa7412906e75df9cc0"
+    }
+  }
+}
