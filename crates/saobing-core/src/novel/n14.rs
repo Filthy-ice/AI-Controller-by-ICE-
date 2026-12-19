@@ -1397,6 +1397,16 @@ fn write_chapter_impl(
                     if !revised.trim().is_empty() {
                         cur = revised;
                     }
+                    if round >= 1 {
+                        act_log(
+                            "小说工坊",
+                            &format!(
+                                "‖ 第 {} 章草稿已按最优方式再改一遍，自动确认并直接写正文",
+                                n
+                            ),
+                        );
+                        break cur;
+                    }
                     round += 1;
                     continue;
                 }
