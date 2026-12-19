@@ -817,7 +817,74 @@ function runBuiltin(key, ctx) {
         paint();
       }
     });
-    setTimeout(paint, 30);
+    setTimeout(paint, 30);  } else if (key === 'plan_idea') {
+    const root = body.querySelector('.plan-idea');
+    if (!root) return;
+    const prefix = root.dataset.prefix || '续写';
+    const volsEl = root.querySelector('#pi_vols');
+    const hidden = root.querySelector('#mf_idea');
+    const ideaTa = root.querySelector('#pi_idea');
+    const cnVol = (n) => {
+      const ds = '零一二三四五六七八九';
+      if (n <= 10) return n === 10 ? '十' : ds[n];
+      if (n < 20) return '十' + ds[n - 10];
+      if (n < 100) return ds[Math.floor(n / 10)] + '十' + (n % 10 ? ds[n % 10] : '');
+      return String(n);
+    };
+    const volName = (i) => (prefix === 'create' ? '新书' : '续写') + '第' + cnVol(i + 1) + '卷';
+    const readHidden = () => {
+      if (!hidden) return;
+      const mode = ((root.querySelector('input[name="pi_mode"]:checked') || {}).value) || 'text';
+      if (mode === 'text') {
+        hidden.value = ((ideaTa && ideaTa.value) || '').trim();
+        return;
+      }
+      const lines = [...root.querySelectorAll('.pi-vol')].map((row, i) => {
+        const a = ((row.querySelector('.pi-start') || {}).value || '').trim();
+        const b = ((row.querySelector('.pi-end') || {}).value || '').trim();
+        const c = ((row.querySelector('.pi-content') || {}).value || '').trim();
+        if (!a && !b && !c) return '';
+        const range = a && b ? `（第${a}-${b}章）` : '';
+        return `${volName(i)}${range}：${c}`;
+      }).filter(Boolean);
+      hidden.value = lines.join('\n');
+    };
+    const relabel = () => {
+      root.querySelectorAll('.pi-vol').forEach((row, i) => {
+        const lab = row.querySelector('.pi-vol-label');
+        if (lab) lab.textContent = volName(i);
+      });
+      readHidden();
+    };
+    const addRow = () => {
+      if (!volsEl) return;
+      const row = document.createElement('div');
+      row.className = 'pi-vol';
+      row.innerHTML = '<div class="pi-vol-head"><span class="pi-vol-label"></span><button type="button" class="btn-ghost pi-del">删除此卷</button></div>'
+        + '<div class="pi-vol-fields"><input class="pi-start" type="number" min="1" placeholder="起始章"><span>—</span>'
+        + '<input class="pi-end" type="number" min="1" placeholder="结束章"><textarea class="pi-content" rows="2" placeholder="这一卷要写什么（剧情、人物、阶段、结局）"></textarea></div>';
+      volsEl.appendChild(row);
+      row.querySelector('.pi-del').addEventListener('click', () => {
+        if (volsEl.children.length > 1) row.remove();
+        else row.querySelectorAll('input,textarea').forEach((x) => { x.value = ''; });
+        relabel();
+      });
+      row.querySelectorAll('input,textarea').forEach((el) => el.addEventListener('input', readHidden));
+      relabel();
+    };
+    addRow();
+    const addBtn = root.querySelector('#pi_add');
+    if (addBtn) addBtn.addEventListener('click', addRow);
+    root.querySelectorAll('input[name="pi_mode"]').forEach((r) => r.addEventListener('change', () => {
+      const mode = ((root.querySelector('input[name="pi_mode"]:checked') || {}).value) || 'text';
+      root.querySelectorAll('.pi-pane').forEach((pane) => pane.classList.toggle('hidden', pane.dataset.pane !== mode));
+      readHidden();
+    }));
+    if (ideaTa) ideaTa.addEventListener('input', readHidden);
+    body.addEventListener('input', readHidden);
+    body.addEventListener('change', readHidden);
+    readHidden();
+
   }
 }
 

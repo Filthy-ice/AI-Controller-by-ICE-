@@ -9,6 +9,117 @@ pub struct PlanVol {
     pub content: String,
 }
 
+/// 用模型把作者的自由文本/按卷行整理成带起止章的分卷划分；只在文本包含“卷”时才调用。
+pub fn normalize_author_volumes_by_model(
+    text: &str,
+    total: u64,
+    floor_no: u64,
+) -> Option<Vec<PlanVol>> {
+    let text = text.trim();
+    if text.is_empty() || total == 0 || floor_no >= total || !text.contains('卷') || cur_port() == 0
+    {
+        return None;
+    }
+    let start = floor_no + 1;
+    let q = format!(
+        "你是小说续写计划的分卷解析员。请从【作者续写规划/想法】中解析并整理出分卷划分，只输出 JSON，第一个字符就得是 {{。\n\
+规则：\n\
+1. 作者已写明的卷数、卷号、卷名、章号范围和每卷内容必须原样保留，不得增删改卷数或改范围；\n\
+2. 作者写了每卷内容但没写章号范围时，按作者卷顺序和续写范围第{}到第{}章合理分配连续、不重叠、不断档的起止章，并完整覆盖第{}到第{}章；\n\
+3. 作者只写了零散想法、没有明确分卷时，按内容的自然阶段整理为分卷并完整覆盖第{}到第{}章；\n\
+4. 每卷内容保留作者原意和原话要点，不要编造成别的剧情；\n\
+5. 只输出 JSON：{{\"卷\":[{{\"起\":{}, \"止\":{}, \"内容\":\"\"}}]}}；不要解释，JSON 外不要有任何字。\n\n\
+【作者续写规划/想法】\n{}",
+        start, total, start, total, start, total, start, total, text
+    );
+    let sys = "你是小说续写计划的分卷解析员。只输出分卷 JSON，不写解释、不写正文。";
+    let mut last_err = String::new();
+    for _ in 0..2 {
+        let r = match chat_semantic_auto(&q, sys, MAX_OUT, 0.1) {
+            Ok(r) => r,
+            Err(e) => {
+                last_err = format!("调用失败：{e}");
+                continue;
+            }
+        };
+        if r.think_only || r.text.trim().is_empty() {
+            last_err = format!("模型没吐出内容（finish={}）", r.finish);
+            continue;
+        }
+        let t = r.text.trim();
+        let Some(i) = t.find('{') else {
+            last_err = "模型没按 JSON 返回".to_string();
+            continue;
+        };
+        let Some(j) = t.rfind('}') else {
+            last_err = "模型没按 JSON 返回".to_string();
+            continue;
+        };
+        let Ok(d) = serde_json::from_str::<Value>(&t[i..=j]) else {
+            last_err = "模型 JSON 解析失败".to_string();
+            continue;
+        };
+        let items = d
+            .get("卷")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        let mut vs: Vec<PlanVol> = Vec::new();
+        for it in items {
+            if !it.is_object() {
+                continue;
+            }
+            let a = it
+                .get("起")
+                .or_else(|| it.get("start"))
+                .and_then(|v| v.as_u64())
+                .unwrap_or(0);
+            let b = it
+                .get("止")
+                .or_else(|| it.get("end"))
+                .and_then(|v| v.as_u64())
+                .unwrap_or(0);
+            let content = it
+                .get("内容")
+                .or_else(|| it.get("content"))
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .trim()
+                .to_string();
+            if a == 0 || b < a || b > total {
+                continue;
+            }
+            vs.push(PlanVol {
+                start: a,
+                end: b,
+                content,
+            });
+        }
+        vs.sort_by_key(|v| (v.start, v.end));
+        let mut cur = start;
+        let mut ok = !vs.is_empty();
+        for v in &vs {
+            if v.end < start {
+                continue;
+            }
+            if v.start != cur {
+                ok = false;
+                break;
+            }
+            cur = v.end.saturating_add(1);
+        }
+        if cur != total + 1 {
+            ok = false;
+        }
+        if ok {
+            return Some(vs.into_iter().filter(|v| v.end >= start).collect());
+        }
+        last_err = "分卷范围没有连续覆盖续写范围".to_string();
+    }
+    let _ = last_err;
+    None
+}
+
 /// 解析作者规划里明确写出的分卷行（如「续写第一卷（第16-25章）：…」），连同每卷内容原样保留。
 pub fn parse_author_volumes(text: &str, total: u64) -> Vec<PlanVol> {
     let re = Regex::new(
@@ -484,9 +595,17 @@ pub fn ensure_volumes_in_block(
         return Ok((block_body.to_string(), Vec::new()));
     }
     let hint = planning_hint_text(name, blueprint);
-    let explicit = parse_author_volumes(&hint, total);
+    let start = floor_no.saturating_add(1);
+    let mut explicit = parse_author_volumes(&hint, total);
+    if floor_no < total
+        && (explicit.is_empty() || volumes_covered_end(&explicit, start, total) < total)
+        && hint.contains('卷')
+    {
+        if let Some(vs) = normalize_author_volumes_by_model(&hint, total, floor_no) {
+            explicit = vs;
+        }
+    }
     if !explicit.is_empty() && floor_no < total {
-        let start = floor_no.saturating_add(1);
         if volumes_covered_end(&explicit, start, total) >= total {
             let new_block = apply_volumes_to_block(block_body, &explicit);
             return Ok((new_block, explicit));

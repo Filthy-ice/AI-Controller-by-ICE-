@@ -1211,3 +1211,20 @@ html[data-theme="light"] .ph-chip.is-present .ph-desc { color: #64748b; }
 .style-col { display: flex; flex-direction: column; min-height: 0; gap: 6px; }
 .style-col-title { font-size: 12px; color: var(--muted, #9aa); }
 .style-col textarea { flex: 1 1 auto; min-height: 360px; resize: none; font-family: inherit; line-height: 1.55; }
+
+/* 蓝图/规划双模式输入（直接写想法 / 按卷填写） */
+.plan-idea { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.pi-tabs { display: flex; gap: 8px; }
+.pi-tab { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--line, #2b3a4f); border-radius: 4px; cursor: pointer; color: var(--dim); font-size: 12px; }
+.pi-tab:has(input:checked) { border-color: var(--cyan-2, #38bdf8); color: #d4e3f7; background: rgba(56, 189, 248, 0.10); }
+.pi-tab input { margin: 0; }
+.pi-hint { font-size: 12px; color: var(--dim); margin-bottom: 8px; line-height: 1.5; }
+.pi-vol { border: 1px solid var(--line, #2b3a4f); border-radius: 4px; padding: 8px; margin-bottom: 8px; background: rgba(255,255,255,0.015); }
+.pi-vol-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 12px; }
+.pi-vol-label { color: #d4e3f7; font-weight: 600; }
+.pi-vol-fields { display: grid; grid-template-columns: 80px 18px 80px 1fr; gap: 6px; align-items: start; }
+.pi-vol-fields input, .pi-vol-fields textarea { width: 100%; }
+.pi-vol-fields textarea { min-height: 46px; resize: vertical; }
+.pi-add { align-self: flex-start; }
+html[data-theme="light"] .pi-tab:has(input:checked) { color: #0f172a; }
+html[data-theme="light"] .pi-vol-label { color: #0f172a; }

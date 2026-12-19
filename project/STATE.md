@@ -203,3 +203,4 @@
 | [QCK-192](../quick/QCK-192/spec.md) | v0.1 | ACCEPTED | 人物表界面读取兜底与第三人称谓指代规则 |
 | [QCK-193](../quick/QCK-193/spec.md) | v0.1 | ACCEPTED | 弹框窗口贴主窗口居中显示 |
 | [QCK-194](../quick/QCK-194/spec.md) | v0.1 | ACCEPTED | 强制采用作者明确分卷范围并按卷校验事件归属 |
+| [QCK-195](../quick/QCK-195/spec.md) | v0.1 | ACCEPTED | 开书写续写规划的按卷录入与自由文本卷解析 |

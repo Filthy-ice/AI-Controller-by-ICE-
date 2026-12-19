@@ -28,6 +28,18 @@ pub fn novel_create(
     if !requirements.trim().is_empty() {
         let _ = novel_requirements_save(&name, requirements);
     }
+    let _ = _novel_save_meta(
+        &name,
+        &json!({
+            "name": name,
+            "genre": genre,
+            "idea": idea,
+            "model": cur_model(),
+            "port": cur_port(),
+            "created": now_ts(),
+            "history": []
+        }),
+    );
     progress("正在生成设定卡 / 人物 / 大纲…", 0.1);
     let names_blk = names_block(None, 2, 1500, None, None);
     let genre_show = if genre.is_empty() { "不限" } else { genre };
