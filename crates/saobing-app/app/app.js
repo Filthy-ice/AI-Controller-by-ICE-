@@ -1172,7 +1172,39 @@ function setupTableResize(table) {
   });
   table.classList.add('resizable');
   table.dataset.resized = '1';
+  table._resizeCols = cols;
+  table._resizeFixed = fixedPx;
+  table._resizeMinPx = minPx;
   table.style.minWidth = '';
+}
+
+function updateTableColumnMin(table, idx, minPx) {
+  if (!table) return;
+  const ths = [...table.querySelectorAll('thead th')];
+  const th = ths[idx];
+  if (!th) return;
+  const next = String(Math.max(0, Math.ceil(minPx)));
+  if (th.dataset.min !== next) th.dataset.min = next;
+  const cols = table._resizeCols;
+  const fixedPx = table._resizeFixed;
+  const mins = table._resizeMinPx;
+  if (!cols || !fixedPx || !mins || table.dataset.resized !== '1' || fixedPx.has(idx)) return;
+  mins.set(idx, Number(next));
+  const tw = table.offsetWidth || 1;
+  const need = Math.min(100, Number(next) / tw * 100);
+  if (cols[idx].pct >= need - 0.001) return;
+  const deficit = need - cols[idx].pct;
+  const donors = [];
+  for (let k = 0; k < cols.length; k++) if (k !== idx && !fixedPx.has(k)) donors.push(k);
+  const spare = donors.reduce((a, k) => a + Math.max(0, cols[k].pct - (mins.get(k) || 0) / tw * 100), 0);
+  if (spare <= 0) return;
+  cols[idx].pct += deficit;
+  cols[idx].col.style.width = cols[idx].pct.toFixed(3) + '%';
+  for (const k of donors) {
+    const sp = Math.max(0, cols[k].pct - (mins.get(k) || 0) / tw * 100);
+    cols[k].pct -= deficit * sp / spare;
+    cols[k].col.style.width = cols[k].pct.toFixed(3) + '%';
+  }
 }
 
 function ensureTableResize() {
@@ -3686,17 +3718,9 @@ function renderTimelineTab() {
       const y = Math.floor((d - 1) / 365) + 1;
       return Math.max(m, String(y).length);
     }, 1);
-    const needMin = String(Math.max(112, Math.ceil(92 + maxYearDigits * 8)));
-    if (dayTh.dataset.min !== needMin) {
-      dayTh.dataset.min = needMin;
-      if (tlTbl.dataset.resized === '1') {
-        tlTbl.querySelectorAll('.col-resizer').forEach((x) => x.remove());
-        const oldCg = tlTbl.querySelector('colgroup');
-        if (oldCg) oldCg.remove();
-        tlTbl.classList.remove('resizable');
-        delete tlTbl.dataset.resized;
-      }
-    }
+    const needMin = Math.max(112, Math.ceil(92 + maxYearDigits * 8));
+    if (tlTbl.dataset.resized === '1') updateTableColumnMin(tlTbl, 1, needMin);
+    else dayTh.dataset.min = String(needMin);
   }
   const cur = nvTimeline.current || {};
   const last = evs.length ? evs[evs.length - 1] : null;
@@ -3736,7 +3760,13 @@ function renderTimelineTab() {
         }).join('')
       : '<tr><td colspan="11" class="empty">还没有时间线节点：写章后会自动提取，也可以点「从全书重建时间线…」</td></tr>';
     tb.querySelectorAll('input[data-tlf],input[data-tlck]').forEach((el) => {
-      el.addEventListener('input', () => { nvTimelineDirty = true; });
+      el.addEventListener('input', () => {
+        nvTimelineDirty = true;
+        if (el.dataset.tlf === 'year') {
+          const digits = String(el.value || '').replace(/\D/g, '').length || 1;
+          updateTableColumnMin($('tl-table'), 1, Math.max(112, Math.ceil(92 + digits * 8)));
+        }
+      });
       el.addEventListener('change', () => { nvTimelineDirty = true; });
     });
     tb.querySelectorAll('[data-tldel]').forEach((btn) => {
