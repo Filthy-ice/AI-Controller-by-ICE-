@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "change": "QCK-156",
+    "version": "v0.1",
+    "spec_hash": "b44e3b491d363a5a8ee40d0ad5667d8fa58f1cd68d9a8ed3833e717991dc355f"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "手改大纲计划生效与草稿改稿上下文修复",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-core/src/novel/n14.rs"
+      ]
+    }
+  ]
+}

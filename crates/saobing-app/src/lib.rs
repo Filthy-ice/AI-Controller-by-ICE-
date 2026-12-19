@@ -2122,7 +2122,10 @@ fn novel_sync(p: &Value) -> Value {
         }
         "timeline_get" => json!({"ok": true, "timeline": novel::timeline_load(name)}),
         "timeline_save" => from_pair(novel::timeline_save(name, p.get("timeline").unwrap_or(&json!({})))),
-        "plan_text_save" => from_pair(novel::novel_plan_set_text(name, p["text"].as_str().unwrap_or(""))),
+        "plan_text_save" => {
+            let r0 = novel::novel_plan_set_text(name, p["text"].as_str().unwrap_or(""));
+            from_pair(with_plan_timeline(name, r0))
+        }
         "blueprint_save" => from_pair(novel::novel_blueprint_save(name, p["text"].as_str().unwrap_or(""))),
         "plan_full_save" => {
             let total = p["total"].as_u64().unwrap_or(0);
@@ -2141,7 +2144,8 @@ fn novel_sync(p: &Value) -> Value {
                         .collect()
                 })
                 .unwrap_or_default();
-            from_pair(novel::novel_plan_full_save(name, total, ending, &vols))
+            let r0 = novel::novel_plan_full_save(name, total, ending, &vols);
+            from_pair(with_plan_timeline(name, r0))
         }
         "plan_audit" => {
             let rows = novel::novel_plan_audit(name, None);
@@ -2151,17 +2155,21 @@ fn novel_sync(p: &Value) -> Value {
             let text = p["block"].as_str().unwrap_or("");
             let d = novel::book_dir(&root, name);
             let _ = novel::novel_outline_read(name);
-            let fp = d.join("大纲.md");
-            if fp.is_file() {
-                let bak_dir = d.join("回收站/修改前/记忆卡");
-                let _ = std::fs::create_dir_all(&bak_dir);
-                let ts = novel::stamp_short();
-                let _ = std::fs::copy(&fp, bak_dir.join(format!("大纲.{ts}.md")));
+            let bak_dir = d.join("回收站/修改前/记忆卡");
+            let _ = std::fs::create_dir_all(&bak_dir);
+            let ts = novel::stamp_short();
+            for fn_ in ["大纲.md", "章节计划.md"] {
+                let fp = d.join(fn_);
+                if fp.is_file() {
+                    let stem = fn_.trim_end_matches(".md");
+                    let _ = std::fs::copy(&fp, bak_dir.join(format!("{stem}.{ts}.md")));
+                }
             }
-            match novel::write(&fp, text) {
-                Ok(_) => ok("大纲已保存"),
-                Err(e) => fail(e),
-            }
+            let r0 = match novel::novel_outline_write(name, text) {
+                Ok(_) => (true, "大纲已保存".to_string()),
+                Err(e) => (false, e),
+            };
+            from_pair(with_plan_timeline(name, r0))
         }
         "snap_list" => json!({"ok": true, "rows": novel::novel_snap_list(name)}),
         "snap_save" => {
@@ -2202,11 +2210,26 @@ fn novel_sync(p: &Value) -> Value {
                 return fail(format!("不认识的卡名：{card}"));
             }
             let d = novel::book_dir(&root, name);
+            let bak_dir = d.join("回收站/修改前/记忆卡");
+            let _ = std::fs::create_dir_all(&bak_dir);
+            let ts = novel::stamp_short();
+            if card == "大纲" {
+                let _ = novel::novel_outline_read(name);
+                for fn_ in ["大纲.md", "章节计划.md"] {
+                    let fp = d.join(fn_);
+                    if fp.is_file() {
+                        let stem = fn_.trim_end_matches(".md");
+                        let _ = std::fs::copy(&fp, bak_dir.join(format!("{stem}.{ts}.md")));
+                    }
+                }
+                let r0 = match novel::novel_outline_write(name, p["text"].as_str().unwrap_or("")) {
+                    Ok(_) => (true, "大纲已保存".to_string()),
+                    Err(e) => (false, e),
+                };
+                return from_pair(with_plan_timeline(name, r0));
+            }
             let fp = d.join(format!("{card}.md"));
             if fp.is_file() {
-                let bak_dir = d.join("回收站/修改前/记忆卡");
-                let _ = std::fs::create_dir_all(&bak_dir);
-                let ts = novel::stamp_short();
                 let _ = std::fs::copy(&fp, bak_dir.join(format!("{card}.{ts}.md")));
             }
             match novel::write(&fp, p["text"].as_str().unwrap_or("")) {
@@ -2241,7 +2264,8 @@ fn novel_sync(p: &Value) -> Value {
         },
         "plan_put_line" => {
             let no = p["no"].as_i64().unwrap_or(0);
-            from_pair(novel::novel_plan_put_line(name, no, p["line"].as_str().unwrap_or("")))
+            let r0 = novel::novel_plan_put_line(name, no, p["line"].as_str().unwrap_or(""));
+            from_pair(with_plan_timeline_one(name, no, r0))
         }
         _ => fail(format!("未知小说同步动作：{op}")),
     }
@@ -2287,6 +2311,18 @@ fn with_plan_timeline(name: &str, res: (bool, String)) -> (bool, String) {
     }
     let (_, m) = novel::novel_timeline_plan_sync(name);
     if m.is_empty() || m.contains("没有未写章节") {
+        res
+    } else {
+        (true, format!("{}\n时间线：{}", res.1, m))
+    }
+}
+
+fn with_plan_timeline_one(name: &str, no: i64, res: (bool, String)) -> (bool, String) {
+    if !res.0 || no <= 0 {
+        return res;
+    }
+    let (_, m) = novel::novel_timeline_plan_sync_one(name, no);
+    if m.is_empty() || m.contains("不需要") || m.contains("没有未写章节") {
         res
     } else {
         (true, format!("{}\n时间线：{}", res.1, m))
