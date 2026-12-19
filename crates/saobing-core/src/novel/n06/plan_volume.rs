@@ -120,6 +120,57 @@ pub fn normalize_author_volumes_by_model(
     None
 }
 
+/// 蓝图没有显式「分卷」行时，按「关键阶段」里每条的章号范围直接拆成卷（纯代码，不调模型）。
+/// 支持 第16-25章 / 第16～25章 / 第16到25章 / 第16—25章 等写法；只有范围连续覆盖续写区间时调用方才会采用。
+pub fn parse_blueprint_stage_volumes(blueprint: &str, total: u64) -> Vec<PlanVol> {
+    let lines: Vec<&str> = blueprint.lines().collect();
+    let Some(mut i) = lines
+        .iter()
+        .position(|l| l.trim_start().starts_with("关键阶段"))
+    else {
+        return Vec::new();
+    };
+    i += 1;
+    let mut blocks: Vec<Vec<String>> = Vec::new();
+    while i < lines.len() {
+        let t = lines[i].trim_start();
+        if is_blueprint_section_after_stage(t) && !stage_text_overlaps(t, 0, u64::MAX) {
+            break;
+        }
+        if t.is_empty() {
+            i += 1;
+            continue;
+        }
+        if blocks.is_empty() || is_stage_item_start(lines[i]) {
+            blocks.push(vec![lines[i].trim().to_string()]);
+        } else if let Some(last) = blocks.last_mut() {
+            last.push(lines[i].trim().to_string());
+        }
+        i += 1;
+    }
+    let re = Regex::new(r"第\s*(\d+)\s*[~～—\-–到至]\s*(\d+)\s*章").unwrap();
+    let mut out: Vec<PlanVol> = Vec::new();
+    for b in blocks {
+        let txt = b.join(" ");
+        let Some(c) = re.captures(&txt) else { continue };
+        let a: u64 = c.get(1).and_then(|m| m.as_str().parse().ok()).unwrap_or(0);
+        let bb: u64 = c.get(2).and_then(|m| m.as_str().parse().ok()).unwrap_or(0);
+        if a == 0 || bb < a || (total > 0 && bb > total) {
+            continue;
+        }
+        if out.iter().any(|v| v.start == a && v.end == bb) {
+            continue;
+        }
+        out.push(PlanVol {
+            start: a,
+            end: bb,
+            content: txt,
+        });
+    }
+    out.sort_by_key(|v| (v.start, v.end));
+    out
+}
+
 /// 解析作者规划里明确写出的分卷行（如「续写第一卷（第16-25章）：…」），连同每卷内容原样保留。
 pub fn parse_author_volumes(text: &str, total: u64) -> Vec<PlanVol> {
     let re = Regex::new(
@@ -604,6 +655,12 @@ pub fn ensure_volumes_in_block(
     let hint = planning_hint_text(name, blueprint);
     let start = floor_no.saturating_add(1);
     let mut explicit = parse_author_volumes(&hint, total);
+    if explicit.is_empty() {
+        let staged = parse_blueprint_stage_volumes(&hint, total);
+        if volumes_covered_end(&staged, start, total) >= total {
+            explicit = staged;
+        }
+    }
     if floor_no < total
         && (explicit.is_empty() || volumes_covered_end(&explicit, start, total) < total)
     {
@@ -817,6 +874,19 @@ mod tests {
         assert!(!b.contains("第21～30章"));
         let fallback = blueprint_branch_text("自由蓝图：没有阶段章号", 11, 20);
         assert_eq!(fallback, "自由蓝图：没有阶段章号");
+    }
+
+    #[test]
+    fn blueprint_stage_ranges_split_into_volumes_without_model() {
+        let bp = "续写蓝图\n关键阶段：\n1. 第16-25章/ 本卷内容A\n2. 第26-35章/ 本卷内容B\n3. 第36-41章/ 本卷内容C\n4. 第42-45章/ 本卷内容D\n建议总章数：45";
+        let vs = parse_blueprint_stage_volumes(bp, 45);
+        assert_eq!(vs.len(), 4);
+        assert_eq!((vs[0].start, vs[0].end), (16, 25));
+        assert_eq!((vs[3].start, vs[3].end), (42, 45));
+        assert_eq!(volumes_covered_end(&vs, 16, 45), 45);
+        let b = blueprint_branch_text(bp, 36, 41);
+        assert!(b.contains("第36-41章"));
+        assert!(!b.contains("第16-25章"));
     }
 
     #[test]

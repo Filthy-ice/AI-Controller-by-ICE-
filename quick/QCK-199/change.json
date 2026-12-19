@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-199",
+  "title": "蓝图关键阶段章号范围直接拆卷回退",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-19T13:20:31+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-19T13:20:31+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-19T13:20:31+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-19T13:20:33+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "658090fbcf8cc99c31fc6f8937ea2e9871f8892feb3bb7602314671956983bfb",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 蓝图关键阶段直接拆卷",
+        "at": "2026-12-19T13:20:33+00:00",
+        "snapshot": "approvals/v0.1-658090fbcf8cc99c31fc6f8937ea2e9871f8892feb3bb7602314671956983bfb.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-19T13:20:33+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-199",
+        "version": "v0.1",
+        "spec_hash": "658090fbcf8cc99c31fc6f8937ea2e9871f8892feb3bb7602314671956983bfb"
+      }
+    },
+    {
+      "at": "2026-12-19T13:20:34+00:00",
+      "action": "seal-plan",
+      "detail": "862407a4715ce9fb89744115596f4a06019b7a68342c2eae9f0425d256e18eab"
+    },
+    {
+      "at": "2026-12-19T13:20:34+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-19T13:20:34+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-19T13:20:36+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-19T13:20:37+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-19T13:20:38+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-19T13:20:38+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收：蓝图阶段范围直接拆卷通过",
+        "baseline": {
+          "change": "QCK-199",
+          "version": "v0.1",
+          "spec_hash": "658090fbcf8cc99c31fc6f8937ea2e9871f8892feb3bb7602314671956983bfb"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "658090fbcf8cc99c31fc6f8937ea2e9871f8892feb3bb7602314671956983bfb",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 蓝图关键阶段直接拆卷",
+    "at": "2026-12-19T13:20:33+00:00",
+    "snapshot": "approvals/v0.1-658090fbcf8cc99c31fc6f8937ea2e9871f8892feb3bb7602314671956983bfb.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "862407a4715ce9fb89744115596f4a06019b7a68342c2eae9f0425d256e18eab",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-19T13:20:38+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收：蓝图阶段范围直接拆卷通过",
+    "baseline": {
+      "change": "QCK-199",
+      "version": "v0.1",
+      "spec_hash": "658090fbcf8cc99c31fc6f8937ea2e9871f8892feb3bb7602314671956983bfb"
+    }
+  }
+}

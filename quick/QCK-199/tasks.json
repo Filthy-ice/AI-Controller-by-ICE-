@@ -1,0 +1,21 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "蓝图关键阶段章号范围直拆分卷",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/plan_volume.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-199",
+    "version": "v0.1",
+    "spec_hash": "658090fbcf8cc99c31fc6f8937ea2e9871f8892feb3bb7602314671956983bfb"
+  }
+}

@@ -207,3 +207,4 @@
 | [QCK-196](../quick/QCK-196/spec.md) | v0.1 | ACCEPTED | 全计划时间线年龄与重复事件复核 |
 | [QCK-197](../quick/QCK-197/spec.md) | v0.1 | ACCEPTED | 分卷只从续写蓝图拆分注入而非拆作者想法 |
 | [QCK-198](../quick/QCK-198/spec.md) | v0.1 | ACCEPTED | 导入流程结果缓存复用 |
+| [QCK-199](../quick/QCK-199/spec.md) | v0.1 | ACCEPTED | 蓝图关键阶段章号范围直接拆卷回退 |
