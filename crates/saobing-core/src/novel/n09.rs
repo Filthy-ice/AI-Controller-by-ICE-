@@ -37,19 +37,8 @@ pub const FORESHADOW_MARK: &str = "<!-- 手改版：程序只改 [已回收]/[�
 
 // ---------------------------------------------------------------- 文本小工具（按 chars 语义）
 
-fn ch_len(s: &str) -> usize {
-    s.chars().count()
-}
 
-fn first_n(s: &str, n: usize) -> String {
-    s.chars().take(n).collect()
-}
 
-fn last_n(s: &str, n: usize) -> String {
-    let c: Vec<char> = s.chars().collect();
-    let start = c.len().saturating_sub(n);
-    c[start..].iter().collect()
-}
 
 /// 旧版 `_chapter_no`：从文件名里 `re.search(r"第\s*(\d+)\s*章", …)` 取章号，取不到给 0。
 fn _chapter_no(path: &Path) -> i64 {
@@ -62,16 +51,6 @@ fn _chapter_no(path: &Path) -> i64 {
 }
 
 /// Python 真值判断（None／False／0／""／[]／{} 为假）。
-fn py_truthy(v: &Value) -> bool {
-    match v {
-        Value::Null => false,
-        Value::Bool(b) => *b,
-        Value::Number(n) => n.as_f64().map(|x| x != 0.0).unwrap_or(true),
-        Value::String(s) => !s.is_empty(),
-        Value::Array(a) => !a.is_empty(),
-        Value::Object(o) => !o.is_empty(),
-    }
-}
 
 /// 旧版 `int(v or 0)`：数字／数字字符串也算，其它给 0。
 fn py_int(v: Option<&Value>) -> i64 {

@@ -42,23 +42,9 @@ pub const NOVEL_LEDGER_NAME_CHARS: usize = 28;
 
 // ---------------------------------------------------------------- 文本小工具（按 chars 语义）
 
-fn ch_len(s: &str) -> usize {
-    s.chars().count()
-}
 
-fn first_n(s: &str, n: usize) -> String {
-    s.chars().take(n).collect()
-}
 
-fn last_n(s: &str, n: usize) -> String {
-    let c: Vec<char> = s.chars().collect();
-    let start = c.len().saturating_sub(n);
-    c[start..].iter().collect()
-}
 
-fn file_name_of(p: &Path) -> String {
-    p.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default()
-}
 
 fn file_stem_of(p: &Path) -> String {
     p.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default()

@@ -72,10 +72,6 @@ fn cut_block(text: &str, marker: &str, ends: &[&str]) -> Option<String> {
 }
 
 /// 中文字符切片：末尾 n 个字。
-fn tail_chars(s: &str, n: usize) -> String {
-    let ch: Vec<char> = s.chars().collect();
-    ch[ch.len().saturating_sub(n)..].iter().collect()
-}
 
 /// 中文字符切片：开头 n 个字。
 fn head_chars(s: &str, n: usize) -> String {

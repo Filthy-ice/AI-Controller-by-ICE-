@@ -27,9 +27,6 @@ const NOVEL_REQ_ITEM_CHARS: usize = 60;
 // ---------------------------------------------------------------- 小工具
 
 /// 取前 n 个字符（Python `s[:n]`）。
-fn tchars(s: &str, n: usize) -> String {
-    s.chars().take(n).collect()
-}
 
 /// 旧版 `nw = lambda s: len(re.sub(r"\s", "", s))`：不算空白之后几个字。
 fn nw(s: &str) -> usize {
@@ -37,16 +34,6 @@ fn nw(s: &str) -> usize {
 }
 
 /// Python 真值判断。
-fn py_truthy(v: &Value) -> bool {
-    match v {
-        Value::Null => false,
-        Value::Bool(b) => *b,
-        Value::Number(n) => n.as_f64().map(|x| x != 0.0).unwrap_or(false),
-        Value::String(s) => !s.is_empty(),
-        Value::Array(a) => !a.is_empty(),
-        Value::Object(o) => !o.is_empty(),
-    }
-}
 
 /// Python `str(v)` 的近似：拼进字符串时用的显示形态。
 fn disp(v: &Value) -> String {

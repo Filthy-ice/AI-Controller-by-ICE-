@@ -53,26 +53,8 @@ const NOVEL_STORYBOARD_DIR: &str = "分镜";
 
 // ---------------------------------------------------------------- 文本小工具
 
-fn py_truthy(v: &Value) -> bool {
-    match v {
-        Value::Null => false,
-        Value::Bool(b) => *b,
-        Value::Number(n) => n.as_f64().map(|x| x != 0.0).unwrap_or(true),
-        Value::String(s) => !s.is_empty(),
-        Value::Array(a) => !a.is_empty(),
-        Value::Object(o) => !o.is_empty(),
-    }
-}
 
-fn take_chars(s: &str, n: usize) -> String {
-    s.chars().take(n).collect()
-}
 
-fn tail_chars(s: &str, n: usize) -> String {
-    let v: Vec<char> = s.chars().collect();
-    let start = v.len().saturating_sub(n);
-    v[start..].iter().collect()
-}
 
 fn strip_md(s: &str) -> String {
     let v: Vec<char> = s.chars().collect();
@@ -83,11 +65,6 @@ fn strip_md(s: &str) -> String {
     }
 }
 
-fn basename(p: &Path) -> String {
-    p.file_name()
-        .map(|s| s.to_string_lossy().into_owned())
-        .unwrap_or_default()
-}
 
 fn bak_path(p: &Path) -> PathBuf {
     PathBuf::from(format!("{}.bak", p.to_string_lossy()))
@@ -138,12 +115,6 @@ fn move_path(src: &Path, dst: &Path) -> std::io::Result<()> {
     }
 }
 
-fn relpath(p: &Path, base: &Path) -> String {
-    match p.strip_prefix(base) {
-        Ok(r) => r.to_string_lossy().into_owned(),
-        Err(_) => p.to_string_lossy().into_owned(),
-    }
-}
 
 /// 旧版 `glob.glob(os.path.join(dir, "*.md"))` 排序后的结果。
 fn list_md(dir: &Path) -> Vec<PathBuf> {

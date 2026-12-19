@@ -67,13 +67,7 @@ fn cut_re() -> &'static Regex {
 
 // ---------------------------------------------------------------- 文本小工具
 
-fn ch_len(s: &str) -> usize {
-    s.chars().count()
-}
 
-fn take_chars(s: &str, n: usize) -> String {
-    s.chars().take(n).collect()
-}
 
 fn chars_head(a: &str, n: usize) -> String {
     a.chars().take(n).collect()
@@ -87,50 +81,12 @@ fn chars_tail(a: &str, n: usize) -> String {
     a.chars().skip(total - n).collect()
 }
 
-fn tail_chars(s: &str, n: usize) -> String {
-    chars_tail(s, n)
-}
 
-fn no_ws_len(s: &str) -> usize {
-    s.chars().filter(|c| !c.is_whitespace()).count()
-}
 
-fn squash_ws(s: &str) -> String {
-    s.split_whitespace().collect::<Vec<_>>().join(" ")
-}
 
-fn jstr(v: Option<&Value>) -> String {
-    match v {
-        None | Some(Value::Null) => String::new(),
-        Some(Value::String(s)) => s.clone(),
-        Some(Value::Bool(false)) => String::new(),
-        Some(Value::Number(n)) => n.to_string(),
-        Some(other) => other.to_string(),
-    }
-}
 
-fn to_i64_val(v: &Value) -> i64 {
-    if let Some(x) = v.as_i64() {
-        x
-    } else if let Some(x) = v.as_u64() {
-        x as i64
-    } else if let Some(x) = v.as_f64() {
-        x as i64
-    } else if let Some(s) = v.as_str() {
-        s.trim().parse::<f64>().map(|f| f as i64).unwrap_or(0)
-    } else {
-        0
-    }
-}
 
 /// 字节位置 → 字符下标。
-fn ch_pos(s: &str, byte: usize) -> usize {
-    let mut b = byte.min(s.len());
-    while b > 0 && !s.is_char_boundary(b) {
-        b -= 1;
-    }
-    s[..b].chars().count()
-}
 
 /// 字符下标 → 字节位置（越界给结尾）。
 fn byte_at_ch(s: &str, ci: usize) -> usize {

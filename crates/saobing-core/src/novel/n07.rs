@@ -33,19 +33,8 @@ pub const NOVEL_MATERIAL_FEED_MAX: usize = 60000;
 
 // ---------------------------------------------------------------- 文本小工具
 
-fn ch_len(s: &str) -> usize {
-    s.chars().count()
-}
 
-fn first_n(s: &str, n: usize) -> String {
-    s.chars().take(n).collect()
-}
 
-fn last_n(s: &str, n: usize) -> String {
-    let c: Vec<char> = s.chars().collect();
-    let start = c.len().saturating_sub(n);
-    c[start..].iter().collect()
-}
 
 /// 旧版 `re.split(r"(?<=[…])", s)`：在每个分隔字之后断开、分隔字留在前一段。
 fn split_after_chars(s: &str, delims: &str) -> Vec<String> {
@@ -141,9 +130,6 @@ fn sha1_hex8(data: &[u8]) -> String {
     sha1(data).iter().take(4).map(|b| format!("{:02x}", b)).collect()
 }
 
-fn file_name_of(p: &Path) -> String {
-    p.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default()
-}
 
 // ---------------------------------------------------------------- 7424
 

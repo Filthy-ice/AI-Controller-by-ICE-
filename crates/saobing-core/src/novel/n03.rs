@@ -10,13 +10,7 @@ use std::path::{Path, PathBuf};
 /// 界面那张计划表最多列这么多行，再多就是刷屏（旧版 5009 行）
 pub const NOVEL_PLAN_ROWS_MAX: usize = 400;
 
-fn take_chars(s: &str, n: usize) -> String {
-    s.chars().take(n).collect()
-}
 
-fn vstr(v: &Value) -> String {
-    v.as_str().unwrap_or("").to_string()
-}
 
 fn vstrs(v: &Value) -> Vec<String> {
     v.as_array()

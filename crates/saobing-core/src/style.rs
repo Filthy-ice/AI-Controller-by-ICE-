@@ -3211,8 +3211,6 @@ pub fn backfill_calls(
     let limit = limit.max(1);
     let n_try = todo.len().min(limit);
     progress(&format!("补称呼：要补 {} 条关系（一次最多试 {} 条）…", todo.len(), n_try), 0.02);
-    let sent_re = regex::Regex::new(r"(?<=[。！？!?…])").ok();
-    let _ = sent_re;
     let mut sents: Vec<String> = Vec::new();
     for part in split_sentences_keep(&text) {
         let sn = part.trim().to_string();

@@ -22,13 +22,7 @@ const NOVEL_STORYBOARD_TEXT_TAG: &str = "【拆已有章节的场景表】";
 
 // ---------------------------------------------------------------- 小工具
 
-fn ch_len(s: &str) -> usize {
-    s.chars().count()
-}
 
-fn first_n(s: &str, n: usize) -> String {
-    s.chars().take(n).collect()
-}
 
 fn tail_n(s: &str, n: usize) -> String {
     let c: Vec<char> = s.chars().collect();
@@ -41,13 +35,7 @@ fn ws_re() -> &'static Regex {
     RE.get_or_init(|| Regex::new(r"\s").unwrap())
 }
 
-fn nws(s: &str) -> usize {
-    ws_re().replace_all(s, "").chars().count()
-}
 
-fn vstr(v: &Value) -> String {
-    v.as_str().unwrap_or("").to_string()
-}
 
 fn vi(v: &Value) -> i64 {
     v.as_i64()
@@ -199,18 +187,7 @@ fn sha1_hex8(data: &[u8]) -> String {
     d.iter().take(4).map(|b| format!("{:02x}", b)).collect::<String>()
 }
 
-fn relpath(p: &Path, base: &Path) -> String {
-    match p.strip_prefix(base) {
-        Ok(r) => r.to_string_lossy().into_owned(),
-        Err(_) => p.to_string_lossy().into_owned(),
-    }
-}
 
-fn basename(p: &Path) -> String {
-    p.file_name()
-        .map(|s| s.to_string_lossy().into_owned())
-        .unwrap_or_default()
-}
 
 fn py_truthy_str(v: Option<&Value>) -> String {
     match v {

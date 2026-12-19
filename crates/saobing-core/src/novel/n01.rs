@@ -14,16 +14,6 @@ use std::time::UNIX_EPOCH;
 // ---------------------------------------------------------------- 小工具
 
 /// Python 真值判断（None／False／0／""／[]／{} 为假）。
-fn py_truthy(v: &Value) -> bool {
-    match v {
-        Value::Null => false,
-        Value::Bool(b) => *b,
-        Value::Number(n) => n.as_f64().map(|x| x != 0.0).unwrap_or(true),
-        Value::String(s) => !s.is_empty(),
-        Value::Array(a) => !a.is_empty(),
-        Value::Object(o) => !o.is_empty(),
-    }
-}
 
 /// 旧版 `"%s: %s" % (type(exc).__name__, exc)`：把 io::Error 翻成 Python 异常名的样子。
 fn os_err(exc: &std::io::Error) -> String {

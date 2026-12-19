@@ -61,19 +61,8 @@ const SNAP_CARDS: [&str; 9] = [
 
 // ---------------------------------------------------------------- 文本小工具（按 chars 语义）
 
-fn ch_len(s: &str) -> usize {
-    s.chars().count()
-}
 
-fn first_n(s: &str, n: usize) -> String {
-    s.chars().take(n).collect()
-}
 
-fn last_n(s: &str, n: usize) -> String {
-    let c: Vec<char> = s.chars().collect();
-    let start = c.len().saturating_sub(n);
-    c[start..].iter().collect()
-}
 
 fn drop_last_n(s: &str, n: usize) -> String {
     let c: Vec<char> = s.chars().collect();

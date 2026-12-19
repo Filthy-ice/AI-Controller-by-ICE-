@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-157",
+  "title": "Rust代码整理第一阶段：公共工具去重与clippy阻断修复",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-19T07:16:51+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-19T07:16:56+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-19T07:16:56+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-19T07:16:57+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "1d10791486e3d8cd6382f270799e22f155cf3a66a2783460abfdcf55d2d5da48",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 用户要求全项目整理代码",
+        "at": "2026-12-19T07:16:57+00:00",
+        "snapshot": "approvals/v0.1-1d10791486e3d8cd6382f270799e22f155cf3a66a2783460abfdcf55d2d5da48.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-19T07:16:57+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-157",
+        "version": "v0.1",
+        "spec_hash": "1d10791486e3d8cd6382f270799e22f155cf3a66a2783460abfdcf55d2d5da48"
+      }
+    },
+    {
+      "at": "2026-12-19T07:16:58+00:00",
+      "action": "seal-plan",
+      "detail": "59ffdebf9ad41fbf5c79a7b65d29b7183ae200b91f1e7653c6fdb3e1a1d3b4a2"
+    },
+    {
+      "at": "2026-12-19T07:16:58+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-19T07:16:58+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-19T07:17:04+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-19T07:17:05+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-19T07:17:05+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-19T07:17:05+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收",
+        "baseline": {
+          "change": "QCK-157",
+          "version": "v0.1",
+          "spec_hash": "1d10791486e3d8cd6382f270799e22f155cf3a66a2783460abfdcf55d2d5da48"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "1d10791486e3d8cd6382f270799e22f155cf3a66a2783460abfdcf55d2d5da48",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 用户要求全项目整理代码",
+    "at": "2026-12-19T07:16:57+00:00",
+    "snapshot": "approvals/v0.1-1d10791486e3d8cd6382f270799e22f155cf3a66a2783460abfdcf55d2d5da48.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "59ffdebf9ad41fbf5c79a7b65d29b7183ae200b91f1e7653c6fdb3e1a1d3b4a2",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-19T07:17:05+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收",
+    "baseline": {
+      "change": "QCK-157",
+      "version": "v0.1",
+      "spec_hash": "1d10791486e3d8cd6382f270799e22f155cf3a66a2783460abfdcf55d2d5da48"
+    }
+  }
+}

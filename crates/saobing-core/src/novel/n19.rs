@@ -76,9 +76,6 @@ fn count_paras(txt: &str) -> usize {
     Regex::new(r"\n\s*\n").unwrap().split(txt).filter(|p| !p.trim().is_empty()).count()
 }
 
-fn no_ws_len(txt: &str) -> usize {
-    Regex::new(r"\s").unwrap().replace_all(txt, "").chars().count()
-}
 
 /// 旧版 `novel_reparagraph_chapter`：按作者要求重新分段（整章原样交模型，核“字没改”，不行逐段重排）。
 pub fn novel_reparagraph_chapter(

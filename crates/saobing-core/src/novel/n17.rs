@@ -24,35 +24,12 @@ const NOVEL_REQ_DONE: f64 = 0.95;
 
 // ---------------------------------------------------------------- 小工具
 
-fn tchars(s: &str, n: usize) -> String {
-    s.chars().take(n).collect()
-}
 
-fn tail_chars(s: &str, n: usize) -> String {
-    let v: Vec<char> = s.chars().collect();
-    v[v.len().saturating_sub(n)..].iter().collect()
-}
 
 /// 旧版 `nws = lambda s: len(re.sub(r"\s", "", s))`：去掉所有空白后的字数。
-fn nws(s: &str) -> usize {
-    s.chars().filter(|c| !c.is_whitespace()).count()
-}
 
-fn ch_len(s: &str) -> usize {
-    s.chars().count()
-}
 
 /// Python 真值判断（None／False／0／""／[]／{} 为假）。
-fn py_truthy(v: &Value) -> bool {
-    match v {
-        Value::Null => false,
-        Value::Bool(b) => *b,
-        Value::Number(n) => n.as_f64().map(|x| x != 0.0).unwrap_or(true),
-        Value::String(s) => !s.is_empty(),
-        Value::Array(a) => !a.is_empty(),
-        Value::Object(o) => !o.is_empty(),
-    }
-}
 
 /// Python 整数取值（数字／数字字符串）。
 fn py_int(v: &Value) -> i64 {
@@ -86,13 +63,6 @@ fn py_int_try(v: &Value) -> Option<i64> {
 }
 
 /// 旧版 `"%s" % v`：None 印成 "None"，字符串原样，其它按文本。
-fn py_disp(v: &Value) -> String {
-    match v {
-        Value::Null => "None".to_string(),
-        Value::String(s) => s.clone(),
-        other => other.to_string(),
-    }
-}
 
 /// 旧版 `str(v)`。
 fn py_str(v: &Value) -> String {
@@ -119,10 +89,6 @@ fn s_or(v: Option<&Value>, def: &str) -> String {
 }
 
 /// 旧版 `round(x, d)`。
-fn round_n(x: f64, d: i32) -> f64 {
-    let p = 10f64.powi(d);
-    (x * p).round() / p
-}
 
 /// 旧版 `"、".join("%s %d 处" % (k, v) for k, v in junk)`。
 fn fmt_junk(junk: &[(String, usize)]) -> String {

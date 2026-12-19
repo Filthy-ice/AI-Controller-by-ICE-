@@ -165,3 +165,4 @@
 | [QCK-154](../quick/QCK-154/spec.md) | v0.1 | ACCEPTED | 修复并发启停模型服务丢失服务记录导致8089假占用 |
 | [QCK-155](../quick/QCK-155/spec.md) | v0.1 | ACCEPTED | 覆盖蓝图后按蓝图重排校准章节计划并强化蓝图最高优先级 |
 | [QCK-156](../quick/QCK-156/spec.md) | v0.1 | ACCEPTED | 修复手动改大纲计划未生效与草稿回答后正文旧上下文 |
+| [QCK-157](../quick/QCK-157/spec.md) | v0.1 | ACCEPTED | Rust代码整理第一阶段：公共工具去重与clippy阻断修复 |

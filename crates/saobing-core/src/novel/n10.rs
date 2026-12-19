@@ -62,9 +62,6 @@ const NOVEL_SKILL_DEFAULT: &str = r#"# 写作技能（工坊每次动笔都读�
 
 // ---------------------------------------------------------------- 小工具
 
-fn ch_len(s: &str) -> usize {
-    s.chars().count()
-}
 
 fn tail_n(s: &str, n: usize) -> String {
     let c: Vec<char> = s.chars().collect();
@@ -78,13 +75,7 @@ fn ws_re() -> &'static Regex {
 }
 
 /// 旧版 `len(re.sub(r"\s", "", s or ""))`。
-fn nws(s: &str) -> usize {
-    ws_re().replace_all(s, "").chars().count()
-}
 
-fn vstr(v: &Value) -> String {
-    v.as_str().unwrap_or("").to_string()
-}
 
 fn vf(v: &Value) -> f64 {
     v.as_f64()

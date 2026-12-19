@@ -13,16 +13,6 @@ use std::sync::OnceLock;
 // ---------------------------------------------------------------- 小工具
 
 /// Python 真值判断（None／False／0／""／[]／{} 为假）。
-fn py_truthy(v: &Value) -> bool {
-    match v {
-        Value::Null => false,
-        Value::Bool(b) => *b,
-        Value::Number(n) => n.as_f64().map(|x| x != 0.0).unwrap_or(true),
-        Value::String(s) => !s.is_empty(),
-        Value::Array(a) => !a.is_empty(),
-        Value::Object(o) => !o.is_empty(),
-    }
-}
 
 /// 旧版 `str.partition(sep)`：(前, 分隔符, 后)；没有分隔符时 (整串, "", "")。
 fn partition<'a>(s: &'a str, sep: &'a str) -> (&'a str, &'a str, &'a str) {

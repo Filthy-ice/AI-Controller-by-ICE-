@@ -1040,6 +1040,9 @@ pub fn blank_reason(r: &Chat) -> &'static str {
 pub mod rt;
 pub use rt::*;
 
+pub mod common;
+pub use common::*;
+
 pub mod n01;
 pub mod n02;
 pub mod n03;

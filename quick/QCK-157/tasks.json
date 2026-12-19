@@ -1,0 +1,25 @@
+{
+  "baseline": {
+    "change": "QCK-157",
+    "version": "v0.1",
+    "spec_hash": "1d10791486e3d8cd6382f270799e22f155cf3a66a2783460abfdcf55d2d5da48"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "公共工具去重与clippy阻断修复",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/common.rs",
+        "crates/saobing-core/src/novel.rs",
+        "crates/saobing-core/src/style.rs",
+        "crates/saobing-core/src/novel/n21.rs"
+      ]
+    }
+  ]
+}

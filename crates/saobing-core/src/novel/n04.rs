@@ -7,19 +7,8 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use regex::Regex;
 use std::path::{Path, PathBuf};
 
-fn take_chars(s: &str, n: usize) -> String {
-    s.chars().take(n).collect()
-}
 
-fn tail_chars(s: &str, n: usize) -> String {
-    let v: Vec<char> = s.chars().collect();
-    let start = v.len().saturating_sub(n);
-    v[start..].iter().collect()
-}
 
-fn vstr(v: &Value) -> String {
-    v.as_str().unwrap_or("").to_string()
-}
 
 fn vstrs(v: &Value) -> Vec<String> {
     v.as_array()

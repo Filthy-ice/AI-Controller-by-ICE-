@@ -898,10 +898,8 @@ fn novel_timeline_plan_sync_scope(name: &str, only: Option<i64>, from: Option<i6
             if e.get("status").and_then(Value::as_str) == Some("planned")
                 && e.get("chapter").and_then(Value::as_i64).unwrap_or(0) < cut
             {
-                if prev_planned.is_some() || true {
-                    // 取叙事顺序上最后一个（timeline_load 已按叙事顺序排）
-                    prev_planned = Some(e);
-                }
+                // 取叙事顺序上最后一个（timeline_load 已按叙事顺序排）
+                prev_planned = Some(e);
             }
         }
         if let Some(e) = prev_planned {
