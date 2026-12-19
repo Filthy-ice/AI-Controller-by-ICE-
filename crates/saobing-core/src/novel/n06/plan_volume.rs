@@ -46,6 +46,36 @@ pub fn volumes_covered_end(vols: &[PlanVol], start: u64, total: u64) -> u64 {
     cur.saturating_sub(1)
 }
 
+/// 从蓝图/全书计划的关键阶段文本里提取明确的章号范围（如 第16～25章）。
+pub fn parse_stage_ranges(text: &str, total: u64) -> Vec<(u64, u64)> {
+    let re = Regex::new(r"第\s*(\d+)\s*[~～—\-–到至]\s*(\d+)\s*章").unwrap();
+    let mut out: Vec<(u64, u64)> = Vec::new();
+    for c in re.captures_iter(text) {
+        let a: u64 = c.get(1).and_then(|m| m.as_str().parse().ok()).unwrap_or(0);
+        let b: u64 = c.get(2).and_then(|m| m.as_str().parse().ok()).unwrap_or(0);
+        if a > 0 && b >= a && (total == 0 || b <= total) && !out.iter().any(|x| *x == (a, b)) {
+            out.push((a, b));
+        }
+    }
+    out.sort_by_key(|x| (x.0, x.1));
+    out
+}
+
+fn volume_breaks_stage(vols: &[PlanVol], ranges: &[(u64, u64)]) -> Option<String> {
+    for v in vols {
+        for (a, b) in ranges {
+            let merges = (v.start < *a && *a <= v.end) || (v.start <= *b && *b < v.end);
+            if merges {
+                return Some(format!(
+                    "第{}-{}章的卷跨越/合并了蓝图阶段第{}-{}章的范围",
+                    v.start, v.end, a, b
+                ));
+            }
+        }
+    }
+    None
+}
+
 pub fn plan_volumes_struct(name: &str) -> Vec<PlanVol> {
     novel_plan_volumes(name)
         .into_iter()
@@ -131,7 +161,7 @@ fn ask_volumes(
     let plan_txt = first_n(block_body.trim(), 6000);
     let next_idx = existing.len() + 1;
     let base = format!(
-        "你是《{}》的章节计划分卷规划员。请为全书第 {}～{} 章补出分卷规划，只输出分卷行，每行一条：\n第N卷（第A-B章）：本卷剧情阶段、关键事件、人物成长与结果（1～2 句）\n\n规则：\n1. 必须连续覆盖第 {} 到第 {} 章，不重叠、不断档、不超过总章数 {}；\n2. 每卷章数按剧情阶段/蓝图阶段合理拆分，不要机械按每卷 10 章；\n3. 如果下面已有分卷，必须原样沿用已有分卷的章节范围，只补缺口，卷号从第 {} 卷开始；\n4. 用户已在续写蓝图/全书计划里写出的分卷阶段、结局走向、人物成长和禁止项必须遵守，不能改写、不能新增禁止的人物/关系/事件；\n5. 只输出分卷行，不要输出章节行、解释、正文、代码块。\n\n【全书总章数】{}\n【结局】{}\n【全书计划】\n{}\n{}\n【续写蓝图】\n{}\n【已有分卷（必须保留）】\n{}",
+        "你是《{}》的章节计划分卷规划员。请为全书第 {}～{} 章补出分卷规划，只输出分卷行，每行一条：\n第N卷（第A-B章）：本卷剧情阶段、关键事件、人物成长与结果（1～2 句）\n\n规则：\n1. 必须连续覆盖第 {} 到第 {} 章，不重叠、不断档、不超过总章数 {}；\n2. 每卷章数按剧情阶段/蓝图阶段合理拆分，不要机械按每卷 10 章，卷数不限制；\n3. 如果下面已有分卷，必须原样沿用已有分卷的章节范围，只补缺口，卷号从第 {} 卷开始；但续写蓝图的关键阶段里明确写出章号范围的，必须逐阶段原样沿用其起止章，不得合并相邻阶段、拆分阶段或改号；\n4. 用户已在续写蓝图/全书计划里写出的分卷阶段、结局走向、人物成长和禁止项必须遵守，不能改写、不能新增禁止的人物/关系/事件；\n5. 只输出分卷行，不要输出章节行、解释、正文、代码块。\n\n【全书总章数】{}\n【结局】{}\n【全书计划】\n{}\n{}\n【续写蓝图】\n{}\n【已有分卷（必须保留）】\n{}",
         name,
         start,
         end,
@@ -150,6 +180,8 @@ fn ask_volumes(
         &format!("正在让模型规划分卷（第 {}～{} 章）…", start, end),
         0.04,
     );
+    let stage_ranges =
+        parse_stage_ranges(&format!("{}\n{}\n{}", blueprint, block_body, ending), total);
     let mut last_err = String::new();
     let mut last_txt = String::new();
     for attempt in 0..2 {
@@ -197,6 +229,18 @@ fn ask_volumes(
             );
             continue;
         }
+        let check_vols: Vec<PlanVol> = existing
+            .iter()
+            .cloned()
+            .chain(parsed.iter().cloned())
+            .collect();
+        if let Some(bad) = volume_breaks_stage(&check_vols, &stage_ranges) {
+            last_err = format!(
+                "{}；蓝图关键阶段有明确章号范围，分卷必须严格按这些起止章拆，不得合并/拆分/改号，请重新输出分卷行",
+                bad
+            );
+            continue;
+        }
         return Ok(parsed);
     }
     Err(format!(
@@ -224,10 +268,17 @@ pub fn ensure_volumes_in_block(
     if total == 0 {
         return Ok((block_body.to_string(), Vec::new()));
     }
-    let existing = parse_volume_lines(block_body);
+    let stage_ranges = parse_stage_ranges(&format!("{}\n{}", blueprint, block_body), total);
+    let existing0 = parse_volume_lines(block_body);
+    let broken = volume_breaks_stage(&existing0, &stage_ranges);
+    let existing = if broken.is_some() {
+        Vec::new()
+    } else {
+        existing0
+    };
     let check_from = if existing.is_empty() { 1 } else { floor_no + 1 };
     let covered = volumes_covered_end(&existing, check_from, total);
-    if covered >= total {
+    if covered >= total && broken.is_none() {
         return Ok((block_body.to_string(), existing));
     }
     let missing_start = covered.saturating_add(1);
@@ -235,11 +286,16 @@ pub fn ensure_volumes_in_block(
         .into_iter()
         .filter(|v| v.end < missing_start)
         .collect();
+    let ask_block = if broken.is_some() {
+        apply_volumes_to_block(block_body, &[])
+    } else {
+        block_body.to_string()
+    };
     let add = ask_volumes(
         name,
         total,
         ending,
-        block_body,
+        &ask_block,
         blueprint,
         &keep,
         missing_start,
@@ -315,6 +371,77 @@ mod tests {
         assert_eq!((vs[2].start, vs[2].end), (16, 23));
         assert_eq!(volumes_covered_end(&vs, 16, 30), 23);
         assert_eq!(volumes_covered_end(&vs, 1, 23), 23);
+    }
+
+    #[test]
+    fn blueprint_stage_ranges_are_not_merged_by_volume() {
+        let bp = "关键阶段：\n1. 第16～25章：A\n2. 第26～30章：B\n3. 第31～35章：C\n4. 第36～41章：D\n5. 第42～45章：E";
+        let ranges = parse_stage_ranges(bp, 45);
+        assert_eq!(
+            ranges,
+            vec![(16, 25), (26, 30), (31, 35), (36, 41), (42, 45)]
+        );
+        let good = vec![
+            PlanVol {
+                start: 1,
+                end: 15,
+                content: String::new(),
+            },
+            PlanVol {
+                start: 16,
+                end: 25,
+                content: String::new(),
+            },
+            PlanVol {
+                start: 26,
+                end: 30,
+                content: String::new(),
+            },
+            PlanVol {
+                start: 31,
+                end: 35,
+                content: String::new(),
+            },
+            PlanVol {
+                start: 36,
+                end: 41,
+                content: String::new(),
+            },
+            PlanVol {
+                start: 42,
+                end: 45,
+                content: String::new(),
+            },
+        ];
+        assert!(volume_breaks_stage(&good, &ranges).is_none());
+        let bad = vec![
+            PlanVol {
+                start: 1,
+                end: 15,
+                content: String::new(),
+            },
+            PlanVol {
+                start: 16,
+                end: 25,
+                content: String::new(),
+            },
+            PlanVol {
+                start: 26,
+                end: 30,
+                content: String::new(),
+            },
+            PlanVol {
+                start: 31,
+                end: 35,
+                content: String::new(),
+            },
+            PlanVol {
+                start: 36,
+                end: 45,
+                content: String::new(),
+            },
+        ];
+        assert!(volume_breaks_stage(&bad, &ranges).is_some());
     }
 
     #[test]

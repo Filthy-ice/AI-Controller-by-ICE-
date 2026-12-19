@@ -1,0 +1,23 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "分卷阶段边界校验与模型重排",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n01.rs",
+        "crates/saobing-core/src/novel/n06/plan_volume.rs",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "QCK-176",
+    "version": "v0.1",
+    "spec_hash": "f7fa52458bb0723504af5639902d5bceb6b55ab728c2735a7f9a7792e6214293"
+  }
+}

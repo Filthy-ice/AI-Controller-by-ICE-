@@ -184,3 +184,4 @@
 | [QCK-173](../quick/QCK-173/spec.md) | v0.1 | ACCEPTED | 章节计划按卷固化与每批蓝图/连续性双重校验 |
 | [QCK-174](../quick/QCK-174/spec.md) | v0.1 | ACCEPTED | 清理剩余固定10章的计划提示词与按钮说明 |
 | [QCK-175](../quick/QCK-175/spec.md) | v0.1 | ACCEPTED | 大卷内按每批最多10章推进并滚动临时记忆卡 |
+| [QCK-176](../quick/QCK-176/spec.md) | v0.1 | ACCEPTED | 分卷严格沿用蓝图关键阶段章号，禁止合并/改号 |

@@ -801,6 +801,16 @@ pub fn novel_plan_align_blueprint(
             "还没有未写的章节计划行：先点「细化章节计划…」生成，再按蓝图校准".to_string(),
         );
     }
+    if let Err(e) = ensure_plan_volumes_for_book(name, &bp, progress, &|| false) {
+        act_log(
+            "小说工坊",
+            &format!(
+                "《{}》按蓝图校准前分卷固化未生效，继续校准章节行：{}",
+                name,
+                first_n(&e, 120)
+            ),
+        );
+    }
     progress("正在按当前续写蓝图逐章校准章节计划…", 0.3);
     let before = lines.clone();
     match audit_plan_against_blueprint(name, &bp, &mut lines) {
