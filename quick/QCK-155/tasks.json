@@ -1,0 +1,24 @@
+{
+  "baseline": {
+    "change": "QCK-155",
+    "version": "v0.1",
+    "spec_hash": "532100223467168d920a844810d0d52f2ed5514280c0e84e83f58edbe52c2c0e"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "蓝图最高优先级与章节计划校准",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06.rs",
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

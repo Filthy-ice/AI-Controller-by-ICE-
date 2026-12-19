@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "QCK-155",
+  "title": "覆盖蓝图后按蓝图重排校准章节计划并强化蓝图最高优先级",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-19T06:57:52+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-19T06:57:57+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-19T06:57:57+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-19T06:57:58+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "532100223467168d920a844810d0d52f2ed5514280c0e84e83f58edbe52c2c0e",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "2026-12-19 用户反馈覆盖蓝图后章节计划与蓝图差距很大",
+        "at": "2026-12-19T06:57:58+00:00",
+        "snapshot": "approvals/v0.1-532100223467168d920a844810d0d52f2ed5514280c0e84e83f58edbe52c2c0e.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-19T06:57:58+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-155",
+        "version": "v0.1",
+        "spec_hash": "532100223467168d920a844810d0d52f2ed5514280c0e84e83f58edbe52c2c0e"
+      }
+    },
+    {
+      "at": "2026-12-19T06:57:58+00:00",
+      "action": "seal-plan",
+      "detail": "96434486c223f0f98c34287b667f0dbaffd3e9a8446c230cfb8e9da3e87ae32d"
+    },
+    {
+      "at": "2026-12-19T06:57:58+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-19T06:57:58+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-19T06:58:01+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-19T06:58:02+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-19T06:58:02+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-19T06:58:02+00:00",
+        "by": "user",
+        "reference": "2026-12-19 验收",
+        "baseline": {
+          "change": "QCK-155",
+          "version": "v0.1",
+          "spec_hash": "532100223467168d920a844810d0d52f2ed5514280c0e84e83f58edbe52c2c0e"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "532100223467168d920a844810d0d52f2ed5514280c0e84e83f58edbe52c2c0e",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "2026-12-19 用户反馈覆盖蓝图后章节计划与蓝图差距很大",
+    "at": "2026-12-19T06:57:58+00:00",
+    "snapshot": "approvals/v0.1-532100223467168d920a844810d0d52f2ed5514280c0e84e83f58edbe52c2c0e.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "96434486c223f0f98c34287b667f0dbaffd3e9a8446c230cfb8e9da3e87ae32d",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-19T06:58:02+00:00",
+    "by": "user",
+    "reference": "2026-12-19 验收",
+    "baseline": {
+      "change": "QCK-155",
+      "version": "v0.1",
+      "spec_hash": "532100223467168d920a844810d0d52f2ed5514280c0e84e83f58edbe52c2c0e"
+    }
+  }
+}

@@ -2488,6 +2488,10 @@ fn novel_job(p: &Value) -> Value {
                 let r0 = novel::novel_extend_outline(&name, &mut prog);
                 with_plan_timeline(&name, r0)
             }
+            "plan_align_blueprint" => {
+                let r0 = novel::novel_plan_align_blueprint(&name, &mut prog);
+                with_plan_timeline(&name, r0)
+            }
             "plan_calibrate" => {
                 let (okc, patches, msg) = novel::novel_calibrate_plan(&name, &mut prog);
                 let r0 = if okc && !patches.is_empty() {

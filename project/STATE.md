@@ -163,3 +163,4 @@
 | [QCK-152](../quick/QCK-152/spec.md) | v0.1 | ACCEPTED | 作者否定约束落实到蓝图和章节计划并做计划审查改写 |
 | [QCK-153](../quick/QCK-153/spec.md) | v0.1 | ACCEPTED | 新增每本书必须遵守的要求并全链路注入模型 |
 | [QCK-154](../quick/QCK-154/spec.md) | v0.1 | ACCEPTED | 修复并发启停模型服务丢失服务记录导致8089假占用 |
+| [QCK-155](../quick/QCK-155/spec.md) | v0.1 | ACCEPTED | 覆盖蓝图后按蓝图重排校准章节计划并强化蓝图最高优先级 |

@@ -1244,8 +1244,9 @@ fn audit_plan_against_blueprint(
     let req_blk = novel_requirements_block(name);
     let base = format!(
         "下面是一部小说的【续写蓝图】、现有设定/人物状态、本书必须遵守的硬性要求和刚生成的【章节计划】。请对照蓝图和硬性要求审查章节计划并只改写有问题的章节行：\n\
-检查两类问题：1) 计划里出现蓝图/作者明确禁止、限定或写明“没有/不出现/不要/不能/只能/不会/不许”的人物类型、身份、关系、事件；2) 为了凑场面新增了蓝图+现有设定/人物状态里都没有的角色（包括路人、司机、医生、老师、同学等）。\n\
-改写要求：只能用蓝图或现有设定/人物状态里已有的角色；删掉违规角色或换成已有角色/改成不需要该角色的写法；没问题章节不要改；不要改章节号。\n\
+逐章对照蓝图和硬性要求检查所有偏差：1) 蓝图里的结局走向、重要人物成长/婚姻/子女/师承/关键转折、关键阶段（顺序、预计章序、时间跨度、地点、人物、结果）是否逐条落实；2) 计划是否与蓝图矛盾、擅自改成别的剧情/阶段/结局/人物成长、跳过或挤压阶段、时间或年龄倒退；3) 是否出现蓝图/作者明确禁止、限定或写明“没有/不出现/不要/不能/只能/不会/不许”的人物类型、身份、关系、事件；4) 是否为了凑场面新增了蓝图+现有设定/人物状态里都没有的角色（包括路人、司机、医生、老师、同学等）。\n\
+优先级：本书必须遵守的硬性要求最高；其次是作者最终覆盖保存的续写蓝图；设定卡/人物状态里与蓝图冲突的旧走向、旧阶段、旧结局一律以蓝图为准，不得沿用。\n\
+改写要求：凡有上述偏差的章节行都改写，使计划严格对齐蓝图；只能用蓝图或现有设定/人物状态里已有的角色，删掉违规角色或换成已有角色/改成不需要该角色的写法；没问题章节不要改；不要改章节号。\n\
 只输出需要改写的章节行，每行一条，格式照原样：「第N章 章名｜事件：…｜情绪：…｜钩子：…」；没有任何需要改写就只输出「无」。不要解释、不要正文。\n\n{}\n\n【续写蓝图】\n{}\n\n{}\n\n【章节计划】\n{}",
         req_blk.trim(), blueprint.trim(), state_ref, plan_txt
     );
@@ -1369,7 +1370,8 @@ pub fn generate_plan_from_blueprint(
             ("plan_fmt", plan_fmt),
         ],
     );
-    let prompt = format!("{}{}{}{}{}\n\n", novel_style_prompt_block(name), plan_mode, novel_requirements_block(name), NOVEL_CONSTRAINT_RULE, prompt);
+    let bp_override = "本次的【续写蓝图】是作者最终确认/覆盖保存的版本，优先级高于旧记忆卡、旧故事线、旧大纲和旧章节计划：如果设定卡、人物状态、前情摘要、故事线或旧计划与新蓝图有冲突，一律以新蓝图为准，不得沿用旧蓝图/旧计划/旧记忆中的不同走向、阶段、人物成长或结局；蓝图的结局走向、重要人物成长（婚姻/子女/师承/关键转折）、关键阶段（含时间/预计章序）必须逐条落实到本次【全书计划】和【章节计划】。\n\n";
+    let prompt = format!("{}{}{}{}{}{}\n\n", novel_style_prompt_block(name), plan_mode, novel_requirements_block(name), bp_override, NOVEL_CONSTRAINT_RULE, prompt);
     progress("正在按续写蓝图排大纲与章节计划…", 0.3);
     let mut out = String::new();
     let mut last_err = String::new();
@@ -1474,6 +1476,57 @@ pub fn generate_plan_from_blueprint(
         new["total"].as_u64().map(|x| x.to_string()).unwrap_or_else(|| "未定".to_string()),
         new["planned_max"].as_u64().unwrap_or(0)
     ))
+}
+
+/// 按当前已保存的续写蓝图校准未写章节计划：逐行做模型审查，只替换被改写的计划行。
+pub fn novel_plan_align_blueprint(
+    name: &str,
+    progress: &mut dyn FnMut(&str, f64),
+) -> (bool, String) {
+    let bp = novel_blueprint_read(name);
+    if bp.trim().is_empty() {
+        return (false, "还没有续写蓝图：先在「续写蓝图…」里写/确认蓝图，再按蓝图校准章节计划".to_string());
+    }
+    let rows = novel_plan_rows(name);
+    let mut lines: Vec<String> = rows
+        .iter()
+        .filter(|r| !r["written"].as_bool().unwrap_or(false))
+        .filter_map(|r| r["line"].as_str().map(|x| x.trim().to_string()))
+        .filter(|x| lead_num(x).is_some())
+        .collect();
+    if lines.is_empty() {
+        return (false, "还没有未写的章节计划行：先点「细化章节计划…」生成，再按蓝图校准".to_string());
+    }
+    progress("正在按当前续写蓝图逐章校准章节计划…", 0.3);
+    let before = lines.clone();
+    match audit_plan_against_blueprint(name, &bp, &mut lines) {
+        Ok(_) => {
+            let mut changed = 0usize;
+            let mut errs: Vec<String> = Vec::new();
+            for (old, new) in before.iter().zip(lines.iter()) {
+                if old.trim() == new.trim() {
+                    continue;
+                }
+                if let Some(no) = lead_num(old.trim()) {
+                    let (ok, msg) = novel_plan_put_line(name, no as i64, new);
+                    if ok {
+                        changed += 1;
+                    } else {
+                        errs.push(format!("第{}章：{}", no, msg));
+                    }
+                }
+            }
+            if !errs.is_empty() {
+                return (false, format!("按蓝图校准有 {} 章写回失败：{}", errs.len(), errs.join("；")));
+            }
+            if changed == 0 {
+                (true, "章节计划与当前续写蓝图一致，没有需要改的章节".to_string())
+            } else {
+                (true, format!("已按当前续写蓝图校准 {} 章章节计划（只改未写章节行）", changed))
+            }
+        }
+        Err(e) => (false, format!("按蓝图校准章节计划失败：{}", e)),
+    }
 }
 
 // ---------------------------------------------------------------- 7030

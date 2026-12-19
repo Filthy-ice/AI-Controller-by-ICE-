@@ -150,6 +150,7 @@ const BTN_META = {
   'nvact:compress_memory': ['compress', '压缩记忆…', '手动把勾选/默认记忆卡压缩（不截断、保持原卡片格式、不丢未回收线索，改前留底）'],
   'nvact:genre': ['genre', '类型…', '改这本书的类型'],
   'nvact:plan_extend': ['plan_extend', '细化章节计划…', '按【全书计划】（总章数/结局/分卷）让模型往下排章节计划行（每次排 10 章，接在已有行后面）'],
+  'nvact:plan_align_blueprint': ['plan_align_blueprint', '按蓝图校准计划', '对照当前续写蓝图逐章审查未写章节计划，只改写与蓝图不一致的章节行'],
   'nvact:plan_calibrate': ['plan_calibrate', '校准大纲…', '让模型只做修正、不重编；补丁自动应用到 大纲.md'],
   'nvact:blueprint': ['blueprint', '续写蓝图…', '导入/新建时模型补全并让你确认（可跳过）的续写蓝图；这里可回看/修改（结局走向、重要人物成长/婚姻/子女/师承、关键阶段）'],
   'nvact:plan_form': ['plan_form', '全书计划…', '用表单填计划结束章节数/结局/分卷：起始章与最后一卷结束章自动算，结束章留空按自动（灰）；没填的按默认保存'],
@@ -2765,6 +2766,10 @@ async function onNvButton(act) {
     toast(r.msg, r.ok);
     loadNovelDetail();
   } else if (act === 'plan_extend') await startNovelJob('plan_extend', { ...s });
+  else if (act === 'plan_align_blueprint') {
+    if (!(await confirmBox('按蓝图校准计划', `对照《${curBook || ''}》当前续写蓝图，逐章审查未写的章节计划并只改写不一致的章节行。继续？`))) return;
+    await startNovelJob('plan_align_blueprint', { ...s });
+  }
   else if (act === 'plan_calibrate') {
     if (!(await confirmBox('校准大纲', '让模型只做修正、不重编：跑完会自动应用补丁到 大纲.md（改前留底）。继续？'))) return;
     await startNovelJob('plan_calibrate', { ...s });
@@ -2797,7 +2802,11 @@ async function onNvButton(act) {
     if (!(f.text || '').trim()) return toast('续写蓝图不能为空', false);
     const r = await call('novel_sync', { op: 'blueprint_save', name: curBook, text: f.text });
     toast(r.msg, r.ok);
-    if (r.ok) loadNovelDetail();
+    if (r.ok) {
+      await loadNovelDetail();
+      const go = await confirmBox('按新蓝图校准章节计划', '续写蓝图已保存。是否现在按这份蓝图校准未写章节的章节计划？');
+      if (go) await startNovelJob('plan_align_blueprint', { ...s });
+    }
   } else if (act === 'plan_form') {
     await openOutlineForm();
   } else if (act === 'save_plan') {
