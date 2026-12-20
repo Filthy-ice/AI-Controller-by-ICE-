@@ -3115,7 +3115,7 @@ async function onNvNewImport(act) {
       { key: 'cont', label: '导入后 AI 规划后续（由模型判断是否已完结；已完结就不排后续；不勾＝只反推已有记忆，大纲以后手动补）', type: 'check', value: true },
       { key: 'allow_same_day', label: '首章计划允许与已写内容同一天（不勾＝衔接已写内容的第一个计划章节必须从次日或更晚开始；勾选＝由模型按剧情决定，可同一天也可更晚）', type: 'check', value: false },
       { key: 'styleprofile', label: '导入时先提取原文笔和原作者文风并生成优化版，弹窗对照编辑后选用（之后排大纲/写章都按它）', type: 'check', value: true },
-      { key: 'nocache', label: '忽略缓存，重新提取（本次导入不读任何已有缓存：切章/提料/文笔文风全部重新跑，并清掉归属这本书的旧缓存）', type: 'check', value: false },
+      { key: 'nocache', label: '忽略缓存，重新提取（本次导入不读任何已有缓存：切章/提料/文笔文风全部重新跑，并清掉归属这本书的旧缓存；勾上会把这本书现有人物表挪进历史（可还原），重扫完成前人物表页显示无表）', type: 'check', value: false },
     ]);
     if (!f || !f.path) return;
     const nm = f.name || f.path.split('/').pop().replace(/\.[^.]+$/, '');
@@ -3344,9 +3344,11 @@ async function loadNovelCastTab() {
   pendingCastBook = '';
   if (!bk) return;
   let cf = nvDetail && nvDetail.meta && nvDetail.meta.name === bk ? (nvDetail.cast_file || '') : '';
+  let cg = nvDetail && nvDetail.meta && nvDetail.meta.name === bk ? (nvDetail.cast_guide || '') : '';
   if (!cf) {
     const d = await call('novel_detail', { name: bk });
     cf = d.cast_file || '';
+    cg = d.cast_guide || cg;
   }
   if (cf) {
     if (castFile === cf && castObj && castDirty) {
@@ -3364,7 +3366,7 @@ async function loadNovelCastTab() {
     castPeople = [];
     castEdges = [];
     renderCastEditors();
-    $('cast-state').textContent = `《${bk}》还没建人物表：点「给这本书建人物表…」`;
+    $('cast-state').textContent = cg || `《${bk}》工坊还没有自己的人物表：点『给这本书建人物表…』（原书 txt 不在会明确报错，不拿文笔库旧表顶替）`;
     $('cast-detail').textContent = '';
   }
   setTimeout(ensureTableResize, 30);

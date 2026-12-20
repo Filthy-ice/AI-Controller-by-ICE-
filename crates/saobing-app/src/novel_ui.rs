@@ -8,6 +8,29 @@ fn cast_store(paths: &Paths, name: &str) -> Option<PathBuf> {
     cast::workshop::ensure(&novel_root_of(paths), &style_root_of(paths), name).map(|(s, _)| s)
 }
 
+/// 重扫／建表都必须拿到原书 txt：不在就给出拒绝文案（调用处直接返回失败，**绝不动旧表**，
+/// 也不许悄悄沿用工坊或文笔库里的旧表）。原书路径为空与文件不在分开说，用户知道下一步填什么。
+pub(super) fn missing_src_txt(name: &str, path: &str, action: &str) -> String {
+    let p = path.trim();
+    if p.is_empty() {
+        format!("《{name}》没登记原书 txt，没法{action}；先在这本书的登记里填上原书路径")
+    } else {
+        format!(
+            "《{name}》的原书 txt 不在（{p}），没法{action}；旧表一个字节没动，也没有别的表会顶替它"
+        )
+    }
+}
+
+/// 原书 txt 在不在：在＝`None`（放行），不在＝`Some(拒绝文案)`。
+pub(super) fn src_txt_guard(name: &str, path: &str, action: &str) -> Option<String> {
+    let p = path.trim();
+    if p.is_empty() || !Path::new(p).is_file() {
+        Some(missing_src_txt(name, p, action))
+    } else {
+        None
+    }
+}
+
 pub(super) fn novel_view() -> Value {
     let paths = Paths::detect();
     let root = novel_root_of(&paths);
@@ -139,7 +162,14 @@ pub(super) fn novel_detail(p: &Value) -> Value {
     let healthy = novel::novel_plan_health(name);
     let outline_txt = novel::read(&d.join("大纲.md"));
     let style_root = style_root_of(&paths);
-    let (cast_path, cast_val) = cast::workshop::load_book(&root, &style_root, name);
+    let (cast_pair, cast_guide) = cast::workshop::ensure_report(&root, &style_root, name);
+    let (cast_path, cast_val) = match cast_pair {
+        Some((store, akey)) => {
+            let (fp, c) = cast::workshop::read_table(&store, &akey, name);
+            (Some(fp), c)
+        }
+        None => (None, None),
+    };
     let cast_file = match (cast_path, cast_val.is_some()) {
         (Some(p), true) => p.display().to_string(),
         _ => String::new(),
@@ -171,6 +201,7 @@ pub(super) fn novel_detail(p: &Value) -> Value {
         "meta": m,
         "archived": novel::is_archived(name),
         "cast_file": cast_file,
+        "cast_guide": cast_guide.unwrap_or_default(),
         "outline_txt": outline_txt,
         "cards": cards,
         "chapters": chapters,
@@ -908,11 +939,10 @@ pub(super) fn novel_job(p: &Value) -> Value {
                         }
                         let nr = novel_root_of(&paths);
                         let path = a["path"].as_str().unwrap_or("").trim().to_string();
-                        if path.is_empty() || !Path::new(&path).is_file() {
-                            break 'build (
-                                false,
-                                format!("原书 txt 不在：{path}（填这本书导入用的那个 txt）"),
-                            );
+                        if let Some(no) =
+                            src_txt_guard(&name, &path, "建人物表（填这本书导入用的那个 txt）")
+                        {
+                            break 'build (false, no);
                         }
                         // 建表只认工坊本地：不迁移，也不碰文笔库那张素材表。
                         let Some(store) = cast::workshop::ensure_local(&nr, &name).map(|(s, _)| s)
@@ -973,11 +1003,8 @@ pub(super) fn novel_job(p: &Value) -> Value {
                         };
                         let meta = novel::novel_meta(&name);
                         let src = meta["src"].as_str().unwrap_or("").trim().to_string();
-                        if src.is_empty() || !Path::new(&src).is_file() {
-                            break 're (
-                                false,
-                                format!("《{name}》的原书 txt 不在了，没法整本重扫"),
-                            );
+                        if let Some(no) = src_txt_guard(&name, &src, "整本重扫") {
+                            break 're (false, no);
                         }
                         let genre = meta["genre"].as_str().unwrap_or("").to_string();
                         let old = cast::load(&store, &ap);
@@ -1470,4 +1497,27 @@ pub(super) fn novel_job(p: &Value) -> Value {
         job_finish(res.0, res.1, &format!("novel:{kind2}"));
     });
     ok("已开始")
+}
+
+#[cfg(test)]
+mod src_guard_tests {
+    use super::*;
+
+    #[test]
+    fn 原书路径为空与文件不在都给出拒绝文案() {
+        let g = src_txt_guard("测试书甲", "   ", "整本重扫").expect("空路径该拒绝");
+        assert!(g.contains("没登记原书 txt"), "{g}");
+        assert!(g.contains("整本重扫"), "{g}");
+        let gone = std::env::temp_dir().join("sb-qck253-确实不存在的原书.txt");
+        let _ = std::fs::remove_file(&gone);
+        let g2 = src_txt_guard("测试书甲", &gone.display().to_string(), "建人物表")
+            .expect("文件不在该拒绝");
+        assert!(g2.contains("原书 txt 不在"), "{g2}");
+        assert!(g2.contains("旧表一个字节没动"), "{g2}");
+        let here =
+            std::env::temp_dir().join(format!("sb-qck253-在的原书-{}.txt", std::process::id()));
+        std::fs::write(&here, "正文").unwrap();
+        assert!(src_txt_guard("测试书甲", &here.display().to_string(), "整本重扫").is_none());
+        let _ = std::fs::remove_file(&here);
+    }
 }

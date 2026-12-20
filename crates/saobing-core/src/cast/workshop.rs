@@ -1,9 +1,9 @@
 //! cast::workshop
 //!
 //! 小说工坊自己那份人物表的存储根＝**书目录**（`<小说根>/<书名>/.人物/`），
-//! 与文笔库那份彻底分开：工坊链路的解析只认工坊本地信息，
-//! 只有「`.人物/` 还不存在＝工坊这份从未初始化」那一次迁移会读文笔库目录，而且只复制不搬走
-//! （文笔库那份是段落素材库按人筛的资产，搬走会让素材库立刻失去人物归属）。
+//! 与文笔库那份彻底分开：工坊链路的解析**只认工坊本地信息，任何时候都不读、不复制文笔库目录**。
+//! 工坊没有表时只给引导文案（去点「给这本书建人物表…」）；旧版「开册一次性迁移文笔库表」已删（QCK-253）。
+//! 勾「忽略缓存，重新提取」重导入时，现存的工坊主表与保存点先由 [`stash_for_rebuild`] **挪**进历史（只挪不删）。
 use super::*;
 
 /// 工坊这本书的存储根＝书目录；书目录不在就没有工坊表可言（不创建目录）。
@@ -64,93 +64,19 @@ pub fn resolve_anchor(novel_root: &Path, store: &Path, name: &str) -> Option<Pat
     store.is_dir().then(|| store.join(format!("{name}.txt")))
 }
 
-fn copy_file_atomic(src: &Path, dst: &Path) -> Result<(), String> {
-    let Some(dir) = dst.parent() else {
-        return Err(format!("目标路径没有父目录：{}", dst.display()));
-    };
-    std::fs::create_dir_all(dir).map_err(|e| format!("建 {} 失败：{e}", dir.display()))?;
-    let tmp = PathBuf::from(format!("{}.tmp", dst.display()));
-    // 先写临时文件再改名：中途失败不会在工坊位置留下半截表。
-    if let Err(e) = std::fs::copy(src, &tmp) {
-        let _ = std::fs::remove_file(&tmp);
-        return Err(format!("复制 {} 失败：{e}", src.display()));
-    }
-    match std::fs::rename(&tmp, dst) {
-        Ok(()) => Ok(()),
-        Err(e) => {
-            let _ = std::fs::remove_file(&tmp);
-            Err(format!("{} 换成正式文件失败：{e}", dst.display()))
-        }
-    }
+/// 工坊没有主表时的引导文案（开册／读表都走这里；不再从文笔库复制任何东西）。
+fn guide_no_cast(name: &str) -> String {
+    format!(
+        "《{name}》工坊还没有自己的人物表：点『给这本书建人物表…』整本扫建；\
+登记的原书 txt 不在时会明确报错，不会拿文笔库旧表顶替"
+    )
 }
 
-/// 逐文件复制整棵树；任一条失败即返回说明（源目录只读不动）。返回复制的文件数。
-fn copy_dir_tree(src: &Path, dst: &Path) -> Result<usize, String> {
-    if !src.is_dir() {
-        return Ok(0);
-    }
-    std::fs::create_dir_all(dst).map_err(|e| format!("建 {} 失败：{e}", dst.display()))?;
-    let mut n = 0usize;
-    let mut stack: Vec<(PathBuf, PathBuf)> = vec![(src.to_path_buf(), dst.to_path_buf())];
-    while let Some((s, d)) = stack.pop() {
-        let rd = std::fs::read_dir(&s).map_err(|e| format!("读 {} 失败：{e}", s.display()))?;
-        for e in rd {
-            let Ok(e) = e else { continue };
-            let sp = e.path();
-            let dp = d.join(e.file_name());
-            if sp.is_dir() {
-                std::fs::create_dir_all(&dp)
-                    .map_err(|ex| format!("建 {} 失败：{ex}", dp.display()))?;
-                stack.push((sp, dp));
-                continue;
-            }
-            copy_file_atomic(&sp, &dp)?;
-            n += 1;
-        }
-    }
-    Ok(n)
-}
-
-/// 一次性复制迁移：表 json＋保存点整树＋历史整树落进工坊，**文笔库原件一个字节都不动**。
-/// 表本体复制失败是 `Err`；保存点/历史没复制全是 `Ok(.., Some(说明))`。
-fn migrate(
-    store: &Path,
-    style_root: &Path,
-    anchor: &Path,
-) -> Result<(usize, usize, Option<String>), String> {
-    let src = cast_file(style_root, anchor);
-    if !src.is_file() {
-        return Err(format!("文笔库没有这本书的表（{}）", src.display()));
-    }
-    let dst = cast_file(store, anchor);
-    copy_file_atomic(&src, &dst)?;
-    let mut note: Option<String> = None;
-    let snaps = match copy_dir_tree(&snap_root(&src), &snap_root(&dst)) {
-        Ok(n) => n,
-        Err(e) => {
-            note = Some(format!("表已复制，但保存点没复制全：{e}"));
-            0
-        }
-    };
-    let hists = match copy_dir_tree(&hist_root(style_root, anchor), &hist_root(store, anchor)) {
-        Ok(n) => n,
-        Err(e) => {
-            let tail = match note.take() {
-                Some(x) => format!("{x}；历史也没复制全：{e}"),
-                None => format!("表已复制，但历史没复制全：{e}"),
-            };
-            note = Some(tail);
-            0
-        }
-    };
-    Ok((snaps, hists, note))
-}
-
-/// 解析＋（必要时）一次性迁移：返回 (工坊存储根, 工坊表钥匙) 与可诊断说明。
-/// 已有工坊表时是纯读取、零副作用、不碰文笔库。
+/// 解析工坊存储根与表钥匙。工坊没有主表时**只给引导文案，绝不从文笔库复制**（QCK-253 砍掉迁移）；
+/// 已有 `.人物/` 同样不复制（用户删掉的表不许复活）。纯读取、零副作用、不碰文笔库。
 pub fn ensure_report(
     novel_root: &Path,
-    style_root: &Path,
+    _style_root: &Path,
     name: &str,
 ) -> (Option<(PathBuf, PathBuf)>, Option<String>) {
     let Some(store) = store_root(novel_root, name) else {
@@ -159,46 +85,108 @@ pub fn ensure_report(
             Some(format!("《{name}》的书目录不存在，工坊人物表没处放")),
         );
     };
-    let local = resolve_anchor(novel_root, &store, name);
-    if let Some(a) = local.as_ref() {
-        if cast_file(&store, a).is_file() {
-            // 工坊已有表：纯读取，不碰文笔库。
-            return (Some((store, a.clone())), None);
+    let Some(anchor) = resolve_anchor(novel_root, &store, name) else {
+        return (None, Some(format!("《{name}》找不到工坊人物表的钥匙")));
+    };
+    if cast_file(&store, &anchor).is_file() {
+        // 工坊已有表：纯读取。
+        return (Some((store, anchor)), None);
+    }
+    (Some((store, anchor)), Some(guide_no_cast(name)))
+}
+
+/// 勾「忽略缓存，重新提取」重导入前的留底：把工坊现存的**主表 json** 与**保存点整树**
+/// **挪**（rename，不是复制）进这本书自己的历史目录 `<书目录>/.人物/历史/<钥匙>/`，随后整本重扫建新表。
+///
+/// - 主表落成 `重扫前主表.<ts>.json`，符合 [`hist_list`] 的正则，历史界面能列能还原；
+/// - 保存点整树落成 `保存点.<ts>/`；
+/// - 同一目录追加 `还原说明.txt`（原位置／原书／条数＋两条 mv 还原命令）；
+/// - `.人物/` 目录本身保留（「已初始化＝不再迁移」的事实靠它）；
+/// - **只挪不删**，且**全程不碰文笔库**。
+/// 工坊没有主表＝返回 `None`，且不建任何目录。返回可拼进导入说明的短句。
+pub fn stash_for_rebuild(store: &Path, anchor: &Path, name: &str) -> Option<String> {
+    let fp = cast_file(store, anchor);
+    if !fp.is_file() {
+        return None;
+    }
+    let cast = load_file(&fp).unwrap_or_else(|| json!({}));
+    let (people_n, edges_n) = (arr(&cast, "people").len(), arr(&cast, "edges").len());
+    let hr = hist_root(store, anchor);
+    if let Err(e) = std::fs::create_dir_all(&hr) {
+        return Some(format!(
+            "⚠ 历史目录建不出来（{e}），《{name}》的旧表原样留在 {} 没挪",
+            fp.display()
+        ));
+    }
+    let ts = stamp();
+    let mut json_dst = hr.join(format!("重扫前主表.{ts}.json"));
+    let mut k = 2usize;
+    while json_dst.exists() {
+        json_dst = hr.join(format!("重扫前主表.{ts}-{k}.json"));
+        k += 1;
+    }
+    if let Err(e) = move_path(&fp, &json_dst) {
+        return Some(format!(
+            "⚠ 旧表没挪动（{e}），还在 {}；本轮重扫会盖在它上面",
+            fp.display()
+        ));
+    }
+    let snap_src = snap_root(&fp);
+    let mut moved_snap: Option<PathBuf> = None;
+    let mut snap_warn = String::new();
+    if snap_src.is_dir() {
+        let mut dst = hr.join(format!("保存点.{ts}"));
+        let mut k = 2usize;
+        while dst.exists() {
+            dst = hr.join(format!("保存点.{ts}-{k}"));
+            k += 1;
+        }
+        match move_path(&snap_src, &dst) {
+            Ok(()) => moved_snap = Some(dst),
+            Err(e) => snap_warn = format!("；保存点没挪动（{e}），还在 {}", snap_src.display()),
         }
     }
-    if cast_dir(&store).exists() {
-        // `.人物/` 已在＝这份工坊表初始化过（删表只挪走 json 与保存点/历史，不删这个目录）：
-        // 一律不再从文笔库复制，否则用户删掉的表会被迁移复活。
-        return match local {
-            Some(a) => (Some((store, a)), None),
-            None => (None, Some(format!("《{name}》找不到工坊人物表的钥匙"))),
-        };
-    }
-    // 工坊从未初始化：迁移期允许读一次文笔库表目录定位复制源（meta.src 同钥匙 ＋ 老书「导入自」兜底）。
-    let mut sources: Vec<PathBuf> = Vec::new();
-    for a in local
-        .iter()
-        .chain(book_src(novel_root, style_root, name).iter())
-    {
-        if !sources.iter().any(|x| x == a) {
-            sources.push(a.clone());
+    let book = {
+        let b = s(&cast, "book");
+        if b.is_empty() {
+            "（表里没记）".to_string()
+        } else {
+            b
         }
-    }
-    let mut diag: Option<String> = None;
-    for a in sources {
-        match migrate(&store, style_root, &a) {
-            Ok((_, _, Some(warn))) => return (Some((store.clone(), a)), Some(warn)),
-            Ok((_, _, None)) => return (Some((store.clone(), a)), None),
-            Err(e) => diag = Some(e),
-        }
-    }
-    match local {
-        Some(a) => (Some((store, a)), diag),
-        None => (
-            None,
-            Some(diag.unwrap_or_else(|| format!("《{name}》找不到工坊人物表的钥匙"))),
+    };
+    let snap_line = match &moved_snap {
+        Some(d) => format!(
+            "保存点整树也在：{}\n    mv \"{}\" \"{}\"",
+            d.display(),
+            d.display(),
+            snap_src.display()
         ),
-    }
+        None => "（这本书没有保存点目录）".to_string(),
+    };
+    stash_note(
+        &hr,
+        &format!(
+            "这是《{name}》勾「忽略缓存，重新提取」时被挪开的旧人物表（{}）。\n\n\
+原位置：{}\n原书：{}\n表里有 {} 个人、{} 条关系。\n\n\
+要还原就把它搬回原位置（界面里点「刷新书目」就能看到）：\n    mv \"{}\" \"{}\"\n{}\n\n",
+            stamp_human(),
+            fp.display(),
+            book,
+            people_n,
+            edges_n,
+            json_dst.display(),
+            fp.display(),
+            snap_line
+        ),
+    );
+    Some(format!(
+        "旧表 {people_n} 人 / {edges_n} 条关系已挪进历史（{}，可还原）{}",
+        json_dst
+            .file_name()
+            .map(|x| x.to_string_lossy().into_owned())
+            .unwrap_or_default(),
+        snap_warn
+    ))
 }
 
 /// [`ensure_report`] 的取结果版。
@@ -439,10 +427,11 @@ mod workshop_tests {
         );
     }
 
+    /// 开册（工坊无表）时**不再**从文笔库复制任何东西：只给引导文案，且文笔库一个字节都不动。
     #[test]
-    fn 迁移是复制_工坊拿到表保存点历史而文笔库一个字节没动() {
-        let (nr, sr) = fresh("migrate");
-        book_dir_of(&nr, "测试书甲");
+    fn 开册不再迁移_工坊无表只给引导文案且文笔库一个字节没动() {
+        let (nr, sr) = fresh("no-migrate");
+        let d = book_dir_of(&nr, "测试书甲");
         let src = sr.join("导入原书乙.txt");
         std::fs::write(&src, "正文").unwrap();
         meta_with_src(&nr, "测试书甲", &src);
@@ -451,21 +440,53 @@ mod workshop_tests {
         assert!(ok, "{m}");
         hist_save(&sr, &src, &cast_of(&["人物甲"]), "import");
         let before = tree_bytes(&cast_dir(&sr));
-        let (store, anchor) = ensure(&nr, &sr, "测试书甲").unwrap();
-        assert_eq!(anchor, abspath(&src), "迁移沿用同一把钥匙");
-        let wf = cast_file(&store, &anchor);
-        assert!(wf.is_file(), "工坊该有表：{}", wf.display());
-        assert_eq!(people_n(load(&store, &anchor).as_ref()), 2);
-        assert_eq!(
-            s(&load(&store, &anchor).unwrap(), "book"),
-            src.display().to_string()
+        let mt_before: Vec<(String, std::time::SystemTime)> = std::fs::read_dir(cast_dir(&sr))
+            .unwrap()
+            .flatten()
+            .map(|e| {
+                (
+                    e.file_name().to_string_lossy().into_owned(),
+                    e.metadata().unwrap().modified().unwrap(),
+                )
+            })
+            .collect();
+        assert!(!before.is_empty(), "文笔库该有表＋保存点＋历史");
+        let (pair, guide) = ensure_report(&nr, &sr, "测试书甲");
+        let (store, anchor) = pair.expect("书目录在就该给出工坊解析结果");
+        assert_eq!(store, d);
+        assert_eq!(anchor, abspath(&src), "钥匙仍是 meta.src");
+        assert!(
+            !cast_file(&store, &anchor).is_file(),
+            "开册不许把文笔库那张表复制进工坊"
         );
         assert!(
-            snap_root(&wf).is_dir() && !snap_list(&wf).is_empty(),
-            "保存点要跟着复制过来"
+            !d.join(SUB_CAST).exists(),
+            "工坊没表时连 `.人物/` 都不该被造出来：{}",
+            d.join(SUB_CAST).display()
         );
-        assert_eq!(hist_list(&store, &anchor).len(), 1, "历史要跟着复制过来");
+        let g = guide.expect("无表该给引导文案");
+        assert!(g.contains("给这本书建人物表"), "{g}");
+        assert!(g.contains("不会拿文笔库旧表顶替"), "{g}");
+        assert!(g.contains("原书 txt 不在"), "{g}");
+        let (fp, cast) = load_book(&nr, &sr, "测试书甲");
+        assert!(fp.is_some(), "路径还是给的：{}", fp.unwrap().display());
+        assert!(cast.is_none(), "读表＝没表，而不是顶替成文笔库那张");
         assert_eq!(tree_bytes(&cast_dir(&sr)), before, "文笔库一个字节都不许动");
+        let mt_after: Vec<(String, std::time::SystemTime)> = std::fs::read_dir(cast_dir(&sr))
+            .unwrap()
+            .flatten()
+            .map(|e| {
+                (
+                    e.file_name().to_string_lossy().into_owned(),
+                    e.metadata().unwrap().modified().unwrap(),
+                )
+            })
+            .collect();
+        assert_eq!(mt_after.len(), mt_before.len());
+        for (n, t) in &mt_before {
+            let got = mt_after.iter().find(|(m2, _)| m2 == n).expect(n);
+            assert_eq!(&got.1, t, "文笔库 {n} 的 mtime 不许变");
+        }
         assert!(sf.is_file(), "文笔库的表不许被搬走");
     }
 
@@ -476,8 +497,8 @@ mod workshop_tests {
         let src = sr.join("导入原书丙.txt");
         std::fs::write(&src, "正文").unwrap();
         meta_with_src(&nr, "测试书甲", &src);
-        save(&sr, &src, &cast_of(&["人物甲", "人物乙"])).unwrap();
         let (store, anchor) = ensure(&nr, &sr, "测试书甲").unwrap();
+        save(&store, &anchor, &cast_of(&["人物甲", "人物乙"])).unwrap();
         assert!(cast_file(&store, &anchor).is_file());
         // 把文笔库那份改掉再解析：工坊内容既不被盖掉也不被回写
         let mut changed = cast_of(&["人物甲", "人物乙", "人物丙"]);
@@ -532,7 +553,7 @@ mod workshop_tests {
         meta_with_src(&nr, "测试书甲", &src);
         save(&sr, &src, &cast_of(&["人物甲"])).unwrap();
         let (store, anchor) = ensure(&nr, &sr, "测试书甲").unwrap();
-        let wf = cast_file(&store, &anchor);
+        let wf = save(&store, &anchor, &cast_of(&["人物甲"])).unwrap();
         let before = std::fs::read(&wf).unwrap();
         save(&sr, &src, &cast_of(&["人物甲", "人物乙", "人物丙"])).unwrap();
         assert_eq!(
@@ -543,7 +564,7 @@ mod workshop_tests {
         assert_eq!(
             people_n(load(&store, &anchor).as_ref()),
             1,
-            "复制过来的就是当时那份"
+            "工坊那份就是工坊自己建的那份"
         );
         assert_eq!(people_n(load(&sr, &src).as_ref()), 3);
     }
@@ -639,7 +660,7 @@ mod workshop_tests {
     }
 
     #[test]
-    fn 老书只有导入自时迁移后只扫工坊目录也能认出钥匙() {
+    fn 老书只有导入自时工坊建表后只扫工坊目录也能认出钥匙() {
         let (nr, sr) = fresh("legacy");
         let d = book_dir_of(&nr, "测试书甲");
         let legacy = sr.join("原书堆").join("导入原书辛.txt");
@@ -652,8 +673,16 @@ mod workshop_tests {
         )
         .unwrap();
         save(&sr, &legacy, &cast_of(&["人物甲", "人物乙"])).unwrap();
-        let (store, anchor) = ensure(&nr, &sr, "测试书甲").unwrap();
-        assert_eq!(anchor, abspath(&legacy), "迁移沿用原书路径当钥匙");
+        let (store, first) = ensure(&nr, &sr, "测试书甲").unwrap();
+        assert!(
+            !cast_file(&store, &abspath(&legacy)).is_file(),
+            "开册不再把文笔库那张复制进来"
+        );
+        // 工坊自己按原书路径建过表之后，「导入自」这把钥匙才在工坊目录里认得出
+        save(&store, &legacy, &cast_of(&["人物甲", "人物乙"])).unwrap();
+        let anchor = resolve_anchor(&nr, &store, "测试书甲").expect("工坊目录里就该认得出");
+        assert_eq!(anchor, abspath(&legacy), "钥匙就是「导入自」认出的原书路径");
+        assert_ne!(first, anchor, "没建表前只会落在自建书名的兜底钥匙上");
         // 把文笔库表目录整个删掉：工坊侧解析只靠自己就能认出同一把钥匙
         std::fs::remove_dir_all(cast_dir(&sr)).unwrap();
         let again = resolve_anchor(&nr, &store, "测试书甲").expect("工坊目录里就该认得出");
@@ -661,7 +690,7 @@ mod workshop_tests {
         assert_eq!(
             people_n(load(&store, &again).as_ref()),
             2,
-            "解析到的正是复制过来那张表"
+            "解析到的正是工坊自己建的那张表"
         );
         assert_eq!(
             s(&load(&store, &again).unwrap(), "book"),
@@ -846,5 +875,97 @@ mod workshop_tests {
             "文笔库一个字节都不许动"
         );
         assert!(sf.is_file());
+    }
+
+    /// 勾「忽略缓存」重导入前：主表 json＋保存点整树**挪**进历史，历史列表能列到，能 mv 还原，
+    /// `.人物/` 保留（不再迁移的守卫靠它），文笔库一个字节不动。
+    #[test]
+    fn 重扫前旧表连保存点一起挪进历史且可还原() {
+        let (nr, sr) = fresh("stash-rebuild");
+        let d = book_dir_of(&nr, "测试书甲");
+        let src = sr.join("导入原书卯.txt");
+        std::fs::write(&src, "正文").unwrap();
+        meta_with_src(&nr, "测试书甲", &src);
+        let style_before = tree_bytes(&cast_dir(&sr));
+        let (store, anchor) = ensure(&nr, &sr, "测试书甲").unwrap();
+        let wf = save(&store, &anchor, &cast_of(&["人物甲", "人物乙"])).unwrap();
+        let (ok, m, _ts) = snap_save(&wf, "改前");
+        assert!(ok, "{m}");
+        assert!(!snap_list(&wf).is_empty(), "先备好一份保存点");
+        let snap_dir = snap_root(&wf);
+        let note = stash_for_rebuild(&store, &anchor, "测试书甲").expect("有表就该给出说明");
+        assert!(note.contains("2 人 / 1 条关系"), "{note}");
+        assert!(note.contains("挪进历史"), "{note}");
+        assert!(!wf.is_file(), "主表该被挪走：{}", wf.display());
+        assert!(
+            !snap_dir.exists(),
+            "保存点整树该跟着挪走：{}",
+            snap_dir.display()
+        );
+        assert!(d.join(SUB_CAST).is_dir(), "`.人物/` 要留着当已初始化");
+        let rows = hist_list(&store, &anchor);
+        let hit = rows
+            .iter()
+            .find(|(lb, _, _)| lb == "重扫前主表")
+            .expect("历史界面要能列到挪开的那张表");
+        assert_eq!(people_n(load_file(&hit.2).as_ref()), 2, "列到的正是旧主表");
+        let hr = hist_root(&store, &anchor);
+        let kept: Vec<String> = std::fs::read_dir(&hr)
+            .unwrap()
+            .flatten()
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .collect();
+        assert!(
+            kept.iter().any(|n| n.starts_with("保存点.")),
+            "保存点目录要在历史里：{kept:?}"
+        );
+        let snap_moved = hr.join(
+            kept.iter()
+                .find(|n| n.starts_with("保存点."))
+                .unwrap()
+                .as_str(),
+        );
+        let points: Vec<String> = std::fs::read_dir(&snap_moved)
+            .unwrap()
+            .flatten()
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .collect();
+        assert!(!points.is_empty(), "保存点目录跟着挪进历史：{points:?}");
+        assert!(
+            snap_moved.join(&points[0]).join("人物表.json").is_file(),
+            "保存点整树结构不变：{}",
+            snap_moved.display()
+        );
+        let txt = std::fs::read_to_string(hr.join("还原说明.txt")).expect("还原说明");
+        assert!(txt.contains("mv \""), "说明要给出 mv 还原命令：{txt}");
+        assert!(
+            txt.contains(&wf.display().to_string()),
+            "说明要给原位置：{txt}"
+        );
+        assert!(
+            txt.contains(&src.display().to_string()),
+            "说明要给原书：{txt}"
+        );
+        assert!(txt.contains("2 个人、1 条关系"), "说明要给条数：{txt}");
+        // 只挪不删：搬回原位就是原来那张表
+        move_path(&hit.2, &wf).unwrap();
+        assert_eq!(people_n(load(&store, &anchor).as_ref()), 2);
+        assert_eq!(
+            tree_bytes(&cast_dir(&sr)),
+            style_before,
+            "挪旧表全程不碰文笔库"
+        );
+    }
+
+    #[test]
+    fn 工坊没主表时挪移不给结果也不建任何目录() {
+        let (nr, sr) = fresh("stash-empty");
+        let d = book_dir_of(&nr, "测试书甲");
+        let src = sr.join("导入原书辰.txt");
+        std::fs::write(&src, "正文").unwrap();
+        meta_with_src(&nr, "测试书甲", &src);
+        let (store, anchor) = ensure(&nr, &sr, "测试书甲").unwrap();
+        assert!(stash_for_rebuild(&store, &anchor, "测试书甲").is_none());
+        assert!(!d.join(SUB_CAST).exists(), "没表就不该造出 `.人物/`");
     }
 }
