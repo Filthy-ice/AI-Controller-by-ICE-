@@ -1,0 +1,43 @@
+PASS  ①生产代码零工坊写口/书目录根引用（workshop::/novel_root/store_root/save_book…）
+      命中 0 行
+PASS  ①前置只用 cast::load/cast_file/cast_scan/CastScanOpts
+      ['crate::cast::CastScanOpts', 'crate::cast::cast_file', 'crate::cast::cast_scan', 'crate::cast::load']
+PASS  ①建表调用的 root 是 harvest 收到的文笔库根
+      ['        crate::cast::cast_scan(root, path, port, model, ctx, &opts, &mut adapt, stop)', '        ckpt_load(root, path, None)', '    let cast_note = if needs_cast_build(root, path, port) {', '        let (ok, note) = build_cast_first(root, path, port, model, ctx, progress, stop);']
+PASS  ①CastScanOpts 参数＝chunk_chars:0/resume:true/merge:true/genre 空/known None
+      ['chunk_chars: 0,', 'resume: true,', 'merge: true,', 'genre: "",', 'known: None,']
+PASS  ①genre 未被填成任何具体类型（不猜题材）
+      genre 取空串
+PASS  ②调用方/前端/工坊侧/消费侧零改动
+      改动文件仅 ['crates/saobing-core/src/style.rs', 'crates/saobing-core/src/style/harvest.rs']
+PASS  ②novel/** 零改动
+      命中 0 个文件
+PASS  ②HarvestOpts 结构未新增字段
+      ['pub', 'aspect:', "&'a", 'str,', 'pub', 'chunk_chars:', 'usize,', 'pub', 'max_entries:', 'usize,', 'pub', 'resume:', 'bool,', 'pub', 'vec:', 'bool,']
+PASS  ③无新增标志位字段（除本地布尔 ran_cast_build）
+      命中 0 行
+PASS  ③新增生产代码不写 json 键/不建表文件（落盘只交给 cast::cast_scan）
+      ['crate::cast::cast_scan(root, path, port, model, ctx, &opts, &mut adapt, stop)']
+PASS  ③harvest 前置块无写盘调用
+      命中 0 行
+PASS  ④cast/novel/app 侧 git status 干净
+      无输出
+PASS  ⑤本体进度上限表达式未变（0.05+0.9*…）
+      ['0.05 + 0.9 * ']
+PASS  ⑤映射函数：0.15 段界与 clamp 一致
+      ['0.15 * f.clamp(0.0, 1.0)', '0.15 + 0.85 * f.clamp(0.0, 1.0)', 'assert!((cast_phase_frac(1.0) - 0.15).abs() < 1e-9);', 'assert_eq!(cast_phase_frac(3.0), 0.15, "越界值要夹住");']
+PASS  ⑤harvest 体内不再直接调 progress（只剩 prog 包装那一处）
+      [206]
+PASS  ⑤本体三处上报都走映射层 prog()
+      [818, 848, 1063]
+PASS  ⑥catch_unwind 容错 + stop() 早停 + 降级措辞 + 只含计数的成功措辞
+      [576, 596]
+PASS  ⑥成功文案只插两个整数（不含人名/年龄/正文）
+      "文笔库人物表：{n} 人 / {m} 条关系。
+PASS  ⑦needs_cast_build 三条判据原样
+      port > 0 && path.is_file() && crate::cast::load(root, path).is_none()
+PASS  ⑦cast_build_target＝cast::cast_file(root,path)
+      crate::cast::cast_file(root, path)
+
+合计 20 项，FAIL 0
+

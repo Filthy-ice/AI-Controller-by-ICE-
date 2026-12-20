@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "id": "QCK-249",
+  "title": "文笔库提取前自建自己那份人物表",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-20T10:40:06+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-20T10:42:09+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-20T10:42:09+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-20T10:42:14+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "9943635291f2686fb3d8c8b0dad885d7bf58fa372daf5230cf3aaecbcf089636",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "用户 2026-12-20 会话内确认：『文笔库也要有自己的…他在提取东西的时候，先建人物表。以及年龄、性别什么的』＋『两边完全脱离』",
+        "at": "2026-12-20T10:42:14+00:00",
+        "snapshot": "approvals/v0.1-9943635291f2686fb3d8c8b0dad885d7bf58fa372daf5230cf3aaecbcf089636.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-20T10:42:17+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-249",
+        "version": "v0.1",
+        "spec_hash": "9943635291f2686fb3d8c8b0dad885d7bf58fa372daf5230cf3aaecbcf089636"
+      }
+    },
+    {
+      "at": "2026-12-20T10:42:21+00:00",
+      "action": "seal-plan",
+      "detail": "bc8489568366e9c5fceb62210805274ba1555ef82275ebb60dc905a8b5344f58"
+    },
+    {
+      "at": "2026-12-20T10:42:21+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-20T10:47:27+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-20T10:47:27+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-20T10:47:27+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-20T10:47:27+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-20T10:47:27+00:00",
+      "action": "task-done",
+      "detail": "T-005"
+    },
+    {
+      "at": "2026-12-20T10:47:27+00:00",
+      "action": "task-done",
+      "detail": "T-006"
+    },
+    {
+      "at": "2026-12-20T10:47:36+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T10:47:38+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T10:47:38+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T10:47:38+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T10:47:44+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T10:48:17+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T10:48:20+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-20T10:48:25+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-20T10:48:25+00:00",
+        "by": "user",
+        "reference": "用户 2026-12-20 会话内确认：『文笔库也要有自己的…他在提取东西的时候，先建人物表。以及年龄、性别什么的』＋『两边完全脱离』",
+        "baseline": {
+          "change": "QCK-249",
+          "version": "v0.1",
+          "spec_hash": "9943635291f2686fb3d8c8b0dad885d7bf58fa372daf5230cf3aaecbcf089636"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "9943635291f2686fb3d8c8b0dad885d7bf58fa372daf5230cf3aaecbcf089636",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "用户 2026-12-20 会话内确认：『文笔库也要有自己的…他在提取东西的时候，先建人物表。以及年龄、性别什么的』＋『两边完全脱离』",
+    "at": "2026-12-20T10:42:14+00:00",
+    "snapshot": "approvals/v0.1-9943635291f2686fb3d8c8b0dad885d7bf58fa372daf5230cf3aaecbcf089636.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "bc8489568366e9c5fceb62210805274ba1555ef82275ebb60dc905a8b5344f58",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-20T10:48:25+00:00",
+    "by": "user",
+    "reference": "用户 2026-12-20 会话内确认：『文笔库也要有自己的…他在提取东西的时候，先建人物表。以及年龄、性别什么的』＋『两边完全脱离』",
+    "baseline": {
+      "change": "QCK-249",
+      "version": "v0.1",
+      "spec_hash": "9943635291f2686fb3d8c8b0dad885d7bf58fa372daf5230cf3aaecbcf089636"
+    }
+  }
+}

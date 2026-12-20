@@ -1,0 +1,139 @@
+{
+  "events": [
+    {
+      "at": "2026-12-20T10:47:36+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-005",
+        "REQ-010"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "6e05d451f5ad0d98975ab41de5ff875429dfb23f",
+        "tree_hash": "b258cb0d1e15e201c9856ae3db5dfe8d4033eb3128b1b235841de1e4970ce304",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-249",
+        "version": "v0.1",
+        "spec_hash": "9943635291f2686fb3d8c8b0dad885d7bf58fa372daf5230cf3aaecbcf089636"
+      },
+      "plan_hash": "bc8489568366e9c5fceb62210805274ba1555ef82275ebb60dc905a8b5344f58",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "a142b8140fa6819ea7317bd9100390ae71b2d3f380039b92170298734bf09461"
+    },
+    {
+      "at": "2026-12-20T10:47:38+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-010"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "6e05d451f5ad0d98975ab41de5ff875429dfb23f",
+        "tree_hash": "b258cb0d1e15e201c9856ae3db5dfe8d4033eb3128b1b235841de1e4970ce304",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-249",
+        "version": "v0.1",
+        "spec_hash": "9943635291f2686fb3d8c8b0dad885d7bf58fa372daf5230cf3aaecbcf089636"
+      },
+      "plan_hash": "bc8489568366e9c5fceb62210805274ba1555ef82275ebb60dc905a8b5344f58",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"fmt\", \"--all\", \"--\", \"--check\"] exit=0",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-20T10:47:38+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-007",
+        "REQ-008",
+        "REQ-009"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "6e05d451f5ad0d98975ab41de5ff875429dfb23f",
+        "tree_hash": "b258cb0d1e15e201c9856ae3db5dfe8d4033eb3128b1b235841de1e4970ce304",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-249",
+        "version": "v0.1",
+        "spec_hash": "9943635291f2686fb3d8c8b0dad885d7bf58fa372daf5230cf3aaecbcf089636"
+      },
+      "plan_hash": "bc8489568366e9c5fceb62210805274ba1555ef82275ebb60dc905a8b5344f58",
+      "result": "passed",
+      "summary": "argv=[\"python3\", \"/tmp/qck249-assert.py\"] exit=0",
+      "artifact": "evidence/0004-V-004.txt",
+      "artifact_hash": "106765ebc5fe8aa12c3803518d3aa176364f5bbd6fbd8acee86d5a32abb07b6f"
+    },
+    {
+      "at": "2026-12-20T10:47:44+00:00",
+      "verification": "V-005",
+      "requirements": [
+        "REQ-010"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "6e05d451f5ad0d98975ab41de5ff875429dfb23f",
+        "tree_hash": "b258cb0d1e15e201c9856ae3db5dfe8d4033eb3128b1b235841de1e4970ce304",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-249",
+        "version": "v0.1",
+        "spec_hash": "9943635291f2686fb3d8c8b0dad885d7bf58fa372daf5230cf3aaecbcf089636"
+      },
+      "plan_hash": "bc8489568366e9c5fceb62210805274ba1555ef82275ebb60dc905a8b5344f58",
+      "result": "passed",
+      "summary": "./sdd validate QCK-249 退出码 0（变更门禁通过：IMPLEMENTING）；证据附件为该命令原始输出",
+      "artifact": "evidence/0005-V-005.txt",
+      "artifact_hash": "a740b3782ca59c2cadf3d52b8d5523000383aa85d9aae35bf1943fb9fd1189a2"
+    },
+    {
+      "at": "2026-12-20T10:48:17+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-004",
+        "REQ-006",
+        "REQ-010"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "6e05d451f5ad0d98975ab41de5ff875429dfb23f",
+        "tree_hash": "b258cb0d1e15e201c9856ae3db5dfe8d4033eb3128b1b235841de1e4970ce304",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-249",
+        "version": "v0.1",
+        "spec_hash": "9943635291f2686fb3d8c8b0dad885d7bf58fa372daf5230cf3aaecbcf089636"
+      },
+      "plan_hash": "bc8489568366e9c5fceb62210805274ba1555ef82275ebb60dc905a8b5344f58",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"build\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0005-V-002.txt",
+      "artifact_hash": "37756aa0a5487b731e0fc7f290555a19810285ec6da1cdbb6220c78ed98d51e5"
+    }
+  ]
+}
