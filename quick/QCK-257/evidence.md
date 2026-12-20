@@ -129,3 +129,24 @@ Spec-Hash: bb3737adb0ebc216f56efafcfac60b47c1cd5449257bf97c80f13c1c483e1462
 
 - 2026-12-20T16:16:13+00:00 V-006 **passed** VERIFIED_CODE/local
   argv=["grep", "-Fc", "[-~～—–－―到至]", "crates/saobing-core/src/novel/n06/blueprint_stage.rs", "crates/saobing-core/src/novel/n06/blueprint_regex.rs", "crates/saobing-core/src/novel/n04.rs", "crates/saobing-core/src/novel/n05/plan_clean.rs", "crates/saobing-core/src/novel/n05/plan_rows.rs", "crates/saobing-core/src/novel/n06/plan_volume.rs"] exit=0；附件：evidence/0042-V-006.txt；Spec：bb3737adb0ebc216f56efafcfac60b47c1cd5449257bf97c80f13c1c483e1462
+
+- 2026-12-20T16:38:03+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "fmt", "--all", "--", "--check"] exit=0；附件：evidence/0043-V-001.txt；Spec：bb3737adb0ebc216f56efafcfac60b47c1cd5449257bf97c80f13c1c483e1462
+
+- 2026-12-20T16:38:05+00:00 V-002 **failed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--workspace"] exit=101；附件：evidence/0044-V-002.txt；Spec：bb3737adb0ebc216f56efafcfac60b47c1cd5449257bf97c80f13c1c483e1462
+
+- 2026-12-20T16:38:05+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["cargo", "build", "-p", "saobing-app"] exit=0；附件：evidence/0045-V-003.txt；Spec：bb3737adb0ebc216f56efafcfac60b47c1cd5449257bf97c80f13c1c483e1462
+
+- 2026-12-20T16:38:05+00:00 V-004 **passed** VERIFIED_CODE/local
+  argv=["grep", "-c", "本批章号窗口", "crates/saobing-core/src/novel/n06/novel_archive_path.rs"] exit=0；附件：evidence/0046-V-004.txt；Spec：bb3737adb0ebc216f56efafcfac60b47c1cd5449257bf97c80f13c1c483e1462
+
+- 2026-12-20T16:38:05+00:00 V-005 **passed** VERIFIED_CODE/local
+  argv=["grep", "-c", "has_hard()", "crates/saobing-core/src/novel/n06/novel_archive_path.rs", "crates/saobing-core/src/novel/n06/novel_extend_outline.rs", "crates/saobing-core/src/novel/n05/volume.rs", "crates/saobing-core/src/novel/n06/plan_volume.rs"] exit=0；附件：evidence/0047-V-005.txt；Spec：bb3737adb0ebc216f56efafcfac60b47c1cd5449257bf97c80f13c1c483e1462
+
+- 2026-12-20T16:38:05+00:00 V-006 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "[-~～—–－―到至]", "crates/saobing-core/src/novel/n06/blueprint_stage.rs", "crates/saobing-core/src/novel/n06/blueprint_regex.rs", "crates/saobing-core/src/novel/n04.rs", "crates/saobing-core/src/novel/n05/plan_clean.rs", "crates/saobing-core/src/novel/n05/plan_rows.rs", "crates/saobing-core/src/novel/n06/plan_volume.rs"] exit=0；附件：evidence/0048-V-006.txt；Spec：bb3737adb0ebc216f56efafcfac60b47c1cd5449257bf97c80f13c1c483e1462
+
+- 2026-12-20T16:38:30+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--workspace"] exit=0；附件：evidence/0049-V-002.txt；Spec：bb3737adb0ebc216f56efafcfac60b47c1cd5449257bf97c80f13c1c483e1462

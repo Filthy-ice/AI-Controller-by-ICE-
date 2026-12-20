@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "id": "QCK-272",
+  "title": "蓝图生理相容规则与两道校对顺序调整＋校对动作日志",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-20T16:35:00+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-20T16:36:21+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-20T16:36:21+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-20T16:36:27+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "d7627b5a67f17cc48faf7294d4ec792d230b05fca643b088d6d5a22472f2666b",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "用户2026-12-21会话：可以删人物和关系。以及这个。都开始改。（含同会话蓝图生理相容问题讨论确认）",
+        "at": "2026-12-20T16:36:27+00:00",
+        "snapshot": "approvals/v0.1-d7627b5a67f17cc48faf7294d4ec792d230b05fca643b088d6d5a22472f2666b.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-20T16:36:27+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-272",
+        "version": "v0.1",
+        "spec_hash": "d7627b5a67f17cc48faf7294d4ec792d230b05fca643b088d6d5a22472f2666b"
+      }
+    },
+    {
+      "at": "2026-12-20T16:36:29+00:00",
+      "action": "seal-plan",
+      "detail": "b8baec7eff7a6f058394f71f432e0b0a2da6e20fce836476ea79e2cf9da7d242"
+    },
+    {
+      "at": "2026-12-20T16:36:29+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-20T16:36:31+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-20T16:36:31+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-20T16:36:31+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-20T16:36:51+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T16:36:52+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T16:37:07+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T16:37:23+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "d7627b5a67f17cc48faf7294d4ec792d230b05fca643b088d6d5a22472f2666b",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "用户2026-12-21会话：可以删人物和关系。以及这个。都开始改。（含同会话蓝图生理相容问题讨论确认）",
+    "at": "2026-12-20T16:36:27+00:00",
+    "snapshot": "approvals/v0.1-d7627b5a67f17cc48faf7294d4ec792d230b05fca643b088d6d5a22472f2666b.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "b8baec7eff7a6f058394f71f432e0b0a2da6e20fce836476ea79e2cf9da7d242",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

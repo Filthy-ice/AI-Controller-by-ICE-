@@ -1,0 +1,53 @@
+{
+  "baseline": {
+    "change": "QCK-272",
+    "version": "v0.1",
+    "spec_hash": "d7627b5a67f17cc48faf7294d4ec792d230b05fca643b088d6d5a22472f2666b"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "生理相容规则文本三处注入＋两道校对 act_log 取证（novel_archive_path.rs／novel_memory_prompt.rs）",
+      "requirements": [
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs",
+        "crates/saobing-core/src/novel/n06/novel_memory_prompt.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "导入与开书两道校对顺序对调＋重导入保留分支接人物事实校对（import_plan_judged_finished.rs／novel_create.rs）",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/import_plan_judged_finished.rs",
+        "crates/saobing-core/src/novel/n06/novel_create.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "源码守卫测试（顺序/保留分支/规则短句/取证文案）＋全量回归构建格式化",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs"
+      ]
+    }
+  ]
+}

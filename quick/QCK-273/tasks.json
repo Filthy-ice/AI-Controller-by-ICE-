@@ -1,0 +1,35 @@
+{
+  "baseline": {
+    "change": "QCK-273",
+    "version": "v0.1",
+    "spec_hash": "1fdab5ccb64f9c7908bb2f081ecb86bc8dbe430205e598eed62bd054623b88bc"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "pdel 连带删除关系边＋confirmBox 点数＋删后状态一致性（app.js）",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "存点前先 saveCast 落盘再 cast_snap 自动保存点（app.js）",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}
