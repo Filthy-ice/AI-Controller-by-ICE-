@@ -284,6 +284,33 @@ pub(super) fn _with_cast_in_import(
     if rescanned {
         cmsg = format!("{stash_say}；{cmsg}");
     }
+    // 补口 B：no_cache 轮扫完/中断/失败后，如果工坊位只剩一张 0 人 0 关系的空档
+    // （扫描过程在中断和失败出口也会落盘），把它清掉——界面应显示「无表」引导而不是「0 人」。
+    // 旧内容早已挪进历史，删这张空档不丢东西；补性别只会改已有人的字段，不会增人，先清后补都安全。
+    if no_cache {
+        let fp = crate::cast::cast_file(&store, &anchor);
+        if fp.is_file() {
+            let cur = crate::cast::load_file(&fp).unwrap_or_else(|| json!({}));
+            let people_n = cur
+                .get("people")
+                .and_then(Value::as_array)
+                .map(|a| a.len())
+                .unwrap_or(0);
+            let edges_n = cur
+                .get("edges")
+                .and_then(Value::as_array)
+                .map(|a| a.len())
+                .unwrap_or(0);
+            if people_n == 0 && edges_n == 0 && std::fs::remove_file(&fp).is_ok() {
+                let hist_note = if rescanned {
+                    "；旧表在历史「重扫前主表」可还原"
+                } else {
+                    ""
+                };
+                cmsg = format!("{cmsg}。重扫没产出人物，空表已清掉{hist_note}");
+            }
+        }
+    }
     if cok {
         // 把人物状态卡里的性别补进人物表并落盘（read_table 只在内存补）
         if let (_fp, Some(c_opt)) = crate::cast::workshop::read_table(&store, &anchor, name) {
@@ -594,6 +621,20 @@ pub fn novel_import(
                 exist_chs.len()
             ),
         );
+    }
+    // 补口 A：勾了「忽略缓存」，在动原文之前就先把旧工坊主表（连同保存点）挪进历史。
+    // 放在「拒绝重导」之后：拒绝时一个字节都不碰旧表。
+    // 若放到人物表步里才挪，切章/提料/文风弹窗任一环节取消或失败，旧表就原封不动继续被界面显示。
+    if no_cache {
+        if let Some((store, anchor)) = novel_cast_store_local(&name) {
+            if let Some(note) = crate::cast::workshop::stash_for_rebuild(&store, &anchor, &name) {
+                act_log("小说工坊", &format!("《{}》导入（忽略缓存）：{note}", name));
+                progress(
+                    "忽略缓存：旧人物表已挪进历史（可还原），重扫完成前人物表页显示无表",
+                    0.003,
+                );
+            }
+        }
     }
     let made_dir = !d.exists();
     let base_name = file_name_of(Path::new(path));
@@ -1102,5 +1143,162 @@ mod guard_tests {
             "工坊位仍是没表，不是文笔库那张"
         );
         assert!(!d.join(".人物").exists(), "预扫也不该顺手造出 `.人物/`");
+    }
+
+    fn import_body_text() -> String {
+        let mut body = String::new();
+        for k in 1..=8 {
+            body.push_str(&format!(
+                "第{}章\n人物甲和人物乙在测试场景里说话{}。{}\n",
+                k,
+                k,
+                "这段是测试正文，用来凑够切章与字数判定。".repeat(3)
+            ));
+        }
+        body
+    }
+
+    /// V-006 补口 A：勾「忽略缓存」后，导入在切章阶段就被取消（更早于人物表步），
+    /// 旧主表连保存点也已经在刚进导入时就挪进历史——取消后工坊位没有旧表可显示。
+    #[test]
+    fn 忽略缓存导入在切章前取消旧表也已挪进历史() {
+        let (nr, sr) = fresh("import-stash-early");
+        env_at(&nr, &sr);
+        let d = nr.join("测试书丁");
+        std::fs::create_dir_all(&d).unwrap();
+        let src = sr.join("导入原书戌.txt");
+        std::fs::write(&src, import_body_text()).unwrap();
+        meta_with_src(&d, "测试书丁", &src);
+        let (store, anchor) = novel_cast_store_local("测试书丁").unwrap();
+        let wf = crate::cast::save(&store, &anchor, &demo_cast()).unwrap();
+        let (ok, m, _ts) = crate::cast::snap_save(&wf, "改前");
+        assert!(ok, "{m}");
+        assert!(crate::cast::snap_root(&wf).is_dir());
+        let mut prog = |_st: &str, _f: f64| {};
+        let stop = || true; // 切章第一步就取消，根本走不到人物表步
+        let (ok, msg) = novel_import(
+            &src.display().to_string(),
+            Some("测试书丁"),
+            &mut prog,
+            &stop,
+            false,
+            false,
+            "",
+            false,
+            "",
+            None,
+            false,
+            None,
+            "",
+            false,
+            true,
+        );
+        assert!(!ok, "本该被取消：{msg}");
+        assert!(msg.contains("已取消"), "{msg}");
+        assert!(
+            !crate::cast::cast_file(&store, &anchor).is_file(),
+            "取消后主表位必须无文件"
+        );
+        let rows = crate::cast::hist_list(&store, &anchor);
+        assert!(
+            rows.iter().any(|(lb, _, _)| lb == "重扫前主表"),
+            "历史里要列得到挪走的旧表：{rows:?}"
+        );
+        let hr = crate::cast::hist_root(&store, &anchor);
+        let snap_moved = std::fs::read_dir(&hr)
+            .map(|it| {
+                it.filter_map(Result::ok)
+                    .any(|e| e.file_name().to_string_lossy().starts_with("保存点."))
+            })
+            .unwrap_or(false);
+        assert!(snap_moved, "保存点整树也要在历史里");
+        assert!(!crate::cast::snap_root(&wf).exists(), "原位不留保存点");
+    }
+
+    /// V-007 补口 B：no_cache 重扫失败/没产出时，扫描过程落的 0 人空档被清掉，
+    /// 界面回到「无表」引导，消息里说明旧表在历史可还原。
+    #[test]
+    fn 忽略缓存重扫失败后不留零人空档() {
+        let (nr, sr) = fresh("rescan-empty-gap");
+        env_at(&nr, &sr);
+        let d = nr.join("测试书戊");
+        std::fs::create_dir_all(&d).unwrap();
+        let src = sr.join("导入原书亥.txt");
+        std::fs::write(&src, import_body_text()).unwrap();
+        meta_with_src(&d, "测试书戊", &src);
+        let (store, anchor) = novel_cast_store_local("测试书戊").unwrap();
+        crate::cast::save(&store, &anchor, &demo_cast()).unwrap();
+        let mut prog = |_st: &str, _f: f64| {};
+        let stop = || false; // 不取消：走 port=1 无服务 → 扫描失败出口（该出口会落 0 人表）
+        let out = _with_cast_in_import(
+            "测试书戊",
+            &src.display().to_string(),
+            "导入完成".to_string(),
+            &mut prog,
+            &stop,
+            "",
+            true,
+        );
+        assert!(out.contains("空表已清掉"), "{out}");
+        assert!(out.contains("重扫前主表"), "{out}");
+        assert!(
+            !crate::cast::cast_file(&store, &anchor).is_file(),
+            "本轮产生的 0 人空档不该留在主表位"
+        );
+        assert!(
+            crate::cast::hist_list(&store, &anchor)
+                .iter()
+                .any(|(lb, _, _)| lb == "重扫前主表"),
+            "旧表仍在历史里可还原"
+        );
+    }
+
+    /// 没勾「忽略缓存」的重导被「已经有 N 章」拒绝：旧表连保存点原封不动，也不进历史。
+    #[test]
+    fn 沿缓存重导被拒时旧表原封不动() {
+        let (nr, sr) = fresh("keep-cache-reject");
+        env_at(&nr, &sr);
+        let d = nr.join("测试书己");
+        std::fs::create_dir_all(d.join("章节")).unwrap();
+        std::fs::write(d.join("章节").join("第001章·测试.md"), "正文一段。\n").unwrap();
+        let src = sr.join("导入原书庚.txt");
+        std::fs::write(&src, import_body_text()).unwrap();
+        meta_with_src(&d, "测试书己", &src);
+        let (store, anchor) = novel_cast_store_local("测试书己").unwrap();
+        let wf = crate::cast::save(&store, &anchor, &demo_cast()).unwrap();
+        let (ok, m, _ts) = crate::cast::snap_save(&wf, "改前");
+        assert!(ok, "{m}");
+        let before = std::fs::read(&wf).unwrap();
+        let snap_before = crate::cast::snap_root(&wf);
+        assert!(snap_before.is_dir());
+        let mut prog = |_st: &str, _f: f64| {};
+        let stop = || false;
+        let (ok, msg) = novel_import(
+            &src.display().to_string(),
+            Some("测试书己"),
+            &mut prog,
+            &stop,
+            false,
+            false,
+            "",
+            false,
+            "",
+            None,
+            false,
+            None,
+            "",
+            false,
+            false,
+        );
+        assert!(!ok, "本该被拒：{msg}");
+        assert!(msg.contains("已经有 1 章"), "{msg}");
+        assert_eq!(std::fs::read(&wf).unwrap(), before, "旧表一个字节都不许动");
+        assert!(snap_before.is_dir(), "保存点也原封不动");
+        assert!(
+            !crate::cast::hist_list(&store, &anchor)
+                .iter()
+                .any(|(lb, _, _)| lb == "重扫前主表"),
+            "被拒时不许挪表进历史"
+        );
     }
 }

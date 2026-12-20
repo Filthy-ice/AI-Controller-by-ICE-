@@ -1,0 +1,41 @@
+PASS A1a workshop.rs 不再有 migrate 函数
+PASS A1b 不再有 copy_dir_tree/copy_file_atomic
+PASS A1c ensure_report 不读文笔库（只剩 _style_root 形参）
+PASS A1d ensure_report 无表时返回引导文案
+PASS A1e 引导文案三要素齐备
+PASS A1f 不再迁移守卫（`.人物/` 在＝没表也不复制）用例仍在
+PASS A2a stash_for_rebuild 主表 rename 成 重扫前主表.<ts>.json
+PASS A2b 保存点整树 rename 成 保存点.<ts>
+PASS A2c 两处都走 move_path（rename，只挪不删）
+PASS A2d 说明落进 hist_root 同目录
+PASS A2e 还原说明含原位置/原书/条数/两条 mv
+PASS A2f 无主表时不给结果也不建目录
+PASS A3a no_cache 分支调 stash_for_rebuild
+PASS A3b 未勾仍是 import 历史拷贝
+PASS A3c 挪移说明进最终消息
+PASS A3d 扫建参数恒定续扫
+PASS A3e rescanned 口径未变
+PASS A4a 预扫 src 不在给显式提示（原句不再静默 return）
+PASS A4b 有表且 no_cache 的跳过守卫仍在
+PASS A4c 建表与重扫共用拒绝守卫
+PASS A4d 拒绝文案分空路径与文件不在两种
+PASS A5a 勾选项 label 补了挪表说明
+PASS A5b 空表状态行按新口径
+PASS A5c 旧空表文案不再出现
+PASS A6a novel_detail 用 ensure_report 并带回 cast_guide
+PASS A6b 前端优先用后端引导文案
+PASS A6c 建表与重扫两处都直接返回拒绝
+PASS A7a 提前挪表在拒绝重导 return 之后
+PASS A7b 提前挪表在读原文/切章之前
+PASS A7c 只由 no_cache 触发
+PASS A7d 进度说明一句（无表口径）
+PASS A7e 人物表步兜底调用仍在
+PASS A8a 清空逻辑在 scan 返回之后、两出口之前
+PASS A8b 只限 no_cache
+PASS A8c 条件是 0 人 0 关系
+PASS A8d 只删本轮产生的主表位空文件
+PASS A8e 消息含历史还原指引（仅确有挪表时）
+PASS A8f !no_cache 路径不触发清空
+
+断言 0 条失败
+
