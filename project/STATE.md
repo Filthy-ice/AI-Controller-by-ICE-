@@ -268,3 +268,4 @@
 | [QCK-271](../quick/QCK-271/spec.md) | v0.1 | VERIFIED | 章节计划时间定位保留与窗口外已完成事件不得重演＋核查改写日志 |
 | [QCK-272](../quick/QCK-272/spec.md) | v0.1 | VERIFIED | 蓝图生理相容规则与两道校对顺序调整＋校对动作日志 |
 | [QCK-273](../quick/QCK-273/spec.md) | v0.1 | VERIFIED | 删人物连带删除其全部关系边＋确认点数与删前自动保存点 |
+| [QCK-274](../quick/QCK-274/spec.md) | v0.1 | VERIFIED | 成长条章号锚点＋成长块窗口机械裁剪＋人物表临时副本＋导入收口全量临时件清理 |

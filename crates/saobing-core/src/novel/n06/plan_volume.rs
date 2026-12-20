@@ -331,6 +331,7 @@ fn ask_volumes(
     // QCK-241：蓝图关键阶段能否按章号定位，作为分卷重排的原因带上（不强制每条阶段标第A-B章）。
     let _rx = ensure_blueprint_regex(name, blueprint, progress);
     let sl = blueprint_stage_slice_detail_named(name, blueprint, start as i64, end as i64);
+    blueprint_growth_stats_log(name, &sl, start as i64, end as i64);
     let stage_note = if sl.is_empty() {
         "续写蓝图里没有可切片的「关键阶段」编号行".to_string()
     } else if !sl.has_hard() || !sl.covered {

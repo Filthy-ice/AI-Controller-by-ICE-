@@ -105,6 +105,20 @@ pub fn novel_extend_outline_stop(
                     ),
                 );
             }
+            // QCK-274：断点续排重建时年龄副本随已排 chunk 逐批滚一遍；失败非致命，保留旧副本继续。
+            if let Some(c) = temp_cards.cast.as_mut() {
+                if let Err(e) = update_plan_temp_cast(name, c, chunk, last_no) {
+                    act_log(
+                        "小说工坊",
+                        &format!(
+                            "《{}》续排重建人物表年龄副本更新失败（截至第{}章），保留旧副本：{}",
+                            name,
+                            last_no,
+                            first_n(&e, 120)
+                        ),
+                    );
+                }
+            }
         }
     }
     let mut batches = 0usize;
@@ -245,6 +259,20 @@ pub fn novel_extend_outline_stop(
                 );
                 act_log("小说工坊", &format!("《{}》{}", name, last_err));
                 break;
+            }
+            // QCK-274：每批收口把人物表临时副本的年龄往前滚；失败只记日志保留旧副本，不中断续排。
+            if let Some(c) = temp_cards.cast.as_mut() {
+                if let Err(e) = update_plan_temp_cast(name, c, &batch_lines, pmax1) {
+                    act_log(
+                        "小说工坊",
+                        &format!(
+                            "《{}》人物表年龄副本更新失败（截至第{}章），保留旧副本：{}",
+                            name,
+                            pmax1,
+                            first_n(&e, 120)
+                        ),
+                    );
+                }
             }
         }
         if all_done {
@@ -456,12 +484,32 @@ fn extend_plan_one_batch(
     let _state = state_txt.clone();
     let plan_str = plan["plan"].as_str().unwrap_or("").to_string();
     let cast_plan = format!("{}\n{}", plan_str, wlst);
-    let _cast_blk = novel_cast_block(name, "", &cast_plan, &_state, &last_n(&last_tail, 200), "").0;
+    // QCK-274：有临时副本时年龄以副本推进值渲染，不再按正式时钟回退到出场年龄。
+    let (_cast_blk, cast_blk_temp) = match temp.and_then(|t| t.cast.as_ref()) {
+        Some(c) => (
+            novel_cast_block_temp(
+                name,
+                c,
+                "",
+                &cast_plan,
+                &_state,
+                &last_n(&last_tail, 200),
+                "",
+            )
+            .0,
+            true,
+        ),
+        None => (
+            novel_cast_block(name, "", &cast_plan, &_state, &last_n(&last_tail, 200), "").0,
+            false,
+        ),
+    };
     // QCK-241：有卷时不再清空蓝图，改喂「本批章号命中的关键阶段原文」（老蓝图切不出才回退现状）。
     let bp_full = novel_blueprint_read(name);
     // QCK-257：先确保模型章号正则缓存（sha 一致零模型调用），切片按缓存优先。
     let _rx = ensure_blueprint_regex(name, &bp_full, progress);
     let bp_slice = blueprint_stage_slice_detail_named(name, &bp_full, n as i64, want_end as i64);
+    blueprint_growth_stats_log(name, &bp_slice, n as i64, want_end as i64);
     let bp_blk = if !bp_slice.is_empty() && bp_slice.has_hard() {
         bp_slice.text.clone()
     } else if cur_vol.is_none() {
@@ -557,6 +605,8 @@ fn extend_plan_one_batch(
     );
     let cast_blk = if _cast_blk.is_empty() {
         String::new()
+    } else if cast_blk_temp {
+        format!("【人物关系（只列相关·临时副本）】\n{}\n\n", _cast_blk)
     } else {
         format!("【人物关系（只列相关）】\n{}\n\n", _cast_blk)
     };
@@ -1101,9 +1151,28 @@ fn extend_plan_one_batch(
             .iter()
             .map(|v| v.as_str().unwrap_or("").to_string())
             .collect();
-        let cast_facts = novel_cast_block(name, "", &bl.join("\n"), &state_txt, "", "").0;
+        // QCK-274：校对事实块同样优先吃人物表临时副本（年龄已推进值），两道校对共用这份 facts。
+        let (cast_facts, cast_facts_label) = match temp.and_then(|t| t.cast.as_ref()) {
+            Some(c) => {
+                let label = match c.get("plan_as_of_no").and_then(Value::as_u64) {
+                    Some(a) if a > 0 => {
+                        format!("【人物与关系事实（临时副本·年龄已推进到第{a}章）】")
+                    }
+                    _ => "【人物与关系事实（临时副本·年龄已推进）】".to_string(),
+                };
+                (
+                    novel_cast_block_temp(name, c, "", &bl.join("\n"), &state_txt, "", "").0,
+                    label,
+                )
+            }
+            None => (
+                novel_cast_block(name, "", &bl.join("\n"), &state_txt, "", "").0,
+                "【人物与关系事实】".to_string(),
+            ),
+        };
         let facts = format!(
-            "【人物与关系事实】\n{}\n\n【续写蓝图（时间跨度/人物成长与年龄事实）】\n{}\n\n【时间线】\n{}\n\n【人物状态（临时副本）】\n{}\n\n【前情摘要（临时副本）】\n{}",
+            "{}\n{}\n\n【续写蓝图（时间跨度/人物成长与年龄事实）】\n{}\n\n【时间线】\n{}\n\n【人物状态（临时副本）】\n{}\n\n【前情摘要（临时副本）】\n{}",
+            cast_facts_label,
             cast_facts.trim(),
             first_n(bp_txt.trim(), 6000),
             first_n(tl_blk_plan.trim(), 3000),

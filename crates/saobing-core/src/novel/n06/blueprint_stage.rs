@@ -48,6 +48,14 @@ pub struct BlueprintSlice {
     pub reason: String,
     /// 蓝图里的阶段总数。
     pub stage_total: usize,
+    /// QCK-274：成长块按窗口裁剪后实际注入的条目数。
+    pub growth_injected: usize,
+    /// QCK-274：被裁剪/压缩过仍保留的成长条目数。
+    pub growth_trimmed: usize,
+    /// QCK-274：无章号锚点整条兜底的成长条目数。
+    pub growth_fallback: usize,
+    /// QCK-274：全部锚点段都在窗口后被整条丢弃的成长条目数。
+    pub growth_dropped: usize,
 }
 
 impl BlueprintSlice {
@@ -225,9 +233,105 @@ pub fn blueprint_global_block(bp: &str) -> String {
     out.join("\n")
 }
 
-/// 相关人物成长条目：只取「重要人物成长」段里字面出现在阶段原文中的那些条目。
-/// 纯字符串包含判定（姓名是否被提到），不做语义推断；一条都没命中时不注入该节。
-pub fn blueprint_growth_block(bp: &str, stage_text: &str) -> String {
+/// 成长块窗口裁剪统计（QCK-274）：全部为条目级计数。
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct GrowthWindowStats {
+    /// 最终进入输出的条目数（含无锚点兜底）。
+    pub injected: usize,
+    /// 被机械裁剪/压缩过但仍保留的条目数（已完成段压成状态参照、窗口后段被摘除或补了标注）。
+    pub trimmed: usize,
+    /// 完全没有章号锚点、整条原样兜底保留的条目数（injected 的子集）。
+    pub fallback: usize,
+    /// 所有锚点段都整体晚于窗口、无任何已完成段可参照，整条丢弃的条目数。
+    pub dropped: usize,
+}
+
+/// 成长条目里的章号锚点（第N章／第A-B章）机械解析正则。
+fn growth_anchor_re() -> &'static Regex {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    RE.get_or_init(|| Regex::new(r"第\s*(\d+)\s*(?:[-–~～—至到]\s*(\d+)\s*)?章").unwrap())
+}
+
+/// 单条成长条目的窗口裁剪：按锚点把条目切成「前导＋各锚点段」，纯机械区间比较，不做语义判断。
+/// 段区间与窗口相交→原样保留；整体早于窗口→已完成，只保留最后一个已完成段并加状态参照标注；
+/// 整体晚于窗口→丢弃该段；条目无任何锚点→整条兜底；全段晚于窗口且无已完成段→整条丢弃（返回 None）。
+fn trim_growth_entry(
+    ln: &str,
+    from_ch: i64,
+    to_ch: i64,
+    st: &mut GrowthWindowStats,
+) -> Option<String> {
+    let re = growth_anchor_re();
+    let mut anchors: Vec<(usize, i64, i64)> = Vec::new();
+    for c in re.captures_iter(ln) {
+        let m0 = match c.get(0) {
+            Some(m) => m.start(),
+            None => continue,
+        };
+        let lo: i64 = c.get(1).and_then(|m| m.as_str().parse().ok()).unwrap_or(0);
+        let hi: i64 = c.get(2).and_then(|m| m.as_str().parse().ok()).unwrap_or(lo);
+        let (lo, hi) = if hi < lo { (hi, lo) } else { (lo, hi) };
+        // 段起点向前吸收紧邻的「（」，避免状态参照标注插进括号中间
+        let mut s = m0;
+        while s > 0 {
+            let prev = ln[..s].chars().next_back().unwrap_or(' ');
+            if prev == '（' || prev == '(' {
+                s -= prev.len_utf8();
+            } else {
+                break;
+            }
+        }
+        anchors.push((s, lo, hi));
+    }
+    if anchors.is_empty() {
+        st.injected += 1;
+        st.fallback += 1;
+        return Some(ln.to_string());
+    }
+    let mut segs: Vec<(String, i64, i64)> = Vec::new();
+    for (i, (s, lo, hi)) in anchors.iter().enumerate() {
+        let e = anchors.get(i + 1).map(|a| a.0).unwrap_or(ln.len());
+        segs.push((ln[*s..e].to_string(), *lo, *hi));
+    }
+    let last_done = segs.iter().rposition(|(_, _, hi)| *hi < from_ch);
+    let mut parts_out: Vec<String> = Vec::new();
+    parts_out.push(ln[..anchors[0].0].to_string());
+    let mut changed = false;
+    let mut kept_any = false;
+    for (i, (txt, lo, hi)) in segs.iter().enumerate() {
+        if *hi < from_ch {
+            changed = true;
+            if Some(i) == last_done {
+                parts_out.push(format!("（已完成事实·状态参照，不得重演）{}", txt));
+                kept_any = true;
+            }
+        } else if *lo > to_ch {
+            changed = true;
+        } else {
+            parts_out.push(txt.clone());
+            kept_any = true;
+        }
+    }
+    if !kept_any {
+        st.dropped += 1;
+        return None;
+    }
+    st.injected += 1;
+    if changed {
+        st.trimmed += 1;
+    }
+    Some(parts_out.concat())
+}
+
+/// 相关人物成长条目（带本批章号窗口）：人名命中过滤与旧入口完全一致；
+/// 命中条目再按锚点做机械裁剪——窗口外已完成事件只留状态参照，不再整条注入（QCK-274）。
+pub fn blueprint_growth_block_window(
+    bp: &str,
+    stage_text: &str,
+    from_ch: i64,
+    to_ch: i64,
+) -> (String, GrowthWindowStats) {
+    let mut st = GrowthWindowStats::default();
     let mut out: Vec<String> = Vec::new();
     let mut in_sec = false;
     for raw in bp.lines() {
@@ -258,10 +362,41 @@ pub fn blueprint_growth_block(bp: &str, stage_text: &str) -> String {
             .trim()
             .to_string();
         if name.chars().count() >= 2 && stage_text.contains(name.as_str()) {
-            out.push(ln.to_string());
+            if let Some(entry) = trim_growth_entry(ln, from_ch, to_ch, &mut st) {
+                out.push(entry);
+            }
         }
     }
-    out.join("\n")
+    (out.join("\n"), st)
+}
+
+/// 相关人物成长条目：无窗口兼容入口（等价全区间，只按人名 contains 过滤，整条原样保留）。
+pub fn blueprint_growth_block(bp: &str, stage_text: &str) -> String {
+    blueprint_growth_block_window(bp, stage_text, i64::MIN, i64::MAX).0
+}
+
+/// QCK-274：成长块窗口裁剪统计取证日志（统计全零不记）。
+pub fn blueprint_growth_stats_log(name: &str, sl: &BlueprintSlice, from_ch: i64, to_ch: i64) {
+    if sl.growth_injected == 0
+        && sl.growth_trimmed == 0
+        && sl.growth_fallback == 0
+        && sl.growth_dropped == 0
+    {
+        return;
+    }
+    act_log(
+        "小说工坊",
+        &format!(
+            "《{}》第{}-{}章 成长块注入{}条（裁剪{}／无锚点兜底{}／窗口外丢弃{}）",
+            name,
+            from_ch,
+            to_ch,
+            sl.growth_injected,
+            sl.growth_trimmed,
+            sl.growth_fallback,
+            sl.growth_dropped
+        ),
+    );
 }
 
 /// 按章号区间切片：命中阶段原样拼接（多阶段全带），未命中的按顺序判定口子保留。
@@ -449,7 +584,11 @@ pub fn blueprint_stage_slice_detail_named(
             g
         ));
     }
-    let gr = blueprint_growth_block(bp, &hard_txt.concat());
+    let (gr, gs) = blueprint_growth_block_window(bp, &hard_txt.concat(), from_ch, to_ch);
+    sl.growth_injected = gs.injected;
+    sl.growth_trimmed = gs.trimmed;
+    sl.growth_fallback = gs.fallback;
+    sl.growth_dropped = gs.dropped;
     if !gr.trim().is_empty() {
         parts.push(format!(
             "【本节相关人物成长（全书事实·只作状态参照，不是本批任务清单）】\n{}\n{}",
@@ -1008,6 +1147,110 @@ mod tests {
         assert!(
             sl.text.contains("结局走向：一家人收束在新起点。"),
             "全局块内容仍要原样伴随注入"
+        );
+    }
+
+    #[test]
+    fn 成长块按本批窗口裁剪已完成段只留状态参照() {
+        let bp = "重要人物成长：\n\
+- 人物甲：13岁→（第26-30章）事件A→（第30章）事件B→（第36-45章）18岁事件C\n\
+- 人物乙：从小体弱→后遇贵人\n\
+关键阶段：\n1. 第36-45章：地点A｜人物甲、人物乙｜事件C｜结果C\n";
+        let stage = "第36-45章：地点A｜人物甲、人物乙｜事件C｜结果C";
+        // 窗口 36-45：本批段原样保留，已完成段只留最后一个（事件B）带状态参照标注，事件A细节丢弃
+        let (txt, st) = blueprint_growth_block_window(bp, stage, 36, 45);
+        assert!(
+            txt.contains("（第36-45章）18岁事件C"),
+            "窗口内段要原样保留：{txt}"
+        );
+        assert!(
+            txt.contains("（已完成事实·状态参照，不得重演）（第30章）事件B"),
+            "最后一个已完成段要带状态参照标注保留：{txt}"
+        );
+        assert!(!txt.contains("事件A"), "更早已完成段细节要丢弃：{txt}");
+        assert!(txt.starts_with("- 人物甲：13岁→"), "前导要保留：{txt}");
+        // 无锚点条目整条兜底
+        assert!(
+            txt.contains("- 人物乙：从小体弱→后遇贵人"),
+            "无锚点条目要整条兜底：{txt}"
+        );
+        assert_eq!(
+            (st.injected, st.trimmed, st.fallback, st.dropped),
+            (2, 1, 1, 0),
+            "窗口36-45统计不对：{st:?}"
+        );
+        // 窗口 26-35：事件A/B 在窗内保留，事件C 属窗口后被摘除
+        let (txt2, st2) = blueprint_growth_block_window(bp, stage, 26, 35);
+        assert!(
+            txt2.contains("（第26-30章）事件A") && txt2.contains("（第30章）事件B"),
+            "窗内段要保留：{txt2}"
+        );
+        assert!(!txt2.contains("18岁事件C"), "窗口后段细节要丢弃：{txt2}");
+        assert_eq!(
+            (st2.injected, st2.trimmed, st2.fallback, st2.dropped),
+            (2, 1, 1, 0),
+            "窗口26-35统计不对：{st2:?}"
+        );
+    }
+
+    #[test]
+    fn 成长块全段在窗口后整条丢弃且统计正确() {
+        let bp = "重要人物成长：\n- 人物丙：（第50-55章）事件D\n关键阶段：\n";
+        let (txt, st) = blueprint_growth_block_window(bp, "人物丙", 1, 10);
+        assert!(txt.is_empty(), "全段在窗口后要整条丢弃：{txt}");
+        assert_eq!(
+            (st.injected, st.trimmed, st.fallback, st.dropped),
+            (0, 0, 0, 1),
+            "丢弃统计不对：{st:?}"
+        );
+    }
+
+    #[test]
+    fn 无窗口兼容入口保持整条原样() {
+        let bp =
+            "重要人物成长：\n- 人物甲：13岁→（第26-30章）事件A→（第36-45章）事件C\n关键阶段：\n";
+        assert_eq!(
+            blueprint_growth_block(bp, "人物甲"),
+            "- 人物甲：13岁→（第26-30章）事件A→（第36-45章）事件C"
+        );
+    }
+
+    #[test]
+    fn 切片统计字段随成长块窗口填充() {
+        let bp = "重要人物成长：\n- 人物甲：（第1-3章）事件A→（第6-10章）事件B\n关键阶段：\n1. 第6-10章：地点A｜人物甲｜事件B｜结果B\n";
+        let sl = blueprint_stage_slice_detail(bp, 6, 10);
+        assert_eq!(sl.growth_injected, 1, "命中条目应注入一条");
+        assert_eq!(sl.growth_trimmed, 1, "已完成段应被压成状态参照");
+        assert_eq!(sl.growth_fallback, 0);
+        assert_eq!(sl.growth_dropped, 0);
+        assert!(
+            sl.text
+                .contains("（已完成事实·状态参照，不得重演）（第1-3章）事件A"),
+            "切片文本要带已完成标注：{}",
+            sl.text
+        );
+    }
+
+    #[test]
+    fn 成长块窗口裁剪统计日志已接四个生产切片入口() {
+        for (tag, src) in [
+            ("首批计划", include_str!("novel_archive_path.rs")),
+            ("续排本批", include_str!("novel_extend_outline.rs")),
+            ("细化本卷", include_str!("../n05/volume.rs")),
+            ("分卷重排", include_str!("plan_volume.rs")),
+        ] {
+            assert!(
+                src.contains("blueprint_growth_stats_log("),
+                "{tag}没接成长块裁剪统计日志"
+            );
+        }
+        let self_src = include_str!("blueprint_stage.rs");
+        assert!(
+            self_src
+                .matches("成长块注入{}条（裁剪{}／无锚点兜底{}／窗口外丢弃{}）")
+                .count()
+                >= 2,
+            "统计日志文案字面要同时出现在代码与守卫断言"
         );
     }
 }

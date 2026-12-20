@@ -369,7 +369,8 @@ pub fn audit_blueprint_characters(name: &str, draft: &str, roster: &str) -> Stri
 1. 蓝图中的人名必须使用事实表里的标准姓名；不得把两个角色合并、改名或互换，不得把甲的经历/关系/结果写到乙名下；\n\
 2. 人物的性别、年龄、身份、关系必须与事实表一致；任何事件、结果、生理或身份变化只能写给具备相应性别、年龄、身份和关系条件的角色，不能写给不相容的角色；不相容的事件应改成相容角色或不写；怀孕/生产/月事等生理过程只能写给女性角色，射精等只能写给男性角色，除非设定卡明确写了例外设定；不相容的事件必须改挂到相容角色或删掉；\n\
 3. 保留作者必须遵守的要求和否定约束，以及作者明确写的分卷数量/各卷范围；保留原蓝图的结构与原有格式（时间跨度/结局走向/重要人物成长/关键阶段/建议总章数等）；\n\
-4. 只输出修正后的完整续写蓝图正文，不要解释、不要正文、不要代码块。\n\n\
+4. 「重要人物成长」的每一条/每一段都必须带章号锚点（第N章 或 第A-B章）；缺锚点的，必须按蓝图关键阶段的章号区间与人物事实补上（锚点归属由你判断，程序不猜）；补锚点不得改作者的结局方向、关键阶段安排、人物标准姓名与一人一条结构；\n\
+5. 只输出修正后的完整续写蓝图正文，不要解释、不要正文、不要代码块。\n\n\
 {}【人物与关系事实表】\n{}\n\n【续写蓝图草稿】\n{}",
         name,
         req.trim(),
@@ -740,7 +741,7 @@ fn plan_chronology_facts(name: &str, lines: &[String], win_end_no: i64) -> Strin
         String::new()
     } else {
         format!(
-            "\n\n【人物年龄锚点与推算（程序按时间线机械算，跨年必须加岁，不许沿用出场年龄）】\n{}",
+            "\n\n【人物年龄锚点与推算（程序按时间线机械算到已写末章，跨年必须加岁；更晚章节的年龄随故事时间继续向前，不许沿用出场年龄或改回更早值）】\n{}",
             age_facts.trim()
         )
     };
@@ -915,6 +916,7 @@ pub fn generate_plan_from_blueprint(
     let _rx = ensure_blueprint_regex(name, bp, progress);
     let bp_slice =
         blueprint_stage_slice_detail_named(name, bp, start_no as i64, first_win_end as i64);
+    blueprint_growth_stats_log(name, &bp_slice, start_no as i64, first_win_end as i64);
     let bp_inj = if bp_slice.is_empty() || !bp_slice.has_hard() {
         act_log(
             "小说工坊",
@@ -1681,6 +1683,35 @@ mod tests {
                 "怀孕/生产/月事等生理过程只能写给女性角色，射精等只能写给男性角色，除非设定卡明确写了例外设定；不相容的事件必须改挂到相容角色或删掉"
             ),
             "记忆提示词人物事实硬规则缺生理相容明示短句"
+        );
+    }
+
+    #[test]
+    fn 成长条目章号锚点规则字面在生成与校对提示词() {
+        // QCK-274：生成侧强制锚点＋校对侧补锚点，两侧字面都要在
+        let mp = include_str!("novel_memory_prompt.rs");
+        assert!(
+            mp.contains("整条没有任何章号锚点视为不合格"),
+            "生成提示词成长归属规则缺章号锚点强制条"
+        );
+        assert!(
+            mp.contains("续写规划里安排的经历标续写章号"),
+            "生成提示词缺续写章号与关键阶段区间一致的措辞"
+        );
+        let src = include_str!("novel_archive_path.rs");
+        assert!(
+            src.matches(
+                "缺锚点的，必须按蓝图关键阶段的章号区间与人物事实补上（锚点归属由你判断，程序不猜）"
+            )
+            .count()
+                >= 2,
+            "人物事实校对缺补锚点规则（提示词 1 次＋本守卫字面 1 次）"
+        );
+        assert!(
+            src.matches("补锚点不得改作者的结局方向、关键阶段安排、人物标准姓名与一人一条结构")
+                .count()
+                >= 2,
+            "补锚点约束的不得改边界字面缺失"
         );
     }
 

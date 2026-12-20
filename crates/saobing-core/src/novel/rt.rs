@@ -671,6 +671,46 @@ pub fn novel_cast_block(
     cast::novel_cast_block(&e.novel_root, &store, name, note, plan, state, prev, old)
 }
 
+/// QCK-274：批量排章用的人物表临时副本（内存态，年龄已按当前故事时钟机械推进一次；拿不到表给 None）。
+pub fn novel_cast_temp_copy(name: &str) -> Option<Value> {
+    let e = env();
+    let Some((store, _)) = novel_cast_store(name) else {
+        return None;
+    };
+    cast::novel_cast_temp_copy(&e.novel_root, &store, name)
+}
+
+/// QCK-274：用人物表临时副本渲染提示词块（书目录找不到时与 novel_cast_block 同样给空块＋why）。
+#[allow(clippy::too_many_arguments)]
+pub fn novel_cast_block_temp(
+    name: &str,
+    cast: &Value,
+    note: &str,
+    plan: &str,
+    state: &str,
+    prev: &str,
+    old: &str,
+) -> (String, Value) {
+    let e = env();
+    if novel_cast_store(name).is_none() {
+        return (
+            String::new(),
+            json!({"people": [], "edges": 0, "why": format!("找不到《{name}》的书目录")}),
+        );
+    }
+    cast::cast_block_from_value(
+        &e.novel_root,
+        name,
+        cast,
+        note,
+        plan,
+        state,
+        prev,
+        old,
+        false,
+    )
+}
+
 pub fn novel_cast_update(
     name: &str,
     texts: Option<Vec<String>>,

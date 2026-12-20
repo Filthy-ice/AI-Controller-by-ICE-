@@ -123,6 +123,74 @@
       "at": "2026-12-20T16:37:52+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-20T17:46:27+00:00",
+      "action": "replan",
+      "detail": "QCK-274 源码变动使 tree_hash 证据过期；业务行为不变，按原检查项刷新证据"
+    },
+    {
+      "at": "2026-12-20T17:46:28+00:00",
+      "action": "seal-plan",
+      "detail": "ae6280141280adc7f08cdea1a5ca92efa76f7ea17e96e6a11ebefc1754c432dd"
+    },
+    {
+      "at": "2026-12-20T17:46:28+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-20T17:46:28+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T17:46:28+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T17:46:28+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T17:46:29+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T17:46:29+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T17:46:29+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T17:46:30+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

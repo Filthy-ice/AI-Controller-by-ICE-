@@ -1,0 +1,5 @@
+crates/saobing-core/src/novel/n05/volume.rs:1
+crates/saobing-core/src/novel/n06/novel_archive_path.rs:1
+crates/saobing-core/src/novel/n06/novel_extend_outline.rs:1
+crates/saobing-core/src/novel/n06/plan_volume.rs:1
+

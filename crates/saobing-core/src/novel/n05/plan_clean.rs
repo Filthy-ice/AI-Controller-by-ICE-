@@ -83,6 +83,8 @@ pub fn novel_plan_audit(name: &str, plan: Option<&str>) -> Vec<String> {
         None => Some(v_str(&novel_plan(name)["plan_all"]).to_string()),
     };
     let chs = novel_chapters(name);
+    // QCK-274：导入成功收口会清理 _逐章素材.md，这里 _read 拿到空串、词组池只剩正文词组，
+    // 核查功能仍在（略严），属预期，不改逻辑。
     let mat = _audit_grams(&_read(&_novel_dir(name).join(MATERIAL_FILE)));
     // 工具照计划写的章（novel.json history 里有账）章名对不上多半是模型换了说法，
     // 不是编出来的目录——静音；导入／人手放进去的原文章（history 没有）照旧核。

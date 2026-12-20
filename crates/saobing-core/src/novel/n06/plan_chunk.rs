@@ -86,6 +86,23 @@ pub fn novel_plan_temp_cleanup(name: &str) {
     }
 }
 
+/// 导入成功收口的全量中间临时件清理（QCK-274）：计划临时件＋逐章素材＋分段总览。
+/// 只删本软件生成的中间件：不动 _分段汇总进度.json（失败续跑档）、正式记忆卡、章节、.人物、.蓝图。
+/// 失败/取消路径不许调它——素材要留着续跑。
+pub fn novel_import_temp_cleanup(name: &str) {
+    if safe_book_name(name).is_err() {
+        return;
+    }
+    novel_plan_temp_cleanup(name);
+    let d = _novel_dir(name);
+    for fn_ in [crate::novel::MATERIAL_FILE, "_分段总览.md"] {
+        let p = d.join(fn_);
+        if p.is_file() {
+            let _ = std::fs::remove_file(p);
+        }
+    }
+}
+
 /// 校验一批章节计划行：章号必须覆盖 start_no..=end_no、连续、不重复、不越已写/总章数。
 pub fn validate_plan_chunk(
     lines: &[String],
@@ -501,5 +518,77 @@ mod plan_chunk_tests {
         assert!(!novel_plan_checkpoint_path("测试书").exists());
         assert!(!book.join("_计划临时记忆卡.json").exists());
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn 导入收口清理临时素材与总览但保留正式件与续跑档() {
+        let root = std::env::temp_dir().join(format!(
+            "sb-import-clean-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        let book = root.join("测试书甲");
+        std::fs::create_dir_all(book.join("章节")).unwrap();
+        std::fs::create_dir_all(book.join(".人物")).unwrap();
+        let e = Env {
+            home: root.clone(),
+            novel_root: root.clone(),
+            style_root: root.join("style"),
+            logs_dir: root.join("logs"),
+            port: 0,
+            model: "local".to_string(),
+            ctx: 16384,
+        };
+        set_env(e);
+        std::fs::write(book.join(crate::novel::MATERIAL_FILE), "素材甲").unwrap();
+        std::fs::write(book.join("_分段总览.md"), "总览甲").unwrap();
+        std::fs::write(book.join("_计划临时记忆卡.json"), "{}").unwrap();
+        std::fs::write(book.join("_分段汇总进度.json"), "{}").unwrap();
+        std::fs::write(book.join("人物状态.md"), "正式卡").unwrap();
+        std::fs::write(book.join("章节").join("第001章·甲.md"), "正文").unwrap();
+        std::fs::write(book.join(".人物").join("人物表.json"), "{}").unwrap();
+        novel_import_temp_cleanup("测试书甲");
+        assert!(
+            !book.join(crate::novel::MATERIAL_FILE).exists(),
+            "逐章素材应被导入收口清理"
+        );
+        assert!(
+            !book.join("_分段总览.md").exists(),
+            "分段总览应被导入收口清理"
+        );
+        assert!(
+            !book.join("_计划临时记忆卡.json").exists(),
+            "计划临时件应被顺带清理"
+        );
+        assert!(
+            book.join("_分段汇总进度.json").exists(),
+            "失败续跑档不得被成功清理碰"
+        );
+        assert!(book.join("人物状态.md").exists(), "正式记忆卡不得被删");
+        assert!(
+            book.join("章节").join("第001章·甲.md").exists(),
+            "章节正文不得被删"
+        );
+        assert!(
+            book.join(".人物").join("人物表.json").exists(),
+            ".人物 数据不得被删"
+        );
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn 导入成功收口全部换成导入级清理() {
+        let ip = include_str!("../n08/with_cast_in_import.rs");
+        assert!(
+            ip.matches("crate::novel::novel_import_temp_cleanup(&name)")
+                .count()
+                >= 3,
+            "三个导入成功收口没全换成 novel_import_temp_cleanup"
+        );
+        assert!(
+            !ip.contains("crate::novel::novel_plan_temp_cleanup"),
+            "成功收口不得再残留仅计划级清理"
+        );
     }
 }

@@ -165,6 +165,7 @@ pub fn novel_detail_volume(
     let bp_full = novel_blueprint_read(name);
     let _rx = ensure_blueprint_regex(name, &bp_full, progress);
     let bp_slice = blueprint_stage_slice_detail_named(name, &bp_full, a, b);
+    blueprint_growth_stats_log(name, &bp_slice, a, b);
     let bp_blk = if bp_slice.is_empty() || !bp_slice.has_hard() {
         if !bp_full.trim().is_empty() {
             act_log(

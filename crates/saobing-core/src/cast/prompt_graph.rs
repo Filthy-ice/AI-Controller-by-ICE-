@@ -1684,16 +1684,71 @@ pub fn novel_cast_block(
             json!({"people": [], "edges": 0, "why": "这本没有原始 txt（不是导入的书），对不上人物表"}),
         );
     };
-    let Some(mut cast) = load(style_root, &src) else {
+    let Some(cast) = load(style_root, &src) else {
         return (
             String::new(),
             json!({"people": [], "edges": 0, "why": format!("《{name}》还没建人物表（文笔库 → 人物表 → 给这本书建）")}),
         );
     };
+    cast_block_from_value(novel_root, name, &cast, note, plan, state, prev, old, true)
+}
+
+/// `novel_cast_block` 的「load 之后」部分：把一份已在内存里的人物表渲染成提示词块。
+/// advance=true 时按当前故事时钟机械推进年龄（正式表渲染路径）；advance=false 原样用传入副本
+/// （QCK-274 批量排章的临时副本：年龄由补丁维护，只改内存，绝不写盘）。
+#[allow(clippy::too_many_arguments)]
+pub fn cast_block_from_value(
+    novel_root: &Path,
+    name: &str,
+    cast: &Value,
+    note: &str,
+    plan: &str,
+    state: &str,
+    prev: &str,
+    old: &str,
+    advance: bool,
+) -> (String, Value) {
+    let mut cast = cast.clone();
     fill_sex(&mut cast, state);
     cast = sanitize_relation_gender(&cast).1;
-    // 时间线有节点时机械推算年龄（只改内存里的派生字段，不写盘）。
-    // 年龄按「本章」的故事日渲染：顺序写作时本章＝时间线末章＋1；时间线没有该章节点退回当前故事日。
+    if advance {
+        // 时间线有节点时机械推算年龄（只改内存里的派生字段，不写盘）。
+        // 年龄按「本章」的故事日渲染：顺序写作时本章＝时间线末章＋1；时间线没有该章节点退回当前故事日。
+        if let Some((day, cno)) = cast_story_clock(novel_root, name) {
+            let tl_raw = novel::read(&novel::book_dir(novel_root, name).join(novel::TIMELINE_FILE));
+            let tl = serde_json::from_str::<Value>(&tl_raw)
+                .map(novel::timeline_normalize)
+                .unwrap_or_else(|_| Value::Null);
+            let ch_no = cno + 1;
+            let ch_day = cast_chapter_story_day(&tl, ch_no, day);
+            cast_age_advance(&mut cast, ch_day, ch_no);
+        }
+    }
+    cast_prompt_block(&cast, note, plan, state, prev, old, 14, 14)
+}
+
+/// QCK-274：用人物表临时副本渲染提示词块（不做正式时钟推算，年龄以副本上的推进值为准）。
+#[allow(clippy::too_many_arguments)]
+pub fn novel_cast_block_temp(
+    novel_root: &Path,
+    name: &str,
+    cast: &Value,
+    note: &str,
+    plan: &str,
+    state: &str,
+    prev: &str,
+    old: &str,
+) -> (String, Value) {
+    cast_block_from_value(novel_root, name, cast, note, plan, state, prev, old, false)
+}
+
+/// QCK-274：初始化人物表临时副本：载入正式表后按当前故事时钟机械推进一次年龄，
+/// 并记下 `plan_as_of_no`（推进到的章号）。只改内存，绝不写盘；拿不到表返回 None。
+pub fn novel_cast_temp_copy(novel_root: &Path, style_root: &Path, name: &str) -> Option<Value> {
+    let src = book_src(novel_root, style_root, name)?;
+    let mut cast = load(style_root, &src)?;
+    fill_sex(&mut cast, "");
+    cast = sanitize_relation_gender(&cast).1;
     if let Some((day, cno)) = cast_story_clock(novel_root, name) {
         let tl_raw = novel::read(&novel::book_dir(novel_root, name).join(novel::TIMELINE_FILE));
         let tl = serde_json::from_str::<Value>(&tl_raw)
@@ -1702,8 +1757,9 @@ pub fn novel_cast_block(
         let ch_no = cno + 1;
         let ch_day = cast_chapter_story_day(&tl, ch_no, day);
         cast_age_advance(&mut cast, ch_day, ch_no);
+        cast["plan_as_of_no"] = json!(ch_no);
     }
-    cast_prompt_block(&cast, note, plan, state, prev, old, 14, 14)
+    Some(cast)
 }
 
 /// 旧版 `cast_graph_render` → (Mermaid, DOT, 说明)。

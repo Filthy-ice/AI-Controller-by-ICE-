@@ -170,7 +170,7 @@ pub fn _novel_model_reread(
     progress("场景表好了，接下来建人物关系表…", 0.54);
     let n_miss_named = parts.len().saturating_sub(groups.len());
     let mut msg = format!(
-        "重读《{}》：{} 章 / {} 批 / 提料 {:.0} 秒，素材 {} 字存在 {}{}\n\
+        "重读《{}》：{} 章 / {} 批 / 提料 {:.0} 秒，素材 {} 字（中间临时件，导入收口会自动清理）{}\n\
 记忆卡：{}\n{}\n账本：{} 章写进 大纲.md（目录和每章一行都由模型重写过）\n\
 章名：{} 章换成模型起的真名（文件名一起改）{}",
         name,
@@ -178,7 +178,6 @@ pub fn _novel_model_reread(
         batches.len(),
         secs,
         ch_len(&material),
-        NOVEL_MATERIAL_FILE,
         big_note,
         if ok1 {
             msg1.clone()

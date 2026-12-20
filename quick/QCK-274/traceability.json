@@ -1,0 +1,239 @@
+{
+  "baseline": {
+    "change": "QCK-274",
+    "version": "v0.1",
+    "spec_hash": "54dac255949c63260ff90e7d00c414e7dc458db1b9185b9510e1858365e72874"
+  },
+  "design": [
+    {
+      "requirement": "REQ-001",
+      "section": "## REQ-001 实现与验证"
+    },
+    {
+      "requirement": "REQ-002",
+      "section": "## REQ-002 实现与验证"
+    },
+    {
+      "requirement": "REQ-003",
+      "section": "## REQ-003 实现与验证"
+    },
+    {
+      "requirement": "REQ-004",
+      "section": "## REQ-004 实现与验证"
+    },
+    {
+      "requirement": "REQ-005",
+      "section": "## REQ-005 实现与验证"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "test",
+        "--workspace"
+      ]
+    },
+    {
+      "id": "V-002",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ]
+    },
+    {
+      "id": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "build",
+        "-p",
+        "saobing-app"
+      ]
+    },
+    {
+      "id": "V-004",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "grep",
+        "-Fc",
+        "带章号锚点",
+        "crates/saobing-core/src/novel/n06/novel_memory_prompt.rs",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs"
+      ]
+    },
+    {
+      "id": "V-005",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "grep",
+        "-Fc",
+        "（已完成事实·状态参照，不得重演）",
+        "crates/saobing-core/src/novel/n06/blueprint_stage.rs"
+      ]
+    },
+    {
+      "id": "V-006",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "grep",
+        "-Fc",
+        "blueprint_growth_stats_log(",
+        "crates/saobing-core/src/novel/n05/volume.rs",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs",
+        "crates/saobing-core/src/novel/n06/novel_extend_outline.rs",
+        "crates/saobing-core/src/novel/n06/plan_volume.rs"
+      ]
+    },
+    {
+      "id": "V-007",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "grep",
+        "-Fc",
+        "事实表里的当前年龄是截至前文已排章节的推进值",
+        "crates/saobing-core/src/novel/n06/plan_audit.rs"
+      ]
+    },
+    {
+      "id": "V-008",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "grep",
+        "-Fc",
+        "年龄已推进到第",
+        "crates/saobing-core/src/novel/n06/novel_extend_outline.rs"
+      ]
+    },
+    {
+      "id": "V-009",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "grep",
+        "-Fc",
+        "novel_import_temp_cleanup(&name)",
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"
+      ]
+    },
+    {
+      "id": "V-010",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "grep",
+        "-Fc",
+        "中间临时件，导入收口会自动清理",
+        "crates/saobing-core/src/novel/n08/novel_model_reread_2.rs"
+      ]
+    },
+    {
+      "id": "V-011",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "saobing-core",
+        "--lib",
+        "年龄合并"
+      ]
+    },
+    {
+      "id": "V-012",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "saobing-core",
+        "--lib",
+        "临时副本"
+      ]
+    }
+  ]
+}

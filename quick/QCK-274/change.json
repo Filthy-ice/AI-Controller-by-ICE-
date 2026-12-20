@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "id": "QCK-274",
+  "title": "成长条章号锚点＋成长块窗口机械裁剪＋人物表临时副本＋导入收口全量临时件清理",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-20T17:43:43+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-20T17:44:15+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-20T17:44:15+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-20T17:44:23+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "54dac255949c63260ff90e7d00c414e7dc458db1b9185b9510e1858365e72874",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "用户2026-12-21会话原话：「对对对，可以。就这么改。」（批准成长锚点＋窗口裁剪＋人物表临时副本合并设计）；同会话「记得那个。导入完成后，把中间产生的那个。临时性文件包括人物卡的临时性。……都要删除掉」与更正「是人物表，不是人物卡。」（临时件清理范围）",
+        "at": "2026-12-20T17:44:23+00:00",
+        "snapshot": "approvals/v0.1-54dac255949c63260ff90e7d00c414e7dc458db1b9185b9510e1858365e72874.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-20T17:45:04+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-274",
+        "version": "v0.1",
+        "spec_hash": "54dac255949c63260ff90e7d00c414e7dc458db1b9185b9510e1858365e72874"
+      }
+    },
+    {
+      "at": "2026-12-20T17:45:06+00:00",
+      "action": "seal-plan",
+      "detail": "9630a11b798ac5e91cbc6c47481e0d54a6505e2019c5b0c413730b62a226a39c"
+    },
+    {
+      "at": "2026-12-20T17:45:06+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-20T17:45:12+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-20T17:45:12+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-20T17:45:12+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-20T17:45:12+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-20T17:45:12+00:00",
+      "action": "task-done",
+      "detail": "T-005"
+    },
+    {
+      "at": "2026-12-20T17:45:15+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T17:45:15+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T17:45:15+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T17:45:15+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-007",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T17:45:15+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-008",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T17:45:15+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-009",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T17:45:15+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-010",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T17:45:18+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T17:45:21+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-011",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T17:45:21+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-012",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T17:45:23+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T17:45:25+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T17:45:29+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "54dac255949c63260ff90e7d00c414e7dc458db1b9185b9510e1858365e72874",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "用户2026-12-21会话原话：「对对对，可以。就这么改。」（批准成长锚点＋窗口裁剪＋人物表临时副本合并设计）；同会话「记得那个。导入完成后，把中间产生的那个。临时性文件包括人物卡的临时性。……都要删除掉」与更正「是人物表，不是人物卡。」（临时件清理范围）",
+    "at": "2026-12-20T17:44:23+00:00",
+    "snapshot": "approvals/v0.1-54dac255949c63260ff90e7d00c414e7dc458db1b9185b9510e1858365e72874.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "9630a11b798ac5e91cbc6c47481e0d54a6505e2019c5b0c413730b62a226a39c",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}
