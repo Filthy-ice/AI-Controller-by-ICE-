@@ -44,6 +44,11 @@ pub fn novel_extract_material(
     }
     // 每章四行≈150 字，按 200 字留：novel_budget 底下有 1024 token 的地板，
     // 直接传 60 字/章会让一批 20 章只拿到地板额度，砍在半句话上。
+    let cache_src = novel_meta(name)["src"]
+        .as_str()
+        .unwrap_or("")
+        .trim()
+        .to_string();
     let ask = |items: &[(usize, String, String)]| -> AskRes {
         let prompt = _novel_extract_prompt(name, items);
         let ckey = material_cache_key(&prompt);
@@ -60,8 +65,9 @@ pub fn novel_extract_material(
                 if r.finish == "stop"
                     && !r.text.trim().is_empty()
                     && _novel_groups(&r.text, items).is_some()
+                    && save_material_cache(&ckey, &r.text)
                 {
-                    save_material_cache(&ckey, &r.text);
+                    note_cache_owner("material", &ckey, name, &cache_src);
                 }
                 AskRes {
                     text: r.text,

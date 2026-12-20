@@ -221,6 +221,8 @@ pub(super) fn novel_sync(p: &Value) -> Value {
             | "style_profile_read"
             | "requirements_read"
             | "timeline_get"
+            | "import_cache_info"
+            | "delete_residue"
     );
     if !read_only && !name.is_empty() && novel::is_archived(name) {
         return fail(format!(
@@ -327,6 +329,92 @@ pub(super) fn novel_sync(p: &Value) -> Value {
                 format!("{}\n{}", m, cast_msg)
             };
             from_pair((o, msg))
+        }
+        "import_cache_info" => novel::import_cache_info(),
+        "import_cache_clear" => {
+            let scope = p["scope"].as_str().unwrap_or("unknown");
+            if !matches!(scope, "all" | "unknown" | "book") {
+                return fail(format!("不认识的清理范围：{scope}"));
+            }
+            let cb = p["name"].as_str().unwrap_or("").trim();
+            if scope == "book" && cb.is_empty() {
+                return fail("没填书名，不知道要清哪本书的导入缓存");
+            }
+            let src = if scope == "book" {
+                // 优先用调用方显式传的原书路径：勾「忽略缓存」重导时这本书可能刚被删掉、
+                // meta 已不存在，只能靠用户选的 txt 路径对上索引里的 src。缺省才回退 meta。
+                let explicit = p["src"].as_str().unwrap_or("").trim().to_string();
+                if explicit.is_empty() {
+                    novel::novel_meta(cb)["src"]
+                        .as_str()
+                        .unwrap_or("")
+                        .trim()
+                        .to_string()
+                } else {
+                    explicit
+                }
+            } else {
+                String::new()
+            };
+            let (n, bytes, msg) = novel::import_cache_clear(scope, cb, &src);
+            json!({"ok": true, "count": n, "bytes": bytes, "msg": msg})
+        }
+        "delete_residue" => {
+            if name.is_empty() {
+                return fail("没填书名，查不了这本书的残留");
+            }
+            let src = novel::novel_meta(name)["src"]
+                .as_str()
+                .unwrap_or("")
+                .trim()
+                .to_string();
+            let info = novel::import_cache_info();
+            let rows = info["rows"].as_array().cloned().unwrap_or_default();
+            let mine: Vec<&Value> = rows
+                .iter()
+                .filter(|r| {
+                    let b = r["book"].as_str().unwrap_or("");
+                    let s = r["src"].as_str().unwrap_or("");
+                    b == name || (!src.is_empty() && s == src)
+                })
+                .collect();
+            let cbytes: u64 = mine.iter().map(|r| r["bytes"].as_u64().unwrap_or(0)).sum();
+            let unknown = info["unknown"].as_u64().unwrap_or(0);
+            let sr = style_root_of(&paths);
+            let (has_table, people, edges) = match cast::anchor(&root, &sr, name) {
+                Some(ap) => match cast::load(&sr, &ap) {
+                    Some(v) => {
+                        let cnt = |k: &str| {
+                            v.get(k)
+                                .and_then(Value::as_array)
+                                .map(|a| a.len())
+                                .unwrap_or(0)
+                        };
+                        (true, cnt("people"), cnt("edges"))
+                    }
+                    None => (false, 0, 0),
+                },
+                None => (false, 0, 0),
+            };
+            let trash = novel::novel_book_trash_count(name);
+            let msg = format!(
+                "导入缓存 {} 条（{}）；人物表{}；根回收站旧备份 {} 项",
+                mine.len(),
+                novel::import_cache_bytes_text(cbytes),
+                if has_table {
+                    format!(" {} 人 / {} 条关系", people, edges)
+                } else {
+                    "（没有）".to_string()
+                },
+                trash
+            );
+            json!({
+                "ok": true,
+                "cache": {"count": mine.len(), "bytes": cbytes, "unknown": unknown},
+                "cast": {"has_table": has_table, "people": people, "edges": edges},
+                "trash": trash,
+                "msg": msg,
+            })
         }
         "chapter_delete" => from_pair(novel::novel_delete_chapter(
             name,
@@ -786,6 +874,94 @@ pub(super) fn novel_job(p: &Value) -> Value {
                         &model,
                         &mut prog,
                     ),
+                    "cast_age_recheck" => {
+                        if port == 0 {
+                            (false, "没有可用的文本模型服务：先在模型服务页起一个".into())
+                        } else {
+                            cast::novel_cast_fill_profiles(
+                                &novel_root_of(&paths),
+                                &style_root_of(&paths),
+                                &name,
+                                port,
+                                &model,
+                                &mut prog,
+                            )
+                        }
+                    }
+                    "cast_reextract" => 're: {
+                        if port == 0 {
+                            break 're (
+                                false,
+                                "没有可用的文本模型服务：先在模型服务页起一个".into(),
+                            );
+                        }
+                        let nr = novel_root_of(&paths);
+                        let sr = style_root_of(&paths);
+                        let Some(ap) = cast::anchor(&nr, &sr, &name) else {
+                            break 're (
+                                false,
+                                format!("《{name}》还没有人物表：先导入或点「给这本书建人物表…」"),
+                            );
+                        };
+                        let meta = novel::novel_meta(&name);
+                        let src = meta["src"].as_str().unwrap_or("").trim().to_string();
+                        if src.is_empty() || !Path::new(&src).is_file() {
+                            break 're (
+                                false,
+                                format!("《{name}》的原书 txt 不在了，没法整本重扫"),
+                            );
+                        }
+                        let genre = meta["genre"].as_str().unwrap_or("").to_string();
+                        let old = cast::load(&sr, &ap);
+                        let cnt = |k: &str| {
+                            old.as_ref()
+                                .and_then(|v| v.get(k))
+                                .and_then(Value::as_array)
+                                .map(|a| a.len())
+                                .unwrap_or(0)
+                        };
+                        let (np, ne) = (cnt("people"), cnt("edges"));
+                        let (dst, dmsg) = cast::delete_file(&sr, &ap, false);
+                        if dst.is_none() {
+                            break 're (false, dmsg);
+                        }
+                        prog("人物表：旧表已挪进回收站，正在整本重扫…", 0.05);
+                        let mut sp = |stage: &str, pct: f64| {
+                            job_progress(stage, 0.05 + pct.clamp(0.0, 1.0) * 0.75);
+                        };
+                        let (oks, scan_msg, _) = novel::style_cast_scan(
+                            Path::new(&src),
+                            &mut sp,
+                            &stop,
+                            false,
+                            false,
+                            None,
+                            &genre,
+                        );
+                        if !oks {
+                            break 're (
+                                false,
+                                format!("重扫失败：{scan_msg}（旧表在回收站，可还原）"),
+                            );
+                        }
+                        prog("人物表：整本重扫完成，正在复核人物关系…", 0.85);
+                        let (_, audit_msg) =
+                            cast::novel_cast_audit_relations(&nr, &sr, &name, port, &model);
+                        prog("人物表：关系复核完成，正在复核年龄…", 0.90);
+                        let mut fp = |stage: &str, pct: f64| {
+                            job_progress(stage, 0.90 + pct.clamp(0.0, 1.0) * 0.10);
+                        };
+                        let (_, fill_msg) =
+                            cast::novel_cast_fill_profiles(&nr, &sr, &name, port, &model, &mut fp);
+                        let mut segs: Vec<String> =
+                            vec![format!("旧表（{np} 人 / {ne} 条关系）已挪进回收站")];
+                        for x in [scan_msg, audit_msg, fill_msg] {
+                            if !x.trim().is_empty() {
+                                segs.push(x);
+                            }
+                        }
+                        (true, format!("重新提取人物表：{}", segs.join("；")))
+                    }
                     "memory" => {
                         let chs = novel::novel_chapters(&name);
                         match chs.last() {

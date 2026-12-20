@@ -17,7 +17,7 @@ pub(super) const CAST_UPDATE_PROMPT: &str = "你在维护小说《__FNAME__》�
 必须遵守：\n\
 1. 只根据【现有表】和【本次正文】更新；本章没出现、没写到的，一个字都不要改、不要输出。\n\
 2. 已有的人一律用【现有人物】里的标准名。正文里用别称/称呼/头衔/代词指代已有的人时，认作同一个人（对照括号里的别称），绝不要新建人物；只有表里完全没有、本章第一次出现的人，才放「新增人物」。\n\
-3. 年龄：本次正文明确写出年龄（如「她才 12 岁」「他今年 12 岁」）时，必须照抄那个精确值（写「12 岁」），不许写成区间或约数，「原文」要逐字抄出含该年龄数字的那句。原文没明说时按身份、辈分、亲属关系、学校/工作阶段、时间线等上下文推断，写约数或范围（如 约30岁、16-18岁），完全推不出才留空。已有的人：只要【本次正文】明确写出新的年龄，或写出了时间过了多久（例：原 21 岁、「一年后」→ 22 岁；「三年后孩子已经三岁」→ 相关人各 +3 岁），就在「更新人物」里输出新的「年龄」；本章一点时间线索都没有才保持原年龄不动，不许凭感觉改。\n\
+3. 年龄：本次正文明确写出年龄（如「她才 12 岁」「他今年 12 岁」）时，必须照抄那个精确值（写「12 岁」），不许写成区间或约数，「原文」要逐字抄出含该年龄数字的那句。原文没明说时按身份、辈分、亲属关系、学校/工作阶段、时间线等上下文推断，写约数或范围（如 约30岁、16-18岁），完全推不出才留空。已有的人：只有本次正文明确写出新的年龄数字（如「她今年 13 岁」），或明确写出时间过了多久且能据此算出新的精确年龄（例：原 21 岁、「一年后」→ 22 岁；「三年后孩子已经三岁」→ 相关人各 +3 岁）时，才在「更新人物」里输出新的「年龄」；禁止把【现有人物】里已有的精确年龄改成区间或约数（如把「12 岁」写成「12-15岁」「约12岁」）；本章一点时间线索都没有就保持原年龄不动，不许凭感觉改。带「（推断值…）」标注的年龄不是原文明写，本次正文一旦明写出精确年龄就照原文输出精确值。\n\
 4. 身份：一般只增不减；但本章明确写了身份变化/升职/失去（例：部长→厅长），把旧身份放「身份删掉」、新身份放「身份新增」；同时并存的兼职不要删。\n\
 5. 称呼：新出现/新改的叫法放「称呼新增」；明确不再用的旧称呼（例：张部长→张厅）放「称呼删掉」。\n\
 6. 性别：新增人物的性别优先照原文；原文没直说时按称呼/代词/身份/关系等上下文推断，必须尽量填「男」或「女」，完全无法判断才留空；不要只凭名字常见就猜。已有人的性别不要改，表里空着的可按本次上下文补。\n\
@@ -149,9 +149,27 @@ pub(super) fn _apply_person_entries(
             } else {
                 vec![q.clone()]
             };
-            people[idx]["age"] = json!(ag);
-            people[idx]["age_src"] = json!(cast_age_src_of(&ag, &qcues));
-            touched.push("年龄");
+            // 先过并表裁决：明写值不被推断区间/约数覆盖，来源也不被降级
+            if cast_age_union(&mut people[idx], &ag, &qcues) {
+                touched.push("年龄");
+            } else {
+                let raw_src = s(&people[idx], "age_src");
+                let csrc = if raw_src.trim().is_empty() {
+                    cast_age_src_of(
+                        &s(&people[idx], "age").trim().to_string(),
+                        &str_arr(&people[idx], "cues"),
+                    )
+                    .to_string()
+                } else {
+                    raw_src
+                };
+                // 表里本来就是推断值时保留写章推进能力（模型按时间线索给的新年龄照样落表）
+                if csrc != AGE_SRC_EXPLICIT {
+                    people[idx]["age"] = json!(ag);
+                    people[idx]["age_src"] = json!(cast_age_src_of(&ag, &qcues));
+                    touched.push("年龄");
+                }
+            }
         }
         let drop_k: Vec<String> = _patch_list(ent.get("身份删掉").unwrap_or(&Value::Null))
             .into_iter()
@@ -338,6 +356,14 @@ pub(super) fn _cast_people_ctx(base: &Value) -> String {
         }
         let sex = s(p, "sex").trim().to_string();
         let age = s(p, "age").trim().to_string();
+        // 非明写或约数的年龄要标注来源，避免模型把推断值当原文事实抄回去
+        let age_cell = if age.is_empty() {
+            "（未填）".to_string()
+        } else if s(p, "age_src") != AGE_SRC_EXPLICIT || cast_age_is_approx(&age) {
+            format!("{age}（推断值，非原文明写，可被原文精确值纠正）")
+        } else {
+            age.clone()
+        };
         let mut ks = str_arr(p, "kinds");
         if ks.is_empty() && !s(p, "kind").is_empty() {
             ks.push(s(p, "kind"));
@@ -351,11 +377,7 @@ pub(super) fn _cast_people_ctx(base: &Value) -> String {
             } else {
                 sex.as_str()
             },
-            if age.is_empty() {
-                "（未填）"
-            } else {
-                age.as_str()
-            },
+            age_cell,
             if ks.is_empty() {
                 "（未填）".to_string()
             } else {
@@ -511,6 +533,17 @@ pub(super) const PROFILE_FILL_Q: &str = "下面是一个小说人物表里缺少
 [{\"姓名\":\"标准名\",\"性别\":\"男|女\",\"年龄\":\"约30岁/16-18岁/不详\"}]\n\n\
 【缺档案角色】\n__PEOPLE__\n\n【人物状态卡】\n__CARD__\n\n【续写蓝图】\n__BP__";
 
+pub(super) const PROFILE_RECHECK_Q: &str = "下面这些角色在人物表里的年龄是**推断值或约数**（不是原文明写）。\n\
+任务：只在【人物状态卡】或【续写蓝图】里**明确写出**该角色出场时的精确年龄时，才输出那个精确值；资料没明写就**不要输出这个角色**。\n\
+规则：\n\
+1. 年龄写成一个精确值（如「12 岁」）；禁止输出区间、范围、约数，禁止带「约」「左右」「上下」「十几」这类词。\n\
+2. 表里已标原文明写的角色一律不要输出（下面的候选都是推断值）；不许改姓名/性别/身份，不许编造资料里没有的年龄。\n\
+3. 每条必须给「依据」：从资料里**逐字抄**出含该年龄数字的那一句（8～60 字），程序会逐字比对，抄不出原话这条作废。\n\
+4. 只输出 JSON 数组，第一个字符就是 [，不要解释，不要写 JSON 以外的字：\n\
+[{\"姓名\":\"标准名\",\"年龄\":\"12岁\",\"依据\":\"逐字原话\"}]\n\
+没有可纠正的就输出 []。\n\n\
+【待复核角色】\n__PEOPLE__\n\n【人物状态卡】\n__CARD__\n\n【续写蓝图】\n__BP__";
+
 pub(super) fn clean_profile_age(raw: &str) -> String {
     let x = raw.trim();
     if x.is_empty() || matches!(x, "不详" | "未知" | "不明" | "?" | "？") {
@@ -531,8 +564,178 @@ pub(super) fn clean_profile_age(raw: &str) -> String {
     cast_short(y, 16)
 }
 
-/// 用人物状态卡 + 续写蓝图让模型补齐人物表里空着的性别/年龄（只补空，不覆盖）。
+/// 用人物状态卡 + 续写蓝图补齐人物表档案：先按原「只补空」流程补空缺，再对表里的推断值/约数做复核。
+/// 复核只在资料逐字写明精确年龄时才改，且不动已标原文明写的值；复核失败不影响已完成的补空结果。
 pub fn novel_cast_fill_profiles(
+    novel_root: &Path,
+    style_root: &Path,
+    name: &str,
+    port: u16,
+    model: &str,
+    progress: &mut dyn FnMut(&str, f64),
+) -> (bool, String) {
+    let (ok, msg) = fill_blank_profiles(novel_root, style_root, name, port, model, progress);
+    if !ok {
+        return (false, msg);
+    }
+    let (rc_notes, rc_fail) =
+        recheck_inferred_ages(novel_root, style_root, name, port, model, progress);
+    if rc_notes.is_empty() && rc_fail.is_none() {
+        return (true, msg);
+    }
+    let mut parts: Vec<String> = Vec::new();
+    if !msg.is_empty() {
+        parts.push(msg);
+    }
+    if !rc_notes.is_empty() {
+        parts.push(format!(
+            "年龄复核：{}",
+            rc_notes
+                .iter()
+                .take(12)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join("；")
+        ));
+    }
+    if let Some(f) = rc_fail {
+        parts.push(f);
+    }
+    (true, parts.join("；"))
+}
+
+/// 复核表里「来源非明写或本身是约数」的年龄：资料逐字写明精确值才改成精确值并重钉锚点。
+/// 返回（改动人说明，失败原因）；没有候选或资料皆空时不发模型请求，没改动时不写盘。
+fn recheck_inferred_ages(
+    novel_root: &Path,
+    style_root: &Path,
+    name: &str,
+    port: u16,
+    model: &str,
+    progress: &mut dyn FnMut(&str, f64),
+) -> (Vec<String>, Option<String>) {
+    let Some(a) = anchor(novel_root, style_root, name) else {
+        return (Vec::new(), None);
+    };
+    let Some(mut cast) = load(style_root, &a) else {
+        return (Vec::new(), None);
+    };
+    let cands: Vec<Value> = arr(&cast, "people")
+        .iter()
+        .filter(|p| {
+            let nm = s(p, "name").trim().to_string();
+            let ag = s(p, "age").trim().to_string();
+            !nm.is_empty()
+                && !ag.is_empty()
+                && (s(p, "age_src") != AGE_SRC_EXPLICIT || cast_age_is_approx(&ag))
+        })
+        .take(20)
+        .cloned()
+        .collect();
+    let d = novel::book_dir(novel_root, name);
+    let card_txt = novel::read(&d.join("人物状态.md"));
+    let bp_txt = novel::read(&d.join("续写蓝图.md"));
+    if cands.is_empty() || (card_txt.trim().is_empty() && bp_txt.trim().is_empty()) {
+        return (Vec::new(), None);
+    }
+    let people_ctx = cands
+        .iter()
+        .map(|p| {
+            let al = str_arr(p, "aliases").join("、");
+            format!(
+                "{}｜表里现值：{}（推断值）｜别称：{}",
+                s(p, "name"),
+                s(p, "age").trim(),
+                if al.is_empty() { "（无）" } else { &al }
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    let q = PROFILE_RECHECK_Q
+        .replace("__PEOPLE__", &people_ctx)
+        .replace("__CARD__", &tchar_take(&card_txt, 7000))
+        .replace("__BP__", &tchar_take(&bp_txt, 7000));
+    progress("人物表：正在按人物状态卡和续写蓝图复核推断年龄…", 0.7);
+    let r = match novel::chat_opt(port, &q, CAST_SYS, 16384, 0.1, model, semantic_opts()) {
+        Ok(r) => r,
+        Err(e) => return (Vec::new(), Some(format!("年龄复核模型调用失败：{e}"))),
+    };
+    let items = json_objs(&r.text);
+    if items.is_empty() {
+        return (
+            Vec::new(),
+            Some(format!(
+                "年龄复核没按 JSON 回：{}",
+                r.text.trim().chars().take(60).collect::<String>()
+            )),
+        );
+    }
+    let before = cast.clone();
+    let mut notes: Vec<String> = Vec::new();
+    let Some(ppl) = cast.get_mut("people").and_then(Value::as_array_mut) else {
+        return (Vec::new(), None);
+    };
+    for it in items {
+        let nm0 = cast_short(&s(&it, "姓名"), 12);
+        if nm0.is_empty() {
+            continue;
+        }
+        let Some(p) = ppl.iter_mut().find(|p| {
+            let pn = cast_short(&s(p, "name"), 12);
+            pn == nm0
+                || str_arr(p, "aliases")
+                    .iter()
+                    .any(|x| cast_short(x, 12) == nm0)
+        }) else {
+            continue;
+        };
+        let cur = s(p, "age").trim().to_string();
+        if cur.is_empty() {
+            continue;
+        }
+        // 已经是原文明写的精确值：一律不动，即使模型报了别的
+        if s(p, "age_src") == AGE_SRC_EXPLICIT && !cast_age_is_approx(&cur) {
+            continue;
+        }
+        let new_age = clean_profile_age(&s(&it, "年龄"));
+        if new_age.is_empty() || cast_age_is_approx(&new_age) || new_age == cur {
+            continue;
+        }
+        let why = s(&it, "依据").trim().to_string();
+        if why.is_empty() || (!_cast_cue_ok(&card_txt, &why) && !_cast_cue_ok(&bp_txt, &why)) {
+            continue;
+        }
+        let want = cast_age_value_num(&new_age);
+        let said = cast_age_digit_before_sui(&why);
+        if want.is_none() || said.is_none() || want != said {
+            continue;
+        }
+        let cn = s(p, "name");
+        p["age"] = json!(new_age);
+        p["age_src"] = json!(AGE_SRC_EXPLICIT);
+        p["age_base"] = json!(new_age);
+        let mut cs = str_arr(p, "cues");
+        if !cs.iter().any(|x| x == &why) && cs.len() < 5 {
+            cs.push(why.clone());
+            p["cues"] = json!(cs);
+        }
+        notes.push(format!("{cn} {cur}→{new_age}（资料明写）"));
+    }
+    if notes.is_empty() {
+        return (Vec::new(), None);
+    }
+    if let Some((day, cno)) = cast_story_clock(novel_root, name) {
+        cast_age_repin_changed(&before, &mut cast, day, cno);
+        let _ = cast_age_advance(&mut cast, day, cno);
+    }
+    if let Err(e) = save(style_root, &a, &cast) {
+        return (notes, Some(format!("年龄复核写盘失败：{e}")));
+    }
+    (notes, None)
+}
+
+/// 用人物状态卡 + 续写蓝图让模型补齐人物表里空着的性别/年龄（只补空，不覆盖）。
+fn fill_blank_profiles(
     novel_root: &Path,
     style_root: &Path,
     name: &str,

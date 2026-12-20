@@ -222,6 +222,104 @@ mod tests {
         assert_eq!(super::norm_sex("不详"), "");
     }
 
+    #[test]
+    fn 扫描单独记录年龄依据并定位明写原句() {
+        assert!(super::SCAN_PROMPT.contains("age_quote"));
+        assert!(super::SCAN_PROMPT.contains("推断年龄时 age_quote 留空"));
+        assert!(super::SCAN_PROMPT.contains("不能拿别人的年龄句当依据"));
+        let piece = "人物甲今年才十二岁，背着书包上学。旁人乙今年15岁。人物丙站在门口。";
+        assert_eq!(
+            super::_locate_age_sentence(piece, "人物甲", "12岁").as_deref(),
+            Some("人物甲今年才十二岁，背着书包上学")
+        );
+        // 没人称可优先时取第一条命中的句子（归属交模型判）
+        assert_eq!(
+            super::_locate_age_sentence(piece, "路人丁", "15岁").as_deref(),
+            Some("旁人乙今年15岁")
+        );
+        assert_eq!(super::_locate_age_sentence(piece, "人物丙", "30岁"), None);
+        assert_eq!(super::_locate_age_sentence("", "人物甲", "12岁"), None);
+    }
+
+    #[test]
+    fn 明写字面年龄形式与提示词承诺对齐() {
+        // 提示词已承诺这些形式算明写（规则 3.1），程序侧字面口径同步兑现
+        assert!(super::SCAN_PROMPT.contains("年满十二"));
+        assert!(super::SCAN_PROMPT.contains("年方二十"));
+        for (cue, n) in [
+            ("年方二十", 20i64),
+            ("年满十二", 12),
+            ("年仅十六", 16),
+            ("年已四十", 40),
+            ("十八周岁", 18),
+            ("18周岁", 18),
+            ("年方 二十", 20),
+            ("年方12", 12),
+            ("才十二岁", 12),
+            ("他今年 12 岁", 12),
+            ("人物甲的12岁生日", 12),
+            // 既有口径不变：本函数只做字面取数，约数由 cast_age_is_approx 判
+            ("约二十岁", 20),
+        ] {
+            assert_eq!(super::cast_age_digit_before_sui(cue), Some(n), "{cue}");
+        }
+        // 反例：时段串、含糊串、裸中文数字、无数字的「岁数」说法都不取
+        assert_eq!(super::cast_age_digit_before_sui("第二十年"), None);
+        assert_eq!(super::cast_age_digit_before_sui("十五六"), None);
+        assert_eq!(super::cast_age_digit_before_sui("十二"), None);
+        assert_eq!(super::cast_age_digit_before_sui("三百六十五天"), None);
+        assert_eq!(super::cast_age_digit_before_sui("两年后"), None);
+        assert_eq!(super::cast_age_digit_before_sui("他岁数不小"), None);
+    }
+
+    #[test]
+    fn 字面明写形式的来源初判() {
+        assert_eq!(
+            super::cast_age_src_of("20", &["年方二十".to_string()]),
+            super::AGE_SRC_EXPLICIT
+        );
+        assert_eq!(
+            super::cast_age_src_of("12", &["年满十二".to_string()]),
+            super::AGE_SRC_EXPLICIT
+        );
+        assert_eq!(
+            super::cast_age_src_of("18", &["十八周岁".to_string()]),
+            super::AGE_SRC_EXPLICIT
+        );
+        // 数字与年龄值不相等仍判推断（前缀形式也不放宽）
+        assert_eq!(
+            super::cast_age_src_of("12", &["年方二十".to_string()]),
+            super::AGE_SRC_INFERRED
+        );
+    }
+
+    #[test]
+    fn 明写原句定位覆盖周岁与年方形式() {
+        assert_eq!(
+            super::_locate_age_sentence(
+                "人物甲年方二十，站在门口。旁人乙今年15岁。",
+                "人物甲",
+                "20岁"
+            )
+            .as_deref(),
+            Some("人物甲年方二十，站在门口")
+        );
+        assert_eq!(
+            super::_locate_age_sentence("人物丙年满十八周岁，已成年。", "人物丙", "18岁")
+                .as_deref(),
+            Some("人物丙年满十八周岁，已成年")
+        );
+        assert_eq!(
+            super::_locate_age_sentence("人物丁今年18周岁，刚入学。", "人物丁", "18岁").as_deref(),
+            Some("人物丁今年18周岁，刚入学")
+        );
+        // 定位不到时仍返回 None：归属与明写交模型判，程序不猜语义
+        assert_eq!(
+            super::_locate_age_sentence("人物戊站在门口。", "人物戊", "20岁"),
+            None
+        );
+    }
+
     use super::*;
 
     fn tmp(tag: &str) -> PathBuf {
@@ -629,6 +727,67 @@ mod cast_patch_tests {
         // 已有关系原样一条
         assert_eq!(out["edges"].as_array().unwrap().len(), 1);
         assert!(notes.iter().any(|x| x.contains("跳过 李四")));
+    }
+
+    #[test]
+    fn patch_keeps_explicit_age_over_inferred_range() {
+        let base = json!({"people": [
+            {"name": "人物甲", "sex": "女", "aliases": [], "kinds": [], "age": "12岁", "age_src": "explicit", "cues": ["人物甲今年12岁"], "n": 3}
+        ], "edges": []});
+        // 模型把明写值改成推断区间 → 不覆盖、不降级
+        let (out, n1) = apply_cast_patch(
+            &base,
+            &json!({"更新人物": [{"姓名": "人物甲", "年龄": "16-18岁", "原文": "看着像个高中生"}], "新增人物": [], "新增关系": []}),
+            "人物甲背着书包去上学，看着像个高中生。",
+        );
+        assert_eq!(out["people"][0]["age"], "12岁");
+        assert_eq!(out["people"][0]["age_src"], "explicit");
+        assert!(!n1.iter().any(|x| x.contains("年龄")));
+        // 本次正文明写出新的精确年龄 → 覆盖并留依据
+        let (out2, n2) = apply_cast_patch(
+            &base,
+            &json!({"更新人物": [{"姓名": "人物甲", "年龄": "15岁", "原文": "人物甲今年15岁"}], "新增人物": [], "新增关系": []}),
+            "三年后，人物甲今年15岁，考上了县中。",
+        );
+        assert_eq!(out2["people"][0]["age"], "15岁");
+        assert_eq!(out2["people"][0]["age_src"], "explicit");
+        assert!(n2.iter().any(|x| x.contains("年龄")));
+        // 表里本来就是推断区间：按时间线索推出来的新推断值照旧落表（保留写章推进能力）
+        let base3 = json!({"people": [
+            {"name": "人物乙", "sex": "女", "aliases": [], "kinds": [], "age": "15-18岁", "age_src": "inferred", "cues": [], "n": 1}
+        ], "edges": []});
+        let (out3, n3) = apply_cast_patch(
+            &base3,
+            &json!({"更新人物": [{"姓名": "人物乙", "年龄": "18-21岁", "原文": "三年后人物乙毕了业"}], "新增人物": [], "新增关系": []}),
+            "三年后人物乙毕了业，进了厂里。",
+        );
+        assert_eq!(out3["people"][0]["age"], "18-21岁");
+        assert_eq!(out3["people"][0]["age_src"], "inferred");
+        assert!(n3.iter().any(|x| x.contains("年龄")));
+    }
+
+    #[test]
+    fn people_ctx_marks_inferred_age_as_correctable() {
+        let base = json!({"people": [
+            {"name": "人物甲", "sex": "女", "age": "12岁", "age_src": "explicit", "kinds": ["学生"]},
+            {"name": "人物乙", "sex": "女", "age": "15-18岁", "age_src": "inferred", "kinds": []},
+            {"name": "人物丙", "sex": "男", "age": "30岁", "kinds": []},
+            {"name": "人物丁", "sex": "男", "age": "", "kinds": []}
+        ], "edges": []});
+        let ctx = update::_cast_people_ctx(&base);
+        let lines: Vec<&str> = ctx.lines().collect();
+        assert_eq!(lines.len(), 4);
+        // 明写精确值不加标注
+        assert!(lines[0].contains("年龄：12岁｜"));
+        // 推断区间与来源缺失都标注可被原文纠正
+        assert!(lines[1].contains("15-18岁（推断值，非原文明写，可被原文精确值纠正）"));
+        assert!(lines[2].contains("30岁（推断值，非原文明写，可被原文精确值纠正）"));
+        assert!(lines[3].contains("年龄：（未填）"));
+        // 复核提示词带齐三处占位与逐字依据要求
+        assert!(update::PROFILE_RECHECK_Q.contains("__PEOPLE__"));
+        assert!(update::PROFILE_RECHECK_Q.contains("__CARD__"));
+        assert!(update::PROFILE_RECHECK_Q.contains("__BP__"));
+        assert!(update::PROFILE_RECHECK_Q.contains("逐字抄"));
     }
 
     #[test]

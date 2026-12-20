@@ -1,0 +1,59 @@
+{
+  "events": [
+    {
+      "at": "2026-12-20T09:22:50+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "99559670b4e531510e2124f6f812ded16f83f199",
+        "tree_hash": "d24db53589c3af83451c55dd3e5a95b38e3f413bed393c90bb1529ca006e54a3",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-245",
+        "version": "v0.1",
+        "spec_hash": "424bc0376b16831e39cfc79a47aa6f27b74a77996cd6ce845802727255247e27"
+      },
+      "plan_hash": "27abc8c2ecc11242f64a692d890d953e96b76b00a5d5d15ed200a784a143a45e",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "ad124cabab4ca67580d540cc65325e364f26eaebbe7a499a6686f2beaa7814a8"
+    },
+    {
+      "at": "2026-12-20T09:22:50+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "99559670b4e531510e2124f6f812ded16f83f199",
+        "tree_hash": "d24db53589c3af83451c55dd3e5a95b38e3f413bed393c90bb1529ca006e54a3",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-245",
+        "version": "v0.1",
+        "spec_hash": "424bc0376b16831e39cfc79a47aa6f27b74a77996cd6ce845802727255247e27"
+      },
+      "plan_hash": "27abc8c2ecc11242f64a692d890d953e96b76b00a5d5d15ed200a784a143a45e",
+      "result": "passed",
+      "summary": "argv=[\"node\", \"--check\", \"crates/saobing-app/app/app.js\"] exit=0",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+  ]
+}

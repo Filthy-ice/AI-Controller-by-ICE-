@@ -1,0 +1,39 @@
+{
+  "baseline": {
+    "change": "QCK-244",
+    "version": "v0.1",
+    "spec_hash": "ae5532b55607125884ccbdc59856bf6625e28c3beff3a69cae75ff5a789383c6"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "后端：字面年龄形式补全（周岁/年方/年满/年仅/年已）＋定位候选同步＋单元测试",
+      "requirements": [
+        "REQ-001",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/age.rs",
+        "crates/saobing-core/src/cast/scan_core.rs",
+        "crates/saobing-core/src/cast.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "前端：人物子页两颗图标按钮挂 cast_age_recheck/cast_reextract，蓝图保存后自动复核并延后校准确认框",
+      "requirements": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/index.html"
+      ]
+    }
+  ]
+}

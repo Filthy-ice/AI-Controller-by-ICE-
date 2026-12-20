@@ -572,8 +572,8 @@ pub fn novel_import(
         }
         None => {
             let (p, st) = novel_split_chapters(&text, 4000);
-            if !p.is_empty() {
-                save_split_cache(&text, 4000, &p, &st);
+            if !p.is_empty() && save_split_cache(&text, 4000, &p, &st) {
+                note_cache_owner("split", &split_cache_key(&text, 4000), &name, path);
             }
             (p, st)
         }

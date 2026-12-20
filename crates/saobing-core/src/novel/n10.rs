@@ -662,7 +662,14 @@ pub fn novel_style_profile_propose(
         "sample_chars": ch_len(&sample)
     });
     let n = flaws.len();
-    save_style_cache(&style_ckey, &data);
+    if save_style_cache(&style_ckey, &data) {
+        let src = novel_meta(name)["src"]
+            .as_str()
+            .unwrap_or("")
+            .trim()
+            .to_string();
+        note_cache_owner("style", &style_ckey, name, &src);
+    }
     (
         true,
         Some(data),

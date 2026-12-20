@@ -30,50 +30,95 @@ fn os_err(exc: &std::io::Error) -> String {
 
 // ---------------------------------------------------------------- 删书
 
-/// 彻底删除作品时，把根回收站里同名书的旧备份一起清掉，避免之后归档/恢复又捡到旧内容。
-fn cleanup_book_trash(name: &str) -> usize {
-    let mut n = 0usize;
+/// 根回收站里「这本书的旧备份」的形状判据：`<书名>.<时间戳>`，时间戳是 15 位（%Y%m%d-%H%M%S）
+/// 或 11 位（%Y%m%d-%H%M）；不按前缀瞎匹配，避免把《甲》的备份和《甲乙》混起来。
+fn is_book_trash_name(fname: &str, name: &str) -> bool {
     let prefix = format!("{name}.");
-    let roots = [
+    let Some(tail) = fname.strip_prefix(&prefix) else {
+        return false;
+    };
+    (tail.len() == 15 && tail.as_bytes().get(8) == Some(&b'-'))
+        || (tail.len() == 11 && tail.as_bytes().get(4) == Some(&b'-'))
+}
+
+/// 两个根回收站位置（回收站本体 ＋ 回收站/未完成）。
+fn book_trash_roots() -> [PathBuf; 2] {
+    [
         novel_root().join(TRASH),
         novel_root().join(TRASH).join("未完成"),
-    ];
+    ]
+}
+
+/// 列出给定回收站根里属于这本书的旧备份项（纯盘上判断，测试打临时目录）。
+fn book_trash_matches(roots: &[PathBuf], name: &str) -> Vec<PathBuf> {
+    let mut out = Vec::new();
     for root in roots {
-        let Ok(rd) = std::fs::read_dir(&root) else {
+        let Ok(rd) = std::fs::read_dir(root) else {
             continue;
         };
         for e in rd.flatten() {
             let fname = e.file_name().to_string_lossy().into_owned();
-            if !fname.starts_with(&prefix) {
-                continue;
+            if is_book_trash_name(&fname, name) {
+                out.push(e.path());
             }
-            let tail = &fname[prefix.len()..];
-            let ts_like = (tail.len() == 15 && tail.as_bytes().get(8) == Some(&b'-'))
-                || (tail.len() == 11 && tail.as_bytes().get(4) == Some(&b'-'));
-            if !ts_like {
-                continue;
-            }
-            let p = e.path();
-            let ok = if p.is_dir() {
-                std::fs::remove_dir_all(&p).is_ok()
-            } else {
-                std::fs::remove_file(&p).is_ok()
-            };
-            if ok {
-                n += 1;
-            }
+        }
+    }
+    out
+}
+
+/// 彻底删除作品时，把根回收站里同名书的旧备份一起清掉，避免之后归档/恢复又捡到旧内容。
+fn cleanup_book_trash(name: &str) -> usize {
+    let mut n = 0usize;
+    for p in book_trash_matches(&book_trash_roots(), name) {
+        let ok = if p.is_dir() {
+            std::fs::remove_dir_all(&p).is_ok()
+        } else {
+            std::fs::remove_file(&p).is_ok()
+        };
+        if ok {
+            n += 1;
         }
     }
     n
 }
 
+/// 根回收站里这本书还有多少个 `<书名>.<时间戳>` 旧备份项（删前查残留用，只读）。
+pub fn novel_book_trash_count(name: &str) -> usize {
+    book_trash_matches(&book_trash_roots(), name).len()
+}
+
+/// 删书消息后面追一段导入缓存清账：0 条不多余加分隔符，未知归属只提示不清。
+fn cache_purge_note(mut msg: String, n: usize, bytes: u64, unknown: usize) -> String {
+    if n > 0 {
+        msg.push_str(&format!(
+            "；导入缓存已清 {} 条（{}）",
+            n,
+            import_cache_bytes_text(bytes)
+        ));
+    }
+    if unknown > 0 {
+        msg.push_str(&format!(
+            "；另有 {} 条未知归属的导入缓存没动，可在设置页「导入缓存」里清",
+            unknown
+        ));
+    }
+    msg
+}
+
 /// 旧版 `novel_delete`：删整本书。默认挪进 <作品目录>/回收站/<书名>.<时间戳>/（几十万字 rm 掉没法交代）；
 /// hard=True 是真删（界面上的「彻底移除」勾了就传进来，省得他再去回收站清一遍）。
+/// 两种删法成功后都顺手把归属这本书的导入缓存（切章/提料/文笔）清掉并同步索引。
 pub fn novel_delete(name: &str, hard: bool) -> (bool, String) {
     let d = _novel_dir(name);
     if !d.is_dir() {
         return (false, format!("没有《{name}》这本书"));
     }
+    // 原书 txt 路径要在书目录被挪走之前取（索引里的 src 靠它对上号）
+    let src = novel_meta(name)["src"]
+        .as_str()
+        .unwrap_or("")
+        .trim()
+        .to_string();
     if hard {
         return match std::fs::remove_dir_all(&d) {
             Ok(_) => {
@@ -83,10 +128,14 @@ pub fn novel_delete(name: &str, hard: bool) -> (bool, String) {
                 } else {
                     String::new()
                 };
-                (
-                    true,
+                let (n, bytes) = import_cache_purge_for(name, &src);
+                let msg = cache_purge_note(
                     format!("已彻底删除 {}（没进回收站）{}", d.display(), tail),
-                )
+                    n,
+                    bytes,
+                    import_cache_unknown(),
+                );
+                (true, msg)
             }
             Err(exc) => (false, os_err(&exc)),
         };
@@ -95,7 +144,16 @@ pub fn novel_delete(name: &str, hard: bool) -> (bool, String) {
     let _ = std::fs::create_dir_all(&trash);
     let dst = trash.join(format!("{}.{}", name, stamp()));
     match move_path(&d, &dst) {
-        Ok(_) => (true, dst.to_string_lossy().to_string()),
+        Ok(_) => {
+            let (n, bytes) = import_cache_purge_for(name, &src);
+            let msg = cache_purge_note(
+                dst.to_string_lossy().to_string(),
+                n,
+                bytes,
+                import_cache_unknown(),
+            );
+            (true, msg)
+        }
         Err(exc) => (false, os_err(&exc)),
     }
 }
@@ -1205,3 +1263,42 @@ pub const NOVEL_PLAN_FMT: &str = "【全书计划】\n按下面三行写，行�
 · 钩子就是这一章最后一句要留下的悬念，一句话；\n\
 · 只排本卷的章节范围，不跨卷、不少排；如果这一卷包含全书最后一章，最后一章那行末尾加上「（结局章）」。\
 没有分卷时，先按剧情阶段和总章数把全书拆成卷（每卷章数按剧情阶段定，不要固定每卷 10 章），再按卷排。";
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn 回收站备份名的形状判据() {
+        assert!(is_book_trash_name("测试书甲.20261220-090311", "测试书甲"));
+        assert!(is_book_trash_name("测试书甲.1220-090311", "测试书甲"));
+        assert!(!is_book_trash_name("测试书甲.md", "测试书甲"));
+        assert!(!is_book_trash_name("测试书甲.备份", "测试书甲"));
+        assert!(!is_book_trash_name("测试书甲.2026122-09031", "测试书甲"));
+        // 书名相近的另一本书不许串进来
+        assert!(!is_book_trash_name(
+            "测试书甲乙.20261220-090311",
+            "测试书甲"
+        ));
+        assert!(!is_book_trash_name("测试书.20261220-0903", "测试书甲"));
+    }
+
+    #[test]
+    fn 临时回收站只数这本书的旧备份项() {
+        let base = std::env::temp_dir().join(format!("sb-trashcnt-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let trash = base.join(TRASH);
+        let sub = trash.join("未完成");
+        std::fs::create_dir_all(&sub).unwrap();
+        std::fs::create_dir_all(trash.join("测试书甲.20261220-090311")).unwrap();
+        std::fs::write(trash.join("测试书甲.1220-090311"), "x").unwrap();
+        std::fs::write(trash.join("测试书甲.md"), "x").unwrap();
+        std::fs::write(trash.join("测试书乙.20261220-090311"), "x").unwrap();
+        std::fs::create_dir_all(sub.join("测试书甲.1221-101122")).unwrap();
+        let roots = [trash.clone(), sub.clone()];
+        assert_eq!(book_trash_matches(&roots, "测试书甲").len(), 3);
+        assert_eq!(book_trash_matches(&roots, "测试书乙").len(), 1);
+        assert_eq!(book_trash_matches(&roots, "没有这本书").len(), 0);
+        std::fs::remove_dir_all(&base).unwrap();
+    }
+}

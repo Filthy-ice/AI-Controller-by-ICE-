@@ -136,6 +136,7 @@ const ICONS = {
   compress: '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><path d="M9 4l3 3 3-3M9 20l3-3 3 3"/></svg>',
   sessions_clear: '<svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h8M4 18h7"/><path d="M16 14l5 5M21 14l-5 5"/></svg>',
   log_clear: '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v9H6z"/><path d="M15 3v4h4M9 12h5"/><path d="M16 16l4 4M20 16l-4 4"/></svg>',
+  reextract: '<svg viewBox="0 0 24 24"><circle cx="8.5" cy="7.5" r="2.8"/><path d="M3 18.5c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5"/><path d="M22 13a4.8 4.8 0 1 1-1.6-3.6"/><path d="M22.5 6.5V10H19"/></svg>',
 };
 const BTN_META = {
   'nv:new': ['new', '新建作品', '新建一本书：填类型和点子，模型搭设定卡和大纲'],
@@ -222,6 +223,8 @@ const BTN_META = {
   'castrow:edel': ['edel', '删选中', '删掉选中的关系行'],
   'castrow:ecall': ['ecall', '补全空称呼…', '让本地模型根据完整人物表（姓名/性别/年龄/身份/别称）、现有关系和本书原文，只补关系表里空着的称呼；不改关系边、不覆盖已有称呼'],
   'castrow:graph': ['graph', '看关系图', '生成 Mermaid / Graphviz 关系图源码'],
+  'castrow:recheck': ['review', '按蓝图核对年龄', '让本地模型按【人物状态卡】和【续写蓝图】复核人物表里的推断年龄：只改「非明写或约数」的行，新值必须是精确值且依据能在资料里逐字命中、依据里的年龄数字与新值相等；已标原文明写的精确值一律不动。也会顺带补齐空着的性别/年龄。'],
+  'castrow:reextract': ['reextract', '重新提取人物表', '把当前人物表挪进回收站（可还原），再用原书 txt 整本从零重扫人物与关系，接着复核关系、复核年龄。原书 txt 不在了会拒绝执行且不动旧表。表里反复导入仍不自愈的错年龄用这个修。'],
   'st:search': ['check', '搜索', '按标签搜（开着「按在场人物筛」时同时按人物表筛）；回车也行'],
   'st:list': ['list', '全部', '清掉搜索条件，列出库里的全部条目'],
   'st:cancel': ['xcircle', '取消任务', '取消正在跑的提取/复核/回填任务（当前这一步做完就停）'],
@@ -350,6 +353,22 @@ async function openSettings() {
       </div>
     </div>
     <div class="set-sec">
+      <div class="set-title">导入缓存</div>
+      <div class="set-row">
+        <div>
+          <div class="set-label">切章 / 提料 / 文笔文风缓存</div>
+          <div class="muted small">删书会自动清掉这本书的缓存；这里能看清单和手动清</div>
+          <div class="muted small" id="set-cache-sum"></div>
+        </div>
+        <div class="seg">
+          <button class="ibtn ibtn-sm" id="set-cache-refresh" data-tip="刷新清单\n\n重新读取导入缓存索引与体积" title="刷新缓存清单">${ICONS.refresh}</button>
+          <button class="ibtn ibtn-sm" id="set-cache-clear-unknown" data-tip="只清无归属的旧缓存\n\n清掉索引里挂不到书名上的历史缓存，归属明确的书缓存不动；再点一次确认" title="只清无归属缓存">${ICONS.clean}</button>
+          <button class="ibtn ibtn-sm ibtn-danger" id="set-cache-clear-all" data-tip="清空全部导入缓存\n\n所有书的切章/提料/文笔文风缓存全部删掉，下次导入重新提取；再点一次确认" title="清空全部导入缓存">${ICONS.del}</button>
+        </div>
+      </div>
+      <div id="set-cache-list" class="mono small"></div>
+    </div>
+    <div class="set-sec">
       <div class="set-title">目录</div>
       <div class="set-row"><div><div class="mono small set-path">${esc(s.config_dir)}</div><div class="dir-note">配置目录：主题、自启/托盘、作品根目录、远程模型与加密密钥、模型列表缓存</div></div><button class="ibtn ibtn-sm" data-open-dir="${esc(s.config_dir)}" data-tip="打开配置目录" title="打开配置目录">${ICONS.dir}</button></div>
       <div class="set-row"><div><div class="mono small set-path">${esc(s.data_dir)}</div><div class="dir-note">运行数据：软件日志、运行状态、实测 CTX 档案、回收站留底</div></div><button class="ibtn ibtn-sm" data-open-dir="${esc(s.data_dir)}" data-tip="打开数据目录" title="打开数据目录">${ICONS.dir}</button></div>
@@ -361,7 +380,7 @@ async function openSettings() {
     </div>`;
   await modal('设置', html, [{ label: '关闭', value: 1, cls: 'btn-primary' }], {
     width: 660,
-    height: 640,
+    height: 700,
     script: 'settings',
     onEvent: (action, payload) => {
       if (action === 'theme') {
@@ -479,6 +498,8 @@ try {
   if (Number.isFinite(v)) tlSplitPct = Math.max(20, Math.min(80, v));
 } catch (e) {}
 let nvJobWasBusy = false;
+// 蓝图保存后先跑年龄复核；「按新蓝图校准章节计划」确认框延后到该作业完成再弹（作业单槽互斥）。存待弹框对应的书名，空串＝没有待弹的框。
+let nvPendingPlanAlign = '';
 let nvJobWatchSeq = 0;
 let nvAsking = false;
 let nvAskCooldown = 0;
@@ -590,13 +611,21 @@ function confirmBox(title, msg) {
   ], { width: 560, height: 280 });
 }
 
+function fmtCacheBytes(n) {
+  const v = Number(n) || 0;
+  if (v < 1024) return `${v} B`;
+  if (v < 1024 * 1024) return `${(v / 1024).toFixed(1)} KB`;
+  return `${(v / 1024 / 1024).toFixed(1)} MB`;
+}
+
 function confirmDeleteBox(title, msg) {
   const body = `<p class="modal-msg">${esc(msg).replace(/\n/g, '<br>')}</p>
-    <label class="modal-hard"><input type="checkbox" id="dlg_hard"><span>彻底删除（不进回收站，删除后无法还原）</span></label>`;
+    <label class="modal-hard"><input type="checkbox" id="dlg_hard"><span>彻底删除（不进回收站，删除后无法还原）</span></label>
+    <label class="modal-hard"><input type="checkbox" id="dlg_drop_cast"><span>连人物表一起删（不勾＝按来历自动处理：导入的书还原成导入前那张表，彻底删除时连表一起清）</span></label>`;
   return modal(title, body, [
     { label: '取消', value: false, cls: 'btn-ghost' },
     { label: '确定', value: true, cls: 'btn-primary', collectKind: 'delete_confirm' },
-  ], { width: 560, height: 310 });
+  ], { width: 560, height: 360 });
 }
 
 function formBox(title, fields) {
@@ -2581,6 +2610,7 @@ async function startNovelJob(kind, args, bookOverride) {
     nvJobWasBusy = true;
     checkNovelJob();
   }
+  return r.ok;
 }
 
 async function writeFlow() {
@@ -2828,6 +2858,16 @@ async function checkNovelJob() {
     if (current === 'novel' && !castDirty && document.querySelector('[data-pane="nv"][data-val="cast"]:not(.hidden)')) {
       await loadNovelCastTab();
     }
+    if (nvPendingPlanAlign) {
+      const pendingBook = nvPendingPlanAlign;
+      nvPendingPlanAlign = '';
+      // 确认框 await 期间 1s 定时器仍会重入本钩子：先把 busy 标记落回 false，避免重复弹框与重复完成提示
+      nvJobWasBusy = false;
+      if (kind === 'novel:cast_age_recheck' && curBook === pendingBook) {
+        const go = await confirmBox('按新蓝图校准章节计划', '续写蓝图已保存。是否现在按这份蓝图校准未写章节的章节计划？');
+        if (go) await startNovelJob('plan_align_blueprint', { ...nvSrv() });
+      }
+    }
   }
   nvJobWasBusy = js.busy;
 }
@@ -2870,9 +2910,24 @@ async function onNvButton(act) {
     if (act === 'export') {
       return exportBook(ab);
     }
-    const dbk = await confirmDeleteBox('删除这本书', `把《${ab}》整本挪进回收站（可还原）？`);
+    let rs = null;
+    try {
+      rs = await call('novel_sync', { op: 'delete_residue', name: ab });
+    } catch (e) {
+      rs = null;
+    }
+    let residue = '';
+    if (rs && rs.ok) {
+      const c = rs.cache || {};
+      const ct = rs.cast || {};
+      residue = `残留清账：导入缓存 ${c.count || 0} 条（${fmtCacheBytes(c.bytes)}）；人物表${ct.has_table ? ` ${ct.people || 0} 人 / ${ct.edges || 0} 条关系` : '（没有人物表）'}；根回收站同名旧备份 ${rs.trash || 0} 项。\n删书会顺手清掉归属这本书的导入缓存（可再生，下次导入重新提取）；书本身默认挪进回收站可还原，勾「彻底删除」才真删。`;
+    }
+    const dbk = await confirmDeleteBox('删除这本书', `把《${ab}》整本挪进回收站（可还原）？` + (residue ? `\n\n${residue}` : ''));
     if (!dbk) return;
-    const r = await call('novel_sync', { op: 'delete_book', name: ab, hard: dbk.hard });
+    const delArgs = { op: 'delete_book', name: ab, hard: dbk.hard };
+    // 不变量：只有勾选时才传 drop_cast；不传＝后端按来历自动处理人物表，传 false 会把它降级成「明确不动表」。
+    if (dbk.drop_cast) delArgs.drop_cast = true;
+    const r = await call('novel_sync', delArgs);
     toast(r.msg, r.ok);
     if (curBook === ab) curBook = '';
     if (listSelBook === ab) listSelBook = '';
@@ -2959,8 +3014,14 @@ async function onNvButton(act) {
     toast(r.msg, r.ok);
     if (r.ok) {
       await loadNovelDetail();
-      const go = await confirmBox('按新蓝图校准章节计划', '续写蓝图已保存。是否现在按这份蓝图校准未写章节的章节计划？');
-      if (go) await startNovelJob('plan_align_blueprint', { ...s });
+      // 蓝图保存后先自动跑一次年龄复核；novel_job 单槽互斥，校准确认框延后到该作业完成再弹（见 checkNovelJob 完成钩子）
+      const started = await startNovelJob('cast_age_recheck', { ...s });
+      if (started) {
+        nvPendingPlanAlign = curBook;
+      } else {
+        const go = await confirmBox('按新蓝图校准章节计划', '续写蓝图已保存。是否现在按这份蓝图校准未写章节的章节计划？');
+        if (go) await startNovelJob('plan_align_blueprint', { ...s });
+      }
     }
   } else if (act === 'plan_form') {
     await openOutlineForm();
@@ -3057,9 +3118,14 @@ async function onNvNewImport(act) {
       { key: 'cont', label: '导入后 AI 规划后续（由模型判断是否已完结；已完结就不排后续；不勾＝只反推已有记忆，大纲以后手动补）', type: 'check', value: true },
       { key: 'allow_same_day', label: '首章计划允许与已写内容同一天（不勾＝衔接已写内容的第一个计划章节必须从次日或更晚开始；勾选＝由模型按剧情决定，可同一天也可更晚）', type: 'check', value: false },
       { key: 'styleprofile', label: '导入时先提取原文笔和原作者文风并生成优化版，弹窗对照编辑后选用（之后排大纲/写章都按它）', type: 'check', value: true },
+      { key: 'nocache', label: '忽略缓存，重新提取（先清掉这本书的切章/提料/文笔文风缓存，全部重新跑；同一次导入内仍会复用刚生成的结果）', type: 'check', value: false },
     ]);
     if (!f || !f.path) return;
     const nm = f.name || f.path.split('/').pop().replace(/\.[^.]+$/, '');
+    if (f.nocache) {
+      const cr = await call('novel_sync', { op: 'import_cache_clear', scope: 'book', name: nm, src: f.path });
+      toast(cr.msg || (cr.ok ? '已清掉这本书的导入缓存' : '清缓存失败'), !!cr.ok);
+    }
     const r = await call('novel_job', { kind: 'import', name: nm, args: { path: f.path, name: f.name, genre: f.genre, idea: f.idea || '', requirements: f.requirements || '', memory: f.memory, reread: f.memory, cont: f.cont, allow_same_day: f.allow_same_day, styleprofile: f.styleprofile, ...s } });
     toast(r.msg, r.ok);
     listSelBook = nm;
@@ -4608,6 +4674,16 @@ async function onCastRowAct(act) {
     if (!(await confirmBox('补全空称呼', '让本地模型根据完整人物表（含年龄/辈分、性别、身份、别称）、现有关系和本书原文，推理关系表里空着的称呼并补上？\n\n只补空位，不覆盖已有称呼，不增删关系。'))) return;
     const s = nvSrv();
     await startNovelJob('cast_calls_fill', { ...s });
+  } else if (act === 'recheck') {
+    if (castDirty && !(await saveCast())) return;
+    const s = nvSrv();
+    await startNovelJob('cast_age_recheck', { ...s });
+  } else if (act === 'reextract') {
+    if (castDirty && !(await saveCast())) return;
+    const go = await confirmBox('重新提取人物表', `将把当前人物表（${castPeople.length} 人 / ${castEdges.length} 条关系）挪进回收站（可还原），再用原书 txt 整本从零重扫人物与关系，接着复核关系、复核年龄。\n\n原书 txt 不在了会拒绝执行，旧表不会被动。是否继续？`);
+    if (!go) return;
+    const s = nvSrv();
+    await startNovelJob('cast_reextract', { ...s });
   } else if (act === 'graph') {
     if (castDirty && !(await saveCast())) return;
     const r = await call('cast_view', { file: castFile });

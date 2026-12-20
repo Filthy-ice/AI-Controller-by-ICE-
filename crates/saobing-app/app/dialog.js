@@ -133,7 +133,8 @@ function collect(kind) {
   }
   if (kind === 'delete_confirm') {
     const cb = body.querySelector('#dlg_hard');
-    return { hard: !!(cb && cb.checked) };
+    const dc = body.querySelector('#dlg_drop_cast');
+    return { hard: !!(cb && cb.checked), drop_cast: !!(dc && dc.checked) };
   }
   if (kind === 'confirmBody') {
     const el = body.querySelector('#qa_confirm_body');
@@ -232,6 +233,96 @@ function runBuiltin(key, ctx) {
       const r = await call('open_path', { path: b.dataset.openDir });
       emit('toast', { msg: r.msg, ok: r.ok });
     }));
+    // 导入缓存清单：行文本一律用 textContent 拼装，避免把书名等用户数据当 HTML 注入
+    const cacheSum = body.querySelector('#set-cache-sum');
+    const cacheList = body.querySelector('#set-cache-list');
+    const fmtBytes = (n) => {
+      const v = Number(n) || 0;
+      if (v < 1024) return `${v} B`;
+      if (v < 1024 * 1024) return `${(v / 1024).toFixed(1)} KB`;
+      return `${(v / 1024 / 1024).toFixed(1)} MB`;
+    };
+    let cacheTotal = 0;
+    let cacheUnknown = 0;
+    const clearBtns = [body.querySelector('#set-cache-clear-unknown'), body.querySelector('#set-cache-clear-all')].filter(Boolean);
+    const clearBase = new Map(clearBtns.map((b) => [b, { tip: b.dataset.tip || '', title: b.title || '' }]));
+    let armTimer = 0;
+    const disarmCache = () => {
+      if (armTimer) clearTimeout(armTimer);
+      armTimer = 0;
+      clearBtns.forEach((b) => {
+        delete b.dataset.armed;
+        const o = clearBase.get(b);
+        if (o) { b.dataset.tip = o.tip; b.title = o.title; }
+      });
+    };
+    const armCache = (b, n) => {
+      disarmCache();
+      b.dataset.armed = '1';
+      const t = `再点一次确认清空（${n} 条）`;
+      b.dataset.tip = t;
+      b.title = t;
+      armTimer = setTimeout(disarmCache, 5000);
+    };
+    const refreshCache = async () => {
+      disarmCache();
+      if (!cacheSum) return;
+      let r = null;
+      try {
+        r = await call('novel_sync', { op: 'import_cache_info' });
+      } catch (e) {
+        r = null;
+      }
+      if (!r || !r.ok) {
+        cacheTotal = 0;
+        cacheUnknown = 0;
+        cacheSum.textContent = '读取失败';
+        if (cacheList) cacheList.textContent = '';
+        return;
+      }
+      cacheTotal = Number(r.total) || 0;
+      cacheUnknown = Number(r.unknown) || 0;
+      cacheSum.textContent = `共 ${cacheTotal} 条 / ${fmtBytes(r.total_bytes)} / 其中无归属 ${cacheUnknown} 条`;
+      if (!cacheList) return;
+      cacheList.textContent = '';
+      const rows = Array.isArray(r.rows) ? r.rows : [];
+      if (!rows.length) {
+        cacheList.textContent = '（没有导入缓存）';
+        return;
+      }
+      rows.forEach((row) => {
+        const line = document.createElement('div');
+        const book = row.book ? String(row.book) : '未知归属';
+        const day = row.ts ? new Date((Number(row.ts) || 0) * 1000).toLocaleDateString() : '—';
+        line.textContent = `${row.kind || '—'} · ${book} · ${fmtBytes(row.bytes)} · ${day}`;
+        cacheList.appendChild(line);
+      });
+    };
+    const bindCacheClear = (btn, scope) => {
+      if (!btn) return;
+      btn.addEventListener('click', async () => {
+        const n = scope === 'all' ? cacheTotal : cacheUnknown;
+        if (btn.dataset.armed !== '1') {
+          armCache(btn, n);
+          emit('toast', { msg: `再点一次确认清空（${n} 条），5 秒内有效`, ok: true });
+          return;
+        }
+        disarmCache();
+        const r = await call('novel_sync', { op: 'import_cache_clear', scope });
+        emit('toast', { msg: r.msg || (r.ok ? '已清理导入缓存' : '清理导入缓存失败'), ok: !!r.ok });
+        if (r.ok) await refreshCache();
+      });
+    };
+    const cacheRefresh = body.querySelector('#set-cache-refresh');
+    if (cacheRefresh) cacheRefresh.addEventListener('click', refreshCache);
+    bindCacheClear(body.querySelector('#set-cache-clear-unknown'), 'unknown');
+    bindCacheClear(body.querySelector('#set-cache-clear-all'), 'all');
+    // 点了缓存区之外的任何按钮，立即复位二次确认状态
+    body.addEventListener('click', (ev) => {
+      const b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+      if (!clearBtns.includes(b)) disarmCache();
+    });
+    refreshCache();
   } else if (key === 'graph_view') {
     const stage = body.querySelector('#g_stage');
     const svg = stage && stage.querySelector('svg');

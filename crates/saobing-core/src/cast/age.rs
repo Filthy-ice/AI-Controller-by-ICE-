@@ -25,7 +25,147 @@ pub fn cast_age_is_approx(age: &str) -> bool {
     t.contains("左右") || t.contains("上下") || t.contains("出头") || t.contains("来岁")
 }
 
-/// 串里第一个紧跟「岁」的整数（机械字面初判，不做归属裁决）。
+/// 可用于年龄字面的中文数字字符集（纯字面，不做语义判断）。
+const CN_AGE_CHARS: &str = "零一二三四五六七八九两十百";
+
+/// 整串中文数字的字面解析：只接受由 `零一二三四五六七八九两十百` 组成的串，
+/// 覆盖 0..=999（一…九、十、十一…十九、二十…九十九、一百…九百九十九，两＝2）。
+/// 含其它字符、量位重复（如「十五六」这类含糊说法）、越界一律 None。
+pub fn cast_age_cn_parse(t: &str) -> Option<i64> {
+    let s: String = t.trim().chars().filter(|c| !c.is_whitespace()).collect();
+    if s.is_empty() {
+        return None;
+    }
+    let digit = |c: char| -> Option<i64> {
+        Some(match c {
+            '零' => 0,
+            '一' => 1,
+            '二' => 2,
+            '两' => 2,
+            '三' => 3,
+            '四' => 4,
+            '五' => 5,
+            '六' => 6,
+            '七' => 7,
+            '八' => 8,
+            '九' => 9,
+            _ => return None,
+        })
+    };
+    let unit = |c: char| -> Option<i64> {
+        Some(match c {
+            '十' => 10,
+            '百' => 100,
+            _ => return None,
+        })
+    };
+    let mut sec = 0i64; // 已结算到量位的部分
+    let mut cur = 0i64; // 待结算的个位数字
+    let mut prev_digit: Option<i64> = None;
+    let mut prev_unit = false;
+    for c in s.chars() {
+        if !CN_AGE_CHARS.contains(c) {
+            return None;
+        }
+        if let Some(u) = unit(c) {
+            if prev_unit {
+                return None;
+            }
+            // 省写的量位（「十岁」「百岁」）按 1 个量位算
+            let m = if cur == 0 { 1 } else { cur };
+            if u == 100 {
+                sec = m * 100;
+            } else {
+                sec += m * 10;
+            }
+            cur = 0;
+            prev_digit = None;
+            prev_unit = true;
+        } else {
+            let d = digit(c)?;
+            // 连续两个数字只允许「零」占位（一百零五），否则是含糊说法（十五六）
+            if let Some(p) = prev_digit {
+                if p != 0 {
+                    return None;
+                }
+            }
+            cur = d;
+            prev_digit = Some(d);
+            prev_unit = false;
+        }
+    }
+    let total = sec + cur;
+    if total < 0 || total > 999 {
+        return None;
+    }
+    Some(total)
+}
+
+/// 0..=999 的中文数字字面渲染（供扫描时回找原句）；超范围 None。
+pub fn cast_age_cn_render(n: i64) -> Option<String> {
+    if n < 0 || n > 999 {
+        return None;
+    }
+    const D: [&str; 10] = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
+    let h = (n / 100) as usize;
+    let t = ((n / 10) % 10) as usize;
+    let o = (n % 10) as usize;
+    let mut out = String::new();
+    if h > 0 {
+        out.push_str(D[h]);
+        out.push('百');
+    }
+    if t > 0 {
+        // 十X 而不是 一十X（原话里更常见），百位以上照写
+        if !(h == 0 && t == 1) {
+            out.push_str(D[t]);
+        }
+        out.push('十');
+    } else if h > 0 && o > 0 {
+        out.push('零');
+    }
+    if o > 0 {
+        out.push_str(D[o]);
+    }
+    if out.is_empty() {
+        out.push_str("零");
+    }
+    Some(out)
+}
+
+/// 年龄值取数字：纯 ASCII 裸值 → parse；否则取紧跟「岁」的字面值；否则整串按中文数字解析。
+pub fn cast_age_value_num(age: &str) -> Option<i64> {
+    let t: String = age.trim().chars().filter(|c| !c.is_whitespace()).collect();
+    if t.is_empty() {
+        return None;
+    }
+    if t.chars().all(|c| c.is_ascii_digit()) {
+        return t.parse::<i64>().ok();
+    }
+    if let Some(n) = cast_age_digit_before_sui(&t) {
+        return Some(n);
+    }
+    cast_age_cn_parse(&t)
+}
+
+/// 明写年龄的机械前缀（`SCAN_PROMPT` 规则 3.1 已承诺这些形式算明写）：数字串紧贴其后即可，不要求后接「岁」。
+const CN_AGE_PREFIX: [&str; 4] = ["年方", "年满", "年仅", "年已"];
+
+/// 数字串起点之前（可隔空白）是否以「年方/年满/年仅/年已」结尾。纯字面比对，不猜语义。
+fn cast_age_nian_prefix_before(head: &[char]) -> bool {
+    let Some(last) = head.iter().rposition(|c| !c.is_whitespace()) else {
+        return false;
+    };
+    if last < 1 {
+        return false;
+    }
+    let tail: String = head[last - 1..=last].iter().collect();
+    CN_AGE_PREFIX.contains(&tail.as_str())
+}
+
+/// 串里第一个字面年龄整数（机械字面初判，不做归属裁决）：ASCII 与中文数字都认。
+/// 命中条件：数字串＋可选空白＋紧跟「岁」或「周岁」；或数字串前紧邻（可隔空白）「年方/年满/年仅/年已」前缀（不要求后接「岁」）。
+/// 仍不放宽成「出现任意『岁』字就算」，也不引入人名/关系/剧情词表。
 pub fn cast_age_digit_before_sui(t: &str) -> Option<i64> {
     let cs: Vec<char> = t.chars().collect();
     let mut i = 0usize;
@@ -35,12 +175,20 @@ pub fn cast_age_digit_before_sui(t: &str) -> Option<i64> {
             while j < cs.len() && cs[j].is_ascii_digit() {
                 j += 1;
             }
-            let mut k = j;
-            while k < cs.len() && cs[k].is_whitespace() {
-                k += 1;
-            }
-            if k < cs.len() && cs[k] == '岁' {
+            if cast_age_literal_hit(&cs, i, j) {
                 if let Ok(n) = cs[i..j].iter().collect::<String>().parse::<i64>() {
+                    return Some(n);
+                }
+            }
+            i = j;
+        } else if CN_AGE_CHARS.contains(cs[i]) {
+            let mut j = i;
+            while j < cs.len() && CN_AGE_CHARS.contains(cs[j]) {
+                j += 1;
+            }
+            if cast_age_literal_hit(&cs, i, j) {
+                let run: String = cs[i..j].iter().collect();
+                if let Some(n) = cast_age_cn_parse(&run) {
                     return Some(n);
                 }
             }
@@ -52,8 +200,23 @@ pub fn cast_age_digit_before_sui(t: &str) -> Option<i64> {
     None
 }
 
-/// 年龄来源初判：值本身是精确数＋依据里有「N 岁」字面 → explicit；否则 inferred。
-/// 只是打标记，谁真的写了年龄仍由模型与人工复核裁定。
+/// 一趟扫描共用的命中判定：先看后缀「岁/周岁」（按串顺序判，避免把「周岁」里的「岁」当单字命中），再看「年方/年满/年仅/年已」前缀。
+fn cast_age_literal_hit(cs: &[char], i: usize, j: usize) -> bool {
+    let mut k = j;
+    while k < cs.len() && cs[k].is_whitespace() {
+        k += 1;
+    }
+    if k < cs.len() && cs[k] == '岁' {
+        return true;
+    }
+    if k + 1 < cs.len() && cs[k] == '周' && cs[k + 1] == '岁' {
+        return true;
+    }
+    cast_age_nian_prefix_before(&cs[..i])
+}
+
+/// 年龄来源初判：值本身是精确数＋依据里有**与该值相等的**字面「N 岁」→ explicit；否则 inferred。
+/// 只是打标记，谁真的写了年龄仍由模型与人工复核裁定（依据里出现别人的年龄句仍会标 explicit）。
 pub fn cast_age_src_of(age: &str, cues: &[String]) -> &'static str {
     let a = age.trim();
     if a.is_empty() || cast_age_is_approx(a) {
@@ -66,10 +229,10 @@ pub fn cast_age_src_of(age: &str, cues: &[String]) -> &'static str {
     if !bare_number {
         return AGE_SRC_INFERRED;
     }
-    if cues
-        .iter()
-        .any(|c| cast_age_digit_before_sui(c).is_some() || c.contains('岁'))
-    {
+    let Some(n) = cast_age_value_num(a) else {
+        return AGE_SRC_INFERRED;
+    };
+    if cues.iter().any(|c| cast_age_digit_before_sui(c) == Some(n)) {
         return AGE_SRC_EXPLICIT;
     }
     AGE_SRC_INFERRED
@@ -638,6 +801,129 @@ mod tests {
             cast_age_src_of("", &["甲今年12岁".to_string()]),
             AGE_SRC_INFERRED
         );
+    }
+
+    #[test]
+    fn 中文字面年龄可解析并往返() {
+        assert_eq!(cast_age_digit_before_sui("才十二岁"), Some(12));
+        // QCK-244 REQ-001：提示词已承诺的明写形式，程序侧同步兑现
+        assert_eq!(cast_age_digit_before_sui("年方二十"), Some(20));
+        assert_eq!(cast_age_digit_before_sui("年方二十岁"), Some(20));
+        assert_eq!(cast_age_digit_before_sui("他今年 12 岁"), Some(12));
+        assert_eq!(cast_age_digit_before_sui("年满十二"), Some(12));
+        assert_eq!(cast_age_digit_before_sui("三百六十五天"), None);
+        assert_eq!(cast_age_digit_before_sui("十二"), None);
+        assert_eq!(cast_age_cn_parse("十二"), Some(12));
+        assert_eq!(cast_age_cn_parse("二十"), Some(20));
+        assert_eq!(cast_age_cn_parse("一百零五"), Some(105));
+        assert_eq!(cast_age_cn_parse("两岁"), None);
+        assert_eq!(cast_age_cn_parse("两"), Some(2));
+        // 含糊说法（连着两个数字）与含其它字符的串都不认
+        assert_eq!(cast_age_cn_parse("十五六"), None);
+        assert_eq!(cast_age_cn_parse("十几"), None);
+        assert_eq!(cast_age_cn_parse("365"), None);
+        assert_eq!(cast_age_cn_parse(""), None);
+        for n in [12i64, 20, 99, 105, 999] {
+            let cn = cast_age_cn_render(n).unwrap();
+            assert_eq!(cast_age_cn_parse(&cn), Some(n), "{n}→{cn}");
+            assert_eq!(cast_age_digit_before_sui(&format!("{cn}岁")), Some(n));
+        }
+        assert_eq!(cast_age_cn_render(1000), None);
+        assert_eq!(cast_age_cn_render(-1), None);
+        assert_eq!(cast_age_value_num("12岁"), Some(12));
+        assert_eq!(cast_age_value_num("12"), Some(12));
+        assert_eq!(cast_age_value_num("十二岁"), Some(12));
+        assert_eq!(cast_age_value_num("不详"), None);
+        assert_eq!(cast_age_value_num(""), None);
+    }
+
+    #[test]
+    fn 来源初判只认与年龄值相等的字面依据() {
+        assert_eq!(
+            cast_age_src_of("12岁", &["人物甲的12岁生日".to_string()]),
+            AGE_SRC_EXPLICIT
+        );
+        // 归属由模型判，程序只做字面比对
+        assert_eq!(
+            cast_age_src_of("12岁", &["旁人丁今年12岁".to_string()]),
+            AGE_SRC_EXPLICIT
+        );
+        // 收紧点：依据里有「岁」但数字不等于 12 → 不算明写
+        assert_eq!(
+            cast_age_src_of("12岁", &["人物甲大概十几岁的样子".to_string()]),
+            AGE_SRC_INFERRED
+        );
+        assert_eq!(
+            cast_age_src_of("12岁", &["人物乙今年15岁".to_string()]),
+            AGE_SRC_INFERRED
+        );
+        assert_eq!(
+            cast_age_src_of("12岁", &["她看着像高中生".to_string()]),
+            AGE_SRC_INFERRED
+        );
+        assert_eq!(cast_age_src_of("12岁", &[]), AGE_SRC_INFERRED);
+        // 中文精确值同样按字面判
+        assert_eq!(
+            cast_age_src_of("十二岁", &["人物甲才十二岁".to_string()]),
+            AGE_SRC_EXPLICIT
+        );
+        assert_eq!(
+            cast_age_src_of("十二岁", &["人物甲才十五岁".to_string()]),
+            AGE_SRC_INFERRED
+        );
+    }
+
+    #[test]
+    fn 明写年龄不被推断区间锁死() {
+        // 先到推断区间，后到明写（年龄依据单独逐字核过）→ 明写赢
+        let mut r = json!({"name": "人物甲", "age": "15~18岁", "age_src": AGE_SRC_INFERRED, "cues": ["她看着像高中生"]});
+        assert!(cast_age_union(
+            &mut r,
+            "12岁",
+            &["人物甲的12岁生日".to_string()]
+        ));
+        assert_eq!(r["age"], "12岁");
+        assert_eq!(r["age_src"], AGE_SRC_EXPLICIT);
+        // 反向：表里明写，后来推断区间 → 既不覆盖也不降级来源
+        let mut r2 = json!({"name": "人物甲", "age": "12岁", "age_src": AGE_SRC_EXPLICIT, "cues": ["人物甲的12岁生日"]});
+        assert!(!cast_age_union(
+            &mut r2,
+            "15~18岁",
+            &["她看着像高中生".to_string()]
+        ));
+        assert_eq!(r2["age"], "12岁");
+        assert_eq!(r2["age_src"], AGE_SRC_EXPLICIT);
+        // 依据里的数字与年龄值不相等 → 不能把推断值洗成明写
+        let mut r3 = json!({"name": "人物甲", "age": "15~18岁", "age_src": AGE_SRC_INFERRED, "cues": ["她背着书包上高中"]});
+        assert!(!cast_age_union(
+            &mut r3,
+            "12岁",
+            &["人物乙今年15岁".to_string()]
+        ));
+        assert_eq!(r3["age"], "15~18岁");
+        assert_eq!(r3["age_src"], AGE_SRC_INFERRED);
+    }
+
+    #[test]
+    fn 写章更新按并表裁决落年龄() {
+        // 模拟 update.rs 的写章落表路径：新年龄一律先过 cast_age_union
+        let mut a = json!({"name": "人物甲", "age": "12岁", "age_src": AGE_SRC_EXPLICIT, "cues": ["人物甲今年12岁"]});
+        assert!(!cast_age_union(
+            &mut a,
+            "16-18岁",
+            &["她看着像高中生".to_string()]
+        ));
+        assert_eq!(a["age"], "12岁");
+        assert_eq!(a["age_src"], AGE_SRC_EXPLICIT);
+        let mut b = json!({"name": "人物甲", "age": "15-18岁", "age_src": AGE_SRC_INFERRED, "cues": ["她背着书包上高中"]});
+        assert!(cast_age_union(
+            &mut b,
+            "12岁",
+            &["人物甲今年12岁".to_string()]
+        ));
+        assert_eq!(b["age"], "12岁");
+        assert_eq!(b["age_src"], AGE_SRC_EXPLICIT);
+        assert!(str_arr(&b, "cues").iter().any(|x| x == "人物甲今年12岁"));
     }
 
     #[test]
