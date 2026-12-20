@@ -342,6 +342,74 @@
       "at": "2026-12-20T15:13:04+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-20T15:21:21+00:00",
+      "action": "replan",
+      "detail": "QCK-266 main.rs/前端变动使全库 tree_hash 过期；业务行为不变，重跑验证刷新"
+    },
+    {
+      "at": "2026-12-20T15:21:23+00:00",
+      "action": "seal-plan",
+      "detail": "955145a62f5c3c4ab88ec8f047f681d6e35aff434e45e9cf2b8de8340add3927"
+    },
+    {
+      "at": "2026-12-20T15:21:23+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-20T15:21:24+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T15:21:26+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T15:21:26+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T15:21:26+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T15:21:26+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T15:21:26+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T15:21:28+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {
