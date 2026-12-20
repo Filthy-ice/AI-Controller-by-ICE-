@@ -80,7 +80,7 @@ pub fn strip_sections(txt: &str, keys: &[&str]) -> String {
     kept.join("\n")
 }
 
-/// 旧版 `_outline_reorder`：大纲里的段落按固定顺序摆：说明 → 全书计划 → 章节计划 → 已写章节 → 原书目录。
+/// 旧版 `_outline_reorder`：大纲里的段落按固定顺序摆：说明 → 全书计划 → 章节计划 → 已写章节 → 已写计划 → 原书目录。
 pub fn _outline_reorder(txt: &str) -> String {
     let mut segs: BTreeMap<&str, String> = BTreeMap::new();
     for k in OUTLINE_ORDER.iter() {
@@ -126,6 +126,12 @@ pub fn _outline_reorder(txt: &str) -> String {
     if !ch_cur.trim().is_empty() {
         let deduped = _plan_dedupe(&ch_cur);
         segs.insert("章节计划", deduped);
+    }
+    // QCK-238：【已写计划】里的计划行同样按章号去重＋升序摆（程序记账段）
+    let wp_cur = segs.get("已写计划").cloned().unwrap_or_default();
+    if !wp_cur.trim().is_empty() {
+        let deduped = _plan_dedupe(&wp_cur);
+        segs.insert("已写计划", deduped);
     }
     let rest0 = strip_sections(txt, &OUTLINE_ORDER);
     let rest = Regex::new(r"(?m)^# 大纲\s*")
@@ -248,7 +254,7 @@ pub(super) fn _plan_body_text(t: &str) -> String {
     out.join("\n").trim().to_string()
 }
 
-/// 把合并文本拆成（大纲正文, 计划三节）：章节计划/已写章节/原书目录 进计划份，其余（含前言、全书计划）留大纲份。
+/// 把合并文本拆成（大纲正文, 计划四节）：章节计划/已写章节/已写计划/原书目录 进计划份，其余（含前言、全书计划）留大纲份。
 pub fn novel_outline_split_txt(txt: &str) -> (String, String) {
     let re = Regex::new(r"(?m)^【[^】\n]+】").unwrap();
     let marks: Vec<usize> = re.find_iter(txt).map(|m| m.start()).collect();
@@ -267,6 +273,7 @@ pub fn novel_outline_split_txt(txt: &str) -> (String, String) {
         let head = seg.lines().next().unwrap_or("");
         let is_plan = head.starts_with("【章节计划")
             || head.starts_with("【已写章节")
+            || head.starts_with("【已写计划")
             || head.starts_with("【原书目录");
         if is_plan {
             plan.push(seg.to_string());
@@ -291,8 +298,135 @@ pub fn novel_outline_join_txt(outline: &str, plan: &str) -> String {
     }
 }
 
+/// 取某一节的正文（去掉「【节名】」标题行）；没有这一节给空串。
+pub fn _sec_body(txt: &str, key: &str) -> String {
+    let sec = _outline_cut(txt, key);
+    if sec.trim().is_empty() {
+        return String::new();
+    }
+    let pat = format!(r"(?m)^【{}】\s*\n?", regex::escape(key));
+    Regex::new(&pat)
+        .unwrap()
+        .replace(&sec, "")
+        .trim_matches('\n')
+        .to_string()
+}
+
+/// QCK-238：把「第N章 …」计划行整行从 from_key 段搬进 to_key 段（机械搬移，按章号排序与
+/// 去重由 `_outline_reorder` 兜底；非章节行留在源段不动）。→（合并文本, 搬移行数）；
+/// 源段不存在或没有这一章的行 → 原文本和 0。
+pub fn novel_plan_move_lines(txt: &str, n: i64, from_key: &str, to_key: &str) -> (String, usize) {
+    if n <= 0 || from_key == to_key || txt.trim().is_empty() {
+        return (txt.to_string(), 0);
+    }
+    let re_ln = Regex::new(&format!(r"(?m)^\s*[-*·、]?\s*第\s*{}\s*章[^\n]*$", n)).unwrap();
+    let from_body = _sec_body(txt, from_key);
+    if from_body.trim().is_empty() {
+        return (txt.to_string(), 0);
+    }
+    let hits: Vec<String> = re_ln
+        .find_iter(&from_body)
+        .map(|m| m.as_str().trim().to_string())
+        .collect();
+    if hits.is_empty() {
+        return (txt.to_string(), 0);
+    }
+    let kept: Vec<String> = from_body
+        .split('\n')
+        .filter(|ln| !ln.trim().is_empty() && !re_ln.is_match(ln))
+        .map(|ln| ln.trim_end().to_string())
+        .collect();
+    let mut to_lines: Vec<String> = _sec_body(txt, to_key)
+        .split('\n')
+        .filter(|ln| !ln.trim().is_empty() && !re_ln.is_match(ln))
+        .map(|ln| ln.trim_end().to_string())
+        .collect();
+    let nh = hits.len();
+    to_lines.extend(hits);
+    let rest = strip_sections(txt, &[from_key, to_key]);
+    let mut parts: Vec<String> = Vec::new();
+    if !rest.trim().is_empty() {
+        parts.push(rest.trim_matches('\n').to_string());
+    }
+    if !kept.is_empty() {
+        parts.push(format!("【{}】\n{}", from_key, kept.join("\n")));
+    }
+    parts.push(format!("【{}】\n{}", to_key, to_lines.join("\n")));
+    let body = _outline_reorder(&parts.join("\n\n"));
+    (format!("# 大纲\n\n{}\n", body), nh)
+}
+
+/// QCK-238：老书一次性幂等迁移——把【章节计划】里章号∈正文文件集合的行搬进【已写计划】。
+/// 已有【已写计划】节、没有已写正文、或没有可搬的行 → 不动盘返回 None；
+/// 有搬移则先留底 回收站/修改前/记忆卡/章节计划.拆分已写.<ts>.md 再落盘，返回新合并文本。
+fn _plan_migrate_written_at(d: &std::path::Path, merged: &str) -> Option<String> {
+    if merged.lines().any(|ln| ln.starts_with("【已写计划】")) {
+        return None;
+    }
+    let name = d.file_name().map(|x| x.to_string_lossy().to_string())?;
+    let root = d.parent()?;
+    let written: HashSet<i64> = crate::novel::chapters(root, &name)
+        .iter()
+        .filter_map(|p| novel_chapter_no(p))
+        .collect();
+    if written.is_empty() {
+        return None;
+    }
+    let plan_body = _sec_body(merged, "章节计划");
+    if plan_body.trim().is_empty() {
+        return None;
+    }
+    let re = Regex::new(r"^\s*[-*·、]?\s*第\s*(\d+)\s*章").unwrap();
+    let mut keep: Vec<String> = Vec::new();
+    let mut moved: Vec<(i64, String)> = Vec::new();
+    for ln in plan_body.split('\n') {
+        let t = ln.trim();
+        if t.is_empty() {
+            continue;
+        }
+        if let Some(c) = re.captures(t) {
+            if let Ok(no) = c[1].parse::<i64>() {
+                if written.contains(&no) {
+                    moved.push((no, t.to_string()));
+                    continue;
+                }
+            }
+        }
+        keep.push(t.to_string());
+    }
+    if moved.is_empty() {
+        return None;
+    }
+    moved.sort_by_key(|(no, _)| *no);
+    let rest = strip_sections(merged, &["章节计划"]);
+    let mut parts: Vec<String> = Vec::new();
+    if !rest.trim().is_empty() {
+        parts.push(rest.trim_matches('\n').to_string());
+    }
+    if !keep.is_empty() {
+        parts.push(format!("【章节计划】\n{}", keep.join("\n")));
+    }
+    let wp: Vec<String> = moved.into_iter().map(|(_no, ln)| ln).collect();
+    parts.push(format!("【已写计划】\n{}", wp.join("\n")));
+    let body = _outline_reorder(&parts.join("\n\n"));
+    let new_txt = format!("# 大纲\n\n{}\n", body);
+    let bak_dir = d.join("回收站").join("修改前").join("记忆卡");
+    let _ = std::fs::create_dir_all(&bak_dir);
+    let ts = stamp_short();
+    let _ = _write(
+        &bak_dir.join(format!("章节计划.拆分已写.{}.md", ts)),
+        merged,
+    );
+    if novel_outline_write_at(d, &new_txt).is_err() {
+        return None;
+    }
+    Some(new_txt)
+}
+
 /// 读合并后的虚拟大纲文本（大纲.md + 章节计划.md）；旧书只有一个 大纲.md（混着章节计划等段）时
 /// 自动拆成两个文件，原文件先留底到 回收站/修改前/记忆卡/大纲.拆分前.<ts>.md。
+/// QCK-238：读到【章节计划】里混着已写章的行且还没有【已写计划】节时，一次性幂等迁移
+/// （留底 章节计划.拆分已写.<ts>.md 后落盘）。
 pub fn novel_outline_read_at(d: &std::path::Path) -> String {
     let op = d.join("大纲.md");
     let pp = d.join("章节计划.md");
@@ -300,7 +434,11 @@ pub fn novel_outline_read_at(d: &std::path::Path) -> String {
     let ptxt = _read(&pp);
     let pbody = _plan_body_text(&ptxt);
     if !pbody.is_empty() {
-        return novel_outline_join_txt(&otxt, &pbody);
+        let merged = novel_outline_join_txt(&otxt, &pbody);
+        return match _plan_migrate_written_at(d, &merged) {
+            Some(t) => t,
+            None => merged,
+        };
     }
     if otxt.trim().is_empty() {
         return otxt;
@@ -314,9 +452,13 @@ pub fn novel_outline_read_at(d: &std::path::Path) -> String {
             &bak_dir.join(format!("大纲.拆分前.{}.md", ts)),
             &format!("{}\n", otxt),
         );
+        let merged = novel_outline_join_txt(&o, &p);
+        if let Some(t) = _plan_migrate_written_at(d, &merged) {
+            return t;
+        }
         let _ = _write(&op, &format!("{}\n", o.trim_end()));
         let _ = _write(&pp, &format!("# 章节计划\n\n{}\n", p.trim()));
-        return novel_outline_join_txt(&o, &p);
+        return merged;
     }
     otxt
 }
@@ -325,7 +467,7 @@ pub fn novel_outline_read(name: &str) -> String {
     novel_outline_read_at(&_novel_dir(name))
 }
 
-/// 把合并文本拆回两个文件：大纲.md（大纲正文）＋ 章节计划.md（`# 章节计划` + 计划三节）。
+/// 把合并文本拆回两个文件：大纲.md（大纲正文）＋ 章节计划.md（`# 章节计划` + 计划四节）。
 pub fn novel_outline_write_at(d: &std::path::Path, txt: &str) -> Result<(), String> {
     let (o, p) = novel_outline_split_txt(txt);
     _write(&d.join("大纲.md"), &format!("{}\n", o.trim_end()))?;
@@ -536,8 +678,11 @@ pub fn novel_plan_trim_after_total(name: &str, total: u64) -> usize {
 }
 
 /// 旧版 `novel_outline_mark_written`：写完一章就往【已写章节】里追加一行：第N章 章名：一句话内容。
+/// QCK-238：同一步把【章节计划】里 第N章 计划行整行搬进【已写计划】（找不到计划行则只加摘要，容错）。
 pub fn novel_outline_mark_written(name: &str, n: i64, title: &str, oneline: &str) {
-    let txt = novel_outline_read(name);
+    let txt0 = novel_outline_read(name);
+    // 先搬计划行（原子写走同一个 novel_outline_write），再记摘要
+    let (txt, _moved) = novel_plan_move_lines(&txt0, n, "章节计划", "已写计划");
     let line0 = format!(
         "第{}章 {}：{}",
         n,
@@ -575,4 +720,131 @@ pub fn novel_outline_mark_written(name: &str, n: i64, title: &str, oneline: &str
         _outline_reorder(&format!("{}\n\n【已写章节】\n{}", txt2, body))
     );
     let _ = novel_outline_write(name, &final_txt);
+}
+
+#[cfg(test)]
+mod written_plan_tests {
+    use super::*;
+
+    fn tmp_book(tag: &str) -> std::path::PathBuf {
+        let d =
+            std::env::temp_dir().join(format!("sb-written-plan-{}-{}", tag, std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    const MIXED: &str = "# 大纲\n\n【全书计划】\n总章数：20\n结局：收束\n\n【章节计划】\n第1章 甲事｜事件：1.甲 2.乙｜情绪：1.起 2.落｜钩子：悬\n第2章 乙事｜事件：1.丙｜情绪：1.平｜钩子：无\n第3章 丙事｜事件：1.丁｜情绪：1.松｜钩子：急\n\n【已写章节】\n第1章 甲事：一句话。\n";
+
+    #[test]
+    fn move_lines_plan_to_written_and_back() {
+        let (t1, k) = novel_plan_move_lines(MIXED, 1, "章节计划", "已写计划");
+        assert_eq!(k, 1);
+        assert!(t1.contains("【已写计划】\n第1章 甲事"));
+        assert!(!_sec_body(&t1, "章节计划").contains("第1章 甲事"));
+        assert!(t1.contains("第2章 乙事") && t1.contains("第3章 丙事"));
+        assert!(t1.contains("【已写章节】\n第1章 甲事：一句话。"));
+        // 段序：已写章节 → 已写计划 → 原书目录（原书目录不存在也不碍事）
+        let i1 = t1.find("【已写章节】").unwrap();
+        let i2 = t1.find("【已写计划】").unwrap();
+        assert!(i1 < i2);
+        let (t2, k2) = novel_plan_move_lines(&t1, 1, "已写计划", "章节计划");
+        assert_eq!(k2, 1);
+        assert!(t2.contains("【章节计划】\n第1章 甲事"));
+        assert!(!_sec_body(&t2, "已写计划").contains("第1章 甲事"));
+    }
+
+    #[test]
+    fn move_lines_sorts_and_dedupes_target() {
+        let base = "# 大纲\n\n【章节计划】\n第3章 丙｜事件：1.丁｜情绪：1.平｜钩子：无\n第5章 戊\n\n【已写计划】\n第4章 旧丁\n第5章 旧戊\n";
+        let (t, k) = novel_plan_move_lines(base, 5, "章节计划", "已写计划");
+        assert_eq!(k, 1);
+        let wp = _sec_body(&t, "已写计划");
+        // 目标段同章号旧行被替换（去重留搬来的新行），且按章号升序
+        assert_eq!(wp.matches("第5章").count(), 1);
+        assert!(!wp.contains("第5章 旧戊"));
+        let nos: Vec<i64> = _chap_lines(&wp).into_iter().map(|(n, _)| n).collect();
+        assert_eq!(nos, vec![4, 5]);
+        assert_eq!(_sec_body(&t, "章节计划").matches("第5章").count(), 0);
+    }
+
+    #[test]
+    fn move_lines_noop_when_row_absent() {
+        let (t, k) = novel_plan_move_lines(MIXED, 9, "章节计划", "已写计划");
+        assert_eq!(k, 0);
+        assert_eq!(t, MIXED);
+        let (t2, k2) = novel_plan_move_lines(MIXED, 1, "已写计划", "章节计划");
+        assert_eq!((k2, t2.as_str()), (0, MIXED));
+    }
+
+    #[test]
+    fn split_puts_written_plan_in_plan_file() {
+        let combined = "# 大纲\n\n【全书计划】\n总章数：5\n\n【章节计划】\n第2章 乙\n\n【已写章节】\n第1章 甲：摘要。\n\n【已写计划】\n第1章 甲｜事件：1.事｜情绪：1.平｜钩子：无\n\n【原书目录】\n第1章：甲\n";
+        let (o, p) = novel_outline_split_txt(combined);
+        assert!(!o.contains("【已写计划】"));
+        assert!(p.contains("【已写计划】"));
+        assert!(p.contains("【已写章节】"));
+    }
+
+    #[test]
+    fn read_at_migrates_written_rows_once_and_backs_up() {
+        let d = tmp_book("mig");
+        let mixed = "# 大纲\n\n【全书计划】\n总章数：20\n结局：收束\n\n【章节计划】\n第1章 甲事｜事件：1.甲 2.乙｜情绪：1.起 2.落｜钩子：悬\n第2章 乙事｜事件：1.丙｜情绪：1.平｜钩子：无\n\n【已写章节】\n第1章 甲事：一句话。\n";
+        std::fs::write(d.join("大纲.md"), mixed).unwrap();
+        let ch_dir = d.join("章节");
+        std::fs::create_dir_all(&ch_dir).unwrap();
+        std::fs::write(ch_dir.join("第001章·甲事.md"), "正文").unwrap();
+        let t1 = novel_outline_read_at(&d);
+        assert!(t1.contains("【已写计划】\n第1章 甲事"), "got: {t1}");
+        assert!(!t1.contains("【章节计划】\n第1章 甲事"));
+        assert!(t1.contains("第2章 乙事"));
+        let pfile = std::fs::read_to_string(d.join("章节计划.md")).unwrap();
+        assert!(pfile.contains("【已写计划】") && pfile.starts_with("# 章节计划"));
+        let baks: Vec<_> = std::fs::read_dir(d.join("回收站/修改前/记忆卡"))
+            .unwrap()
+            .flatten()
+            .filter(|e| {
+                e.file_name()
+                    .to_string_lossy()
+                    .starts_with("章节计划.拆分已写.")
+            })
+            .collect();
+        assert_eq!(baks.len(), 1);
+        // 幂等：再读一次不再搬、不再留底
+        let t2 = novel_outline_read_at(&d);
+        assert_eq!(t1.trim(), t2.trim());
+        let baks2: Vec<_> = std::fs::read_dir(d.join("回收站/修改前/记忆卡"))
+            .unwrap()
+            .flatten()
+            .filter(|e| {
+                e.file_name()
+                    .to_string_lossy()
+                    .starts_with("章节计划.拆分已写.")
+            })
+            .collect();
+        assert_eq!(baks2.len(), 1);
+        // 无已写正文的书：不建空节
+        let d2 = tmp_book("nomig");
+        std::fs::write(d2.join("大纲.md"), mixed).unwrap();
+        let t3 = novel_outline_read_at(&d2);
+        assert!(!t3.contains("【已写计划】"));
+        let _ = std::fs::remove_dir_all(&d);
+        let _ = std::fs::remove_dir_all(&d2);
+    }
+
+    #[test]
+    fn union_rows_read_both_sections_via_plan_all() {
+        // 用纯文本模拟 novel_plan 的两段合并（plan_all 由 n02 组装，这里直接测 section 取行）
+        let combined = "# 大纲\n\n【章节计划】\n第5章 戊\n\n【已写计划】\n第3章 丙\n第4章 丁\n";
+        let mut s = _sec_body(combined, "章节计划");
+        let wp = _sec_body(combined, "已写计划");
+        if !wp.is_empty() {
+            s.push('\n');
+            s.push_str(&wp);
+        }
+        let rows = _chap_lines(&s);
+        let nos: Vec<i64> = rows.iter().map(|(n, _)| *n).collect();
+        assert_eq!(nos, vec![5, 3, 4]);
+        assert_eq!(nos.iter().max().copied().unwrap_or(0), 5);
+    }
 }

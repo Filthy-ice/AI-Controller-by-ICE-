@@ -176,12 +176,12 @@ pub fn _novel_storyboard_sync_name(name: &str, no: i64) {
     }
 }
 
-/// 旧版 `_novel_storyboard_row_text`：大纲【章节计划】里第 no 章那一行的原文。
+/// 旧版 `_novel_storyboard_row_text`：大纲【章节计划】或【已写计划】里第 no 章那一行的原文。
 pub fn _novel_storyboard_row_text(name: &str, no: i64, plan: Option<&Value>) -> String {
     let owned = novel_plan(name);
     let p = plan.unwrap_or(&owned);
     let re = Regex::new(r"^\s*[-*·、]?\s*第\s*(\d+)\s*章").unwrap();
-    for ln in vstr(&p["plan"]).split('\n') {
+    for ln in vstr(&p["plan_all"]).split('\n') {
         if let Some(m) = re.captures(ln) {
             if m[1].parse::<i64>().unwrap_or(-1) == no {
                 return ln.trim().to_string();

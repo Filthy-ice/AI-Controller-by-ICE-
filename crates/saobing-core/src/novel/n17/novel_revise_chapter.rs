@@ -886,7 +886,7 @@ pub fn novel_revise_chapter(
         );
     }
     let pl = novel_plan(name);
-    let plan_plan = pl["plan"].as_str().unwrap_or("").to_string();
+    let plan_plan = pl["plan_all"].as_str().unwrap_or("").to_string();
     let (items, cut, cut_why) = novel_req_set(name, &user_note, &plan_plan, n, &body);
     let (audit, asecs) = novel_req_audit(&items, &body);
     let hard = novel_req_hard(&audit);

@@ -992,7 +992,7 @@ pub fn novel_task_split(
 /// 旧版 4880 `_raw_line`：那一行原来的文字（拿它证明切出来的每场都是原话）。
 pub fn _raw_line(plan: &Value, no: i64) -> String {
     let re = Regex::new(r"^\s*[-*·、]?\s*第\s*(\d+)\s*章").unwrap();
-    for ln in vstr(&plan["plan"]).split('\n') {
+    for ln in vstr(&plan["plan_all"]).split('\n') {
         if let Some(c) = re.captures(ln) {
             if c[1].parse::<i64>().unwrap_or(-1) == no {
                 return ln.to_string();
@@ -1011,7 +1011,8 @@ pub fn novel_plan_task_of(name: &str, n: i64, plan: Option<&Value>) -> Option<Va
         _ => &owned,
     };
     let re = Regex::new(r"^\s*[-*·、]?\s*第\s*(\d+)\s*章").unwrap();
-    for ln in vstr(&p["plan"]).split('\n') {
+    // QCK-238：已写完的章计划行搬在【已写计划】，按章号找行要走两段合并文本
+    for ln in vstr(&p["plan_all"]).split('\n') {
         let Some(c) = re.captures(ln) else { continue };
         if c[1].parse::<i64>().unwrap_or(-1) != n {
             continue;

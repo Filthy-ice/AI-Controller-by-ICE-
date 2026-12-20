@@ -366,7 +366,20 @@ pub fn novel_calibrate_plan(
         wrows_all.clone()
     };
     let wlst = {
-        let s = wrows.iter().map(row_line).collect::<Vec<_>>().join("\n");
+        // QCK-238：已写计划行最多 12 章且总长 ≤1500 字，超出从最近一章往前截
+        let mut acc: Vec<String> = Vec::new();
+        let mut chars = 0usize;
+        for r in wrows.iter().rev() {
+            let ln = row_line(r);
+            let c = ln.chars().count();
+            if chars + c > 1500 && !acc.is_empty() {
+                break;
+            }
+            chars += c;
+            acc.push(ln);
+        }
+        acc.reverse();
+        let s = acc.join("\n");
         if s.is_empty() {
             "（没有）".to_string()
         } else {
@@ -374,7 +387,7 @@ pub fn novel_calibrate_plan(
         }
     };
     let _state = _read(&d.join("人物状态.md"));
-    let _cast_blk: String = novel_cast_block(name, "", &vstr(&p["plan"]), &_state, "", "").0;
+    let _cast_blk: String = novel_cast_block(name, "", &vstr(&p["plan_all"]), &_state, "", "").0;
     let mut _last_tail = String::new();
     let chs = novel_chapters(name);
     if let Some(c) = chs.last() {

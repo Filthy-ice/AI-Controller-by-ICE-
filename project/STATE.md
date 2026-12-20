@@ -246,3 +246,4 @@
 | [QCK-235](../quick/QCK-235/spec.md) | v0.1 | ACCEPTED | 事实矛盾逐条进问答并保证候选口径 |
 | [QCK-236](../quick/QCK-236/spec.md) | v0.1 | ACCEPTED | 弹窗放到屏幕中间 |
 | [QCK-237](../quick/QCK-237/spec.md) | v0.1 | ACCEPTED | 弹窗初始位置改为主窗口中心 |
+| [QCK-238](../quick/QCK-238/spec.md) | v0.1 | ACCEPTED | 章节计划已写未写同文件分节拆分 |

@@ -104,6 +104,7 @@ pub fn novel_plan_health(name: &str) -> (Vec<Value>, String) {
 /// 旧版 `novel_plan_rows`：界面「章节计划」那张表的行：已写／未写＋计划行内容＋有没有任务单。
 /// 只读盘不问模型。→ [{"no","title","line","task","written","events","mood","moods","hook"}]
 /// mood 是显示用的：按场编号时给「1.松 2.空」，整章弧线时给原话。
+/// QCK-238：union 读【章节计划】＋【已写计划】两段（章号去重，源段在前），written 仍按正文文件推导。
 pub fn novel_plan_rows(name: &str) -> Vec<Value> {
     let p = novel_plan(name);
     let chs = novel_chapters(name);
@@ -114,7 +115,7 @@ pub fn novel_plan_rows(name: &str) -> Vec<Value> {
     let written: HashSet<i64> = _wn.iter().copied().collect();
     let mut rows: Vec<Value> = Vec::new();
     let mut seen: HashSet<i64> = HashSet::new();
-    let plan_txt = v_str(&p["plan"]).to_string();
+    let plan_txt = v_str(&p["plan_all"]).to_string();
     let re_line = Regex::new(r"^\s*[-*·、]?\s*第\s*(\d+)\s*章\s*(.*)$").unwrap();
     for ln in plan_txt.split('\n') {
         let Some(m) = re_line.captures(ln) else {
@@ -229,7 +230,8 @@ pub fn novel_plan_hint(name: &str, n: i64, plan: Option<&Value>) -> String {
         }
         _ => novel_plan(name),
     };
-    let line = novel_outline_line(v_str(&p["plan"]), n as u64);
+    // QCK-238：已写完的章计划行搬在【已写计划】，查行要走两段合并文本
+    let line = novel_outline_line(v_str(&p["plan_all"]), n as u64);
     if !line.is_empty() {
         let blk = novel_task_block(&novel_task_parse(&line).unwrap_or(Value::Null));
         return if !blk.is_empty() {

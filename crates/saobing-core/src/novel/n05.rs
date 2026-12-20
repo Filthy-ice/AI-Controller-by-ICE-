@@ -14,9 +14,9 @@ const PLAN_ROWS_MAX: usize = 400; // NOVEL_PLAN_ROWS_MAX
 const PLAN_AUDIT_MAX: usize = 60; // NOVEL_PLAN_AUDIT_MAX
 const PLAN_AUDIT_COVER: f64 = 0.5; // NOVEL_PLAN_AUDIT_COVER
 
-const OUTLINE_ORDER: [&str; 4] = ["全书计划", "章节计划", "已写章节", "原书目录"];
+const OUTLINE_ORDER: [&str; 5] = ["全书计划", "章节计划", "已写章节", "已写计划", "原书目录"];
 const OUTLINE_FREE: [&str; 2] = ["全书计划", "章节计划"];
-const OUTLINE_LOCKED: [&str; 2] = ["已写章节", "原书目录"];
+const OUTLINE_LOCKED: [&str; 3] = ["已写章节", "已写计划", "原书目录"];
 
 // ---------------------------------------------------------------- 小工具（旧版嵌套/行内写法的翻译）
 

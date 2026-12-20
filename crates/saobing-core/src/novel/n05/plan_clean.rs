@@ -80,7 +80,7 @@ pub fn _audit_grams(s: &str) -> HashSet<String> {
 pub fn novel_plan_audit(name: &str, plan: Option<&str>) -> Vec<String> {
     let plan_txt: Option<String> = match plan {
         Some(s) => Some(s.to_string()),
-        None => Some(v_str(&novel_plan(name)["plan"]).to_string()),
+        None => Some(v_str(&novel_plan(name)["plan_all"]).to_string()),
     };
     let chs = novel_chapters(name);
     let mat = _audit_grams(&_read(&_novel_dir(name).join(MATERIAL_FILE)));

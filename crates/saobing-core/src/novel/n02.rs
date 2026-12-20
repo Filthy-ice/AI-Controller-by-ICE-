@@ -260,9 +260,9 @@ pub fn novel_plan(name: &str) -> Value {
         .to_string(); // 到下一个【标题】为止
     let nums: Vec<u64> = Regex::new(r"第\s*(\d+)\s*章")
         .unwrap()
-        .captures_iter(&plan)
+        .captures_iter(&format!("{}\n{}", plan, _sec_body(&txt, "已写计划")))
         .filter_map(|c| c[1].parse::<u64>().ok())
-        .collect();
+        .collect(); // QCK-238：planned_max 跨【章节计划】＋【已写计划】两段统计，计划行搬走也不塌空
     let total: Value = match &m {
         Some(c) => json!(c[1].parse::<u64>().unwrap_or(0)),
         None => Value::Null,
@@ -278,10 +278,23 @@ pub fn novel_plan(name: &str) -> Value {
         .unwrap()
         .replace_all(&txt, "")
         .into_owned();
+    // QCK-238：两段计划行的合并文本（章节计划在前），给按章号找行的读取侧用
+    let plan_all: String = {
+        let wp = _sec_body(&txt, "已写计划");
+        let mut s = plan.trim().to_string();
+        if !wp.trim().is_empty() {
+            if !s.is_empty() {
+                s.push('\n');
+            }
+            s.push_str(wp.trim());
+        }
+        s
+    };
     json!({
         "total": total,
         "ending": ending,
         "plan": plan.trim(),
+        "plan_all": plan_all,
         "planned_max": planned_max,
         "search_txt": search_txt,
         "txt": txt,

@@ -542,18 +542,33 @@ pub fn _novel_rollback_chapter_raw(name: &str, path: &Path) -> (bool, String) {
     let mut news: HashMap<&'static str, String> = HashMap::new();
     let mut done: Vec<String> = Vec::new();
 
-    // 1) 大纲：只动【已写章节】那一节。
+    // 1) 大纲：删【已写章节】那一节的行；QCK-238 同步把【已写计划】里 第N章 计划行搬回【章节计划】。
     let otxt = novel_outline_read_at(&d);
+    let mut new_otxt = otxt.clone();
+    let mut outline_hit = false;
     let sec = _outline_cut(&otxt, "已写章节");
     if !sec.is_empty() {
         let re = Regex::new(&format!(r"(?m)^第\s*{}\s*章[^\n]*\n?", n)).unwrap();
         let k = re.find_iter(&sec).count();
         if k > 0 {
             let cut = re.replace_all(&sec, "").into_owned();
-            olds.insert("大纲", otxt.clone());
-            news.insert("大纲", otxt.replace(&sec, cut.trim_matches('\n')));
+            new_otxt = otxt.replace(&sec, cut.trim_matches('\n'));
+            outline_hit = true;
             done.push(format!("大纲【已写章节】删掉 {} 行", k));
         }
+    }
+    let (t2, back) = novel_plan_move_lines(&new_otxt, n as i64, "已写计划", "章节计划");
+    if back > 0 {
+        new_otxt = t2;
+        outline_hit = true;
+        done.push(format!(
+            "【已写计划】第 {} 章计划行搬回【章节计划】（{} 行）",
+            n, back
+        ));
+    }
+    if outline_hit {
+        olds.insert("大纲", otxt.clone());
+        news.insert("大纲", new_otxt);
     }
 
     // 2) 故事线：「已发生」按行删；「在跑的线索」删括号里点了这一章的那几条。

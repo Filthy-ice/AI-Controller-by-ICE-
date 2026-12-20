@@ -90,7 +90,7 @@ pub fn novel_clean_then_append(
         );
     }
     let pl = novel_plan(name);
-    let plan_plan = pl["plan"].as_str().unwrap_or("").to_string();
+    let plan_plan = pl["plan_all"].as_str().unwrap_or("").to_string();
     let (items, cut, cut_why) = novel_req_set(name, &note, &plan_plan, n, &body);
     let (mut audit, mut asecs): (Vec<Value>, f64) = if items.is_empty() {
         (Vec::new(), 0.0)

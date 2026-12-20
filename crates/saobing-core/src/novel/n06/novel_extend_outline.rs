@@ -406,11 +406,22 @@ fn extend_plan_one_batch(
         .iter()
         .filter(|r| r["no"].as_u64().unwrap_or(0) <= have)
         .collect();
-    let wrows: Vec<String> = wrows_all
-        .iter()
-        .skip(wrows_all.len().saturating_sub(10))
-        .map(|r| row_line(r))
-        .collect();
+    let wrows: Vec<String> = {
+        // QCK-238：已写计划行只喂最近 10 章且总长 ≤1500 字，不整段灌
+        let mut acc: Vec<String> = Vec::new();
+        let mut chars = 0usize;
+        for r in wrows_all.iter().rev().take(10) {
+            let ln = row_line(r);
+            let c = ln.chars().count();
+            if chars + c > 1500 && !acc.is_empty() {
+                break;
+            }
+            chars += c;
+            acc.push(ln);
+        }
+        acc.reverse();
+        acc
+    };
     let wlst: String = if wrows.is_empty() {
         "（没有）".to_string()
     } else {
