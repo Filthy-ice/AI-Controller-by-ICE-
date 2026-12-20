@@ -8,6 +8,28 @@ pub fn _snap_root(name: &str) -> PathBuf {
     _novel_dir(name).join(NOVEL_SNAP_DIR)
 }
 
+/// 书目录 `.人物/` 里这张书的工坊人物表有几份（只数顶层 json，保存点/历史是子目录）。
+fn count_cast_tables(dir: &Path) -> usize {
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return 0;
+    };
+    rd.flatten()
+        .filter(|e| {
+            e.path().is_file() && e.path().extension().and_then(|s| s.to_str()) == Some("json")
+        })
+        .count()
+}
+
+/// 存点时把 `<书>/.人物/` 整树拷进 `<保存点>/.人物/`，返回顶层表份数（没建过表＝0）。
+fn copy_book_cast(d: &Path, p: &Path) -> std::io::Result<usize> {
+    let src = d.join(cast_mod::SUB_CAST);
+    if !src.is_dir() {
+        return Ok(0);
+    }
+    copy_tree(&src, &p.join(cast_mod::SUB_CAST))?;
+    Ok(count_cast_tables(&src))
+}
+
 /// 旧版 `novel_snap_save`：把当前这本书整套存进 `<书>/保存点/<时间戳>/`。
 pub fn novel_snap_save(name: &str, label: &str, title: &str) -> (bool, String, String) {
     let d = _novel_dir(name);
@@ -63,11 +85,13 @@ pub fn novel_snap_save(name: &str, label: &str, title: &str) -> (bool, String, S
         if nj.exists() {
             std::fs::copy(&nj, p.join("novel.json")).map(|_| ())?;
         }
+        // 工坊人物表住在书目录里（`.人物/`，含表自己的保存点与历史），整本书存点要一起带上。
+        let n_cast = copy_book_cast(&d, &p)?;
         let size = dir_size_bytes(&p);
         let ch_names: Vec<String> = chs.iter().map(|c| basename(c)).collect();
         let max_no = chs.iter().map(|c| _chapter_no(c)).max().unwrap_or(0);
         let msg = format!(
-            "保存点 {}{}（{}）：{} 张卡{}＋{} 章正文{}，{:.1} KB",
+            "保存点 {}{}（{}）：{} 张卡{}＋{} 章正文{}{}，{:.1} KB",
             ts,
             if !title.is_empty() {
                 format!("「{}」", title)
@@ -87,6 +111,11 @@ pub fn novel_snap_save(name: &str, label: &str, title: &str) -> (bool, String, S
             } else {
                 String::new()
             },
+            if n_cast > 0 {
+                format!("＋{} 份人物表", n_cast)
+            } else {
+                String::new()
+            },
             size as f64 / 1024.0
         );
         let man = json!({
@@ -97,6 +126,7 @@ pub fn novel_snap_save(name: &str, label: &str, title: &str) -> (bool, String, S
             "missing": miss,
             "chapters": ch_names,
             "storyboards": n_sb,
+            "cast_files": n_cast,
             "max_no": max_no,
             "bytes": size,
             "when": when_now()
@@ -352,6 +382,23 @@ pub fn novel_snap_restore(name: &str, ts: &str, backup: bool) -> (bool, String) 
         let snap_nj = src.join("novel.json");
         if snap_nj.exists() {
             std::fs::copy(&snap_nj, d.join("novel.json")).map(|_| ())?;
+        }
+        // 工坊人物表跟着回档：现表先进回收站留底，再换回那个点的副本（老快照没带 .人物/ 就不动现表）。
+        let snap_cast = src.join(cast_mod::SUB_CAST);
+        let cur_cast = d.join(cast_mod::SUB_CAST);
+        if snap_cast.is_dir() {
+            if cur_cast.is_dir() {
+                std::fs::create_dir_all(trash.join("人物表"))?;
+                move_path(&cur_cast, &trash.join("人物表").join(cast_mod::SUB_CAST))?;
+            }
+            copy_tree(&snap_cast, &cur_cast)?;
+            rep.push(format!(
+                "人物表换回 {} 份（被换下来的在 回收站/回退剔除/{}/人物表/）",
+                count_cast_tables(&cur_cast),
+                ts
+            ));
+        } else {
+            rep.push("那个点还没把人物表搬进书目录，人物表没动".to_string());
         }
         // 分镜/（他 12-04 批的："回档也要回去"）：回档必须回到快照当时的状。
         let cur_sb = d.join(NOVEL_STORYBOARD_DIR);

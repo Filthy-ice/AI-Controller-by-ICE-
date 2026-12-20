@@ -1,4 +1,5 @@
-//! 人物表（文笔库 `.人物/`）与人物关系：小说工坊与文笔库共用。
+//! 人物表与人物关系：文笔库存 `文笔库/.人物/`，小说工坊存 `<书目录>/.人物/`，两边各一份互不读写。
+//! 工坊侧那一份的入口在 `cast::workshop`（QCK-248）。
 //! 口径照旧版 `llama-console.py:16371-18914`（12-15 现文件 `0ff66ad8`）。
 
 use std::collections::{HashMap, HashSet};
@@ -188,6 +189,7 @@ mod scan_core;
 mod snapshots;
 mod store;
 mod update;
+pub mod workshop;
 pub use age::*;
 pub use book::*;
 pub use calls::*;

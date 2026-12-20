@@ -406,17 +406,10 @@ pub fn _novel_rollback_chapter_raw(name: &str, path: &Path) -> (bool, String) {
         push_msg(m, &mut cast_msg);
     }
     // 还原回来的那张表可能带着更早几趟写章留下的未核。
-    let a0 = novel_cast_anchor(name);
-    let ct = if let Some(a) = &a0 {
-        style_cast_load(a).unwrap_or_else(|| json!({}))
-    } else {
-        json!({})
-    };
+    let ct = style_cast_load(name).unwrap_or_else(|| json!({}));
     let (ct2, ns, sm) = cast_drop_stale_suspects(name, &ct);
     if ns > 0 {
-        if let Some(a) = &a0 {
-            let _ = style_cast_save(a, &ct2);
-        }
+        let _ = style_cast_save(name, &ct2);
     }
     push_msg(sm, &mut cast_msg);
     // 分镜关联文件跟章节一起走。

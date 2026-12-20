@@ -3,6 +3,11 @@ use super::*;
 
 // ---------------------------------------------------------------- 第 5 页：小说工坊
 
+/// 工坊人物表的存储根＝书目录（表在 `<书目录>/.人物/`）；书目录不在＝没表可动。
+fn cast_store(paths: &Paths, name: &str) -> Option<PathBuf> {
+    cast::workshop::ensure(&novel_root_of(paths), &style_root_of(paths), name).map(|(s, _)| s)
+}
+
 pub(super) fn novel_view() -> Value {
     let paths = Paths::detect();
     let root = novel_root_of(&paths);
@@ -19,12 +24,10 @@ pub(super) fn novel_view() -> Value {
                     .map(|m| m.len() > 0)
                     .unwrap_or(false)
             });
-        let (a, c) = cast::novel_cast_load(&root, &style_root, &name);
-        let cast_file = if c.is_some() {
-            a.map(|x| cast::cast_file(&style_root, &x).display().to_string())
-                .unwrap_or_default()
-        } else {
-            String::new()
+        let (a, c) = cast::workshop::load_book(&root, &style_root, &name);
+        let cast_file = match (a, c.is_some()) {
+            (Some(p), true) => p.display().to_string(),
+            _ => String::new(),
         };
         b["has_cards"] = json!(has_cards);
         b["has_cast"] = json!(!cast_file.is_empty());
@@ -136,13 +139,10 @@ pub(super) fn novel_detail(p: &Value) -> Value {
     let healthy = novel::novel_plan_health(name);
     let outline_txt = novel::read(&d.join("大纲.md"));
     let style_root = style_root_of(&paths);
-    let (cast_path, cast_val) = cast::novel_cast_load(&root, &style_root, name);
-    let cast_file = if cast_val.is_some() {
-        cast_path
-            .map(|x| cast::cast_file(&style_root, &x).display().to_string())
-            .unwrap_or_default()
-    } else {
-        String::new()
+    let (cast_path, cast_val) = cast::workshop::load_book(&root, &style_root, name);
+    let cast_file = match (cast_path, cast_val.is_some()) {
+        (Some(p), true) => p.display().to_string(),
+        _ => String::new(),
     };
     let plan_rows_pack = {
         let all = novel::novel_plan_rows(name);
@@ -320,15 +320,8 @@ pub(super) fn novel_sync(p: &Value) -> Value {
         )),
         "delete_book" => {
             let hard = p["hard"].as_bool().unwrap_or(false);
-            let drop_cast = p["drop_cast"].as_bool();
-            let cast_msg = novel::novel_cast_on_delete(name, hard, drop_cast);
-            let (o, m) = novel::novel_delete(name, hard);
-            let msg = if cast_msg.is_empty() {
-                m
-            } else {
-                format!("{}\n{}", m, cast_msg)
-            };
-            from_pair((o, msg))
+            // 工坊人物表就在这本书的目录里（`<书目录>/.人物/`），随整个书目录一起进回收站／真删。
+            from_pair(novel::novel_delete(name, hard))
         }
         "import_cache_info" => novel::import_cache_info(),
         "import_cache_clear" => {
@@ -380,20 +373,18 @@ pub(super) fn novel_sync(p: &Value) -> Value {
                 .collect();
             let cbytes: u64 = mine.iter().map(|r| r["bytes"].as_u64().unwrap_or(0)).sum();
             let unknown = info["unknown"].as_u64().unwrap_or(0);
-            let sr = style_root_of(&paths);
-            let (has_table, people, edges) = match cast::anchor(&root, &sr, name) {
-                Some(ap) => match cast::load(&sr, &ap) {
-                    Some(v) => {
-                        let cnt = |k: &str| {
-                            v.get(k)
-                                .and_then(Value::as_array)
-                                .map(|a| a.len())
-                                .unwrap_or(0)
-                        };
-                        (true, cnt("people"), cnt("edges"))
-                    }
-                    None => (false, 0, 0),
-                },
+            // 残留清账看的是工坊这份（书目录里），不是文笔库那张素材表。
+            let (_cf, cast_val) = cast::workshop::load_book(&root, &style_root_of(&paths), name);
+            let (has_table, people, edges) = match cast_val.as_ref() {
+                Some(v) => {
+                    let cnt = |k: &str| {
+                        v.get(k)
+                            .and_then(Value::as_array)
+                            .map(|a| a.len())
+                            .unwrap_or(0)
+                    };
+                    (true, cnt("people"), cnt("edges"))
+                }
                 None => (false, 0, 0),
             };
             let trash = novel::novel_book_trash_count(name);
@@ -799,24 +790,29 @@ pub(super) fn novel_job(p: &Value) -> Value {
                                 if stop() {
                                     break;
                                 }
-                                let (cok, cmsg) = {
-                                    let mut cprog = |st: &str, pc: f64| {
-                                        let (lab, p) = meter.enter("cast", st, pc);
-                                        job_progress(&lab, p);
-                                    };
-                                    cast::novel_cast_update(
-                                        &novel_root_of(&paths),
-                                        &style_root_of(&paths),
-                                        &name,
-                                        Some(port),
-                                        &model,
-                                        ctx,
-                                        None,
-                                        None,
-                                        "写新章",
-                                        &mut cprog,
-                                        &stop,
-                                    )
+                                let (cok, cmsg) = match cast_store(&paths, &name) {
+                                    Some(store) => {
+                                        let mut cprog = |st: &str, pc: f64| {
+                                            let (lab, p) = meter.enter("cast", st, pc);
+                                            job_progress(&lab, p);
+                                        };
+                                        cast::novel_cast_update(
+                                            &novel_root_of(&paths),
+                                            &store,
+                                            &name,
+                                            Some(port),
+                                            &model,
+                                            ctx,
+                                            None,
+                                            None,
+                                            "写新章",
+                                            &mut cprog,
+                                            &stop,
+                                        )
+                                    }
+                                    None => {
+                                        (false, format!("《{name}》的书目录不在，人物表没处更新"))
+                                    }
                                 };
                                 msgs.push(format!(
                                     "第 {cur} 章：完成{}",
@@ -856,37 +852,108 @@ pub(super) fn novel_job(p: &Value) -> Value {
                             .unwrap_or_default();
                         novel::novel_compress_memory(&name, &cards, &mut prog)
                     }
-                    "cast_clean" => {
-                        let (okc, msgc) = cast::novel_cast_cleanup(
+                    "cast_clean" => match cast_store(&paths, &name) {
+                        Some(store) => {
+                            let (okc, msgc) = cast::novel_cast_cleanup(
+                                &novel_root_of(&paths),
+                                &store,
+                                &name,
+                                port,
+                                &model,
+                            );
+                            (okc, msgc)
+                        }
+                        None => (false, format!("《{name}》的书目录不在，没有人物表可清")),
+                    },
+                    "cast_calls_fill" => match cast_store(&paths, &name) {
+                        Some(store) => cast::novel_cast_infer_calls(
                             &novel_root_of(&paths),
-                            &style_root_of(&paths),
+                            &store,
                             &name,
                             port,
                             &model,
-                        );
-                        (okc, msgc)
-                    }
-                    "cast_calls_fill" => cast::novel_cast_infer_calls(
-                        &novel_root_of(&paths),
-                        &style_root_of(&paths),
-                        &name,
-                        port,
-                        &model,
-                        &mut prog,
-                    ),
+                            &mut prog,
+                        ),
+                        None => (false, format!("《{name}》的书目录不在，人物表没处补称呼")),
+                    },
                     "cast_age_recheck" => {
                         if port == 0 {
                             (false, "没有可用的文本模型服务：先在模型服务页起一个".into())
                         } else {
-                            cast::novel_cast_fill_profiles(
-                                &novel_root_of(&paths),
-                                &style_root_of(&paths),
-                                &name,
-                                port,
-                                &model,
-                                &mut prog,
-                            )
+                            match cast_store(&paths, &name) {
+                                Some(store) => cast::novel_cast_fill_profiles(
+                                    &novel_root_of(&paths),
+                                    &store,
+                                    &name,
+                                    port,
+                                    &model,
+                                    &mut prog,
+                                ),
+                                None => {
+                                    (false, format!("《{name}》的书目录不在，人物表没处复核年龄"))
+                                }
+                            }
                         }
+                    }
+                    "cast_build" => 'build: {
+                        if port == 0 {
+                            break 'build (
+                                false,
+                                "没有可用的文本模型服务：先在模型服务页起一个".into(),
+                            );
+                        }
+                        let nr = novel_root_of(&paths);
+                        let path = a["path"].as_str().unwrap_or("").trim().to_string();
+                        if path.is_empty() || !Path::new(&path).is_file() {
+                            break 'build (
+                                false,
+                                format!("原书 txt 不在：{path}（填这本书导入用的那个 txt）"),
+                            );
+                        }
+                        // 建表只认工坊本地：不迁移，也不碰文笔库那张素材表。
+                        let Some(store) = cast::workshop::ensure_local(&nr, &name).map(|(s, _)| s)
+                        else {
+                            break 'build (
+                                false,
+                                format!("《{name}》的书目录不存在，人物表没处放"),
+                            );
+                        };
+                        let genre = novel::novel_meta(&name)["genre"]
+                            .as_str()
+                            .unwrap_or("")
+                            .to_string();
+                        let mut sp =
+                            |stage: &str, pct: f64| job_progress(stage, pct.clamp(0.0, 1.0));
+                        let (oks, scan_msg, _) = novel::novel_cast_scan(
+                            &name,
+                            Path::new(&path),
+                            &mut sp,
+                            &stop,
+                            true,
+                            false,
+                            None,
+                            &genre,
+                        );
+                        if !oks {
+                            break 'build (false, format!("建表失败：{scan_msg}"));
+                        }
+                        prog("人物表：正在复核人物关系…", 0.86);
+                        let (_, audit_msg) =
+                            cast::novel_cast_audit_relations(&nr, &store, &name, port, &model);
+                        prog("人物表：正在复核年龄…", 0.93);
+                        let mut fp = |stage: &str, pct: f64| {
+                            job_progress(stage, 0.93 + pct.clamp(0.0, 1.0) * 0.07)
+                        };
+                        let (_, fill_msg) = cast::novel_cast_fill_profiles(
+                            &nr, &store, &name, port, &model, &mut fp,
+                        );
+                        let mut segs: Vec<String> = vec![scan_msg];
+                        for x in [audit_msg, fill_msg] {
+                            if !x.trim().is_empty() {
+                                segs.push(x);
+                            }
+                        }
+                        (true, format!("建人物表：{}", segs.join("；")))
                     }
                     "cast_reextract" => 're: {
                         if port == 0 {
@@ -897,11 +964,8 @@ pub(super) fn novel_job(p: &Value) -> Value {
                         }
                         let nr = novel_root_of(&paths);
                         let sr = style_root_of(&paths);
-                        let Some(ap) = cast::anchor(&nr, &sr, &name) else {
-                            break 're (
-                                false,
-                                format!("《{name}》还没有人物表：先导入或点「给这本书建人物表…」"),
-                            );
+                        let Some((store, ap)) = cast::workshop::ensure(&nr, &sr, &name) else {
+                            break 're (false, format!("《{name}》的书目录不存在，人物表没处放"));
                         };
                         let meta = novel::novel_meta(&name);
                         let src = meta["src"].as_str().unwrap_or("").trim().to_string();
@@ -912,7 +976,13 @@ pub(super) fn novel_job(p: &Value) -> Value {
                             );
                         }
                         let genre = meta["genre"].as_str().unwrap_or("").to_string();
-                        let old = cast::load(&sr, &ap);
+                        let old = cast::load(&store, &ap);
+                        if old.is_none() {
+                            break 're (
+                                false,
+                                format!("《{name}》还没有人物表：先导入或点「给这本书建人物表…」"),
+                            );
+                        }
                         let cnt = |k: &str| {
                             old.as_ref()
                                 .and_then(|v| v.get(k))
@@ -921,15 +991,16 @@ pub(super) fn novel_job(p: &Value) -> Value {
                                 .unwrap_or(0)
                         };
                         let (np, ne) = (cnt("people"), cnt("edges"));
-                        let (dst, dmsg) = cast::delete_file(&sr, &ap, false);
+                        let (dst, dmsg) = cast::workshop::delete_book(&nr, &sr, &name, false, &nr);
                         if dst.is_none() {
                             break 're (false, dmsg);
                         }
-                        prog("人物表：旧表已挪进回收站，正在整本重扫…", 0.05);
+                        prog("人物表：旧表已挪进小说回收站，正在整本重扫…", 0.05);
                         let mut sp = |stage: &str, pct: f64| {
                             job_progress(stage, 0.05 + pct.clamp(0.0, 1.0) * 0.75);
                         };
-                        let (oks, scan_msg, _) = novel::style_cast_scan(
+                        let (oks, scan_msg, _) = novel::novel_cast_scan(
+                            &name,
                             Path::new(&src),
                             &mut sp,
                             &stop,
@@ -946,15 +1017,16 @@ pub(super) fn novel_job(p: &Value) -> Value {
                         }
                         prog("人物表：整本重扫完成，正在复核人物关系…", 0.85);
                         let (_, audit_msg) =
-                            cast::novel_cast_audit_relations(&nr, &sr, &name, port, &model);
+                            cast::novel_cast_audit_relations(&nr, &store, &name, port, &model);
                         prog("人物表：关系复核完成，正在复核年龄…", 0.90);
                         let mut fp = |stage: &str, pct: f64| {
                             job_progress(stage, 0.90 + pct.clamp(0.0, 1.0) * 0.10);
                         };
-                        let (_, fill_msg) =
-                            cast::novel_cast_fill_profiles(&nr, &sr, &name, port, &model, &mut fp);
+                        let (_, fill_msg) = cast::novel_cast_fill_profiles(
+                            &nr, &store, &name, port, &model, &mut fp,
+                        );
                         let mut segs: Vec<String> =
-                            vec![format!("旧表（{np} 人 / {ne} 条关系）已挪进回收站")];
+                            vec![format!("旧表（{np} 人 / {ne} 条关系）已挪进小说回收站")];
                         for x in [scan_msg, audit_msg, fill_msg] {
                             if !x.trim().is_empty() {
                                 segs.push(x);
@@ -1139,19 +1211,22 @@ pub(super) fn novel_job(p: &Value) -> Value {
                             let mut cprog = |st: &str, pc: f64| {
                                 job_progress(st, 0.95 + 0.045 * pc.clamp(0.0, 1.0))
                             };
-                            let (cok, cmsg) = cast::novel_cast_update(
-                                &novel_root_of(&paths),
-                                &style_root_of(&paths),
-                                &name,
-                                Some(port),
-                                &model,
-                                ctx,
-                                Some(vec![body]),
-                                no,
-                                "改章",
-                                &mut cprog,
-                                &stop,
-                            );
+                            let (cok, cmsg) = match cast_store(&paths, &name) {
+                                Some(store) => cast::novel_cast_update(
+                                    &novel_root_of(&paths),
+                                    &store,
+                                    &name,
+                                    Some(port),
+                                    &model,
+                                    ctx,
+                                    Some(vec![body]),
+                                    no,
+                                    "改章",
+                                    &mut cprog,
+                                    &stop,
+                                ),
+                                None => (false, format!("《{name}》的书目录不在，人物表没处更新")),
+                            };
                             (
                                 okr,
                                 format!(

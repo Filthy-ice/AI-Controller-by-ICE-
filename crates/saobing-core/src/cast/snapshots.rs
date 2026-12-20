@@ -148,6 +148,11 @@ pub fn snap_list(fn_path: &Path) -> Vec<SnapRow> {
 
 /// 旧版 `cast_snap_restore`：回到某个人物表保存点（当前表留底进回收站/人物表回退剔除）。
 pub fn snap_restore(style_root: &Path, fn_path: &Path, ts: &str) -> (bool, String) {
+    snap_restore_in(fn_path, ts, style_root)
+}
+
+/// [`snap_restore`] 的显式暂存根版：回退前的留底挪进 `trash_root/回收站/人物表回退剔除/`。
+pub fn snap_restore_in(fn_path: &Path, ts: &str, trash_root: &Path) -> (bool, String) {
     let snap = snap_root(fn_path).join(ts);
     let tf = snap.join("人物表.json");
     if !tf.is_file() {
@@ -162,7 +167,7 @@ pub fn snap_restore(style_root: &Path, fn_path: &Path, ts: &str) -> (bool, Strin
     let mut rep: Vec<String> = Vec::new();
     let mut keep = String::new();
     if fn_path.is_file() {
-        let bak = style_root
+        let bak = trash_root
             .join("回收站")
             .join("人物表回退剔除")
             .join(format!(
@@ -198,8 +203,13 @@ pub fn snap_restore(style_root: &Path, fn_path: &Path, ts: &str) -> (bool, Strin
     (true, format!("人物表已回到保存点 {ts}。{}", rep.join("；")))
 }
 
-/// 旧版 `cast_snap_delete`：默认挪进 `文笔库/回收站/人物表保存点/` ＋还原说明；hard 真删。
+/// 旧版 `cast_snap_delete`：默认挪进 `root/回收站/人物表保存点/` ＋还原说明；hard 真删。
 pub fn snap_delete(style_root: &Path, fn_path: &Path, ts: &str, hard: bool) -> (bool, String) {
+    snap_delete_in(fn_path, ts, hard, style_root)
+}
+
+/// [`snap_delete`] 的显式暂存根版：软删挪进 `trash_root/回收站/人物表保存点/`。
+pub fn snap_delete_in(fn_path: &Path, ts: &str, hard: bool, trash_root: &Path) -> (bool, String) {
     let d = snap_root(fn_path).join(ts);
     if !d.is_dir() {
         return (false, format!("保存点 {ts} 已经不在了"));
@@ -220,7 +230,7 @@ pub fn snap_delete(style_root: &Path, fn_path: &Path, ts: &str, hard: bool) -> (
     } else {
         safe
     };
-    let base = style_root
+    let base = trash_root
         .join("回收站")
         .join("人物表保存点")
         .join(format!("{safe}.{ts}"));

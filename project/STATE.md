@@ -256,3 +256,4 @@
 | [QCK-245](../quick/QCK-245/spec.md) | v0.1 | ACCEPTED | 导入缓存归属索引＋删书清缓存清账；删书/导入/设置三处可见清理入口（后端部分） |
 | [QCK-246](../quick/QCK-246/spec.md) | v0.1 | ACCEPTED | 忽略缓存真生效（本次导入不读缓存）＋缓存命中即登记归属 |
 | [QCK-247](../quick/QCK-247/spec.md) | v0.1 | ACCEPTED | 人物表残留：删书随书进回收站＋忽略缓存时整本重扫 |
+| [QCK-248](../quick/QCK-248/spec.md) | v0.1 | ACCEPTED | 小说工坊人物表独立存储，与文笔库彻底分开 |

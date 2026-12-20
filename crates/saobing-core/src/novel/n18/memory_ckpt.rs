@@ -597,8 +597,7 @@ pub fn _novel_update_memory(
             notes.push(_tl_msg);
         }
         // 时间线走完就机械推年龄：只写派生的推算年龄，时间线没有节点时不推。
-        let (_ag, _agc) =
-            cast_mod::cast_age_sync_book(&novel_root(), &style_root(), name, _tl_no, None);
+        let (_ag, _agc) = novel_cast_age_sync(name, _tl_no, None);
         if !_ag.is_empty() {
             notes.push(format!(
                 "年龄推进：{} 人（{}）",

@@ -133,8 +133,7 @@ function collect(kind) {
   }
   if (kind === 'delete_confirm') {
     const cb = body.querySelector('#dlg_hard');
-    const dc = body.querySelector('#dlg_drop_cast');
-    return { hard: !!(cb && cb.checked), drop_cast: !!(dc && dc.checked) };
+    return { hard: !!(cb && cb.checked) };
   }
   if (kind === 'confirmBody') {
     const el = body.querySelector('#qa_confirm_body');

@@ -27,8 +27,7 @@ pub fn novel_refresh_prewrite(name: &str, files: &[&str], cast: bool) -> bool {
         }
     }
     if cast {
-        if let Some(a0) = novel_cast_anchor(name) {
-            let cp = style_cast_file(&a0);
+        if let Some(cp) = style_cast_file(name) {
             if cp.is_file() {
                 copy2(&cp, &snap.join("_人物表.json"));
                 got.push("人物表".to_string());

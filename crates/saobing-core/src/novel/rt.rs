@@ -360,18 +360,35 @@ pub fn style_pick_for_chapter(
     )
 }
 
-// ---------------------------------------------------------------- 人物表 shim（env 里的 style_root/novel_root）
+// ---------------------------------------------------------------- 人物表 shim（工坊那份存在书目录里）
 
-pub fn style_cast_file(path: &Path) -> PathBuf {
-    cast::cast_file(&style_root(), path)
+/// 工坊这本书的 (存储根＝书目录, 表钥匙)：工坊界面侧的解析入口，
+/// 工坊从未初始化过（`.人物/` 不在）而文笔库有表时在这里做一次复制迁移（只复制，不搬走文笔库原件）。
+pub fn novel_cast_store(name: &str) -> Option<(PathBuf, PathBuf)> {
+    cast::workshop::ensure(&novel_root(), &style_root(), name)
 }
 
-pub fn style_cast_load(path: &Path) -> Option<Value> {
-    cast::load(&style_root(), path)
+/// 工坊这本书的 (存储根, 表钥匙)，**不迁移**：导入链路用它，导入自己会扫建表，
+/// 把文笔库那张（可能带错年龄的）旧表复制进来＝老缺陷换个入口复活。
+pub fn novel_cast_store_local(name: &str) -> Option<(PathBuf, PathBuf)> {
+    cast::workshop::ensure_local(&novel_root(), name)
 }
 
-pub fn style_cast_save(path: &Path, cast: &Value) -> Result<PathBuf, String> {
-    cast::save(&style_root(), path, cast)
+pub fn style_cast_file(name: &str) -> Option<PathBuf> {
+    cast::workshop::file(&novel_root(), &style_root(), name)
+}
+
+pub fn style_cast_load(name: &str) -> Option<Value> {
+    let (store, anchor) = novel_cast_store(name)?;
+    cast::load(&store, &anchor)
+}
+
+pub fn style_cast_save(name: &str, cast_v: &Value) -> Result<PathBuf, String> {
+    let (store, anchor) = match novel_cast_store(name) {
+        Some(v) => v,
+        None => return Err(format!("找不到《{name}》的书目录，人物表没处放")),
+    };
+    cast::save(&store, &anchor, cast_v)
 }
 
 pub fn style_cast_load_file(fn_path: &Path) -> Option<Value> {
@@ -382,8 +399,26 @@ pub fn style_cast_save_file(fn_path: &Path, cast: &Value) -> Result<PathBuf, Str
     cast::save_file(fn_path, cast)
 }
 
-pub fn style_cast_delete_file(fn_path: &Path, hard: bool) -> (Option<String>, String) {
-    cast::delete_file(&style_root(), fn_path, hard)
+/// 工坊表删除：软删的暂存根＝小说根（不落书目录、也不落文笔库回收站）。
+pub fn style_cast_delete_file(name: &str, hard: bool) -> (Option<String>, String) {
+    let nr = novel_root();
+    cast::workshop::delete_book(&nr, &style_root(), name, hard, &nr)
+}
+
+/// 工坊表回退到某个保存点：被换下来的现表留底进 `小说/回收站/`（不落书目录、不落文笔库回收站）。
+pub fn cast_snap_restore(name: &str, ts: &str) -> (bool, String) {
+    let Some(fnp) = style_cast_file(name) else {
+        return (false, format!("找不到《{name}》的书目录，人物表没处回退"));
+    };
+    cast::snap_restore_in(&fnp, ts, &novel_root())
+}
+
+/// 工坊删表的一个保存点：软删的暂存根＝小说根；hard 真删不进回收站。
+pub fn cast_snap_delete(name: &str, ts: &str, hard: bool) -> (bool, String) {
+    let Some(fnp) = style_cast_file(name) else {
+        return (false, format!("找不到《{name}》的书目录，没有人物表保存点"));
+    };
+    cast::snap_delete_in(&fnp, ts, hard, &novel_root())
 }
 
 pub fn style_cast_people(cast: &Value) -> Vec<Value> {
@@ -396,10 +431,6 @@ pub fn style_cast_aliases(p: &Value) -> Vec<String> {
 
 pub fn style_person_kinds(cast: &Value, name: &str) -> Vec<String> {
     cast::person_kinds(cast, name)
-}
-
-pub fn style_cast_load_by_path(path: &Path) -> Option<Value> {
-    cast::load(&style_root(), path)
 }
 
 pub fn _cast_short(s: &str, n: usize) -> String {
@@ -443,16 +474,24 @@ pub fn cast_fix_rank_and_dup(out: &mut Vec<Value>, ages: &HashMap<String, f64>) 
     cast::fix_rank_and_dup(out, ages)
 }
 
-pub fn cast_hist_save(anchor: &Path, cast: &Value, label: &str) -> String {
-    cast::hist_save(&style_root(), anchor, cast, label)
+/// 工坊表留一份历史：走**不迁移**入口（导入链路用它，留底这一步不该把文笔库旧表复制进工坊）。
+pub fn cast_hist_save(name: &str, cast: &Value, label: &str) -> String {
+    let Some((store, anchor)) = novel_cast_store_local(name) else {
+        return String::new();
+    };
+    cast::hist_save(&store, &anchor, cast, label)
 }
 
-pub fn cast_hist_list(anchor: &Path) -> Vec<(String, String, PathBuf)> {
-    cast::hist_list(&style_root(), anchor)
+pub fn cast_hist_list(name: &str) -> Vec<(String, String, PathBuf)> {
+    let Some((store, anchor)) = novel_cast_store(name) else {
+        return Vec::new();
+    };
+    cast::hist_list(&store, &anchor)
 }
 
-pub fn cast_hist_pick(anchor: &Path, label: &str) -> Option<PathBuf> {
-    cast::hist_pick(&style_root(), anchor, label)
+pub fn cast_hist_pick(name: &str, label: &str) -> Option<PathBuf> {
+    let (store, anchor) = novel_cast_store(name)?;
+    cast::hist_pick(&store, &anchor, label)
 }
 
 pub fn cast_restore_snap(
@@ -469,18 +508,36 @@ pub fn _cast_hist_retire(paths: &[PathBuf], stash: &Path) {
 }
 
 pub fn cast_rollback_chapter(name: &str, n: u64) -> String {
-    cast::rollback_chapter(&novel_root(), &style_root(), name, n)
+    let Some((store, _)) = novel_cast_store(name) else {
+        return String::new();
+    };
+    cast::rollback_chapter(&novel_root(), &store, name, n)
 }
 
 pub fn novel_cast_anchor(name: &str) -> Option<PathBuf> {
-    cast::anchor(&novel_root(), &style_root(), name)
+    let (_store, anchor) = novel_cast_store(name)?;
+    Some(anchor)
 }
 
 pub fn novel_cast_load(name: &str) -> (Option<PathBuf>, Option<Value>) {
-    cast::novel_cast_load(&novel_root(), &style_root(), name)
+    let Some((store, anchor)) = novel_cast_store(name) else {
+        return (None, None);
+    };
+    let (_fp, cast) = cast::workshop::read_table(&store, &anchor, name);
+    (Some(anchor), cast)
 }
 
-/// 旧版 `style_cast_scan(path, srv, ...)`：srv 用 env 顶替。
+/// [`novel_cast_load`] 的不迁移版（导入链路用）：同样返回 (表钥匙, 表)。
+pub fn novel_cast_load_local(name: &str) -> (Option<PathBuf>, Option<Value>) {
+    let Some((store, anchor)) = novel_cast_store_local(name) else {
+        return (None, None);
+    };
+    let (_fp, cast) = cast::workshop::read_table(&store, &anchor, name);
+    (Some(anchor), cast)
+}
+
+/// 旧版 `style_cast_scan(path, srv, ...)`：srv 用 env 顶替；表落在这条原书路径所属工坊书的目录里。
+/// 路径反查不到工坊归属时直接失败说明，绝不回落到文笔库那份表。
 pub fn style_cast_scan(
     path: &Path,
     progress: &mut dyn FnMut(&str, f64),
@@ -491,6 +548,13 @@ pub fn style_cast_scan(
     genre: &str,
 ) -> (bool, String, Option<Value>) {
     let e = env();
+    let Some(store) = cast::workshop::owner_store(&e.novel_root, path) else {
+        return (
+            false,
+            format!("这条路径没在小说工坊里建过人物表：{}", path.display()),
+            None,
+        );
+    };
     let opts = cast::CastScanOpts {
         chunk_chars: 0,
         resume,
@@ -498,21 +562,50 @@ pub fn style_cast_scan(
         genre,
         known,
     };
-    cast::cast_scan(
-        &e.style_root,
-        path,
-        e.port,
-        &e.model,
-        e.ctx,
-        &opts,
-        progress,
-        stop,
-    )
+    cast::cast_scan(&store, path, e.port, &e.model, e.ctx, &opts, progress, stop)
 }
 
+/// 工坊侧按书名整本扫：表落在书目录里（`<书目录>/.人物/`），不碰文笔库那份。
+#[allow(clippy::too_many_arguments)]
+pub fn novel_cast_scan(
+    name: &str,
+    path: &Path,
+    progress: &mut dyn FnMut(&str, f64),
+    stop: &dyn Fn() -> bool,
+    resume: bool,
+    merge: bool,
+    known: Option<&Value>,
+    genre: &str,
+) -> (bool, String, Option<Value>) {
+    let e = env();
+    let Some((store, _)) = novel_cast_store_local(name) else {
+        return (
+            false,
+            format!("找不到《{name}》的书目录，人物表没处放"),
+            None,
+        );
+    };
+    let opts = cast::CastScanOpts {
+        chunk_chars: 0,
+        resume,
+        merge,
+        genre,
+        known,
+    };
+    cast::cast_scan(&store, path, e.port, &e.model, e.ctx, &opts, progress, stop)
+}
+
+/// 旧版 `style_cast_merge(path, cast)`：同 `style_cast_scan`，只认工坊那份表。
 pub fn style_cast_merge(path: &Path, cast: &Value) -> (bool, String, Value) {
     let e = env();
-    cast::cast_merge(&e.style_root, path, cast, e.port, &e.model)
+    let Some(store) = cast::workshop::owner_store(&e.novel_root, path) else {
+        return (
+            false,
+            format!("这条路径没在小说工坊里建过人物表：{}", path.display()),
+            cast.clone(),
+        );
+    };
+    cast::cast_merge(&store, path, cast, e.port, &e.model)
 }
 
 pub fn cast_drop_folded(name: &str, cast: &Value) -> (Value, String) {
@@ -569,16 +662,13 @@ pub fn novel_cast_block(
     old: &str,
 ) -> (String, Value) {
     let e = env();
-    cast::novel_cast_block(
-        &e.novel_root,
-        &e.style_root,
-        name,
-        note,
-        plan,
-        state,
-        prev,
-        old,
-    )
+    let Some((store, _)) = novel_cast_store(name) else {
+        return (
+            String::new(),
+            json!({"people": [], "edges": 0, "why": format!("找不到《{name}》的书目录")}),
+        );
+    };
+    cast::novel_cast_block(&e.novel_root, &store, name, note, plan, state, prev, old)
 }
 
 pub fn novel_cast_update(
@@ -591,9 +681,12 @@ pub fn novel_cast_update(
 ) -> (bool, String) {
     let e = env();
     let port = if e.port == 0 { None } else { Some(e.port) };
+    let Some((store, _)) = novel_cast_store(name) else {
+        return (false, format!("找不到《{name}》的书目录，人物表没处放"));
+    };
     cast::novel_cast_update(
         &e.novel_root,
-        &e.style_root,
+        &store,
         name,
         port,
         &e.model,
@@ -604,6 +697,18 @@ pub fn novel_cast_update(
         progress,
         stop,
     )
+}
+
+/// 工坊侧年龄推进：表在书目录里；拿不到书目录就当没推（不回落到文笔库那份）。
+pub fn novel_cast_age_sync(
+    name: &str,
+    chapter_no: i64,
+    before: Option<&Value>,
+) -> (Vec<String>, Vec<String>) {
+    let Some((store, _)) = novel_cast_store(name) else {
+        return (Vec::new(), Vec::new());
+    };
+    cast::cast_age_sync_book(&novel_root(), &store, name, chapter_no, before)
 }
 
 pub fn cast_graph_render(cast: &Value) -> (String, String, String) {

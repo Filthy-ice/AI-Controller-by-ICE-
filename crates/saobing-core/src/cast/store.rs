@@ -147,9 +147,25 @@ pub(super) fn move_path(src: &Path, dst: &Path) -> std::io::Result<()> {
     }
 }
 
-/// 旧版 `style_cast_delete_file`：默认挪进 `文笔库/回收站/人物表.<ts>/` ＋还原说明；hard 真删。
+/// 旧版 `style_cast_delete_file`：默认挪进 `root/回收站/人物表.<ts>/` ＋还原说明；hard 真删。
 /// 返回 (Some(dst 或 "" 表示真删), 说明)；失败是 (None, 原因)。
 pub fn delete_file(style_root: &Path, fn_path: &Path, hard: bool) -> (Option<String>, String) {
+    delete_file_in(style_root, fn_path, hard, style_root)
+}
+
+/// 工坊那份人物表的存储根＝书目录（书目录里有 `novel.json`，文笔库根没有）。
+fn is_book_store(store_root: &Path) -> bool {
+    store_root.join("novel.json").is_file()
+}
+
+/// [`delete_file`] 的显式暂存根版：软删挪进 `trash_root/回收站/人物表.<ts>/`。
+/// 工坊要落 `小说/回收站/`（表在书目录里，挪进书目录等于挪进书自己身上），文笔库沿用原口径。
+pub fn delete_file_in(
+    store_root: &Path,
+    fn_path: &Path,
+    hard: bool,
+    trash_root: &Path,
+) -> (Option<String>, String) {
     if !fn_path.is_file() {
         return (None, format!("表文件已经不在：{}", fn_path.display()));
     }
@@ -165,20 +181,24 @@ pub fn delete_file(style_root: &Path, fn_path: &Path, hard: bool) -> (Option<Str
         }
         let anchor = s(&cast, "book");
         if !anchor.trim().is_empty() {
-            let hr = hist_root(style_root, Path::new(anchor.trim()));
+            let hr = hist_root(store_root, Path::new(anchor.trim()));
             if hr.is_dir() {
                 let _ = std::fs::remove_dir_all(&hr);
             }
         }
+        let consequence = if is_book_store(store_root) {
+            "写新章时不再按这张表锁人名和辈分；要恢复就在工坊里重新提取一次。"
+        } else {
+            "这本书的段落现在不再按人筛，检索照旧只按标签走；要恢复就重扫一次。"
+        };
         return (
             Some(String::new()),
             format!(
-                "《{title}》的整张人物表已彻底删除（连同保存点和历史档，没进回收站）。\
-这本书的段落现在不再按人筛，检索照旧只按标签走；要恢复就重扫一次。"
+                "《{title}》的整张人物表已彻底删除（连同保存点和历史档，没进回收站）。{consequence}"
             ),
         );
     }
-    let base = style_root
+    let base = trash_root
         .join("回收站")
         .join(format!("人物表.{}", stamp()));
     let mut dst = base.clone();
@@ -211,11 +231,15 @@ pub fn delete_file(style_root: &Path, fn_path: &Path, hard: bool) -> (Option<Str
         fn_path.display()
     );
     let _ = std::fs::write(dst.join("还原说明.txt"), note);
+    let consequence = if is_book_store(store_root) {
+        "写新章时不再按这张表锁人名和辈分；要恢复就把它搬回这本书的 .人物/，或者在工坊里重新提取。"
+    } else {
+        "这本书的段落现在不再按人筛，检索照旧只按标签走；要恢复这张表就把它搬回 .人物/，或者重扫一次。"
+    };
     (
         Some(dst.display().to_string()),
         format!(
-            "《{title}》的整张人物表已经挪进 {}（不是真删，回收站里有还原说明）。\
-这本书的段落现在不再按人筛，检索照旧只按标签走；要恢复这张表就把它搬回 .人物/，或者重扫一次。",
+            "《{title}》的整张人物表已经挪进 {}（不是真删，回收站里有还原说明）。{consequence}",
             dst.display()
         ),
     )

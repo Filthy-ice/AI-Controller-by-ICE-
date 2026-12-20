@@ -23,8 +23,8 @@ pub fn _novel_restore_prewrite(name: &str, n: u64) -> usize {
     }
     let cp = snap.join("_人物表.json");
     if cp.is_file() {
-        if let Some(a0) = novel_cast_anchor(name) {
-            copy2(&cp, &style_cast_file(&a0));
+        if let Some(dst) = style_cast_file(name) {
+            copy2(&cp, &dst);
             got.push("人物表".to_string());
         }
     }

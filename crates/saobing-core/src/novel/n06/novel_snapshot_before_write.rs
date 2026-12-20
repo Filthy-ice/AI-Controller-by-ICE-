@@ -20,8 +20,7 @@ pub fn novel_snapshot_before_write(name: &str, n: u64) -> bool {
             copy2(&p, &dst.join(&fn_));
         }
     }
-    if let Some(a0) = novel_cast_anchor(name) {
-        let cp = style_cast_file(&a0);
+    if let Some(cp) = style_cast_file(name) {
         if cp.is_file() {
             copy2(&cp, &dst.join("_人物表.json"));
         }

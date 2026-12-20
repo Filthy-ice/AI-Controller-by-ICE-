@@ -77,12 +77,17 @@ pub(super) fn _with_cast_in_import(
     if cur_port() == 0 {
         return msg;
     }
-    let (a0, have) = novel_cast_load(name);
-    if let Some(a0p) = a0.as_ref() {
+    // 工坊这本书的人物表存在书目录里；拿不到书目录就没表可建（不回落到文笔库那份）。
+    // 用**不迁移**入口：导入自己会扫建表，绝不能把文笔库旧表（可能带错年龄）复制进来。
+    let Some((store, anchor)) = novel_cast_store_local(name) else {
+        return msg;
+    };
+    let (a0, have) = novel_cast_load_local(name);
+    if a0.is_some() {
         // 导入之前那张表留一份（没有表就留个空档）。
         let empty = json!({});
         let h = have.as_ref().unwrap_or(&empty);
-        let _ = cast_hist_save(a0p, h, "import");
+        let _ = cast_hist_save(name, h, "import");
     }
     let people_n = have
         .as_ref()
@@ -112,7 +117,7 @@ pub(super) fn _with_cast_in_import(
             if !pm.is_empty() {
                 notes.extend(pm);
             }
-            let _ = crate::cast::save(&style_root(), a0p, &c);
+            let _ = crate::cast::save(&store, a0p, &c);
         }
         let pt = cur_port();
         if pt != 0 {
@@ -120,7 +125,7 @@ pub(super) fn _with_cast_in_import(
             let (_, rmsg) = guarded_cast_step("用人物状态卡对账关系", || {
                 crate::cast::novel_cast_reconcile_card(
                     &novel_root(),
-                    &style_root(),
+                    &store,
                     name,
                     pt,
                     &cur_model(),
@@ -134,7 +139,7 @@ pub(super) fn _with_cast_in_import(
             let (_, pfmsg) = guarded_cast_step("按状态卡/蓝图补全年龄性别", || {
                 crate::cast::novel_cast_fill_profiles(
                     &novel_root(),
-                    &style_root(),
+                    &store,
                     name,
                     pt,
                     &cur_model(),
@@ -148,7 +153,7 @@ pub(super) fn _with_cast_in_import(
             let (_, qmsg) = guarded_cast_step("按原文证据复核现有关系", || {
                 crate::cast::novel_cast_audit_relations(
                     &novel_root(),
-                    &style_root(),
+                    &store,
                     name,
                     pt,
                     &cur_model(),
@@ -161,7 +166,7 @@ pub(super) fn _with_cast_in_import(
             let (_, fmsg) = guarded_cast_step("按原文补缺失关系", || {
                 crate::cast::novel_cast_fill_relations(
                     &novel_root(),
-                    &style_root(),
+                    &store,
                     name,
                     pt,
                     &cur_model(),
@@ -175,7 +180,7 @@ pub(super) fn _with_cast_in_import(
             let (_, rnmsg) = guarded_cast_step("多轮完善关系和称呼", || {
                 crate::cast::novel_cast_refine_p(
                     &novel_root(),
-                    &style_root(),
+                    &store,
                     name,
                     pt,
                     &cur_model(),
@@ -188,13 +193,7 @@ pub(super) fn _with_cast_in_import(
             }
             progress("人物关系表：正在核对关系里的称呼…", 0.96);
             let (_, amsg) = guarded_cast_step("核对关系里的称呼", || {
-                crate::cast::novel_cast_fill_calls(
-                    &novel_root(),
-                    &style_root(),
-                    name,
-                    pt,
-                    &cur_model(),
-                )
+                crate::cast::novel_cast_fill_calls(&novel_root(), &store, name, pt, &cur_model())
             });
             if !amsg.is_empty() {
                 notes.push(amsg);
@@ -204,7 +203,7 @@ pub(super) fn _with_cast_in_import(
             let (_, imsg) = guarded_cast_step("自动补全空称呼", || {
                 crate::cast::novel_cast_infer_calls(
                     &novel_root(),
-                    &style_root(),
+                    &store,
                     name,
                     pt,
                     &cur_model(),
@@ -254,7 +253,8 @@ pub(super) fn _with_cast_in_import(
         (true, true)
     };
     let (cok, mut cmsg) = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        style_cast_scan(
+        novel_cast_scan(
+            name,
             Path::new(&abspath(path)),
             &mut adapt,
             stop,
@@ -280,12 +280,10 @@ pub(super) fn _with_cast_in_import(
         );
     }
     if cok {
-        // 把人物状态卡里的性别补进人物表并落盘（novel_cast_load 只在内存补）
-        if let (Some(a_opt), Some(c_opt)) =
-            crate::cast::novel_cast_load(&novel_root(), &style_root(), name)
-        {
+        // 把人物状态卡里的性别补进人物表并落盘（read_table 只在内存补）
+        if let (_fp, Some(c_opt)) = crate::cast::workshop::read_table(&store, &anchor, name) {
             if c_opt.is_object() {
-                let _ = crate::cast::save(&style_root(), &a_opt, &c_opt);
+                let _ = crate::cast::save(&store, &anchor, &c_opt);
             }
         }
         // 导入建表后用人物状态卡对账补关系（与写章后对账同一套）
@@ -295,7 +293,7 @@ pub(super) fn _with_cast_in_import(
             let (_, rmsg) = guarded_cast_step("用人物状态卡对账关系", || {
                 crate::cast::novel_cast_reconcile_card(
                     &novel_root(),
-                    &style_root(),
+                    &store,
                     name,
                     pt,
                     &cur_model(),
@@ -309,7 +307,7 @@ pub(super) fn _with_cast_in_import(
             let (_, pfmsg) = guarded_cast_step("按状态卡/蓝图补全年龄性别", || {
                 crate::cast::novel_cast_fill_profiles(
                     &novel_root(),
-                    &style_root(),
+                    &store,
                     name,
                     pt,
                     &cur_model(),
@@ -323,7 +321,7 @@ pub(super) fn _with_cast_in_import(
             let (_, qmsg) = guarded_cast_step("按原文证据复核现有关系", || {
                 crate::cast::novel_cast_audit_relations(
                     &novel_root(),
-                    &style_root(),
+                    &store,
                     name,
                     pt,
                     &cur_model(),
@@ -336,7 +334,7 @@ pub(super) fn _with_cast_in_import(
             let (_, fmsg) = guarded_cast_step("按原文补缺失关系", || {
                 crate::cast::novel_cast_fill_relations(
                     &novel_root(),
-                    &style_root(),
+                    &store,
                     name,
                     pt,
                     &cur_model(),
@@ -350,7 +348,7 @@ pub(super) fn _with_cast_in_import(
             let (_, rnmsg) = guarded_cast_step("多轮完善关系和称呼", || {
                 crate::cast::novel_cast_refine_p(
                     &novel_root(),
-                    &style_root(),
+                    &store,
                     name,
                     pt,
                     &cur_model(),
@@ -363,13 +361,7 @@ pub(super) fn _with_cast_in_import(
             }
             progress("人物关系表：正在核对关系里的称呼…", 0.94);
             let (_, amsg) = guarded_cast_step("核对关系里的称呼", || {
-                crate::cast::novel_cast_fill_calls(
-                    &novel_root(),
-                    &style_root(),
-                    name,
-                    pt,
-                    &cur_model(),
-                )
+                crate::cast::novel_cast_fill_calls(&novel_root(), &store, name, pt, &cur_model())
             });
             if !amsg.is_empty() {
                 cmsg = format!("{}；{}", cmsg, amsg);
@@ -379,7 +371,7 @@ pub(super) fn _with_cast_in_import(
             let (_, imsg) = guarded_cast_step("自动补全空称呼", || {
                 crate::cast::novel_cast_infer_calls(
                     &novel_root(),
-                    &style_root(),
+                    &store,
                     name,
                     pt,
                     &cur_model(),
@@ -458,8 +450,13 @@ fn ensure_import_cast_for_blueprint(
     progress: &mut dyn FnMut(&str, f64),
     stop: &dyn Fn() -> bool,
     genre: &str,
+    no_cache: bool,
 ) {
-    let (_, have) = novel_cast_load(name);
+    // 蓝图前的这段也走**不迁移**入口：只认工坊自己已有的表。
+    let Some((store, _anchor)) = novel_cast_store_local(name) else {
+        return;
+    };
+    let (_, have) = novel_cast_load_local(name);
     let has_people = have
         .as_ref()
         .and_then(|v| v.get("people"))
@@ -467,11 +464,16 @@ fn ensure_import_cast_for_blueprint(
         .map(|a| !a.is_empty())
         .unwrap_or(false);
     if has_people {
+        // 勾了「忽略缓存」：随后整本重扫从零重建，旧表这次复核的结果一定被盖掉，别白烧一次模型。
+        if no_cache {
+            progress("忽略缓存：跳过旧表复核，随后整本重建…", 0.04);
+            return;
+        }
         if cur_port() != 0 && !stop() {
             progress("正在按原文证据复核已有原书人物关系表…", 0.04);
             let _ = crate::cast::novel_cast_audit_relations(
                 &novel_root(),
-                &style_root(),
+                &store,
                 name,
                 cur_port(),
                 &cur_model(),
@@ -499,7 +501,8 @@ fn ensure_import_cast_for_blueprint(
         )
     };
     let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        let _ = style_cast_scan(
+        let _ = novel_cast_scan(
+            name,
             Path::new(&src),
             &mut adapt,
             stop,
@@ -513,7 +516,7 @@ fn ensure_import_cast_for_blueprint(
         progress("正在按原文证据复核人物关系表…", 0.06);
         let _ = crate::cast::novel_cast_audit_relations(
             &novel_root(),
-            &style_root(),
+            &store,
             name,
             cur_port(),
             &cur_model(),
@@ -757,7 +760,7 @@ pub fn novel_import(
         };
     }
     if memory && srv_on {
-        ensure_import_cast_for_blueprint(&name, path, progress, stop, genre);
+        ensure_import_cast_for_blueprint(&name, path, progress, stop, genre, no_cache);
     }
     if !(memory && srv_on) {
         let msg = format!(

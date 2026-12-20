@@ -203,19 +203,19 @@ const BTN_META = {
   'st:resume': ['resume', '继续没跑完的队列', '接着跑上次没跑完的提取任务（进度存在 文笔库/.队列.json）'],
   'st:review': ['review', '复核认不出的…', '只挑一个称呼都没 grep 到的段落再问模型一轮'],
   'st:bfit': ['bfit', '回填符合度…', '给老条目补「符合度」（需向量编码器）'],
-  'cast:scan': ['cast', '给这本书建人物表…', '读这本书的 txt，提取人物与关系，存进 文笔库/.人物'],
-  'cast:rescan': ['rescan', '续扫选中的这本', '接着上次的进度继续扫这本书'],
-  'cast:bwho': ['bwho', '补在场人物（这本）', '拿这张表回头 grep 库里这本书的段落，补「在场人物」'],
-  'cast:bwhoall': ['bwhoall', '补在场人物（全库）', '拿所有人物表回头 grep 库里全部段落补「在场人物」'],
-  'cast:fitbackfill': ['bfit', '回填符合度…', '给老条目补「符合度」'],
-  'cast:review': ['review', '复核认不出的…', '按选中这本书复核认不出在场人物的段落'],
+  'cast:scan': ['cast', '给这本书建人物表…', '读这本书的 txt，提取人物与关系，存进这本书目录里的 .人物（工坊自己那份）'],
+  'cast:rescan': ['rescan', '续扫选中的这本', '接着上次的进度继续扫这本书（写进工坊这份表）'],
+  'cast:bwho': ['bwho', '补在场人物（这本）', '拿文笔库自己那张表回头 grep 文笔库段落补「在场人物」；不动小说工坊这份表'],
+  'cast:bwhoall': ['bwhoall', '补在场人物（全库）', '拿文笔库自己那些人物表回头 grep 全部段落补「在场人物」；不动小说工坊这份表'],
+  'cast:fitbackfill': ['bfit', '回填符合度…', '给文笔库老条目补「符合度」；只动文笔库，不动小说工坊这份表'],
+  'cast:review': ['review', '复核认不出的…', '按文笔库这张表（书名匹配）复核文笔库里认不出在场人物的段落；不动小说工坊这份表'],
   'cast:snap': ['snap', '存保存点…', '给这张人物表存一个保存点'],
   'cast:snapback': ['snapback', '回到保存点…', '列出保存点并回导'],
   'cast:save': ['save', '保存改动', '把这张表的改动存盘'],
   'cast:revert': ['revert', '放弃改动', '重新从磁盘读取，丢弃未保存的修改'],
-  'cast:refresh': ['refresh', '刷新书目', '重新列出 文笔库/.人物 里的所有表'],
-  'cast:dir': ['dir', '打开 .人物 文件夹', '打开 文笔库/.人物 目录'],
-  'cast:kill': ['del', '删掉这张表…', '把这张人物表整张挪进回收站'],
+  'cast:refresh': ['refresh', '刷新书目', '重新读一遍工坊这份人物表（书目录里的 .人物）'],
+  'cast:dir': ['dir', '打开 .人物 文件夹', '打开这本书目录里的 .人物 文件夹（工坊那份表就在这）'],
+  'cast:kill': ['del', '删掉这张表…', '把工坊这张人物表挪进小说回收站（可还原）；文笔库自己那份不受影响，也不会自动复制回来'],
   'castrow:padd': ['padd', '加一个人', '在人物表末尾加一行（手填名字/年龄/身份/别称）'],
   'castrow:pdel': ['pdel', '删选中', '删掉选中的几个人（Ctrl 点选多行）'],
   'castrow:eadd': ['eadd', '加一条关系', '在关系表末尾加一行'],
@@ -620,12 +620,11 @@ function fmtCacheBytes(n) {
 
 function confirmDeleteBox(title, msg) {
   const body = `<p class="modal-msg">${esc(msg).replace(/\n/g, '<br>')}</p>
-    <label class="modal-hard"><input type="checkbox" id="dlg_hard"><span>彻底删除（不进回收站，删除后无法还原）</span></label>
-    <label class="modal-hard"><input type="checkbox" id="dlg_drop_cast"><span>连人物表一起彻底删（不进回收站，无法还原；不勾＝人物表移进文笔库回收站，可还原）</span></label>`;
+    <label class="modal-hard"><input type="checkbox" id="dlg_hard"><span>彻底删除（不进回收站，删除后无法还原）</span></label>`;
   return modal(title, body, [
     { label: '取消', value: false, cls: 'btn-ghost' },
     { label: '确定', value: true, cls: 'btn-primary', collectKind: 'delete_confirm' },
-  ], { width: 560, height: 360 });
+  ], { width: 560, height: 300 });
 }
 
 function formBox(title, fields) {
@@ -2920,13 +2919,11 @@ async function onNvButton(act) {
     if (rs && rs.ok) {
       const c = rs.cache || {};
       const ct = rs.cast || {};
-      residue = `残留清账：导入缓存 ${c.count || 0} 条（${fmtCacheBytes(c.bytes)}）；人物表${ct.has_table ? ` ${ct.people || 0} 人 / ${ct.edges || 0} 条关系` : '（没有人物表）'}；根回收站同名旧备份 ${rs.trash || 0} 项。\n删书会顺手清掉归属这本书的导入缓存（可再生，下次导入重新提取）；书本身默认挪进回收站可还原，勾「彻底删除」才真删。\n人物表默认随书移进文笔库回收站（可还原），勾「连人物表一起彻底删」才真删。`;
+      residue = `残留清账：导入缓存 ${c.count || 0} 条（${fmtCacheBytes(c.bytes)}）；人物表${ct.has_table ? ` ${ct.people || 0} 人 / ${ct.edges || 0} 条关系` : '（没有人物表）'}；根回收站同名旧备份 ${rs.trash || 0} 项。\n删书会顺手清掉归属这本书的导入缓存（可再生，下次导入重新提取）；书本身默认挪进回收站可还原，勾「彻底删除」才真删。\n人物表在这本书的目录里，随书一起进回收站（可还原）／勾「彻底删除」时随书一起真删；文笔库自己那份人物表不受影响。`;
     }
     const dbk = await confirmDeleteBox('删除这本书', `把《${ab}》整本挪进回收站（可还原）？` + (residue ? `\n\n${residue}` : ''));
     if (!dbk) return;
     const delArgs = { op: 'delete_book', name: ab, hard: dbk.hard };
-    // 不变量：只有勾选时才传 drop_cast；不传＝后端按来历自动处理人物表，传 false 会把它降级成「明确不动表」。
-    if (dbk.drop_cast) delArgs.drop_cast = true;
     const r = await call('novel_sync', delArgs);
     toast(r.msg, r.ok);
     if (curBook === ab) curBook = '';
@@ -4258,27 +4255,29 @@ async function saveCast() {
 async function onCastAct(act) {
   if (act === 'refresh') return loadNovelCastTab();
   if (act === 'dir') {
-    const r = await call('cast_dir_open', {});
+    if (!castFile) return toast('这本书还没建人物表，没有 .人物 目录可开', false);
+    const dir = castFile.replace(/\/[^/]+$/, '');
+    const r = await call('open_path', { path: dir });
     return toast(r.msg, r.ok);
   }
   if (act === 'bwhoall') {
-    if (!(await confirmBox('补在场人物（全库）', '拿所有人物表回头 grep 库里存过的段落，把「这段里是谁」补上（纯程序匹配，不问模型）。继续？'))) return;
+    if (!(await confirmBox('补在场人物（全库）', '拿文笔库自己那些人物表回头 grep 文笔库里存过的段落，把「这段里是谁」补上（纯程序匹配，不问模型）。\n\n动的是文笔库自己那份人物表，不影响小说工坊这份。继续？'))) return;
     const r = await call('style_job', { kind: 'backfill_who', args: { dry: false } });
     toast(r.msg, r.ok);
     return checkStyleJob();
   }
   if (act === 'fitbackfill') {
-    if (!(await confirmBox('回填符合度', '给老条目补 fit 字段（需要向量编码器，可能较久）。继续？'))) return;
+    if (!(await confirmBox('回填符合度', '给文笔库老条目补 fit 字段（需要向量编码器，可能较久）。\n\n动的是文笔库自己那份段落库，不影响小说工坊的人物表。继续？'))) return;
     const r = await call('style_job', { kind: 'backfill_fit', args: { dry: false } });
     toast(r.msg, r.ok);
     return checkStyleJob();
   }
   if (act === 'scan') {
-    const f = await formBox('给这本书建人物表', [{ key: 'path', label: '这本书的 txt 路径', placeholder: '~/书.txt' }]);
+    const dft = (castObj && castObj.book) || (nvDetail && nvDetail.meta && nvDetail.meta.src) || '';
+    const f = await formBox('给这本书建人物表', [{ key: 'path', label: '这本书的 txt 路径', value: dft, placeholder: '~/书.txt' }]);
     if (!f || !f.path) return;
-    const r = await call('style_job', { kind: 'cast_scan', args: { path: f.path, resume: true } });
-    toast(r.msg, r.ok);
-    return checkStyleJob();
+    const s = nvSrv();
+    return startNovelJob('cast_build', { path: f.path, ...s });
   }
   if (!castFile || !castObj) return toast('这本书还没建人物表：先点「给这本书建人物表…」', false);
   if (act === 'save') return saveCast();
@@ -4286,18 +4285,18 @@ async function onCastAct(act) {
   if (act === 'rescan') {
     const path = castObj.book || '';
     if (!path) return toast('这张表没记原书路径', false);
-    const r = await call('style_job', { kind: 'cast_scan', args: { path, resume: true } });
-    return toast(r.msg, r.ok), checkStyleJob();
+    const s = nvSrv();
+    return startNovelJob('cast_build', { path, ...s });
   }
   if (act === 'bwho') {
     const book = castObj.book || '';
-    if (!(await confirmBox('补在场人物（这本）', '拿这张表回头 grep 库里这本书的段落，补上 who（纯程序匹配）。继续？'))) return;
+    if (!(await confirmBox('补在场人物（这本）', '拿文笔库自己那张表回头 grep 文笔库里这本书的段落，补上 who（纯程序匹配）。\n\n动的是文笔库自己那份人物表，不影响小说工坊这份。继续？'))) return;
     const r = await call('style_job', { kind: 'backfill_who', args: { dry: false, book } });
     return toast(r.msg, r.ok), checkStyleJob();
   }
   if (act === 'review') {
     const book = castObj.book || '';
-    if (!(await confirmBox('复核认不出的段落', `按这本书（${castObj.title || ''}）复核：只挑「一个称呼都没 grep 到」的段落再问模型一轮。继续？`))) return;
+    if (!(await confirmBox('复核认不出的段落', `按这本书（${castObj.title || ''}）复核：只挑「一个称呼都没 grep 到」的文笔库段落再问模型一轮。\n\n动的是文笔库自己那份人物表与段落，不影响小说工坊这份。继续？`))) return;
     const r = await call('style_job', { kind: 'review', args: { dry: false, book } });
     return toast(r.msg, r.ok), checkStyleJob();
   }

@@ -86,43 +86,5 @@ pub fn fill_sex(cast: &mut Value, state_txt: &str) -> usize {
     n
 }
 
-/// 旧版 `novel_cast_load`：返回 (钥匙路径, 表)。没建过表＝(路径, None)。
-pub fn novel_cast_load(
-    novel_root: &Path,
-    style_root: &Path,
-    name: &str,
-) -> (Option<PathBuf>, Option<Value>) {
-    let Some(a) = anchor(novel_root, style_root, name) else {
-        return (None, None);
-    };
-    let mut cast = load(style_root, &a);
-    if let Some(c) = cast.as_mut() {
-        let d = novel::book_dir(novel_root, name);
-        fill_sex(c, &novel::read(&d.join("人物状态.md")));
-        *c = sanitize_relation_gender(c).1;
-    }
-    (Some(a), cast)
-}
-
-/// 旧版 `novel_cast_save`
-pub fn novel_cast_save(
-    novel_root: &Path,
-    style_root: &Path,
-    name: &str,
-    cast: &Value,
-) -> (bool, String) {
-    let Some(a) = anchor(novel_root, style_root, name) else {
-        return (false, format!("找不到《{name}》的目录，人物表没处放"));
-    };
-    match save(style_root, &a, cast) {
-        Ok(_) => (
-            true,
-            format!(
-                "《{name}》人物表已存：{} 人 / {} 条关系",
-                arr(cast, "people").len(),
-                arr(cast, "edges").len()
-            ),
-        ),
-        Err(e) => (false, e),
-    }
-}
+// 旧版 `novel_cast_load`/`novel_cast_save` 已摘除：工坊人物表存在书目录里，
+// 读写一律走 `cast::workshop::{load_book, load_book_local, save_book}`（存储根＝书目录）。
