@@ -53,6 +53,9 @@ const ICONS = {
   dir: '<svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z"/><path d="M3 10h18"/></svg>',
   export: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M4 15v5h16v-5"/></svg>',
   del: '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>',
+  skills: '<svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M10 12l-2 2 2 2M14 12l2 2-2 2"/></svg>',
+  archive: '<svg viewBox="0 0 24 24"><path d="M3 4h18v4H3z"/><path d="M5 8v12h14V8"/><path d="M12 11v6M9.5 14.5L12 17l2.5-2.5"/></svg>',
+  archives: '<svg viewBox="0 0 24 24"><path d="M3 4h18v4H3z"/><path d="M5 8v12h14V8"/><path d="M9 12h6M9 16h6"/></svg>',
   write: '<svg viewBox="0 0 24 24"><path d="M4 20l4-1 10.5-10.5a2.1 2.1 0 0 0-3-3L5 16l-1 4z"/><path d="M14 6.5l3 3"/></svg>',
   memory: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9"/><path d="M4 17v-4h4M20 7v4h-4"/></svg>',
   write_two: '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
@@ -138,10 +141,12 @@ const BTN_META = {
   'nv:new': ['new', '新建作品', '新建一本书：填类型和点子，模型搭设定卡和大纲'],
   'nv:import': ['import', '导入小说…', '把现成的 txt 切章导进工坊并反推长期记忆；可选逐章让模型读一遍、提取文笔和文风'],
   'nv:root': ['root', '作品目录…', '改作品根目录（所有书都放这里）'],
+  'nv:skills': ['skills', 'Skill 文件…', '查看/编辑各流程的 Skill 与提示词文件：已创建/未创建、字数、路径'],
+  'nv:archive': ['archive', '归档收官…', '把选中这本书当前版本以外的历史产物（保存点、回收站、写前快照、.bak 留底）最大压缩存进「归档」，只保留当前版本；归档后禁止写章/排大纲，直到在「归档列表」回档'],
+  'nv:archives': ['archives', '归档列表…', '看所有已归档的书：归档时间、压缩后大小、原始大小、归档内容，可回档还原'],
   'nv:enter': ['open', '进入这本书', '打开选中这本书的详细操作页（写作台/记忆卡/章节/计划/大纲），也可以直接双击那一行'],
   'nv:dir': ['dir', '打开这本书的文件夹', '在文件管理器里打开选中这本书的目录'],
   'nv:export': ['export', '导出…', '把全书正文导出成 TXT / Markdown / HTML / EPUB（可勾按章拆分）'],
-  'nv:delete': ['del', '删除这本书', '整本挪进回收站（可还原）'],
   'nvact:write': ['write', '写下一章', '按章节计划写下一章；可连写多章、写前先让模型问一句拿不准的地方'],
   'nvact:memory': ['memory', '只更新记忆', '只看已有正文，重写长期记忆卡，不写新章'],
   'nvact:write_two': ['write_two', '两本一起写…', '挑另一本书，两本各写一章'],
@@ -2048,7 +2053,15 @@ function updateArchiveBtn() {
   const b = nvBooksCache.find((x) => x.name === listSelBook);
   const locked = !!(b && b.archived);
   btn.disabled = locked;
-  btn.title = locked ? '这本书已经归档了；先到「归档列表」回档后再操作' : '';
+  if (locked) {
+    const tip = '归档收官…\n\n这本书已经归档了；先到「归档列表」回档后再操作';
+    btn.title = tip;
+    btn.dataset.tip = tip;
+  } else {
+    const m = BTN_META['nv:archive'];
+    btn.title = '';
+    btn.dataset.tip = m ? m[1] + (m[2] ? '\n\n' + m[2] : '') : '';
+  }
 }
 
 async function openNovelArchives() {
@@ -2441,10 +2454,6 @@ async function loadNovelDetail() {
 function applyNvArchiveLock(locked) {
   const detail = $('nv-detail');
   if (!detail) return;
-  detail.querySelectorAll('[data-nv="delete"]').forEach((b) => {
-    if (locked) { if (!b.disabled) { b.dataset.arcLocked = '1'; b.disabled = true; } }
-    else if (b.dataset.arcLocked === '1') { b.disabled = false; delete b.dataset.arcLocked; }
-  });
   const readOnly = {
     'data-nvact': ['cast', 'blueprint', 'snaps', 'cancel'],
     'data-nvch': ['view', 'sbview', 'last'],

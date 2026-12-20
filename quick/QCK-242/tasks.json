@@ -1,0 +1,24 @@
+{
+  "baseline": {
+    "change": "QCK-242",
+    "version": "v0.1",
+    "spec_hash": "8a74548ebc3d03da2c04d51b7fb34d7db38c4a09e99ba46be12e773c52911482"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "作品页三颗文字按钮图标化（ICONS 补三图标＋BTN_META 补三条＋updateArchiveBtn 同步 data-tip）；详情顶栏删书按钮下线并清理归档锁死代码",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/index.html"
+      ]
+    }
+  ]
+}

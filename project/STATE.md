@@ -250,3 +250,4 @@
 | [QCK-239](../quick/QCK-239/spec.md) | v0.1 | ACCEPTED | 校验默认延续与可变属性时间点规则+精简时间线注入 |
 | [QCK-240](../quick/QCK-240/spec.md) | v0.1 | ACCEPTED | 年龄提取精确值优先与按故事时间推进 |
 | [QCK-241](../quick/QCK-241/spec.md) | v0.1 | ACCEPTED | 蓝图阶段切片注入与章级绑定守卫 |
+| [QCK-242](../quick/QCK-242/spec.md) | v0.1 | ACCEPTED | 作品页三颗文字按钮图标化；删书入口只留在作品页 |
