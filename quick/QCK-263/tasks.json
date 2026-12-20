@@ -1,0 +1,74 @@
+{
+  "baseline": {
+    "change": "QCK-263",
+    "version": "v0.1",
+    "spec_hash": "2dba27babce2fe98af443d1f3ca260784eb3bcb9730d5f1b9dfab514d29e5c10"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "阶段切片 hard 抬头注入「阶段→章号」映射表＋BLUEPRINT_STAGE_RANGE_RULE 区间硬规则",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/blueprint_stage.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "首批计划／续排本批／细化本卷三入口 prompt 各带同一句阶段映射硬规则引用",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs",
+        "crates/saobing-core/src/novel/n06/novel_extend_outline.rs",
+        "crates/saobing-core/src/novel/n05/volume.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "prior_plan_facts 窗口外既定事实块纯函数＋核查接线与判定条 5（跨阶段复述错置／窗口外不算漏）",
+      "requirements": [
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "本单第 1 步修正：既定事实块只收行首「第N章」行（lead_num 不动）＋卷行两例脱敏测试",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs"
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "守卫用例接线断言＋干净全量回归 341 passed／fmt check／build Finished",
+      "requirements": [
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/blueprint_stage.rs",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs"
+      ]
+    }
+  ]
+}

@@ -278,10 +278,11 @@ pub fn novel_detail_volume(
         )
     };
     let q = format!(
-        "{}{}{}{}\n\n",
+        "{}{}{}{}\n{}\n\n",
         novel_style_prompt_block(name),
         novel_requirements_block(name),
         NOVEL_CONSTRAINT_RULE,
+        "蓝图阶段映射与区间硬规则见注入的蓝图阶段块：事件只落本阶段区间，同批不得跨阶段复述前阶段事件。",
         q
     );
     let max_tokens = MAX_OUT;

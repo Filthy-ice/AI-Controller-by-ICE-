@@ -1,0 +1,163 @@
+{
+  "baseline": {
+    "change": "QCK-263",
+    "version": "v0.1",
+    "spec_hash": "2dba27babce2fe98af443d1f3ca260784eb3bcb9730d5f1b9dfab514d29e5c10"
+  },
+  "design": [
+    {
+      "requirement": "REQ-001",
+      "section": "## REQ-001 实现与验证（A 阶段→章号映射表）"
+    },
+    {
+      "requirement": "REQ-002",
+      "section": "## REQ-002 实现与验证（A 区间硬规则固定文案）"
+    },
+    {
+      "requirement": "REQ-003",
+      "section": "## REQ-003 实现与验证（B 三入口引用句）"
+    },
+    {
+      "requirement": "REQ-004",
+      "section": "## REQ-004 实现与验证（C 既定事实块＋本单第 1 步卷行修正）"
+    },
+    {
+      "requirement": "REQ-005",
+      "section": "## REQ-005 实现与验证（C 核查接线＋判定条 5）"
+    },
+    {
+      "requirement": "REQ-006",
+      "section": "## REQ-006 实现与验证（D 守卫测试与回归）"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ]
+    },
+    {
+      "id": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "test",
+        "--workspace"
+      ]
+    },
+    {
+      "id": "V-003",
+      "requirements": [
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "build",
+        "-p",
+        "saobing-app"
+      ]
+    },
+    {
+      "id": "V-004",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "grep",
+        "-Fc",
+        "【阶段章号映射】",
+        "crates/saobing-core/src/novel/n06/blueprint_stage.rs"
+      ]
+    },
+    {
+      "id": "V-005",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "grep",
+        "-c",
+        "蓝图阶段映射与区间硬规则见注入的蓝图阶段块",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs",
+        "crates/saobing-core/src/novel/n06/novel_extend_outline.rs",
+        "crates/saobing-core/src/novel/n05/volume.rs"
+      ]
+    },
+    {
+      "id": "V-006",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "grep",
+        "-Fc",
+        "ch_re.is_match(t)",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs"
+      ]
+    },
+    {
+      "id": "V-007",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "grep",
+        "-Fc",
+        "复述/重演前面阶段已完成的事件＝错置",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs"
+      ]
+    }
+  ]
+}

@@ -502,6 +502,55 @@ pub(super) fn blueprint_with_total(bp: &str, total: u64) -> String {
     }
 }
 
+/// QCK-263：窗口外已排计划的既定事实块（纯函数，机械抽行、不调模型）：取 章号 < win_from 的
+/// 计划行按章号升序、总长 ≤cap 字；超预算只保留最近若干行并在块头注明共几行/列几行；
+/// win_from<=0 返回固定句（本次审全计划，不需要窗口外块）。
+/// QCK-263 修正：`novel_outline_read` 是大纲＋章节计划合并文本，卷行「第N卷（第A-B章）：…」
+/// 会被 lead_num 当章号混进块里并与真章号撞号去重，故只收行首 `第N章` 的章节行。
+pub fn prior_plan_facts(plan_txt: &str, win_from: i64, cap: usize) -> String {
+    static CH_RE: OnceLock<Regex> = OnceLock::new();
+    let ch_re = CH_RE.get_or_init(|| Regex::new(r"^第\s*\d+\s*章").unwrap());
+    if win_from <= 0 {
+        return "（本次审查全计划，无窗口外既定事实块）".to_string();
+    }
+    let head = "【已排计划（既定事实，窗口外事件若已在此落实则不算漏）】";
+    let mut rows: Vec<(u64, &str)> = Vec::new();
+    let mut seen: HashSet<u64> = HashSet::new();
+    for ln in plan_txt.lines() {
+        let t = ln.trim();
+        let Some(no) = lead_num(t) else { continue };
+        if !ch_re.is_match(t) || no as i64 >= win_from || !seen.insert(no) {
+            continue;
+        }
+        rows.push((no, t));
+    }
+    if rows.is_empty() {
+        return format!("{head}\n（第{win_from}章之前没有已排计划行）");
+    }
+    rows.sort_by_key(|(no, _)| *no);
+    let total = rows.len();
+    let mut keep: Vec<&str> = Vec::new();
+    let mut chars = 0usize;
+    for (_, t) in rows.iter().rev() {
+        let c = t.chars().count() + 1;
+        if chars + c > cap && !keep.is_empty() {
+            break;
+        }
+        chars += c;
+        keep.push(t);
+    }
+    keep.reverse();
+    let note = if keep.len() < total {
+        format!(
+            "（前窗已排计划共 {total} 行，字数上限所限这里只列最近 {} 行）",
+            keep.len()
+        )
+    } else {
+        format!("（共 {total} 行）")
+    };
+    format!("{head}\n{note}\n{}", keep.join("\n"))
+}
+
 /// 生成章节计划后，对照续写蓝图和现有设定/人物状态做一次硬约束审查，只改写违规章节行。
 /// QCK-257：核查喂整篇蓝图，切片只退化成章号窗口提示（win_from<=0 表示不限窗口）。
 pub fn audit_plan_against_blueprint(
@@ -529,17 +578,24 @@ pub fn audit_plan_against_blueprint(
     } else {
         format!("第{}-{}章", win_from, win_to)
     };
+    // QCK-263：有窗口时机械读窗口前已排计划作既定事实，补上核查看不见的“前批已排行”视野。
+    let prior_blk = if win_from > 0 {
+        prior_plan_facts(&novel_outline_read(name), win_from, 3000)
+    } else {
+        prior_plan_facts("", win_from, 3000)
+    };
     let base = format!(
         "下面是一部小说的【续写蓝图】、现有设定/人物状态、本书必须遵守的硬性要求和刚生成的【章节计划】。请对照蓝图和硬性要求审查章节计划并只改写有问题的章节行：\n\
 【本批章号窗口】{win_txt}：窗口只用于定位本批计划行，核对必须以整篇蓝图的全部关键阶段为准。\n\
-逐章对照蓝图和硬性要求检查所有偏差：1) 蓝图里的结局走向、重要人物成长/婚姻/子女/师承/关键转折、关键阶段（顺序、预计章序、时间跨度、地点、人物、结果）是否逐条落实；每个阶段和结局必须落在蓝图规定的时间与章序范围内，后续阶段或结局的事件不得提前到更早章节，前面阶段的事件不得推迟到后续章节；2) 计划是否与蓝图矛盾、擅自改成别的剧情/阶段/结局/人物成长、跳过或挤压阶段、时间或年龄倒退；3) 是否出现蓝图/作者明确禁止、限定或写明“没有/不出现/不要/不能/只能/不会/不许”的人物类型、身份、关系、事件；4) 是否为了凑场面新增了蓝图+现有设定/人物状态里都没有的角色（包括路人、司机、医生、老师、同学等）。\n\
-硬性要求：逐阶段核对整篇蓝图：计划行把某阶段事件提前、错置、漏掉都要报；不得因为窗口提示而忽略窗口外的阶段。\n\
+逐章对照蓝图和硬性要求检查所有偏差：1) 蓝图里的结局走向、重要人物成长/婚姻/子女/师承/关键转折、关键阶段（顺序、预计章序、时间跨度、地点、人物、结果）是否逐条落实；每个阶段和结局必须落在蓝图规定的时间与章序范围内，后续阶段或结局的事件不得提前到更早章节，前面阶段的事件不得推迟到后续章节；2) 计划是否与蓝图矛盾、擅自改成别的剧情/阶段/结局/人物成长、跳过或挤压阶段、时间或年龄倒退；3) 是否出现蓝图/作者明确禁止、限定或写明“没有/不出现/不要/不能/只能/不会/不许”的人物类型、身份、关系、事件；4) 是否为了凑场面新增了蓝图+现有设定/人物状态里都没有的角色（包括路人、司机、医生、老师、同学等）；5) 同窗含多个阶段时，后面阶段的章节里复述/重演前面阶段已完成的事件＝错置，必须改写移除该复述（前阶段事件已在【已排计划】或本批前阶段章落实的，不得再补写进后阶段章）；窗口外阶段事件若已在【已排计划】落实则不算漏，不得补写进本批。\n\
+硬性要求：逐阶段核对整篇蓝图：计划行把某阶段事件提前、错置、漏掉都要报；不得因为窗口提示而忽略窗口外的阶段（“漏掉/窗口外阶段”以下面判定条第5条为准：已在【已排计划】落实的不算漏，也不得补写进本批）。\n\
 优先级：本书必须遵守的硬性要求最高；其次是作者最终覆盖保存的续写蓝图；设定卡/人物状态里与蓝图冲突的旧走向、旧阶段、旧结局一律以蓝图为准，不得沿用。\n\
 改写要求：凡有上述偏差的章节行都改写，使计划严格对齐蓝图；只能用蓝图或现有设定/人物状态里已有的角色，删掉违规角色或换成已有角色/改成不需要该角色的写法；没问题章节不要改；不要改章节号。\n\
-只输出需要改写的章节行，每行一条，格式照原样：「第N章 原标题｜事件：…｜情绪：…｜钩子：…」（原标题照抄输入行，不要写字面「章名」或「原标题」）；没有任何需要改写就只输出「无」。不要解释、不要正文。\n\n{}\n\n【续写蓝图】\n{}\n\n{}\n\n【章节计划】\n{}",
+只输出需要改写的章节行，每行一条，格式照原样：「第N章 原标题｜事件：…｜情绪：…｜钩子：…」（原标题照抄输入行，不要写字面「章名」或「原标题」）；没有任何需要改写就只输出「无」。不要解释、不要正文。\n\n{}\n\n【续写蓝图】\n{}\n\n{}\n\n{}\n\n【章节计划】\n{}",
         req_blk.trim(),
         bp_full.trim(),
         state_ref,
+        prior_blk,
         plan_txt
     );
     let mut last_err = String::new();
@@ -842,7 +898,7 @@ pub fn generate_plan_from_blueprint(
             ("plan_fmt", plan_fmt),
         ],
     );
-    let bp_override = "本次的【续写蓝图】是作者最终确认/覆盖保存的版本，优先级高于旧记忆卡、旧故事线、旧大纲和旧章节计划：如果设定卡、人物状态、前情摘要、故事线或旧计划与新蓝图有冲突，一律以新蓝图为准，不得沿用旧蓝图/旧计划/旧记忆中的不同走向、阶段、人物成长或结局；蓝图的结局走向、重要人物成长（婚姻/子女/师承/关键转折）、关键阶段（含时间/预计章序）必须逐条落实到本次【全书计划】和【章节计划】。\n\n";
+    let bp_override = "本次的【续写蓝图】是作者最终确认/覆盖保存的版本，优先级高于旧记忆卡、旧故事线、旧大纲和旧章节计划：如果设定卡、人物状态、前情摘要、故事线或旧计划与新蓝图有冲突，一律以新蓝图为准，不得沿用旧蓝图/旧计划/旧记忆中的不同走向、阶段、人物成长或结局；蓝图的结局走向、重要人物成长（婚姻/子女/师承/关键转折）、关键阶段（含时间/预计章序）必须逐条落实到本次【全书计划】和【章节计划】。\n蓝图阶段映射与区间硬规则见注入的蓝图阶段块：事件只落本阶段区间，同批不得跨阶段复述前阶段事件。\n\n";
     let prompt = format!(
         "{}{}{}{}{}{}{}\n\n",
         novel_style_prompt_block(name),
@@ -1339,5 +1395,110 @@ pub fn novel_plan_align_blueprint(
             }
         }
         Err(e) => (false, format!("按蓝图校准章节计划失败：{}", e)),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn 行(n: u64) -> String {
+        format!(
+            "第{n}章 阶段A收束{n}｜事件：1.人物甲做第{n}件事 2.人物乙配合 3.收尾{n}｜情绪：1.人物甲：平静→紧张｜钩子：悬念{n}"
+        )
+    }
+
+    #[test]
+    fn 窗口外既定事实只取早于窗口的行且按章升序() {
+        let mut txt = String::new();
+        for n in [24u64, 23, 25, 26, 27] {
+            txt.push_str(&行(n));
+            txt.push('\n');
+        }
+        let blk = prior_plan_facts(&txt, 26, 3000);
+        assert!(blk.starts_with("【已排计划（既定事实，窗口外事件若已在此落实则不算漏）】"));
+        let i23 = blk.find("第23章").unwrap();
+        let i24 = blk.find("第24章").unwrap();
+        let i25 = blk.find("第25章").unwrap();
+        assert!(i23 < i24 && i24 < i25, "必须按章号升序：{blk}");
+        assert!(
+            !blk.contains("第26章") && !blk.contains("第27章"),
+            "窗口内行不得进既定事实块"
+        );
+        assert!(blk.contains("（共 3 行）"), "未截断要注明总行数：{blk}");
+        assert!(!blk.contains("只列最近"), "未超预算不该出现截断说明");
+    }
+
+    #[test]
+    fn 超预算只留最近几行并注明共几行列几行() {
+        let mut txt = String::new();
+        for n in 1..=25u64 {
+            txt.push_str(&行(n));
+            txt.push('\n');
+        }
+        let blk = prior_plan_facts(&txt, 26, 260);
+        assert!(blk.contains("前窗已排计划共 25 行"), "缺总行数注记：{blk}");
+        assert!(blk.contains("这里只列最近"), "缺截断注记：{blk}");
+        assert!(blk.contains("第25章"), "必须保留最近章的行：{blk}");
+        assert!(
+            !blk.contains("第1章 阶段A收束1｜"),
+            "最早的行应被截掉：{blk}"
+        );
+        let 列出行数 = blk.lines().filter(|l| lead_num(l.trim()).is_some()).count();
+        assert!(
+            (1..25).contains(&列出行数),
+            "截断后列出行数要小于总数：{列出行数}"
+        );
+        let 字符数 = blk
+            .lines()
+            .filter(|l| lead_num(l.trim()).is_some())
+            .map(|l| l.chars().count() + 1)
+            .sum::<usize>();
+        assert!(字符数 <= 260, "列出内容不得超预算：{字符数}");
+    }
+
+    #[test]
+    fn 窗口从零到固定句() {
+        let txt = 行(1);
+        assert_eq!(
+            prior_plan_facts(&txt, 0, 3000),
+            "（本次审查全计划，无窗口外既定事实块）"
+        );
+        assert_eq!(
+            prior_plan_facts(&txt, -5, 3000),
+            "（本次审查全计划，无窗口外既定事实块）"
+        );
+    }
+
+    #[test]
+    fn 窗口前没有已排行时给空说明() {
+        let txt = format!("{}\n{}\n", 行(26), 行(27));
+        let blk = prior_plan_facts(&txt, 26, 3000);
+        assert!(blk.contains("（第26章之前没有已排计划行）"), "{blk}");
+    }
+
+    #[test]
+    fn 卷行不进既定事实块只收章行() {
+        let txt = format!(
+            "第1卷（第1-25章）：阶段A 地点：甲地 人物：甲乙\n{}\n{}\n",
+            行(2),
+            行(26)
+        );
+        let blk = prior_plan_facts(&txt, 26, 3000);
+        assert!(blk.contains("第2章 阶段A收束2"), "章行必须保留：{blk}");
+        assert!(!blk.contains("第1卷"), "卷行不得进既定事实块：{blk}");
+        assert!(!blk.contains("第26章"), "窗口内行不得进块：{blk}");
+        assert!(blk.contains("（共 1 行）"), "卷行不计入行数：{blk}");
+    }
+
+    #[test]
+    fn 卷号与章号同号不被去重误吞() {
+        let txt = format!("第2卷（第26-50章）：阶段B 地点：乙地\n{}\n", 行(2));
+        let blk = prior_plan_facts(&txt, 26, 3000);
+        assert!(
+            blk.contains("第2章 阶段A收束2"),
+            "先出现的卷行不得占号把同章号计划行去重吞掉：{blk}"
+        );
+        assert!(!blk.contains("第2卷"), "卷行不得进既定事实块：{blk}");
     }
 }

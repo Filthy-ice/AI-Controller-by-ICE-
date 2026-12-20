@@ -274,6 +274,9 @@ pub fn blueprint_stage_slice_detail(bp: &str, from_ch: i64, to_ch: i64) -> Bluep
 pub const BLUEPRINT_NO_ANCHOR_NOTE: &str =
     "蓝图阶段没有可用章号锚点（内置与模型正则都没抠出区间），本批按整篇蓝图执行";
 
+/// QCK-263：hard 块映射表后注入的跨阶段复述硬规则固定文案（测试按字面断言）。
+pub const BLUEPRINT_STAGE_RANGE_RULE: &str = "【阶段区间硬规则】每个阶段的事件只许落在该阶段自己的章号区间内；同批含多个阶段时，后面阶段的章节不得复述、重演或再次发生前面阶段已完成的事件；批末章只收束本批最后一个阶段，不得把前阶段事件再写一遍。";
+
 /// QCK-257 带名入口：有缓存的模型正则时，每条阶段的区间优先按模型正则抠；
 /// 模型正则对某条没命中 → 回退内置 stage_ranges；两者都空 → 落 soft（口径不变）。
 pub fn blueprint_stage_slice_detail_named(
@@ -358,16 +361,64 @@ pub fn blueprint_stage_slice_detail_named(
         })
         .collect();
     let mut parts: Vec<String> = Vec::new();
-    parts.push(format!(
-        "【续写蓝图·第{}-{}章命中的关键阶段（作者已确认的硬约束，原文照抄执行，不得压缩成概括、不得改写走向）】\n{}",
-        from_ch,
-        to_ch,
+    // QCK-263：hard 抬头内、阶段原文列表之前注入「阶段→章号」映射表＋区间硬规则（纯机械数字拼接）。
+    let fmt_spans = |spans: &[(i64, i64)]| -> String {
+        if spans.len() == 1 {
+            format!("第{}-{}章", spans[0].0, spans[0].1)
+        } else {
+            let a = spans.iter().map(|x| x.0).min().unwrap_or(from_ch);
+            let b = spans.iter().map(|x| x.1).max().unwrap_or(to_ch);
+            let mut one = format!("第{}-{}章", a, b);
+            if spans.len() > 1 {
+                one.push('（');
+                one.push_str(
+                    &spans
+                        .iter()
+                        .map(|(x, y)| format!("第{}-{}章", x, y))
+                        .collect::<Vec<_>>()
+                        .join("、"),
+                );
+                one.push('）');
+            }
+            one
+        }
+    };
+    let mut map_lines: Vec<String> = Vec::new();
+    for st in &hits {
+        let inter: Vec<(i64, i64)> = st
+            .ranges
+            .iter()
+            .copied()
+            .filter(|(a, b)| *a <= to_ch && *b >= from_ch)
+            .map(|(a, b)| (a.max(from_ch), b.min(to_ch)))
+            .collect();
+        map_lines.push(format!(
+            "阶段{}→{}（本批内{}）",
+            st.no,
+            fmt_spans(&st.ranges),
+            fmt_spans(&inter)
+        ));
+    }
+    let mut hard_head = format!(
+        "【续写蓝图·第{}-{}章命中的关键阶段（作者已确认的硬约束，原文照抄执行，不得压缩成概括、不得改写走向）】",
+        from_ch, to_ch
+    );
+    if !map_lines.is_empty() {
+        hard_head.push_str(&format!(
+            "\n【阶段章号映射】\n{}\n{}",
+            map_lines.join("\n"),
+            BLUEPRINT_STAGE_RANGE_RULE
+        ));
+    }
+    hard_head.push_str(&format!(
+        "\n{}",
         if hard_txt.is_empty() {
             "（本批没有按章号命中的阶段）".to_string()
         } else {
             hard_txt.join("\n")
         }
     ));
+    parts.push(hard_head);
     if !soft_txt.is_empty() {
         parts.push(format!(
             "【需要按顺序判断归属的阶段】（这些阶段按时间/事件锚点定位，或蓝图没写章号区间：由你对照已排计划与时间线判断是否落在第{}-{}章；落在本批的必须逐条落实，属于后面章节的不得提前写掉）\n{}",
@@ -829,5 +880,70 @@ mod tests {
             "核查缺逐阶段硬性要求"
         );
         assert!(!arc.contains("由你判断归属"), "核查提示词残留归属判定措辞");
+    }
+
+    #[test]
+    fn 两阶段同批注入映射表与区间硬规则() {
+        let bp = "关键阶段：\n1. 第16-25章：地点A｜人物甲｜事件A｜结果A\n2. 第26-30章：地点B｜人物乙｜事件B｜结果B\n3. 第31-35章：地点C｜人物丙｜事件C｜结果C\n";
+        let sl = blueprint_stage_slice_detail(bp, 26, 35);
+        assert_eq!(sl.hard, vec![2, 3]);
+        assert!(
+            sl.text
+                .contains("阶段2→第26-30章（本批内第26-30章）\n阶段3→第31-35章（本批内第31-35章）"),
+            "两阶段映射行数字不对：{}",
+            sl.text
+        );
+        assert!(sl.text.contains(BLUEPRINT_STAGE_RANGE_RULE));
+        assert!(sl.text.contains("第26-30章：地点B｜人物乙｜事件B｜结果B"));
+        assert!(sl.text.contains("第31-35章：地点C｜人物丙｜事件C｜结果C"));
+        let m = sl.text.find("【阶段章号映射】").unwrap();
+        let o = sl.text.find("地点B｜人物乙").unwrap();
+        assert!(m < o, "映射表必须在阶段原文列表之前");
+    }
+
+    #[test]
+    fn 单阶段批映射表只一行且部分相交按批窗折算() {
+        let sl = blueprint_stage_slice_detail(BP, 6, 10);
+        assert!(
+            sl.text.contains("阶段2→第6-10章（本批内第6-10章）"),
+            "单阶段映射行不对：{}",
+            sl.text
+        );
+        assert_eq!(sl.text.matches("→第").count(), 1, "单阶段批映射表只许一行");
+        assert!(!sl.text.contains("阶段1→"), "soft 阶段不得进映射表");
+        assert!(
+            !sl.text.contains("阶段3→"),
+            "没命中本批的 hard 阶段不得进映射表"
+        );
+        assert!(sl.text.contains(BLUEPRINT_STAGE_RANGE_RULE));
+        let sl2 = blueprint_stage_slice_detail(BP, 8, 12);
+        assert!(
+            sl2.text.contains("阶段2→第6-10章（本批内第8-10章）"),
+            "与批窗部分相交时本批内区间要折算：{}",
+            sl2.text
+        );
+    }
+
+    #[test]
+    fn 三入口生成侧都引阶段映射硬规则且核查接既定事实块() {
+        let arc = include_str!("novel_archive_path.rs");
+        let ext = include_str!("novel_extend_outline.rs");
+        let vol = include_str!("../n05/volume.rs");
+        let rule_ref = "蓝图阶段映射与区间硬规则见注入的蓝图阶段块：事件只落本阶段区间，同批不得跨阶段复述前阶段事件。";
+        for (tag, src) in [("首批计划", arc), ("续排本批", ext), ("细化本卷", vol)] {
+            assert!(src.contains(rule_ref), "{tag}生成 prompt 缺 QCK-263 引用句");
+        }
+        assert!(
+            arc.contains("复述/重演前面阶段已完成的事件＝错置"),
+            "核查缺跨阶段复述判定条"
+        );
+        assert!(
+            arc.contains("【已排计划（既定事实，窗口外事件若已在此落实则不算漏）】"),
+            "核查缺窗口外既定事实块头"
+        );
+        assert!(
+            压掉空白(arc).contains("prior_plan_facts(&novel_outline_read(name),win_from,3000)"),
+            "核查没接窗口外既定事实纯函数"
+        );
     }
 }
