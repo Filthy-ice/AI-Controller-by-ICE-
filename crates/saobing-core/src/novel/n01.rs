@@ -87,6 +87,64 @@ pub fn novel_book_trash_count(name: &str) -> usize {
     book_trash_matches(&book_trash_roots(), name).len()
 }
 
+/// 回收站里「这本书的人物表软删备份」的形状是 `人物表.<时间戳>`（同秒冲突带 `-2` 后缀），
+/// 书名不在目录名里，只能读 `还原说明.txt` 的「原位置：」行反查归属。
+/// 前缀判断走路径分量（`Path::starts_with`）：字符串前缀会让《测试书甲》吃掉《测试书甲乙》的备份。
+/// 说明缺失、读不出、没有该行、路径为空——一律跳过不删（无法归属就不动，宁可不删）。
+fn cast_trash_matches(trash_root: &Path, novel_root_dir: &Path, name: &str) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    if name.is_empty() {
+        return out;
+    }
+    let Ok(rd) = std::fs::read_dir(trash_root) else {
+        return out;
+    };
+    let book_dir = novel_root_dir.join(name);
+    for e in rd.flatten() {
+        let p = e.path();
+        if !p.is_dir() {
+            continue;
+        }
+        if !e.file_name().to_string_lossy().starts_with("人物表.") {
+            continue;
+        }
+        let Ok(note) = std::fs::read_to_string(p.join("还原说明.txt")) else {
+            continue;
+        };
+        // 只取路径行做归属判断，说明正文（书名/人数/关系数）一律不外传
+        let loc = match note
+            .lines()
+            .find_map(|l| l.strip_prefix("原位置："))
+            .map(str::trim)
+        {
+            Some(x) if !x.is_empty() => x,
+            _ => continue,
+        };
+        if Path::new(loc).starts_with(&book_dir) {
+            out.push(p);
+        }
+    }
+    out
+}
+
+/// 彻底删除作品时，把回收站里这本书的人物表软删备份一并删掉（勾了彻底删除就不留还原余地）。
+fn cleanup_cast_trash(name: &str) -> usize {
+    let root = novel_root();
+    let mut n = 0usize;
+    for p in cast_trash_matches(&root.join(TRASH), &root, name) {
+        if std::fs::remove_dir_all(&p).is_ok() {
+            n += 1;
+        }
+    }
+    n
+}
+
+/// 回收站里这本书还有几份人物表软删备份（删前查残留用，只读）。
+pub fn novel_cast_trash_count(name: &str) -> usize {
+    let root = novel_root();
+    cast_trash_matches(&root.join(TRASH), &root, name).len()
+}
+
 /// 删书消息后面追一段导入缓存清账：0 条不多余加分隔符，未知归属只提示不清。
 fn cache_purge_note(mut msg: String, n: usize, bytes: u64, unknown: usize) -> String {
     if n > 0 {
@@ -105,9 +163,47 @@ fn cache_purge_note(mut msg: String, n: usize, bytes: u64, unknown: usize) -> St
     msg
 }
 
+/// 彻底删除的删账消息：四笔账（根回收站旧备份、人物表备份、归属缓存、无法归属旧缓存），
+/// 0 项不拼片段，所以全 0 时末尾不会多出一个分隔符。
+fn hard_delete_note(
+    mut msg: String,
+    owned: usize,
+    owned_bytes: u64,
+    unknown: usize,
+    unknown_bytes: u64,
+    trash: usize,
+    cast_trash: usize,
+) -> String {
+    if trash > 0 {
+        msg.push_str(&format!("；同时清理根回收站里这本书的旧备份 {} 项", trash));
+    }
+    if cast_trash > 0 {
+        msg.push_str(&format!(
+            "；回收站里这本书的人物表备份 {} 份一并删掉（不可还原）",
+            cast_trash
+        ));
+    }
+    if owned > 0 {
+        msg.push_str(&format!(
+            "；导入缓存已清 {} 条（{}）",
+            owned,
+            import_cache_bytes_text(owned_bytes)
+        ));
+    }
+    if unknown > 0 {
+        msg.push_str(&format!(
+            "；另有 {} 条无法归属的旧缓存（{}）一并清掉——不这么干「使用缓存」还能复活这本书的旧结果，\
+别的书若正好用到同一条会重新提取一次（只花时间，不丢书稿）",
+            unknown,
+            import_cache_bytes_text(unknown_bytes)
+        ));
+    }
+    msg
+}
+
 /// 旧版 `novel_delete`：删整本书。默认挪进 <作品目录>/回收站/<书名>.<时间戳>/（几十万字 rm 掉没法交代）；
 /// hard=True 是真删（界面上的「彻底移除」勾了就传进来，省得他再去回收站清一遍）。
-/// 两种删法成功后都顺手把归属这本书的导入缓存（切章/提料/文笔）清掉并同步索引。
+/// 软删清归属这本书的导入缓存即可（还要还原）；彻底删除连无法归属的旧缓存和回收站里的人物表备份一起清。
 pub fn novel_delete(name: &str, hard: bool) -> (bool, String) {
     let d = _novel_dir(name);
     if !d.is_dir() {
@@ -123,17 +219,16 @@ pub fn novel_delete(name: &str, hard: bool) -> (bool, String) {
         return match std::fs::remove_dir_all(&d) {
             Ok(_) => {
                 let cleaned = cleanup_book_trash(name);
-                let tail = if cleaned > 0 {
-                    format!("；同时清理根回收站里这本书的旧备份 {} 项", cleaned)
-                } else {
-                    String::new()
-                };
-                let (n, bytes) = import_cache_purge_for(name, &src);
-                let msg = cache_purge_note(
-                    format!("已彻底删除 {}（没进回收站）{}", d.display(), tail),
+                let casts = cleanup_cast_trash(name);
+                let (n, bytes, unknown, unknown_bytes) = import_cache_purge_book_total(name, &src);
+                let msg = hard_delete_note(
+                    format!("已彻底删除 {}（没进回收站）", d.display()),
                     n,
                     bytes,
-                    import_cache_unknown(),
+                    unknown,
+                    unknown_bytes,
+                    cleaned,
+                    casts,
                 );
                 (true, msg)
             }
@@ -1201,5 +1296,139 @@ mod tests {
         assert_eq!(book_trash_matches(&roots, "测试书乙").len(), 1);
         assert_eq!(book_trash_matches(&roots, "没有这本书").len(), 0);
         std::fs::remove_dir_all(&base).unwrap();
+    }
+
+    /// 造一份回收站里的人物表软删备份目录（照 cast::store::delete_file_in 的落盘形状）。
+    fn put_cast_trash(trash: &Path, dir: &str, orig: Option<&str>) -> PathBuf {
+        let d = trash.join(dir);
+        std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(
+            d.join("人物表.json"),
+            r#"{"人物":[{"姓名":"人物甲","年龄":20,"性别":"男"}]}"#,
+        )
+        .unwrap();
+        if let Some(loc) = orig {
+            let note = format!(
+                "这是《占位书名》那张人物表被删掉时的原地文件（此刻）。\n\n\
+原位置：{loc}\n原书：占位书名\n表里有 1 个人、0 条关系。\n"
+            );
+            std::fs::write(d.join("还原说明.txt"), note).unwrap();
+        }
+        d
+    }
+
+    #[test]
+    fn 人物表备份按原位置分量前缀归属() {
+        let base = std::env::temp_dir().join(format!("sb-casttrash-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let novel = base.join("小说");
+        let style = base.join("文笔库");
+        let trash = novel.join(TRASH);
+        std::fs::create_dir_all(&trash).unwrap();
+        let mine = put_cast_trash(
+            &trash,
+            "人物表.20261220-090311",
+            Some(
+                &novel
+                    .join("测试书甲")
+                    .join(".人物/人物表.json")
+                    .display()
+                    .to_string(),
+            ),
+        );
+        // 前缀陷阱：《测试书甲》不许吃掉《测试书甲乙》的备份
+        put_cast_trash(
+            &trash,
+            "人物表.20261220-090312",
+            Some(
+                &novel
+                    .join("测试书乙")
+                    .join(".人物/人物表.json")
+                    .display()
+                    .to_string(),
+            ),
+        );
+        // 文笔库那份的备份永远不该被工坊侧删书带走
+        put_cast_trash(
+            &trash,
+            "人物表.20261220-090313",
+            Some(&style.join(".人物/人物表.json").display().to_string()),
+        );
+        put_cast_trash(&trash, "人物表.20261220-090314", None);
+        put_cast_trash(&trash, "人物表.20261220-090315", Some(""));
+        std::fs::create_dir_all(trash.join("人物表.20261220-090316")).unwrap();
+        std::fs::write(
+            trash.join("人物表.20261220-090316/还原说明.txt"),
+            "这行没有原位置标签\n",
+        )
+        .unwrap();
+        // 同名的散文件（不是目录）不参与归属
+        std::fs::write(trash.join("人物表.20261220-090317"), "x").unwrap();
+        let got = cast_trash_matches(&trash, &novel, "测试书甲");
+        assert_eq!(got, vec![mine.clone()]);
+        // 返回值只有路径，说明正文与表内容不许带出去
+        assert!(!format!("{got:?}").contains("人物甲"));
+        assert_eq!(cast_trash_matches(&trash, &novel, "测试书乙").len(), 1);
+        assert_eq!(cast_trash_matches(&trash, &novel, "没有这本书").len(), 0);
+        assert_eq!(cast_trash_matches(&trash, &novel, "").len(), 0);
+        assert_eq!(
+            cast_trash_matches(&base.join("不存在"), &novel, "测试书甲").len(),
+            0
+        );
+        std::fs::remove_dir_all(&base).unwrap();
+    }
+
+    #[test]
+    fn 删书目录不会带走回收站里的人物表备份() {
+        // 这条是「彻底删书要单独清人物表备份」的盘上依据：备份在小说根回收站，不在书目录里
+        let base = std::env::temp_dir().join(format!("sb-castkeep-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let novel = base.join("小说");
+        let trash = novel.join(TRASH);
+        std::fs::create_dir_all(novel.join("测试书甲")).unwrap();
+        let bak = put_cast_trash(
+            &trash,
+            "人物表.20261220-090320",
+            Some(
+                &novel
+                    .join("测试书甲")
+                    .join(".人物/人物表.json")
+                    .display()
+                    .to_string(),
+            ),
+        );
+        std::fs::remove_dir_all(novel.join("测试书甲")).unwrap();
+        assert!(bak.is_dir());
+        assert_eq!(cast_trash_matches(&trash, &novel, "测试书甲").len(), 1);
+        std::fs::remove_dir_all(&bak).unwrap();
+        assert_eq!(cast_trash_matches(&trash, &novel, "测试书甲").len(), 0);
+        std::fs::remove_dir_all(&base).unwrap();
+    }
+
+    #[test]
+    fn 彻底删账消息零项不多加分隔符() {
+        let base = "已彻底删除 /tmp/小说/测试书甲（没进回收站）".to_string();
+        let nothing = hard_delete_note(base.clone(), 0, 0, 0, 0, 0, 0);
+        assert_eq!(nothing, base);
+        let only_owned = hard_delete_note(base.clone(), 3, 2048, 0, 0, 0, 0);
+        assert!(only_owned.contains("导入缓存已清 3 条"));
+        assert!(!only_owned.contains("无法归属"));
+        assert!(!only_owned.contains("人物表备份"));
+        let only_unknown = hard_delete_note(base.clone(), 0, 0, 31, 10240, 0, 2);
+        assert!(only_unknown.contains("31 条无法归属的旧缓存"));
+        assert!(only_unknown.contains("重新提取一次"));
+        assert!(only_unknown.contains("不丢书稿"));
+        assert!(only_unknown.contains("人物表备份 2 份"));
+        assert!(only_unknown.contains("不可还原"));
+        assert!(!only_unknown.contains("导入缓存已清"));
+        let all = hard_delete_note(base, 1, 10, 2, 20, 3, 4);
+        for frag in [
+            "旧备份 3 项",
+            "人物表备份 4 份",
+            "已清 1 条",
+            "2 条无法归属",
+        ] {
+            assert!(all.contains(frag), "缺片段：{frag}");
+        }
     }
 }

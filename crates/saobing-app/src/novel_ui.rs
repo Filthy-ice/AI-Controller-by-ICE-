@@ -388,22 +388,26 @@ pub(super) fn novel_sync(p: &Value) -> Value {
                 None => (false, 0, 0),
             };
             let trash = novel::novel_book_trash_count(name);
+            let cast_trash = novel::novel_cast_trash_count(name);
             let msg = format!(
-                "导入缓存 {} 条（{}）；人物表{}；根回收站旧备份 {} 项",
+                "导入缓存 {} 条（{}）；无法归属的旧缓存 {} 条（勾彻底删除时一并清掉）；人物表{}；根回收站旧备份 {} 项；回收站里这本书的人物表备份 {} 份",
                 mine.len(),
                 novel::import_cache_bytes_text(cbytes),
+                unknown,
                 if has_table {
                     format!(" {} 人 / {} 条关系", people, edges)
                 } else {
                     "（没有）".to_string()
                 },
-                trash
+                trash,
+                cast_trash
             );
             json!({
                 "ok": true,
                 "cache": {"count": mine.len(), "bytes": cbytes, "unknown": unknown},
                 "cast": {"has_table": has_table, "people": people, "edges": edges},
                 "trash": trash,
+                "cast_trash": cast_trash,
                 "msg": msg,
             })
         }

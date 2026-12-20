@@ -2919,7 +2919,7 @@ async function onNvButton(act) {
     if (rs && rs.ok) {
       const c = rs.cache || {};
       const ct = rs.cast || {};
-      residue = `残留清账：导入缓存 ${c.count || 0} 条（${fmtCacheBytes(c.bytes)}）；人物表${ct.has_table ? ` ${ct.people || 0} 人 / ${ct.edges || 0} 条关系` : '（没有人物表）'}；根回收站同名旧备份 ${rs.trash || 0} 项。\n删书会顺手清掉归属这本书的导入缓存（可再生，下次导入重新提取）；书本身默认挪进回收站可还原，勾「彻底删除」才真删。\n人物表在这本书的目录里，随书一起进回收站（可还原）／勾「彻底删除」时随书一起真删；文笔库自己那份人物表不受影响。`;
+      residue = `残留清账：导入缓存 ${c.count || 0} 条（${fmtCacheBytes(c.bytes)}）；无法归属的旧缓存 ${c.unknown || 0} 条；人物表${ct.has_table ? ` ${ct.people || 0} 人 / ${ct.edges || 0} 条关系` : '（没有人物表）'}；根回收站同名旧备份 ${rs.trash || 0} 项；回收站里这本书的人物表备份 ${rs.cast_trash || 0} 份。\n删书会顺手清掉归属这本书的导入缓存（可再生，下次导入重新提取）；书本身默认挪进回收站可还原，勾「彻底删除」才真删。\n人物表在这本书的目录里，随书一起进回收站（可还原）／勾「彻底删除」时随书一起真删；文笔库自己那份人物表不受影响。\n勾「彻底删除」时还会一并真删：索引里没登记归属的旧缓存 ${c.unknown || 0} 条（不这么清，重导入同一本书照样会命中旧切章/旧提料/旧文风）和回收站里这本书的人物表备份 ${rs.cast_trash || 0} 份，删了不可还原；别的书若正好用到同一条缓存会重新提取一次（只花时间、不丢书稿）。`;
     }
     const dbk = await confirmDeleteBox('删除这本书', `把《${ab}》整本挪进回收站（可还原）？` + (residue ? `\n\n${residue}` : ''));
     if (!dbk) return;

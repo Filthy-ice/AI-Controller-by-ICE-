@@ -329,6 +329,25 @@ pub fn import_cache_purge_for(book: &str, src: &str) -> (usize, u64) {
     purge_for_in(&cache_root(), book, src)
 }
 
+/// 彻底删除专用：归属命中的清掉之后，把「目录里有、索引没登记」的旧条目也清掉。
+/// 未知归属必须一起清——归属登记是后补的，历史遗留永远未知，只按归属清的话
+/// 勾「使用缓存」重导入同一本书照样命中旧切章/旧提料/旧文风。
+/// 空书名空路径直接返回四个 0：那种情况下无从判断归属，宁可一条不动。
+fn purge_book_total_in(root: &Path, book: &str, src: &str) -> (usize, u64, usize, u64) {
+    if book.is_empty() && src.is_empty() {
+        return (0, 0, 0, 0);
+    }
+    let (owned, owned_bytes) = purge_for_in(root, book, src);
+    let (unknown, unknown_bytes) = clear_unknown_in(root);
+    (owned, owned_bytes, unknown, unknown_bytes)
+}
+
+/// 公共入口：彻底删书时清这本书的导入缓存（含无法归属的旧条目）。
+/// 返回（归属条数，归属字节，未知条数，未知字节）。
+pub fn import_cache_purge_book_total(book: &str, src: &str) -> (usize, u64, usize, u64) {
+    purge_book_total_in(&cache_root(), book, src)
+}
+
 /// 清掉目录里所有 .dat（含未知归属）与整份索引。
 fn clear_all_in(root: &Path) -> (usize, u64) {
     let dats = scan_dats_in(root);
@@ -630,6 +649,49 @@ mod tests {
         // 空书名空路径不误伤未知归属
         assert_eq!(purge_for_in(&root, "", ""), (0, 0));
         assert!(root.join("style/ku.dat").is_file());
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn 彻底删书两段全清且别本保留() {
+        let root = tmp_root("total");
+        let a = put_dat(&root, "split", "ka", "aa");
+        let s = put_dat(&root, "material", "ks", "sss");
+        let u = put_dat(&root, "style", "ku", "uuuu");
+        put_dat(&root, "style", "kb", "bbbb");
+        note_owner_in(&root, "split", "ka", "测试书甲", "/tmp/甲.txt");
+        note_owner_in(&root, "material", "ks", "测试书甲", "/tmp/甲.txt");
+        note_owner_in(&root, "style", "kb", "测试书乙", "/tmp/乙.txt");
+        let (n, bytes, unk, unk_bytes) = purge_book_total_in(&root, "测试书甲", "/tmp/甲.txt");
+        assert_eq!((n, bytes), (2, a + s));
+        assert_eq!((unk, unk_bytes), (1, u));
+        assert!(!root.join("split/ka.dat").exists());
+        assert!(!root.join("material/ks.dat").exists());
+        assert!(!root.join("style/ku.dat").exists());
+        // 别的书在索引里的条目与它的 .dat 一律保留
+        assert!(root.join("style/kb.dat").is_file());
+        let entries = load_index_in(&root);
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0]["book"].as_str(), Some("测试书乙"));
+        // 再清一次：没得清就是四个 0，不报错
+        assert_eq!(
+            purge_book_total_in(&root, "测试书甲", "/tmp/甲.txt"),
+            (0, 0, 0, 0)
+        );
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn 彻底删的空归属兜底不碰任何缓存() {
+        let root = tmp_root("totalempty");
+        put_dat(&root, "style", "ku", "uuuu");
+        put_dat(&root, "style", "kb", "bbbb");
+        note_owner_in(&root, "style", "kb", "测试书甲", "");
+        let index_before = std::fs::read(index_path_in(&root)).unwrap();
+        assert_eq!(purge_book_total_in(&root, "", ""), (0, 0, 0, 0));
+        assert!(root.join("style/ku.dat").is_file());
+        assert!(root.join("style/kb.dat").is_file());
+        assert_eq!(std::fs::read(index_path_in(&root)).unwrap(), index_before);
         std::fs::remove_dir_all(&root).unwrap();
     }
 
