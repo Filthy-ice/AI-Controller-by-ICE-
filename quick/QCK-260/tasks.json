@@ -1,0 +1,141 @@
+{
+  "baseline": {
+    "change": "QCK-260",
+    "version": "v0.1",
+    "spec_hash": "8af645948f4a05e903d7412fcc5ce205317819e10ab7bd1652847279c2445efa"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "扫描认人改按 name∪别称（person_idx_by_name_or_alias）＋归属调用点与用例",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/scan_core.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "收尾按别称机械预并组＋并组日志 kind 按 style_root 路径组件区分（本单修正）",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/scan_core.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "cast_merge 组内年龄单独选优 pick_group_age",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/scan_core.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "复合名剥括号尾注归一 strip_name_paren＋cast_merge 三处接线",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/scan_core.rs"
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "首写年龄同规则存字面依据",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/age.rs"
+      ]
+    },
+    {
+      "id": "T-006",
+      "title": "年龄复核 ≤3 轮重试：带上轮原因与上轮输出片段，末轮汇报原因",
+      "requirements": [
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/update.rs"
+      ]
+    },
+    {
+      "id": "T-007",
+      "title": "复核资料源加原书机械定位年龄句 locate_age_sentences＋__SRC__ 注入与逐字校验三源",
+      "requirements": [
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/update.rs"
+      ]
+    },
+    {
+      "id": "T-008",
+      "title": "写章后 reconcile 年龄推进后补 novel_cast_recheck_ages 复核",
+      "requirements": [
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/update.rs"
+      ]
+    },
+    {
+      "id": "T-009",
+      "title": "明写无字面依据自愈 cast_age_demote_unsupported＋扫描收尾回存",
+      "requirements": [
+        "REQ-009"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/scan_core.rs"
+      ]
+    },
+    {
+      "id": "T-010",
+      "title": "计划事实块按窗末章故事日 win_end_no＋写章图谱末章＋1 故事日＋导入收口 cast_age_sync_book 打锚",
+      "requirements": [
+        "REQ-010"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"
+      ]
+    },
+    {
+      "id": "T-011",
+      "title": "干净全量回归确认合并态 332 passed＋脱敏守卫用例与 fmt/build",
+      "requirements": [
+        "REQ-011"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/update.rs"
+      ]
+    }
+  ]
+}

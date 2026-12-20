@@ -1,0 +1,26 @@
+Change: QCK-260
+Version: v0.1
+Spec-Hash: 8af645948f4a05e903d7412fcc5ce205317819e10ab7bd1652847279c2445efa
+
+# Evidence（由 evidence.json 生成，勿直接修改）
+
+- 2026-12-20T14:13:00+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "fmt", "--all", "--", "--check"] exit=0；附件：evidence/0001-V-001.txt；Spec：8af645948f4a05e903d7412fcc5ce205317819e10ab7bd1652847279c2445efa
+
+- 2026-12-20T14:13:00+00:00 V-004 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "as_os_str() == \"文笔库\"", "crates/saobing-core/src/cast/scan_core.rs"] exit=0；附件：evidence/0002-V-004.txt；Spec：8af645948f4a05e903d7412fcc5ce205317819e10ab7bd1652847279c2445efa
+
+- 2026-12-20T14:13:00+00:00 V-005 **passed** VERIFIED_CODE/local
+  argv=["grep", "-c", "novel_cast_recheck_ages", "crates/saobing-core/src/cast/reconcile.rs", "crates/saobing-core/src/cast/update.rs"] exit=0；附件：evidence/0003-V-005.txt；Spec：8af645948f4a05e903d7412fcc5ce205317819e10ab7bd1652847279c2445efa
+
+- 2026-12-20T14:13:00+00:00 V-006 **passed** VERIFIED_CODE/local
+  argv=["grep", "-c", "cast_age_sync_book", "crates/saobing-core/src/cast/age.rs", "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"] exit=0；附件：evidence/0004-V-006.txt；Spec：8af645948f4a05e903d7412fcc5ce205317819e10ab7bd1652847279c2445efa
+
+- 2026-12-20T14:13:00+00:00 V-007 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "__SRC__", "crates/saobing-core/src/cast/update.rs"] exit=0；附件：evidence/0005-V-007.txt；Spec：8af645948f4a05e903d7412fcc5ce205317819e10ab7bd1652847279c2445efa
+
+- 2026-12-20T14:13:02+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--workspace"] exit=0；附件：evidence/0006-V-002.txt；Spec：8af645948f4a05e903d7412fcc5ce205317819e10ab7bd1652847279c2445efa
+
+- 2026-12-20T14:13:03+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["cargo", "build", "-p", "saobing-app"] exit=0；附件：evidence/0007-V-003.txt；Spec：8af645948f4a05e903d7412fcc5ce205317819e10ab7bd1652847279c2445efa

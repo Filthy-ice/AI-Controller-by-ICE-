@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "id": "QCK-260",
+  "title": "人物表年龄链修复：认人并组、年龄选优、存证、复核重试与原文句、按章故事日、导入打锚",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-20T14:11:01+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-20T14:12:47+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-20T14:12:47+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-20T14:12:48+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "8af645948f4a05e903d7412fcc5ce205317819e10ab7bd1652847279c2445efa",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "用户2026-12-20会话：确认，A–I 全部排进去",
+        "at": "2026-12-20T14:12:48+00:00",
+        "snapshot": "approvals/v0.1-8af645948f4a05e903d7412fcc5ce205317819e10ab7bd1652847279c2445efa.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-20T14:12:48+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-260",
+        "version": "v0.1",
+        "spec_hash": "8af645948f4a05e903d7412fcc5ce205317819e10ab7bd1652847279c2445efa"
+      }
+    },
+    {
+      "at": "2026-12-20T14:12:50+00:00",
+      "action": "seal-plan",
+      "detail": "3877561bbc2a689dea7dc41f1036a8604a64f4e0264de1a765c3b0c0db293023"
+    },
+    {
+      "at": "2026-12-20T14:12:50+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-20T14:12:55+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-20T14:12:55+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-20T14:12:56+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-20T14:12:56+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-20T14:12:56+00:00",
+      "action": "task-done",
+      "detail": "T-005"
+    },
+    {
+      "at": "2026-12-20T14:12:56+00:00",
+      "action": "task-done",
+      "detail": "T-006"
+    },
+    {
+      "at": "2026-12-20T14:12:56+00:00",
+      "action": "task-done",
+      "detail": "T-007"
+    },
+    {
+      "at": "2026-12-20T14:12:56+00:00",
+      "action": "task-done",
+      "detail": "T-008"
+    },
+    {
+      "at": "2026-12-20T14:12:56+00:00",
+      "action": "task-done",
+      "detail": "T-009"
+    },
+    {
+      "at": "2026-12-20T14:12:56+00:00",
+      "action": "task-done",
+      "detail": "T-010"
+    },
+    {
+      "at": "2026-12-20T14:12:56+00:00",
+      "action": "task-done",
+      "detail": "T-011"
+    },
+    {
+      "at": "2026-12-20T14:13:00+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T14:13:00+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T14:13:00+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T14:13:00+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T14:13:00+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-007",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T14:13:02+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T14:13:03+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T14:13:04+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "8af645948f4a05e903d7412fcc5ce205317819e10ab7bd1652847279c2445efa",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "用户2026-12-20会话：确认，A–I 全部排进去",
+    "at": "2026-12-20T14:12:48+00:00",
+    "snapshot": "approvals/v0.1-8af645948f4a05e903d7412fcc5ce205317819e10ab7bd1652847279c2445efa.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "3877561bbc2a689dea7dc41f1036a8604a64f4e0264de1a765c3b0c0db293023",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

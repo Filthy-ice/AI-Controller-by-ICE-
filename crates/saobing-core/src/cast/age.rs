@@ -327,6 +327,17 @@ pub fn cast_age_union(rec: &mut Value, new_age: &str, new_cues: &[String]) -> bo
     if cur.is_empty() {
         rec["age"] = json!(incoming);
         rec["age_src"] = json!(nsrc);
+        // 首写也存年龄依据（与覆盖分支同规则）：不然 explicit 标记没有字面证据，收尾自愈会误降
+        if let Some(c) = new_cues
+            .iter()
+            .find(|c| !c.trim().is_empty() && cast_age_digit_before_sui(c).is_some())
+        {
+            let mut cs = str_arr(rec, "cues");
+            if !cs.iter().any(|x| x == c) && cs.len() < 5 {
+                cs.push(c.clone());
+                rec["cues"] = json!(cs);
+            }
+        }
         return true;
     }
     let csrc_raw = s(rec, "age_src");
@@ -365,6 +376,32 @@ pub fn cast_age_union(rec: &mut Value, new_age: &str, new_cues: &[String]) -> bo
         }
     }
     true
+}
+
+/// 错标自愈：age_src 是 explicit、年龄有数字，但 cues 里没有一条字面年龄等于它 → 降回 inferred 待复核。
+/// 只记人名与固定措辞，不带书名与正文。返回被降的人的备注列表。
+pub fn cast_age_demote_unsupported(cast: &mut Value) -> Vec<String> {
+    let mut notes: Vec<String> = Vec::new();
+    let Some(ps) = cast.get_mut("people").and_then(Value::as_array_mut) else {
+        return notes;
+    };
+    for p in ps.iter_mut() {
+        if s(p, "age_src") != AGE_SRC_EXPLICIT {
+            continue;
+        }
+        let age = s(p, "age");
+        let Some(n) = cast_age_value_num(&age) else {
+            continue;
+        };
+        let cues = str_arr(p, "cues");
+        if cues.iter().any(|c| cast_age_digit_before_sui(c) == Some(n)) {
+            continue;
+        }
+        p["age_src"] = json!(AGE_SRC_INFERRED);
+        let nm = cast_short(&s(p, "name"), 12);
+        notes.push(format!("{nm}：明写标记无字面依据，降回推断待复核"));
+    }
+    notes
 }
 
 /// 打锚点：把「这个年龄值成立于哪一天／哪一章」钉住。day≤0 视为未知不写。
@@ -703,7 +740,11 @@ pub fn cast_age_sync_book(
     if let Some(b) = before {
         cast_age_repin_changed(b, &mut cast, day, no);
     }
+    let demoted = cast_age_demote_unsupported(&mut cast);
     age_notes = cast_age_advance(&mut cast, day, no);
+    for d in demoted.into_iter().rev() {
+        age_notes.insert(0, d);
+    }
     if cast != snap {
         let _ = save(style_root, &a, &cast);
     }
@@ -1114,5 +1155,34 @@ mod tests {
         let facts = cast_age_facts(&json!({"people": [p]}), 800, 10);
         assert!(facts.contains("- 人物甲：当前22岁"));
         assert!(facts.contains("出场20岁"));
+    }
+
+    #[test]
+    fn 首写年龄也存字面依据() {
+        let mut rec = json!({"name": "人物甲", "age": "", "age_src": "", "cues": []});
+        assert!(cast_age_union(
+            &mut rec,
+            "12岁",
+            &["人物甲今年12岁".to_string()]
+        ));
+        assert_eq!(rec["age"], "12岁");
+        assert_eq!(rec["age_src"], AGE_SRC_EXPLICIT);
+        let cues = str_arr(&rec, "cues");
+        assert!(cues.iter().any(|c| c == "人物甲今年12岁"));
+    }
+
+    #[test]
+    fn 明写无字面依据降回推断() {
+        let mut cast = json!({"people": [
+            {"name": "人物甲", "age": "30岁", "age_src": AGE_SRC_EXPLICIT, "cues": ["看着像三十来岁"]},
+            {"name": "人物乙", "age": "12岁", "age_src": AGE_SRC_EXPLICIT, "cues": ["人物乙今年12岁"]},
+            {"name": "人物丙", "age": "12岁", "age_src": AGE_SRC_INFERRED, "cues": []},
+        ]});
+        let notes = cast_age_demote_unsupported(&mut cast);
+        assert_eq!(notes.len(), 1);
+        assert_eq!(notes[0], "人物甲：明写标记无字面依据，降回推断待复核");
+        assert_eq!(cast["people"][0]["age_src"], AGE_SRC_INFERRED);
+        assert_eq!(cast["people"][1]["age_src"], AGE_SRC_EXPLICIT);
+        assert_eq!(cast["people"][2]["age_src"], AGE_SRC_INFERRED);
     }
 }

@@ -415,6 +415,37 @@ pub(super) fn _with_cast_in_import(
             }
             progress("人物关系表：正在入库…", 0.985);
         }
+        // 导入收口打年龄锚：全表按当前故事日补锚点＋写 age_now（elapsed=0 时不改锚点原值，纯机械不碰模型）。
+        let (age_notes, card_notes) =
+            crate::cast::cast_age_sync_book(&novel_root(), &store, name, 0, None);
+        if !age_notes.is_empty() || !card_notes.is_empty() {
+            let mut seg: Vec<String> = Vec::new();
+            if !age_notes.is_empty() {
+                seg.push(format!(
+                    "年龄推进 {} 人（{}）",
+                    age_notes.len(),
+                    age_notes
+                        .iter()
+                        .take(4)
+                        .cloned()
+                        .collect::<Vec<_>>()
+                        .join("；")
+                ));
+            }
+            if !card_notes.is_empty() {
+                seg.push(format!(
+                    "状态卡年龄同步 {} 处（{}）",
+                    card_notes.len(),
+                    card_notes
+                        .iter()
+                        .take(4)
+                        .cloned()
+                        .collect::<Vec<_>>()
+                        .join("；")
+                ));
+            }
+            cmsg = format!("{}；年龄锚点：{}", cmsg, seg.join("；"));
+        }
         act_log(
             "小说工坊",
             &format!("《{}》导入后建人物关系表：{}", name, cmsg),

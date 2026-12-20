@@ -600,7 +600,7 @@ pub fn audit_plan_against_blueprint(
     ))
 }
 
-fn plan_chronology_facts(name: &str, lines: &[String]) -> String {
+fn plan_chronology_facts(name: &str, lines: &[String], win_end_no: i64) -> String {
     let bp = novel_blueprint_read(name);
     let vols = plan_volumes_struct(name);
     let vol_txt = vols
@@ -624,9 +624,15 @@ fn plan_chronology_facts(name: &str, lines: &[String]) -> String {
         let (_, cast) = novel_cast_load(name);
         match cast {
             Some(c) => {
-                let day = cast_mod::cast_story_clock(&novel_root(), name)
-                    .map(|x| x.0)
-                    .unwrap_or(0);
+                let (cur_day, _) =
+                    cast_mod::cast_story_clock(&novel_root(), name).unwrap_or((0, 0));
+                // 本批窗末章自己的故事日参与算年龄：时间线有该章节点按节点日，没有退回当前故事日。
+                let tl_raw =
+                    crate::novel::read(&_novel_dir(name).join(crate::novel::TIMELINE_FILE));
+                let tl = serde_json::from_str::<serde_json::Value>(&tl_raw)
+                    .map(crate::novel::timeline_normalize)
+                    .unwrap_or_else(|_| serde_json::Value::Null);
+                let day = cast_mod::cast_chapter_story_day(&tl, win_end_no, cur_day);
                 cast_mod::cast_age_facts(&c, day, 80)
             }
             None => String::new(),
@@ -661,7 +667,12 @@ fn finalize_plan_chronology(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
         return 0;
     }
     let before = lines.clone();
-    let facts = plan_chronology_facts(name, &lines);
+    let win_end_no = lines
+        .iter()
+        .filter_map(|l| lead_num(l.trim()))
+        .max()
+        .unwrap_or(0) as i64;
+    let facts = plan_chronology_facts(name, &lines, win_end_no);
     progress("正在核对全计划时间线、人物年龄与事件重复…", 0.97);
     match audit_plan_chronology(name, &facts, &mut lines) {
         Ok(0) => {}
@@ -1265,7 +1276,12 @@ pub fn novel_plan_align_blueprint(
                     cont_note.push_str(&format!("；分卷范围修正 {} 章", vfixed));
                 }
             }
-            let chrono_facts = plan_chronology_facts(name, &lines);
+            let win_end_no = lines
+                .iter()
+                .filter_map(|l| lead_num(l.trim()))
+                .max()
+                .unwrap_or(0) as i64;
+            let chrono_facts = plan_chronology_facts(name, &lines, win_end_no);
             match audit_plan_chronology(name, &chrono_facts, &mut lines) {
                 Ok(0) => {}
                 Ok(n) => cont_note.push_str(&format!("；时间线/年龄/重复事件修正 {} 章", n)),

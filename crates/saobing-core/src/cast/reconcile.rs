@@ -408,6 +408,34 @@ pub fn novel_cast_update(
         }
         let _ = save(style_root, &a, &merged);
         if let Some(pt) = port {
+            // 年龄推进之后补一道复核：卡/蓝图/原书定位句里逐字明写的精确年龄把推断值升明写。
+            progress("人物表：正在按卡/蓝图/原书定位句复核推断年龄…", 0.57);
+            let (rc_notes, rc_fail) =
+                novel_cast_recheck_ages(novel_root, style_root, name, pt, model, progress);
+            if !rc_notes.is_empty() {
+                let part = format!(
+                    "年龄复核：{} 人（{}）",
+                    rc_notes.len(),
+                    rc_notes
+                        .iter()
+                        .take(4)
+                        .cloned()
+                        .collect::<Vec<_>>()
+                        .join("；")
+                );
+                cs = if cs.is_empty() {
+                    part
+                } else {
+                    format!("{cs}；{part}")
+                };
+            }
+            if let Some(f) = rc_fail {
+                cs = if cs.is_empty() {
+                    f
+                } else {
+                    format!("{cs}；{f}")
+                };
+            }
             progress("人物表：正在按原文证据复核现有关系…", 0.58);
             let (_, qmsg) = novel_cast_audit_relations(novel_root, style_root, name, pt, model);
             if !qmsg.is_empty() {

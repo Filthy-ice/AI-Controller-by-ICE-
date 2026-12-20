@@ -534,15 +534,17 @@ pub(super) const PROFILE_FILL_Q: &str = "下面是一个小说人物表里缺少
 【缺档案角色】\n__PEOPLE__\n\n【人物状态卡】\n__CARD__\n\n【续写蓝图】\n__BP__";
 
 pub(super) const PROFILE_RECHECK_Q: &str = "下面这些角色在人物表里的年龄是**推断值或约数**（不是原文明写）。\n\
-任务：只在【人物状态卡】或【续写蓝图】里**明确写出**该角色出场时的精确年龄时，才输出那个精确值；资料没明写就**不要输出这个角色**。\n\
+任务：只在【人物状态卡】【续写蓝图】或【原书含年龄字面的原句】里**明确写出**该角色出场时的精确年龄时，才输出那个精确值；资料没明写就**不要输出这个角色**。\n\
 规则：\n\
 1. 年龄写成一个精确值（如「12 岁」）；禁止输出区间、范围、约数，禁止带「约」「左右」「上下」「十几」这类词。\n\
 2. 表里已标原文明写的角色一律不要输出（下面的候选都是推断值）；不许改姓名/性别/身份，不许编造资料里没有的年龄。\n\
 3. 每条必须给「依据」：从资料里**逐字抄**出含该年龄数字的那一句（8～60 字），程序会逐字比对，抄不出原话这条作废。\n\
-4. 只输出 JSON 数组，第一个字符就是 [，不要解释，不要写 JSON 以外的字：\n\
+4. 原句块里的年龄归属由你判断；只输出你能确定属于该角色的明写精确值，依据逐字抄自原句块或卡/蓝图。\n\
+5. 只输出 JSON 数组，第一个字符就是 [，不要解释，不要写 JSON 以外的字：\n\
 [{\"姓名\":\"标准名\",\"年龄\":\"12岁\",\"依据\":\"逐字原话\"}]\n\
 没有可纠正的就输出 []。\n\n\
-【待复核角色】\n__PEOPLE__\n\n【人物状态卡】\n__CARD__\n\n【续写蓝图】\n__BP__";
+【待复核角色】\n__PEOPLE__\n\n【人物状态卡】\n__CARD__\n\n【续写蓝图】\n__BP__\n\n\
+【原书含年龄字面的原句（程序机械定位，年龄属于谁由你判断）】\n__SRC__";
 
 pub(super) fn clean_profile_age(raw: &str) -> String {
     let x = raw.trim();
@@ -635,7 +637,27 @@ fn recheck_inferred_ages(
     let d = novel::book_dir(novel_root, name);
     let card_txt = novel::read(&d.join("人物状态.md"));
     let bp_txt = novel::read(&d.join("续写蓝图.md"));
-    if cands.is_empty() || (card_txt.trim().is_empty() && bp_txt.trim().is_empty()) {
+    // 原书 txt：照 scan 的 ≤40M 字符上限口径读（超限截断，读不到当空），机械定位含年龄字面的原句。
+    let src_txt = novel::read_text_file(&a, 40_000_000)
+        .map(|x| x.0)
+        .unwrap_or_default();
+    let mut snames: Vec<String> = Vec::new();
+    for p in &cands {
+        let nm = s(p, "name").trim().to_string();
+        if !nm.is_empty() {
+            snames.push(nm);
+        }
+        snames.extend(
+            str_arr(p, "aliases")
+                .into_iter()
+                .map(|x| x.trim().to_string())
+                .filter(|x| !x.is_empty()),
+        );
+    }
+    let src_ctx = locate_age_sentences(&src_txt, &snames, 4000).join("\n");
+    if cands.is_empty()
+        || (card_txt.trim().is_empty() && bp_txt.trim().is_empty() && src_ctx.trim().is_empty())
+    {
         return (Vec::new(), None);
     }
     let people_ctx = cands
@@ -651,22 +673,56 @@ fn recheck_inferred_ages(
         })
         .collect::<Vec<_>>()
         .join("\n");
-    let q = PROFILE_RECHECK_Q
-        .replace("__PEOPLE__", &people_ctx)
-        .replace("__CARD__", &tchar_take(&card_txt, 7000))
-        .replace("__BP__", &tchar_take(&bp_txt, 7000));
-    progress("人物表：正在按人物状态卡和续写蓝图复核推断年龄…", 0.7);
-    let r = match novel::chat_opt(port, &q, CAST_SYS, 16384, 0.1, model, semantic_opts()) {
-        Ok(r) => r,
-        Err(e) => return (Vec::new(), Some(format!("年龄复核模型调用失败：{e}"))),
-    };
-    let items = json_objs(&r.text);
-    if items.is_empty() {
+    let q = recheck_build_q(
+        &people_ctx,
+        &tchar_take(&card_txt, 7000),
+        &tchar_take(&bp_txt, 7000),
+        &src_ctx,
+    );
+    // 依据逐字校验用的原书归一化文本只算一次，避免每人一遍全量归一化。
+    let src_norm = _cue_quote_norm(&src_txt);
+    progress(
+        "人物表：正在按人物状态卡、续写蓝图和原书定位句复核推断年龄…",
+        0.7,
+    );
+    // 解析空或模型调用失败都算一轮不合格，最多重试到 3 次；3 次仍不行才放弃并汇报原因。
+    let mut items: Vec<Value> = Vec::new();
+    let mut last_reason = String::new();
+    let mut last_snip = String::new();
+    let mut parsed = false;
+    for turn in 0..3 {
+        let qq = if turn == 0 {
+            q.clone()
+        } else {
+            format!(
+                "{q}\n\n【上次输出不合格：{last_reason}。上次输出前200字：{}】请重新只输出 JSON 数组，第一个字符必须是 [",
+                tchar_take(&last_snip, 200)
+            )
+        };
+        let r = match novel::chat_opt(port, &qq, CAST_SYS, 16384, 0.1, model, semantic_opts()) {
+            Ok(r) => r,
+            Err(e) => {
+                last_reason = "模型调用失败".to_string();
+                last_snip = e.to_string();
+                continue;
+            }
+        };
+        last_snip = r.text.trim().to_string();
+        match recheck_parse(&r.text) {
+            Ok(v) => {
+                items = v;
+                parsed = true;
+                break;
+            }
+            Err(reason) => last_reason = reason,
+        }
+    }
+    if !parsed {
         return (
             Vec::new(),
             Some(format!(
-                "年龄复核没按 JSON 回：{}",
-                r.text.trim().chars().take(60).collect::<String>()
+                "年龄复核 3 次仍不合格（{last_reason}）：{}",
+                tchar_take(&last_snip, 60)
             )),
         );
     }
@@ -702,7 +758,10 @@ fn recheck_inferred_ages(
             continue;
         }
         let why = s(&it, "依据").trim().to_string();
-        if why.is_empty() || (!_cast_cue_ok(&card_txt, &why) && !_cast_cue_ok(&bp_txt, &why)) {
+        let why_in_src = !src_norm.is_empty() && src_norm.contains(&_cue_quote_norm(&why));
+        if why.is_empty()
+            || (!_cast_cue_ok(&card_txt, &why) && !_cast_cue_ok(&bp_txt, &why) && !why_in_src)
+        {
             continue;
         }
         let want = cast_age_value_num(&new_age);
@@ -732,6 +791,81 @@ fn recheck_inferred_ages(
         return (notes, Some(format!("年龄复核写盘失败：{e}")));
     }
     (notes, None)
+}
+
+/// 年龄复核的对外入口：写章后对账链在年龄推进之后调用；返回（改动人说明，失败原因）。
+pub fn novel_cast_recheck_ages(
+    novel_root: &Path,
+    style_root: &Path,
+    name: &str,
+    port: u16,
+    model: &str,
+    progress: &mut dyn FnMut(&str, f64),
+) -> (Vec<String>, Option<String>) {
+    recheck_inferred_ages(novel_root, style_root, name, port, model, progress)
+}
+
+/// 复核提示词组装（纯函数）：把四块资料灌进 PROFILE_RECHECK_Q 的占位符。
+pub(super) fn recheck_build_q(people: &str, card: &str, bp: &str, src: &str) -> String {
+    PROFILE_RECHECK_Q
+        .replace("__PEOPLE__", people)
+        .replace("__CARD__", card)
+        .replace("__BP__", bp)
+        .replace("__SRC__", src)
+}
+
+/// 复核模型输出解析（纯函数）：剥围栏取 JSON 数组；一个对象都解析不出即不合格，固定原因「没按 JSON 回」。
+pub(super) fn recheck_parse(out: &str) -> Result<Vec<Value>, String> {
+    let items = json_objs(out);
+    if items.is_empty() {
+        return Err("没按 JSON 回".to_string());
+    }
+    Ok(items)
+}
+
+/// 原书 txt 机械定位年龄句（纯函数）：按 。！？…\\n 切句，留「逐字含 names 任一且含明写年龄数字」的句子；
+/// 去重后按顺序取，总字数≤cap_chars。年龄归属谁由模型判断，这里只做机械筛选。
+pub(super) fn locate_age_sentences(txt: &str, names: &[String], cap_chars: usize) -> Vec<String> {
+    let names: Vec<&str> = names
+        .iter()
+        .map(|x| x.trim())
+        .filter(|x| !x.is_empty())
+        .collect();
+    let mut out: Vec<String> = Vec::new();
+    if names.is_empty() {
+        return out;
+    }
+    let mut seen: HashSet<String> = HashSet::new();
+    let mut total = 0usize;
+    let mut seg = String::new();
+    let mut flush = |seg: &mut String, out: &mut Vec<String>, total: &mut usize| {
+        let t = seg.trim().to_string();
+        seg.clear();
+        if t.is_empty() || !names.iter().any(|n| t.contains(n)) {
+            return;
+        }
+        if cast_age_digit_before_sui(&t).is_none() {
+            return;
+        }
+        if !seen.insert(t.clone()) {
+            return;
+        }
+        let len = t.chars().count();
+        if *total + len > cap_chars {
+            return;
+        }
+        *total += len;
+        out.push(t);
+    };
+    for ch in txt.chars() {
+        if matches!(ch, '。' | '！' | '？' | '…' | '\n') {
+            flush(&mut seg, &mut out, &mut total);
+        } else {
+            seg.push(ch);
+        }
+    }
+    flush(&mut seg, &mut out, &mut total);
+    out
 }
 
 /// 用人物状态卡 + 续写蓝图让模型补齐人物表里空着的性别/年龄（只补空，不覆盖）。
@@ -1012,4 +1146,54 @@ pub fn fill_profile_from_card(cast: &Value, card_txt: &str) -> (Vec<String>, Val
     }
     let _ = &mut out;
     (notes, out)
+}
+
+#[cfg(test)]
+mod qck260_tests {
+    use super::*;
+
+    #[test]
+    fn qck260_recheck_parse_ok_and_err() {
+        let ok =
+            recheck_parse("[{\"姓名\":\"人物甲\",\"年龄\":\"12岁\",\"依据\":\"人物甲今年12岁\"}]");
+        assert!(ok.is_ok());
+        assert_eq!(ok.unwrap().len(), 1);
+        let e = recheck_parse("抱歉，我看不出这些人的年龄。");
+        assert!(e.is_err() && e.unwrap_err().contains("没按 JSON"));
+        assert!(recheck_parse("").is_err());
+    }
+
+    #[test]
+    fn qck260_locate_age_sentences_filters_and_caps() {
+        let txt = "人物甲今年12岁。今天天气好。人物乙年方二十。人物甲今年12岁。";
+        let got = locate_age_sentences(txt, &["人物甲".to_string()], 4000);
+        assert_eq!(got, vec!["人物甲今年12岁".to_string()]);
+        let both = locate_age_sentences(txt, &["人物甲".to_string(), "人物乙".to_string()], 4000);
+        assert_eq!(both.len(), 2);
+        let capped = locate_age_sentences(txt, &["人物甲".to_string(), "人物乙".to_string()], 9);
+        assert_eq!(capped.len(), 1);
+        assert!(locate_age_sentences(txt, &[], 4000).is_empty());
+    }
+
+    #[test]
+    fn qck260_recheck_q_src_placeholder_wired() {
+        assert!(PROFILE_RECHECK_Q.contains("__SRC__"));
+        assert!(PROFILE_RECHECK_Q.contains("原句块里的年龄归属由你判断"));
+        let q = recheck_build_q("人", "卡", "图", "句");
+        assert!(!q.contains("__SRC__") && !q.contains("__PEOPLE__") && q.contains("句"));
+        let src = include_str!("update.rs");
+        assert!(src.contains(".replace(\"__SRC__\""));
+    }
+
+    #[test]
+    fn qck260_call_sites_wired() {
+        assert!(include_str!("reconcile.rs").contains("novel_cast_recheck_ages("));
+        assert!(
+            include_str!("../novel/n08/with_cast_in_import.rs").contains("cast_age_sync_book(")
+        );
+        assert!(
+            include_str!("../novel/n06/novel_archive_path.rs").contains("cast_chapter_story_day(")
+        );
+        assert!(include_str!("prompt_graph.rs").contains("cast_chapter_story_day("));
+    }
 }

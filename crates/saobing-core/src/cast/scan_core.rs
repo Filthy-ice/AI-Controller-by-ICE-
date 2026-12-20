@@ -164,6 +164,239 @@ impl<'a> Default for CastScanOpts<'a> {
 
 /// 旧版 `style_cast_scan`：极便宜的预扫描，给这本书建人物表＋关系边表。
 #[allow(clippy::too_many_arguments)]
+/// 扫描认人：按 name 或 aliases 命中既有行（乳名/姓名两行得以共用年龄与计数）。纯函数，便于单测。
+pub fn person_idx_by_name_or_alias(people: &[Value], who: &str) -> Option<usize> {
+    if who.is_empty() {
+        return None;
+    }
+    people.iter().position(|p| {
+        if cast_short(&s(p, "name"), 12) == who {
+            return true;
+        }
+        arr(p, "aliases")
+            .iter()
+            .filter_map(Value::as_str)
+            .any(|a| cast_short(a, 12) == who)
+    })
+}
+
+/// 去掉名字结尾的一层「（…）」/「(…)」尾注：只去最外层一对，嵌套原样保留内部，结果 trim。
+/// 空串（整串就是一个尾注）返回空，由调用方回退原键。
+pub fn strip_name_paren(src: &str) -> String {
+    let t = src.trim();
+    let cs: Vec<char> = t.chars().collect();
+    if cs.is_empty() {
+        return String::new();
+    }
+    if !matches!(cs[cs.len() - 1], '）' | ')') {
+        return t.to_string();
+    }
+    let mut depth = 0usize;
+    let mut k = cs.len() - 1;
+    let mut matched = false;
+    loop {
+        match cs[k] {
+            '）' | ')' => depth += 1,
+            '（' | '(' => {
+                depth -= 1;
+                if depth == 0 {
+                    matched = true;
+                    break;
+                }
+            }
+            _ => {}
+        }
+        if k == 0 {
+            break;
+        }
+        k -= 1;
+    }
+    if !matched {
+        return t.to_string();
+    }
+    cs[..k].iter().collect::<String>().trim().to_string()
+}
+
+/// 年龄字段集（并组选优用）。
+const AGE_FIELDS: [&str; 5] = [
+    "age",
+    "age_src",
+    "age_base",
+    "age_anchor_day",
+    "age_anchor_no",
+];
+
+/// 组内年龄选优：以 n 最大的一行为底，对每行跑 cast_age_union；
+/// 若组内存在 explicit 行而结果仍非 explicit，取 n 最大的 explicit 行的整套年龄字段。
+/// 返回只含 age/age_src/age_base/age_anchor_day/age_anchor_no 中实际存在键的对象。纯函数，便于单测。
+pub fn pick_group_age(rows: &[Value]) -> Value {
+    if rows.is_empty() {
+        return json!({});
+    }
+    let base = rows
+        .iter()
+        .enumerate()
+        .max_by_key(|(_, p)| i64_of(p, "n"))
+        .map(|(i, _)| i)
+        .unwrap_or(0);
+    let mut pick = rows[base].clone();
+    for p in rows {
+        cast_age_union(&mut pick, s(p, "age").trim(), &str_arr(p, "cues"));
+    }
+    if s(&pick, "age_src") != AGE_SRC_EXPLICIT {
+        let mut best: Option<usize> = None;
+        for (i, p) in rows.iter().enumerate() {
+            if s(p, "age_src") != AGE_SRC_EXPLICIT {
+                continue;
+            }
+            match best {
+                None => best = Some(i),
+                Some(b) => {
+                    if i64_of(p, "n") > i64_of(&rows[b], "n") {
+                        best = Some(i);
+                    }
+                }
+            }
+        }
+        if let Some(b) = best {
+            for k in AGE_FIELDS {
+                if let Some(v) = rows[b].get(k) {
+                    pick[k] = v.clone();
+                }
+            }
+        }
+    }
+    let mut out = json!({});
+    for k in AGE_FIELDS {
+        if let Some(v) = pick.get(k) {
+            out[k] = v.clone();
+        }
+    }
+    out
+}
+
+/// 明写年龄的字面依据句：从给定行里找第一条 cast_age_digit_before_sui 等于该年龄数字的 cue。
+fn find_age_support_cue(rows: &[&Value], n: i64) -> Option<String> {
+    rows.iter()
+        .flat_map(|r| arr(r, "cues").iter().filter_map(Value::as_str))
+        .find(|c| cast_age_digit_before_sui(c) == Some(n))
+        .map(|c| c.trim().to_string())
+}
+
+/// 扫描收尾的机械预并组（不依赖模型）：行 j 的 name（cast_short 12）出现在行 i 的 aliases 里 → 把 j 并进 i。
+/// n 相加；aliases/kinds 去重合并；cues 去重≤3（明写年龄的依据句优先保留）；sex 只补空；
+/// 年龄按 cast_age_union 并，j 是 explicit 而并后仍非 explicit 时整套年龄字段照搬 j。
+/// 循环到不再变化（防链式）。返回并掉的行数。纯函数，便于单测。
+pub fn merge_rows_by_alias(people: &mut Vec<Value>) -> usize {
+    let mut merged = 0usize;
+    loop {
+        let mut hit: Option<(usize, usize)> = None;
+        'scan: for i in 0..people.len() {
+            let als: Vec<String> = str_arr(&people[i], "aliases")
+                .into_iter()
+                .map(|a| cast_short(&a, 12))
+                .filter(|a| !a.is_empty())
+                .collect();
+            if als.is_empty() {
+                continue;
+            }
+            for j in 0..people.len() {
+                if j == i {
+                    continue;
+                }
+                let nj = cast_short(&s(&people[j], "name"), 12);
+                if nj.is_empty() {
+                    continue;
+                }
+                if als.iter().any(|a| *a == nj) {
+                    hit = Some((i, j));
+                    break 'scan;
+                }
+            }
+        }
+        let Some((i, j)) = hit else { break };
+        let n_sum = i64_of(&people[i], "n") + i64_of(&people[j], "n");
+        // 年龄：先 union(j→i)，j 明写而并后仍不明写时整套照搬 j
+        let j_age = s(&people[j], "age").trim().to_string();
+        let j_cues = str_arr(&people[j], "cues");
+        let j_exp = s(&people[j], "age_src") == AGE_SRC_EXPLICIT;
+        cast_age_union(&mut people[i], &j_age, &j_cues);
+        if j_exp && s(&people[i], "age_src") != AGE_SRC_EXPLICIT {
+            for k in AGE_FIELDS {
+                if let Some(v) = people[j].get(k) {
+                    people[i][k] = v.clone();
+                }
+            }
+        }
+        // aliases 去重合并（j 的名字与别名都收进来）
+        let i_name = cast_short(&s(&people[i], "name"), 12);
+        let mut al = str_arr(&people[i], "aliases");
+        let jx: Vec<String> = std::iter::once(s(&people[j], "name"))
+            .chain(str_arr(&people[j], "aliases"))
+            .collect();
+        for a in jx {
+            let a = cast_short(&a, 12);
+            if a.chars().count() >= 2 && a != i_name && !al.iter().any(|x| cast_short(x, 12) == a) {
+                al.push(a);
+            }
+        }
+        // kinds 去重合并
+        let mut ks: Vec<String> = Vec::new();
+        for src in [&people[i], &people[j]] {
+            let mut one = str_arr(src, "kinds");
+            if one.is_empty() && !s(src, "kind").is_empty() {
+                one.push(s(src, "kind"));
+            }
+            for k in one {
+                let k = cast_short(&k, 8);
+                if !k.is_empty() && k != "不明" && !ks.contains(&k) {
+                    ks.push(k);
+                }
+            }
+        }
+        // sex 只补空
+        if s(&people[i], "sex").trim().is_empty() {
+            let sx = s(&people[j], "sex");
+            people[i]["sex"] = json!(sx);
+        }
+        people[i]["n"] = json!(n_sum);
+        people[i]["aliases"] = json!(al);
+        people[i]["kinds"] = json!(ks.clone());
+        if let Some(first) = ks.first() {
+            people[i]["kind"] = json!(first);
+        }
+        // cues 去重≤3；并后是明写但前 3 条没带上依据句时，把依据句顶到最前
+        let mut cs: Vec<String> = Vec::new();
+        for c in arr(&people[i], "cues")
+            .iter()
+            .chain(arr(&people[j], "cues").iter())
+            .filter_map(Value::as_str)
+        {
+            let c = c.trim().to_string();
+            if !c.is_empty() && !cs.contains(&c) && cs.len() < 3 {
+                cs.push(c);
+            }
+        }
+        if s(&people[i], "age_src") == AGE_SRC_EXPLICIT {
+            if let Some(n) = cast_age_value_num(&s(&people[i], "age")) {
+                if !cs.iter().any(|c| cast_age_digit_before_sui(c) == Some(n)) {
+                    let sup = find_age_support_cue(&[&people[i], &people[j]], n);
+                    if let Some(hit) = sup {
+                        if cs.len() >= 3 {
+                            cs.pop();
+                        }
+                        cs.insert(0, hit);
+                    }
+                }
+            }
+        }
+        people[i]["cues"] = json!(cs);
+        people.remove(j);
+        merged += 1;
+    }
+    merged
+}
+
 pub fn cast_scan(
     style_root: &Path,
     path: &Path,
@@ -234,6 +467,7 @@ pub fn cast_scan(
         None => String::new(),
     };
     let mut stopped = false;
+    let mut premerge = 0usize;
     let base = path
         .file_name()
         .map(|x| x.to_string_lossy().into_owned())
@@ -463,10 +697,7 @@ pub fn cast_scan(
                     }
                     continue;
                 }
-                let idx = match people
-                    .iter()
-                    .position(|p| cast_short(&s(p, "name"), 12) == who)
-                {
+                let idx = match person_idx_by_name_or_alias(&people, &who) {
                     Some(i) => i,
                     None => {
                         people.push(json!({"name": who, "sex": "", "aliases": [], "kind": "", "age": "", "age_src": "", "n": 0, "cues": []}));
@@ -562,6 +793,7 @@ pub fn cast_scan(
             }
         }
         off = end;
+        premerge += merge_rows_by_alias(&mut people);
         people.sort_by(|a, b| i64_of(b, "n").cmp(&i64_of(a, "n")));
         edges.sort_by(|a, b| i64_of(b, "n").cmp(&i64_of(a, "n")));
         let mut c = cast.as_object().cloned().unwrap_or_default();
@@ -588,6 +820,18 @@ pub fn cast_scan(
             }
         }
     }
+    if premerge > 0 {
+        let kind = if style_root.components().any(|c| c.as_os_str() == "文笔库") {
+            "文笔库"
+        } else {
+            "小说工坊"
+        };
+        novel::act_log(kind, &format!("人物表：按别称机械并组 {premerge} 行"));
+    }
+    let demoted = cast_age_demote_unsupported(&mut cast);
+    if !demoted.is_empty() {
+        let _ = save(style_root, path, &cast);
+    }
     let mut msg = format!(
         "《{base}》人物表：{} 个人（{}{}）、{} 条关系，扫了 {} 块 / 到第 {} 字",
         arr(&cast, "people").len(),
@@ -611,6 +855,15 @@ pub fn cast_scan(
     );
     if !schema_note.is_empty() {
         msg = format!("\n{schema_note}\n{msg}");
+    }
+    if !demoted.is_empty() {
+        msg += &format!("\n年龄纠偏 {} 人：{}", demoted.len(), {
+            let mut x: Vec<String> = demoted.iter().take(3).cloned().collect();
+            if demoted.len() > 3 {
+                x.push("…".to_string());
+            }
+            x.join("；")
+        });
     }
     if stopped {
         cast["scan"]["done"] = json!(false);
@@ -771,7 +1024,11 @@ pub fn cast_merge(
         let mut xs = vec![s(p, "name")];
         xs.extend(str_arr(p, "aliases"));
         for a in xs {
-            by.entry(cast_short(&a, 12)).or_insert(i);
+            // 复合名「姓名（乳名）」归一后再做键，让变体「姓名」「乳名」都能命中
+            let raw = cast_short(&a, 12);
+            let stripped = strip_name_paren(&raw);
+            let key = if stripped.is_empty() { raw } else { stripped };
+            by.entry(key).or_insert(i);
         }
     }
     let mut merged: Vec<Value> = Vec::new();
@@ -783,6 +1040,10 @@ pub fn cast_merge(
             continue;
         }
         let std = cast_short(ga[0].as_str().unwrap_or(""), 12);
+        let std_key = {
+            let s2 = strip_name_paren(&std);
+            if s2.is_empty() { std.clone() } else { s2 }
+        };
         let vs: Vec<String> = if let Some(a2) = ga[1].as_array() {
             a2.iter()
                 .map(|v| v.as_str().unwrap_or("").to_string())
@@ -790,10 +1051,18 @@ pub fn cast_merge(
         } else {
             vec![ga[1].as_str().unwrap_or("").to_string()]
         };
-        let variants: Vec<String> = vs.iter().map(|x| cast_short(x, 12)).collect();
+        // 变体键与 by 索引同口径：先 cast_short 再 strip_name_paren
+        let variants: Vec<String> = vs
+            .iter()
+            .map(|x| {
+                let raw = cast_short(x, 12);
+                let stripped = strip_name_paren(&raw);
+                if stripped.is_empty() { raw } else { stripped }
+            })
+            .collect();
         let mut rows: Vec<usize> = Vec::new();
-        for v in &variants {
-            if let Some(&p) = by.get(v) {
+        for v in std::iter::once(&std_key).chain(variants.iter()) {
+            if let Some(&p) = by.get(v.as_str()) {
                 if !used.contains(&p) && !rows.contains(&p) {
                     rows.push(p);
                 }
@@ -814,6 +1083,14 @@ pub fn cast_merge(
             .max_by_key(|&i| i64_of(&people[i], "n"))
             .unwrap();
         let mut out_p = people[base_idx].clone();
+        // 年龄单独选优：组内逐行 cast_age_union，explicit 优先（低频行的明写能赢高频行的推断）
+        let group_rows: Vec<Value> = rows.iter().map(|&i| people[i].clone()).collect();
+        let age_pick = pick_group_age(&group_rows);
+        for k in AGE_FIELDS {
+            if let Some(v) = age_pick.get(k) {
+                out_p[k] = v.clone();
+            }
+        }
         let mut als: Vec<String> = Vec::new();
         for &i in &rows {
             let mut xs = vec![s(&people[i], "name")];
@@ -857,11 +1134,29 @@ pub fn cast_merge(
             }
         }
         let n_sum: i64 = rows.iter().map(|&i| i64_of(&people[i], "n")).sum();
-        let cues: Vec<Value> = rows
+        let mut cues: Vec<Value> = rows
             .iter()
             .flat_map(|&i| arr(&people[i], "cues").iter().cloned().collect::<Vec<_>>())
             .take(3)
             .collect();
+        // 明写年龄的依据句不能被截掉，否则收尾自愈会把真明写误降
+        if s(&out_p, "age_src") == AGE_SRC_EXPLICIT {
+            if let Some(n) = cast_age_value_num(&s(&out_p, "age")) {
+                let has = cues
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .any(|c| cast_age_digit_before_sui(c) == Some(n));
+                if !has {
+                    let refs: Vec<&Value> = rows.iter().map(|&i| &people[i]).collect();
+                    if let Some(hit) = find_age_support_cue(&refs, n) {
+                        if cues.len() >= 3 {
+                            cues.pop();
+                        }
+                        cues.insert(0, json!(hit));
+                    }
+                }
+            }
+        }
         let merged_names: Vec<Value> = rows.iter().map(|&i| json!(s(&people[i], "name"))).collect();
         out_p["name"] = json!(new_name);
         out_p["aliases"] = json!(als.into_iter().filter(|a| *a != std).collect::<Vec<_>>());
@@ -929,4 +1224,73 @@ pub fn cast_merge(
         format!("{}；{}", m, sg.join("；"))
     };
     (true, m, cast2)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn 认人按name或别称命中() {
+        let people = vec![
+            json!({"name": "人物甲", "aliases": ["人物乙"], "n": 3}),
+            json!({"name": "人物丙", "aliases": [], "n": 1}),
+        ];
+        assert_eq!(person_idx_by_name_or_alias(&people, "人物甲"), Some(0));
+        assert_eq!(person_idx_by_name_or_alias(&people, "人物乙"), Some(0));
+        assert_eq!(person_idx_by_name_or_alias(&people, "人物丙"), Some(1));
+        assert_eq!(person_idx_by_name_or_alias(&people, "人物丁"), None);
+        assert_eq!(person_idx_by_name_or_alias(&people, ""), None);
+    }
+
+    #[test]
+    fn 别称机械并组明写年龄胜出() {
+        let mut people = vec![
+            json!({"name": "人物甲", "aliases": ["人物乙"], "n": 10, "sex": "", "kinds": ["少年"], "kind": "少年", "age": "15-18岁", "age_src": AGE_SRC_INFERRED, "cues": ["看着像高中生"]}),
+            json!({"name": "人物乙", "aliases": [], "n": 2, "sex": "男", "kinds": ["学生"], "kind": "学生", "age": "12岁", "age_src": AGE_SRC_EXPLICIT, "age_base": "12岁", "age_anchor_day": 100, "age_anchor_no": 3, "cues": ["人物乙今年12岁"]}),
+        ];
+        let m = merge_rows_by_alias(&mut people);
+        assert_eq!(m, 1);
+        assert_eq!(people.len(), 1);
+        assert_eq!(i64_of(&people[0], "n"), 12);
+        assert_eq!(s(&people[0], "age"), "12岁");
+        assert_eq!(s(&people[0], "age_src"), AGE_SRC_EXPLICIT);
+        let cues = str_arr(&people[0], "cues");
+        assert!(cues.iter().any(|c| c == "人物乙今年12岁"));
+        assert!(cues.len() <= 3);
+        assert_eq!(s(&people[0], "sex"), "男");
+    }
+
+    #[test]
+    fn 组内年龄选优低频明写胜出() {
+        // 低频行明写但 cues 没带字面句 → 走 explicit 整套字段覆盖
+        let rows = vec![
+            json!({"name": "人物甲", "n": 9, "age": "16-18岁", "age_src": AGE_SRC_INFERRED, "cues": ["看着像高中生"]}),
+            json!({"name": "人物乙", "n": 2, "age": "30岁", "age_src": AGE_SRC_EXPLICIT, "age_base": "30岁", "age_anchor_day": 55, "age_anchor_no": 2, "cues": []}),
+        ];
+        let pick = pick_group_age(&rows);
+        assert_eq!(pick["age"], "30岁");
+        assert_eq!(pick["age_src"], AGE_SRC_EXPLICIT);
+        assert_eq!(pick["age_base"], "30岁");
+        assert_eq!(pick["age_anchor_day"], 55);
+        // 低频行明写带字面句 → cast_age_union 直接判赢
+        let rows2 = vec![
+            json!({"name": "人物甲", "n": 9, "age": "16-18岁", "age_src": AGE_SRC_INFERRED, "cues": ["看着像高中生"]}),
+            json!({"name": "人物乙", "n": 2, "age": "12岁", "age_src": AGE_SRC_EXPLICIT, "cues": ["人物乙今年12岁"]}),
+        ];
+        let pick2 = pick_group_age(&rows2);
+        assert_eq!(pick2["age"], "12岁");
+        assert_eq!(pick2["age_src"], AGE_SRC_EXPLICIT);
+        assert_eq!(pick_group_age(&[]), json!({}));
+    }
+
+    #[test]
+    fn 复合名剥尾注() {
+        assert_eq!(strip_name_paren("姓名（乳名）"), "姓名");
+        assert_eq!(strip_name_paren("人物甲"), "人物甲");
+        assert_eq!(strip_name_paren("甲(乙)"), "甲");
+        assert_eq!(strip_name_paren("甲（乙（丙））"), "甲");
+        assert_eq!(strip_name_paren("甲（乙"), "甲（乙");
+        assert_eq!(strip_name_paren("（甲）"), "");
+    }
 }

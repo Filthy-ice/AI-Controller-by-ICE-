@@ -1692,9 +1692,16 @@ pub fn novel_cast_block(
     };
     fill_sex(&mut cast, state);
     cast = sanitize_relation_gender(&cast).1;
-    // 时间线有节点时按当前故事日机械推算年龄（只改内存里的派生字段，不写盘）。
+    // 时间线有节点时机械推算年龄（只改内存里的派生字段，不写盘）。
+    // 年龄按「本章」的故事日渲染：顺序写作时本章＝时间线末章＋1；时间线没有该章节点退回当前故事日。
     if let Some((day, cno)) = cast_story_clock(novel_root, name) {
-        cast_age_advance(&mut cast, day, cno);
+        let tl_raw = novel::read(&novel::book_dir(novel_root, name).join(novel::TIMELINE_FILE));
+        let tl = serde_json::from_str::<Value>(&tl_raw)
+            .map(novel::timeline_normalize)
+            .unwrap_or_else(|_| Value::Null);
+        let ch_no = cno + 1;
+        let ch_day = cast_chapter_story_day(&tl, ch_no, day);
+        cast_age_advance(&mut cast, ch_day, ch_no);
     }
     cast_prompt_block(&cast, note, plan, state, prev, old, 14, 14)
 }
