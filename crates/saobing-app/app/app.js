@@ -4651,10 +4651,28 @@ async function onCastRowAct(act) {
     renderCastEditors();
   } else if (act === 'pdel') {
     if (!castSelP.size) return toast('先在人物表里点选要删的行', false);
+    const gone = castPeople.filter((_, i) => castSelP.has(i));
+    const names = new Set();
+    for (const p of gone) {
+      const n = (p.name || '').trim();
+      if (n) names.add(n);
+      for (const al of splitList(p.aliases)) names.add(al);
+    }
+    const hit = castEdges.filter((e) => names.has((e.a || '').trim()) || names.has((e.b || '').trim())).length;
+    if (!(await confirmBox('删除人物', `将删除 ${gone.length} 个人物，并连带删除其中人物作为甲或乙的 ${hit} 条关系。\n删除前自动留一个保存点，可在「保存点」里恢复。继续？`))) return;
+    if (castDirty && !(await saveCast())) return;
+    if (castFile) {
+      const sr = await call('cast_snap', { op: 'save', file: castFile, title: '删人物前自动保存点' });
+      if (!sr || !sr.ok) toast('自动保存点没留成：' + ((sr && sr.msg) || ''), false);
+    }
     castPeople = castPeople.filter((_, i) => !castSelP.has(i));
+    castEdges = castEdges.filter((e) => !names.has((e.a || '').trim()) && !names.has((e.b || '').trim()));
+    if (names.has(castRelPerson)) castRelPerson = (castPeople[0] && (castPeople[0].name || '').trim()) || '';
     castSelP = new Set();
+    castSelE = new Set();
     castDirty = true;
     renderCastEditors();
+    toast(`已删 ${gone.length} 个人物、连带 ${hit} 条关系，点「保存」落盘`, true);
   } else if (act === 'eadd') {
     castEdges.push({ orig: {}, a: castRelPerson || '', ar: '', b: '', br: '', rel: '', aa: '', ba: '' });
     castDirty = true;

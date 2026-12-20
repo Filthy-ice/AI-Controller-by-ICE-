@@ -103,19 +103,27 @@ pub fn _novel_import_memory(
         } else {
             // 重读任务没有确认回调时，已有蓝图优先保留；首次导入/新书走作者确认。
             let existing = novel_blueprint_read(name);
+            let state_txt = sec.get("人物状态").cloned().unwrap_or_default();
             let draft = if blueprint_cb.is_none() && !existing.is_empty() {
-                existing
-            } else {
-                let cast_blk = novel_cast_block(name, "", &blueprint_raw, "", "", "").0;
-                let state_txt = sec.get("人物状态").cloned().unwrap_or_default();
+                // 保留分支：已有蓝图按作者已确认的安排处理，只按人物事实做最后一道相容性校对，不再对照作者规划改写。
+                let cast_blk = novel_cast_block(name, "", &existing, "", "", "").0;
                 let roster = format!(
                     "{}\n\n【人物状态卡】\n{}",
                     cast_blk.trim(),
                     state_txt.trim()
                 );
-                let bp0 = audit_blueprint_characters(name, &blueprint_raw, &roster);
+                audit_blueprint_characters(name, &existing, &roster)
+            } else {
+                // 先对照作者规划修事件归属与漏写错配，最后用人物事实表兜底性别/年龄/身份/生理相容性。
                 progress("正在对照作者规划检查续写蓝图…", 0.22);
-                audit_blueprint_against_plan(name, &bp0, author_idea)
+                let bp0 = audit_blueprint_against_plan(name, &blueprint_raw, author_idea);
+                let cast_blk = novel_cast_block(name, "", &blueprint_raw, "", "", "").0;
+                let roster = format!(
+                    "{}\n\n【人物状态卡】\n{}",
+                    cast_blk.trim(),
+                    state_txt.trim()
+                );
+                audit_blueprint_characters(name, &bp0, &roster)
             };
             progress("正在等待作者确认续写蓝图…", 0.25);
             let Some(final_bp) = blueprint_after_confirm(&draft, author_idea, blueprint_cb) else {

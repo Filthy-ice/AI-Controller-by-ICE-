@@ -194,14 +194,15 @@ pub fn novel_create(
     } else {
         bp_raw
     };
-    progress("正在按人物事实校对续写蓝图…", 0.42);
+    // 先对照作者规划修事件归属与漏写错配，最后用人物事实表兜底性别/年龄/身份/生理相容性。
+    progress("正在对照作者规划检查续写蓝图…", 0.42);
+    let bp_draft = audit_blueprint_against_plan(&name, &bp_draft, idea);
     let roster = format!(
         "【设定卡】\n{}\n\n【人物状态】\n{}\n\n【故事线】\n{}",
         set_card, _status, _story
     );
+    progress("正在按人物事实校对续写蓝图…", 0.435);
     let bp_draft = audit_blueprint_characters(&name, &bp_draft, &roster);
-    progress("正在对照作者规划检查续写蓝图…", 0.435);
-    let bp_draft = audit_blueprint_against_plan(&name, &bp_draft, idea);
     progress("正在确认续写蓝图…", 0.45);
     let Some(final_bp0) = blueprint_after_confirm(&bp_draft, idea, blueprint_cb) else {
         let _ = std::fs::remove_dir_all(&d);

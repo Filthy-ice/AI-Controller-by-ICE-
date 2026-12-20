@@ -367,7 +367,7 @@ pub fn audit_blueprint_characters(name: &str, draft: &str, roster: &str) -> Stri
         "你是《{}》的续写蓝图人物事实校对员。下面有【人物与关系事实表】和【续写蓝图草稿】。请只修正蓝图里与人物姓名、性别、身份、年龄、亲属/关系、事件归属或生理/身份相容性不一致的内容，不改作者的结局方向、关键阶段安排和明确要求。\n\
 规则：\n\
 1. 蓝图中的人名必须使用事实表里的标准姓名；不得把两个角色合并、改名或互换，不得把甲的经历/关系/结果写到乙名下；\n\
-2. 人物的性别、年龄、身份、关系必须与事实表一致；任何事件、结果、生理或身份变化只能写给具备相应性别、年龄、身份和关系条件的角色，不能写给不相容的角色；不相容的事件应改成相容角色或不写；\n\
+2. 人物的性别、年龄、身份、关系必须与事实表一致；任何事件、结果、生理或身份变化只能写给具备相应性别、年龄、身份和关系条件的角色，不能写给不相容的角色；不相容的事件应改成相容角色或不写；怀孕/生产/月事等生理过程只能写给女性角色，射精等只能写给男性角色，除非设定卡明确写了例外设定；不相容的事件必须改挂到相容角色或删掉；\n\
 3. 保留作者必须遵守的要求和否定约束，以及作者明确写的分卷数量/各卷范围；保留原蓝图的结构与原有格式（时间跨度/结局走向/重要人物成长/关键阶段/建议总章数等）；\n\
 4. 只输出修正后的完整续写蓝图正文，不要解释、不要正文、不要代码块。\n\n\
 {}【人物与关系事实表】\n{}\n\n【续写蓝图草稿】\n{}",
@@ -403,8 +403,27 @@ pub fn audit_blueprint_characters(name: &str, draft: &str, roster: &str) -> Stri
             last_err = "校对输出被截断（finish=length）".to_string();
             continue;
         }
-        return r.text.trim().to_string();
+        let out = r.text.trim();
+        act_log(
+            "小说工坊",
+            &format!(
+                "《{}》蓝图人物事实校对：{}（{}字→{}字）",
+                name,
+                if out != draft { "改写" } else { "未改" },
+                draft.chars().count(),
+                out.chars().count()
+            ),
+        );
+        return out.to_string();
     }
+    act_log(
+        "小说工坊",
+        &format!(
+            "《{}》蓝图人物事实校对：校对失败保留原稿：{}",
+            name,
+            first_n(&last_err, 120)
+        ),
+    );
     draft.to_string()
 }
 
@@ -457,7 +476,8 @@ pub fn audit_blueprint_against_plan(name: &str, draft: &str, author_idea: &str) 
 2. 作者明确写的否定约束和限定必须保留且不得改反；\n\
 3. 作者没写到的细节可以保留蓝图补全，但不得与作者原始规划冲突；\n\
 4. 发现对不上就改写蓝图对应部分使其与作者规划一致，保持原蓝图结构和格式（包括时间跨度/结局走向/重要人物成长/关键阶段/建议总章数等已有字段，不另加分卷字段）；\n\
-5. 只输出修正后的完整续写蓝图正文，不要解释、不要正文、不要代码块。\n\n\
+5. 对齐作者规划时事件归属仍须与人物性别/年龄/身份相容：作者写明谁的事就归谁；作者没写明主语的事件按人物事实归到相容角色，不得把怀孕/生产等生理过程安到生理不相容的角色身上；\n\
+6. 只输出修正后的完整续写蓝图正文，不要解释、不要正文、不要代码块。\n\n\
 {}【续写蓝图草稿】\n{}",
         name, plan_block, draft
     );
@@ -486,8 +506,27 @@ pub fn audit_blueprint_against_plan(name: &str, draft: &str, author_idea: &str) 
             last_err = "校对输出被截断（finish=length）".to_string();
             continue;
         }
-        return r.text.trim().to_string();
+        let out = r.text.trim();
+        act_log(
+            "小说工坊",
+            &format!(
+                "《{}》蓝图对照作者规划校对：{}（{}字→{}字）",
+                name,
+                if out != draft { "改写" } else { "未改" },
+                draft.chars().count(),
+                out.chars().count()
+            ),
+        );
+        return out.to_string();
     }
+    act_log(
+        "小说工坊",
+        &format!(
+            "《{}》蓝图对照作者规划校对：校对失败保留原稿：{}",
+            name,
+            first_n(&last_err, 120)
+        ),
+    );
     draft.to_string()
 }
 
@@ -1607,6 +1646,72 @@ mod tests {
         assert!(
             src.contains("BLUEPRINT_WINDOW_DONE_RULE"),
             "首批/核查没接窗口外事实规则"
+        );
+    }
+
+    #[test]
+    fn 蓝图校对规则明示生理相容短句与取证日志() {
+        let src = include_str!("novel_archive_path.rs");
+        assert!(
+            src.matches(
+                "怀孕/生产/月事等生理过程只能写给女性角色，射精等只能写给男性角色，除非设定卡明确写了例外设定；不相容的事件必须改挂到相容角色或删掉"
+            )
+            .count()
+                >= 2,
+            "人物事实校对规则缺生理相容明示短句（本条断言字面 1 次＋提示词规则至少 1 次）"
+        );
+        assert!(
+            src.matches("不得把怀孕/生产等生理过程安到生理不相容的角色身上")
+                .count()
+                >= 2,
+            "对照作者规划校对缺生理相容归属条（本条断言字面 1 次＋提示词规则至少 1 次）"
+        );
+        assert!(
+            src.matches("《{}》蓝图人物事实校对：").count() >= 2
+                && src.matches("《{}》蓝图对照作者规划校对：").count() >= 2,
+            "两处蓝图校对缺 act_log 取证（各应出现于代码与守卫断言）"
+        );
+        assert!(
+            src.matches("校对失败保留原稿").count() >= 3,
+            "两处校对失败回落原稿各需一条 act_log 取证（代码 2 次＋断言字面 1 次）"
+        );
+        let mp = include_str!("novel_memory_prompt.rs");
+        assert!(
+            mp.contains(
+                "怀孕/生产/月事等生理过程只能写给女性角色，射精等只能写给男性角色，除非设定卡明确写了例外设定；不相容的事件必须改挂到相容角色或删掉"
+            ),
+            "记忆提示词人物事实硬规则缺生理相容明示短句"
+        );
+    }
+
+    #[test]
+    fn 导入与开书蓝图先对照规划后人物事实兜底() {
+        let ip = include_str!("import_plan_judged_finished.rs");
+        let ap = ip
+            .find("audit_blueprint_against_plan(name, &blueprint_raw")
+            .expect("导入正常分支缺对照作者规划校对调用");
+        let ac = ip[ap..]
+            .find("audit_blueprint_characters(name, &bp0")
+            .expect("导入正常分支缺人物事实校对兜底调用（必须在对照规划之后）");
+        assert!(ac > 0, "人物事实校对必须排在对照规划调用之后");
+        assert!(
+            ip.contains("audit_blueprint_characters(name, &existing, &roster)"),
+            "保留分支必须仍按人物事实校对已有蓝图"
+        );
+        assert!(
+            !ip.contains("audit_blueprint_against_plan(name, &bp0"),
+            "旧顺序（先人物事实后对照规划）不得残留"
+        );
+        let nc = include_str!("novel_create.rs");
+        let ap = nc
+            .find("audit_blueprint_against_plan(")
+            .expect("开书流程缺对照作者规划校对调用");
+        let ac = nc
+            .find("audit_blueprint_characters(")
+            .expect("开书流程缺人物事实校对调用");
+        assert!(
+            ap < ac,
+            "开书蓝图必须最后过人物事实校对这道：ap={ap} ac={ac}"
         );
     }
 }
