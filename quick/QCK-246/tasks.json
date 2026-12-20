@@ -1,0 +1,48 @@
+{
+  "baseline": {
+    "change": "QCK-246",
+    "version": "v0.1",
+    "spec_hash": "a3314a900e4a2de50a5582445e9b01e46c6285306434b029432849f92ddf4f37"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "实现：读盘口拆 root＋运行期读开关与 RAII 守卫；三处命中登记归属；novel_import 第 15 参 no_cache 与 novel_ui 透传；前端 nocache args 与文案；四条单测",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/novel_import_cache.rs",
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs",
+        "crates/saobing-core/src/novel/n08/novel_extract_material.rs",
+        "crates/saobing-core/src/novel/n10.rs",
+        "crates/saobing-app/src/novel_ui.rs",
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "离线回归与门禁：cargo test/build --offline、cargo fmt --check、node --check、静态自检（只打临时目录）",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/novel_import_cache.rs",
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs",
+        "crates/saobing-core/src/novel/n08/novel_extract_material.rs",
+        "crates/saobing-core/src/novel/n10.rs",
+        "crates/saobing-app/src/novel_ui.rs",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

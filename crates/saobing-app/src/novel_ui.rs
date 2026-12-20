@@ -1090,6 +1090,7 @@ pub(super) fn novel_job(p: &Value) -> Value {
                             Some(&style_cb),
                             a["requirements"].as_str().unwrap_or(""),
                             a["allow_same_day"].as_bool().unwrap_or(false),
+                            a["nocache"].as_bool().unwrap_or(false),
                         )
                     }
                     "tidy" => {

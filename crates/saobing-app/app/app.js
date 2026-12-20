@@ -3118,15 +3118,15 @@ async function onNvNewImport(act) {
       { key: 'cont', label: '导入后 AI 规划后续（由模型判断是否已完结；已完结就不排后续；不勾＝只反推已有记忆，大纲以后手动补）', type: 'check', value: true },
       { key: 'allow_same_day', label: '首章计划允许与已写内容同一天（不勾＝衔接已写内容的第一个计划章节必须从次日或更晚开始；勾选＝由模型按剧情决定，可同一天也可更晚）', type: 'check', value: false },
       { key: 'styleprofile', label: '导入时先提取原文笔和原作者文风并生成优化版，弹窗对照编辑后选用（之后排大纲/写章都按它）', type: 'check', value: true },
-      { key: 'nocache', label: '忽略缓存，重新提取（先清掉这本书的切章/提料/文笔文风缓存，全部重新跑；同一次导入内仍会复用刚生成的结果）', type: 'check', value: false },
+      { key: 'nocache', label: '忽略缓存，重新提取（本次导入不读任何已有缓存：切章/提料/文笔文风全部重新跑，并清掉归属这本书的旧缓存）', type: 'check', value: false },
     ]);
     if (!f || !f.path) return;
     const nm = f.name || f.path.split('/').pop().replace(/\.[^.]+$/, '');
     if (f.nocache) {
       const cr = await call('novel_sync', { op: 'import_cache_clear', scope: 'book', name: nm, src: f.path });
-      toast(cr.msg || (cr.ok ? '已清掉这本书的导入缓存' : '清缓存失败'), !!cr.ok);
+      toast(`${(cr.msg || (cr.ok ? '已清掉这本书的导入缓存' : '清缓存失败'))}；本次导入不读任何旧缓存`, !!cr.ok);
     }
-    const r = await call('novel_job', { kind: 'import', name: nm, args: { path: f.path, name: f.name, genre: f.genre, idea: f.idea || '', requirements: f.requirements || '', memory: f.memory, reread: f.memory, cont: f.cont, allow_same_day: f.allow_same_day, styleprofile: f.styleprofile, ...s } });
+    const r = await call('novel_job', { kind: 'import', name: nm, args: { path: f.path, name: f.name, genre: f.genre, idea: f.idea || '', requirements: f.requirements || '', memory: f.memory, reread: f.memory, cont: f.cont, allow_same_day: f.allow_same_day, styleprofile: f.styleprofile, nocache: f.nocache, ...s } });
     toast(r.msg, r.ok);
     listSelBook = nm;
     if (r.ok) {

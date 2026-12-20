@@ -53,6 +53,8 @@ pub fn novel_extract_material(
         let prompt = _novel_extract_prompt(name, items);
         let ckey = material_cache_key(&prompt);
         if let Some(raw) = load_material_cache(&ckey) {
+            // 命中也登记归属：历史无归属的提料缓存被这本书用到一次就挂到书名上。
+            note_cache_owner("material", &ckey, name, &cache_src);
             return AskRes {
                 text: raw,
                 finish: "stop".to_string(),

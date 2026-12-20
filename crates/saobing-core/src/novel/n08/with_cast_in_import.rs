@@ -514,6 +514,7 @@ pub fn novel_import(
     style_cb: Option<StyleCb>,
     requirements: &str,
     allow_same_day: bool,
+    no_cache: bool,
 ) -> (bool, String) {
     if !Path::new(path).is_file() {
         return (false, format!("没有 {} 这个文件", path));
@@ -536,6 +537,13 @@ pub fn novel_import(
     if name.is_empty() {
         return (false, "书名取不出来，自己填一个".to_string());
     }
+    // 勾选「忽略缓存」＝本次导入内三类缓存一律读不到（仍照常写盘＋登记归属）；
+    // 守卫必须在第一次缓存读之前建立，且不能写成 `let _ =`（那会立刻 Drop 掉，开关等于没生效）。
+    let _ignore_cache = if no_cache {
+        Some(ignore_cache_guard())
+    } else {
+        None
+    };
     let d = _novel_dir(&name);
     let exist_chs = novel_chapters(&name);
     if !exist_chs.is_empty() {
@@ -567,6 +575,8 @@ pub fn novel_import(
     }
     let (parts, style_opt) = match load_split_cache(&text, 4000) {
         Some((p, st)) => {
+            // 命中也登记归属：历史无归属的缓存被这本书用到一次就挂到书名上，之后删书能自动清。
+            note_cache_owner("split", &split_cache_key(&text, 4000), &name, path);
             progress("复用已切好的章节缓存…", 0.002);
             (p, st)
         }

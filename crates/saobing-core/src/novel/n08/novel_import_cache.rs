@@ -4,6 +4,7 @@
 //! 不记正文，供「删书顺手清缓存」和设置页清单使用。
 use super::*;
 use ring::digest::{SHA256, digest};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 /// 索引文件名（在 novel-import 根下，与各缓存目录同级）。
 const INDEX_FILE: &str = "index.json";
@@ -43,19 +44,54 @@ pub fn import_cache_bytes_text(n: u64) -> String {
     }
 }
 
-fn read_cache(kind: &str, key: &str) -> Option<String> {
-    let p = cache_root().join(kind).join(format!("{key}.dat"));
-    std::fs::read_to_string(p).ok()
+/// 运行期「本次导入不读缓存」开关：勾选「忽略缓存」时由 `IgnoreCacheGuard` 置位，
+/// 守卫离开作用域即恢复原值。默认 false＝缓存照常复用。
+static CACHE_READS_OFF: AtomicBool = AtomicBool::new(false);
+
+/// 读开关当前状态（只给测试与内部判断用）。
+pub fn cache_reads_off() -> bool {
+    CACHE_READS_OFF.load(Ordering::SeqCst)
 }
 
-/// 写一盘缓存；返回是否真的落盘成功（.tmp → rename）。
-fn write_cache(kind: &str, key: &str, text: &str) -> bool {
-    let dir = cache_root().join(kind);
+/// RAII 守卫：记下进入前的开关原值并置位，`Drop` 时恢复原值（原值为真时恢复成真，不是无脑置假）。
+pub struct IgnoreCacheGuard {
+    prev: bool,
+}
+
+/// 打开「不读缓存」开关。用运行期开关而不是逐层传参：三类缓存读盘口都在 `novel_import` 的
+/// 动态范围内（切章／逐章提料闭包／文笔提案），逐层传参会改一串公共签名；导入作业是单槽的，守卫退出即恢复。
+pub fn ignore_cache_guard() -> IgnoreCacheGuard {
+    IgnoreCacheGuard {
+        prev: CACHE_READS_OFF.swap(true, Ordering::SeqCst),
+    }
+}
+
+impl Drop for IgnoreCacheGuard {
+    fn drop(&mut self) {
+        CACHE_READS_OFF.store(self.prev, Ordering::SeqCst);
+    }
+}
+
+/// 唯一读盘口；开关置位时一律当未命中（写盘不受影响）。
+fn read_cache_in(root: &Path, kind: &str, key: &str) -> Option<String> {
+    if cache_reads_off() {
+        return None;
+    }
+    std::fs::read_to_string(dat_path_in(root, kind, key)).ok()
+}
+
+fn read_cache(kind: &str, key: &str) -> Option<String> {
+    read_cache_in(&cache_root(), kind, key)
+}
+
+/// 写一盘缓存；返回是否真的落盘成功（.tmp → rename）。读开关不影响写。
+fn write_cache_in(root: &Path, kind: &str, key: &str, text: &str) -> bool {
+    let dir = root.join(kind);
     if std::fs::create_dir_all(&dir).is_err() {
         return false;
     }
     let p = dir.join(format!("{key}.tmp"));
-    let dst = dir.join(format!("{key}.dat"));
+    let dst = dat_path_in(root, kind, key);
     if std::fs::write(&p, text).is_ok() {
         if std::fs::rename(&p, &dst).is_ok() {
             return true;
@@ -63,6 +99,11 @@ fn write_cache(kind: &str, key: &str, text: &str) -> bool {
         let _ = std::fs::remove_file(&p);
     }
     false
+}
+
+/// 公共写盘入口：用真实缓存根。
+fn write_cache(kind: &str, key: &str, text: &str) -> bool {
+    write_cache_in(&cache_root(), kind, key, text)
 }
 
 // ---------------------------------------------------------------- 归属索引（内部函数一律带 root，测试只打临时目录）
@@ -508,6 +549,13 @@ mod tests {
         std::fs::metadata(&p).unwrap().len()
     }
 
+    /// 读开关是进程级全局，用例之间必须串行碰它（守卫 Drop 会恢复原值，持有锁即可看到干净状态）。
+    static SWITCH_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    fn switch_lock() -> std::sync::MutexGuard<'static, ()> {
+        SWITCH_LOCK.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
     #[test]
     fn 登记后清单能列出归属与字节() {
         let root = tmp_root("owned");
@@ -654,6 +702,85 @@ mod tests {
         let entries = load_index_in(&root);
         assert_eq!(entries.len(), 1);
         assert_eq!(entries[0]["bytes"].as_u64(), Some(4));
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn 守卫置位期间读不到缓存且drop后恢复() {
+        let _lock = switch_lock();
+        let root = tmp_root("off");
+        put_dat(&root, "split", "k1", "占位内容");
+        assert!(!cache_reads_off());
+        assert_eq!(
+            read_cache_in(&root, "split", "k1").as_deref(),
+            Some("占位内容")
+        );
+        {
+            let guard = ignore_cache_guard();
+            assert!(cache_reads_off());
+            assert_eq!(read_cache_in(&root, "split", "k1"), None);
+            drop(guard);
+        }
+        assert!(!cache_reads_off());
+        assert_eq!(
+            read_cache_in(&root, "split", "k1").as_deref(),
+            Some("占位内容")
+        );
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn 嵌套守卫drop后恢复原值而不是无脑置假() {
+        let _lock = switch_lock();
+        let root = tmp_root("nest");
+        put_dat(&root, "material", "k1", "占位内容");
+        let outer = ignore_cache_guard();
+        assert!(cache_reads_off());
+        {
+            // 进入时原值已为真：内层守卫退出必须恢复成真，不能把外层关掉
+            let inner = ignore_cache_guard();
+            assert!(cache_reads_off());
+            drop(inner);
+        }
+        assert!(cache_reads_off());
+        assert_eq!(read_cache_in(&root, "material", "k1"), None);
+        drop(outer);
+        assert!(!cache_reads_off());
+        assert_eq!(
+            read_cache_in(&root, "material", "k1").as_deref(),
+            Some("占位内容")
+        );
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn 读开关默认为假且缺文件照常未命中() {
+        let _lock = switch_lock();
+        let root = tmp_root("default");
+        put_dat(&root, "style", "k1", "占位内容");
+        assert!(!cache_reads_off());
+        assert_eq!(
+            read_cache_in(&root, "style", "k1").as_deref(),
+            Some("占位内容")
+        );
+        assert_eq!(read_cache_in(&root, "style", "ghost"), None);
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn 读开关只挡读不挡写() {
+        let _lock = switch_lock();
+        let root = tmp_root("wunblocked");
+        let guard = ignore_cache_guard();
+        assert!(write_cache_in(&root, "split", "k1", "新写的占位内容"));
+        assert!(root.join("split/k1.dat").is_file());
+        assert!(!root.join("split/k1.tmp").exists());
+        assert_eq!(read_cache_in(&root, "split", "k1"), None);
+        drop(guard);
+        assert_eq!(
+            read_cache_in(&root, "split", "k1").as_deref(),
+            Some("新写的占位内容")
+        );
         std::fs::remove_dir_all(&root).unwrap();
     }
 }

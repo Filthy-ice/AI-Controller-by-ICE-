@@ -469,8 +469,15 @@ pub fn novel_style_profile_propose(
             genre
         )
     };
+    let style_src = novel_meta(name)["src"]
+        .as_str()
+        .unwrap_or("")
+        .trim()
+        .to_string();
     let style_ckey = style_cache_key(name, &genre, &sample);
     if let Some(data) = load_style_cache(&style_ckey) {
+        // 命中也登记归属：历史无归属的文笔缓存被这本书用到一次就挂到书名上。
+        note_cache_owner("style", &style_ckey, name, &style_src);
         let n = data
             .get("flaws")
             .and_then(Value::as_array)
