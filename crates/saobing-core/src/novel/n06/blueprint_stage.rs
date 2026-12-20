@@ -277,6 +277,9 @@ pub const BLUEPRINT_NO_ANCHOR_NOTE: &str =
 /// QCK-263：hard 块映射表后注入的跨阶段复述硬规则固定文案（测试按字面断言）。
 pub const BLUEPRINT_STAGE_RANGE_RULE: &str = "【阶段区间硬规则】每个阶段的事件只许落在该阶段自己的章号区间内；同批含多个阶段时，后面阶段的章节不得复述、重演或再次发生前面阶段已完成的事件；批末章只收束本批最后一个阶段，不得把前阶段事件再写一遍。";
 
+/// QCK-271：窗口外已完成事件不得重演的全书事实参照规则（测试按字面断言）。
+pub const BLUEPRINT_WINDOW_DONE_RULE: &str = "【全书事实参照规则】人物成长、蓝图全局约束、结局走向、作者必须遵守、大纲结局都是全书事实参照，不是本批任务清单：凡标注了章号区间或阶段的事件只属于那个区间；本批章号窗口之外的事件一律视为已在前面批次完成，不得重演、不得再次发生（例如已生产不得再怀孕、已结婚不得再初婚、已确认不得再初次确认）；本批只推进窗口内命中阶段的事件，窗口外事实只作状态参照。";
+
 /// QCK-257 带名入口：有缓存的模型正则时，每条阶段的区间优先按模型正则抠；
 /// 模型正则对某条没命中 → 回退内置 stage_ranges；两者都空 → 落 soft（口径不变）。
 pub fn blueprint_stage_slice_detail_named(
@@ -441,11 +444,21 @@ pub fn blueprint_stage_slice_detail_named(
     }
     let g = blueprint_global_block(bp);
     if !g.trim().is_empty() {
-        parts.push(format!("【蓝图全局约束（照抄执行）】\n{}", g));
+        parts.push(format!(
+            "【蓝图全局约束（时间跨度照抄执行；结局走向是全书结局参照，不是本批任务，窗口外不得重演）】\n{}",
+            g
+        ));
     }
     let gr = blueprint_growth_block(bp, &hard_txt.concat());
     if !gr.trim().is_empty() {
-        parts.push(format!("【本节相关的重要人物成长（照抄执行）】\n{}", gr));
+        parts.push(format!(
+            "【本节相关人物成长（全书事实·只作状态参照，不是本批任务清单）】\n{}\n{}",
+            gr, BLUEPRINT_WINDOW_DONE_RULE
+        ));
+    }
+    // QCK-271：成长块为空时兜底注入一次（机械 contains，不做语义判断）。
+    if !parts.iter().any(|p| p.contains(BLUEPRINT_WINDOW_DONE_RULE)) {
+        parts.push(BLUEPRINT_WINDOW_DONE_RULE.to_string());
     }
     sl.text = parts.join("\n\n");
     if sl.hard.is_empty() {
@@ -944,6 +957,57 @@ mod tests {
         assert!(
             压掉空白(arc).contains("prior_plan_facts(&novel_outline_read(name),win_from,3000)"),
             "核查没接窗口外既定事实纯函数"
+        );
+    }
+
+    #[test]
+    fn 窗口外已完成事件规则随成长块注入一次() {
+        let sl = blueprint_stage_slice_detail(BP, 6, 10);
+        assert!(
+            sl.text.contains(BLUEPRINT_WINDOW_DONE_RULE),
+            "成长块非空时全书事实参照规则应随抬头注入：{}",
+            sl.text
+        );
+        assert!(
+            sl.text.contains("全书事实·只作状态参照"),
+            "成长块抬头要含状态参照措辞"
+        );
+        assert_eq!(
+            sl.text.matches(BLUEPRINT_WINDOW_DONE_RULE).count(),
+            1,
+            "规则全文只许出现一次，不得重复注入"
+        );
+    }
+
+    #[test]
+    fn 成长块为空时窗口外规则仍兜底注入一次() {
+        // 阶段只提人物甲，成长条目全是不相干的人 → 成长块为空，规则仍要机械兜底出现一次
+        let bp = "重要人物成长：\n- 小丙：5岁→15岁\n关键阶段：\n1. 第1-3章：地点A｜人物甲｜事件A｜结果A\n";
+        let sl = blueprint_stage_slice_detail(bp, 1, 3);
+        assert!(
+            !sl.text.contains("【本节相关人物成长"),
+            "成长条目没命中阶段就不该注入成长块：{}",
+            sl.text
+        );
+        assert_eq!(
+            sl.text.matches(BLUEPRINT_WINDOW_DONE_RULE).count(),
+            1,
+            "成长块为空时规则仍兜底出现一次"
+        );
+    }
+
+    #[test]
+    fn 全局块抬头含窗口外不得重演措辞() {
+        let sl = blueprint_stage_slice_detail(BP, 6, 10);
+        assert!(
+            sl.text
+                .contains("【蓝图全局约束（时间跨度照抄执行；结局走向是全书结局参照，不是本批任务，窗口外不得重演）】"),
+            "全局块抬头缺新措辞：{}",
+            sl.text
+        );
+        assert!(
+            sl.text.contains("结局走向：一家人收束在新起点。"),
+            "全局块内容仍要原样伴随注入"
         );
     }
 }

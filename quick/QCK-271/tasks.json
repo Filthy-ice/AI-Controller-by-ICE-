@@ -1,0 +1,65 @@
+{
+  "baseline": {
+    "change": "QCK-271",
+    "version": "v0.1",
+    "spec_hash": "afa486e241972ee1b0ce4c23fee91dd98928d25a721e855dab298e42758d30f6"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "共享常量与蓝图切片/临时状态卡/首批时间措辞（blueprint_stage.rs／plan_state.rs／n01.rs）",
+      "requirements": [
+        "REQ-001",
+        "REQ-003",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/blueprint_stage.rs",
+        "crates/saobing-core/src/novel/n06/plan_state.rs",
+        "crates/saobing-core/src/novel/n01.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "生成与核查接线时间/窗口外规则＋C 核查改写行数落 act_log（plan_audit.rs／novel_archive_path.rs／novel_extend_outline.rs／n14/draft.rs／n03.rs／n05/volume.rs）",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-006",
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/plan_audit.rs",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs",
+        "crates/saobing-core/src/novel/n06/novel_extend_outline.rs",
+        "crates/saobing-core/src/novel/n14/draft.rs",
+        "crates/saobing-core/src/novel/n03.rs",
+        "crates/saobing-core/src/novel/n05/volume.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "回归构建空闲重启（fmt/test 348/build Finished／__ping__ ok／job busy:false）",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/plan_audit.rs"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "id": "QCK-271",
+  "title": "章节计划时间定位保留与窗口外已完成事件不得重演＋核查改写日志",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-20T16:13:06+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-20T16:14:13+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-20T16:14:13+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-20T16:14:19+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "afa486e241972ee1b0ce4c23fee91dd98928d25a721e855dab298e42758d30f6",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "用户2026-12-21会话：时间这块是模型判定的，C可以最好能看到日志（确认A+B按时间由模型判定口径改、C一起）",
+        "at": "2026-12-20T16:14:19+00:00",
+        "snapshot": "approvals/v0.1-afa486e241972ee1b0ce4c23fee91dd98928d25a721e855dab298e42758d30f6.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-20T16:14:24+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-271",
+        "version": "v0.1",
+        "spec_hash": "afa486e241972ee1b0ce4c23fee91dd98928d25a721e855dab298e42758d30f6"
+      }
+    },
+    {
+      "at": "2026-12-20T16:14:26+00:00",
+      "action": "seal-plan",
+      "detail": "5a194b9fcfbca44535c011ce5b54ee5673f6fda664d6509405310150a499fe81"
+    },
+    {
+      "at": "2026-12-20T16:14:26+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-20T16:14:29+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-20T16:14:29+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-20T16:14:50+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-20T16:14:56+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T16:14:59+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T16:14:59+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T16:15:09+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-20T16:16:18+00:00",
+      "action": "replan",
+      "detail": "cargo fmt 规范化后刷新证据"
+    },
+    {
+      "at": "2026-12-20T16:16:19+00:00",
+      "action": "seal-plan",
+      "detail": "5a194b9fcfbca44535c011ce5b54ee5673f6fda664d6509405310150a499fe81"
+    },
+    {
+      "at": "2026-12-20T16:16:19+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-20T16:16:21+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T16:16:22+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T16:16:22+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T16:16:23+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "afa486e241972ee1b0ce4c23fee91dd98928d25a721e855dab298e42758d30f6",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "用户2026-12-21会话：时间这块是模型判定的，C可以最好能看到日志（确认A+B按时间由模型判定口径改、C一起）",
+    "at": "2026-12-20T16:14:19+00:00",
+    "snapshot": "approvals/v0.1-afa486e241972ee1b0ce4c23fee91dd98928d25a721e855dab298e42758d30f6.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "5a194b9fcfbca44535c011ce5b54ee5673f6fda664d6509405310150a499fe81",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

@@ -513,7 +513,8 @@ pub fn prior_plan_facts(plan_txt: &str, win_from: i64, cap: usize) -> String {
     if win_from <= 0 {
         return "（本次审查全计划，无窗口外既定事实块）".to_string();
     }
-    let head = "【已排计划（既定事实，窗口外事件若已在此落实则不算漏）】";
+    let head =
+        "【已排计划（既定事实，窗口外事件若已在此落实则不算漏）】（已完成事实，不得重演/再次发生）";
     let mut rows: Vec<(u64, &str)> = Vec::new();
     let mut seen: HashSet<u64> = HashSet::new();
     for ln in plan_txt.lines() {
@@ -587,7 +588,7 @@ pub fn audit_plan_against_blueprint(
     let base = format!(
         "下面是一部小说的【续写蓝图】、现有设定/人物状态、本书必须遵守的硬性要求和刚生成的【章节计划】。请对照蓝图和硬性要求审查章节计划并只改写有问题的章节行：\n\
 【本批章号窗口】{win_txt}：窗口只用于定位本批计划行，核对必须以整篇蓝图的全部关键阶段为准。\n\
-逐章对照蓝图和硬性要求检查所有偏差：1) 蓝图里的结局走向、重要人物成长/婚姻/子女/师承/关键转折、关键阶段（顺序、预计章序、时间跨度、地点、人物、结果）是否逐条落实；每个阶段和结局必须落在蓝图规定的时间与章序范围内，后续阶段或结局的事件不得提前到更早章节，前面阶段的事件不得推迟到后续章节；2) 计划是否与蓝图矛盾、擅自改成别的剧情/阶段/结局/人物成长、跳过或挤压阶段、时间或年龄倒退；3) 是否出现蓝图/作者明确禁止、限定或写明“没有/不出现/不要/不能/只能/不会/不许”的人物类型、身份、关系、事件；4) 是否为了凑场面新增了蓝图+现有设定/人物状态里都没有的角色（包括路人、司机、医生、老师、同学等）；5) 同窗含多个阶段时，后面阶段的章节里复述/重演前面阶段已完成的事件＝错置，必须改写移除该复述（前阶段事件已在【已排计划】或本批前阶段章落实的，不得再补写进后阶段章）；窗口外阶段事件若已在【已排计划】落实则不算漏，不得补写进本批。\n\
+逐章对照蓝图和硬性要求检查所有偏差：1) 蓝图里的结局走向、重要人物成长/婚姻/子女/师承/关键转折、关键阶段（顺序、预计章序、时间跨度、地点、人物、结果）是否逐条落实；每个阶段和结局必须落在蓝图规定的时间与章序范围内，后续阶段或结局的事件不得提前到更早章节，前面阶段的事件不得推迟到后续章节；2) 计划是否与蓝图矛盾、擅自改成别的剧情/阶段/结局/人物成长、跳过或挤压阶段、时间或年龄倒退；3) 是否出现蓝图/作者明确禁止、限定或写明“没有/不出现/不要/不能/只能/不会/不许”的人物类型、身份、关系、事件；4) 是否为了凑场面新增了蓝图+现有设定/人物状态里都没有的角色（包括路人、司机、医生、老师、同学等）；5) 同窗含多个阶段时，后面阶段的章节里复述/重演前面阶段已完成的事件＝错置，必须改写移除该复述（前阶段事件已在【已排计划】或本批前阶段章落实的，不得再补写进后阶段章）；窗口外阶段事件若已在【已排计划】落实则不算漏，不得补写进本批；6) 人物成长/蓝图全局约束/结局走向/必须遵守/大纲结局里标注章号或阶段的事件，本批窗口外已完成的不得重演/再次发生（如已生产不得再怀孕）；这些全书事实只作状态参照，不是本批任务清单。\n\
 硬性要求：逐阶段核对整篇蓝图：计划行把某阶段事件提前、错置、漏掉都要报；不得因为窗口提示而忽略窗口外的阶段（“漏掉/窗口外阶段”以下面判定条第5条为准：已在【已排计划】落实的不算漏，也不得补写进本批）。\n\
 优先级：本书必须遵守的硬性要求最高；其次是作者最终覆盖保存的续写蓝图；设定卡/人物状态里与蓝图冲突的旧走向、旧阶段、旧结局一律以蓝图为准，不得沿用。\n\
 改写要求：凡有上述偏差的章节行都改写，使计划严格对齐蓝图；只能用蓝图或现有设定/人物状态里已有的角色，删掉违规角色或换成已有角色/改成不需要该角色的写法；没问题章节不要改；不要改章节号。\n\
@@ -598,6 +599,8 @@ pub fn audit_plan_against_blueprint(
         prior_blk,
         plan_txt
     );
+    let base = format!("{}\n{}", base, PLAN_TIME_PRESERVE);
+    let base = format!("{}\n{}", base, BLUEPRINT_WINDOW_DONE_RULE);
     let mut last_err = String::new();
     for attempt in 0..2 {
         let q = if attempt == 0 {
@@ -731,11 +734,10 @@ fn finalize_plan_chronology(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
     let facts = plan_chronology_facts(name, &lines, win_end_no);
     progress("正在核对全计划时间线、人物年龄与事件重复…", 0.97);
     match audit_plan_chronology(name, &facts, &mut lines) {
-        Ok(0) => {}
         Ok(n) => {
             act_log(
                 "小说工坊",
-                &format!("《{}》全计划时间线/年龄/重复事件修正 {} 章", name, n),
+                &format!("《{}》全计划 时间线年龄核查 改写{}行", name, n),
             );
         }
         Err(e) => {
@@ -754,8 +756,14 @@ fn finalize_plan_chronology(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
             break;
         }
         match repair_plan_duplicate_lines(name, &facts, &mut lines) {
-            Ok(n) if n > 0 => {
-                act_log("小说工坊", &format!("《{}》重复章节改写 {} 章", name, n));
+            Ok(n) => {
+                act_log(
+                    "小说工坊",
+                    &format!("《{}》全计划 重复章名修正 改写{}行", name, n),
+                );
+                if n == 0 {
+                    break;
+                }
             }
             _ => break,
         }
@@ -898,7 +906,10 @@ pub fn generate_plan_from_blueprint(
             ("plan_fmt", plan_fmt),
         ],
     );
-    let bp_override = "本次的【续写蓝图】是作者最终确认/覆盖保存的版本，优先级高于旧记忆卡、旧故事线、旧大纲和旧章节计划：如果设定卡、人物状态、前情摘要、故事线或旧计划与新蓝图有冲突，一律以新蓝图为准，不得沿用旧蓝图/旧计划/旧记忆中的不同走向、阶段、人物成长或结局；蓝图的结局走向、重要人物成长（婚姻/子女/师承/关键转折）、关键阶段（含时间/预计章序）必须逐条落实到本次【全书计划】和【章节计划】。\n蓝图阶段映射与区间硬规则见注入的蓝图阶段块：事件只落本阶段区间，同批不得跨阶段复述前阶段事件。\n\n";
+    let bp_override = format!(
+        "本次的【续写蓝图】是作者最终确认/覆盖保存的版本，优先级高于旧记忆卡、旧故事线、旧大纲和旧章节计划：如果设定卡、人物状态、前情摘要、故事线或旧计划与新蓝图有冲突，一律以新蓝图为准，不得沿用旧蓝图/旧计划/旧记忆中的不同走向、阶段、人物成长或结局；蓝图的结局走向、重要人物成长（婚姻/子女/师承/关键转折）、关键阶段（含时间/预计章序）必须逐条落实到本次【全书计划】和【章节计划】。\n蓝图阶段映射与区间硬规则见注入的蓝图阶段块：事件只落本阶段区间，同批不得跨阶段复述前阶段事件。\n{}\n\n",
+        BLUEPRINT_WINDOW_DONE_RULE
+    );
     let prompt = format!(
         "{}{}{}{}{}{}{}\n\n",
         novel_style_prompt_block(name),
@@ -917,8 +928,8 @@ pub fn generate_plan_from_blueprint(
             prompt.clone()
         } else {
             format!(
-                "{}\n\n【上一次输出不合格：{}】请重新输出完整的【全书计划】和【章节计划】两段；章节计划必须从第 {} 章起，每章一行可解析的任务单行（「第N章 章名｜事件：…｜情绪：…｜钩子：…」），至少要有第 {} 章这一行；不要只写全书计划，也不能中途截断。",
-                prompt, last_err, start_no, start_no
+                "{}\n\n【上一次输出不合格：{}】请重新输出完整的【全书计划】和【章节计划】两段；章节计划必须从第 {} 章起，每章一行可解析的任务单行（「第N章 章名｜事件：…｜情绪：…｜钩子：…」），至少要有第 {} 章这一行；不要只写全书计划，也不能中途截断。\n{}",
+                prompt, last_err, start_no, start_no, PLAN_TIME_PRESERVE
             )
         };
         let r = match chat_semantic_auto(&ask, SYS_PROMPT, MAX_OUT, 0.5) {
@@ -1078,22 +1089,40 @@ pub fn generate_plan_from_blueprint(
     }
     if !cl_lines.is_empty() {
         progress("正在对照蓝图检查章节计划硬约束…", 0.42);
-        audit_plan_against_blueprint(
+        let n_bp = audit_plan_against_blueprint(
             name,
             bp,
             start_no as i64,
             first_win_end as i64,
             &mut cl_lines,
         )?;
-        if let Err(e) = audit_plan_continuity(name, "", &mut cl_lines) {
-            act_log(
-                "小说工坊",
-                &format!(
-                    "《{}》首批章节计划连续性审查未生效，保留原批：{}",
-                    name,
-                    first_n(&e, 120)
-                ),
-            );
+        act_log(
+            "小说工坊",
+            &format!(
+                "《{}》第{}-{}章 对照蓝图核查 改写{}行",
+                name, start_no, first_win_end, n_bp
+            ),
+        );
+        match audit_plan_continuity(name, "", &mut cl_lines) {
+            Ok(n) => {
+                act_log(
+                    "小说工坊",
+                    &format!(
+                        "《{}》第{}-{}章 连续性核查 改写{}行",
+                        name, start_no, first_win_end, n
+                    ),
+                );
+            }
+            Err(e) => {
+                act_log(
+                    "小说工坊",
+                    &format!(
+                        "《{}》首批章节计划连续性审查未生效，保留原批：{}",
+                        name,
+                        first_n(&e, 120)
+                    ),
+                );
+            }
         }
         let cast_facts = novel_cast_block(name, "", &cl_lines.join("\n"), "", "", "").0;
         let state_txt = _read(&_novel_dir(name).join("人物状态.md"));
@@ -1103,15 +1132,26 @@ pub fn generate_plan_from_blueprint(
             first_n(bp.trim(), 6000),
             first_n(&state_txt, 12000)
         );
-        if let Err(e) = audit_plan_plausibility(name, &facts, &mut cl_lines) {
-            act_log(
-                "小说工坊",
-                &format!(
-                    "《{}》首批章节计划现实常识审查未生效，保留原批：{}",
-                    name,
-                    first_n(&e, 120)
-                ),
-            );
+        match audit_plan_plausibility(name, &facts, &mut cl_lines) {
+            Ok(n) => {
+                act_log(
+                    "小说工坊",
+                    &format!(
+                        "《{}》第{}-{}章 现实常识核查 改写{}行",
+                        name, start_no, first_win_end, n
+                    ),
+                );
+            }
+            Err(e) => {
+                act_log(
+                    "小说工坊",
+                    &format!(
+                        "《{}》首批章节计划现实常识审查未生效，保留原批：{}",
+                        name,
+                        first_n(&e, 120)
+                    ),
+                );
+            }
         }
         // QCK-241：章级绑定覆盖率守卫（只警告、提示复核，不自动重写）——置于所有审计之后。
         if !bp_slice.is_empty() {
@@ -1235,7 +1275,11 @@ pub fn novel_plan_align_blueprint(
     progress("正在按当前续写蓝图逐章校准章节计划…", 0.3);
     let before = raw_lines.clone();
     match audit_plan_against_blueprint(name, &bp, 0, 0, &mut lines) {
-        Ok(_) => {
+        Ok(n_bp) => {
+            act_log(
+                "小说工坊",
+                &format!("《{}》全计划 对照蓝图核查 改写{}行", name, n_bp),
+            );
             let prior_ctx = rows
                 .iter()
                 .filter(|r| r["written"].as_bool().unwrap_or(false))
@@ -1244,8 +1288,15 @@ pub fn novel_plan_align_blueprint(
                 .join("\n");
             let mut cont_note = String::new();
             match audit_plan_continuity(name, &prior_ctx, &mut lines) {
-                Ok(0) => {}
-                Ok(n) => cont_note = format!("；连续性修正 {} 章", n),
+                Ok(n) => {
+                    act_log(
+                        "小说工坊",
+                        &format!("《{}》全计划 连续性核查 改写{}行", name, n),
+                    );
+                    if n > 0 {
+                        cont_note = format!("；连续性修正 {} 章", n);
+                    }
+                }
                 Err(e) => {
                     cont_note = format!("；⚠ 连续性审查未生效：{}", e);
                     act_log(
@@ -1267,8 +1318,15 @@ pub fn novel_plan_align_blueprint(
                 first_n(&state_txt, 12000)
             );
             match audit_plan_plausibility(name, &facts, &mut lines) {
-                Ok(0) => {}
-                Ok(n) => cont_note.push_str(&format!("；现实常识修正 {} 章", n)),
+                Ok(n) => {
+                    act_log(
+                        "小说工坊",
+                        &format!("《{}》全计划 现实常识核查 改写{}行", name, n),
+                    );
+                    if n > 0 {
+                        cont_note.push_str(&format!("；现实常识修正 {} 章", n));
+                    }
+                }
                 Err(e) => {
                     cont_note.push_str(&format!("；⚠ 现实常识审查未生效：{}", first_n(&e, 80)));
                 }
@@ -1307,8 +1365,16 @@ pub fn novel_plan_align_blueprint(
                         v.content.trim()
                     );
                     match audit_plan_volume_scope(name, &desc, &mut vl) {
-                        Ok(0) => {}
-                        Ok(n) => vfixed += n,
+                        Ok(n) => {
+                            act_log(
+                                "小说工坊",
+                                &format!(
+                                    "《{}》第{}-{}章 分卷范围核查 改写{}行",
+                                    name, v.start, v.end, n
+                                ),
+                            );
+                            vfixed += n;
+                        }
                         Err(e) => cont_note.push_str(&format!(
                             "；⚠ 分卷范围审查未生效（第{}-{}章）：{}",
                             v.start,
@@ -1339,8 +1405,15 @@ pub fn novel_plan_align_blueprint(
                 .unwrap_or(0) as i64;
             let chrono_facts = plan_chronology_facts(name, &lines, win_end_no);
             match audit_plan_chronology(name, &chrono_facts, &mut lines) {
-                Ok(0) => {}
-                Ok(n) => cont_note.push_str(&format!("；时间线/年龄/重复事件修正 {} 章", n)),
+                Ok(n) => {
+                    act_log(
+                        "小说工坊",
+                        &format!("《{}》全计划 时间线年龄核查 改写{}行", name, n),
+                    );
+                    if n > 0 {
+                        cont_note.push_str(&format!("；时间线/年龄/重复事件修正 {} 章", n));
+                    }
+                }
                 Err(e) => {
                     cont_note.push_str(&format!("；⚠ 时间线/年龄复核未生效：{}", first_n(&e, 60)))
                 }
@@ -1350,7 +1423,17 @@ pub fn novel_plan_align_blueprint(
                     break;
                 }
                 match repair_plan_duplicate_lines(name, &chrono_facts, &mut lines) {
-                    Ok(n) if n > 0 => cont_note.push_str(&format!("；重复章节改写 {} 章", n)),
+                    Ok(n) => {
+                        act_log(
+                            "小说工坊",
+                            &format!("《{}》全计划 重复章名修正 改写{}行", name, n),
+                        );
+                        if n > 0 {
+                            cont_note.push_str(&format!("；重复章节改写 {} 章", n));
+                        } else {
+                            break;
+                        }
+                    }
                     _ => break,
                 }
             }
@@ -1500,5 +1583,30 @@ mod tests {
             "先出现的卷行不得占号把同章号计划行去重吞掉：{blk}"
         );
         assert!(!blk.contains("第2卷"), "卷行不得进既定事实块：{blk}");
+    }
+
+    #[test]
+    fn 核查与首批提示词接窗口外完成与时间保留规则() {
+        let src = include_str!("novel_archive_path.rs");
+        assert!(
+            src.contains("已完成事实，不得重演"),
+            "既定事实块抬头缺窗口外已完成注记"
+        );
+        assert!(
+            src.contains("【已排计划（既定事实，窗口外事件若已在此落实则不算漏）】"),
+            "既定事实块原字面被改动"
+        );
+        assert!(
+            src.contains("6) 人物成长"),
+            "对照蓝图核查缺窗口外已完成判定条"
+        );
+        assert!(
+            src.contains("PLAN_TIME_PRESERVE"),
+            "首批/核查没接时间保留规则"
+        );
+        assert!(
+            src.contains("BLUEPRINT_WINDOW_DONE_RULE"),
+            "首批/核查没接窗口外事实规则"
+        );
     }
 }

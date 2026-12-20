@@ -265,3 +265,4 @@
 | [QCK-260](../quick/QCK-260/spec.md) | v0.1 | VERIFIED | 人物表年龄链修复：认人并组、年龄选优、存证、复核重试与原文句、按章故事日、导入打锚 |
 | [QCK-263](../quick/QCK-263/spec.md) | v0.1 | VERIFIED | 蓝图阶段章号映射与区间硬规则＋核查窗口外既定事实与跨阶段复述错置判定 |
 | [QCK-266](../quick/QCK-266/spec.md) | v0.1 | VERIFIED | 删除确认弹框「彻底删除」勾选移至底栏最左＋footerCheck 全链路透传 |
+| [QCK-271](../quick/QCK-271/spec.md) | v0.1 | VERIFIED | 章节计划时间定位保留与窗口外已完成事件不得重演＋核查改写日志 |

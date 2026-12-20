@@ -1093,7 +1093,11 @@ pub fn novel_detail_volume(
         let mut lines: Vec<String> = made.iter().map(|x| v_str(&x["line"]).to_string()).collect();
         // QCK-257：细化本卷的蓝图对照改喂整篇蓝图，本卷章号只作窗口提示。
         match audit_plan_against_blueprint(name, bp_full.trim(), a, b, &mut lines) {
-            Ok(_) => {
+            Ok(n_bp) => {
+                act_log(
+                    "小说工坊",
+                    &format!("《{}》第{}-{}章 对照蓝图核查 改写{}行", name, a, b, n_bp),
+                );
                 let mut n_fix = 0usize;
                 let mut dropped: Vec<String> = Vec::new();
                 for (row, ln) in made.iter_mut().zip(lines.iter()) {
@@ -1152,6 +1156,10 @@ pub fn novel_detail_volume(
         let before = lines.clone();
         match audit_plan_chronology(name, &facts, &mut lines) {
             Ok(ch) if ch > 0 && lines.len() == before.len() => {
+                act_log(
+                    "小说工坊",
+                    &format!("《{}》第{}-{}章 时间线年龄核查 改写{}行", name, a, b, ch),
+                );
                 let mut n_fix = 0usize;
                 for (row, ln) in made.iter_mut().zip(lines.iter()) {
                     if row["line"].as_str().map(|x0| x0.trim()) == Some(ln.trim()) {

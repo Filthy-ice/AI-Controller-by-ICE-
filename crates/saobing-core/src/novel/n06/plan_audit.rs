@@ -2,6 +2,9 @@
 //! 章节计划分批续排后的模型连续性复核：审查重复确认/状态倒退/同批重复事件。
 use super::*;
 
+/// QCK-271：核查改写不得改丢时间定位的共享规则（测试按字面断言）。
+pub const PLAN_TIME_PRESERVE: &str = "改写时保留原行事件里的时间定位（跨天/跨年或同时段承接如「同日下午」「接着上一场」），不得把原有时间信息改丢；原行没有时间交代且需要时间定位的，按时间线补上，跨度由你按剧情判定。";
+
 /// 让模型对照前文计划和已发生事实审查本批章节行，只改写有问题的行。
 /// 返回改写行数；模型无问题返回 0。模型输出不合格时返回 Err，调用方保留原批。
 pub fn audit_plan_continuity(
@@ -30,6 +33,7 @@ pub fn audit_plan_continuity(
         },
         batch
     );
+    let base = format!("{}\n{}", base, PLAN_TIME_PRESERVE);
     let known: HashMap<u64, String> = batch_lines
         .iter()
         .filter_map(|l| lead_num(l.trim()).map(|n| (n, l.trim().to_string())))
@@ -335,6 +339,7 @@ pub fn audit_plan_plausibility(
 【人物与关系事实】\n{}\n\n【本批章节计划】\n{}",
         name, fact_txt, batch
     );
+    let base = format!("{}\n{}", base, PLAN_TIME_PRESERVE);
     let mut changed = run_fix_audit(&base, PLAN_PLAUSIBILITY_SYS, batch_lines)?;
     let batch2 = batch_lines.join("\n");
     let age_base = format!(
@@ -347,6 +352,7 @@ pub fn audit_plan_plausibility(
 【人物与关系事实】\n{}\n\n【本批章节计划】\n{}",
         name, fact_txt, batch2
     );
+    let age_base = format!("{}\n{}", age_base, PLAN_TIME_PRESERVE);
     changed += run_fix_audit(&age_base, PLAN_AGE_SYS, batch_lines)?;
     Ok(changed)
 }
@@ -375,6 +381,8 @@ pub fn audit_plan_volume_scope(
         volume_desc.trim(),
         batch
     );
+    let base = format!("{}\n{}", base, PLAN_TIME_PRESERVE);
+    let base = format!("{}\n{}", base, BLUEPRINT_WINDOW_DONE_RULE);
     run_fix_audit(&base, PLAN_VOLUME_SYS, lines)
 }
 
@@ -458,6 +466,8 @@ pub fn audit_plan_chronology(
         clip_facts(facts.trim(), 24000),
         batch
     );
+    let base = format!("{}\n{}", base, PLAN_TIME_PRESERVE);
+    let base = format!("{}\n{}", base, BLUEPRINT_WINDOW_DONE_RULE);
     run_fix_audit(&base, PLAN_CHRONO_SYS, lines)
 }
 
@@ -520,6 +530,7 @@ pub fn repair_plan_duplicate_lines(
         clip_facts(facts.trim(), 24000),
         batch
     );
+    let base = format!("{}\n{}", base, PLAN_TIME_PRESERVE);
     let known: HashMap<u64, String> = lines
         .iter()
         .filter_map(|l| lead_num(l.trim()).map(|n| (n, l.trim().to_string())))
@@ -744,6 +755,27 @@ mod tests {
         assert!(
             arc.contains("audit_plan_chronology(name, &facts"),
             "全书计划收口的时间线/年龄审计被摘掉了"
+        );
+    }
+
+    #[test]
+    fn 六道核查都接时间保留规则且卷与时间线接窗口外事实规则() {
+        let src = include_str!("plan_audit.rs");
+        assert!(src.contains("PLAN_TIME_PRESERVE"), "核查没接时间保留规则");
+        assert!(
+            src.contains("BLUEPRINT_WINDOW_DONE_RULE"),
+            "分卷/时间线核查没接窗口外已完成事实规则"
+        );
+        assert!(PLAN_TIME_PRESERVE.contains("不得把原有时间信息改丢"));
+        assert!(PLAN_TIME_PRESERVE.contains("同日下午"));
+        // 时间保留规则应挂在六道核查的 base 之后（连续性/现实常识/年龄阶段/分卷/时间线/重复章名）
+        assert_eq!(
+            src.matches("format!(\"{}\\n{}\", base, PLAN_TIME_PRESERVE)")
+                .count()
+                + src
+                    .matches("format!(\"{}\\n{}\", age_base, PLAN_TIME_PRESERVE)")
+                    .count(),
+            6
         );
     }
 }
