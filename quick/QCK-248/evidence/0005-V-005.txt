@@ -1,0 +1,52 @@
+[PASS] novel/ 无人物表读写落在文笔库根: 0 命中（期望 0）
+[PASS] novel_ui/cast_ui 无人物表读写落在文笔库根: 0 命中（期望 0）
+[PASS] novel_ui/cast_ui 无 cast::anchor 调用: 0 命中（期望 0）
+[PASS] novel_ui/cast_ui 无 novel::style_cast_scan 调用: 0 命中（期望 0）
+[PASS] 全仓无 cast::novel_cast_load/save 调用: 0 命中（期望 0）
+[PASS] core 无 cast::book::novel_cast_load/save 定义: 0 命中（期望 0）
+[INFO] novel/ 与 app 工坊文件里 style_root 出现处（人工核对）: 30 命中
+        crates/saobing-core/src/novel/n06/plan_chunk.rs:445: style_root: root.join("style"),
+        crates/saobing-core/src/novel/rt.rs:18: pub style_root: PathBuf,
+        crates/saobing-core/src/novel/rt.rs:30: style_root: p.home.join("文笔库"),
+        crates/saobing-core/src/novel/rt.rs:62: pub fn style_root() -> PathBuf {
+        crates/saobing-core/src/novel/rt.rs:63: env().style_root
+        crates/saobing-core/src/novel/rt.rs:298: let root = style_root();
+        crates/saobing-core/src/novel/rt.rs:307: style::entry_text(&style_root(), row)
+        crates/saobing-core/src/novel/rt.rs:347: &e.style_root,
+        crates/saobing-core/src/novel/rt.rs:368: cast::workshop::ensure(&novel_root(), &style_root(), name)
+        crates/saobing-core/src/novel/rt.rs:378: cast::workshop::file(&novel_root(), &style_root(), name)
+        crates/saobing-core/src/novel/rt.rs:405: cast::workshop::delete_book(&nr, &style_root(), name, hard, &nr)
+        crates/saobing-core/src/novel/rt.rs:835: style_root_dir: &Path,
+        crates/saobing-core/src/novel/rt.rs:840: let rows = style::list(style_root_dir, tag);
+        crates/saobing-core/src/novel/rt.rs:860: let text = style::entry_text(style_root_dir, r);
+        crates/saobing-app/src/novel_ui.rs:8: cast::workshop::ensure(&novel_root_of(paths), &style_root_of(paths), name).map(|(s, _)| s)
+        crates/saobing-app/src/novel_ui.rs:16: let style_root = style_root_of(&paths);
+        crates/saobing-app/src/novel_ui.rs:27: let (a, c) = cast::workshop::load_book(&root, &style_root, &name);
+        crates/saobing-app/src/novel_ui.rs:141: let style_root = style_root_of(&paths);
+        crates/saobing-app/src/novel_ui.rs:142: let (cast_path, cast_val) = cast::workshop::load_book(&root, &style_root, name);
+        crates/saobing-app/src/novel_ui.rs:377: let (_cf, cast_val) = cast::workshop::load_book(&root, &style_root_of(&paths), name);
+        crates/saobing-app/src/novel_ui.rs:966: let sr = style_root_of(&paths);
+        crates/saobing-app/src/novel_ui.rs:967: let Some((store, ap)) = cast::workshop::ensure(&nr, &sr, &name) else {
+        crates/saobing-app/src/novel_ui.rs:994: let (dst, dmsg) = cast::workshop::delete_book(&nr, &sr, &name, false, &nr);
+        crates/saobing-app/src/cast_ui.rs:6: pub(super) fn cast_roots(novel_root: &Path, style_root: &Path, file: &Path) -> (PathBuf, PathBuf) {
+        crates/saobing-app/src/cast_ui.rs:7: let to_style = || (style_root.to_path_buf(), style_root.to_path_buf());
+        crates/saobing-app/src/cast_ui.rs:40: let (store, trash) = cast_roots(&novel_root_of(&paths), &style_root_of(&paths), &fp);
+        crates/saobing-app/src/cast_ui.rs:49: let (_store, trash) = cast_roots(&novel_root_of(&paths), &style_root_of(&paths), &fp);
+        crates/saobing-app/src/cast_ui.rs:86: let (store, trash) = cast_roots(&nr, &sr, &f);
+        crates/saobing-app/src/cast_ui.rs:95: let (store, trash) = cast_roots(&nr, &sr, &f);
+        crates/saobing-app/src/cast_ui.rs:104: let (store, trash) = cast_roots(&nr, &sr, &f);
+[PASS] n08 无迁移入口 novel_cast_store(: 0 命中（期望 0）
+[PASS] n08 无迁移入口 novel_cast_load(: 0 命中（期望 0）
+[PASS] rt cast_hist_save 用不迁移入口: 0 命中（期望 0）
+[PASS] rt novel_cast_scan 用不迁移入口: 0 命中（期望 0）
+[PASS] workshop 有「.人物 已存在即不迁移」判定: 1 命中（期望 1）
+        crates/saobing-core/src/cast/workshop.rs:169: if cast_dir(&store).exists() {
+[PASS] workshop 有不迁移入口 ensure_local: 1 命中（期望 1）
+        crates/saobing-core/src/cast/workshop.rs:211: pub fn ensure_local(novel_root: &Path, name: &str) -> Option<(PathBuf, PathBuf)> {
+[PASS] app.js/dialog.js 无 drop_cast: 0 命中（期望 0）
+[PASS] app.js 无 style_job kind:'cast_scan': 0 命中（期望 0）
+[PASS] app.js 工坊不再调 cast_dir_open: 0 命中（期望 0）
+[PASS] app.js 删书弹窗无「连人物表一起彻底删」: 0 命中（期望 0）
+[PASS] 文笔库侧文件零改动: 命中 0
+
+结论：全部 PASS

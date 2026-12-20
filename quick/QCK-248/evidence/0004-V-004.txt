@@ -1,0 +1,118 @@
+==== A. novel/ 里 style_root 的全部命中（逐条人工判类，见 B/C 的硬指标）
+    crates/saobing-core/src/novel/n06/plan_chunk.rs:445:            style_root: root.join("style"),
+    crates/saobing-core/src/novel/rt.rs:18:    pub style_root: PathBuf,
+    crates/saobing-core/src/novel/rt.rs:30:            style_root: p.home.join("文笔库"),
+    crates/saobing-core/src/novel/rt.rs:62:pub fn style_root() -> PathBuf {
+    crates/saobing-core/src/novel/rt.rs:63:    env().style_root
+    crates/saobing-core/src/novel/rt.rs:298:    let root = style_root();
+    crates/saobing-core/src/novel/rt.rs:307:    style::entry_text(&style_root(), row)
+    crates/saobing-core/src/novel/rt.rs:347:        &e.style_root,
+    crates/saobing-core/src/novel/rt.rs:368:    cast::workshop::ensure(&novel_root(), &style_root(), name)
+    crates/saobing-core/src/novel/rt.rs:378:    cast::workshop::file(&novel_root(), &style_root(), name)
+    crates/saobing-core/src/novel/rt.rs:405:    cast::workshop::delete_book(&nr, &style_root(), name, hard, &nr)
+    crates/saobing-core/src/novel/rt.rs:835:    style_root_dir: &Path,
+    crates/saobing-core/src/novel/rt.rs:840:    let rows = style::list(style_root_dir, tag);
+    crates/saobing-core/src/novel/rt.rs:860:        let text = style::entry_text(style_root_dir, r);
+==== B. novel/ 里以文笔库根当人物表存储根的实参（必须 0 条）
+    命中分类（workshop:: ＝一次性迁移源，允许；style:: ＝段落素材，与人物表无关）
+      crates/saobing-core/src/novel/rt.rs:307:    style::entry_text(&style_root(), row)
+      crates/saobing-core/src/novel/rt.rs:368:    cast::workshop::ensure(&novel_root(), &style_root(), name)
+      crates/saobing-core/src/novel/rt.rs:378:    cast::workshop::file(&novel_root(), &style_root(), name)
+      crates/saobing-core/src/novel/rt.rs:405:    cast::workshop::delete_book(&nr, &style_root(), name, hard, &nr)
+PASS  novel/ 里既非迁移也非段落 API 的 &style_root() 传参行数 = 0
+PASS  novel/ 里 cast:: 调用行直接带 style_root = 0
+PASS  novel/ 里独占一行的 &style_root() 实参（跨行调用形态） = 0
+    （&e.style_root 命中如下，应当只属于段落取材，不属于人物表）
+      crates/saobing-core/src/novel/rt.rs:347:        &e.style_root,
+PASS  &e.style_root 在 novel/ 的出现次数（仅 style::pick_for_chapter 一处） = 1
+==== C. 迁移复制是唯一允许读文笔库表根的地方
+    rt.rs 里带 style_root 入参的 workshop:: 调用：4 处（ensure 的一次性复制源）
+PASS  workshop:: 迁移入口存在
+      workshop.rs: 118:    style_root: &Path,
+      workshop.rs: 121:    let src = cast_file(style_root, anchor);
+      workshop.rs: 135:    let hists = match copy_dir_tree(&hist_root(style_root, anchor), &hist_root(store, anchor)) {
+      workshop.rs: 153:    style_root: &Path,
+      workshop.rs: 181:        .chain(book_src(novel_root, style_root, name).iter())
+      workshop.rs: 189:        match migrate(&store, style_root, &a) {
+      workshop.rs: 205:pub fn ensure(novel_root: &Path, style_root: &Path, name: &str) -> Option<(PathBuf, PathBuf)> {
+      workshop.rs: 206:    ensure_report(novel_root, style_root, name).0
+      workshop.rs: 218:pub fn file(novel_root: &Path, style_root: &Path, name: &str) -> Option<PathBuf> {
+      workshop.rs: 219:    let (store, anchor) = ensure(novel_root, style_root, name)?;
+      workshop.rs: 226:    style_root: &Path,
+      workshop.rs: 229:    let Some((store, anchor)) = ensure(novel_root, style_root, name) else {
+      workshop.rs: 258:    style_root: &Path,
+      workshop.rs: 262:    let Some((store, anchor)) = ensure(novel_root, style_root, name) else {
+      workshop.rs: 271:    style_root: &Path,
+      workshop.rs: 276:    let Some((store, anchor)) = ensure(novel_root, style_root, name) else {
+      workshop.rs: 400:            style_root: sr.to_path_buf(),
+==== D. 三个 _in 版本在位且原函数保留为包装
+PASS  cast 里 pub fn delete_file_in 定义数 = 1
+PASS  cast 里 pub fn snap_restore_in 定义数 = 1
+PASS  cast 里 pub fn snap_delete_in 定义数 = 1
+PASS  cast 里原函数 delete_file 包装保留数 = 1
+PASS  cast 里原函数 snap_restore 包装保留数 = 1
+PASS  cast 里原函数 snap_delete 包装保留数 = 1
+==== E. 工坊侧 shim 已改接书名
+PASS  rt.rs 存在「pub fn style_cast_file(name: &str)」 = 1
+PASS  rt.rs 存在「pub fn style_cast_load(name: &str)」 = 1
+PASS  rt.rs 存在「pub fn style_cast_save(name: &str」 = 1
+PASS  rt.rs 存在「pub fn style_cast_delete_file(name: &str」 = 1
+PASS  rt.rs 存在「pub fn cast_hist_save(name: &str」 = 1
+PASS  rt.rs 存在「pub fn cast_hist_list(name: &str」 = 1
+PASS  rt.rs 存在「pub fn cast_hist_pick(name: &str」 = 1
+PASS  rt.rs 存在「pub fn novel_cast_store(name: &str)」 = 1
+PASS  rt.rs 纯路径版保留「pub fn style_cast_load_file(fn_path: &Path」 = 1
+PASS  rt.rs 纯路径版保留「pub fn style_cast_save_file(fn_path: &Path」 = 1
+==== F. 导入链与写章链一律传工坊根
+PASS  with_cast_in_import.rs 里 style_root 命中 = 0
+PASS  with_cast_in_import.rs 里 &store 传参次数（≥15） = 0
+PASS  n18/memory_ckpt.rs 里 style_root 命中 = 0
+PASS  n07.rs 里 style_root 命中 = 0
+PASS  n06/novel_snapshot_before_write.rs 用工坊表路径 style_cast_file(name) = 1
+PASS  n06/novel_refresh_prewrite.rs 用工坊表路径 style_cast_file(name) = 1
+PASS  n06/novel_restore_prewrite.rs 用工坊表路径 style_cast_file(name) = 1
+==== G. 删书口径（QCK-247 判据已移除，过渡实现不动表）
+PASS  全仓 cast_on_delete_action 残留 = 0
+PASS  n01.rs 里 删书判据测试残留 = 0
+PASS  n01.rs 里 novel_cast_on_delete 已摘除 = 0
+PASS  n01.rs 过渡实现里 style_cast_delete_file 调用 = 0
+PASS  n01.rs 过渡实现里 _cast_hist_retire 调用 = 0
+PASS  novel_ui.rs 里 novel_cast_on_delete 调用点已摘除（REQ-010） = 0
+==== H. 忽略缓存跳过旧表复核
+PASS  ensure_import_cast_for_blueprint 带 no_cache 形参 = 1
+PASS  跳过复核的说明文案在位 = 1
+PASS  调用点传下 no_cache = 1
+==== I. 整本书保存点含工坊表
+PASS  novel_snap_save 拷 .人物/ 的辅助被调用 = 1
+PASS  novel_snap_restore 还原 .人物/ = 1
+PASS  清单里记 cast_files = 1
+==== J. 文笔库侧文件零 diff（前端文件由 REQ-010 改接，不再零 diff）
+PASS  前端与文笔库侧被改文件数 = 0
+    本单改动文件清单：
+       M crates/saobing-app/app/app.js
+       M crates/saobing-app/app/dialog.js
+       M crates/saobing-app/src/cast_ui.rs
+       M crates/saobing-app/src/novel_ui.rs
+       M crates/saobing-core/src/cast.rs
+       M crates/saobing-core/src/cast/book.rs
+       M crates/saobing-core/src/cast/snapshots.rs
+       M crates/saobing-core/src/cast/store.rs
+       M crates/saobing-core/src/novel/n01.rs
+       M crates/saobing-core/src/novel/n06/novel_refresh_prewrite.rs
+       M crates/saobing-core/src/novel/n06/novel_restore_prewrite.rs
+       M crates/saobing-core/src/novel/n06/novel_snapshot_before_write.rs
+       M crates/saobing-core/src/novel/n07.rs
+       M crates/saobing-core/src/novel/n08/with_cast_in_import.rs
+       M crates/saobing-core/src/novel/n18/memory_ckpt.rs
+       M crates/saobing-core/src/novel/n18/snap_root.rs
+       M crates/saobing-core/src/novel/rt.rs
+       M project/STATE.md
+      ?? crates/saobing-core/src/cast/workshop.rs
+      ?? quick/QCK-248/
+      ?? tools/__pycache__/
+==== K. 测试数量核对
+PASS  workshop.rs 新增 #[test] 数 = 14（≥8）
+      workshop.rs 顶层 fn 定义（含辅助）= 22
+==== 汇总
+PASS=42 FAIL=0
+

@@ -1,0 +1,139 @@
+{
+  "events": [
+    {
+      "at": "2026-12-20T10:32:55+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-007",
+        "REQ-008",
+        "REQ-011"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "3197d20067d68c69a0d6fbac0258ad82cb0bc275",
+        "tree_hash": "ad6c8e4e7ad971c647de711c0a6b2542d8bd84e9bf0f72a2ebab43adec9e0fe2",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-248",
+        "version": "v0.1",
+        "spec_hash": "c626d41649799a478156fe4699089ba1abcd39c0c1eb235a6d46449ec66cab7f"
+      },
+      "plan_hash": "8b04a42300ad850ca00902c401454802c0a9eb959620c3db6c3033b7303f1f98",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "ac64c602c38e86a24dfedfd39095c0042e83f38501d62e3eae97dc1f50b7db57"
+    },
+    {
+      "at": "2026-12-20T10:32:59+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-011"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "3197d20067d68c69a0d6fbac0258ad82cb0bc275",
+        "tree_hash": "ad6c8e4e7ad971c647de711c0a6b2542d8bd84e9bf0f72a2ebab43adec9e0fe2",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-248",
+        "version": "v0.1",
+        "spec_hash": "c626d41649799a478156fe4699089ba1abcd39c0c1eb235a6d46449ec66cab7f"
+      },
+      "plan_hash": "8b04a42300ad850ca00902c401454802c0a9eb959620c3db6c3033b7303f1f98",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"fmt\", \"--all\", \"--\", \"--check\"] exit=0",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-20T10:32:59+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-006",
+        "REQ-011"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "3197d20067d68c69a0d6fbac0258ad82cb0bc275",
+        "tree_hash": "ad6c8e4e7ad971c647de711c0a6b2542d8bd84e9bf0f72a2ebab43adec9e0fe2",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-248",
+        "version": "v0.1",
+        "spec_hash": "c626d41649799a478156fe4699089ba1abcd39c0c1eb235a6d46449ec66cab7f"
+      },
+      "plan_hash": "8b04a42300ad850ca00902c401454802c0a9eb959620c3db6c3033b7303f1f98",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"build\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "37756aa0a5487b731e0fc7f290555a19810285ec6da1cdbb6220c78ed98d51e5"
+    },
+    {
+      "at": "2026-12-20T10:32:59+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-002",
+        "REQ-009",
+        "REQ-011"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "3197d20067d68c69a0d6fbac0258ad82cb0bc275",
+        "tree_hash": "ad6c8e4e7ad971c647de711c0a6b2542d8bd84e9bf0f72a2ebab43adec9e0fe2",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-248",
+        "version": "v0.1",
+        "spec_hash": "c626d41649799a478156fe4699089ba1abcd39c0c1eb235a6d46449ec66cab7f"
+      },
+      "plan_hash": "8b04a42300ad850ca00902c401454802c0a9eb959620c3db6c3033b7303f1f98",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"/tmp/qck248-core-assert.sh\"] exit=0",
+      "artifact": "evidence/0004-V-004.txt",
+      "artifact_hash": "1babbef5e7d3964ada9faf23631ef32b881ec7ce9ffb83b8ef45721347cefcd4"
+    },
+    {
+      "at": "2026-12-20T10:33:35+00:00",
+      "verification": "V-005",
+      "requirements": [
+        "REQ-010"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "3197d20067d68c69a0d6fbac0258ad82cb0bc275",
+        "tree_hash": "ad6c8e4e7ad971c647de711c0a6b2542d8bd84e9bf0f72a2ebab43adec9e0fe2",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-248",
+        "version": "v0.1",
+        "spec_hash": "c626d41649799a478156fe4699089ba1abcd39c0c1eb235a6d46449ec66cab7f"
+      },
+      "plan_hash": "8b04a42300ad850ca00902c401454802c0a9eb959620c3db6c3033b7303f1f98",
+      "result": "passed",
+      "summary": "前端改接工坊根静态自检（python3 /tmp/qck248-front-assert.py）：novel/ 与 novel_ui/cast_ui 无人物表读写落文笔库根、无 cast::anchor、无 novel::style_cast_scan、cast::novel_cast_load/save 定义与调用清零、n08 只用不迁移入口、workshop 有「.人物 已存在即不迁移」判定与 ensure_local、drop_cast/cast_dir_open/kind:'cast_scan' 前端命中清零、文笔库侧（style/** 与 style_ui.rs）零 diff；21 PASS/0 FAIL",
+      "artifact": "evidence/0005-V-005.txt",
+      "artifact_hash": "3bb744c92aa68c50d8ca1586a1f16e9e19ddc719a80839290db8c3e480ac5aff"
+    }
+  ]
+}
