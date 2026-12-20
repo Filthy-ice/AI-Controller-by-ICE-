@@ -171,6 +171,7 @@ fn pretty_write(path: &Path, v: &Value) -> Result<(), String> {
     std::fs::rename(&tmp, path).map_err(|e| format!("{} 换成正式文件失败：{e}", tmp.display()))
 }
 
+mod age;
 mod book;
 mod calls;
 mod card_relations;
@@ -187,6 +188,7 @@ mod scan_core;
 mod snapshots;
 mod store;
 mod update;
+pub use age::*;
 pub use book::*;
 pub use calls::*;
 pub use card_relations::*;
@@ -208,10 +210,13 @@ pub use update::*;
 mod tests {
     #[test]
     fn 年龄性别提示要求上下文推断() {
-        assert!(super::SCAN_PROMPT.contains("3.1 原文没有直接写年龄或性别"));
+        assert!(super::SCAN_PROMPT.contains("3.2 原文没有直接写年龄或性别"));
+        assert!(super::SCAN_PROMPT.contains("必须照抄成一个精确值"));
+        assert!(super::SCAN_PROMPT.contains("禁止把明确写出的年龄改成区间或约数"));
         assert!(super::SCAN_PROMPT.contains("不要只凭名字常见就猜"));
-        assert!(super::CAST_UPDATE_PROMPT.contains("新增人物的年龄优先照原文"));
+        assert!(super::CAST_UPDATE_PROMPT.contains("必须照抄那个精确值"));
         assert!(super::CAST_UPDATE_PROMPT.contains("新增人物的性别优先照原文"));
+        assert!(super::CAST_UPDATE_PROMPT.contains("时间过了多久"));
         assert_eq!(super::norm_sex("男性"), "男");
         assert_eq!(super::norm_sex("女性"), "女");
         assert_eq!(super::norm_sex("不详"), "");

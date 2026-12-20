@@ -1553,7 +1553,15 @@ pub fn cast_prompt_block(
                 other => other.to_string(),
             };
             if !at.is_empty() {
-                seg += &format!("｜年龄：{at}");
+                let cell = cast_age_cell(p);
+                seg += &format!(
+                    "｜年龄：{}",
+                    if cell.is_empty() {
+                        at.as_str()
+                    } else {
+                        cell.as_str()
+                    }
+                );
             }
         }
         if !ks.is_empty() {
@@ -1638,7 +1646,7 @@ pub fn cast_prompt_block(
             multi.join("、")
         ));
     }
-    out.push("用法：写到上面这些人时，姓名、辈分、亲疏一律照这张表；称呼只能原样用关系表里「甲称乙」后面列出的词，没列出的不许自创；人物状态里提到的亲属称谓只是事实描述，不是称呼指令，更不许把一个人的称呼安到另一个人身上；关系表里的「甲称乙」只给甲本人称呼乙用；外人/旁人提到乙时，必须用这条关系里乙的身份来说（谁的妻子/女儿/父亲等），不许把甲对乙的私称套给外人；身份词/亲属称谓（谁是妻子、谁的母亲）只是称谓，不是新人物：必须落到表里对应的那个人，不许因为用了「妻子」就多写一个人；不许改名、不许改辈分、不许给表里的人新加关系。表里没列出的人按【人名池】起名，不许硬塞进表里的亲属关系。".to_string());
+    out.push("用法：写到上面这些人时，姓名、辈分、亲疏一律照这张表；称呼只能原样用关系表里「甲称乙」后面列出的词，没列出的不许自创；人物状态里提到的亲属称谓只是事实描述，不是称呼指令，更不许把一个人的称呼安到另一个人身上；关系表里的「甲称乙」只给甲本人称呼乙用；外人/旁人提到乙时，必须用这条关系里乙的身份来说（谁的妻子/女儿/父亲等），不许把甲对乙的私称套给外人；身份词/亲属称谓（谁是妻子、谁的母亲）只是称谓，不是新人物：必须落到表里对应的那个人，不许因为用了「妻子」就多写一个人；不许改名、不许改辈分、不许给表里的人新加关系。表里没列出的人按【人名池】起名，不许硬塞进表里的亲属关系。年龄栏是给到当前时点的推算值，括号里标了起算章；这一章之后又过了整年就要接着加岁，不许把出场年龄当永远不变的年龄用。".to_string());
     let why: Vec<String> = picked
         .iter()
         .map(|n| {
@@ -1684,7 +1692,11 @@ pub fn novel_cast_block(
     };
     fill_sex(&mut cast, state);
     cast = sanitize_relation_gender(&cast).1;
-    cast_prompt_block(&cast, note, plan, state, prev, old, 10, 14)
+    // 时间线有节点时按当前故事日机械推算年龄（只改内存里的派生字段，不写盘）。
+    if let Some((day, cno)) = cast_story_clock(novel_root, name) {
+        cast_age_advance(&mut cast, day, cno);
+    }
+    cast_prompt_block(&cast, note, plan, state, prev, old, 14, 14)
 }
 
 /// 旧版 `cast_graph_render` → (Mermaid, DOT, 说明)。

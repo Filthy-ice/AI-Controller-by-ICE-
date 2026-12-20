@@ -1000,6 +1000,40 @@ fn extend_plan_one_batch(
                 );
             }
         }
+        // 时间跳跃必须同步推进年龄：续排批次收口也跑一遍时间线/年龄审计。
+        let mut bl2: Vec<String> = cl["lines"]
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .map(|v| v.as_str().unwrap_or("").to_string())
+                    .collect()
+            })
+            .unwrap_or_default();
+        if !bl2.is_empty() {
+            let before2 = bl2.clone();
+            match audit_plan_chronology(name, &facts, &mut bl2) {
+                Ok(ch) if ch > 0 && bl2.len() == before2.len() => {
+                    if validate_plan_chunk(&bl2, n, want_end, have, total_hint).is_ok() {
+                        cl["lines"] = json!(bl2);
+                        progress(
+                            &format!("本批计划时间线/年龄自查：模型改写 {} 章", ch),
+                            0.84,
+                        );
+                    }
+                }
+                Err(e) => {
+                    act_log(
+                        "小说工坊",
+                        &format!(
+                            "《{}》章节计划时间线/年龄审查未生效，保留原批：{}",
+                            name,
+                            first_n(&e, 120)
+                        ),
+                    );
+                }
+                _ => {}
+            }
+        }
     }
     if stop() {
         return (false, "已取消".to_string());

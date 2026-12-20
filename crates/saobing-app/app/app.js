@@ -3979,6 +3979,11 @@ async function loadCastFile(f) {
     name: p.name || '',
     sex: p.sex || '',
     age: p.age || '',
+    ageBase: p.age_base || p.age || '',
+    ageNow: p.age_now || '',
+    ageSrc: p.age_src || '',
+    ageAnchorNo: p.age_anchor_no || 0,
+    ageAnchorDay: p.age_anchor_day || 0,
     kinds: (p.kinds && p.kinds.length ? p.kinds : p.kind ? [p.kind] : []).join('、'),
     aliases: (p.aliases || []).join('、'),
     generic: !!p.generic,
@@ -3998,6 +4003,18 @@ async function loadCastFile(f) {
   setTimeout(ensureTableResize, 0);
 }
 
+function ageHint(p) {
+  const bits = [];
+  if (p.ageNow && p.ageNow !== p.age) bits.push(`推算当前：${p.ageNow}`);
+  if (p.ageBase && p.ageBase !== p.age) bits.push(`出场年龄：${p.ageBase}`);
+  if (p.ageAnchorNo) bits.push(`年龄按第${p.ageAnchorNo}章起算`);
+  else if (p.ageAnchorDay) bits.push(`年龄按第${p.ageAnchorDay}天起算`);
+  if (p.ageSrc === 'inferred') bits.push('推断值（非原文明写）');
+  else if (p.ageSrc === 'explicit') bits.push('原文明确值');
+  bits.push('改这一格等于改锚点年龄，程序按时间线再往后推');
+  return bits.join(' ｜ ');
+}
+
 function renderCastEditors() {
   const ptb = $('cast-people').querySelector('tbody');
   ptb.innerHTML = castPeople
@@ -4005,7 +4022,7 @@ function renderCastEditors() {
       (p, i) => `<tr data-pi="${i}" class="${castSelP.has(i) ? 'sel' : ''}">
       <td><input data-pf="name" data-i="${i}" value="${esc(p.name)}"></td>
       <td><input data-pf="sex" data-i="${i}" value="${esc(p.sex || '')}" placeholder="男/女"></td>
-      <td><input data-pf="age" data-i="${i}" value="${esc(p.age)}"></td>
+      <td><input data-pf="age" data-i="${i}" value="${esc(p.age)}" title="${esc(ageHint(p))}"></td>
       <td><input data-pf="kinds" data-i="${i}" value="${esc(p.kinds)}"></td>
       <td><input data-pf="aliases" data-i="${i}" value="${esc(p.aliases)}"></td>
       <td class="rel-pick"><div class="cast-rel-btns">

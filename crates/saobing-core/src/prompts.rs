@@ -483,4 +483,28 @@ mod tests {
                 .contains("未定义占位符")
         );
     }
+
+    #[test]
+    fn 细化与续排时间规则统一要求推进年龄() {
+        for id in ["detail_volume", "detail_volume_confirmed", "plan_extend"] {
+            let sp = PROMPTS.iter().find(|x| x.id == id).expect(id);
+            assert!(
+                sp.default_text.contains("按故事时间推进人物年龄"),
+                "{id} 的时间规则没写推进年龄"
+            );
+            assert!(
+                !sp.default_text.contains("沿用续写蓝图时间跨度和人物年龄"),
+                "{id} 仍写着只沿用年龄"
+            );
+        }
+        let vol = include_str!("novel/n05/volume.rs");
+        assert!(
+            vol.contains("并按故事时间推进人物年龄"),
+            "细化本卷的代码内兜底时间规则没写推进年龄"
+        );
+        assert!(
+            !vol.contains("沿用续写蓝图时间跨度和人物年龄"),
+            "细化本卷的代码内兜底时间规则仍写着只沿用年龄"
+        );
+    }
 }

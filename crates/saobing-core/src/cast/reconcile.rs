@@ -387,6 +387,25 @@ pub fn novel_cast_update(
                 };
             }
         }
+        // 年龄收口：模型本章改过年龄的人把锚点重钉到当前故事日，其余人按时间线机械推算（时间线空则不推）。
+        if let Some((cd, cno)) = cast_story_clock(novel_root, name) {
+            let cn = no.unwrap_or(0) as i64;
+            let anchor_no = if cn > 0 { cn } else { cno };
+            cast_age_repin_changed(&base, &mut merged, cd, anchor_no);
+            let an = cast_age_advance(&mut merged, cd, anchor_no);
+            if !an.is_empty() {
+                let part = format!(
+                    "年龄推进：{} 人（{}）",
+                    an.len(),
+                    an.iter().take(4).cloned().collect::<Vec<_>>().join("；")
+                );
+                cs = if cs.is_empty() {
+                    part
+                } else {
+                    format!("{cs}；{part}")
+                };
+            }
+        }
         let _ = save(style_root, &a, &merged);
         if let Some(pt) = port {
             progress("人物表：正在按原文证据复核现有关系…", 0.58);

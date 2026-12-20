@@ -171,7 +171,12 @@ pub fn timeline_normalize(mut v: Value) -> Value {
 }
 
 pub fn timeline_load(name: &str) -> Value {
-    let raw = _read(&timeline_path(name));
+    timeline_load_at(&_novel_dir(name))
+}
+
+/// 从指定书目录读时间线（人物表按书名以外的根取时钟时用）。
+pub fn timeline_load_at(book_dir: &std::path::Path) -> Value {
+    let raw = _read(&book_dir.join(TIMELINE_FILE));
     let v = serde_json::from_str::<Value>(&raw).unwrap_or_else(|_| timeline_empty());
     timeline_normalize(v)
 }

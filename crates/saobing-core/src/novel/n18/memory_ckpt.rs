@@ -352,7 +352,7 @@ pub fn _novel_update_memory(
 （别加括号、别加身份、别换昵称）；只有旧卡里没有、这一章才新出场的才用新标题。\n\
 ## 姓名\n\
 - 性别：…\n\
-- 年龄：…（截至第N章，或出生年）\n\
+- 年龄：…（截至第N章；原文明确写了几岁就照抄精确值，本章写出了时间过了多久就把年龄换算成新的值）\n\
 - 身份：…\n\
 - 位置：…\n\
 - 状态：[进行中] 具体事实（第N章）\n\
@@ -366,6 +366,8 @@ pub fn _novel_update_memory(
 **可变属性（如穿着、携带/持有物、位置、情绪、身体状况这类）这一章有新值的，整行换成最新那一条：\
 同一条属性只留当前值，不要把旧章那条一起抄下来，也不要为它累积多行「（第N章）」；\
 这一章没改变的持续/恒定状态照旧一行写清，程序不会替你拼接新旧值；**\
+年龄跟时间流逝走：这一章写出了时间过了多久（几个月/一年后/三年后），出场人的年龄就按经过的整年换成新值，\
+不许上一章 20 岁下一章还是 20 岁；本章没出场的人程序会按时间线自己推算，你不用替他们编。\n\
 标着 [作者确认] 的那几条是作者写章前问答里当面答过的口径，也原样保留，标记别改。\n\
 这一章没出场、状态没变的人不要写，程序会原样保留他们。{}",
         head, old_cast_show, tail
@@ -593,6 +595,23 @@ pub fn _novel_update_memory(
         let (_tl_ok, _tl_msg) = timeline_apply_chapter(name, _tl_no, &body);
         if !_tl_msg.is_empty() {
             notes.push(_tl_msg);
+        }
+        // 时间线走完就机械推年龄：只写派生的推算年龄，时间线没有节点时不推。
+        let (_ag, _agc) =
+            cast_mod::cast_age_sync_book(&novel_root(), &style_root(), name, _tl_no, None);
+        if !_ag.is_empty() {
+            notes.push(format!(
+                "年龄推进：{} 人（{}）",
+                _ag.len(),
+                _ag.iter().take(4).cloned().collect::<Vec<_>>().join("；")
+            ));
+        }
+        if !_agc.is_empty() {
+            notes.push(format!(
+                "状态卡年龄：{} 人（{}）",
+                _agc.len(),
+                _agc.iter().take(4).cloned().collect::<Vec<_>>().join("；")
+            ));
         }
         let _ar_msg = novel_archive_maybe(name, _tl_no, progress);
         if !_ar_msg.is_empty() {

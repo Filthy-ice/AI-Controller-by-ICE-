@@ -17,7 +17,7 @@ pub fn union(base: &Value, extra: &Value) -> Value {
             if !people.contains_key(&nm) {
                 people.insert(
                     nm.clone(),
-                    json!({"name": nm, "sex": "", "aliases": [], "kinds": [], "age": "", "cues": [], "n": 0}),
+                    json!({"name": nm, "sex": "", "aliases": [], "kinds": [], "age": "", "age_src": "", "cues": [], "n": 0}),
                 );
                 people_order.push(nm.clone());
             }
@@ -68,14 +68,23 @@ pub fn union(base: &Value, extra: &Value) -> Value {
                     q["cues"].as_array_mut().unwrap().push(json!(c));
                 }
             }
-            if !s(&p, "age").is_empty() && s(q, "age").is_empty() {
-                q["age"] = p["age"].clone();
+            let incoming_age = s(&p, "age");
+            if !incoming_age.trim().is_empty() {
+                cast_age_union(q, &incoming_age, &str_arr(&p, "cues"));
             }
             let sx = s(&p, "sex").trim().to_string();
             if (sx == "男" || sx == "女") && s(q, "sex").trim().is_empty() {
                 q["sex"] = json!(sx);
             }
-            for k2 in ["kin", "hits", "generic", "at"] {
+            for k2 in [
+                "kin",
+                "hits",
+                "generic",
+                "at",
+                "age_base",
+                "age_anchor_day",
+                "age_anchor_no",
+            ] {
                 if let Some(v) = p.get(k2) {
                     if !v.is_null() && q.get(k2).map(|q2| q2.is_null()).unwrap_or(true) {
                         q[k2] = v.clone();
@@ -1089,5 +1098,36 @@ mod relation_gender_tests {
             && s(e, "ar") == "母亲"
             && s(e, "br") == "女儿"));
         assert!(!notes.is_empty());
+    }
+
+    #[test]
+    fn 并表保留年龄锚点与来源字段() {
+        let base = json!({"people": [], "edges": []});
+        let extra = json!({"people": [{
+            "name": "人物甲", "age": "12岁", "cues": ["人物甲今年12岁"],
+            "age_base": "12岁", "age_anchor_day": 400, "age_anchor_no": 9
+        }], "edges": []});
+        let out = union(&base, &extra);
+        let p0 = &out["people"][0];
+        assert_eq!(s(p0, "age"), "12岁");
+        assert_eq!(s(p0, "age_src"), AGE_SRC_EXPLICIT);
+        assert_eq!(i64_of(p0, "age_anchor_day"), 400);
+        assert_eq!(i64_of(p0, "age_anchor_no"), 9);
+        assert_eq!(s(p0, "age_base"), "12岁");
+    }
+
+    #[test]
+    fn 并表年龄不被后来的推断区间压掉明确值() {
+        let base = json!({"people": [{"name": "人物甲", "age": "12岁", "age_src": AGE_SRC_EXPLICIT, "cues": ["人物甲今年12岁"]}], "edges": []});
+        let extra = json!({"people": [{"name": "人物甲", "age": "15-18岁", "cues": ["看着像高中生"]}], "edges": []});
+        let out = union(&base, &extra);
+        assert_eq!(s(&out["people"][0], "age"), "12岁");
+        assert_eq!(s(&out["people"][0], "age_src"), AGE_SRC_EXPLICIT);
+        // 推断区间那条依据仍然留在表里，供后续复核
+        assert!(
+            str_arr(&out["people"][0], "cues")
+                .iter()
+                .any(|x| x.contains("高中生"))
+        );
     }
 }

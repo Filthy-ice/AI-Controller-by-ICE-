@@ -607,8 +607,29 @@ fn plan_chronology_facts(name: &str, lines: &[String]) -> String {
         .join("\n");
     let cast_facts = novel_cast_block(name, "", &lines.join("\n"), "", "", "").0;
     let state_txt = _read(&_novel_dir(name).join("人物状态.md"));
+    // 年龄锚点＋推算值单独成块：状态卡被截断也不会把年龄信息一起截掉。
+    let age_facts = {
+        let (_, cast) = novel_cast_load(name);
+        match cast {
+            Some(c) => {
+                let day = cast_mod::cast_story_clock(&novel_root(), name)
+                    .map(|x| x.0)
+                    .unwrap_or(0);
+                cast_mod::cast_age_facts(&c, day, 80)
+            }
+            None => String::new(),
+        }
+    };
+    let age_blk = if age_facts.trim().is_empty() {
+        String::new()
+    } else {
+        format!(
+            "\n\n【人物年龄锚点与推算（程序按时间线机械算，跨年必须加岁，不许沿用出场年龄）】\n{}",
+            age_facts.trim()
+        )
+    };
     format!(
-        "【续写蓝图】\n{}\n\n【作者分卷/续写要求】\n{}\n\n【人物与关系事实】\n{}\n\n【人物状态】\n{}",
+        "【续写蓝图】\n{}\n\n【作者分卷/续写要求】\n{}\n\n【人物与关系事实】\n{}\n\n【人物状态】\n{}{age_blk}",
         first_n(bp.trim(), 7000),
         first_n(vol_txt.trim(), 7000),
         cast_facts.trim(),

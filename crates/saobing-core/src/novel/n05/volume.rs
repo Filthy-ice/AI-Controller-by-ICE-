@@ -643,7 +643,7 @@ pub fn novel_detail_volume(
             if !arch_blk.is_empty() {
                 qq.push_str(&arch_blk);
             }
-            qq.push_str("【时间规则】沿用续写蓝图时间跨度和人物年龄；本章事件要写清距上一章过了多久，不能把大量章节挤在同一天。\n");
+            qq.push_str("【时间规则】沿用续写蓝图的时间跨度，并按故事时间推进人物年龄（跨过年月就要加岁，本章没出场的人也要跟着长）；本章事件要写清距上一章过了多久，不能把大量章节挤在同一天。\n");
             qq.push_str(&format!(
                 "【全书计划】\n{}\n\n",
                 head_chars(&full_plan, 1200)
@@ -1060,6 +1060,39 @@ pub fn novel_detail_volume(
                 reason_txt
             ),
         );
+    }
+    // 细化本卷收口：与全书计划同一口径，时间跳跃必须同步推进人物年龄。
+    {
+        let mut lines: Vec<String> = made.iter().map(|x| v_str(&x["line"]).to_string()).collect();
+        let facts = format!(
+            "【人物与关系事实（年龄已按故事时间推算）】\n{}\n\n【时间线】\n{}\n\n{}",
+            novel_cast_block(name, "", &lines.join("\n"), &_state, "", "")
+                .0
+                .trim(),
+            head_chars(&timeline_block(name, 0), 2500),
+            head_chars(&bp_blk, 3000)
+        );
+        let before = lines.clone();
+        match audit_plan_chronology(name, &facts, &mut lines) {
+            Ok(ch) if ch > 0 && lines.len() == before.len() => {
+                let mut n_fix = 0usize;
+                for (row, ln) in made.iter_mut().zip(lines.iter()) {
+                    if row["line"].as_str().map(|x0| x0.trim()) == Some(ln.trim()) {
+                        continue;
+                    }
+                    row["line"] = json!(ln);
+                    n_fix += 1;
+                }
+                if n_fix > 0 {
+                    diag.push(format!("本卷时间线/年龄自查：改写 {n_fix} 章"));
+                    progress(&format!("本卷时间线/年龄自查：改写 {n_fix} 章"), 0.96);
+                }
+            }
+            Err(e) => {
+                diag.push(format!("本卷时间线/年龄自查未生效：{}", head_chars(&e, 80)));
+            }
+            _ => {}
+        }
     }
     let mut vol_new: Option<String> = None;
     if thicken {

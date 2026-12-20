@@ -627,4 +627,23 @@ mod tests {
         assert!(missing2.is_empty());
         assert!(fixes2.is_empty());
     }
+
+    #[test]
+    fn 续排与细化收口都挂时间线年龄审计() {
+        let ext = include_str!("novel_extend_outline.rs");
+        assert!(
+            ext.contains("audit_plan_chronology(name, &facts"),
+            "续排批次收口没挂时间线/年龄审计"
+        );
+        let vol = include_str!("../n05/volume.rs");
+        assert!(
+            vol.contains("audit_plan_chronology(name, &facts"),
+            "细化本卷收口没挂时间线/年龄审计"
+        );
+        let arc = include_str!("novel_archive_path.rs");
+        assert!(
+            arc.contains("audit_plan_chronology(name, &facts"),
+            "全书计划收口的时间线/年龄审计被摘掉了"
+        );
+    }
 }

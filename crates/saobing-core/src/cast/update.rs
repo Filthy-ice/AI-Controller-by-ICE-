@@ -17,7 +17,7 @@ pub(super) const CAST_UPDATE_PROMPT: &str = "你在维护小说《__FNAME__》�
 必须遵守：\n\
 1. 只根据【现有表】和【本次正文】更新；本章没出现、没写到的，一个字都不要改、不要输出。\n\
 2. 已有的人一律用【现有人物】里的标准名。正文里用别称/称呼/头衔/代词指代已有的人时，认作同一个人（对照括号里的别称），绝不要新建人物；只有表里完全没有、本章第一次出现的人，才放「新增人物」。\n\
-3. 年龄：新增人物的年龄优先照原文；原文没明说时按身份、辈分、亲属关系、学校/工作阶段、时间线等上下文推断，写约数或范围（如 约30岁、16-18岁），完全推不出才留空。已有的人只有在【本次正文】明确写出新的年龄或时间过了多久（例：原 21 岁、「一年后」→ 22 岁）时才在「更新人物」里输出新的「年龄」；看不出变化不要改已有年龄，不许凭感觉改。\n\
+3. 年龄：本次正文明确写出年龄（如「她才 12 岁」「他今年 12 岁」）时，必须照抄那个精确值（写「12 岁」），不许写成区间或约数，「原文」要逐字抄出含该年龄数字的那句。原文没明说时按身份、辈分、亲属关系、学校/工作阶段、时间线等上下文推断，写约数或范围（如 约30岁、16-18岁），完全推不出才留空。已有的人：只要【本次正文】明确写出新的年龄，或写出了时间过了多久（例：原 21 岁、「一年后」→ 22 岁；「三年后孩子已经三岁」→ 相关人各 +3 岁），就在「更新人物」里输出新的「年龄」；本章一点时间线索都没有才保持原年龄不动，不许凭感觉改。\n\
 4. 身份：一般只增不减；但本章明确写了身份变化/升职/失去（例：部长→厅长），把旧身份放「身份删掉」、新身份放「身份新增」；同时并存的兼职不要删。\n\
 5. 称呼：新出现/新改的叫法放「称呼新增」；明确不再用的旧称呼（例：张部长→张厅）放「称呼删掉」。\n\
 6. 性别：新增人物的性别优先照原文；原文没直说时按称呼/代词/身份/关系等上下文推断，必须尽量填「男」或「女」，完全无法判断才留空；不要只凭名字常见就猜。已有人的性别不要改，表里空着的可按本次上下文补。\n\
@@ -123,7 +123,8 @@ pub(super) fn _apply_person_entries(
                 if is_new_list {
                     let nm = raw_name.clone();
                     people.push(json!({
-                        "name": nm, "sex": "", "aliases": [], "kinds": [], "kind": "", "age": "", "n": 1,
+                        "name": nm, "sex": "", "aliases": [], "kinds": [], "kind": "", "age": "", "age_src": "",
+                        "n": 1,
                         "cues": if q.is_empty() { Vec::<String>::new() } else { vec![q.clone()] }
                     }));
                     notes.push(format!("新增 {}", nm));
@@ -142,7 +143,14 @@ pub(super) fn _apply_person_entries(
         }
         let ag = s(ent, "年龄").trim().to_string();
         if !ag.is_empty() && ag != s(&people[idx], "age").trim() {
+            let ag = cast_short(&ag, 16);
+            let qcues: Vec<String> = if q.is_empty() {
+                Vec::new()
+            } else {
+                vec![q.clone()]
+            };
             people[idx]["age"] = json!(ag);
+            people[idx]["age_src"] = json!(cast_age_src_of(&ag, &qcues));
             touched.push("年龄");
         }
         let drop_k: Vec<String> = _patch_list(ent.get("身份删掉").unwrap_or(&Value::Null))
@@ -497,7 +505,7 @@ pub(super) const PROFILE_FILL_Q: &str = "下面是一个小说人物表里缺少
 任务：根据这些资料，推断每个角色在**原书出场时**的性别和年龄；只补缺的，不要改已有值的角色。\n\
 规则：\n\
 1. 性别写「男」或「女」；原文/资料没直说时按称呼、代词、身份、亲属关系推断，完全无依据写「不详」。\n\
-2. 年龄写原书出场时年龄或约数/范围（如「约30岁」「16-18岁」）；可根据辈分、亲属关系、学校/工作阶段、时间跨度等推断；不要编造精确事实，完全无依据写「不详」。\n\
+2. 年龄：资料里明确写出某人几岁（如「她 12 岁」「年方二十」）时必须照抄那个精确值（写「12 岁」），不许改成区间或约数；没有明确数字时才按辈分、亲属关系、学校/工作阶段、时间跨度推断，写约数/范围（如「约30岁」「16-18岁」）；不要编造精确事实，完全无依据写「不详」。\n\
 3. 优先参考人物状态卡和续写蓝图里写到的年龄、辈分、人物成长时间线；蓝图里的年龄可与原书出场年龄对应推回。\n\
 4. 只输出 JSON 数组，第一个字符就是 [，不要解释，不要写 JSON 以外的字：\n\
 [{\"姓名\":\"标准名\",\"性别\":\"男|女\",\"年龄\":\"约30岁/16-18岁/不详\"}]\n\n\
@@ -538,6 +546,15 @@ pub fn novel_cast_fill_profiles(
     let Some(mut cast) = load(style_root, &a) else {
         return (true, String::new());
     };
+    // 收口：先用逐字依据里的明确「N 岁」校正区间，再按时间线给缺锚点的人打锚并推算（时间线空则不推）。
+    let snap = cast.clone();
+    let fix_notes = cast_age_correct_from_cues(&mut cast);
+    if let Some((day, cno)) = cast_story_clock(novel_root, name) {
+        let _ = cast_age_advance(&mut cast, day, cno);
+    }
+    if cast != snap {
+        let _ = save(style_root, &a, &cast);
+    }
     let missing: Vec<Value> = arr(&cast, "people")
         .iter()
         .filter(|p| {
@@ -548,7 +565,22 @@ pub fn novel_cast_fill_profiles(
         .cloned()
         .collect();
     if missing.is_empty() {
-        return (true, String::new());
+        return (
+            true,
+            if fix_notes.is_empty() {
+                String::new()
+            } else {
+                format!(
+                    "年龄校正：{}",
+                    fix_notes
+                        .iter()
+                        .take(8)
+                        .cloned()
+                        .collect::<Vec<_>>()
+                        .join("；")
+                )
+            },
+        );
     }
     let d = novel::book_dir(novel_root, name);
     let card_txt = novel::read(&d.join("人物状态.md"));
@@ -618,7 +650,12 @@ pub fn novel_cast_fill_profiles(
         }
         let age = clean_profile_age(&s(&it, "年龄"));
         if !age.is_empty() && s(p, "age").trim().is_empty() {
+            let cues: Vec<String> = str_arr(p, "cues");
             p["age"] = json!(age);
+            p["age_src"] = json!(cast_age_src_of(&age, &cues));
+            if s(p, "age_base").trim().is_empty() {
+                p["age_base"] = json!(age);
+            }
             bits.push(format!("年龄={age}"));
         }
         if !bits.is_empty() {
@@ -626,17 +663,39 @@ pub fn novel_cast_fill_profiles(
         }
     }
     if notes.is_empty() {
-        return (true, String::new());
+        return (
+            true,
+            if fix_notes.is_empty() {
+                String::new()
+            } else {
+                format!(
+                    "年龄校正：{}",
+                    fix_notes
+                        .iter()
+                        .take(8)
+                        .cloned()
+                        .collect::<Vec<_>>()
+                        .join("；")
+                )
+            },
+        );
     }
     if let Err(e) = save(style_root, &a, &cast) {
         return (false, format!("补全档案写盘失败：{e}"));
     }
     progress("人物表：年龄/性别档案已保存", 1.0);
     let msg = format!(
-        "补全年龄/性别：{}",
+        "补全年龄/性别：{}{}{}",
         notes
             .iter()
             .take(16)
+            .cloned()
+            .collect::<Vec<_>>()
+            .join("；"),
+        if fix_notes.is_empty() { "" } else { "；" },
+        fix_notes
+            .iter()
+            .take(8)
             .cloned()
             .collect::<Vec<_>>()
             .join("；")
@@ -722,7 +781,12 @@ pub fn fill_profile_from_card(cast: &Value, card_txt: &str) -> (Vec<String>, Val
         }
         let age = clean_age(fage);
         if s(p, "age").trim().is_empty() && !age.is_empty() {
+            let cues: Vec<String> = str_arr(p, "cues");
             p["age"] = json!(age);
+            p["age_src"] = json!(cast_age_src_of(&age, &cues));
+            if s(p, "age_base").trim().is_empty() {
+                p["age_base"] = json!(age);
+            }
             changed = true;
         }
         let kinds_now = str_arr(p, "kinds");

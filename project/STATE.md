@@ -248,3 +248,4 @@
 | [QCK-237](../quick/QCK-237/spec.md) | v0.1 | ACCEPTED | 弹窗初始位置改为主窗口中心 |
 | [QCK-238](../quick/QCK-238/spec.md) | v0.1 | ACCEPTED | 章节计划已写未写同文件分节拆分 |
 | [QCK-239](../quick/QCK-239/spec.md) | v0.1 | ACCEPTED | 校验默认延续与可变属性时间点规则+精简时间线注入 |
+| [QCK-240](../quick/QCK-240/spec.md) | v0.1 | ACCEPTED | 年龄提取精确值优先与按故事时间推进 |
