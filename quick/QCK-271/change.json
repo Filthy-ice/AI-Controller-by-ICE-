@@ -236,6 +236,50 @@
       "at": "2026-12-20T17:46:20+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-20T18:19:09+00:00",
+      "action": "replan",
+      "detail": "QCK-275 源码变动使 tree_hash 证据过期；业务行为不变，按原检查项刷新证据"
+    },
+    {
+      "at": "2026-12-20T18:19:11+00:00",
+      "action": "seal-plan",
+      "detail": "5a194b9fcfbca44535c011ce5b54ee5673f6fda664d6509405310150a499fe81"
+    },
+    {
+      "at": "2026-12-20T18:19:11+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-20T18:19:14+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T18:19:14+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T18:19:14+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T18:19:16+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

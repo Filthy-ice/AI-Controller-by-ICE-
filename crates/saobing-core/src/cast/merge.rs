@@ -337,160 +337,6 @@ pub fn sanitize_relation_gender(cast: &Value) -> (Vec<String>, Value) {
             ));
         }
     }
-    // 同一对人物之间的多个关系层必须彼此相容：按关系类别（配偶/父母子女/兄弟姐妹/祖孙/其他亲属）
-    // 统一判断排斥关系，不针对单个关系词写特判。
-    let layer_of = |e: &Value| -> &'static str {
-        let rel = s(e, "rel");
-        let ar = s(e, "ar");
-        let br = s(e, "br");
-        let any = |ks: &[&str]| {
-            let r = rel.trim();
-            ks.iter().any(|k| *k == r)
-                || ks.iter().any(|k| ar.trim() == *k)
-                || ks.iter().any(|k| br.trim() == *k)
-        };
-        if any(&["夫妻", "夫妇", "丈夫", "妻子", "老公", "老婆"]) {
-            "spouse"
-        } else if any(&[
-            "父子", "父女", "母子", "母女", "父亲", "母亲", "爸爸", "妈妈", "儿子", "女儿",
-        ]) {
-            "parent_child"
-        } else if any(&[
-            "兄弟",
-            "姐妹",
-            "兄妹",
-            "姐弟",
-            "兄弟姐妹",
-            "哥哥",
-            "姐姐",
-            "弟弟",
-            "妹妹",
-        ]) {
-            "sibling"
-        } else if any(&[
-            "祖孙",
-            "爷爷",
-            "奶奶",
-            "外公",
-            "外婆",
-            "祖父",
-            "祖母",
-            "外祖父",
-            "外祖母",
-            "孙子",
-            "孙女",
-            "外孙",
-            "外孙女",
-        ]) {
-            "grand"
-        } else if any(&[
-            "伯侄",
-            "叔侄",
-            "姑侄",
-            "舅甥",
-            "堂兄弟",
-            "表兄弟",
-            "堂姐妹",
-            "表姐妹",
-            "岳婿",
-            "婆媳",
-            "公媳",
-            "翁婿",
-            "其他亲属",
-            "伯父",
-            "叔父",
-            "姑姑",
-            "舅舅",
-            "姨妈",
-            "侄子",
-            "侄女",
-            "外甥",
-            "儿媳",
-            "女婿",
-            "岳父",
-            "岳母",
-            "公公",
-            "婆婆",
-        ]) {
-            "kin"
-        } else {
-            "other"
-        }
-    };
-    let layers_conflict = |a: &str, b: &str| -> bool {
-        let pair = if a <= b { (a, b) } else { (b, a) };
-        matches!(
-            pair,
-            ("parent_child", "spouse")
-                | ("sibling", "spouse")
-                | ("grand", "spouse")
-                | ("kin", "spouse")
-                | ("parent_child", "sibling")
-                | ("grand", "sibling")
-        )
-    };
-    let mut pairs: HashMap<String, Vec<usize>> = HashMap::new();
-    for (i, e) in out.iter().enumerate() {
-        let a = s(e, "a");
-        let b = s(e, "b");
-        let pair = if a <= b {
-            format!("{a}|{b}")
-        } else {
-            format!("{b}|{a}")
-        };
-        pairs.entry(pair).or_default().push(i);
-    }
-    let mut drop_conflict: HashSet<usize> = HashSet::new();
-    for idxs in pairs.values() {
-        if idxs.len() < 2 {
-            continue;
-        }
-        let mut ordered = idxs.clone();
-        ordered.sort_by_key(|&i| {
-            (
-                str_arr(&out[i], "cues").len(),
-                i64_of(&out[i], "n"),
-                std::cmp::Reverse(i),
-            )
-        });
-        ordered.reverse();
-        let mut kept_by_layer: HashMap<&'static str, usize> = HashMap::new();
-        for i in &ordered {
-            let ly = layer_of(&out[*i]);
-            let mut conflict_with: Option<(usize, &'static str)> = None;
-            for (other_ly, oi) in &kept_by_layer {
-                if layers_conflict(ly, other_ly) {
-                    conflict_with = Some((*oi, *other_ly));
-                    break;
-                }
-            }
-            if let Some((keep_i, _)) = conflict_with {
-                if drop_conflict.insert(*i) {
-                    let e = &out[*i];
-                    let k = &out[keep_i];
-                    notes.push(format!(
-                        "摘掉与 {}-{}-{} 关系层互相排斥的 {}-{}-{}",
-                        s(k, "a"),
-                        s(k, "rel"),
-                        s(k, "b"),
-                        s(e, "a"),
-                        s(e, "rel"),
-                        s(e, "b")
-                    ));
-                }
-            } else {
-                kept_by_layer.entry(ly).or_insert(*i);
-            }
-        }
-    }
-    if !drop_conflict.is_empty() {
-        out = out
-            .into_iter()
-            .enumerate()
-            .filter(|(i, _)| !drop_conflict.contains(i))
-            .map(|(_, e)| e)
-            .collect();
-    }
     if let Some(o) = next.as_object_mut() {
         o.insert("edges".into(), Value::Array(out));
     }
@@ -1054,19 +900,20 @@ mod relation_gender_tests {
     }
 
     #[test]
-    fn sanitizer_drops_mutually_exclusive_relation_layers() {
+    fn sanitizer_keeps_coexisting_relation_layers_for_same_pair() {
         let cast = json!({
-            "people": [person("甲", "男"), person("乙", "女")],
+            "people": [person("人物甲", "男"), person("人物乙", "女")],
             "edges": [
-                {"a": "甲", "ar": "丈夫", "rel": "夫妻", "b": "乙", "br": "妻子", "n": 2, "cues": ["甲娶了乙", "二人成婚"]},
-                {"a": "甲", "ar": "父亲", "rel": "父女", "b": "乙", "br": "女儿", "n": 1, "cues": ["甲看向乙"]}
+                {"a": "人物甲", "ar": "丈夫", "rel": "夫妻", "b": "人物乙", "br": "妻子", "n": 2, "cues": ["人物甲娶了人物乙", "二人成婚"]},
+                {"a": "人物甲", "ar": "父亲", "rel": "父女", "b": "人物乙", "br": "女儿", "n": 1, "cues": ["人物甲看向人物乙"]}
             ]
         });
         let (notes, clean) = sanitize_relation_gender(&cast);
         let es = arr(&clean, "edges");
-        assert_eq!(es.len(), 1);
-        assert_eq!(s(&es[0], "rel"), "夫妻");
-        assert!(notes.iter().any(|x| x.contains("关系层互相排斥")));
+        assert_eq!(es.len(), 2, "有依据的多层关系应全部保留，不按类别摘边");
+        assert!(es.iter().any(|e| s(e, "rel") == "夫妻"));
+        assert!(es.iter().any(|e| s(e, "rel") == "父女"));
+        assert!(notes.is_empty(), "并存层不应产生任何摘边记录：{notes:?}");
     }
 
     #[test]
@@ -1128,6 +975,57 @@ mod relation_gender_tests {
             str_arr(&out["people"][0], "cues")
                 .iter()
                 .any(|x| x.contains("高中生"))
+        );
+    }
+
+    /// QCK-275 措辞守卫：六处提示词都带上并存规则关键句；关系闭包与卡片关系这两处补单提示词
+    /// 不含该关键句，改为断言其含多层并存新口径字面。旧的互斥/单边口径字面在全部相关文件清零。
+    /// 禁字面用拼接构造，避免守卫自身文本命中检查。
+    #[test]
+    fn 关系层并存措辞守卫与旧互斥字面清零() {
+        const KEY: &str = "不得用现实常识、伦理或亲属逻辑去否定原文明写的关系层";
+        let bad_excl = ["互相", "排斥"].concat();
+        let bad_coexist = ["无法", "并存"].concat();
+        let bad_one_per_pair = ["每对", "最多一条"].concat();
+        let bad_single_edge = ["只留一条", "关系边"].concat();
+        let bad_build_one = ["只建一条", "边"].concat();
+        let six: [(&str, &str); 6] = [
+            ("scan_core.rs", include_str!("scan_core.rs")),
+            ("refine.rs", include_str!("refine.rs")),
+            ("update.rs", include_str!("update.rs")),
+            ("relation_audit.rs", include_str!("relation_audit.rs")),
+            ("card_relations.rs", include_str!("card_relations.rs")),
+            ("prompt_graph.rs", include_str!("prompt_graph.rs")),
+        ];
+        for (name, src) in &six {
+            assert!(src.contains(KEY), "{name} 缺并存规则关键短句");
+        }
+        let mut all: Vec<(&str, &str)> = six.to_vec();
+        all.push(("calls.rs", include_str!("calls.rs")));
+        all.push(("merge.rs", include_str!("merge.rs")));
+        for (name, src) in &all {
+            assert!(!src.contains(bad_excl.as_str()), "{name} 残留旧互斥字面");
+            assert!(!src.contains(bad_coexist.as_str()), "{name} 残留旧互斥字面");
+            assert!(
+                !src.contains(bad_one_per_pair.as_str()),
+                "{name} 残留旧单边口径"
+            );
+            assert!(
+                !src.contains(bad_single_edge.as_str()),
+                "{name} 残留旧单边口径"
+            );
+            assert!(
+                !src.contains(bad_build_one.as_str()),
+                "{name} 残留旧单边口径"
+            );
+        }
+        assert!(
+            include_str!("calls.rs").contains("同一对可多层并存"),
+            "calls.rs 缺多层并存新口径"
+        );
+        assert!(
+            include_str!("card_relations.rs").contains("可以有多层关系边"),
+            "card_relations.rs 缺多层并存新口径"
         );
     }
 }

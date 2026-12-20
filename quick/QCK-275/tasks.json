@@ -1,0 +1,66 @@
+{
+  "baseline": {
+    "change": "QCK-275",
+    "version": "v0.1",
+    "spec_hash": "c1b5cb9319eae5417c9631ca2d1ca846b9c926ef117abce7f9edc4895f3444db"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "merge.rs 删关系层互斥机械摘边整段，保留性别/方向/去重/aa 机械守卫",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/merge.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "八处提示词统一多层并存口径与同层去重",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/scan_core.rs",
+        "crates/saobing-core/src/cast/refine.rs",
+        "crates/saobing-core/src/cast/update.rs",
+        "crates/saobing-core/src/cast/relation_audit.rs",
+        "crates/saobing-core/src/cast/card_relations.rs",
+        "crates/saobing-core/src/cast/prompt_graph.rs",
+        "crates/saobing-core/src/cast/calls.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "互斥摘边测试改并存断言＋措辞守卫测试",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/merge.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "豁免字面确认不改＋fmt/build/test 回归收尾",
+      "requirements": [
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n13.rs",
+        "crates/saobing-core/src/novel/n14/draft.rs",
+        "crates/saobing-core/src/cast/merge.rs"
+      ]
+    }
+  ]
+}
