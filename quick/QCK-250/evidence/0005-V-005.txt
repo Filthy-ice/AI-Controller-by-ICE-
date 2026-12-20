@@ -1,0 +1,23 @@
+{
+  "novel_job_status": {
+    "busy": false,
+    "kind": ""
+  },
+  "delete_residue": {
+    "ok": true,
+    "cache_count": 0,
+    "cache_bytes": 0,
+    "cache_unknown": 31,
+    "cast_has_table": true,
+    "cast_people": 12,
+    "cast_edges": 33,
+    "trash": 0,
+    "cast_trash": 0
+  },
+  "import_cache_info": {
+    "ok": true,
+    "total": 33,
+    "total_bytes": 125924,
+    "unknown": 31
+  }
+}

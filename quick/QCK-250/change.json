@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "id": "QCK-250",
+  "title": "彻底删除这本书时清净工坊侧全部残留",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-20T11:04:33+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-20T11:06:44+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-20T11:06:44+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-20T11:06:46+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "311bd2c85ef21315f0359258ae29c77209156a69dad91caab6b510338306506f",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "用户会话确认：确认，按 QCK-250 这个改法改",
+        "at": "2026-12-20T11:06:46+00:00",
+        "snapshot": "approvals/v0.1-311bd2c85ef21315f0359258ae29c77209156a69dad91caab6b510338306506f.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-20T11:06:46+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-250",
+        "version": "v0.1",
+        "spec_hash": "311bd2c85ef21315f0359258ae29c77209156a69dad91caab6b510338306506f"
+      }
+    },
+    {
+      "at": "2026-12-20T11:06:55+00:00",
+      "action": "seal-plan",
+      "detail": "b356c01bee029a5e5a5f0ddeaef9c5a81df156fef2c1cc6ae6451844220246e8"
+    },
+    {
+      "at": "2026-12-20T11:06:55+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-20T11:09:38+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-20T11:09:38+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-20T11:09:38+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-20T11:09:38+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-20T11:09:38+00:00",
+      "action": "task-done",
+      "detail": "T-005"
+    },
+    {
+      "at": "2026-12-20T11:09:38+00:00",
+      "action": "task-done",
+      "detail": "T-006"
+    },
+    {
+      "at": "2026-12-20T11:09:38+00:00",
+      "action": "task-done",
+      "detail": "T-007"
+    },
+    {
+      "at": "2026-12-20T11:09:45+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T11:09:49+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T11:09:58+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T11:10:01+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T11:10:46+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T11:10:54+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-20T11:11:00+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-20T11:11:00+00:00",
+        "by": "user",
+        "reference": "用户会话确认：确认，按 QCK-250 这个改法改（交付后真机只做了只读冒烟，未对任何真实书执行删除）",
+        "baseline": {
+          "change": "QCK-250",
+          "version": "v0.1",
+          "spec_hash": "311bd2c85ef21315f0359258ae29c77209156a69dad91caab6b510338306506f"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "311bd2c85ef21315f0359258ae29c77209156a69dad91caab6b510338306506f",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "用户会话确认：确认，按 QCK-250 这个改法改",
+    "at": "2026-12-20T11:06:46+00:00",
+    "snapshot": "approvals/v0.1-311bd2c85ef21315f0359258ae29c77209156a69dad91caab6b510338306506f.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "b356c01bee029a5e5a5f0ddeaef9c5a81df156fef2c1cc6ae6451844220246e8",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-20T11:11:00+00:00",
+    "by": "user",
+    "reference": "用户会话确认：确认，按 QCK-250 这个改法改（交付后真机只做了只读冒烟，未对任何真实书执行删除）",
+    "baseline": {
+      "change": "QCK-250",
+      "version": "v0.1",
+      "spec_hash": "311bd2c85ef21315f0359258ae29c77209156a69dad91caab6b510338306506f"
+    }
+  }
+}

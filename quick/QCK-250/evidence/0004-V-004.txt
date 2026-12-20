@@ -1,0 +1,36 @@
+PASS  C1 soft 分支逐字未改  [soft_len new=567 old=567]
+PASS  C2 soft 分支不清未知缓存/不删人物表备份
+PASS  C3 hard 分支调 purge_book_total 与 cleanup_cast_trash
+PASS  C4 hard 分支不再用旧归属口径清缓存
+PASS  C5 cast_trash_matches 存在
+PASS  C6 用 Path::starts_with 而非字符串前缀
+PASS  C7 只认人物表.前缀的目录
+PASS  C8 无法归属一律跳过且不删  [continue=4 return_out=2]
+PASS  C9 只取原位置行且不外泄说明正文
+PASS  C10 cleanup_cast_trash 只以小说根为判据
+PASS  C10 novel_cast_trash_count 只以小说根为判据
+PASS  C11 判据前缀是 novel_root.join(name)
+PASS  C12 novel_delete 之外无按书名删文笔库的调用
+PASS  C13 purge_for_in 函数体与基线一致
+PASS  C13 clear_unknown_in 函数体与基线一致
+PASS  C13 import_cache_purge_for 函数体与基线一致
+PASS  C13 clear_in 函数体与基线一致
+PASS  C13 clear_all_in 函数体与基线一致
+PASS  C13 unknown_in 函数体与基线一致
+PASS  C13 import_cache_unknown 函数体与基线一致
+PASS  C14 空归属兜底直接返回四个 0
+PASS  C15 兜底先于清未知执行
+PASS  C16 公共入口用真实 cache_root
+PASS  C17 delete_residue 增报 cast_trash
+PASS  C18 delete_residue 仍只读且无正文
+PASS  C19 app.js 勾选框数量未变  [now=9]
+PASS  C20 dlg_hard 结构未变
+PASS  C21 confirmDeleteBox 定义未改
+PASS  C22 app.js 只改了 residue 文案行  [changed_lines=2]
+PASS  C23 前端补上未知缓存与人物表备份两项
+PASS  C24 改动文件只含预期四个
+PASS  C25 新增测试函数 ≥5  [delta=5]
+PASS  C26 新增代码不含真实书名/真实书路径
+PASS  C27 无 TODO/TBD 占位
+SUMMARY 34/34 passed
+
