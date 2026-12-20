@@ -1,0 +1,133 @@
+{
+  "events": [
+    {
+      "at": "2026-12-20T12:21:14+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "22ba5329178dd391647a2198e57b62d0580c8566",
+        "tree_hash": "8f1f2c3fdca95ba5e674b1d0c0331f8c8d6513ee0eec28de696fca6621440368",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-252",
+        "version": "v0.1",
+        "spec_hash": "59c0403332e32ee4de070761f317ee48996e8f3c8693446da534af45145bef84"
+      },
+      "plan_hash": "d1be2b18710cfd5a52b8f551834e1ffb53e32599ed3ff09dc7ce97e1c166e232",
+      "result": "passed",
+      "summary": "argv=[\"python3\", \"quick/QCK-252/verify/qck252-assert.py\"] exit=0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "6840bad2b299b26f367f1ebe869bd1348f8be9def693f0183f6e719dfa7b8d63"
+    },
+    {
+      "at": "2026-12-20T12:21:17+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "22ba5329178dd391647a2198e57b62d0580c8566",
+        "tree_hash": "8f1f2c3fdca95ba5e674b1d0c0331f8c8d6513ee0eec28de696fca6621440368",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-252",
+        "version": "v0.1",
+        "spec_hash": "59c0403332e32ee4de070761f317ee48996e8f3c8693446da534af45145bef84"
+      },
+      "plan_hash": "d1be2b18710cfd5a52b8f551834e1ffb53e32599ed3ff09dc7ce97e1c166e232",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"fmt\", \"--all\", \"--\", \"--check\"] exit=0",
+      "artifact": "evidence/0002-V-004.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-20T12:21:22+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "22ba5329178dd391647a2198e57b62d0580c8566",
+        "tree_hash": "8f1f2c3fdca95ba5e674b1d0c0331f8c8d6513ee0eec28de696fca6621440368",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-252",
+        "version": "v0.1",
+        "spec_hash": "59c0403332e32ee4de070761f317ee48996e8f3c8693446da534af45145bef84"
+      },
+      "plan_hash": "d1be2b18710cfd5a52b8f551834e1ffb53e32599ed3ff09dc7ce97e1c166e232",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0003-V-002.txt",
+      "artifact_hash": "792f3bfb2815d0cd0cfbd596da17288b9dbeedeba2c07def62fdb337cc54f509"
+    },
+    {
+      "at": "2026-12-20T12:21:24+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "22ba5329178dd391647a2198e57b62d0580c8566",
+        "tree_hash": "8f1f2c3fdca95ba5e674b1d0c0331f8c8d6513ee0eec28de696fca6621440368",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-252",
+        "version": "v0.1",
+        "spec_hash": "59c0403332e32ee4de070761f317ee48996e8f3c8693446da534af45145bef84"
+      },
+      "plan_hash": "d1be2b18710cfd5a52b8f551834e1ffb53e32599ed3ff09dc7ce97e1c166e232",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"build\", \"-p\", \"saobing-app\"] exit=0",
+      "artifact": "evidence/0004-V-003.txt",
+      "artifact_hash": "67d05b0de94342f6bcdaa9e2d581924c7d12e154a93bf5cd9068b1cdaddff858"
+    },
+    {
+      "at": "2026-12-20T12:21:30+00:00",
+      "verification": "V-005",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "22ba5329178dd391647a2198e57b62d0580c8566",
+        "tree_hash": "8f1f2c3fdca95ba5e674b1d0c0331f8c8d6513ee0eec28de696fca6621440368",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "QCK-252",
+        "version": "v0.1",
+        "spec_hash": "59c0403332e32ee4de070761f317ee48996e8f3c8693446da534af45145bef84"
+      },
+      "plan_hash": "d1be2b18710cfd5a52b8f551834e1ffb53e32599ed3ff09dc7ce97e1c166e232",
+      "result": "passed",
+      "summary": "静态断言 A5/A6 通过：.cast-state-row > #cast-table-tools margin-top:0 覆盖规则存在；git diff 除 SDD 记录外仅命中 index.html 与 style.css（见 0005-V-005.txt 完整 diff）",
+      "artifact": "evidence/0005-V-005.txt",
+      "artifact_hash": "3eec6e8060f18623fbdd17d73b0e96016a56c8040944c8a8c40170d461201be0"
+    }
+  ]
+}

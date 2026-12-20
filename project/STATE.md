@@ -259,3 +259,4 @@
 | [QCK-248](../quick/QCK-248/spec.md) | v0.1 | ACCEPTED | 小说工坊人物表独立存储，与文笔库彻底分开 |
 | [QCK-249](../quick/QCK-249/spec.md) | v0.1 | ACCEPTED | 文笔库提取前自建自己那份人物表 |
 | [QCK-250](../quick/QCK-250/spec.md) | v0.1 | ACCEPTED | 彻底删除这本书时清净工坊侧全部残留 |
+| [QCK-252](../quick/QCK-252/spec.md) | v0.1 | ACCEPTED | 人物表状态行与两颗工具按钮并排加竖分隔线 |

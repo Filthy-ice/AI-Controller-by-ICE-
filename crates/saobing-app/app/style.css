@@ -611,8 +611,11 @@ select option:checked { background: rgba(34, 211, 238, 0.22); color: #eaf9ff; }
 /* 模型行操作/输入改为与全局同款 28px 小号 */
 #models .row-ctx, #models .row-port { height: 28px; }
 #models .row-ops .ibtn-sm { width: 28px; height: 28px; }
-/* 人物表状态行间距 */
-#cast-state { margin: 2px 0 6px; }
+/* 人物表状态行：状态文字与两颗工具按钮同排，中间竖线分隔 */
+.cast-state-row { display: flex; align-items: center; gap: 8px; margin: 2px 0 6px; min-width: 0; }
+.cast-state-row > #cast-state { margin: 0; min-width: 0; flex: 1 1 auto; }
+.cast-state-row > .tb-sep { flex: none; height: 16px; }
+.cast-state-row > #cast-table-tools { margin-top: 0; flex: none; }
 /* 向导在最小窗口高度下不裁切 */
 #page-wizard .table-wrap { max-height: 16vh; }
 #wiz-out { max-height: 10vh; }

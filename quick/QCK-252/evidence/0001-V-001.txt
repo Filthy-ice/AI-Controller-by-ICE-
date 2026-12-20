@@ -1,0 +1,8 @@
+[PASS] A1 index.html 含 class="cast-state-row"
+[PASS] A2 #cast-state 内部无 <button
+[PASS] A3 tools 容器直接子按钮=2 且顺序/class 不变
+[PASS] A4 分隔线复用 .tb-sep
+[PASS] A5 style.css 含 .cast-state-row > #cast-table-tools { margin-top: 0
+[PASS] A6 改动仅限 index.html/style.css（SDD 记录除外）
+RESULT: 6/6 通过
+
