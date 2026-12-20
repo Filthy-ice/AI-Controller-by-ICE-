@@ -582,7 +582,12 @@ pub fn _audit_prompt(items: &[Value], text: &str, kin: Option<&[(String, usize)]
     out.push_str(
         "先看这一条是「要写出来的事」还是「约束」：\n\
 · 前面标了【约束】的条目一律按约束判：只核正文有没有违反，正文没写到相关情节不算没写，判「没违反」。\n\
-· 标了【约束·旧章历史】的条目是前面章节已经发生的时间线/物品记录，不是本章要重写的场景、也不是要求本章沿用旧章的时间地点：本章推进到新的时间、地点、场景一律不算违反；只有本章把时间倒回更早、把已经发生过的旧事重复写一遍、物品/事实凭空恢复或与旧事实矛盾才判「违反了」。不要因为条目里写的是旧章而本章是新章就判违反，也不要要求正文重写或照搬旧章场景。\n\
+· 标了【约束·旧章历史】的条目是前面章节已经发生的时间线/物品记录，不是本章要重写的场景、也不是要求本章沿用旧章的时间地点：本章推进到新的时间、地点、场景一律不算违反；只有本章把时间倒回更早、把已经发生过的旧事重复写一遍、物品/事实凭空恢复或与旧事实矛盾才判「违反了」。不要因为条目里写的是旧章而本章是新章就判违反，也不要要求正文重写或照搬旧章场景；\
+",
+    );
+    out.push_str(CONTINUITY_OLD_HISTORY_EXEMPT);
+    out.push_str(
+        "。\n\
 · 约束＝「不许/不能/不要/不知道/对外遮掩/保持/已…不能再/标注为…」这类，\
 它管的是别写错，**不是要求正文出现这句话**。\n  约束：正文没有违反它 → 判「没违反」；违反了 → 判「违反了」，\
 在「差在哪」里说违反在哪、并抄出违反的原句。\
@@ -949,13 +954,8 @@ why/quote 留空。**第一个字符就得是 {**，不要写分析过程、也�
     }
 }
 
-/// 旧版 `novel_plan_fact_check`：写前事实核对（计划跟状态卡对不对得上）→ (有无冲突, 一句为什么)。
-pub fn novel_plan_fact_check(plan_text: &str, state_text: &str) -> (bool, String) {
-    let null = Value::Null;
-
-    if plan_text.trim().is_empty() || state_text.trim().is_empty() || cur_port() == 0 {
-        return (false, String::new());
-    }
+/// QCK-239：写前计划核对提示词（纯函数，便于离线断言规则片段）。
+pub fn plan_fact_check_prompt(plan_text: &str, state_text: &str) -> String {
     let mut q = String::new();
     q.push_str(
         "下面是这一章的计划/任务单和人物当前状态卡。只核对**事实一致性**：\n\
@@ -963,7 +963,13 @@ pub fn novel_plan_fact_check(plan_text: &str, state_text: &str) -> (bool, String
 会不会把已结束/不可逆的事当成没发生；会不会写错数量/人数；称呼会不会安错人。\n\
 **场景/位置/姿势/时间的变化是正常叙事推进，不算矛盾**：角色从一处到另一处、\
 从一个姿势换到另一个姿势、时间往后走，都不能报冲突；\
-只有状态卡明确标成不可逆/不可变的事实、写定的数量、已写定的身份/称呼关系被打破，才报。\n\
+只有状态卡明确标成不可逆/不可变的事实、写定的数量、已写定的身份/称呼关系被打破，才报。\n",
+    );
+    q.push_str(CONTINUITY_RULES);
+    q.push_str(
+        "计划里让人物的可变属性（如穿着、携带/持有物、位置、情绪、身体状况等）换个状态、\
+或沿用没有改变交代的持续状态，都不算冲突；只有计划与状态卡的最新明确记录、\
+与[不可逆]/[作者确认]口径打架才报。\n\
 拿不准就按没有冲突处理。\n\
 只输出 JSON：{\"bad\":true/false,\"why\":\"一句话\",\"plan_item\":\"冲突的计划原文\"}；\
 没有冲突就 bad=false，why/plan_item 留空。不要评价文笔，不要输出别的字。\n\n\
@@ -973,6 +979,17 @@ pub fn novel_plan_fact_check(plan_text: &str, state_text: &str) -> (bool, String
     q.push_str("\n\n【这一章计划/任务单】\n");
     q.push_str(plan_text);
     q.push('\n');
+    q
+}
+
+/// 旧版 `novel_plan_fact_check`：写前事实核对（计划跟状态卡对不对得上）→ (有无冲突, 一句为什么)。
+pub fn novel_plan_fact_check(plan_text: &str, state_text: &str) -> (bool, String) {
+    let null = Value::Null;
+
+    if plan_text.trim().is_empty() || state_text.trim().is_empty() || cur_port() == 0 {
+        return (false, String::new());
+    }
+    let q = plan_fact_check_prompt(plan_text, state_text);
     let Ok(r) = chat_auto(&q, SYS_PROMPT, 1024, 0.1) else {
         return (false, String::new());
     };
@@ -1351,26 +1368,21 @@ pub fn novel_fix_sex_slip(text: &str, sex_of: Option<&Vec<(String, String)>>) ->
     (paras.join("\n\n"), say)
 }
 
-/// 旧版 `novel_fact_audit`：整章正文和整张人物状态卡一起交给模型查事实一致性 →
-/// (非重复事实矛盾逐条, 重复问题逐条)，每条是 `{"why":…,"quote":…}`。
-/// 模型报几处就返回几条，不再合并成一个字符串——问答弹窗要按条拆开。
-/// 重复类问题由模型分类进「重复」数组，不进问答，交给整章重写自动消除。
-/// 失败／没跑（正文空、状态卡空、没起服务）返回两个空数组。
-pub fn novel_fact_audit(
+/// QCK-239：事实复核提示词（纯函数：规则片段可离线断言，也便于注入精简时间线）。
+pub fn fact_audit_prompt(
     body: &str,
     state_text: &str,
     author_answers: &str,
     prev_text: &str,
-) -> (Vec<Value>, Vec<Value>) {
-    if body.trim().is_empty() || state_text.trim().is_empty() || cur_port() == 0 {
-        return (Vec::new(), Vec::new());
-    }
+    tl_text: &str,
+) -> String {
     let mut q = String::new();
     q.push_str(
         "下面是本章正文和人物当前状态卡。只核对**事实一致性**：\n\
 1. 状态卡里已经写定的事实，本章有没有倒退、重复或重新发生；\n\
 2. 状态卡里标了已结束/不可逆的事，本章有没有当成没发生或重新发生；\n\
-3. 状态卡里写明的数量/人数/个数、物品件数、佩戴/携带/持有状态，本章有没有写错（单数写成多个、多出人来、物品件数或状态无交代改变）；\n\
+3. 状态卡里写明的数量/人数/个数、物品件数，本章有没有写错（单数写成多个、多出人来、件数对不上）；\
+佩戴/携带/持有状态按下面的连续性统一口径判，不按「无交代改变」一律算错；\n\
 4. 称呼有没有安到错误的人身上；\n\
 5. 年龄和故事内时间推进有没有和状态卡矛盾（跨月/跨年后还按旧年龄写）；\n\
 6. 本章内部有没有把同一件事/同一条信息写了两遍（换了说法又发生/又交代一次）。\
@@ -1387,9 +1399,15 @@ pub fn novel_fact_audit(
 12-12 真撞上：两个不同的女人同一天各生一个孩子，正文却管这两个婴儿叫\
 「双胞胎」——双胞胎是同一次生育，两个产妇就是两次生育，不能叫双胞胎。\
 这类违反现实常理的一律报出来。\n\
-9. 跨章连续性：上一章已经明确写出的物品数量、佩戴/携带/持有状态、外观、身体状态、人物处境等事实，本章没有交代变化就写成不同数量或状态，也算矛盾。\n\
-场景/位置/姿势/时间的变化是正常叙事推进，不算矛盾；\
-角色从一处到另一处、换姿势、时间往后走都不能报冲突。\n\
+9. 跨章连续性：上一章已经明确写出的数量/件数、人物处境等事实，本章写错才算矛盾；\
+上一章写明的外观、佩戴/携带/持有状态、身体状态这类属于可变属性或持续状态，\
+按下面的连续性统一口径判，不要按「没交代变化就算矛盾」一律报。\n",
+    );
+    q.push_str(CONTINUITY_RULES);
+    q.push_str(
+        "\n场景/位置/姿势/时间的变化是正常叙事推进，不算矛盾；\
+角色从一处到另一处、换姿势、时间往后走都不能报冲突；\
+可变属性跨章/跨天自然变化、以及持续状态没有改变交代时按原状态延续，都不能报冲突。\n\
 不评价文笔、节奏和审美；拿不准按没有矛盾处理。\n\
 **把问题分成两类**：同一件事/同一条信息/同一句对白在本章写了两遍（换了说法又发生/又交代一次），\
 或状态卡已写定的事本章又重复发生——这类放「重复」；其余事实矛盾放「矛盾」。\n\
@@ -1401,14 +1419,19 @@ pub fn novel_fact_audit(
 它就报了个最显眼的，同一章里「十点五十一分」之后又写「上午十点四十七分」、\
 同一个婴儿先写六斤二两后写三斤二两，另一处它一个字没提。\n\
 **反过来，不是矛盾的不要列**：换位置、换姿势、时间往后走、场景换了一个，\
-那都是正常叙事推进；「此处无重复问题」「不需要改」这类说明也不要占一条。\n\
+那都是正常叙事推进；可变属性按时间点换了新状态、没有改变交代的持续状态沿用下来，\
+那也不是矛盾；「此处无重复问题」「不需要改」这类说明也不要占一条。\n\
 第一个字符就得是 {：不要写分析过程，也不要在 JSON 后面补充说明。\n\n\
 【人物状态卡】\n",
     );
     q.push_str(state_text);
     if !prev_text.trim().is_empty() {
-        q.push_str("\n\n【上一章结尾（用于核对跨章连续性；已写明的物品数量/佩戴/持有状态/外观/处境不能无交代改变）】\n");
+        q.push_str("\n\n【上一章结尾（用于核对跨章连续性；已写明的数量/件数不能写错；外观/佩戴/持有/身体状态按上面的连续性统一口径判：可变属性跨章变化属正常，持续状态默认延续，有明确改变记录时以最新为准）】\n");
         q.push_str(prev_text.trim());
+    }
+    if !tl_text.trim().is_empty() {
+        q.push_str("\n\n");
+        q.push_str(tl_text.trim());
     }
     if !author_answers.trim().is_empty() {
         q.push_str("\n\n【作者已确认的口径（比状态卡/旧计划优先；正文与这些口径冲突才算矛盾，不能拿旧状态卡把它们反过来判错）】\n");
@@ -1417,6 +1440,26 @@ pub fn novel_fact_audit(
     q.push_str("\n\n【本章正文】\n");
     q.push_str(body);
     q.push('\n');
+    q
+}
+
+/// 旧版 `novel_fact_audit`：整章正文和整张人物状态卡一起交给模型查事实一致性 →
+/// (非重复事实矛盾逐条, 重复问题逐条)，每条是 `{"why":…,"quote":…}`。
+/// 模型报几处就返回几条，不再合并成一个字符串——问答弹窗要按条拆开。
+/// 重复类问题由模型分类进「重复」数组，不进问答，交给整章重写自动消除。
+/// QCK-239：`tl_text` 是精简时间线块（空则不注入）。
+/// 失败／没跑（正文空、状态卡空、没起服务）返回两个空数组。
+pub fn novel_fact_audit(
+    body: &str,
+    state_text: &str,
+    author_answers: &str,
+    prev_text: &str,
+    tl_text: &str,
+) -> (Vec<Value>, Vec<Value>) {
+    if body.trim().is_empty() || state_text.trim().is_empty() || cur_port() == 0 {
+        return (Vec::new(), Vec::new());
+    }
+    let q = fact_audit_prompt(body, state_text, author_answers, prev_text, tl_text);
     let Ok(r) = chat_auto(&q, SYS_PROMPT, 2048, 0.1) else {
         return (Vec::new(), Vec::new());
     };
@@ -1631,5 +1674,56 @@ mod old_history_audit_tests {
         assert!(p.contains("【约束·旧章历史】"));
         assert!(p.contains("不是本章要重写的场景"));
         assert!(p.contains("不要因为条目里写的是旧章而本章是新章就判违反"));
+        // QCK-239：旧章历史条目也豁免人物可变属性的跨章/跨天自然变化
+        assert!(p.contains(CONTINUITY_OLD_HISTORY_EXEMPT));
+    }
+}
+
+#[cfg(test)]
+mod continuity_rules_tests {
+    use super::*;
+
+    const TL: &str = "【时间线（精简；按时间点判断可变属性，持续状态无改变交代默认延续）】\n\
+当前故事时间：第1年 第3天（第3天）夜里\n节点（按时间顺序）：\n- 剧情要点A（第3天）";
+
+    /// 四处校验共用的统一口径必须包含这四条，且不带任何具体书名/人物/物品例子。
+    #[test]
+    fn 统一口径四条齐全() {
+        assert!(CONTINUITY_RULES.contains("带「（第N章）」标注的条目按截至该章理解"));
+        assert!(CONTINUITY_RULES.contains("持续/恒定状态"));
+        assert!(CONTINUITY_RULES.contains("默认延续到本章"));
+        assert!(CONTINUITY_RULES.contains("以最新明确状态为准"));
+        assert!(CONTINUITY_RULES.contains("数量/件数写错"));
+        assert!(CONTINUITY_RULES_SHORT.contains("默认延续"));
+        assert!(CONTINUITY_RULES_SHORT.contains("可变属性"));
+    }
+
+    #[test]
+    fn 事实复核提示词含统一口径并可注入精简时间线() {
+        let state = "## 人物甲\n- 身份：甲职\n- 状态：[进行中] 剧情要点A（第3章）\n";
+        let p = fact_audit_prompt("剧情要点A 正文", state, "", "上一章结尾", TL);
+        assert!(p.contains(CONTINUITY_RULES));
+        assert!(p.contains(
+            "可变属性跨章/跨天自然变化、以及持续状态没有改变交代时按原状态延续，都不能报冲突"
+        ));
+        assert!(p.contains("【时间线（精简"));
+        // 旧的「一律算矛盾」写法不再出现
+        assert!(!p.contains("已写明的物品数量/佩戴/持有状态/外观/处境不能无交代改变"));
+        assert!(!p.contains("本章没有交代变化就写成不同数量或状态，也算矛盾"));
+        // 数量/不可逆/作者确认的硬校验保留
+        assert!(p.contains("本章有没有写错（单数写成多个、多出人来、件数对不上）"));
+        assert!(p.contains("[不可逆]/[作者确认]口径"));
+        // 时间线为空就不注入这一节
+        let p2 = fact_audit_prompt("剧情要点A 正文", state, "", "", "");
+        assert!(!p2.contains("【时间线（精简"));
+        assert!(!p2.contains("【上一章结尾"));
+    }
+
+    #[test]
+    fn 写前计划核对提示词含统一口径() {
+        let p = plan_fact_check_prompt("第4章计划：剧情要点A", "## 人物甲\n- 身份：甲职\n");
+        assert!(p.contains(CONTINUITY_RULES));
+        assert!(p.contains("只有计划与状态卡的最新明确记录"));
+        assert!(p.contains("只有状态卡明确标成不可逆/不可变的事实"));
     }
 }

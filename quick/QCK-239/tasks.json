@@ -1,0 +1,32 @@
+{
+  "baseline": {
+    "change": "QCK-239",
+    "version": "v0.1",
+    "spec_hash": "a65b05fbcb619b40911fea72cca70a4872312f33054e6fae7b2b1c09dd3778b3"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "四处校验注入统一连续性口径+草稿校验/事实复核精简时间线注入+状态卡可变属性整行替换",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/common.rs",
+        "crates/saobing-core/src/novel/n15.rs",
+        "crates/saobing-core/src/novel/n14/draft.rs",
+        "crates/saobing-core/src/novel/n14.rs",
+        "crates/saobing-core/src/novel/n16/novel_req_hard.rs",
+        "crates/saobing-core/src/novel/n21.rs",
+        "crates/saobing-core/src/novel/n18/memory_ckpt.rs",
+        "crates/saobing-core/src/novel/n18/cast_merge.rs",
+        "crates/saobing-core/src/novel/n18/plot_fact_merge.rs"
+      ]
+    }
+  ]
+}

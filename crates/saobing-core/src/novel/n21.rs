@@ -320,6 +320,101 @@ pub fn timeline_block(name: &str, _n: i64) -> String {
     )
 }
 
+/// QCK-239 校验注入窗口：当前故事日及最近这几个故事日。
+const TIMELINE_AUDIT_DAYS: i64 = 3;
+/// QCK-239 校验注入窗口：最多这么多条节点。
+const TIMELINE_AUDIT_NODES: usize = 12;
+/// QCK-239 校验注入块总字数上限（含标题行；超出从最早节点往后截）。
+pub const TIMELINE_AUDIT_CHARS: usize = 800;
+
+/// QCK-239：草稿校验/事实复核注入的精简时间线块（不全灌，去掉写章长规则）。
+pub fn timeline_audit_block(name: &str, _n: i64) -> String {
+    timeline_audit_block_of(&timeline_load(name))
+}
+
+/// 纯函数版：吃已加载的时间线 JSON，只按故事日和条数做机械裁剪，不做语义判断。
+/// events 为空返回空串（调用方据此决定要不要注入这一节）。
+pub fn timeline_audit_block_of(tl: &Value) -> String {
+    let events = tl["events"].as_array().cloned().unwrap_or_default();
+    if events.is_empty() {
+        return String::new();
+    }
+    let cur = &tl["current"];
+    let cur_day = cur["day"].as_i64().unwrap_or_else(|| {
+        events
+            .iter()
+            .filter_map(|e| e["day"].as_i64())
+            .max()
+            .unwrap_or(1)
+    });
+    // 窗口一：当前故事日及最近 TIMELINE_AUDIT_DAYS 天；窗口二：最近 TIMELINE_AUDIT_NODES 条。
+    let win: Vec<&Value> = events
+        .iter()
+        .filter(|e| e["day"].as_i64().unwrap_or(cur_day) >= cur_day - (TIMELINE_AUDIT_DAYS - 1))
+        .collect();
+    let mut recent: Vec<&Value> = events.iter().collect();
+    if recent.len() > TIMELINE_AUDIT_NODES {
+        let start = recent.len() - TIMELINE_AUDIT_NODES;
+        recent = recent.split_off(start);
+    }
+    let mut picked: Vec<&Value> = if win.is_empty() {
+        recent
+    } else if win.len() <= recent.len() {
+        win
+    } else {
+        recent
+    };
+    if picked.is_empty() {
+        return String::new();
+    }
+    let head = format!(
+        "【时间线（精简；按时间点判断可变属性，持续状态无改变交代默认延续）】\n\
+当前故事时间：{}（第{}天）{}{}\n\
+节点（按时间顺序）：\n",
+        story_day_label(cur_day),
+        cur_day,
+        {
+            let t = cur["time"].as_str().unwrap_or("");
+            if t.is_empty() {
+                String::new()
+            } else {
+                format!(" {}", t)
+            }
+        },
+        {
+            let p = cur["place"].as_str().unwrap_or("");
+            if p.is_empty() {
+                String::new()
+            } else {
+                format!("｜{}", p)
+            }
+        }
+    );
+    // 超预算时先丢最早的「没记状态变化」的节点，再丢最早的节点；至少留最后一条。
+    let has_sc = |e: &Value| !clean_list(e.get("state_changes")).is_empty();
+    let body_limit = TIMELINE_AUDIT_CHARS.saturating_sub(head.chars().count());
+    while picked.len() > 1 {
+        let used = picked
+            .iter()
+            .map(|e| ev_line(e).chars().count() + 1)
+            .sum::<usize>()
+            .saturating_sub(1);
+        if used <= body_limit {
+            break;
+        }
+        let drop = picked.iter().position(|e| !has_sc(e)).unwrap_or(0);
+        picked.remove(drop);
+    }
+    let lines = picked
+        .iter()
+        .map(|e| ev_line(e))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let block = format!("{}{}\n", head, lines);
+    // 单条节点就超上限时按字数硬截，保证整块 ≤TIMELINE_AUDIT_CHARS。
+    tchars_local(&block, TIMELINE_AUDIT_CHARS)
+}
+
 fn parse_day(s: &str) -> Option<i64> {
     let t = s.trim();
     if let Ok(re) = Regex::new(r"第\s*(-?\d+)\s*天") {
@@ -2224,5 +2319,106 @@ mod timeline_tests {
             json!({"events": [json!({"day":4,"time":"傍晚","chapter":12,"event":"前事"}), nodes[0].clone()], "current":{"day":4,"time":"傍晚","place":"家"}}),
         );
         assert_eq!(tl["current"]["day"], 4);
+    }
+}
+
+#[cfg(test)]
+mod timeline_audit_tests {
+    use super::*;
+
+    fn node(day: i64, ch: i64, event: &str, sc: bool) -> Value {
+        json!({
+            "day": day,
+            "time": "白天",
+            "chapter": ch,
+            "scene": 1,
+            "place": "地点甲",
+            "who": ["人物甲"],
+            "event": event,
+            "state_changes": if sc {
+                json!(["人物甲：平静→紧张"])
+            } else {
+                json!([])
+            }
+        })
+    }
+
+    fn tl_of(events: Vec<Value>, cur_day: i64) -> Value {
+        json!({
+            "events": events,
+            "current": {"day": cur_day, "time": "夜里", "place": "地点乙"}
+        })
+    }
+
+    #[test]
+    fn 空时间线返空串() {
+        assert_eq!(
+            timeline_audit_block_of(&json!({"events": [], "current": {}})),
+            ""
+        );
+        assert_eq!(timeline_audit_block_of(&json!({})), "");
+    }
+
+    #[test]
+    fn 精简时间线只取当前天及最近两天() {
+        let events: Vec<Value> = (1..=10).map(|d| node(d, d, "剧情要点A", true)).collect();
+        let b = timeline_audit_block_of(&tl_of(events.clone(), 10));
+        assert!(b.starts_with("【时间线（精简"));
+        assert!(b.contains("当前故事时间：第1年 第10天（第10天） 夜里｜地点乙"));
+        assert!(b.contains("（第10天）"));
+        assert!(b.contains("（第8天）"));
+        assert!(!b.contains("（第7天）"));
+        assert!(!b.contains("（第1天）"));
+        assert!(b.chars().count() <= TIMELINE_AUDIT_CHARS);
+        // 只留一句规则，写章那套长规则不灌进校验
+        assert!(!b.contains("唯一时间真源"));
+        assert!(!b.contains("下一章默认从当前故事时间往后推进"));
+    }
+
+    #[test]
+    fn 同一天多条时按条数上限取最近() {
+        let events: Vec<Value> = (1..=20)
+            .map(|i| node(5, i, &format!("剧情要点{}", i), true))
+            .collect();
+        let b = timeline_audit_block_of(&tl_of(events, 5));
+        let lines = b.lines().filter(|x| x.starts_with("- ")).count();
+        assert!(lines <= TIMELINE_AUDIT_NODES);
+        assert!(b.contains("剧情要点20"));
+        assert!(!b.contains("剧情要点8"));
+        assert!(b.chars().count() <= TIMELINE_AUDIT_CHARS);
+    }
+
+    #[test]
+    fn 超上限先丢最早的无状态变化节点() {
+        let big = "剧".repeat(300);
+        let mixed = tl_of(
+            vec![
+                node(1, 1, &big, false),
+                node(2, 2, &big, true),
+                node(3, 3, &big, true),
+            ],
+            3,
+        );
+        let b = timeline_audit_block_of(&mixed);
+        assert!(b.chars().count() <= TIMELINE_AUDIT_CHARS);
+        assert!(!b.contains("（第1天）"));
+        assert!(b.contains("（第2天）"));
+        assert!(b.contains("（第3天）"));
+        // 都有状态变化时照样从最早的开始丢，且至少留一条
+        let all_sc = tl_of(
+            vec![
+                node(1, 1, &big, true),
+                node(2, 2, &big, true),
+                node(3, 3, &big, true),
+            ],
+            3,
+        );
+        let b2 = timeline_audit_block_of(&all_sc);
+        assert!(b2.chars().count() <= TIMELINE_AUDIT_CHARS);
+        assert!(!b2.contains("（第1天）"));
+        assert!(b2.contains("（第3天）"));
+        // 单条超长也守住上限
+        let huge = tl_of(vec![node(3, 3, &"剧".repeat(2000), true)], 3);
+        assert!(timeline_audit_block_of(&huge).chars().count() <= TIMELINE_AUDIT_CHARS);
     }
 }

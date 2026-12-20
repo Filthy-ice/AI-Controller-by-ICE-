@@ -161,3 +161,40 @@ pub(super) fn py_or_str(v: Option<&Value>) -> String {
         }
     }
 }
+
+#[cfg(test)]
+mod continuity_tests {
+    use super::*;
+
+    #[test]
+    fn 可变属性整行替换旧值_标记行程序回填() {
+        let old = "## 人物甲\n- 性别：男\n- 身份：甲职\n\
+- 状态：[进行中] 剧情要点A（第3章）\n\
+- 状态：[不可逆] 剧情要点B（第2章）\n\
+- 状态：[作者确认] 口径C\n";
+        let new = "## 人物甲\n- 性别：男\n- 身份：甲职\n\
+- 状态：[进行中] 剧情要点A2（第4章）\n";
+        let (merged, changed, added, kept) = cast_merge(old, new);
+        assert_eq!(changed, 1);
+        assert_eq!(added, 0);
+        assert_eq!(kept, 0);
+        // 新值整行替换旧值：旧的可变属性行不再跨章累积
+        assert!(merged.contains("- 状态：[进行中] 剧情要点A2（第4章）"));
+        assert!(!merged.contains("剧情要点A（第3章）"));
+        // 恒定/不可逆/作者确认行仍由程序强制回填
+        assert!(merged.contains("[不可逆] 剧情要点B（第2章）"));
+        assert!(merged.contains("[作者确认] 口径C"));
+    }
+
+    #[test]
+    fn 未出场人物整块保留() {
+        let old = "## 人物甲\n- 性别：男\n- 状态：[进行中] 剧情要点A（第3章）\n\n\
+## 人物乙\n- 性别：女\n- 状态：[进行中] 剧情要点B（第2章）\n";
+        let new = "## 人物甲\n- 性别：男\n- 状态：[进行中] 剧情要点A2（第4章）\n";
+        let (merged, changed, added, kept) = cast_merge(old, new);
+        assert_eq!(changed, 1);
+        assert_eq!(added, 0);
+        assert_eq!(kept, 1);
+        assert!(merged.contains("剧情要点B（第2章）"));
+    }
+}

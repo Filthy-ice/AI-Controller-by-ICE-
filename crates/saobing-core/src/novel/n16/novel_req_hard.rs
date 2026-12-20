@@ -204,6 +204,9 @@ pub fn novel_card_items(name: &str, n: i64, scope_text: &str) -> Vec<Value> {
             "前面已经写过的章节发生过的事件、时间线、物品/资源状态、人物关系等既定事实不能倒退、重复发生或凭空恢复；本章只按本章计划和本章要求验收，不要求重写、照搬或核对其他章节的内容"
                 .to_string(),
         );
+        // QCK-239：这条单独成条——验收条目按 NOVEL_REQ_ITEM_CHARS 截断，
+        // 接在上一条末尾会被切掉，只有自成一条才能完整交到验收模型。
+        out.push(CONTINUITY_RULES_SHORT.to_string());
     }
     // 不再过 novel_req_items 的标点切分：接点整段能切出 8 条碎句（实测），
     // 人名行更是被顿号切成"小夏"这种 2 字碎片直接丢掉——那样记忆卡这两条反而把
@@ -1610,5 +1613,21 @@ mod scope_tests {
         let got = state_people_in_scope(state, &cast, "乙姐看着窗外。");
         assert_eq!(got.len(), 1);
         assert!(got[0].starts_with("人物乙（女；"));
+    }
+}
+
+#[cfg(test)]
+mod continuity_req_tests {
+    use super::*;
+
+    #[test]
+    fn 连续性短条目自成一条不被字数上限切掉() {
+        let flat = ws_re().replace_all(CONTINUITY_RULES_SHORT, "").into_owned();
+        assert!(flat.chars().count() <= NOVEL_REQ_ITEM_CHARS);
+        assert!(flat.contains("持续/恒定状态无改变交代默认延续"));
+        assert!(flat.contains("可变属性按最新明确记录理解"));
+        assert!(flat.contains("跨章/跨天自然变化不算矛盾"));
+        assert!(!flat.contains("旧章时间线"));
+        assert!(!flat.contains("旧章物品与资源"));
     }
 }

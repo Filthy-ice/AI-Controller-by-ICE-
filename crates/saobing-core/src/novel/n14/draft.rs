@@ -245,23 +245,27 @@ pub(super) fn parse_draft_issues(text: &str) -> Vec<String> {
     out
 }
 
+/// QCK-239：草稿校验提示词（纯函数）。时间线单独成节拼在【上下文】之后，
+/// 上下文按 10000 字截断把时间线挤掉的老问题就此避开；语义判断仍交给模型。
 #[allow(clippy::too_many_arguments)]
-pub(super) fn check_chapter_draft(
+pub(super) fn draft_check_prompt(
     name: &str,
     n: i64,
     ctx: &str,
     note: &str,
     hint: &str,
     draft: &str,
-    rows: &[Value],
-    hook: &str,
-) -> Vec<Value> {
-    let (k, rows_txt) = draft_scenes_text(rows, hook);
-    let q = format!(
+    rows_txt: &str,
+    k: usize,
+    tl_text: &str,
+) -> String {
+    let mut q = format!(
         "下面是《{name}》第 {n} 章的**分场情节草稿**、分场表和本章要求。请检查草稿，只列出明确需要修改的关键问题。\n\
 **核对口径：只列明确需要修改的关键问题；没有明确问题就只输出「无」（0 条是正常结果）。不要为了凑数硬找，不要把可改可不改的措辞偏好/风格建议/“更好写法”/不确定猜测列成问题；但下面这些明确错误一旦出现就必须列出，不能因为想宽松而漏报。**\n\
 逐项检查：本章计划/任务单里的本场关键事件、人物情绪变化、章末钩子有没有漏；有没有两场明确重复同一件事或对白；有没有把后面场的事件明确提前写进前面场；有没有与上下文、人物状态、时间地点、称呼或身份关系明确矛盾；有没有明确违反本章要求、本章计划或作者已确认口径；**有没有场景转换缺过场/缺时间地点跳转或人物凭空换场；对白对象突然切换且中间没有切换交代**。\n\
-只按**本章**的计划/要求核对，不要拿其他章节的事件要求当前草稿。上面这些明确问题都不存在时才输出「无」。\n\
+只按**本章**的计划/要求核对，不要拿其他章节的事件要求当前草稿。\
+按上下文/人物状态/时间线判断矛盾时一律用下面这套口径：\n{CONTINUITY_RULES}\n\
+上面这些明确问题都不存在时才输出「无」。\n\
 **作者已在当前草稿里手动修改或已拍板过的内容以当前草稿为准；分场表只作补漏参考，不要因为草稿与分场表措辞/安排不同就要求改回原样，也不要把作者改好的地方再列成问题。**\n\
 **上一轮问题已按作者确认口径修改时，复核只检查当前草稿是否有明确残留：已经按口径改好的旧问题绝对不要再列（也不要换个说法再列）；只有当前草稿仍明确违反口径或仍有明确关键错误时才列出，并写清当前稿具体还差什么，不要照抄上一轮问题原句；没有明确残留就只输出「无」。**\n\
 每条一行，格式严格为「第X场：具体问题」，必须写清这一场具体哪里有问题/缺什么/和什么冲突（不能只写人物名或一个词）；如果没有明确问题，只输出「无」。\n\
@@ -284,6 +288,27 @@ pub(super) fn check_chapter_draft(
         tchars(draft, 8000),
         tchars(ctx, 10000)
     );
+    if !tl_text.trim().is_empty() {
+        q.push_str("\n\n");
+        q.push_str(tl_text.trim());
+    }
+    q
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(super) fn check_chapter_draft(
+    name: &str,
+    n: i64,
+    ctx: &str,
+    note: &str,
+    hint: &str,
+    draft: &str,
+    rows: &[Value],
+    hook: &str,
+    tl_text: &str,
+) -> Vec<Value> {
+    let (k, rows_txt) = draft_scenes_text(rows, hook);
+    let q = draft_check_prompt(name, n, ctx, note, hint, draft, &rows_txt, k, tl_text);
     let issues = draft_call_with(DRAFT_CHECK_SYS, &q, 700, 0.15)
         .map(|t| parse_draft_issues(&t))
         .unwrap_or_default();
@@ -983,5 +1008,52 @@ pub(super) fn revise_chapter_draft(
             }
         }
         None => draft.to_string(),
+    }
+}
+
+#[cfg(test)]
+mod continuity_tests {
+    use super::*;
+
+    const TL: &str = "【时间线（精简；按时间点判断可变属性，持续状态无改变交代默认延续）】\n\
+当前故事时间：第1年 第3天（第3天）夜里\n节点（按时间顺序）：\n- 剧情要点A（第3天）";
+
+    #[test]
+    fn 草稿校验提示词含统一口径且时间线不被上下文截断() {
+        let rows = vec![json!({"场景": "剧情要点A", "事件": "剧情要点B"})];
+        let (k, rows_txt) = draft_scenes_text(&rows, "");
+        let long_ctx = "上".repeat(12000);
+        let p = draft_check_prompt(
+            "测试专用书",
+            4,
+            &long_ctx,
+            "",
+            "",
+            "草稿正文",
+            &rows_txt,
+            k,
+            TL,
+        );
+        assert!(p.contains(CONTINUITY_RULES));
+        assert!(p.contains("只按**本章**的计划/要求核对，不要拿其他章节的事件要求当前草稿"));
+        assert!(p.contains("按上下文/人物状态/时间线判断矛盾时一律用下面这套口径"));
+        // 时间线独立成节，排在【上下文】之后：上下文截到 10000 字也不会把它挤掉
+        let ctx_at = p.find("【上下文】").unwrap();
+        let tl_at = p.find("【时间线（精简").unwrap();
+        assert!(tl_at > ctx_at);
+        assert!(p.contains(&"上".repeat(10000)));
+        assert!(!p.contains(&"上".repeat(10001)));
+        let p2 = draft_check_prompt(
+            "测试专用书",
+            4,
+            "上下文",
+            "",
+            "",
+            "草稿正文",
+            &rows_txt,
+            k,
+            "",
+        );
+        assert!(!p2.contains("【时间线（精简"));
     }
 }

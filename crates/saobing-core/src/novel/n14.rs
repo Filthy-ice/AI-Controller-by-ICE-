@@ -1203,6 +1203,7 @@ fn write_chapter_impl(
                 &cur,
                 &rows,
                 &hook_last,
+                &timeline_audit_block(name, n),
             );
             act_log(
                 "小说工坊",
@@ -1409,6 +1410,7 @@ fn write_chapter_impl(
                         &cur,
                         &rows,
                         &hook_last,
+                        &timeline_audit_block(name, n),
                     );
                     act_log(
                         "小说工坊",
@@ -2124,7 +2126,9 @@ fn write_chapter_impl(
     if NOVEL_FACT_AUDIT && nws(&body) >= 1500 {
         let state_now = novel_state_fmt(c["人物状态"].as_str().unwrap_or(""));
         let prev_audit = tail_chars(&prev_txt, 1600);
-        let (fi, ri) = novel_fact_audit(&body, &state_now, &author_blk, &prev_audit);
+        // QCK-239：事实复核补一份精简时间线（≤800 字），跨天/跨章的可变属性按时间点判
+        let tl_audit = timeline_audit_block(name, n);
+        let (fi, ri) = novel_fact_audit(&body, &state_now, &author_blk, &prev_audit, &tl_audit);
         _fact_items = fi;
         _repeat_items = ri;
     }
