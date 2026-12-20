@@ -576,6 +576,7 @@ function modal(title, bodyHtml, buttons, opts = {}) {
     const height = opts.height || 560;
     const r = await call('dialog_open', {
       id, title, html: bodyHtml, buttons: payloadButtons, theme, width, height, script: opts.script || '',
+      footerCheck: opts.footerCheck || null,
     });
     if (!r || !r.ok) {
       toast('打开弹框失败：' + ((r && r.msg) || ''), false);
@@ -619,12 +620,11 @@ function fmtCacheBytes(n) {
 }
 
 function confirmDeleteBox(title, msg) {
-  const body = `<p class="modal-msg">${esc(msg).replace(/\n/g, '<br>')}</p>
-    <label class="modal-hard"><input type="checkbox" id="dlg_hard"><span>彻底删除（不进回收站，删除后无法还原）</span></label>`;
+  const body = `<p class="modal-msg">${esc(msg).replace(/\n/g, '<br>')}</p>`;
   return modal(title, body, [
     { label: '取消', value: false, cls: 'btn-ghost' },
     { label: '确定', value: true, cls: 'btn-primary', collectKind: 'delete_confirm' },
-  ], { width: 560, height: 300 });
+  ], { width: 560, height: 300, footerCheck: { id: 'dlg_hard', label: '彻底删除（不进回收站，删除后无法还原）' } });
 }
 
 function formBox(title, fields) {

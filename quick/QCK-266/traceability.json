@@ -1,0 +1,251 @@
+{
+  "baseline": {
+    "change": "QCK-266",
+    "version": "v0.1",
+    "spec_hash": "4003673d1aa427985ce45f1b394256b5bfb7c43eb2d70c5b5da47481f00477ec"
+  },
+  "design": [
+    {
+      "requirement": "REQ-001",
+      "section": "## REQ-001 实现与验证（A 复选框移到 #dlg-btns 最左）"
+    },
+    {
+      "requirement": "REQ-002",
+      "section": "## REQ-002 实现与验证（B 按钮靠右不变＋沿用现有色）"
+    },
+    {
+      "requirement": "REQ-003",
+      "section": "## REQ-003 实现与验证（C 采集口径 document 查询）"
+    },
+    {
+      "requirement": "REQ-004",
+      "section": "## REQ-004 实现与验证（D main.rs footerCheck 全链路·第 1 步断点修正）"
+    },
+    {
+      "requirement": "REQ-005",
+      "section": "## REQ-005 实现与验证（E 守卫与回归）"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ]
+    },
+    {
+      "id": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "test",
+        "--workspace"
+      ]
+    },
+    {
+      "id": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "build",
+        "-p",
+        "saobing-app"
+      ]
+    },
+    {
+      "id": "V-004",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "grep",
+        "-Fc",
+        "footerCheck: opts.footerCheck || null",
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "V-005",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "grep",
+        "-Fc",
+        "footerCheck: { id: 'dlg_hard'",
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "V-006",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "grep",
+        "-Fc",
+        "modal-hard bar-hard",
+        "crates/saobing-app/app/dialog.js"
+      ]
+    },
+    {
+      "id": "V-007",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "grep",
+        "-Fc",
+        "btns.insertBefore(lb, btns.firstChild)",
+        "crates/saobing-app/app/dialog.js"
+      ]
+    },
+    {
+      "id": "V-008",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "grep",
+        "-Fc",
+        ".modal-btns { display: flex; justify-content: flex-end; align-items: center",
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "V-009",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "grep",
+        "-Fc",
+        ".modal-btns .modal-hard { margin: 0 auto 0 0; }",
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "V-010",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "grep",
+        "-Fc",
+        "document.querySelector('#dlg_hard')",
+        "crates/saobing-app/app/dialog.js"
+      ]
+    },
+    {
+      "id": "V-011",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "grep",
+        "-Fc",
+        "footer_check: serde_json::Value",
+        "crates/saobing-app/src/main.rs"
+      ]
+    },
+    {
+      "id": "V-012",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "grep",
+        "-Fc",
+        ".get(\"footerCheck\")",
+        "crates/saobing-app/src/main.rs"
+      ]
+    },
+    {
+      "id": "V-013",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "grep",
+        "-Fc",
+        "\"footerCheck\": st.footer_check",
+        "crates/saobing-app/src/main.rs"
+      ]
+    }
+  ]
+}

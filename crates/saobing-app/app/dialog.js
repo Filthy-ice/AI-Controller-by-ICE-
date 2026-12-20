@@ -132,7 +132,7 @@ function collect(kind) {
     return { total: c.total, ending: c.ending, volumes: c.rows.map((x) => ({ start: x.start, end: x.end, content: x.content })) };
   }
   if (kind === 'delete_confirm') {
-    const cb = body.querySelector('#dlg_hard');
+    const cb = document.querySelector('#dlg_hard');
     return { hard: !!(cb && cb.checked) };
   }
   if (kind === 'confirmBody') {
@@ -957,6 +957,18 @@ async function boot() {
   const btns = $('dlg-btns');
   const btnList = d.buttons || [];
   if (!btnList.length) btns.style.display = 'none';
+  if (d.footerCheck) {
+    const lb = document.createElement('label');
+    lb.className = 'modal-hard bar-hard';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.id = d.footerCheck.id;
+    const sp = document.createElement('span');
+    sp.textContent = d.footerCheck.label;
+    lb.appendChild(cb);
+    lb.appendChild(sp);
+    btns.insertBefore(lb, btns.firstChild);
+  }
   btnList.forEach((b) => {
     const el = document.createElement('button');
     if (b.iconSvg) {

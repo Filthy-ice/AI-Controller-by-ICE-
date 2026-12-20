@@ -17,6 +17,7 @@ struct DialogState {
     buttons: serde_json::Value,
     theme: String,
     script: String,
+    footer_check: serde_json::Value,
     result: Option<serde_json::Value>,
     events: VecDeque<serde_json::Value>,
 }
@@ -108,6 +109,10 @@ fn dialog_cmd(app: &tauri::AppHandle, name: &str, p: serde_json::Value) -> serde
             let buttons = p.get("buttons").cloned().unwrap_or_else(|| json!([]));
             let theme = p["theme"].as_str().unwrap_or("dark").to_string();
             let script = p["script"].as_str().unwrap_or("").to_string();
+            let footer_check = p
+                .get("footerCheck")
+                .cloned()
+                .unwrap_or(serde_json::Value::Null);
             let width = p["width"].as_f64().unwrap_or(760.0).clamp(360.0, 1600.0);
             let height = p["height"].as_f64().unwrap_or(560.0).clamp(220.0, 1200.0);
             // 每个弹框用独立 label（dialog-<id>），旧弹框只关不等：避免主线程忙等导致重名建窗失败
@@ -136,6 +141,7 @@ fn dialog_cmd(app: &tauri::AppHandle, name: &str, p: serde_json::Value) -> serde
                     buttons,
                     theme,
                     script,
+                    footer_check,
                     result: None,
                     events: VecDeque::new(),
                 });
@@ -206,7 +212,7 @@ fn dialog_cmd(app: &tauri::AppHandle, name: &str, p: serde_json::Value) -> serde
             let g = dialog_state().lock().unwrap();
             match g.as_ref() {
                 Some(st) if st.id == id => json!({"ok": true, "data": {
-                    "title": st.title, "html": st.html, "buttons": st.buttons, "theme": st.theme, "script": st.script
+                    "title": st.title, "html": st.html, "buttons": st.buttons, "theme": st.theme, "script": st.script, "footerCheck": st.footer_check
                 }}),
                 _ => json!({"ok": false, "msg": "弹框已失效"}),
             }

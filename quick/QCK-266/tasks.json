@@ -1,0 +1,70 @@
+{
+  "baseline": {
+    "change": "QCK-266",
+    "version": "v0.1",
+    "spec_hash": "4003673d1aa427985ce45f1b394256b5bfb7c43eb2d70c5b5da47481f00477ec"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "main.rs DialogState 增 footer_check 字段＋dialog_open 解析＋dialog_get 回传（第 1 步断点修正）",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/main.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "app.js confirmDeleteBox 正文去内联框改 opts.footerCheck＋modal 透传 footerCheck",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "dialog.js boot 在 #dlg-btns 最左插入复选框＋collect 改 document 查询",
+      "requirements": [
+        "REQ-001",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/dialog.js"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "style.css .modal-btns align-items:center＋底栏复选框 margin 顶最左（沿用现有色）",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "逐点守卫 grep＋干净全量回归 341 passed／fmt check／build Finished",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/main.rs"
+      ]
+    }
+  ]
+}
