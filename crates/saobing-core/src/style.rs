@@ -603,6 +603,18 @@ mod tests {
         (port, h)
     }
 
+    /// 假 llama-server 只回一次话：提取前置（文笔库没表就先建表）会吃掉这一次，
+    /// 所以专测提取本体的用例先把文笔库那份表摆上，让前置走「已有表 → 零副作用」那条路。
+    fn cast_preseed(root: &Path, book: &Path) {
+        crate::cast::save(
+            root,
+            book,
+            &serde_json::json!({"people": [{"name": "人甲", "age": "不详", "sex": "不明"}], "edges": []}),
+        )
+        .unwrap();
+        assert!(crate::cast::load(root, book).is_some());
+    }
+
     fn book_text() -> String {
         let line = "她攥着衣角站在门口，听见里面传来翻书的沙沙声，脚底像粘在地上一样迈不动，心跳撞得耳膜发疼，最后深吸一口气才抬手敲门。";
         format!(
@@ -622,6 +634,53 @@ mod tests {
     }
 
     #[test]
+    fn 提取前置先给文笔库建表且只建在文笔库根() {
+        let t = Tmp::new("harvest-cast-first");
+        let root = t.root();
+        let book = t.0.join("book.txt");
+        std::fs::write(&book, book_text()).unwrap();
+        assert!(
+            crate::cast::load(&root, &book).is_none(),
+            "起点：文笔库没表"
+        );
+        let (port, h) = fake_server(reply_with("[]"));
+        let opts = HarvestOpts {
+            aspect: "少女第一次的紧张",
+            chunk_chars: 0,
+            max_entries: 10,
+            resume: true,
+            vec: false,
+        };
+        let mut logs: Vec<String> = Vec::new();
+        let mut prog = |s: &str, _f: f64| logs.push(s.to_string());
+        let r = harvest(&root, &book, &opts, port, "fake", 16384, &mut prog, &|| {
+            false
+        });
+        h.join().unwrap();
+        let f = crate::cast::cast_file(&root, &book);
+        assert!(
+            f.is_file(),
+            "提取前置应把文笔库那份表建出来：{}",
+            f.display()
+        );
+        assert!(f.starts_with(crate::cast::cast_dir(&root)));
+        assert!(
+            !t.0.join("小说").exists(),
+            "前置绝不该在临时小说目录下留东西"
+        );
+        assert!(
+            r.message.contains("文笔库人物表"),
+            "报告要写明这一步的账：{}",
+            r.message
+        );
+        assert!(
+            logs.iter()
+                .any(|x| x.contains("先给文笔库建这本书的人物表")),
+            "进度要说清在给文笔库建表：{logs:?}"
+        );
+    }
+
+    #[test]
     fn 提取一整块能存进库并推进进度() {
         let t = Tmp::new("harvest-run");
         let root = t.root();
@@ -636,6 +695,7 @@ mod tests {
         }]))
         .unwrap();
         let (port, h) = fake_server(reply_with(&content));
+        cast_preseed(&root, &book);
         let opts = HarvestOpts {
             aspect: "少女第一次的紧张",
             chunk_chars: 0,
@@ -672,6 +732,7 @@ mod tests {
         let book = t.0.join("book.txt");
         std::fs::write(&book, book_text()).unwrap();
         let (port, h) = fake_server(reply_with("[]"));
+        cast_preseed(&root, &book);
         let opts = HarvestOpts {
             aspect: "少女第一次的紧张",
             chunk_chars: 0,

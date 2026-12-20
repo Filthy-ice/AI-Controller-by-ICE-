@@ -508,6 +508,103 @@ pub struct HarvestOpts<'a> {
     pub vec: bool,
 }
 
+/// 提取前置的判据：这本书在**文笔库**还没有人物表、模型可用、原书文件在，才需要先建一份。
+/// 每次实时按文件推导，不记「建过表」这类标志位；带 `scan.offset` 的半截表也算已有表（续扫归建表按钮）。
+pub fn needs_cast_build(root: &Path, path: &Path, port: u16) -> bool {
+    port > 0 && path.is_file() && crate::cast::load(root, path).is_none()
+}
+
+/// 前置要建的那张表落在哪——永远是 `<文笔库根>/.人物/`，不可能是任何书目录。
+pub fn cast_build_target(root: &Path, path: &Path) -> PathBuf {
+    crate::cast::cast_file(root, path)
+}
+
+/// 建表这段占总进度的前 15%（0.00→0.15）。
+pub fn cast_phase_frac(f: f64) -> f64 {
+    0.15 * f.clamp(0.0, 1.0)
+}
+
+/// 提取本体占后 85%（0.15→1.0）。本体内置最大上报值是 0.95，映射完仍不到 100%——保存没做完不许满格。
+pub fn harvest_phase_frac(f: f64) -> f64 {
+    0.15 + 0.85 * f.clamp(0.0, 1.0)
+}
+
+/// 提取本体上报的进度落到哪：跑过前置才平移进 0.15→1.0，没跑就原样透传（保持改动前逐点一致）。
+pub fn body_frac(ran_cast_build: bool, f: f64) -> f64 {
+    if ran_cast_build {
+        harvest_phase_frac(f)
+    } else {
+        f
+    }
+}
+
+fn panic_reason(e: &(dyn std::any::Any + Send)) -> String {
+    if let Some(s) = e.downcast_ref::<&str>() {
+        (*s).to_string()
+    } else if let Some(s) = e.downcast_ref::<String>() {
+        s.clone()
+    } else {
+        "未知内部错误".to_string()
+    }
+}
+
+/// 提取前先给文笔库建这本书自己那份人物表（人物/年龄/性别/关系）。root 一律是文笔库根，
+/// 工坊那份在书目录里、由 `cast::workshop` 自己管，这一步既不读也不写它。
+/// 建不成不拦提取：只把原因交回调用方拼进报告。
+fn build_cast_first(
+    root: &Path,
+    path: &Path,
+    port: u16,
+    model: &str,
+    ctx: u64,
+    progress: &mut dyn FnMut(&str, f64),
+    stop: &dyn Fn() -> bool,
+) -> (bool, String) {
+    let opts = crate::cast::CastScanOpts {
+        chunk_chars: 0,
+        resume: true,
+        merge: true,
+        genre: "",
+        known: None,
+    };
+    let mut adapt = |stage: &str, f: f64| {
+        progress(
+            &format!("先给文笔库建这本书的人物表（人物/年龄/性别）：{stage}"),
+            cast_phase_frac(f),
+        )
+    };
+    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        crate::cast::cast_scan(root, path, port, model, ctx, &opts, &mut adapt, stop)
+    })) {
+        Ok((true, _, Some(cast))) => {
+            let n = cast
+                .get("people")
+                .and_then(Value::as_array)
+                .map_or(0, |a| a.len());
+            let m = cast
+                .get("edges")
+                .and_then(Value::as_array)
+                .map_or(0, |a| a.len());
+            (true, format!("文笔库人物表：{n} 人 / {m} 条关系。\n"))
+        }
+        Ok((true, _, None)) => (
+            true,
+            "文笔库人物表已建好（这份表里没报人数）。\n".to_string(),
+        ),
+        Ok((false, msg, _)) => (
+            false,
+            format!("文笔库人物表没建成，降级照旧按标签给参考：{msg}\n"),
+        ),
+        Err(e) => (
+            false,
+            format!(
+                "文笔库人物表内部异常，软件已自动容错继续提取：{}\n",
+                panic_reason(&*e)
+            ),
+        ),
+    }
+}
+
 /// 分块读一整本 txt，逐块摘出符合 aspect 的描写存进文笔库（旧版 `style_harvest`）。
 /// 每块读完就落一次进度，中断了能接着读。
 #[allow(clippy::too_many_arguments)]
@@ -698,7 +795,27 @@ pub fn harvest(
     let base_blocks = state.gate_blocks as usize;
     let mut vec_missed: Vec<String> = Vec::new();
 
-    progress(
+    let mut ran_cast_build = false;
+    let cast_note = if needs_cast_build(root, path, port) {
+        ran_cast_build = true;
+        let (ok, note) = build_cast_first(root, path, port, model, ctx, progress, stop);
+        if stop() {
+            return fail(format!(
+                "已中断：{note}提取一步还没开始，这次一段都没摘。{}",
+                if ok {
+                    "文笔库人物表已建好，下次选同一个文件会直接开始提取"
+                } else {
+                    "表没建成，下次选同一个文件会先接着扫表"
+                }
+            ));
+        }
+        note
+    } else {
+        String::new()
+    };
+    let mut prog = |stage: &str, f: f64| progress(stage, body_frac(ran_cast_build, f));
+
+    prog(
         &format!(
             "开始提取《{base}》：全书 {total} 字（编码 {enc}），每块 {step} 字，指令「{aspect}」{}{}",
             if multi {
@@ -728,7 +845,7 @@ pub fn harvest(
         let piece: String = chars[off.saturating_sub(300)..end].iter().collect();
         state.chunks += 1;
         let blk_t0 = std::time::Instant::now();
-        progress(
+        prog(
             &format!(
                 "正在读 {base}（{enc}）第 {off}～{end} 字 / 共 {total} 字，这次已摘 {} 段{}…",
                 added.len(),
@@ -943,7 +1060,7 @@ pub fn harvest(
         state.offset = off as u64;
         checked_chars += end - blk_start;
         ckpt_save(root, path, &mut state);
-        progress(
+        prog(
             &format!(
                 "块 {}（{base} 第 {blk_start}～{end} 字，{:.0} 秒）：新存 {} 段{}｜这块交回 {blk_items} 段，\
 逐字没过 {} 段｜本文件累计 {} 段｜重复跳过 {skipped} 段｜逐字校验没过累计 {rejected} 段{}｜进度已存到第 {off} 字",
@@ -1032,6 +1149,9 @@ pub fn harvest(
             }
         )
     };
+    if !cast_note.is_empty() {
+        msg = format!("{cast_note}{msg}");
+    }
     let blocks_run = (state.chunks as usize).saturating_sub(base_blocks).max(1);
     let yield_pct = 100.0 * kept_chars as f64 / raw_chars.max(1) as f64;
     let rej_pct = 100.0 * rejected as f64 / offered.max(1) as f64;
@@ -1059,10 +1179,18 @@ pub fn harvest(
         ));
     }
     if n_now > 0 {
-        msg.push_str(&format!(
-            "\n人物表：这一版还没搬人物表（建不了表、也 grep 不出谁在场），这次存的 {n_now} 段全按\
+        if cast_note.starts_with("文笔库人物表：") || crate::cast::load(root, path).is_some()
+        {
+            msg.push_str(&format!(
+                "\n人物表：文笔库这份有表了，这次存的 {n_now} 段仍先按标签存（在场人物要等「补 who」\
+那一步照表逐字对）；按身份或关系筛就能用这张表。"
+            ));
+        } else {
+            msg.push_str(&format!(
+                "\n人物表：这本书在文笔库还没表（建不了表、也 grep 不出谁在场），这次存的 {n_now} 段全按\
 「认不出谁在场」存——按身份或关系筛的时候它们不参与（不是当成符合）。"
-        ));
+            ));
+        }
     }
     if multi && n_now > 0 {
         let zero: Vec<String> = (0..aspects.len())
@@ -1208,4 +1336,213 @@ pub(super) fn assemble_prompt(
 2. 每段 60～400 个汉字，必须是连续的原文，单独拿出来能看懂。\n{quota}\
 4. 不要管这一块之外的剧情，也不要接着往下写。\n{fmt}{rule6}【片段开始】\n{piece}\n【片段结束】"
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::cast;
+
+    struct Tmp(PathBuf);
+
+    fn uniq() -> u64 {
+        use std::sync::atomic::{AtomicU64, Ordering};
+        static N: AtomicU64 = AtomicU64::new(0);
+        N.fetch_add(1, Ordering::SeqCst)
+    }
+
+    impl Tmp {
+        fn new(tag: &str) -> Tmp {
+            let p = std::env::temp_dir().join(format!(
+                "sb-style-{tag}-{}-{}",
+                std::process::id(),
+                uniq()
+            ));
+            let _ = std::fs::remove_dir_all(&p);
+            std::fs::create_dir_all(&p).unwrap();
+            Tmp(p)
+        }
+        fn style_root(&self) -> PathBuf {
+            let r = self.0.join("文笔库");
+            std::fs::create_dir_all(&r).unwrap();
+            r
+        }
+        /// 假小说根下的书乙目录（含工坊自己那份 .人物/），用来验证前置绝不往这儿写。
+        fn book_dir(&self) -> PathBuf {
+            let d = self.0.join("小说").join("书乙").join(".人物");
+            std::fs::create_dir_all(&d).unwrap();
+            d
+        }
+        fn txt(&self) -> PathBuf {
+            let p = self.0.join("小说").join("书乙").join("书甲.txt");
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(&p, "甲乙丙。".repeat(80)).unwrap();
+            p
+        }
+    }
+
+    impl Drop for Tmp {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn 表(n: usize) -> Value {
+        let people: Vec<Value> = (0..n)
+            .map(
+                |i| json!({"name": format!("人{}", i + 1), "age": format!("{i}岁"), "sex": "不明"}),
+            )
+            .collect();
+        json!({"people": people, "edges": [{"a": "人1", "b": "人2", "rel": "相识"}]})
+    }
+
+    #[test]
+    fn 文笔库没表且模型可用时提取前置要建表() {
+        let t = Tmp::new("need1");
+        let (root, txt) = (t.style_root(), t.txt());
+        assert!(
+            !cast::cast_file(&root, &txt).exists(),
+            "起点必须是无表：{}",
+            cast::cast_file(&root, &txt).display()
+        );
+        assert!(needs_cast_build(&root, &txt, 8083));
+    }
+
+    #[test]
+    fn 已有表或只扫过一半的表都不再建表() {
+        let t = Tmp::new("need2");
+        let (root, txt) = (t.style_root(), t.txt());
+        cast::save(&root, &txt, &表(2)).unwrap();
+        assert!(!needs_cast_build(&root, &txt, 8083), "已有表就不该重扫");
+        let (bytes, mtime) = file_size_mtime(&cast::cast_file(&root, &txt));
+        assert!(!needs_cast_build(&root, &txt, 8083), "判据本身不许动表");
+        let (bytes2, mtime2) = file_size_mtime(&cast::cast_file(&root, &txt));
+        assert_eq!((bytes, mtime), (bytes2, mtime2), "判据是纯读的");
+
+        let t2 = Tmp::new("need3");
+        let (root2, txt2) = (t2.style_root(), t2.txt());
+        let mut partial = 表(1);
+        partial["scan"] = json!({"offset": 1234, "done": false});
+        cast::save(&root2, &txt2, &partial).unwrap();
+        assert!(
+            !needs_cast_build(&root2, &txt2, 8083),
+            "半截表也算已有表，续扫归建表按钮"
+        );
+    }
+
+    #[test]
+    fn 没有模型服务时前置不建表() {
+        let t = Tmp::new("need4");
+        let (root, txt) = (t.style_root(), t.txt());
+        assert!(!needs_cast_build(&root, &txt, 0));
+        assert!(
+            !cast::cast_dir(&root).exists()
+                || std::fs::read_dir(cast::cast_dir(&root)).unwrap().count() == 0,
+            "port==0 时连表目录都不该被建出来"
+        );
+    }
+
+    #[test]
+    fn 原书文件不在时前置不建表() {
+        let t = Tmp::new("need5");
+        let root = t.style_root();
+        let gone = t.0.join("小说").join("书乙").join("没了.txt");
+        assert!(!gone.is_file());
+        assert!(!needs_cast_build(&root, &gone, 8083));
+    }
+
+    #[test]
+    fn 建表目标只落文笔库根不在任何书目录() {
+        let t = Tmp::new("target");
+        let (root, txt) = (t.style_root(), t.txt());
+        let books = t.book_dir();
+        std::fs::write(books.join("工坊那份.json"), "{\"people\":[]}").unwrap();
+        let target = cast_build_target(&root, &txt);
+        assert_eq!(target, cast::cast_file(&root, &txt));
+        assert!(
+            target.starts_with(cast::cast_dir(&root)),
+            "目标应在文笔库 .人物/ 下：{}",
+            target.display()
+        );
+        assert_eq!(
+            target.parent().unwrap(),
+            cast::cast_dir(&root),
+            "父目录必须就是文笔库 .人物/"
+        );
+        assert!(
+            !target.starts_with(t.0.join("小说")),
+            "绝不许落在书目录里：{}",
+            target.display()
+        );
+        assert_ne!(target, books.join("工坊那份.json"));
+    }
+
+    #[test]
+    fn 往文笔库建表后书目录那份字节不变() {
+        let t = Tmp::new("isolate");
+        let (root, txt) = (t.style_root(), t.txt());
+        let books = t.book_dir();
+        let ws = books.join("工坊那份.json");
+        std::fs::write(&ws, "{\"people\":[{\"name\":\"工坊甲\"}]}").unwrap();
+        let (b0, m0) = file_size_mtime(&ws);
+        cast::save(&root, &txt, &表(3)).unwrap();
+        let (b1, m1) = file_size_mtime(&ws);
+        assert_eq!(
+            (b0, m0),
+            (b1, m1),
+            "文笔库建表不许碰书目录那份（字节与 mtime 都不变）"
+        );
+        assert!(cast::load(&root, &txt).is_some(), "文笔库那份应已落盘");
+        assert!(!cast_build_target(&root, &txt).starts_with(&books));
+    }
+
+    #[test]
+    fn 建表段进度映射到前百分之十五() {
+        assert_eq!(cast_phase_frac(0.0), 0.0);
+        assert!((cast_phase_frac(1.0) - 0.15).abs() < 1e-9);
+        assert!((cast_phase_frac(0.5) - 0.075).abs() < 1e-9);
+        assert_eq!(cast_phase_frac(-0.4), 0.0, "越界值要夹住");
+        assert_eq!(cast_phase_frac(3.0), 0.15, "越界值要夹住");
+        let mut last = -1.0;
+        for i in 0..=20 {
+            let v = cast_phase_frac(i as f64 / 20.0);
+            assert!(v >= last, "建表段进度必须单调不减");
+            assert!(v <= 0.15 + 1e-9);
+            last = v;
+        }
+    }
+
+    #[test]
+    fn 提取段进度映射后保存前不满格() {
+        assert!((harvest_phase_frac(0.0) - 0.15).abs() < 1e-9);
+        assert!(
+            (harvest_phase_frac(1.0) - 1.0).abs() < 1e-9,
+            "满值只在本体真报 1.0 时出现"
+        );
+        assert!(
+            harvest_phase_frac(0.95) < 1.0,
+            "本体内置最大上报值 0.95 映射后仍不许满格：{}",
+            harvest_phase_frac(0.95)
+        );
+        assert!(harvest_phase_frac(0.95) > 0.9);
+        let mut last = -1.0;
+        for i in 0..=20 {
+            let v = harvest_phase_frac(i as f64 / 20.0);
+            assert!(v >= last && v <= 1.0 + 1e-9, "提取段必须单调不减且不越界");
+            last = v;
+        }
+        assert!(
+            harvest_phase_frac(0.95) > cast_phase_frac(1.0) + 0.7,
+            "两段接缝不重叠"
+        );
+    }
+
+    #[test]
+    fn 没跑前置时提取进度原样透传() {
+        assert_eq!(body_frac(false, 0.0), 0.0);
+        assert_eq!(body_frac(false, 0.95), 0.95, "没建表就沿用改动前的进度点");
+        assert!((body_frac(true, 0.0) - 0.15).abs() < 1e-9);
+        assert!(body_frac(true, 0.95) < 1.0);
+        assert!(body_frac(true, 0.95) > body_frac(false, 0.95));
+    }
 }
