@@ -100,6 +100,8 @@ fn copy2(src: &Path, dst: &Path) {
 
 mod blueprint_stage;
 pub use blueprint_stage::*;
+mod blueprint_regex;
+pub use blueprint_regex::*;
 mod ch_heads;
 mod import_plan_judged_finished;
 mod novel_archive_path;

@@ -258,7 +258,7 @@ pub fn novel_plan_hint(name: &str, n: i64, plan: Option<&Value>) -> String {
         return String::new();
     }
     let mut vol = String::new();
-    let re_range = Regex::new(r"第\s*(\d+)\s*[-~—到至]\s*(\d+)\s*章").unwrap();
+    let re_range = Regex::new(r"第\s*(\d+)\s*[-~～—–－―到至]\s*(\d+)\s*章").unwrap();
     for ln in v_str(&p["txt"]).split('\n') {
         if let Some(mm) = re_range.captures(ln) {
             let lo: i64 = mm.get(1).and_then(|x| x.as_str().parse().ok()).unwrap_or(0);

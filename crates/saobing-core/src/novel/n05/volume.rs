@@ -163,17 +163,23 @@ pub fn novel_detail_volume(
     let plot_card = _novel_plot_card(&d, 4000);
     // QCK-241：细化本卷只喂「本卷章号命中的关键阶段原文」＋蓝图全局约束（切不出才回退整篇）。
     let bp_full = novel_blueprint_read(name);
-    let bp_slice = blueprint_stage_slice_detail(&bp_full, a, b);
-    let bp_blk = if bp_slice.is_empty() {
+    let _rx = ensure_blueprint_regex(name, &bp_full, progress);
+    let bp_slice = blueprint_stage_slice_detail_named(name, &bp_full, a, b);
+    let bp_blk = if bp_slice.is_empty() || !bp_slice.has_hard() {
         if !bp_full.trim().is_empty() {
             act_log(
                 "小说工坊",
                 &format!(
-                    "《{}》细化第 {} 卷（第{}-{}章）没切出蓝图阶段原文，回退整篇蓝图注入：{}",
+                    "《{}》细化第 {} 卷（第{}-{}章）{}：{}",
                     name,
                     vol_idx + 1,
                     a,
                     b,
+                    if bp_slice.is_empty() {
+                        "没切出蓝图阶段原文，回退整篇蓝图注入"
+                    } else {
+                        "本批蓝图阶段无章号锚点，回退整篇蓝图注入"
+                    },
                     first_n(&bp_slice.reason, 80)
                 ),
             );
@@ -1084,12 +1090,8 @@ pub fn novel_detail_volume(
     // QCK-241：细化本卷补一次蓝图对照审计（原先只有时间线审计），只回写章号一致且可解析的行。
     {
         let mut lines: Vec<String> = made.iter().map(|x| v_str(&x["line"]).to_string()).collect();
-        let bp_for_audit = if bp_slice.is_empty() {
-            bp_full.clone()
-        } else {
-            bp_slice.text.clone()
-        };
-        match audit_plan_against_blueprint(name, &bp_for_audit, &mut lines) {
+        // QCK-257：细化本卷的蓝图对照改喂整篇蓝图，本卷章号只作窗口提示。
+        match audit_plan_against_blueprint(name, bp_full.trim(), a, b, &mut lines) {
             Ok(_) => {
                 let mut n_fix = 0usize;
                 let mut dropped: Vec<String> = Vec::new();

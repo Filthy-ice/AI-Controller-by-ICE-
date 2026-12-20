@@ -55,10 +55,15 @@ impl BlueprintSlice {
     pub fn is_empty(&self) -> bool {
         self.text.trim().is_empty()
     }
+
+    /// QCK-257：是否有按章号区间机械命中的阶段（全落 soft 桶＝无锚点，调用方须回退整篇蓝图）。
+    pub fn has_hard(&self) -> bool {
+        !self.hard.is_empty()
+    }
 }
 
 /// 关键阶段段的起止行：从含「关键阶段」的标题行开始，遇到下一个顶层字段行结束。
-fn stage_section_lines(bp: &str) -> Vec<String> {
+pub(super) fn stage_section_lines(bp: &str) -> Vec<String> {
     let stop_re = Regex::new(
         r"(?m)^\s*(?:#{1,6}\s*)?(?:[-*]\s*)?(?:时间跨度|结局走向|重要人物成长|建议总章数|说明|若是无限流|【)",
     )
@@ -85,7 +90,7 @@ fn stage_section_lines(bp: &str) -> Vec<String> {
 /// 阶段原文里的章号区间：先抠「第A-B章」，剩下的位置再抠单章「第N章」。
 fn stage_ranges(txt: &str) -> Vec<(i64, i64)> {
     let mut out: Vec<(i64, i64)> = Vec::new();
-    let span_re = Regex::new(r"第\s*(\d+)\s*[-~—–到至]\s*(\d+)\s*章").unwrap();
+    let span_re = Regex::new(r"第\s*(\d+)\s*[-~～—–－―到至]\s*(\d+)\s*章").unwrap();
     let mut taken: Vec<(usize, usize)> = Vec::new();
     for c in span_re.captures_iter(txt) {
         let m = match c.get(0) {
@@ -135,13 +140,19 @@ fn stage_anchor(txt: &str) -> StageAnchor {
     }
 }
 
+/// 编号阶段行的 head_re（`blueprint_stages` 与模型正则应用共用同一口径）。
+pub(super) fn stage_head_re() -> &'static Regex {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    RE.get_or_init(|| Regex::new(r"^\s*(?:[-*]\s*)?(\d{1,3})\s*[\.、\)]\s*(.*)$").unwrap())
+}
+
 /// 机械解析蓝图「关键阶段」段的编号行（含其缩进续行）。
 pub fn blueprint_stages(bp: &str) -> Vec<BlueprintStage> {
     let lines = stage_section_lines(bp);
     if lines.is_empty() {
         return Vec::new();
     }
-    let head_re = Regex::new(r"^\s*(?:[-*]\s*)?(\d{1,3})\s*[\.、\)]\s*(.*)$").unwrap();
+    let head_re = stage_head_re();
     let mut out: Vec<BlueprintStage> = Vec::new();
     let mut cur: Option<(usize, Vec<String>)> = None;
     for ln in &lines {
@@ -181,6 +192,20 @@ fn finish_stage(no: usize, acc: &[String]) -> BlueprintStage {
         raw,
         ranges,
         anchor,
+    }
+}
+
+/// 纯函数合并：模型正则命中的阶段用模型区间覆盖内置抠取；没命中（或列表空）保留内置兜底。
+pub(super) fn apply_model_ranges(
+    stages: &mut [BlueprintStage],
+    mapped: &[(usize, Vec<(i64, i64)>)],
+) {
+    for st in stages.iter_mut() {
+        if let Some((_, r)) = mapped.iter().find(|(no, _)| *no == st.no) {
+            if !r.is_empty() {
+                st.ranges = r.clone();
+            }
+        }
     }
 }
 
@@ -240,17 +265,36 @@ pub fn blueprint_growth_block(bp: &str, stage_text: &str) -> String {
 }
 
 /// 按章号区间切片：命中阶段原样拼接（多阶段全带），未命中的按顺序判定口子保留。
+/// 老入口：不带书名，只用内置正则（模型正则缓存按书目录寻址，无 name 即无缓存）。
 pub fn blueprint_stage_slice_detail(bp: &str, from_ch: i64, to_ch: i64) -> BlueprintSlice {
+    blueprint_stage_slice_detail_named("", bp, from_ch, to_ch)
+}
+
+/// QCK-257：阶段全无章号锚点时的固定措辞（写入 `BlueprintSlice::reason`，调用方据此回退整篇蓝图）。
+pub const BLUEPRINT_NO_ANCHOR_NOTE: &str =
+    "蓝图阶段没有可用章号锚点（内置与模型正则都没抠出区间），本批按整篇蓝图执行";
+
+/// QCK-257 带名入口：有缓存的模型正则时，每条阶段的区间优先按模型正则抠；
+/// 模型正则对某条没命中 → 回退内置 stage_ranges；两者都空 → 落 soft（口径不变）。
+pub fn blueprint_stage_slice_detail_named(
+    name: &str,
+    bp: &str,
+    from_ch: i64,
+    to_ch: i64,
+) -> BlueprintSlice {
     let mut sl = BlueprintSlice::default();
     if bp.trim().is_empty() || to_ch < from_ch || from_ch <= 0 {
         sl.reason = "没有续写蓝图或本批章号区间无效".to_string();
         return sl;
     }
-    let stages = blueprint_stages(bp);
+    let mut stages = blueprint_stages(bp);
     sl.stage_total = stages.len();
     if stages.is_empty() {
         sl.reason = "蓝图里没有可切片的「关键阶段」编号行".to_string();
         return sl;
+    }
+    if let Some(rx) = cached_blueprint_regex(name, bp) {
+        apply_model_ranges(&mut stages, &stage_ranges_by_model(bp, &rx));
     }
     let mut hits: Vec<&BlueprintStage> = Vec::new();
     let mut judges: Vec<&BlueprintStage> = Vec::new();
@@ -355,8 +399,8 @@ pub fn blueprint_stage_slice_detail(bp: &str, from_ch: i64, to_ch: i64) -> Bluep
     sl.text = parts.join("\n\n");
     if sl.hard.is_empty() {
         sl.reason = format!(
-            "蓝图第1-{}条关键阶段都没写出可与第{}-{}章相交的章号区间",
-            sl.stage_total, from_ch, to_ch
+            "蓝图第1-{}条关键阶段都没写出可与第{}-{}章相交的章号区间；{}",
+            sl.stage_total, from_ch, to_ch, BLUEPRINT_NO_ANCHOR_NOTE
         );
     } else if !sl.covered {
         sl.reason = format!(
@@ -553,6 +597,40 @@ mod tests {
     }
 
     #[test]
+    fn 内置正则补全角分隔符后各写法都认() {
+        let bp = "关键阶段：\n1. 地点A｜人物甲｜事件A｜结果A｜第16～25章\n2. 地点B｜人物乙｜事件B｜结果B｜第26－30章\n3. 地点C｜人物丙｜事件C｜结果C｜第31—35章\n4. 地点D｜人物丁｜事件D｜结果D｜第36–40章\n5. 地点E｜人物戊｜事件E｜结果E｜第41到45章\n6. 地点F｜人物己｜事件F｜结果F｜第46至50章\n7. 地点G｜人物庚｜事件G｜结果G｜第51~55章\n8. 地点H｜人物辛｜事件H｜结果H｜第56-60章\n9. 地点I｜人物壬｜事件I｜结果I｜第61―65章\n";
+        let stages = blueprint_stages(bp);
+        assert_eq!(stages.len(), 9);
+        let want: Vec<(i64, i64)> = vec![
+            (16, 25),
+            (26, 30),
+            (31, 35),
+            (36, 40),
+            (41, 45),
+            (46, 50),
+            (51, 55),
+            (56, 60),
+            (61, 65),
+        ];
+        for (i, st) in stages.iter().enumerate() {
+            assert_eq!(st.ranges, vec![want[i]], "第{}条分隔符抠不出区间", i + 1);
+        }
+        // 全角～写法不再整批落 soft：切片能按章号硬命中
+        let sl = blueprint_stage_slice_detail(bp, 17, 20);
+        assert!(sl.hard.contains(&1));
+        assert!(!sl.soft.contains(&1));
+    }
+
+    #[test]
+    fn 无名入口只用内置正则不读缓存() {
+        // name 为空：cached_blueprint_regex 一律 None，行为与老签名一致（不碰盘、不调模型）
+        let sl = blueprint_stage_slice_detail_named("", BP, 6, 10);
+        assert!(sl.hard.contains(&2));
+        let sl2 = blueprint_stage_slice_detail(BP, 6, 10);
+        assert_eq!(sl.text, sl2.text);
+    }
+
+    #[test]
     fn 绑定守卫只警告且不误杀亲属称谓() {
         let stage = "第6-10章：山下｜小甲｜小甲遇到师父｜踏上修行线";
         let people = vec![
@@ -607,8 +685,12 @@ mod tests {
     fn 三个入口都改用阶段切片注入() {
         let ext = include_str!("novel_extend_outline.rs");
         assert!(
-            ext.contains("blueprint_stage_slice_detail("),
+            ext.contains("blueprint_stage_slice_detail_named("),
             "手动/自动续排没接阶段切片"
+        );
+        assert!(
+            ext.contains("ensure_blueprint_regex("),
+            "手动/自动续排没接模型正则"
         );
         assert!(
             !ext.contains(
@@ -618,12 +700,12 @@ mod tests {
         );
         let arc = include_str!("novel_archive_path.rs");
         assert!(
-            arc.contains("blueprint_stage_slice_detail("),
+            arc.contains("blueprint_stage_slice_detail_named("),
             "首批计划没接阶段切片"
         );
         let vol = include_str!("../n05/volume.rs");
         assert!(
-            vol.contains("blueprint_stage_slice_detail("),
+            vol.contains("blueprint_stage_slice_detail_named("),
             "细化本卷没接阶段切片"
         );
     }
@@ -672,8 +754,80 @@ mod tests {
         let pv = include_str!("plan_volume.rs");
         assert!(pv.contains("for attempt in 0..3"), "分卷重生成没放宽到三次");
         assert!(
-            pv.contains("blueprint_stage_slice_detail("),
+            pv.contains("blueprint_stage_slice_detail_named("),
             "分卷没带切片失败原因"
         );
+    }
+
+    /// QCK-257 守卫断言用：压掉全部空白再比对，避免 rustfmt 换行使断言脆断。
+    fn 压掉空白(s: &str) -> String {
+        s.chars().filter(|c| !c.is_whitespace()).collect()
+    }
+
+    #[test]
+    fn 全无章号锚点时判为无硬命中且带兜底原因() {
+        let bp = "关键阶段：\n1. 判定：时间｜三年后：京城｜小甲｜小甲归来｜家业交棒\n2. 判定：事件｜大婚：县城｜小甲、小乙｜成婚｜两家合一\n";
+        let sl = blueprint_stage_slice_detail(bp, 11, 20);
+        assert!(!sl.has_hard(), "全部阶段落 soft 桶必须判为无章号锚点");
+        assert!(
+            sl.reason.contains(BLUEPRINT_NO_ANCHOR_NOTE),
+            "全软桶没带兜底措辞：{}",
+            sl.reason
+        );
+        let ok = blueprint_stage_slice_detail(BP, 6, 10);
+        assert!(ok.has_hard(), "有章号区间时应判为有硬命中");
+        assert!(ok.reason.is_empty(), "命中且连续覆盖时不该留原因");
+    }
+
+    #[test]
+    fn 核查解耦到整篇蓝图且四处生成侧都接全软兜底() {
+        let arc = include_str!("novel_archive_path.rs");
+        let ext = include_str!("novel_extend_outline.rs");
+        let vol = include_str!("../n05/volume.rs");
+        let pv = include_str!("plan_volume.rs");
+        for (tag, src) in [
+            ("首批计划", arc),
+            ("续排本批", ext),
+            ("细化本卷", vol),
+            ("分卷重排", pv),
+        ] {
+            assert!(src.contains("has_hard()"), "{tag}生成侧没接全软兜底判定");
+        }
+        let a = 压掉空白(arc);
+        assert!(
+            a.contains(
+                "audit_plan_against_blueprint(name,bp,start_noasi64,first_win_endasi64,&mutcl_lines"
+            ),
+            "首批核查没改喂整篇蓝图＋窗口"
+        );
+        assert!(
+            a.contains("audit_plan_against_blueprint(name,&bp,0,0,&mutlines)"),
+            "手动按蓝图校准没传全计划窗口"
+        );
+        assert!(!a.contains("&bp_inj"), "首批核查仍传切片文本");
+        let e = 压掉空白(ext);
+        assert!(!e.contains("bp_for_audit"), "续排核查还留着切片选择");
+        assert!(
+            e.contains(
+                "audit_plan_against_blueprint(name,bp_full.trim(),nasi64,want_endasi64,&mutbl",
+            ),
+            "续排核查没传整篇蓝图＋窗口"
+        );
+        let v = 压掉空白(vol);
+        assert!(!v.contains("bp_for_audit"), "细化本卷核查还留着切片选择");
+        assert!(
+            v.contains("audit_plan_against_blueprint(name,bp_full.trim(),a,b,&mutlines)"),
+            "细化本卷核查没传整篇蓝图＋窗口"
+        );
+        assert!(arc.contains("【本批章号窗口】"), "核查提示词缺窗口行");
+        assert!(
+            arc.contains("核对必须以整篇蓝图的全部关键阶段为准"),
+            "核查提示词缺整篇蓝图口径"
+        );
+        assert!(
+            arc.contains("逐阶段核对整篇蓝图：计划行把某阶段事件提前、错置、漏掉都要报"),
+            "核查缺逐阶段硬性要求"
+        );
+        assert!(!arc.contains("由你判断归属"), "核查提示词残留归属判定措辞");
     }
 }

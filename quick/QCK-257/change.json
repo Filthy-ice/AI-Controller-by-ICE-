@@ -1,0 +1,237 @@
+{
+  "schema_version": 1,
+  "id": "QCK-257",
+  "title": "蓝图核查改喂整篇蓝图＋章号窗口提示；阶段全无章号锚点时生成侧回退整篇并记日志；补全角分隔符与模型正则守卫断言",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-20T13:52:06+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-20T13:53:37+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-20T13:53:37+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-20T13:53:43+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "bb3737adb0ebc216f56efafcfac60b47c1cd5449257bf97c80f13c1c483e1462",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "用户2026-12-20会话指令：改了蓝图之后把蓝图给模型，让模型判断并输出一个正则用来匹配计划卷的分段，我们用模型给的正则截取",
+        "at": "2026-12-20T13:53:43+00:00",
+        "snapshot": "approvals/v0.1-bb3737adb0ebc216f56efafcfac60b47c1cd5449257bf97c80f13c1c483e1462.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-20T13:53:43+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-257",
+        "version": "v0.1",
+        "spec_hash": "bb3737adb0ebc216f56efafcfac60b47c1cd5449257bf97c80f13c1c483e1462"
+      }
+    },
+    {
+      "at": "2026-12-20T13:53:51+00:00",
+      "action": "seal-plan",
+      "detail": "fa5179aed6a671f63a13f05b29f65573e11d53e4e94f6e7c14705d181a1b78e2"
+    },
+    {
+      "at": "2026-12-20T13:53:51+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-20T13:53:55+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-20T13:53:55+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-20T13:53:55+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-20T13:53:55+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-20T13:53:55+00:00",
+      "action": "task-done",
+      "detail": "T-005"
+    },
+    {
+      "at": "2026-12-20T13:53:58+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T13:53:58+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T13:53:58+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T13:53:58+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T13:54:04+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T13:54:04+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T13:54:09+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-20T13:54:58+00:00",
+      "action": "replan",
+      "detail": "守卫用例与 reason 落点行号校正（768/783/400-404），业务行为范围不变，计划内容更新需重封"
+    },
+    {
+      "at": "2026-12-20T13:54:59+00:00",
+      "action": "seal-plan",
+      "detail": "0376993226c3f2a7aa4d81fa509e59c39a2d4ac8b4cf1efc854c0ac8025756ea"
+    },
+    {
+      "at": "2026-12-20T13:54:59+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-20T13:55:07+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T13:55:07+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T13:55:07+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T13:55:07+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T13:55:09+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T13:55:10+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T13:55:11+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "bb3737adb0ebc216f56efafcfac60b47c1cd5449257bf97c80f13c1c483e1462",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "用户2026-12-20会话指令：改了蓝图之后把蓝图给模型，让模型判断并输出一个正则用来匹配计划卷的分段，我们用模型给的正则截取",
+    "at": "2026-12-20T13:53:43+00:00",
+    "snapshot": "approvals/v0.1-bb3737adb0ebc216f56efafcfac60b47c1cd5449257bf97c80f13c1c483e1462.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "0376993226c3f2a7aa4d81fa509e59c39a2d4ac8b4cf1efc854c0ac8025756ea",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

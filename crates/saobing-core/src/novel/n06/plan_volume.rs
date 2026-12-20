@@ -121,7 +121,8 @@ pub fn normalize_author_volumes_by_model(
 }
 
 pub fn parse_volume_lines(text: &str) -> Vec<PlanVol> {
-    let re = Regex::new(r"第\s*(\d+)\s*[-~—到至]\s*(\d+)\s*章\s*[)）]?\s*[:：]?\s*(.*)$").unwrap();
+    let re =
+        Regex::new(r"第\s*(\d+)\s*[-~～—–－―到至]\s*(\d+)\s*章\s*[)）]?\s*[:：]?\s*(.*)$").unwrap();
     let mut out: Vec<PlanVol> = Vec::new();
     for raw in text.lines() {
         let ln = raw.trim().trim_start_matches(['-', '*', '·', '、', ' ']);
@@ -328,10 +329,12 @@ fn ask_volumes(
     let plan_txt = first_n(block_body.trim(), 6000);
     let next_idx = existing.len() + 1;
     // QCK-241：蓝图关键阶段能否按章号定位，作为分卷重排的原因带上（不强制每条阶段标第A-B章）。
-    let sl = blueprint_stage_slice_detail(blueprint, start as i64, end as i64);
+    let _rx = ensure_blueprint_regex(name, blueprint, progress);
+    let sl = blueprint_stage_slice_detail_named(name, blueprint, start as i64, end as i64);
     let stage_note = if sl.is_empty() {
         "续写蓝图里没有可切片的「关键阶段」编号行".to_string()
-    } else if !sl.covered {
+    } else if !sl.has_hard() || !sl.covered {
+        // QCK-257：全无章号锚点与只缺覆盖分开说，前者带兜底措辞（分卷本就注入整篇蓝图，不再记日志）。
         sl.reason.clone()
     } else {
         String::new()

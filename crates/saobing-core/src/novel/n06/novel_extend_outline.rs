@@ -459,10 +459,22 @@ fn extend_plan_one_batch(
     let _cast_blk = novel_cast_block(name, "", &cast_plan, &_state, &last_n(&last_tail, 200), "").0;
     // QCK-241：有卷时不再清空蓝图，改喂「本批章号命中的关键阶段原文」（老蓝图切不出才回退现状）。
     let bp_full = novel_blueprint_read(name);
-    let bp_slice = blueprint_stage_slice_detail(&bp_full, n as i64, want_end as i64);
-    let bp_blk = if !bp_slice.is_empty() {
+    // QCK-257：先确保模型章号正则缓存（sha 一致零模型调用），切片按缓存优先。
+    let _rx = ensure_blueprint_regex(name, &bp_full, progress);
+    let bp_slice = blueprint_stage_slice_detail_named(name, &bp_full, n as i64, want_end as i64);
+    let bp_blk = if !bp_slice.is_empty() && bp_slice.has_hard() {
         bp_slice.text.clone()
     } else if cur_vol.is_none() {
+        if !bp_full.trim().is_empty() {
+            act_log(
+                "小说工坊",
+                &format!(
+                    "《{}》本批蓝图阶段无章号锚点，回退整篇蓝图注入：{}",
+                    name,
+                    first_n(&bp_slice.reason, 80)
+                ),
+            );
+        }
         novel_blueprint_block(name)
     } else {
         if !bp_full.trim().is_empty() {
@@ -945,13 +957,14 @@ fn extend_plan_one_batch(
                 .map(|v| v.as_str().unwrap_or("").to_string())
                 .collect();
             let bl_old = bl.clone();
-            // QCK-241：校验也只对照本批命中的阶段原文，切不出时才回退整篇蓝图。
-            let bp_for_audit = if bp_slice.is_empty() {
-                bp_txt.as_str()
-            } else {
-                bp_slice.text.as_str()
-            };
-            match audit_plan_against_blueprint(name, bp_for_audit, &mut bl) {
+            // QCK-257：校验改喂整篇蓝图，本批章号只作窗口提示（原先用切片，核查会跟着生成一起瞎）。
+            match audit_plan_against_blueprint(
+                name,
+                bp_full.trim(),
+                n as i64,
+                want_end as i64,
+                &mut bl,
+            ) {
                 Ok(_) => {
                     let (applied, dropped) =
                         apply_audit_lines_checked(&bl_old, &mut bl, n, want_end, have, total_hint);

@@ -1,0 +1,82 @@
+{
+  "baseline": {
+    "change": "QCK-257",
+    "version": "v0.1",
+    "spec_hash": "bb3737adb0ebc216f56efafcfac60b47c1cd5449257bf97c80f13c1c483e1462"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "章号区间字符类补全角分隔符（11 处）＋脱敏分隔符用例",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n04.rs",
+        "crates/saobing-core/src/novel/n05/plan_clean.rs",
+        "crates/saobing-core/src/novel/n05/plan_rows.rs",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs",
+        "crates/saobing-core/src/novel/n06/plan_volume.rs",
+        "crates/saobing-core/src/novel/n06/blueprint_stage.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "模型章号正则六条机械硬门＋sha256 缓存＋切片带名入口接四处调用点",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/blueprint_regex.rs",
+        "crates/saobing-core/src/novel/n06/blueprint_stage.rs",
+        "crates/saobing-core/src/novel/n06.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "蓝图对照核查改喂整篇蓝图＋本批章号窗口提示，四个调用点解耦切片",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs",
+        "crates/saobing-core/src/novel/n06/novel_extend_outline.rs",
+        "crates/saobing-core/src/novel/n05/volume.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "阶段全无章号锚点时生成侧回退整篇蓝图并记固定措辞日志（has_hard 兜底）",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/blueprint_stage.rs",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs",
+        "crates/saobing-core/src/novel/n06/novel_extend_outline.rs",
+        "crates/saobing-core/src/novel/n05/volume.rs",
+        "crates/saobing-core/src/novel/n06/plan_volume.rs"
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "脱敏守卫单测：无锚点判定、核查解耦源码断言、四处生成侧接 has_hard",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/blueprint_stage.rs"
+      ]
+    }
+  ]
+}

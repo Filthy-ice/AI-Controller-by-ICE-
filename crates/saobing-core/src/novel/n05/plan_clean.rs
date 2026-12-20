@@ -27,7 +27,7 @@ pub fn novel_plan_clean(block: &str, chapters: &str, floor_no: u64) -> Value {
         let re_end = Regex::new(r"(?m)^\s*(总章数|结局)[:：]").unwrap();
         let cut = re_end.find(rest).map(|x| x.start()).unwrap_or(rest.len());
         let seg = &rest[..cut];
-        let re_vol = Regex::new(r"第\s*\d+\s*[-~—到至]\s*\d+\s*章").unwrap();
+        let re_vol = Regex::new(r"第\s*\d+\s*[-~～—–－―到至]\s*\d+\s*章").unwrap();
         for ln in seg.split('\n') {
             if re_vol.is_match(ln) {
                 vols.push(ln.trim().to_string());

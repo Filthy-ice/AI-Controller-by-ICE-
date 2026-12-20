@@ -23,7 +23,7 @@ pub fn novel_archive_read(name: &str) -> String {
 }
 
 pub(super) fn archive_parse_entries(txt: &str) -> Vec<(i64, i64, String)> {
-    let re = Regex::new(r"^\s*第\s*(\d+)\s*[-~—到至]\s*(\d+)\s*章\s*[｜|]\s*(.+)$").unwrap();
+    let re = Regex::new(r"^\s*第\s*(\d+)\s*[-~～—–－―到至]\s*(\d+)\s*章\s*[｜|]\s*(.+)$").unwrap();
     let mut out: Vec<(i64, i64, String)> = Vec::new();
     for ln in txt.lines() {
         let t = ln.trim();
@@ -256,6 +256,8 @@ pub fn novel_blueprint_read(name: &str) -> String {
 }
 
 pub fn novel_blueprint_save(name: &str, text: &str) -> (bool, String) {
+    // QCK-257：不在此处做任何正则缓存失效动作——切片正则缓存按蓝图内容 sha256 实时推导，
+    // 内容一变 sha 即不同，旧缓存自动视为无缓存（不新增标志位、不阻塞保存）。
     let p = novel_blueprint_path(name);
     let d = _novel_dir(name);
     if p.is_file() {
@@ -501,9 +503,12 @@ pub(super) fn blueprint_with_total(bp: &str, total: u64) -> String {
 }
 
 /// 生成章节计划后，对照续写蓝图和现有设定/人物状态做一次硬约束审查，只改写违规章节行。
+/// QCK-257：核查喂整篇蓝图，切片只退化成章号窗口提示（win_from<=0 表示不限窗口）。
 pub fn audit_plan_against_blueprint(
     name: &str,
-    blueprint: &str,
+    bp_full: &str,
+    win_from: i64,
+    win_to: i64,
     lines: &mut Vec<String>,
 ) -> Result<usize, String> {
     if lines.is_empty() {
@@ -519,14 +524,21 @@ pub fn audit_plan_against_blueprint(
         cast_blk.trim()
     );
     let req_blk = novel_requirements_block(name);
+    let win_txt = if win_from <= 0 {
+        "全计划（本次审查不限定章号窗口）".to_string()
+    } else {
+        format!("第{}-{}章", win_from, win_to)
+    };
     let base = format!(
         "下面是一部小说的【续写蓝图】、现有设定/人物状态、本书必须遵守的硬性要求和刚生成的【章节计划】。请对照蓝图和硬性要求审查章节计划并只改写有问题的章节行：\n\
+【本批章号窗口】{win_txt}：窗口只用于定位本批计划行，核对必须以整篇蓝图的全部关键阶段为准。\n\
 逐章对照蓝图和硬性要求检查所有偏差：1) 蓝图里的结局走向、重要人物成长/婚姻/子女/师承/关键转折、关键阶段（顺序、预计章序、时间跨度、地点、人物、结果）是否逐条落实；每个阶段和结局必须落在蓝图规定的时间与章序范围内，后续阶段或结局的事件不得提前到更早章节，前面阶段的事件不得推迟到后续章节；2) 计划是否与蓝图矛盾、擅自改成别的剧情/阶段/结局/人物成长、跳过或挤压阶段、时间或年龄倒退；3) 是否出现蓝图/作者明确禁止、限定或写明“没有/不出现/不要/不能/只能/不会/不许”的人物类型、身份、关系、事件；4) 是否为了凑场面新增了蓝图+现有设定/人物状态里都没有的角色（包括路人、司机、医生、老师、同学等）。\n\
+硬性要求：逐阶段核对整篇蓝图：计划行把某阶段事件提前、错置、漏掉都要报；不得因为窗口提示而忽略窗口外的阶段。\n\
 优先级：本书必须遵守的硬性要求最高；其次是作者最终覆盖保存的续写蓝图；设定卡/人物状态里与蓝图冲突的旧走向、旧阶段、旧结局一律以蓝图为准，不得沿用。\n\
 改写要求：凡有上述偏差的章节行都改写，使计划严格对齐蓝图；只能用蓝图或现有设定/人物状态里已有的角色，删掉违规角色或换成已有角色/改成不需要该角色的写法；没问题章节不要改；不要改章节号。\n\
 只输出需要改写的章节行，每行一条，格式照原样：「第N章 原标题｜事件：…｜情绪：…｜钩子：…」（原标题照抄输入行，不要写字面「章名」或「原标题」）；没有任何需要改写就只输出「无」。不要解释、不要正文。\n\n{}\n\n【续写蓝图】\n{}\n\n{}\n\n【章节计划】\n{}",
         req_blk.trim(),
-        blueprint.trim(),
+        bp_full.trim(),
         state_ref,
         plan_txt
     );
@@ -786,13 +798,20 @@ pub fn generate_plan_from_blueprint(
         .map(|t| (start_no + NOVEL_PLAN_BATCH_SIZE as u64 - 1).min(t))
         .unwrap_or(start_no + NOVEL_PLAN_BATCH_SIZE as u64 - 1);
     // QCK-241：首批也只喂「按首批章号命中的关键阶段原文」＋蓝图全局约束，不再整篇灌蓝图发散。
-    let bp_slice = blueprint_stage_slice_detail(bp, start_no as i64, first_win_end as i64);
-    let bp_inj = if bp_slice.is_empty() {
+    let _rx = ensure_blueprint_regex(name, bp, progress);
+    let bp_slice =
+        blueprint_stage_slice_detail_named(name, bp, start_no as i64, first_win_end as i64);
+    let bp_inj = if bp_slice.is_empty() || !bp_slice.has_hard() {
         act_log(
             "小说工坊",
             &format!(
-                "《{}》首批计划没切出蓝图阶段原文，回退整篇蓝图注入：{}",
+                "《{}》{}：{}",
                 name,
+                if bp_slice.is_empty() {
+                    "首批计划没切出蓝图阶段原文，回退整篇蓝图注入"
+                } else {
+                    "本批蓝图阶段无章号锚点，回退整篇蓝图注入"
+                },
                 first_n(&bp_slice.reason, 80)
             ),
         );
@@ -992,7 +1011,13 @@ pub fn generate_plan_from_blueprint(
     }
     if !cl_lines.is_empty() {
         progress("正在对照蓝图检查章节计划硬约束…", 0.42);
-        audit_plan_against_blueprint(name, &bp_inj, &mut cl_lines)?;
+        audit_plan_against_blueprint(
+            name,
+            bp,
+            start_no as i64,
+            first_win_end as i64,
+            &mut cl_lines,
+        )?;
         if let Err(e) = audit_plan_continuity(name, "", &mut cl_lines) {
             act_log(
                 "小说工坊",
@@ -1142,7 +1167,7 @@ pub fn novel_plan_align_blueprint(
     }
     progress("正在按当前续写蓝图逐章校准章节计划…", 0.3);
     let before = raw_lines.clone();
-    match audit_plan_against_blueprint(name, &bp, &mut lines) {
+    match audit_plan_against_blueprint(name, &bp, 0, 0, &mut lines) {
         Ok(_) => {
             let prior_ctx = rows
                 .iter()

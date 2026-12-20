@@ -151,7 +151,7 @@ pub fn _plan_volume_lines(txt: &str) -> Vec<String> {
             break;
         }
     }
-    let re_range = Regex::new(r"第\s*\d+\s*[-~—到至]\s*\d+\s*章[^\n]{0,8}?[:：]").unwrap();
+    let re_range = Regex::new(r"第\s*\d+\s*[-~～—–－―到至]\s*\d+\s*章[^\n]{0,8}?[:：]").unwrap();
     let pick_range = || -> Vec<String> {
         lines
             .iter()
@@ -184,7 +184,7 @@ pub fn _plan_volume_lines(txt: &str) -> Vec<String> {
 /// 旧版 5041 `_plan_volume_split`：卷行 → (头, 正文)。头到范围后的第一个冒号（含）；
 /// 没有冒号就是 (前缀+范围, 范围后面的字)。
 pub fn _plan_volume_split(line: &str) -> (String, String) {
-    let re = Regex::new(r"第\s*\d+\s*[-~—到至]\s*\d+\s*章").unwrap();
+    let re = Regex::new(r"第\s*\d+\s*[-~～—–－―到至]\s*\d+\s*章").unwrap();
     let Some(m) = re.find(line) else {
         return (String::new(), line.trim().to_string());
     };
@@ -209,7 +209,7 @@ pub fn _plan_volume_replace(txt: &str, idx: i64, new: &str) -> Option<String> {
     let re_single = Regex::new(r"^\s*分卷[:：]\s*(\S.*)$").unwrap();
     let re_hdr = Regex::new(r"^\s*分卷[:：]?\s*$").unwrap();
     let re_stop = Regex::new(r"^(总章数|结局)[:：]").unwrap();
-    let re_range = Regex::new(r"第\s*\d+\s*[-~—到至]\s*\d+\s*章[^\n]{0,8}?[:：]").unwrap();
+    let re_range = Regex::new(r"第\s*\d+\s*[-~～—–－―到至]\s*\d+\s*章[^\n]{0,8}?[:：]").unwrap();
     let mut cand: Vec<usize> = Vec::new();
     let mut started = false;
     let mut single: Option<usize> = None;
@@ -514,7 +514,7 @@ pub fn novel_calibrate_plan(
     let mut patches: Vec<Value> = Vec::new();
     let mut skipped: Vec<Value> = Vec::new();
     let re_ws = Regex::new(r"\s+").unwrap();
-    let re_range = Regex::new(r"第\s*\d+\s*[-~—到至]\s*\d+\s*章").unwrap();
+    let re_range = Regex::new(r"第\s*\d+\s*[-~～—–－―到至]\s*\d+\s*章").unwrap();
     let re_colon = Regex::new(r"[:：]").unwrap();
     let re_starts_ch = Regex::new(r"^\s*第\s*\d+\s*章").unwrap();
     for it in &arr {
@@ -882,7 +882,7 @@ pub fn novel_calibrate_plan_apply(name: &str, patches: &[Value]) -> (usize, Stri
 
 /// 旧版 5376 `_vol_range`：卷行里的（起章号, 止章号）。
 pub fn _vol_range(line: &str) -> Option<(i64, i64)> {
-    let re = Regex::new(r"第\s*(\d+)\s*[-~—到至]\s*(\d+)\s*章").unwrap();
+    let re = Regex::new(r"第\s*(\d+)\s*[-~～—–－―到至]\s*(\d+)\s*章").unwrap();
     let c = re.captures(line)?;
     Some((c[1].parse().ok()?, c[2].parse().ok()?))
 }
@@ -1246,7 +1246,7 @@ pub fn novel_detail_beats(
 pub fn novel_plan_volumes(name: &str) -> Vec<Value> {
     let txt = novel_outline_read(name);
     let lines = _plan_volume_lines(&txt);
-    let re = Regex::new(r"第\s*(\d+)\s*[-~—到至]\s*(\d+)\s*章").unwrap();
+    let re = Regex::new(r"第\s*(\d+)\s*[-~～—–－―到至]\s*(\d+)\s*章").unwrap();
     lines
         .iter()
         .filter_map(|l| {
