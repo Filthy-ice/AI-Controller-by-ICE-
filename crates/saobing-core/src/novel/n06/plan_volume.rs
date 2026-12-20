@@ -327,8 +327,25 @@ fn ask_volumes(
     };
     let plan_txt = first_n(block_body.trim(), 6000);
     let next_idx = existing.len() + 1;
+    // QCK-241：蓝图关键阶段能否按章号定位，作为分卷重排的原因带上（不强制每条阶段标第A-B章）。
+    let sl = blueprint_stage_slice_detail(blueprint, start as i64, end as i64);
+    let stage_note = if sl.is_empty() {
+        "续写蓝图里没有可切片的「关键阶段」编号行".to_string()
+    } else if !sl.covered {
+        sl.reason.clone()
+    } else {
+        String::new()
+    };
+    let stage_rule = if stage_note.is_empty() {
+        "6. 卷的起止章要尽量对上蓝图关键阶段写的章号区间（阶段没写第A-B章时按内容顺序合理分配，不要求每条阶段都写第A-B章）。".to_string()
+    } else {
+        format!(
+            "6. 卷的起止章要尽量对上蓝图关键阶段写的章号区间；本次阶段定位受限（{}），按阶段内容顺序合理分配，并在每卷内容里写清对应的阶段要点。",
+            stage_note
+        )
+    };
     let base = format!(
-        "你是《{}》的章节计划分卷规划员。请为全书第 {}～{} 章补出分卷规划，只输出分卷行，每行一条：\n第N卷（第A-B章）：本卷剧情阶段、关键事件、人物成长与结果（1～2 句）\n\n规则：\n1. 必须连续覆盖第 {} 到第 {} 章，不重叠、不断档、不超过总章数 {}；\n2. 每卷章数按剧情阶段/蓝图阶段合理拆分，不要机械按每卷 10 章；{}；\n3. 如果下面已有分卷，必须原样沿用已有分卷的章节范围，只补缺口，卷号从第 {} 卷开始；\n4. 用户已在续写蓝图/全书计划里写出的分卷阶段、结局走向、人物成长和禁止项必须遵守，不能改写、不能新增禁止的人物/关系/事件；\n5. 只输出分卷行，不要输出章节行、解释、正文、代码块。\n\n【全书总章数】{}\n【结局】{}\n【全书计划】\n{}\n{}\n【续写蓝图】\n{}\n【已有分卷（必须保留）】\n{}",
+        "你是《{}》的章节计划分卷规划员。请为全书第 {}～{} 章补出分卷规划，只输出分卷行，每行一条：\n第N卷（第A-B章）：本卷剧情阶段、关键事件、人物成长与结果（1～2 句）\n\n规则：\n1. 必须连续覆盖第 {} 到第 {} 章，不重叠、不断档、不超过总章数 {}；\n2. 每卷章数按剧情阶段/蓝图阶段合理拆分，不要机械按每卷 10 章；{}；\n3. 如果下面已有分卷，必须原样沿用已有分卷的章节范围，只补缺口，卷号从第 {} 卷开始；\n4. 用户已在续写蓝图/全书计划里写出的分卷阶段、结局走向、人物成长和禁止项必须遵守，不能改写、不能新增禁止的人物/关系/事件；\n5. 只输出分卷行，不要输出章节行、解释、正文、代码块；\n{}\n\n【全书总章数】{}\n【结局】{}\n【全书计划】\n{}\n{}\n【续写蓝图】\n{}\n【已有分卷（必须保留）】\n{}",
         name,
         start,
         end,
@@ -337,6 +354,7 @@ fn ask_volumes(
         total,
         count_rule,
         next_idx,
+        stage_rule,
         total,
         ending,
         plan_txt,
@@ -350,7 +368,7 @@ fn ask_volumes(
     );
     let mut last_err = String::new();
     let mut last_txt = String::new();
-    for attempt in 0..2 {
+    for attempt in 0..3 {
         if stop() {
             return Err("已取消".to_string());
         }
@@ -358,11 +376,19 @@ fn ask_volumes(
             base.clone()
         } else {
             format!(
-                "{}\n\n【上一次输出不合格：{}】请严格输出连续覆盖第 {}～{} 章的分卷行；上一次输出片段：{}",
+                "{}\n\n【上一次输出不合格：{}】请严格输出连续覆盖第 {}～{} 章的分卷行；{}；上一次输出片段：{}",
                 base,
                 last_err,
                 start,
                 end,
+                if stage_note.is_empty() {
+                    "卷的起止章要能对应到蓝图关键阶段".to_string()
+                } else {
+                    format!(
+                        "蓝图阶段定位受限（{}），每卷范围要让蓝图阶段可对应，或明确按阶段内容顺序分配",
+                        stage_note
+                    )
+                },
                 first_n(&last_txt, 400)
             )
         };

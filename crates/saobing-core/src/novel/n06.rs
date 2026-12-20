@@ -98,6 +98,8 @@ fn copy2(src: &Path, dst: &Path) {
     let _ = std::fs::copy(src, dst);
 }
 
+mod blueprint_stage;
+pub use blueprint_stage::*;
 mod ch_heads;
 mod import_plan_judged_finished;
 mod novel_archive_path;

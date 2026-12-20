@@ -161,7 +161,27 @@ pub fn novel_detail_volume(
     let has_beats = beats.map(|s| !s.is_empty()).unwrap_or(false);
     let qianqing = _read(&d.join("前情摘要.md"));
     let plot_card = _novel_plot_card(&d, 4000);
-    let bp_blk = novel_blueprint_block(name);
+    // QCK-241：细化本卷只喂「本卷章号命中的关键阶段原文」＋蓝图全局约束（切不出才回退整篇）。
+    let bp_full = novel_blueprint_read(name);
+    let bp_slice = blueprint_stage_slice_detail(&bp_full, a, b);
+    let bp_blk = if bp_slice.is_empty() {
+        if !bp_full.trim().is_empty() {
+            act_log(
+                "小说工坊",
+                &format!(
+                    "《{}》细化第 {} 卷（第{}-{}章）没切出蓝图阶段原文，回退整篇蓝图注入：{}",
+                    name,
+                    vol_idx + 1,
+                    a,
+                    b,
+                    first_n(&bp_slice.reason, 80)
+                ),
+            );
+        }
+        novel_blueprint_block(name)
+    } else {
+        bp_slice.text.clone()
+    };
     let arch_blk = novel_archive_block(name, 9);
     let full_plan = _outline_cut(&txt, "全书计划");
     let last_tail_blk = if !_last_tail.is_empty() {
@@ -1060,6 +1080,60 @@ pub fn novel_detail_volume(
                 reason_txt
             ),
         );
+    }
+    // QCK-241：细化本卷补一次蓝图对照审计（原先只有时间线审计），只回写章号一致且可解析的行。
+    {
+        let mut lines: Vec<String> = made.iter().map(|x| v_str(&x["line"]).to_string()).collect();
+        let bp_for_audit = if bp_slice.is_empty() {
+            bp_full.clone()
+        } else {
+            bp_slice.text.clone()
+        };
+        match audit_plan_against_blueprint(name, &bp_for_audit, &mut lines) {
+            Ok(_) => {
+                let mut n_fix = 0usize;
+                let mut dropped: Vec<String> = Vec::new();
+                for (row, ln) in made.iter_mut().zip(lines.iter()) {
+                    let old_ln = v_str(&row["line"]);
+                    if old_ln.trim() == ln.trim() {
+                        continue;
+                    }
+                    let no_ok = chap_no(ln.trim()) == Some(v_i64(&row["no"]));
+                    if no_ok && novel_task_parse(ln).is_some() {
+                        row["line"] = json!(ln.clone());
+                        n_fix += 1;
+                    } else {
+                        dropped.push(format!("第{}章", v_i64(&row["no"])));
+                    }
+                }
+                if n_fix > 0 {
+                    diag.push(format!("本卷蓝图对照自查：改写 {n_fix} 章"));
+                    progress(&format!("本卷蓝图对照自查：改写 {n_fix} 章"), 0.95);
+                }
+                if !dropped.is_empty() {
+                    let note = format!(
+                        "本卷蓝图对照修正未采纳：{}（已回退原行）",
+                        dropped.join("、")
+                    );
+                    diag.push(note.clone());
+                    act_log("小说工坊", &format!("《{}》{}", name, note));
+                }
+            }
+            Err(e) => {
+                diag.push(format!("本卷蓝图对照自查未生效：{}", head_chars(&e, 80)));
+            }
+        }
+        // 章级绑定覆盖率守卫：只警告，不改行。
+        if !bp_slice.is_empty() {
+            let fin: Vec<String> = made.iter().map(|x| v_str(&x["line"]).to_string()).collect();
+            for w in blueprint_binding_guard(name, &bp_slice.text, &fin) {
+                diag.push(format!("蓝图绑定复核：{}", w));
+                act_log(
+                    "小说工坊",
+                    &format!("《{}》细化章节计划蓝图绑定复核：{}", name, w),
+                );
+            }
+        }
     }
     // 细化本卷收口：与全书计划同一口径，时间跳跃必须同步推进人物年龄。
     {

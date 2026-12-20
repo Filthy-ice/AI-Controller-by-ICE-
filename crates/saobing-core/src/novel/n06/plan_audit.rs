@@ -580,9 +580,109 @@ pub fn repair_plan_duplicate_lines(
     ))
 }
 
+/// QCK-241：把模型交回的修正行**逐行**合入本批——整批校验不过时从后往前逐行回退，
+/// 保住其余合格修正，并返回丢弃原因；不再因为一行不合格就把整批修正静默丢掉。
+/// `cand` 就地收敛成最终采纳的行集，返回（采纳行数, 丢弃原因）。
+pub fn apply_audit_lines_checked(
+    old: &[String],
+    cand: &mut Vec<String>,
+    start_no: u64,
+    end_no: u64,
+    floor_no: u64,
+    total: Option<u64>,
+) -> (usize, Vec<String>) {
+    if old.len() != cand.len() {
+        let note = format!(
+            "修正结果 {} 行与本批 {} 行不一致，整批保留原行",
+            cand.len(),
+            old.len()
+        );
+        *cand = old.to_vec();
+        return (0, vec![note]);
+    }
+    let mut kept: Vec<usize> = Vec::new();
+    for i in 0..cand.len() {
+        if cand[i].trim() != old[i].trim() {
+            kept.push(i);
+        }
+    }
+    let mut dropped: Vec<String> = Vec::new();
+    loop {
+        match validate_plan_chunk(cand, start_no, end_no, floor_no, total) {
+            Ok(_) => break,
+            Err(e) => {
+                let Some(&i) = kept.last() else {
+                    *cand = old.to_vec();
+                    dropped.push(format!("整批校验不过（{}），全部保留原行", first_n(&e, 60)));
+                    break;
+                };
+                let no = lead_num(old[i].trim()).unwrap_or(0);
+                cand[i] = old[i].clone();
+                dropped.push(format!(
+                    "第{}章：修正后整批校验不过（{}），已回退原行",
+                    no,
+                    first_n(&e, 60)
+                ));
+                kept.pop();
+            }
+        }
+    }
+    (kept.len(), dropped)
+}
+
+/// 丢弃原因拼成一句可展示的警告（没有丢弃时返回空串）。
+pub fn audit_drop_note(dropped: &[String]) -> String {
+    if dropped.is_empty() {
+        return String::new();
+    }
+    let show: Vec<String> = dropped.iter().take(4).cloned().collect();
+    let more = if dropped.len() > show.len() {
+        format!(" 等 {} 处", dropped.len())
+    } else {
+        String::new()
+    };
+    format!("⚠ 修正未采纳：{}{}", show.join("；"), more)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn 审计修正逐行回退不整批丢弃() {
+        let old = vec![
+            "第1章 开局｜事件：1.小甲到场 2.小乙跟上｜情绪：1.小甲：平静→紧张｜钩子：小甲回头"
+                .to_string(),
+            "第2章 转折｜事件：1.小甲试探 2.小乙受阻｜情绪：1.小甲：紧张→缓和｜钩子：小乙回头"
+                .to_string(),
+        ];
+        let mut cand = old.clone();
+        cand[1] =
+            "第9章 越界｜事件：1.小甲到场 2.小乙跟上｜情绪：1.小甲：平静→紧张｜钩子：小甲回头"
+                .to_string();
+        let (applied, dropped) = apply_audit_lines_checked(&old, &mut cand, 1, 2, 0, None);
+        assert_eq!(applied, 0, "越界行使整批不合格：{dropped:?}");
+        assert_eq!(cand[1], old[1], "只回退出问题的那一行");
+        assert!(dropped[0].contains("已回退原行"));
+        assert!(audit_drop_note(&dropped).contains("修正未采纳"));
+        assert!(audit_drop_note(&[]).is_empty());
+        // 一行越界时，另一行合格修正必须保住
+        let mut cand2 = old.clone();
+        cand2[0] = "第1章 开局改｜事件：1.小甲确认身世 2.小乙旁观｜情绪：1.小甲：平静→高兴｜钩子：小甲回头".to_string();
+        cand2[1] =
+            "第7章 越界｜事件：1.小甲到场｜情绪：1.小甲：平静→紧张｜钩子：小甲回头".to_string();
+        let (applied2, dropped2) = apply_audit_lines_checked(&old, &mut cand2, 1, 2, 0, None);
+        assert_eq!(applied2, 1, "合格修正不该被整批丢掉：{dropped2:?}");
+        assert!(cand2[0].contains("确认身世"));
+        assert_eq!(cand2[1], old[1]);
+        // 行数不一致时整批保留原行
+        let mut cand3 = old.clone();
+        cand3.pop();
+        let (applied3, dropped3) = apply_audit_lines_checked(&old, &mut cand3, 1, 2, 0, None);
+        assert_eq!(applied3, 0);
+        assert_eq!(cand3.len(), 2);
+        assert!(dropped3[0].contains("不一致"));
+    }
 
     #[test]
     fn duplicate_titles_are_grouped() {

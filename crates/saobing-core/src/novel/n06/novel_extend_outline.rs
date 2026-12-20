@@ -142,7 +142,7 @@ pub fn novel_extend_outline_stop(
         let before_txt = novel_outline_read(name);
         let mut ok_batch = false;
         let mut fail_msg = String::new();
-        for attempt in 0..2 {
+        for attempt in 0..3 {
             if stop() {
                 break;
             }
@@ -179,7 +179,7 @@ pub fn novel_extend_outline_stop(
             }
             progress(
                 &format!(
-                    "本批未成功，重试当前批（第 {} 次）：{}",
+                    "本批未成功，重试当前批（第 {} 次）：{}；重排时让每章都对应到一条可定位的蓝图阶段（第A-B章/时间/事件锚点，都没有就按阶段内容顺序分配）",
                     attempt + 1,
                     first_n(&fail_msg, 80)
                 ),
@@ -457,9 +457,27 @@ fn extend_plan_one_batch(
     let plan_str = plan["plan"].as_str().unwrap_or("").to_string();
     let cast_plan = format!("{}\n{}", plan_str, wlst);
     let _cast_blk = novel_cast_block(name, "", &cast_plan, &_state, &last_n(&last_tail, 200), "").0;
-    let bp_blk = match &cur_vol {
-        Some(_) => String::new(),
-        None => novel_blueprint_block(name),
+    // QCK-241：有卷时不再清空蓝图，改喂「本批章号命中的关键阶段原文」（老蓝图切不出才回退现状）。
+    let bp_full = novel_blueprint_read(name);
+    let bp_slice = blueprint_stage_slice_detail(&bp_full, n as i64, want_end as i64);
+    let bp_blk = if !bp_slice.is_empty() {
+        bp_slice.text.clone()
+    } else if cur_vol.is_none() {
+        novel_blueprint_block(name)
+    } else {
+        if !bp_full.trim().is_empty() {
+            act_log(
+                "小说工坊",
+                &format!(
+                    "《{}》第 {}-{} 章没能从续写蓝图切出关键阶段原文，本批回退按卷说明排（{}）；建议给蓝图阶段补上第A-B章/时间/事件锚点",
+                    name,
+                    n,
+                    want_end,
+                    first_n(&bp_slice.reason, 80)
+                ),
+            );
+        }
+        String::new()
     };
     let prior_all: Vec<String> = {
         let mut rs: Vec<(i64, String)> = rows
@@ -618,11 +636,25 @@ fn extend_plan_one_batch(
         let total = total_opt.unwrap_or(0);
         let ending = plan["ending"].as_str().unwrap_or("");
         format!(
-            "已有全书计划：总章数 {total}，结局是「{ending}」。\n只输出【章节计划】这一个标题和它下面的内容：从第 {n} 章开始往下排 {batch_len} 章（第 {n}–{want_end} 章），\n每章一行任务单：\n「第N章 章名｜事件：1.谁做了什么 2.谁做了什么 3.谁做了什么｜情绪：1.人物甲：平静→紧张；人物乙：轻松→担心 2.人物甲：紧张→缓和；人物乙：担心→安心 3.…｜\n钩子：结尾留什么悬念」（事件 3～5 场、每场约 12～20 字、最多不超过 25 字，只写谁做了什么；内容多就概括重点，程序不会替你截断；情绪按场编号、一场一条、编号跟事件一一对应，每条写本场各人物「人物：起始情绪→结束情绪」（用→表示变化，多人用「；」隔开，不超过 100 字）。本批固定第 {n}～{want_end} 章（共 {batch_len} 章），排到第 {want_end} 章就停，不要多排少排；如果 {want_end} 等于全书总章数 {total}，最后一章那行末尾加「（结局章）」，内容要正好收回上面那个结局。\n**按卷摊开，不许一章吞一卷**：分卷说明写的是一整卷的事，要先按这几章的章数拆阶段（每章 1～2 个阶段：铺垫、试探、受阻、代价、反转、爆点、收束……），再把阶段按顺序分给这几章——一章只推进 1～2 个阶段/剧情点。\n**不许超出这本书**：只用现有设定卡/人物状态里的人、地点和规则；新人物只能当次要配角且不与设定冲突；不写这几章范围之外的时间/地点；不提前写下一卷的事，不提前把结局写掉。\n卷说明给的点不够这几章用，就补过渡、阻碍、代价、支线（只能在本卷主线内补），让每章都有具体的事发生；但不许跳到下一卷，也不许把整卷的核心冲突/结局塞进一章。\n每章 3～5 场，场场写具体的人、地点和动作，不许写成概括。\n剧情必须接着【章节计划】最后几行往后排：时间、地点、人物状态都要能接上，不许和已经排过的行冲突，也不许推翻已经发生过的事；【章节计划】还是空的才用【故事线】的「下一章接点」。\n已经写到第 {have} 章：新排的第一章必须**直接接着【上一章正文结尾】**那一刻往下（时间、地点、人物处境、谁知道什么）；\n**已经发生过的事实和人物状态一律不许倒退**，新章不能表现得像它们还没发生。\n\
-**连续性硬规则**：先读完上面【章节计划】的全部前文行（不只是最后几行）和【已经写完的章·计划行】；前文已经确认/完成的事实与人物状态是既定状态，后面的章节不能再写成「尚未发生/未确认/初次确认/再次确认/还在怀疑」；**本批 {batch_len} 章内部也必须前后连续**，前面章节已经确认或发生的事，后面章节不能重复当作首次；每章必须有新的推进，不能把同一件事拆成多章重复确认。\n事实优先级：上一章正文结尾 ＞ 已写章的计划行/人物状态 ＞ 故事线 ＞ 分卷说明。\n分卷说明跟前面的事实冲突时，忽略它冲突的部分，不要照着旧卷把剧情拉回去。\n【分卷】说明只是写作方向；如果它跟已经写完的章/已经排过的行对不上，一律以事实为准，不要照着旧的分卷描述把剧情拉回去。\n",
+            "已有全书计划：总章数 {total}，结局是「{ending}」。\n只输出【章节计划】这一个标题和它下面的内容：从第 {n} 章开始往下排 {batch_len} 章（第 {n}–{want_end} 章），\n每章一行任务单：\n「第N章 章名｜事件：1.谁做了什么 2.谁做了什么 3.谁做了什么｜情绪：1.人物甲：平静→紧张；人物乙：轻松→担心 2.人物甲：紧张→缓和；人物乙：担心→安心 3.…｜\n钩子：结尾留什么悬念」（事件 3～5 场、每场约 12～20 字、最多不超过 25 字，只写谁做了什么；内容多就概括重点，程序不会替你截断；情绪按场编号、一场一条、编号跟事件一一对应，每条写本场各人物「人物：起始情绪→结束情绪」（用→表示变化，多人用「；」隔开，不超过 100 字）。本批固定第 {n}～{want_end} 章（共 {batch_len} 章），排到第 {want_end} 章就停，不要多排少排；如果 {want_end} 等于全书总章数 {total}，最后一章那行末尾加「（结局章）」，内容要正好收回上面那个结局。\n**按卷摊开，不许一章吞一卷**：分卷说明写的是一整卷的事，要先按这几章的章数拆阶段（每章 1～2 个阶段：铺垫、试探、受阻、代价、反转、爆点、收束……），再把阶段按顺序分给这几章——一章只推进 1～2 个阶段/剧情点。\n**章级人物与事件绑定**：每章的出场人物和事件必须取自上面命中的蓝图阶段原文（涉及人物按人物表标准名与别称对齐），阶段写明的人物一个都不能漏、不许换人，阶段的事件与结果不许安到其他人物名下、不许打乱阶段顺序提前或拖后；一个阶段跨多章就按顺序摊开，不许跳过阶段，也不许只借地点不写阶段的核心事件。\n**不许超出这本书**：只用现有设定卡/人物状态里的人、地点和规则；新人物只能当次要配角且不与设定冲突；不写这几章范围之外的时间/地点；不提前写下一卷的事，不提前把结局写掉。\n卷说明给的点不够这几章用，就补过渡、阻碍、代价、支线（只能在本卷主线内补），让每章都有具体的事发生；但不许跳到下一卷，也不许把整卷的核心冲突/结局塞进一章。\n每章 3～5 场，场场写具体的人、地点和动作，不许写成概括。\n剧情必须接着【章节计划】最后几行往后排：时间、地点、人物状态都要能接上，不许和已经排过的行冲突，也不许推翻已经发生过的事；【章节计划】还是空的才用【故事线】的「下一章接点」。\n已经写到第 {have} 章：新排的第一章必须**直接接着【上一章正文结尾】**那一刻往下（时间、地点、人物处境、谁知道什么）；\n**已经发生过的事实和人物状态一律不许倒退**，新章不能表现得像它们还没发生。\n\
+**连续性硬规则**：先读完上面【章节计划】的全部前文行（不只是最后几行）和【已经写完的章·计划行】；前文已经确认/完成的事实与人物状态是既定状态，后面的章节不能再写成「尚未发生/未确认/初次确认/再次确认/还在怀疑」；**本批 {batch_len} 章内部也必须前后连续**，前面章节已经确认或发生的事，后面章节不能重复当作首次；每章必须有新的推进，不能把同一件事拆成多章重复确认。\n事实优先级：上一章正文结尾 ＞ 已写章的计划行/人物状态 ＞ 故事线 ＞ 续写蓝图命中阶段原文 ＞ 分卷说明。\n蓝图命中阶段原文是本批必须落实的剧情，跟卷说明不一致时按阶段原文排；阶段原文跟已发生事实冲突时以事实为准，冲突部分不写。\n分卷说明跟前面的事实冲突时，忽略它冲突的部分，不要照着旧卷把剧情拉回去。\n【分卷】说明只是写作方向；如果它跟已经写完的章/已经排过的行对不上，一律以事实为准，不要照着旧的分卷描述把剧情拉回去。\n",
         )
     };
     let total_rule = format!("{}{}", total_rule, first_day_rule);
+    // QCK-241：阶段切不出或覆盖不全时，把原因与定位要求注入（仍保留按内容顺序分配的口子）。
+    let total_rule = if bp_slice.is_empty() || !bp_slice.covered {
+        format!(
+            "{}【阶段定位提示】{}；本批每章的事件都要能对应到一条蓝图阶段（阶段可标第A-B章/时间/事件锚点），都没标时按阶段内容顺序合理分配，不得跳过阶段、不得凭空换个走向。\n",
+            total_rule,
+            if bp_slice.reason.is_empty() {
+                "蓝图关键阶段没标出可定位的章号区间".to_string()
+            } else {
+                bp_slice.reason.clone()
+            }
+        )
+    } else {
+        total_rule
+    };
     let prompt = crate::prompts::render(
         &crate::novel::novel_root(),
         "plan_extend",
@@ -850,6 +882,7 @@ fn extend_plan_one_batch(
             .iter()
             .map(|v| v.as_str().unwrap_or("").to_string())
             .collect();
+        let batch_old = batch_lines.clone();
         let prior_ctx = format!(
             "【临时人物状态】\n{}\n\n【临时前情摘要】\n{}\n\n【临时故事线】\n{}\n\n【前文计划】\n{}\n{}",
             state_txt,
@@ -860,14 +893,36 @@ fn extend_plan_one_batch(
         );
         match audit_plan_continuity(name, &prior_ctx, &mut batch_lines) {
             Ok(changed) if changed > 0 => {
-                let check = validate_plan_chunk(&batch_lines, n, want_end, have, total_hint);
-                if check.is_ok() {
+                let (applied, dropped) = apply_audit_lines_checked(
+                    &batch_old,
+                    &mut batch_lines,
+                    n,
+                    want_end,
+                    have,
+                    total_hint,
+                );
+                if applied > 0 {
                     cl["lines"] = json!(batch_lines);
-                    progress(
-                        &format!("本批计划连续性自查：模型改写 {} 行重复/倒退内容", changed),
-                        0.78,
+                }
+                let note = audit_drop_note(&dropped);
+                if !note.is_empty() {
+                    act_log(
+                        "小说工坊",
+                        &format!("《{}》章节计划连续性修正部分未采纳：{}", name, note),
                     );
                 }
+                progress(
+                    &format!(
+                        "本批计划连续性自查：采纳 {} 行改写{}",
+                        applied,
+                        if note.is_empty() {
+                            String::new()
+                        } else {
+                            format!("，{}", note)
+                        }
+                    ),
+                    0.78,
+                );
             }
             Ok(_) => {}
             Err(e) => {
@@ -889,11 +944,30 @@ fn extend_plan_one_batch(
                 .iter()
                 .map(|v| v.as_str().unwrap_or("").to_string())
                 .collect();
-            match audit_plan_against_blueprint(name, &bp_txt, &mut bl) {
+            let bl_old = bl.clone();
+            // QCK-241：校验也只对照本批命中的阶段原文，切不出时才回退整篇蓝图。
+            let bp_for_audit = if bp_slice.is_empty() {
+                bp_txt.as_str()
+            } else {
+                bp_slice.text.as_str()
+            };
+            match audit_plan_against_blueprint(name, bp_for_audit, &mut bl) {
                 Ok(_) => {
-                    let check = validate_plan_chunk(&bl, n, want_end, have, total_hint);
-                    if check.is_ok() {
+                    let (applied, dropped) =
+                        apply_audit_lines_checked(&bl_old, &mut bl, n, want_end, have, total_hint);
+                    if applied > 0 {
                         cl["lines"] = json!(bl);
+                        progress(
+                            &format!("本批计划对照蓝图阶段自查：采纳 {} 行改写", applied),
+                            0.79,
+                        );
+                    }
+                    let note = audit_drop_note(&dropped);
+                    if !note.is_empty() {
+                        act_log(
+                            "小说工坊",
+                            &format!("《{}》章节计划对照蓝图的修正部分未采纳：{}", name, note),
+                        );
                     }
                 }
                 Err(e) => {
@@ -938,17 +1012,27 @@ fn extend_plan_one_batch(
                 },
                 v.content.trim()
             );
+            let vl_old = vl.clone();
             match audit_plan_volume_scope(name, &vdesc, &mut vl) {
                 Ok(0) => {}
                 Ok(fixed_n) => {
-                    let check = validate_plan_chunk(&vl, n, want_end, have, total_hint);
-                    if check.is_ok() {
+                    let (applied, dropped) =
+                        apply_audit_lines_checked(&vl_old, &mut vl, n, want_end, have, total_hint);
+                    if applied > 0 {
                         cl["lines"] = json!(vl);
-                        progress(
-                            &format!("本卷范围自查：模型修正 {} 章错位/提前事件", fixed_n),
-                            0.80,
+                    }
+                    let note = audit_drop_note(&dropped);
+                    if !note.is_empty() {
+                        act_log(
+                            "小说工坊",
+                            &format!("《{}》本卷范围修正部分未采纳：{}", name, note),
                         );
                     }
+                    progress(
+                        &format!("本卷范围自查：采纳 {} 章错位/提前事件修正", applied),
+                        0.80,
+                    );
+                    let _ = fixed_n;
                 }
                 Err(e) => {
                     act_log(
@@ -977,16 +1061,26 @@ fn extend_plan_one_batch(
             state_txt.trim(),
             summary_txt.trim()
         );
+        let bl_old = bl.clone();
         match audit_plan_plausibility(name, &facts, &mut bl) {
             Ok(changed) if changed > 0 => {
-                let check = validate_plan_chunk(&bl, n, want_end, have, total_hint);
-                if check.is_ok() {
+                let (applied, dropped) =
+                    apply_audit_lines_checked(&bl_old, &mut bl, n, want_end, have, total_hint);
+                if applied > 0 {
                     cl["lines"] = json!(bl);
-                    progress(
-                        &format!("本批计划现实常识自查：模型改写 {} 行不合理内容", changed),
-                        0.82,
+                }
+                let note = audit_drop_note(&dropped);
+                if !note.is_empty() {
+                    act_log(
+                        "小说工坊",
+                        &format!("《{}》现实常识修正部分未采纳：{}", name, note),
                     );
                 }
+                let _ = changed;
+                progress(
+                    &format!("本批计划现实常识自查：采纳 {} 行改写", applied),
+                    0.82,
+                );
             }
             Ok(_) => {}
             Err(e) => {
@@ -1013,13 +1107,24 @@ fn extend_plan_one_batch(
             let before2 = bl2.clone();
             match audit_plan_chronology(name, &facts, &mut bl2) {
                 Ok(ch) if ch > 0 && bl2.len() == before2.len() => {
-                    if validate_plan_chunk(&bl2, n, want_end, have, total_hint).is_ok() {
+                    let (applied, dropped) = apply_audit_lines_checked(
+                        &before2, &mut bl2, n, want_end, have, total_hint,
+                    );
+                    let _ = ch;
+                    if applied > 0 {
                         cl["lines"] = json!(bl2);
-                        progress(
-                            &format!("本批计划时间线/年龄自查：模型改写 {} 章", ch),
-                            0.84,
+                    }
+                    let note = audit_drop_note(&dropped);
+                    if !note.is_empty() {
+                        act_log(
+                            "小说工坊",
+                            &format!("《{}》时间线/年龄修正部分未采纳：{}", name, note),
                         );
                     }
+                    progress(
+                        &format!("本批计划时间线/年龄自查：采纳 {} 章改写", applied),
+                        0.84,
+                    );
                 }
                 Err(e) => {
                     act_log(
@@ -1033,6 +1138,32 @@ fn extend_plan_one_batch(
                 }
                 _ => {}
             }
+        }
+    }
+    // QCK-241：章级绑定覆盖率守卫——只警告、只提示模型复核，不自动重写整批；置于所有审计之后。
+    let mut bind_note = String::new();
+    if !bp_slice.is_empty() {
+        let guard_lines: Vec<String> = cl["lines"]
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .map(|v| v.as_str().unwrap_or("").to_string())
+                    .collect()
+            })
+            .unwrap_or_default();
+        let warns = blueprint_binding_guard(name, &bp_slice.text, &guard_lines);
+        for w in &warns {
+            act_log(
+                "小说工坊",
+                &format!("《{}》章节计划蓝图绑定复核：{}", name, w),
+            );
+        }
+        if !warns.is_empty() {
+            bind_note = format!("\n⚠ {}", first_n(&warns.join("；"), 160));
+            progress(
+                &format!("蓝图阶段人物绑定偏低：{}", first_n(&warns.join("；"), 80)),
+                0.86,
+            );
         }
     }
     if stop() {
@@ -1049,6 +1180,7 @@ fn extend_plan_one_batch(
             t
         );
     }
+    fb.push_str(&bind_note);
     let effective_total = cl["total"].as_u64().or(total_opt);
     let block_str = cl["block"].as_str().unwrap_or("").to_string();
     let extra_lines: Vec<String> = cl["lines"]
