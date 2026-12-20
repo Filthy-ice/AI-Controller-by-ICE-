@@ -1,0 +1,38 @@
+{
+  "baseline": {
+    "change": "QCK-247",
+    "version": "v0.1",
+    "spec_hash": "b4db1199f6d5aab7a639e51fb7be012d7562356db5cab02e495b61bd91c83b81"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "后端：人物表阶段贯通 no_cache（早退条件、resume/merge 分叉、重扫说明消息）＋删书纯判据 cast_on_delete_action 与 keep/trash/purge 三路分叉（删还原分支）＋6 条纯函数单测",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs",
+        "crates/saobing-core/src/novel/n01.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "前端＋离线回归门禁：app.js 勾选文案与删书清账文案改新口径（条件传值保持不变）；node --check、cargo test/build --offline、cargo fmt --check、静态自检",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

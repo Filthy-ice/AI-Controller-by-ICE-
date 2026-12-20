@@ -621,7 +621,7 @@ function fmtCacheBytes(n) {
 function confirmDeleteBox(title, msg) {
   const body = `<p class="modal-msg">${esc(msg).replace(/\n/g, '<br>')}</p>
     <label class="modal-hard"><input type="checkbox" id="dlg_hard"><span>彻底删除（不进回收站，删除后无法还原）</span></label>
-    <label class="modal-hard"><input type="checkbox" id="dlg_drop_cast"><span>连人物表一起删（不勾＝按来历自动处理：导入的书还原成导入前那张表，彻底删除时连表一起清）</span></label>`;
+    <label class="modal-hard"><input type="checkbox" id="dlg_drop_cast"><span>连人物表一起彻底删（不进回收站，无法还原；不勾＝人物表移进文笔库回收站，可还原）</span></label>`;
   return modal(title, body, [
     { label: '取消', value: false, cls: 'btn-ghost' },
     { label: '确定', value: true, cls: 'btn-primary', collectKind: 'delete_confirm' },
@@ -2920,7 +2920,7 @@ async function onNvButton(act) {
     if (rs && rs.ok) {
       const c = rs.cache || {};
       const ct = rs.cast || {};
-      residue = `残留清账：导入缓存 ${c.count || 0} 条（${fmtCacheBytes(c.bytes)}）；人物表${ct.has_table ? ` ${ct.people || 0} 人 / ${ct.edges || 0} 条关系` : '（没有人物表）'}；根回收站同名旧备份 ${rs.trash || 0} 项。\n删书会顺手清掉归属这本书的导入缓存（可再生，下次导入重新提取）；书本身默认挪进回收站可还原，勾「彻底删除」才真删。`;
+      residue = `残留清账：导入缓存 ${c.count || 0} 条（${fmtCacheBytes(c.bytes)}）；人物表${ct.has_table ? ` ${ct.people || 0} 人 / ${ct.edges || 0} 条关系` : '（没有人物表）'}；根回收站同名旧备份 ${rs.trash || 0} 项。\n删书会顺手清掉归属这本书的导入缓存（可再生，下次导入重新提取）；书本身默认挪进回收站可还原，勾「彻底删除」才真删。\n人物表默认随书移进文笔库回收站（可还原），勾「连人物表一起彻底删」才真删。`;
     }
     const dbk = await confirmDeleteBox('删除这本书', `把《${ab}》整本挪进回收站（可还原）？` + (residue ? `\n\n${residue}` : ''));
     if (!dbk) return;

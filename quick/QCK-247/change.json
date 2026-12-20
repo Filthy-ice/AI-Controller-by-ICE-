@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "id": "QCK-247",
+  "title": "人物表残留：删书随书进回收站＋忽略缓存时整本重扫",
+  "version": "v0.1",
+  "status": "ACCEPTED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-20T09:46:20+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-20T09:48:14+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-20T09:48:14+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-20T09:48:19+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "b4db1199f6d5aab7a639e51fb7be012d7562356db5cab02e495b61bd91c83b81",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "用户实测报告：勾忽略缓存重导后人物表仍秒弹旧人物旧年龄；并授权『你把这块规划好，然后再把任务具体怎么执行交给执行』",
+        "at": "2026-12-20T09:48:19+00:00",
+        "snapshot": "approvals/v0.1-b4db1199f6d5aab7a639e51fb7be012d7562356db5cab02e495b61bd91c83b81.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-20T09:48:19+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-247",
+        "version": "v0.1",
+        "spec_hash": "b4db1199f6d5aab7a639e51fb7be012d7562356db5cab02e495b61bd91c83b81"
+      }
+    },
+    {
+      "at": "2026-12-20T09:48:20+00:00",
+      "action": "seal-plan",
+      "detail": "4e9b74333dfc6bce1b9a0befcdb1a20412f0d746fc6e3f844e0ce9afce025aad"
+    },
+    {
+      "at": "2026-12-20T09:48:20+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-20T09:53:31+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-20T09:53:31+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-20T09:53:34+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T09:53:34+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T09:53:35+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T09:53:35+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T09:53:41+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-20T09:53:42+00:00",
+      "action": "accept",
+      "detail": {
+        "at": "2026-12-20T09:53:42+00:00",
+        "by": "user",
+        "reference": "用户实测报告：勾忽略缓存重导后人物表仍秒弹旧人物旧年龄",
+        "baseline": {
+          "change": "QCK-247",
+          "version": "v0.1",
+          "spec_hash": "b4db1199f6d5aab7a639e51fb7be012d7562356db5cab02e495b61bd91c83b81"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "b4db1199f6d5aab7a639e51fb7be012d7562356db5cab02e495b61bd91c83b81",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "用户实测报告：勾忽略缓存重导后人物表仍秒弹旧人物旧年龄；并授权『你把这块规划好，然后再把任务具体怎么执行交给执行』",
+    "at": "2026-12-20T09:48:19+00:00",
+    "snapshot": "approvals/v0.1-b4db1199f6d5aab7a639e51fb7be012d7562356db5cab02e495b61bd91c83b81.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "4e9b74333dfc6bce1b9a0befcdb1a20412f0d746fc6e3f844e0ce9afce025aad",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  },
+  "acceptance": {
+    "at": "2026-12-20T09:53:42+00:00",
+    "by": "user",
+    "reference": "用户实测报告：勾忽略缓存重导后人物表仍秒弹旧人物旧年龄",
+    "baseline": {
+      "change": "QCK-247",
+      "version": "v0.1",
+      "spec_hash": "b4db1199f6d5aab7a639e51fb7be012d7562356db5cab02e495b61bd91c83b81"
+    }
+  }
+}

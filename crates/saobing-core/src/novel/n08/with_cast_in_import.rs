@@ -36,10 +36,11 @@ fn _with_cast_in_import_guarded(
     progress: &mut dyn FnMut(&str, f64),
     stop: &dyn Fn() -> bool,
     genre: &str,
+    no_cache: bool,
 ) -> String {
     let base_msg = msg.clone();
     let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        _with_cast_in_import(name, path, msg, &mut *progress, stop, genre)
+        _with_cast_in_import(name, path, msg, &mut *progress, stop, genre, no_cache)
     }));
     match res {
         Ok(s) => s,
@@ -62,6 +63,8 @@ fn _with_cast_in_import_guarded(
 // ---------------------------------------------------------------- 8510
 
 /// 旧版 `novel_import` 里的嵌套 `_with_cast`：导入完顺手把人物表接上。
+/// `no_cache`＝用户勾了「忽略缓存，重新提取」：
+/// 已有表里有人也不再沿用，整本重扫重建（旧表仍先留历史快照，可回退）。
 pub(super) fn _with_cast_in_import(
     name: &str,
     path: &str,
@@ -69,6 +72,7 @@ pub(super) fn _with_cast_in_import(
     progress: &mut dyn FnMut(&str, f64),
     stop: &dyn Fn() -> bool,
     genre: &str,
+    no_cache: bool,
 ) -> String {
     if cur_port() == 0 {
         return msg;
@@ -86,7 +90,7 @@ pub(super) fn _with_cast_in_import(
         .and_then(Value::as_array)
         .map(|a| a.len())
         .unwrap_or(0);
-    if people_n > 0 {
+    if people_n > 0 && !no_cache {
         let edges_n = have
             .as_ref()
             .and_then(|h| h.get("edges"))
@@ -225,6 +229,14 @@ pub(super) fn _with_cast_in_import(
             stop,
         );
     }
+    // 勾了「忽略缓存」且已有表里有人：不再沿用旧表，整本重扫；旧表已在 :77-82 存进历史快照，可回退。
+    let rescanned = no_cache && people_n > 0;
+    if rescanned {
+        progress(
+            "忽略缓存：人物表整本重新提取（旧表已存历史快照，可回退）…",
+            0.54,
+        );
+    }
     progress(
         "正在建人物关系表（写作时按表锁人名和辈分；整本书再过一遍）…",
         0.54,
@@ -235,13 +247,19 @@ pub(super) fn _with_cast_in_import(
             0.54 + 0.085 * 1.0f64.min(f),
         )
     };
+    // 忽略缓存＝从零重建（不续扫、不并入旧表），与人物表页「重新提取」按钮同口径。
+    let (resume, merge) = if no_cache {
+        (false, false)
+    } else {
+        (true, true)
+    };
     let (cok, mut cmsg) = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         style_cast_scan(
             Path::new(&abspath(path)),
             &mut adapt,
             stop,
-            true,
-            true,
+            resume,
+            merge,
             None,
             genre.trim(),
         )
@@ -255,6 +273,12 @@ pub(super) fn _with_cast_in_import(
             ),
         ),
     };
+    if rescanned {
+        cmsg = format!(
+            "忽略缓存：人物表整本重新提取（旧表已存历史快照，可回退）；{}",
+            cmsg
+        );
+    }
     if cok {
         // 把人物状态卡里的性别补进人物表并落盘（novel_cast_load 只在内存补）
         if let (Some(a_opt), Some(c_opt)) =
@@ -750,7 +774,8 @@ pub fn novel_import(
             },
             style_msg
         );
-        let out_msg = _with_cast_in_import_guarded(&name, path, msg, progress, stop, genre);
+        let out_msg =
+            _with_cast_in_import_guarded(&name, path, msg, progress, stop, genre, no_cache);
         crate::novel::novel_plan_temp_cleanup(&name);
         let _ = std::fs::remove_file(d.join(".导入中"));
         return (true, out_msg);
@@ -809,7 +834,8 @@ pub fn novel_import(
         if !sb_msg.is_empty() {
             msg0.push_str(&format!("\n场景表：{}", sb_msg));
         }
-        let out_msg = _with_cast_in_import_guarded(&name, path, msg0, progress, stop, genre);
+        let out_msg =
+            _with_cast_in_import_guarded(&name, path, msg0, progress, stop, genre, no_cache);
         crate::novel::novel_plan_temp_cleanup(&name);
         let _ = std::fs::remove_file(d.join(".导入中"));
         return (true, out_msg);
@@ -851,7 +877,7 @@ pub fn novel_import(
         msg,
         style_msg
     );
-    let out_msg = _with_cast_in_import_guarded(&name, path, msg0, progress, stop, genre);
+    let out_msg = _with_cast_in_import_guarded(&name, path, msg0, progress, stop, genre, no_cache);
     crate::novel::novel_plan_temp_cleanup(&name);
     let _ = std::fs::remove_file(d.join(".导入中"));
     (true, out_msg)
