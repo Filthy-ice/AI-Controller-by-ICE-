@@ -176,6 +176,82 @@
       "at": "2026-12-20T14:13:04+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-20T15:06:52+00:00",
+      "action": "replan",
+      "detail": "QCK-263 源码变动（novel_archive_path.rs 插入 187 行）使旧证据过期；业务行为范围不变，重跑验证刷新证据，并校正 design.md 中 n06 行号事实"
+    },
+    {
+      "at": "2026-12-20T15:07:03+00:00",
+      "action": "seal-plan",
+      "detail": "e71658fcc55b40c45df69216dd0de95e44b71da4093869df1b9fd46c7dcee775"
+    },
+    {
+      "at": "2026-12-20T15:07:03+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-20T15:07:08+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T15:07:08+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T15:07:08+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T15:07:08+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T15:07:08+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-007",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T15:07:19+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T15:07:25+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-20T15:07:27+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {
@@ -191,7 +267,7 @@
       "controller": "main"
     }
   },
-  "plan_hash": "3877561bbc2a689dea7dc41f1036a8604a64f4e0264de1a765c3b0c0db293023",
+  "plan_hash": "e71658fcc55b40c45df69216dd0de95e44b71da4093869df1b9fd46c7dcee775",
   "risk_assessment": {
     "message": false,
     "rpc": false,

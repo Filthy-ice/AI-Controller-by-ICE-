@@ -14,7 +14,7 @@ Spec-Hash: 8af645948f4a05e903d7412fcc5ce205317819e10ab7bd1652847279c2445efa
 - 验证：用例 `:1234`（正名/别称同行、未命中、空串）；V-002。
 
 ## REQ-002 实现与验证（A2 机械预并组＋kind 修正）
-- 位置：`cast/scan_core.rs:290`（`merge_rows_by_alias`），累计 `:796`；kind 修正 `:823-830`：`style_root.components().any(|c| c.as_os_str() == "文笔库")` → 「文笔库」否则「小说工坊」（两库 kind 串均为既有 `act_log` 口径，见 `n06/novel_archive_path.rs:702` 等）。
+- 位置：`cast/scan_core.rs:290`（`merge_rows_by_alias`），累计 `:796`；kind 修正 `:823-830`：`style_root.components().any(|c| c.as_os_str() == "文笔库")` → 「文笔库」否则「小说工坊」（两库 kind 串均为既有 `act_log` 口径，见 `n06/novel_archive_path.rs:736` 等）。
 - 验证：用例 `:1247`；V-004 grep 路径组件判断串；V-002。
 
 ## REQ-003 实现与验证（B 年龄单独选优）
@@ -46,7 +46,7 @@ Spec-Hash: 8af645948f4a05e903d7412fcc5ce205317819e10ab7bd1652847279c2445efa
 - 验证：V-002。
 
 ## REQ-010 实现与验证（I 窗末章故事日＋打锚）
-- 位置：`novel/n06/novel_archive_path.rs:603`（`plan_chronology_facts(name,lines,win_end_no)`）、`:629-635`（`cast_chapter_story_day(&tl, win_end_no, cur_day)`）、调用 `:670-675`（首批）与 `:1279-1284`（续排）；`cast/prompt_graph.rs:1696-1702`（本章＝时间线末章＋1 故事日，无节点退回当前故事日）；`cast/age.rs:720`（`cast_age_sync_book`）在 `novel/n08/with_cast_in_import.rs:420` 收口打锚（时间线空不推）。
+- 位置：`novel/n06/novel_archive_path.rs:659`（`plan_chronology_facts(name,lines,win_end_no)`）、`:686-691`（`cast_chapter_story_day(&tl, win_end_no, cur_day)`）、调用 `:726-731`（首批）与 `:1336-1340`（续排）；`cast/prompt_graph.rs:1696-1702`（本章＝时间线末章＋1 故事日，无节点退回当前故事日）；`cast/age.rs:720`（`cast_age_sync_book`）在 `novel/n08/with_cast_in_import.rs:420` 收口打锚（时间线空不推）。
 - 验证：V-005 grep 接线；V-002。
 
 ## REQ-011 实现与验证（回归与脱敏）
