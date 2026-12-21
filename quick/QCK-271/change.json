@@ -3,7 +3,7 @@
   "id": "QCK-271",
   "title": "章节计划时间定位保留与窗口外已完成事件不得重演＋核查改写日志",
   "version": "v0.1",
-  "status": "IMPLEMENTING",
+  "status": "VERIFIED",
   "kind": "quick",
   "repos": [
     "controller"
@@ -319,6 +319,19 @@
         "verification": "V-003",
         "result": "failed"
       }
+    },
+    {
+      "at": "2026-12-21T14:43:56+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T14:44:00+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {
