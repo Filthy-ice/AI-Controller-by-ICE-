@@ -355,6 +355,74 @@
       "at": "2026-12-21T16:07:27+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-21T16:30:14+00:00",
+      "action": "replan",
+      "detail": "QCK-279 源码变动（cast.rs 口径全称化/calls.rs 闭包/六入口 schema/graph_render_with 每对最小层/cast_prompt_block 相对层序/app.js 补层按钮/style.css）使 tree_hash 证据过期；业务行为不变，重封计划后按当前代码重跑检查项"
+    },
+    {
+      "at": "2026-12-21T16:30:16+00:00",
+      "action": "seal-plan",
+      "detail": "5db214ec34e0dfdf13d82e5f9ec877bf64ec2ad2a3d518e83eb77ced347107c1"
+    },
+    {
+      "at": "2026-12-21T16:30:16+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-21T16:30:18+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:30:19+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:30:19+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:30:19+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:30:19+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:30:19+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:30:22+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

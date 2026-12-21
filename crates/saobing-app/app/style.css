@@ -1102,6 +1102,8 @@ html[data-theme="light"] #tl-graph { background: #f8fafc; }
 #cast-edges td.cast-ea, #cast-edges td.cast-erel { white-space: nowrap; }
 #cast-edges td.cast-ea .cast-exp-btn, #cast-edges td.cast-ea .cast-submark { display: inline-block; width: 20px; height: 28px; margin-right: 3px; vertical-align: middle; text-align: center; font-size: 10px; line-height: 26px; border-radius: 6px; border: 1px solid var(--line); background: rgba(13,21,40,.68); color: var(--dim); cursor: pointer; padding: 0; }
 #cast-edges td.cast-ea .cast-exp-btn:hover { color: var(--txt); border-color: rgba(34,211,238,.5); background: rgba(34,211,238,.1); }
+#cast-edges td.cast-ea .cast-addlayer { font-size: 12px; }
+html[data-theme="light"] #cast-edges td.cast-ea .cast-addlayer { background: #ffffff; border-color: rgba(14, 116, 144, 0.35); color: #0f4c5c; }
 #cast-edges td.cast-ea .cast-submark { border: none; background: none; cursor: default; color: var(--dim); font-size: 12px; }
 #cast-edges td.cast-ea.has-lead input { width: calc(100% - 23px); vertical-align: middle; }
 #cast-edges td.cast-erel input { width: calc(100% - 49px); vertical-align: middle; }

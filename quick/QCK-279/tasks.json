@@ -1,0 +1,77 @@
+{
+  "baseline": {
+    "change": "QCK-279",
+    "version": "v0.1",
+    "spec_hash": "4c474b11703f00f33dd70bfc86589234a21523850c54d77a48de4872faf911a1"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "REL_PRIMARY_RULES 全称开放口径改写＋REL_CLOSURE_Q 规则2＋六入口 schema layer 说明同步＋旧窄化/穷举字面清零",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast.rs",
+        "crates/saobing-core/src/cast/calls.rs",
+        "crates/saobing-core/src/cast/scan_core.rs",
+        "crates/saobing-core/src/cast/refine.rs",
+        "crates/saobing-core/src/cast/card_relations.rs",
+        "crates/saobing-core/src/cast/relation_audit.rs",
+        "crates/saobing-core/src/cast/update.rs",
+        "crates/saobing-core/src/cast/prompt_graph.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "graph_render_with 每对最小层机械口径：pair_min/pair_layers 预扫描、默认图不整对消失、相对层序虚线标注、has_secondary 改最小层判定",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/prompt_graph.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "cast_prompt_block 同对合并行 g[1..] 标注改组内相对层序，主句永远显示",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/prompt_graph.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "关系表第一关系主行「＋补层」按钮：data-addlayer 渲染＋click handler 规范方向建更高层边＋展开聚焦＋样式",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "守卫测试同步：全称关键句断言＋旧窄化字面清零＋注入计数；新增无亲缘对图/写章块测试；回归全绿",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/merge.rs"
+      ]
+    }
+  ]
+}

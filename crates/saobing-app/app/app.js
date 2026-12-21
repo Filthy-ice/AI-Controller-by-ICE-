@@ -4202,9 +4202,13 @@ function renderCastEditors() {
     const layerSel = `<select data-ef="layer" data-i="${i}" class="layer-sel" title="关系层：1第一/2第二/3第三">${[1, 2, 3]
       .map((n) => `<option value="${n}"${n === layer ? ' selected' : ''}>${n}</option>`)
       .join('')}</select>`;
+    // QCK-279：第一关系主行（真实对，含无折叠箭头的单层对）加「＋补层」按钮；solo 行（任一名空）不加。
+    const addBtn = !isSub && pairKey(e) !== null
+      ? `<button type="button" class="cast-exp-btn cast-addlayer" data-addlayer="${i}" title="给这一对补第二/第三关系">＋</button>`
+      : '';
     const cls = [isSub ? 'cast-subrow' : '', castSelE.has(i) ? 'sel' : ''].filter(Boolean).join(' ');
     return `<tr data-ei="${i}" data-rev="${rev ? 1 : 0}"${cls ? ` class="${cls}"` : ''}>
-      <td class="cast-ea${lead ? ' has-lead' : ''}">${lead}<input data-ef="a" data-i="${i}" value="${esc(va)}"></td>
+      <td class="cast-ea${lead || addBtn ? ' has-lead' : ''}">${lead}${addBtn}<input data-ef="a" data-i="${i}" value="${esc(va)}"></td>
       <td><input data-ef="ar" data-i="${i}" value="${esc(var_)}"></td>
       <td><input data-ef="b" data-i="${i}" value="${esc(vb)}"></td>
       <td><input data-ef="br" data-i="${i}" value="${esc(vbr)}"></td>
@@ -4249,6 +4253,37 @@ function renderCastEditors() {
       if (castExpandedPairs.has(k)) castExpandedPairs.delete(k);
       else castExpandedPairs.add(k);
       renderCastEditors();
+    })
+  );
+  // QCK-279「＋补层」：用主行底层规范方向 e.a/e.b（非显示 rev 方向）新建一条更高层边并展开该对。
+  etb.querySelectorAll('button[data-addlayer]').forEach((btn) =>
+    btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const i = Number(btn.dataset.addlayer);
+      const base = castEdges[i];
+      if (!base) return;
+      const k = pairKey(base);
+      if (k === null) return;
+      let maxLayer = 0;
+      for (const x of castEdges) {
+        if (pairKey(x) === k) maxLayer = Math.max(maxLayer, castLayerClamp(x.layer));
+      }
+      castEdges.push({
+        a: base.a,
+        b: base.b,
+        ar: '',
+        br: '',
+        rel: '',
+        aa: '',
+        ba: '',
+        layer: Math.min(maxLayer + 1, 3),
+        orig: {},
+      });
+      castExpandedPairs.add(k);
+      castDirty = true;
+      renderCastEditors();
+      const inp = etb.querySelector(`tr[data-ei="${castEdges.length - 1}"] input[data-ef="rel"]`);
+      if (inp) inp.focus();
     })
   );
   etb.querySelectorAll('tr[data-ei]').forEach((tr) =>

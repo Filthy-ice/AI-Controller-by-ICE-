@@ -605,7 +605,7 @@ pub fn card_sync(
     (say, Value::Object(out), held)
 }
 
-pub(super) const RECONCILE_Q: &str = "这是人物表里现有的关系（刚才从这一章正文里扫出来的，可能扫错、也可能扫漏）：\n__CUR__\n\n这是人物状态卡上每个人末尾那行「关系」，那是这本书里已经写定的事实，**以卡为准**：\n__CARD__\n\n__HELD__做两件事：\n【一】对上面**每一条**编号判一次对错。表里那条 a-rel-b 的意思是「甲在这条关系里是 ar、乙是 br」。跟卡对不上就算错，错的给出按卡应该有的 rel／ar／br（**a 和 b 照原来那条的顺序填，只改关系和两个角色**，不要把两头对调——对调是另一回事，只有卡上明写反了才调）。\n【二】卡上写明、而表里一条都对不上的关系，列进「补」。\n**补这一项要逐块点数**：卡上一个人末尾那行列了几个称谓，表里就得有关于这个人的几条边（表里已经有的不算在「补」里）。12-12 实测不点数就会漏——卡上林雪那行写了「母亲王姨」，表里却没有王姨和林雪之间的边，模型改完小夏那条姐妹就算完事、把该补的忘了。\n这几条规矩：\n- **ar／br 填称谓，不要填名字**：写「丈夫」「妻子」「父亲」「女儿」「姐妹」「外祖母」这种角色词。名字那一栏是 a 和 b，已经给了，不要在 ar／br 里再写一遍。\n- 卡上甲的「关系」里写了乙是什么称谓，那条边就是甲乙之间这层关系；写「父亲(外祖父)林远」这种带括号的，两个都是乙对甲的身份，按最基础的那一层亲缘出一条边即可，不要为同一身份层再出第二条边。\n- 写「大姐(母亲)小夏」要分两半看：括号里的「母亲」是乙对甲的身份，一条边；括号外的「大姐」是**乙在兄弟姐妹里的排行**——乙是甲的姐姐，那就 br 填「大姐」、ar 填「小妹」（a 是甲、b 是乙）。别写反这一头：12-12 实测写反过，表里出来「林晴-姐妹-小夏 ar=大姐 br=小妹」，而小夏比林晴大许多，排行却被写反了。\n- **括号里那一半永远是真实身份，必出一条边；括号外那一半要先看它是什么词**：是排行词（大姐／小妹／哥哥／二姐）按上面那条出排行边；也是身份词（林远对林晴：既是父亲又是外祖父）时同属长辈亲缘层，只按最基础的亲缘层出一条边；**括号外那个词只是甲平时怎么喊乙的话，就不要再出一条边，把它放进 aa**。12-12 实测：卡上「母亲(外祖母)王姨」被读成两条边，出来「王姨-母女-林晴」，而真正该出的「小夏-母女-林晴」（「大姐(母亲)小夏」括号那一半）反而没了——林晴的妈是小夏，王姨只是被她喊妈妈。\n- 表里有、卡上没提的**一律判「对」**，不要动它——卡只写他关心的那几层，没写不等于不成立（主仆、情人这类卡上不写、正文里确实有的关系照样留）。\n- 同一个人跟自己不算一条关系；有原文/人物状态卡依据的关系判「对」保留，原文无依据或原文明确否定的关系判错；原文后续揭示新身份/亲缘关系时可以改对、补齐；同一对人物最终保留哪几层按末尾的统一口径执行。\n- 关系两头的性别和方向必须对得上：父亲/儿子/兄弟是男的，母亲/女儿/姐妹是女的（性别看上面每块括号里那个）；关系词按甲左乙右读（父女=甲父亲男、乙女儿女；母女=甲母亲女、乙女儿女；母子=甲母亲女、乙儿子男；兄妹=甲兄男、乙妹女；姐弟=甲姐女、乙弟男），两端同性或方向对不上就不成立；刚出生的婴儿之间只能是姐妹／兄妹，不可能是母女／父子。\n- **排行词必须跟年龄对得上**：年龄看上面每块括号里那个，「新生儿」按 0 岁算。年龄大的那个才是姐／兄（br 填大姐／大哥、ar 填小妹／弟弟），小的才是妹／弟；两人年龄一样、或者卡上没写年龄，就用「姐妹」「兄妹」这种不排行的关系词，别硬排大姐／小妹。\n- 名字只能用卡上和表里出现过的写法，不要新造名字。\n- **【补】之前先查这一对在现有关系里有没有同层的边**：按卡上写到的层补，同一对人物最终保留哪几层按末尾的统一口径执行；同一层已有边的不要重复补；补的每一对在人物状态卡的关系里必须写到了这两个人，卡上没提到的这对不要补。\n- **每条边标 layer**：同一对人物若有多层关系，最基础亲缘/辈分层=1，原文明写的配偶/情人等第二层=2，第三层=3；血亲对的血亲层=1，非血亲对的原有亲属/身份层=1；玩笑昵称不算明写、不建第二层；只有一层写 1。\n- 卡上写「A与B之子/女」：要出 父子/父女（A 对孩子）和 母子/母女（B 对孩子）；不要写成叔侄。卡上写「A之弟/妹」时，如果卡上两人的父母不是同一对，要用堂兄弟/表兄弟／堂兄妹/表兄妹，别写成亲兄弟。\n- aa 填**甲平时怎么叫乙**：0～2 个、每个不超过 8 字、是称呼（例：爸爸、老公、妈妈）。比对过程、卡上写了什么依据、年龄这些说明一律不要放进 aa——这一栏会原样显示在关系表里给作者看。12-12 实测它把「林远卡写「二女儿林雪（小夏所生）」」整句思考写进去了。\n只输出 JSON：{\"判\":[{\"号\":1,\"对不对\":\"对|错\",\"rel\":\"\",\"ar\":\"\",\"br\":\"\",\"aa\":\"\",\"layer\":1}],\"补\":[{\"a\":\"\",\"rel\":\"\",\"ar\":\"\",\"b\":\"\",\"br\":\"\",\"aa\":\"\",\"layer\":1}],\"why\":\"一句话\"}；「判」要把每一条都列到，对的也要列（对不对写「对」，其余字段留空）。第一个字符就得是 {：不要写「先整理人物状态卡」「现在逐条检查」这类分析过程，也不要在 JSON 后面补充说明——12-12 实测这一条不给死，它会把额度全花在逐步比对上、JSON 一个字符都没吐出来，这一步于是等于没跑。\n";
+pub(super) const RECONCILE_Q: &str = "这是人物表里现有的关系（刚才从这一章正文里扫出来的，可能扫错、也可能扫漏）：\n__CUR__\n\n这是人物状态卡上每个人末尾那行「关系」，那是这本书里已经写定的事实，**以卡为准**：\n__CARD__\n\n__HELD__做两件事：\n【一】对上面**每一条**编号判一次对错。表里那条 a-rel-b 的意思是「甲在这条关系里是 ar、乙是 br」。跟卡对不上就算错，错的给出按卡应该有的 rel／ar／br（**a 和 b 照原来那条的顺序填，只改关系和两个角色**，不要把两头对调——对调是另一回事，只有卡上明写反了才调）。\n【二】卡上写明、而表里一条都对不上的关系，列进「补」。\n**补这一项要逐块点数**：卡上一个人末尾那行列了几个称谓，表里就得有关于这个人的几条边（表里已经有的不算在「补」里）。12-12 实测不点数就会漏——卡上林雪那行写了「母亲王姨」，表里却没有王姨和林雪之间的边，模型改完小夏那条姐妹就算完事、把该补的忘了。\n这几条规矩：\n- **ar／br 填称谓，不要填名字**：写「丈夫」「妻子」「父亲」「女儿」「姐妹」「外祖母」这种角色词。名字那一栏是 a 和 b，已经给了，不要在 ar／br 里再写一遍。\n- 卡上甲的「关系」里写了乙是什么称谓，那条边就是甲乙之间这层关系；写「父亲(外祖父)林远」这种带括号的，两个都是乙对甲的身份，按最基础的那一层亲缘出一条边即可，不要为同一身份层再出第二条边。\n- 写「大姐(母亲)小夏」要分两半看：括号里的「母亲」是乙对甲的身份，一条边；括号外的「大姐」是**乙在兄弟姐妹里的排行**——乙是甲的姐姐，那就 br 填「大姐」、ar 填「小妹」（a 是甲、b 是乙）。别写反这一头：12-12 实测写反过，表里出来「林晴-姐妹-小夏 ar=大姐 br=小妹」，而小夏比林晴大许多，排行却被写反了。\n- **括号里那一半永远是真实身份，必出一条边；括号外那一半要先看它是什么词**：是排行词（大姐／小妹／哥哥／二姐）按上面那条出排行边；也是身份词（林远对林晴：既是父亲又是外祖父）时同属长辈亲缘层，只按最基础的亲缘层出一条边；**括号外那个词只是甲平时怎么喊乙的话，就不要再出一条边，把它放进 aa**。12-12 实测：卡上「母亲(外祖母)王姨」被读成两条边，出来「王姨-母女-林晴」，而真正该出的「小夏-母女-林晴」（「大姐(母亲)小夏」括号那一半）反而没了——林晴的妈是小夏，王姨只是被她喊妈妈。\n- 表里有、卡上没提的**一律判「对」**，不要动它——卡只写他关心的那几层，没写不等于不成立（主仆、情人这类卡上不写、正文里确实有的关系照样留）。\n- 同一个人跟自己不算一条关系；有原文/人物状态卡依据的关系判「对」保留，原文无依据或原文明确否定的关系判错；原文后续揭示新身份/亲缘关系时可以改对、补齐；同一对人物最终保留哪几层按末尾的统一口径执行。\n- 关系两头的性别和方向必须对得上：父亲/儿子/兄弟是男的，母亲/女儿/姐妹是女的（性别看上面每块括号里那个）；关系词按甲左乙右读（父女=甲父亲男、乙女儿女；母女=甲母亲女、乙女儿女；母子=甲母亲女、乙儿子男；兄妹=甲兄男、乙妹女；姐弟=甲姐女、乙弟男），两端同性或方向对不上就不成立；刚出生的婴儿之间只能是姐妹／兄妹，不可能是母女／父子。\n- **排行词必须跟年龄对得上**：年龄看上面每块括号里那个，「新生儿」按 0 岁算。年龄大的那个才是姐／兄（br 填大姐／大哥、ar 填小妹／弟弟），小的才是妹／弟；两人年龄一样、或者卡上没写年龄，就用「姐妹」「兄妹」这种不排行的关系词，别硬排大姐／小妹。\n- 名字只能用卡上和表里出现过的写法，不要新造名字。\n- **【补】之前先查这一对在现有关系里有没有同层的边**：按卡上写到的层补，同一对人物最终保留哪几层按末尾的统一口径执行；同一层已有边的不要重复补；补的每一对在人物状态卡的关系里必须写到了这两个人，卡上没提到的这对不要补。\n- **每条边标 layer**：同一对人物若有多层关系：第一层＝血亲/明面关系（这一对最基础的亲缘或明面上的关系；没有血亲/明面关系时别的关系如情人等就作为第一层）=1，第二层＝别的关系（情人等，不限于配偶/情人，原文明写才建）=2，第三层=3；玩笑昵称不算明写、不建第二层；只有一层写 1。\n- 卡上写「A与B之子/女」：要出 父子/父女（A 对孩子）和 母子/母女（B 对孩子）；不要写成叔侄。卡上写「A之弟/妹」时，如果卡上两人的父母不是同一对，要用堂兄弟/表兄弟／堂兄妹/表兄妹，别写成亲兄弟。\n- aa 填**甲平时怎么叫乙**：0～2 个、每个不超过 8 字、是称呼（例：爸爸、老公、妈妈）。比对过程、卡上写了什么依据、年龄这些说明一律不要放进 aa——这一栏会原样显示在关系表里给作者看。12-12 实测它把「林远卡写「二女儿林雪（小夏所生）」」整句思考写进去了。\n只输出 JSON：{\"判\":[{\"号\":1,\"对不对\":\"对|错\",\"rel\":\"\",\"ar\":\"\",\"br\":\"\",\"aa\":\"\",\"layer\":1}],\"补\":[{\"a\":\"\",\"rel\":\"\",\"ar\":\"\",\"b\":\"\",\"br\":\"\",\"aa\":\"\",\"layer\":1}],\"why\":\"一句话\"}；「判」要把每一条都列到，对的也要列（对不对写「对」，其余字段留空）。第一个字符就得是 {：不要写「先整理人物状态卡」「现在逐条检查」这类分析过程，也不要在 JSON 后面补充说明——12-12 实测这一条不给死，它会把额度全花在逐步比对上、JSON 一个字符都没吐出来，这一步于是等于没跑。\n";
 
 pub(super) fn split_aa(v: &str) -> Vec<String> {
     v.split(['、', ',', '，']).map(|x| x.to_string()).collect()
@@ -1659,6 +1659,16 @@ pub fn cast_prompt_block(
                 ""
             }
         );
+        // QCK-279：行内标注按组内相对层序（与关系图一致），不按绝对 layer 数字。
+        let min_l = norm_layer(first.get("layer"));
+        let mut group_layers: Vec<i64> = Vec::new();
+        for e0 in &g {
+            let l0 = norm_layer(e0.get("layer"));
+            if !group_layers.contains(&l0) {
+                group_layers.push(l0);
+            }
+        }
+        group_layers.sort_unstable();
         for e2 in &g[1..] {
             let rel2 = s(e2, "rel");
             let rel2 = if rel2.is_empty() {
@@ -1667,15 +1677,20 @@ pub fn cast_prompt_block(
                 rel2
             };
             let l2 = norm_layer(e2.get("layer"));
-            if l2 >= 2 {
-                let ord = if l2 == 2 {
-                    "第二关系"
-                } else {
+            if l2 <= min_l {
+                line += &format!("；并存关系：{rel2}{}", cn_of(e2));
+            } else {
+                let rank = group_layers
+                    .iter()
+                    .position(|x| *x == l2)
+                    .map(|p| p + 1)
+                    .unwrap_or(2);
+                let ord = if rank >= 3 {
                     "第三关系"
+                } else {
+                    "第二关系"
                 };
                 line += &format!("；{ord}：{rel2}（原文明写并存）{}", cn_of(e2));
-            } else {
-                line += &format!("；并存关系：{rel2}{}", cn_of(e2));
             }
         }
         elines.push(line);
@@ -1809,14 +1824,15 @@ pub fn novel_cast_temp_copy(novel_root: &Path, style_root: &Path, name: &str) ->
     Some(cast)
 }
 
-/// 旧版 `cast_graph_render` → (Mermaid, DOT, 说明)。默认图（关系表视图主图）只画第一关系层（layer<=1）。
+/// 旧版 `cast_graph_render` → (Mermaid, DOT, 说明)。默认图（关系表视图主图）只画每对的最小层边
+/// （每对最小层＝该对第一关系；无血亲/明面关系的对由其最低层边充当第一关系，不再整对消失）。
 pub fn graph_render(cast: &Value) -> (String, String, String) {
     let (mm, dt, note, _) = graph_render_with(cast, false);
     (mm, dt, note)
 }
 
-/// 全图层版：第二/三层边用虚线并在标签后缀「（第二关系）」「（第三关系）」。
-/// 第 4 个返回值＝渲染边里是否存在 layer>=2 的第二关系层。
+/// 全图层版：高于该对最小层的边用虚线并按相对层序后缀「（第二关系）」「（第三关系）」。
+/// 第 4 个返回值＝存在某对有高于该对最小层的边（真正有第二关系）。
 pub fn graph_render_all(cast: &Value) -> (String, String, String, bool) {
     graph_render_with(cast, true)
 }
@@ -1860,13 +1876,56 @@ fn graph_render_with(cast: &Value, all: bool) -> (String, String, String, bool) 
     let mut seen: HashSet<(String, String, String, bool, bool)> = HashSet::new();
     let mut dangling = 0usize;
     let mut has_secondary = false;
-    for e in all_edges(cast) {
+    // QCK-279：每对最小层＝该对第一关系（纯机械 layer 运算，不按关系词判层）。
+    // 默认图只画每对最小层边——无血亲/明面关系的对也画出其第一关系，不再整对消失。
+    let edges_all = all_edges(cast);
+    let pair_key = |a: &str, b: &str| -> Option<String> {
+        if a.is_empty() || b.is_empty() || a == b {
+            return None;
+        }
+        Some(if a <= b {
+            format!("{a}|{b}")
+        } else {
+            format!("{b}|{a}")
+        })
+    };
+    let mut pair_min: HashMap<String, i64> = HashMap::new();
+    let mut pair_layers: HashMap<String, Vec<i64>> = HashMap::new();
+    for e in &edges_all {
+        let a: String = s(e, "a").chars().filter(|c| !c.is_whitespace()).collect();
+        let b: String = s(e, "b").chars().filter(|c| !c.is_whitespace()).collect();
+        let Some(key) = pair_key(&a, &b) else {
+            continue;
+        };
         let layer = norm_layer(e.get("layer"));
-        if !all && layer > 1 {
+        match pair_min.get_mut(&key) {
+            Some(m) => *m = (*m).min(layer),
+            None => {
+                pair_min.insert(key.clone(), layer);
+            }
+        }
+        let lv = pair_layers.entry(key).or_default();
+        if !lv.contains(&layer) {
+            lv.push(layer);
+        }
+    }
+    for lv in pair_layers.values_mut() {
+        lv.sort_unstable();
+    }
+    for e in &edges_all {
+        let layer = norm_layer(e.get("layer"));
+        let a: String = s(e, "a").chars().filter(|c| !c.is_whitespace()).collect();
+        let b: String = s(e, "b").chars().filter(|c| !c.is_whitespace()).collect();
+        let key = pair_key(&a, &b);
+        let pmin = key
+            .as_ref()
+            .and_then(|k| pair_min.get(k))
+            .copied()
+            .unwrap_or(1);
+        let is_first = layer <= pmin;
+        if !all && !is_first {
             continue;
         }
-        let a: String = s(&e, "a").chars().filter(|c| !c.is_whitespace()).collect();
-        let b: String = s(&e, "b").chars().filter(|c| !c.is_whitespace()).collect();
         let (Some(ia), Some(ib)) = (nid.get(&a), nid.get(&b)) else {
             dangling += 1;
             continue;
@@ -1875,7 +1934,7 @@ fn graph_render_with(cast: &Value, all: bool) -> (String, String, String, bool) 
             dangling += 1;
             continue;
         }
-        if layer >= 2 {
+        if !is_first {
             has_secondary = true;
         }
         let mut lab = s(&e, "rel").trim().to_string();
@@ -1895,17 +1954,27 @@ fn graph_render_with(cast: &Value, all: bool) -> (String, String, String, bool) 
         if der {
             lab += "（推）";
         }
-        let layer_tag = match layer {
-            2 => "（第二关系）",
-            3 => "（第三关系）",
-            _ => "",
+        // 相对层序标注：该对去重升序层里排第 2 →「（第二关系）」、第 3 →「（第三关系）」，
+        // 不按绝对 layer 数字（避免无亲缘对 [2,3] 把第 2 关系误标第三）。
+        let rank = key
+            .as_ref()
+            .and_then(|k| pair_layers.get(k))
+            .and_then(|v| v.iter().position(|x| *x == layer))
+            .map(|p| p + 1)
+            .unwrap_or(1);
+        let layer_tag = if is_first {
+            ""
+        } else if rank >= 3 {
+            "（第三关系）"
+        } else {
+            "（第二关系）"
         };
         let lab = if layer_tag.is_empty() {
             cast_short(&lab, 24)
         } else {
             format!("{}{}", cast_short(&lab, 18), layer_tag)
         };
-        let dashed = der || layer >= 2;
+        let dashed = der || !is_first;
         let key = (ia.clone(), ib.clone(), lab.clone(), der, dashed);
         if !seen.insert(key.clone()) {
             continue;

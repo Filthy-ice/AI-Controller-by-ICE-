@@ -784,6 +784,122 @@
       "at": "2026-12-21T16:07:10+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-21T16:29:57+00:00",
+      "action": "replan",
+      "detail": "QCK-279 源码变动（cast.rs 口径全称化/calls.rs 闭包/六入口 schema/graph_render_with 每对最小层/cast_prompt_block 相对层序/app.js 补层按钮/style.css）使 tree_hash 证据过期；业务行为不变，重封计划后按当前代码重跑检查项"
+    },
+    {
+      "at": "2026-12-21T16:29:59+00:00",
+      "action": "seal-plan",
+      "detail": "9630a11b798ac5e91cbc6c47481e0d54a6505e2019c5b0c413730b62a226a39c"
+    },
+    {
+      "at": "2026-12-21T16:29:59+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-21T16:30:01+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:30:02+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:30:02+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:30:02+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:30:02+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:30:02+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:30:03+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-007",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:30:03+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-008",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:30:03+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-009",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:30:03+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-010",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:30:03+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-011",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:30:03+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-012",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:30:05+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

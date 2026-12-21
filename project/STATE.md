@@ -273,3 +273,4 @@
 | [QCK-276](../quick/QCK-276/spec.md) | v0.1 | VERIFIED | 连续性口径三层语义：持续事实默认延续与佩戴持有可变属性自然变化＋计划蓝图链全注入 |
 | [QCK-277](../quick/QCK-277/spec.md) | v0.2 | VERIFIED | 关系表第一关系优先口径注入六入口＋人物关系保存静默丢弃修复与机械修正透出 |
 | [QCK-278](../quick/QCK-278/spec.md) | v0.1 | VERIFIED | 关系层layer全链路＋血亲明写第二关系保留＋关系表折叠＋关系图分层开关 |
+| [QCK-279](../quick/QCK-279/spec.md) | v0.1 | VERIFIED | 关系分层口径全称化＋无亲缘对不消失＋关系表补层按钮 |
