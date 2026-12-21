@@ -122,7 +122,7 @@ pub fn union(base: &Value, extra: &Value) -> Value {
                         break;
                     }
                 }
-                let mut nv = json!({"a": a, "b": b, "rel": rel, "n": 0, "cues": [], "ar": ar, "br": br, "aa": carry_aa, "ba": carry_ba});
+                let mut nv = json!({"a": a, "b": b, "rel": rel, "n": 0, "cues": [], "ar": ar, "br": br, "aa": carry_aa, "ba": carry_ba, "layer": norm_layer(e.get("layer"))});
                 if let Some(at) = e.get("at") {
                     if !at.is_null() {
                         nv["at"] = at.clone();
@@ -139,6 +139,10 @@ pub fn union(base: &Value, extra: &Value) -> Value {
                 if !ev.is_empty() && s(q, k2).is_empty() {
                     q[k2] = e[k2].clone();
                 }
+            }
+            // 层级机械保留：合并同 rel|pair 时取已存在的 layer，缺的那头补齐，不被空值覆盖。
+            if q.get("layer").and_then(Value::as_i64).is_none() {
+                q["layer"] = json!(norm_layer(e.get("layer")));
             }
             for fld in ["aa", "ba"] {
                 for t in str_arr(e, fld) {
@@ -899,22 +903,30 @@ mod relation_gender_tests {
         ));
     }
 
-    /// QCK-277 口径：第一关系优先是提示词语义规则，机械 sanitize 不按关系词组合摘边——
-    /// 亲缘＋配偶/情人两条边同时进 sanitize 时都保留，摘不摘由模型按 REL_PRIMARY_RULES 判断。
+    /// QCK-278 口径：第一关系优先是提示词语义规则，机械 sanitize 不按关系词组合摘边、不判层——
+    /// 亲缘＋配偶/情人两条边（含血亲对的明写第二层）同时进 sanitize 时都保留，
+    /// layer 字段随边原样留着，删不删、算第几层由模型按 REL_PRIMARY_RULES 判断。
     #[test]
     fn sanitizer_is_mechanical_and_never_judges_relation_layers() {
         let cast = json!({
             "people": [person("人物甲", "男"), person("人物乙", "女")],
             "edges": [
-                {"a": "人物甲", "ar": "丈夫", "rel": "夫妻", "b": "人物乙", "br": "妻子", "n": 2, "cues": ["人物甲娶了人物乙", "二人成婚"]},
-                {"a": "人物甲", "ar": "父亲", "rel": "父女", "b": "人物乙", "br": "女儿", "n": 1, "cues": ["人物甲看向人物乙"]}
+                {"a": "人物甲", "ar": "丈夫", "rel": "夫妻", "b": "人物乙", "br": "妻子", "n": 2, "layer": 1, "cues": ["人物甲娶了人物乙", "二人成婚"]},
+                {"a": "人物甲", "ar": "父亲", "rel": "父女", "b": "人物乙", "br": "女儿", "n": 1, "layer": 1, "cues": ["人物甲看向人物乙"]},
+                {"a": "人物甲", "ar": "情人", "rel": "情人", "b": "人物乙", "br": "情人", "n": 1, "layer": 2, "cues": ["人物甲把人物乙当心尖上的人"]}
             ]
         });
         let (notes, clean) = sanitize_relation_gender(&cast);
         let es = arr(&clean, "edges");
-        assert_eq!(es.len(), 2, "sanitize 只做机械校验，不按关系词组合语义摘边");
+        assert_eq!(es.len(), 3, "sanitize 只做机械校验，不按关系词组合语义摘边");
         assert!(es.iter().any(|e| s(e, "rel") == "夫妻"));
         assert!(es.iter().any(|e| s(e, "rel") == "父女"));
+        // 血亲对（父女）的明写第二层边机械上也保留，代码不删
+        let qr = es
+            .iter()
+            .find(|e| s(e, "rel") == "情人")
+            .expect("血亲对第二层边被机械摘掉");
+        assert_eq!(norm_layer(qr.get("layer")), 2);
         assert!(notes.is_empty(), "机械层不应产生任何摘边记录：{notes:?}");
     }
 
@@ -994,27 +1006,39 @@ mod relation_gender_tests {
         );
         assert!(REL_PRIMARY_RULES.contains("第一关系（最基础的亲缘/辈分层）优先"));
         assert!(REL_PRIMARY_RULES.contains("区分血亲与非血亲"));
-        assert!(REL_PRIMARY_RULES.contains("按常识与伦理"));
-        assert!(REL_PRIMARY_RULES.contains("只保留血亲这条第一关系"));
+        assert!(REL_PRIMARY_RULES.contains("血亲就是第一关系"));
+        assert!(
+            REL_PRIMARY_RULES.contains("也保存为第二关系、不再删除"),
+            "缺血亲明写第二层也保存的关键句"
+        );
+        assert!(REL_PRIMARY_RULES.contains("以血亲这条第一关系为准"));
         assert!(
             REL_PRIMARY_RULES
                 .contains("非血亲（姻亲如岳母/女婿、姐夫/小姨子、叔嫂，或无亲属关系）"),
             "缺非血亲并存条款"
         );
-        assert!(
-            REL_PRIMARY_RULES.contains("原文明写成立的配偶/情人第二层与原有关系层并存保留"),
-            "缺第二层并存保留关键句"
-        );
+        assert!(REL_PRIMARY_RULES.contains("原有亲属/身份层就是第一关系"));
+        assert!(REL_PRIMARY_RULES.contains("原文明写的配偶/情人作为第二关系并存保留"));
         assert!(REL_PRIMARY_RULES.contains("玩笑、昵称、打趣式称呼不算明写"));
+        assert!(REL_PRIMARY_RULES.contains("由你按原文判断"));
         assert!(REL_PRIMARY_RULES.contains("原文没有亲缘、只有配偶/情人依据时"));
+        assert!(REL_PRIMARY_RULES.contains("用 layer 标层级"));
+        // QCK-278 前的旧「血亲一律摘第二层」字面清零（禁字面拼接构造，避免守卫自身命中）
+        let old_drop = ["不另留配偶/", "情人边"].concat();
+        let old_keep_only = ["只保留血亲这条第一关", "系"].concat();
+        assert!(!REL_PRIMARY_RULES.contains(&old_drop), "残留血亲摘边旧字面");
+        assert!(
+            !REL_PRIMARY_RULES.contains(&old_keep_only),
+            "残留旧「只保留血亲」字面"
+        );
         assert!(
             include_str!("calls.rs")
-                .contains("血亲成立时不要另补配偶/情人层，非血亲之间原文明写的配偶/情人第二层可补"),
-            "calls.rs 闭包规则2 未同步血亲/非血亲口径"
+                .contains("血亲成立时血亲就是第一关系，原文明写的配偶/情人第二层可补可留"),
+            "calls.rs 闭包规则2 未同步血亲第一＋明写第二层可留口径"
         );
         assert!(
-            !include_str!("calls.rs").contains(&["亲缘成立时不要另补配偶/情人层"].concat()),
-            "calls.rs 残留一刀切旧字面"
+            !include_str!("calls.rs").contains(&["血亲成立时不要另补配偶/情人层"].concat()),
+            "calls.rs 残留血亲不补旧字面"
         );
         let six: [(&str, &str); 6] = [
             ("scan_core.rs", include_str!("scan_core.rs")),
@@ -1049,10 +1073,177 @@ mod relation_gender_tests {
                 !src.contains(old_closure.as_str()),
                 "{name} 残留旧并存口径字面"
             );
+            assert!(
+                !src.contains(old_drop.as_str()),
+                "{name} 残留血亲摘边旧字面"
+            );
         }
         assert!(
             include_str!("calls.rs").contains("第一关系"),
             "calls.rs 缺第一关系优先口径"
         );
+    }
+
+    /// QCK-278：并表机械保留关系层——同对不同 rel 的两条边（父女 layer1＋情人 layer2）都在，layer 不丢。
+    #[test]
+    fn 并表保留关系层layer() {
+        let base = json!({
+            "people": [person("人物甲", "男"), person("人物乙", "女")],
+            "edges": [
+                {"a": "人物甲", "ar": "父亲", "rel": "父女", "b": "人物乙", "br": "女儿", "n": 1, "layer": 1}
+            ]
+        });
+        let extra = json!({
+            "people": [],
+            "edges": [
+                {"a": "人物甲", "ar": "情人", "rel": "情人", "b": "人物乙", "br": "情人", "n": 1, "layer": 2}
+            ]
+        });
+        let out = union(&base, &extra);
+        let es = arr(&out, "edges");
+        assert_eq!(es.len(), 2, "父女＋情人两条边都要并进来");
+        let fu = es.iter().find(|e| s(e, "rel") == "父女").unwrap();
+        let qr = es.iter().find(|e| s(e, "rel") == "情人").unwrap();
+        assert_eq!(norm_layer(fu.get("layer")), 1);
+        assert_eq!(norm_layer(qr.get("layer")), 2);
+    }
+
+    /// QCK-278：同 rel|pair 合并时取已存在的 layer，缺层的一边不会把已标的层覆盖掉；都缺时按 1。
+    #[test]
+    fn 并表合并同键边不覆盖已有层() {
+        let base = json!({
+            "people": [person("人物甲", "男"), person("人物乙", "女")],
+            "edges": [
+                {"a": "人物甲", "ar": "情人", "rel": "情人", "b": "人物乙", "br": "情人", "n": 1, "layer": 2}
+            ]
+        });
+        let extra = json!({
+            "people": [],
+            "edges": [
+                {"a": "人物甲", "ar": "情人", "rel": "情人", "b": "人物乙", "br": "情人", "n": 1}
+            ]
+        });
+        let out = union(&base, &extra);
+        let es = arr(&out, "edges");
+        assert_eq!(es.len(), 1);
+        assert_eq!(
+            norm_layer(es[0].get("layer")),
+            2,
+            "空 layer 不得覆盖已存在的第二层"
+        );
+        assert_eq!(i64_of(&es[0], "n"), 2);
+        // 两边都缺 layer → 读取按 1（不落字段也按缺省 1 处理）
+        let out2 = union(&extra, &extra);
+        assert_eq!(norm_layer(arr(&out2, "edges")[0].get("layer")), 1);
+    }
+
+    /// QCK-278：sanitize 的方向翻转与重建都保留 layer 字段不丢。
+    #[test]
+    fn sanitize与方向修正后层号仍在() {
+        let cast = json!({
+            "people": [person("人物甲", "男"), person("人物乙", "女")],
+            "edges": [
+                {"a": "人物乙", "ar": "女儿", "rel": "父女", "b": "人物甲", "br": "父亲", "layer": 2},
+                {"a": "人物甲", "ar": "情人", "rel": "情人", "b": "人物乙", "br": "情人", "layer": 3}
+            ]
+        });
+        let (_notes, clean) = sanitize_relation_gender(&cast);
+        let es = arr(&clean, "edges");
+        assert_eq!(es.len(), 2);
+        let fu = es.iter().find(|e| s(e, "rel") == "父女").unwrap();
+        assert_eq!(s(fu, "a"), "人物甲", "方向应被翻正");
+        assert_eq!(norm_layer(fu.get("layer")), 2, "flip_edge 后 layer 不丢");
+        let qr = es.iter().find(|e| s(e, "rel") == "情人").unwrap();
+        assert_eq!(norm_layer(qr.get("layer")), 3);
+    }
+
+    /// QCK-278：关系图默认只画第一关系；全层版含第二关系、虚线、标签后缀，并报 has_secondary。
+    #[test]
+    fn 关系图默认只画第一关系全层版含虚线() {
+        let cast = json!({
+            "people": [person("人物甲", "男"), person("人物乙", "女"), person("人物丙", "女")],
+            "edges": [
+                {"a": "人物甲", "ar": "父亲", "rel": "父女", "b": "人物乙", "br": "女儿", "layer": 1},
+                {"a": "人物甲", "ar": "情人", "rel": "情人", "b": "人物乙", "br": "情人", "layer": 2},
+                {"a": "人物丙", "ar": "姐姐", "rel": "姐妹", "b": "人物乙", "br": "妹妹"}
+            ]
+        });
+        let (mm, dot, _note) = graph_render(&cast);
+        assert!(
+            mm.contains("父女") && mm.contains("姐妹"),
+            "第一关系与缺省层边都要画: {mm}"
+        );
+        assert!(
+            !mm.contains("|\"情人\"|"),
+            "默认图不得画第二关系边（节点身份词里出现不算）: {mm}"
+        );
+        assert!(!dot.contains("[label=\"情人"));
+        assert!(!mm.contains("-.->"), "默认图无推导边不该有虚线: {mm}");
+        let (mma, dta, _n2, has_secondary) = graph_render_all(&cast);
+        assert!(
+            mma.contains("情人（第二关系）"),
+            "全层图缺第二关系标注: {mma}"
+        );
+        assert!(mma.contains("-.->|\"情人"), "第二关系边要虚线: {mma}");
+        assert!(
+            dta.contains("style=dashed"),
+            "DOT 第二关系边要 dashed: {dta}"
+        );
+        assert!(has_secondary);
+        // 全一层时 has_secondary=false
+        let plain = json!({
+            "people": [person("人物甲", "男"), person("人物乙", "女")],
+            "edges": [
+                {"a": "人物甲", "ar": "父亲", "rel": "父女", "b": "人物乙", "br": "女儿"}
+            ]
+        });
+        let (_, _, _, hs2) = graph_render_all(&plain);
+        assert!(!hs2);
+    }
+
+    /// QCK-278：写章人物块里同一对多层关系合并成一行，第一关系为主句、第二层行内标注，不再两条矛盾行。
+    #[test]
+    fn 写章人物块同对多层合并成一行() {
+        let cast = json!({
+            "people": [
+                {"name": "人物甲", "sex": "男", "aliases": [], "kinds": [], "age": "40"},
+                {"name": "人物乙", "sex": "女", "aliases": [], "kinds": [], "age": "18"}
+            ],
+            "edges": [
+                {"a": "人物甲", "ar": "情人", "rel": "情人", "b": "人物乙", "br": "情人", "layer": 2, "aa": [], "ba": []},
+                {"a": "人物甲", "ar": "父亲", "rel": "父女", "b": "人物乙", "br": "女儿", "layer": 1, "aa": ["闺女"], "ba": ["爸"]}
+            ]
+        });
+        let (blk, info) = cast_prompt_block(
+            &cast,
+            "人物甲和人物乙见面",
+            "",
+            "人物甲 人物乙",
+            "",
+            "",
+            10,
+            14,
+        );
+        let lines: Vec<&str> = blk
+            .lines()
+            .filter(|l| l.starts_with("- ") && l.contains("人物甲") && l.contains("人物乙"))
+            .collect();
+        assert_eq!(lines.len(), 1, "同一对多层必须合并成一行:\n{blk}");
+        assert!(
+            lines[0].contains(" 是 人物乙 的父亲") && lines[0].contains(" 是 人物甲 的女儿"),
+            "第一关系必须是主句: {}",
+            lines[0]
+        );
+        assert!(
+            lines[0].contains("第二关系：情人（原文明写并存）"),
+            "缺第二层行内标注: {}",
+            lines[0]
+        );
+        assert!(
+            lines[0].contains("人物甲 称 人物乙「闺女」"),
+            "称呼渲染要保持: {}",
+            lines[0]
+        );
+        assert_eq!(info["edges"], 1);
     }
 }

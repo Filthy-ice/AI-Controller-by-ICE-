@@ -479,6 +479,166 @@
       "summary": "argv=[\"bash\", \"-c\", \"git diff --name-only | grep -E \\\"novel_create\\\\.rs|n21\\\\.rs|write_chapter\\\\.md|n18/\\\" && { echo EXEMPT_TOUCHED; exit 1; } || echo exempt-untouched\"] exit=0",
       "artifact": "evidence/0018-V-006.txt",
       "artifact_hash": "99659e8a06bb33f6a02e890826b09090104f47be7e992910da3fa2c7c313bcbf"
+    },
+    {
+      "at": "2026-12-21T16:07:24+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "622e53cc969de5c7e40354b6ad21d449f3893a9b",
+        "tree_hash": "58aadb9a7ffcbe257143dc9558ffa7c028a88118b8a0edca68d025a73430f539",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-276",
+        "version": "v0.1",
+        "spec_hash": "7b019f48f2a22be262c4d6ca0b0e38ae87695c2cea1e5b3e6f86b87a6f384282"
+      },
+      "plan_hash": "5db214ec34e0dfdf13d82e5f9ec877bf64ec2ad2a3d518e83eb77ced347107c1",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0019-V-001.txt",
+      "artifact_hash": "734bf392f493c9750aa1e81a485d3a8cfd5500f4d76f16838196ed9449799284"
+    },
+    {
+      "at": "2026-12-21T16:07:24+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "622e53cc969de5c7e40354b6ad21d449f3893a9b",
+        "tree_hash": "58aadb9a7ffcbe257143dc9558ffa7c028a88118b8a0edca68d025a73430f539",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-276",
+        "version": "v0.1",
+        "spec_hash": "7b019f48f2a22be262c4d6ca0b0e38ae87695c2cea1e5b3e6f86b87a6f384282"
+      },
+      "plan_hash": "5db214ec34e0dfdf13d82e5f9ec877bf64ec2ad2a3d518e83eb77ced347107c1",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"fmt\", \"--all\", \"--\", \"--check\"] exit=0",
+      "artifact": "evidence/0020-V-002.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-21T16:07:24+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "622e53cc969de5c7e40354b6ad21d449f3893a9b",
+        "tree_hash": "58aadb9a7ffcbe257143dc9558ffa7c028a88118b8a0edca68d025a73430f539",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-276",
+        "version": "v0.1",
+        "spec_hash": "7b019f48f2a22be262c4d6ca0b0e38ae87695c2cea1e5b3e6f86b87a6f384282"
+      },
+      "plan_hash": "5db214ec34e0dfdf13d82e5f9ec877bf64ec2ad2a3d518e83eb77ced347107c1",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"build\", \"-p\", \"saobing-app\"] exit=0",
+      "artifact": "evidence/0021-V-003.txt",
+      "artifact_hash": "2a4389afb6eb48b4311634525bc03bc6ab7b931ebea5a0a3b2d49c72aab45d5a"
+    },
+    {
+      "at": "2026-12-21T16:07:25+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "622e53cc969de5c7e40354b6ad21d449f3893a9b",
+        "tree_hash": "58aadb9a7ffcbe257143dc9558ffa7c028a88118b8a0edca68d025a73430f539",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-276",
+        "version": "v0.1",
+        "spec_hash": "7b019f48f2a22be262c4d6ca0b0e38ae87695c2cea1e5b3e6f86b87a6f384282"
+      },
+      "plan_hash": "5db214ec34e0dfdf13d82e5f9ec877bf64ec2ad2a3d518e83eb77ced347107c1",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"cargo test -p saobing-core --lib 连续性 && cargo test -p saobing-core --lib 注入 && cargo test -p saobing-core --lib 具体物件\"] exit=0",
+      "artifact": "evidence/0022-V-004.txt",
+      "artifact_hash": "d114b63109e9e8aad9b24207b51e2da01456915b5826380d8d081dd7c0b74d0c"
+    },
+    {
+      "at": "2026-12-21T16:07:25+00:00",
+      "verification": "V-005",
+      "requirements": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "622e53cc969de5c7e40354b6ad21d449f3893a9b",
+        "tree_hash": "58aadb9a7ffcbe257143dc9558ffa7c028a88118b8a0edca68d025a73430f539",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-276",
+        "version": "v0.1",
+        "spec_hash": "7b019f48f2a22be262c4d6ca0b0e38ae87695c2cea1e5b3e6f86b87a6f384282"
+      },
+      "plan_hash": "5db214ec34e0dfdf13d82e5f9ec877bf64ec2ad2a3d518e83eb77ced347107c1",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"for f in crates/saobing-core/src/novel/n04.rs crates/saobing-core/src/novel/n05/volume.rs crates/saobing-core/src/novel/n06/novel_archive_path.rs crates/saobing-core/src/novel/n06/novel_extend_outline.rs crates/saobing-core/src/novel/n06/plan_audit.rs; do c=$(grep -c CONTINUITY_RULES_PLAN \\\"$f\\\") && [ \\\"$c\\\" -ge 1 ] || { echo \\\"MISS_PLAN $f\\\"; exit 1; }; echo \\\"PLAN $f=$c\\\"; done; for f in crates/saobing-core/src/novel/n06/novel_memory_prompt.rs crates/saobing-core/src/novel/n06/novel_archive_path.rs; do c=$(grep -c CONTINUITY_RULES_BLUEPRINT \\\"$f\\\") && [ \\\"$c\\\" -ge 1 ] || { echo \\\"MISS_BP $f\\\"; exit 1; }; echo \\\"BP $f=$c\\\"; done; grep -Fc \\\"不得从卡上删掉\\\" crates/saobing-core/src/novel/n06/plan_state.rs; [ \\\"$(grep -c continuity_plan crates/saobing-core/src/prompts.rs)\\\" -ge 5 ] || { echo \\\"MISS_prompts_reg\\\"; exit 1; }; grep -Fc \\\"{{continuity_plan}}\\\" crates/saobing-core/src/prompt_defaults/plan_from_blueprint.md crates/saobing-core/src/prompt_defaults/plan_calibrate.md crates/saobing-core/src/prompt_defaults/detail_volume.md crates/saobing-core/src/prompt_defaults/detail_volume_confirmed.md && echo plan-chain-injection-ok\"] exit=0",
+      "artifact": "evidence/0023-V-005.txt",
+      "artifact_hash": "3ec389647604554cc76c232d21df564b44438c0ca321cc145dbb3ac6116b6458"
+    },
+    {
+      "at": "2026-12-21T16:07:25+00:00",
+      "verification": "V-006",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "622e53cc969de5c7e40354b6ad21d449f3893a9b",
+        "tree_hash": "58aadb9a7ffcbe257143dc9558ffa7c028a88118b8a0edca68d025a73430f539",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-276",
+        "version": "v0.1",
+        "spec_hash": "7b019f48f2a22be262c4d6ca0b0e38ae87695c2cea1e5b3e6f86b87a6f384282"
+      },
+      "plan_hash": "5db214ec34e0dfdf13d82e5f9ec877bf64ec2ad2a3d518e83eb77ced347107c1",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"git diff --name-only | grep -E \\\"novel_create\\\\.rs|n21\\\\.rs|write_chapter\\\\.md|n18/\\\" && { echo EXEMPT_TOUCHED; exit 1; } || echo exempt-untouched\"] exit=0",
+      "artifact": "evidence/0024-V-006.txt",
+      "artifact_hash": "99659e8a06bb33f6a02e890826b09090104f47be7e992910da3fa2c7c313bcbf"
     }
   ]
 }

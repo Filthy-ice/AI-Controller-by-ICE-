@@ -323,6 +323,15 @@ function runBuiltin(key, ctx) {
     });
     refreshCache();
   } else if (key === 'graph_view') {
+    const viewer = body.querySelector('.graph-viewer');
+    const centerName = ((viewer && viewer.dataset.center) || '').trim();
+    const gsrc = window._castGraph || {};
+    let zoom = 1;
+    let mounted = false;
+    let detach = null;
+    const mount = () => {
+    if (detach) { detach(); detach = null; }
+    body.querySelectorAll('[data-gzoom], [data-gfocus]').forEach((b) => b.replaceWith(b.cloneNode(true)));
     const stage = body.querySelector('#g_stage');
     const svg = stage && stage.querySelector('svg');
     if (!stage || !svg) return;
@@ -330,7 +339,6 @@ function runBuiltin(key, ctx) {
     const nh = parseFloat(svg.getAttribute('height')) || 0;
     const val = body.querySelector('#gzoom_val');
     const MIN = 0.25, MAX = 4;
-    let zoom = 1;
     const clamp = (z) => Math.max(MIN, Math.min(MAX, z));
     const setSize = (z) => {
       zoom = clamp(z);
@@ -378,16 +386,23 @@ function runBuiltin(key, ctx) {
       stage.classList.add('dragging');
       ev.preventDefault();
     });
-    window.addEventListener('mousemove', (ev) => {
+    const onMM = (ev) => {
       if (!drag) return;
       stage.scrollLeft = drag.left - (ev.clientX - drag.x);
       stage.scrollTop = drag.top - (ev.clientY - drag.y);
-    });
-    window.addEventListener('mouseup', () => {
+    };
+    const onMU = () => {
       if (!drag) return;
       drag = null;
       stage.classList.remove('dragging');
-    });
+    };
+    window.addEventListener('mousemove', onMM);
+    window.addEventListener('mouseup', onMU);
+    detach = () => {
+      window.removeEventListener('mousemove', onMM);
+      window.removeEventListener('mouseup', onMU);
+      detach = null;
+    };
     const nodeEls = [...svg.querySelectorAll('.cg-node')];
     const edgeEls = [...svg.querySelectorAll('.cg-edge')];
     const labelEls = [...svg.querySelectorAll('.cg-lbl-g')];
@@ -486,7 +501,36 @@ function runBuiltin(key, ctx) {
       ev.preventDefault();
       clearAll();
     });
-    setTimeout(fit, 30);
+    if (mounted) {
+      setSize(zoom);
+    } else {
+      mounted = true;
+      setTimeout(fit, 30);
+    }
+    };
+    mount();
+    const glayerBtn = body.querySelector('#glayer_btn');
+    if (glayerBtn && !glayerBtn.disabled) {
+      let showAll = false;
+      glayerBtn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const old = body.querySelector('#g_stage');
+        if (!old) return;
+        showAll = !showAll;
+        const src = showAll ? (gsrc.mermaid_all || gsrc.mermaid || '') : (gsrc.mermaid || '');
+        const ns = document.createElement('div');
+        ns.className = old.className;
+        ns.id = 'g_stage';
+        ns.innerHTML = typeof castGraphSvg === 'function' ? castGraphSvg(src, centerName) : '';
+        old.replaceWith(ns);
+        glayerBtn.textContent = showAll ? '只看第一关系' : '显示第二关系';
+        glayerBtn.setAttribute('aria-pressed', showAll ? 'true' : 'false');
+        glayerBtn.classList.toggle('on', showAll);
+        glayerBtn.title = showAll ? '当前含第二/第三关系（虚线），点一下切回只显示第一关系' : '打开后同时画第二/第三关系（虚线）';
+        mount();
+      });
+    }
   } else if (key === 'skill_pick') {
     const tabs = body.querySelectorAll('[data-skill-tab]');
     const panes = body.querySelectorAll('[data-skill-pane]');

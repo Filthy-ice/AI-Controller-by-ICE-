@@ -314,6 +314,7 @@ pub fn novel_cast_fill_relations(
                     "a": a_nm, "ar": ar, "rel": rel,
                     "b": b_nm, "br": br, "aa": aa, "ba": [],
                     "n": 1, "cues": [quote],
+                    "layer": norm_layer(item.get("layer")),
                 }));
                 pairs.insert(pair);
                 added.push(format!("{}-{}-{}", a_nm, rel, b_nm));

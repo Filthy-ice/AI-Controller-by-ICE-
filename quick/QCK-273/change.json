@@ -472,6 +472,83 @@
       "at": "2026-12-21T15:44:45+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-21T16:06:57+00:00",
+      "action": "replan",
+      "detail": "QCK-278 源码变动（cast.rs REL_PRIMARY_RULES 血亲条款细化＋norm_layer 与关系层 layer 全链路＋prompt_graph 写章块同对合并与关系图分层＋merge.rs 守卫测试改向＋cast_ui.rs 返回新键）使本单证据 tree_hash 过期；本单业务行为不变，仅重新封存计划并按当前代码重跑检查项取新证据"
+    },
+    {
+      "at": "2026-12-21T16:06:57+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-273",
+        "version": "v0.1",
+        "spec_hash": "1fdab5ccb64f9c7908bb2f081ecb86bc8dbe430205e598eed62bd054623b88bc"
+      }
+    },
+    {
+      "at": "2026-12-21T16:06:59+00:00",
+      "action": "seal-plan",
+      "detail": "ae6280141280adc7f08cdea1a5ca92efa76f7ea17e96e6a11ebefc1754c432dd"
+    },
+    {
+      "at": "2026-12-21T16:06:59+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-21T16:06:59+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:06:59+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:06:59+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:06:59+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:06:59+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:06:59+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:07:01+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

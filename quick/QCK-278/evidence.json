@@ -1,0 +1,159 @@
+{
+  "events": [
+    {
+      "at": "2026-12-21T16:05:05+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "622e53cc969de5c7e40354b6ad21d449f3893a9b",
+        "tree_hash": "58aadb9a7ffcbe257143dc9558ffa7c028a88118b8a0edca68d025a73430f539",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-278",
+        "version": "v0.1",
+        "spec_hash": "1fd7e043e89bbb3ad3b66a65de49bc9500298698fa3b0eb96444a06c83168184"
+      },
+      "plan_hash": "de2dc59df02108c753aae44ac5c0b796e2865eaa642f8d57e7f9dfd641acfc07",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"for s in '也保存为第二关系、不再删除' '以血亲这条第一关系为准' '玩笑、打趣、昵称式称呼不算明写' '用 layer 标层级' '原有亲属/身份层就是第一关系'; do rg -q -- \\\"$s\\\" crates/saobing-core/src/cast.rs || { echo \\\"MISS:$s\\\"; exit 1; }; done; for f in scan_core refine relation_audit card_relations update prompt_graph; do c=$(rg -c REL_PRIMARY_RULES crates/saobing-core/src/cast/$f.rs); [ \\\"$c\\\" = 1 ] || { echo \\\"COUNT_BAD:$f=$c\\\"; exit 1; }; done; rg -q '血亲成立时血亲就是第一关系，原文明写的配偶/情人第二层可补可留' crates/saobing-core/src/cast/calls.rs || { echo MISS_CALLS; exit 1; }; rg '不另留配偶/情人边|只保留血亲这条第一关系|不得用现实常识、伦理或亲属逻辑去否定原文明写的关系层' crates/saobing-core/src crates/saobing-app/src >/dev/null && { echo OLD_LITERAL_LEFT; exit 1; }; echo QCK278_V001_OK\"] exit=0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "02f1062940e96431eb6dadc0b66e64e07fa560359fb808c7a775e54e0f3bfeab"
+    },
+    {
+      "at": "2026-12-21T16:05:06+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "622e53cc969de5c7e40354b6ad21d449f3893a9b",
+        "tree_hash": "58aadb9a7ffcbe257143dc9558ffa7c028a88118b8a0edca68d025a73430f539",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-278",
+        "version": "v0.1",
+        "spec_hash": "1fd7e043e89bbb3ad3b66a65de49bc9500298698fa3b0eb96444a06c83168184"
+      },
+      "plan_hash": "de2dc59df02108c753aae44ac5c0b796e2865eaa642f8d57e7f9dfd641acfc07",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"for t in 并表保留关系层layer 并表合并同键边不覆盖已有层 sanitize与方向修正后层号仍在 sanitizer_is_mechanical_and_never_judges_relation_layers; do cargo test -p saobing-core --lib \\\"$t\\\" 2>&1 | grep -E 'test result: ok\\\\. 1 passed; 0 failed' >/dev/null || { echo \\\"FAIL:$t\\\"; exit 1; }; cargo test -p saobing-core --lib \\\"$t\\\" >/dev/null 2>&1 || { echo \\\"REFAIL:$t\\\"; exit 1; }; done; for f in merge relations scan_core refine card_relations update relation_audit prompt_graph; do rg -q norm_layer crates/saobing-core/src/cast/$f.rs || { echo \\\"NO_LAYER:$f\\\"; exit 1; }; done; for f in scan_core refine relation_audit card_relations update prompt_graph; do rg -q '最基础亲缘/辈分层=1' crates/saobing-core/src/cast/$f.rs || { echo \\\"NO_LAYER_RULE:$f\\\"; exit 1; }; done; echo QCK278_V002_OK\"] exit=0",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "95a8027d1545abd3c7f39d9513d915296ef7ba924c66ed860b64f1996ca3265f"
+    },
+    {
+      "at": "2026-12-21T16:05:06+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "622e53cc969de5c7e40354b6ad21d449f3893a9b",
+        "tree_hash": "58aadb9a7ffcbe257143dc9558ffa7c028a88118b8a0edca68d025a73430f539",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-278",
+        "version": "v0.1",
+        "spec_hash": "1fd7e043e89bbb3ad3b66a65de49bc9500298698fa3b0eb96444a06c83168184"
+      },
+      "plan_hash": "de2dc59df02108c753aae44ac5c0b796e2865eaa642f8d57e7f9dfd641acfc07",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"cargo test -p saobing-core --lib 写章人物块同对多层合并成一行 2>&1 | grep -E 'test result: ok\\\\. 1 passed; 0 failed' || exit 1; cargo test -p saobing-core --lib 写章人物块同对多层合并成一行 >/dev/null 2>&1 || exit 1; rg -q '第二关系' crates/saobing-core/src/cast/prompt_graph.rs || exit 1; rg -q '原文明写并存' crates/saobing-core/src/cast/prompt_graph.rs || exit 1; rg -q 'sort_by_key\\\\(\\\\|e\\\\| norm_layer' crates/saobing-core/src/cast/prompt_graph.rs || exit 1; echo QCK278_V003_OK\"] exit=0",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "0b9110390886e1059f3ba5524a6dfabb67aa4d59437c62b474ab89ec8e9c1cc7"
+    },
+    {
+      "at": "2026-12-21T16:05:06+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "622e53cc969de5c7e40354b6ad21d449f3893a9b",
+        "tree_hash": "58aadb9a7ffcbe257143dc9558ffa7c028a88118b8a0edca68d025a73430f539",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-278",
+        "version": "v0.1",
+        "spec_hash": "1fd7e043e89bbb3ad3b66a65de49bc9500298698fa3b0eb96444a06c83168184"
+      },
+      "plan_hash": "de2dc59df02108c753aae44ac5c0b796e2865eaa642f8d57e7f9dfd641acfc07",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"cargo test -p saobing-core --lib 关系图默认只画第一关系全层版含虚线 2>&1 | grep -E 'test result: ok\\\\. 1 passed; 0 failed' || exit 1; cargo test -p saobing-core --lib 关系图默认只画第一关系全层版含虚线 >/dev/null 2>&1 || exit 1; rg -q 'pub fn graph_render_all' crates/saobing-core/src/cast/prompt_graph.rs || exit 1; rg -q '!all && layer > 1' crates/saobing-core/src/cast/prompt_graph.rs || exit 1; rg -q '（第三关系）' crates/saobing-core/src/cast/prompt_graph.rs || exit 1; for k in mermaid_all dot_all has_secondary; do rg -q \\\"$k\\\" crates/saobing-app/src/cast_ui.rs || { echo \\\"MISS:$k\\\"; exit 1; }; done; echo QCK278_V004_OK\"] exit=0",
+      "artifact": "evidence/0004-V-004.txt",
+      "artifact_hash": "ba2cd867cef41d87e99a4a8d5291c687dffbb25fdaa923460af11427c53c649a"
+    },
+    {
+      "at": "2026-12-21T16:05:06+00:00",
+      "verification": "V-005",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "622e53cc969de5c7e40354b6ad21d449f3893a9b",
+        "tree_hash": "58aadb9a7ffcbe257143dc9558ffa7c028a88118b8a0edca68d025a73430f539",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-278",
+        "version": "v0.1",
+        "spec_hash": "1fd7e043e89bbb3ad3b66a65de49bc9500298698fa3b0eb96444a06c83168184"
+      },
+      "plan_hash": "de2dc59df02108c753aae44ac5c0b796e2865eaa642f8d57e7f9dfd641acfc07",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"node --check crates/saobing-app/app/app.js || exit 1; node --check crates/saobing-app/app/dialog.js || exit 1; for t in castExpandedPairs 'data-ef=\\\"layer\\\"' cast-exp-btn glayer_btn 'o.layer = castLayerClamp' cg-dashed \\\"dashed: m\\\\[2\\\\] === '-\\\\.->'\\\"; do rg -q -- \\\"$t\\\" crates/saobing-app/app/app.js || { echo \\\"MISS:$t\\\"; exit 1; }; done; for t in glayer_btn mermaid_all aria-pressed; do rg -q \\\"$t\\\" crates/saobing-app/app/dialog.js || { echo \\\"MISSD:$t\\\"; exit 1; }; done; for t in 'layer-sel' 'cast-subrow' 'glayer_btn.on' 'cg-dashed'; do rg -q -- \\\"$t\\\" crates/saobing-app/app/style.css || { echo \\\"MISSC:$t\\\"; exit 1; }; done; echo QCK278_V005_OK\"] exit=0",
+      "artifact": "evidence/0005-V-005.txt",
+      "artifact_hash": "a0f83323b1bf3deab5a2ff6c096b011f540c3fade602d276589f9043682adc78"
+    },
+    {
+      "at": "2026-12-21T16:05:09+00:00",
+      "verification": "V-006",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "622e53cc969de5c7e40354b6ad21d449f3893a9b",
+        "tree_hash": "58aadb9a7ffcbe257143dc9558ffa7c028a88118b8a0edca68d025a73430f539",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-278",
+        "version": "v0.1",
+        "spec_hash": "1fd7e043e89bbb3ad3b66a65de49bc9500298698fa3b0eb96444a06c83168184"
+      },
+      "plan_hash": "de2dc59df02108c753aae44ac5c0b796e2865eaa642f8d57e7f9dfd641acfc07",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"cargo test -p saobing-core --lib 2>&1 | grep -E 'test result: ok\\\\. 372 passed; 0 failed' || { echo CORE_BAD; exit 1; }; cargo test -p saobing-app 2>&1 | grep -E 'test result: ok\\\\. 8 passed; 0 failed' || { echo APP_BAD; exit 1; }; cargo build --workspace 2>&1 | tail -1; cargo build --workspace >/dev/null 2>&1 || exit 1; cargo fmt --check || exit 1; git diff --name-only | wc -l; echo QCK278_V006_OK\"] exit=0",
+      "artifact": "evidence/0006-V-006.txt",
+      "artifact_hash": "2efc7f74a4112376b44546f73e0b446265ad56616e9287985e64a92f359211f1"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "baseline": {
+    "change": "QCK-278",
+    "version": "v0.1",
+    "spec_hash": "1fd7e043e89bbb3ad3b66a65de49bc9500298698fa3b0eb96444a06c83168184"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "cast.rs REL_PRIMARY_RULES 血亲明写第二层也保存口径细化＋norm_layer＋六入口注入与 calls.rs 闭包同步＋旧字面清零",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast.rs",
+        "crates/saobing-core/src/cast/calls.rs",
+        "crates/saobing-core/src/cast/scan_core.rs",
+        "crates/saobing-core/src/cast/refine.rs",
+        "crates/saobing-core/src/cast/relation_audit.rs",
+        "crates/saobing-core/src/cast/card_relations.rs",
+        "crates/saobing-core/src/cast/update.rs",
+        "crates/saobing-core/src/cast/prompt_graph.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "layer 全链路机械保留：merge 建边/carry、sanitize/flip、relations/scan_core/refine/card_relations/update/relation_audit/prompt_graph 建边与回填＋六入口提示词要求输出 layer",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast.rs",
+        "crates/saobing-core/src/cast/merge.rs",
+        "crates/saobing-core/src/cast/relations.rs",
+        "crates/saobing-core/src/cast/scan_core.rs",
+        "crates/saobing-core/src/cast/refine.rs",
+        "crates/saobing-core/src/cast/card_relations.rs",
+        "crates/saobing-core/src/cast/update.rs",
+        "crates/saobing-core/src/cast/relation_audit.rs",
+        "crates/saobing-core/src/cast/prompt_graph.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "cast_prompt_block 同对多层合并单行（第一关系主句＋第二/第三关系行内标注）",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/prompt_graph.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "graph_render 默认仅第一层＋graph_render_all 全层虚线与 has_secondary＋cast_view 返回 mermaid_all/dot_all/has_secondary",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/prompt_graph.rs",
+        "crates/saobing-app/src/cast_ui.rs"
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "前端：关系表分组折叠＋layer 下拉＋buildCastOut/saveCast/eadd 保留 layer＋关系图「显示第二关系」开关与虚线 SVG 渲染与样式",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/dialog.js",
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "T-006",
+      "title": "守卫测试与回归收尾：core 新增 5 项守卫＋sanitize 机械守护改向＋core/app 回归与 build/fmt/node check 全绿",
+      "requirements": [
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/merge.rs"
+      ]
+    }
+  ]
+}

@@ -527,6 +527,9 @@ let castSelP = new Set();
 let castSelE = new Set();
 let castRelPerson = ''; // 关系表当前筛选人物
 let castRelRole = 'a'; // 当前人物固定为甲(a)还是乙(b)
+let castExpandedPairs = new Set(); // 关系表已展开的多层关系对（键＝无序对字符串）
+// layer：1=第一关系 2=第二 3=第三；缺省/非法值按 1，前端只夹取显示，不做判层语义。
+const castLayerClamp = (v) => Math.min(3, Math.max(1, Number(v) || 1));
 
 // ---------------------------------------------------------------- 通用 UI
 
@@ -4065,7 +4068,9 @@ async function loadCastFile(f) {
   castEdges = (castObj.edges || []).map((e) => ({
     orig: e,
     a: e.a || '', ar: e.ar || '', b: e.b || '', br: e.br || '', rel: e.rel || '', aa: (e.aa || []).join('、'), ba: (e.ba || []).join('、'),
+    layer: castLayerClamp(e.layer),
   }));
+  castExpandedPairs = new Set();
   castRelPerson = (castPeople[0] && (castPeople[0].name || '').trim()) || '';
   castRelRole = 'a';
   renderCastEditors();
@@ -4073,7 +4078,7 @@ async function loadCastFile(f) {
     `《${castObj.title || ''}》 ${castObj.people ? (castObj.people || []).length : ''} 人 / ${(castObj.edges || []).length} 条关系` +
     ` · 扫到 ${(castObj.scan && castObj.scan.offset) || 0} 字 · 原书：${castObj.book || '—'}`;
   $('cast-detail').textContent = r.graph_note ? r.graph_note : '';
-  window._castGraph = { mermaid: r.mermaid, dot: r.dot, note: r.graph_note };
+  window._castGraph = { mermaid: r.mermaid, dot: r.dot, mermaid_all: r.mermaid_all || '', dot_all: r.dot_all || '', has_secondary: !!r.has_secondary, note: r.graph_note };
   setTimeout(ensureTableResize, 0);
 }
 
@@ -4165,24 +4170,57 @@ function renderCastEditors() {
       return { e, i, rev };
     })
     .filter(Boolean);
-  const etb = $('cast-edges').querySelector('tbody');
-  etb.innerHTML = visEdges.length
-    ? visEdges
-        .map(({ e, i, rev }) => {
-          const va = rev ? e.b : e.a;
-          const var_ = rev ? e.br : e.ar;
-          const vb = rev ? e.a : e.b;
-          const vbr = rev ? e.ar : e.br;
-          const vaa = rev ? e.ba : e.aa;
-          return `<tr data-ei="${i}" data-rev="${rev ? 1 : 0}" class="${castSelE.has(i) ? 'sel' : ''}">
-      <td><input data-ef="a" data-i="${i}" value="${esc(va)}"></td>
+  // 按无序对分组：同一对人物默认只显示第一关系主行，其余层折叠为子行（▼ 展开）。
+  // 归组用原始 e.a/e.b（与为甲/为乙的显示方向无关），保证同一对无论方向都进同组。
+  const pairKey = (e) => {
+    const a = (e.a || '').trim();
+    const b = (e.b || '').trim();
+    if (!a || !b) return null; // 任一名为空的行不并组，各自独立
+    return a <= b ? a + '␟' + b : b + '␟' + a;
+  };
+  const groups = new Map();
+  for (const v of visEdges) {
+    const k = pairKey(v.e);
+    const gk = k === null ? 'solo:' + v.i : k;
+    if (!groups.has(gk)) groups.set(gk, []);
+    groups.get(gk).push(v);
+  }
+  for (const arr of groups.values()) arr.sort((x, y) => x.e.layer - y.e.layer); // 稳定排序：层升序、同层保持原序
+  const edgeRow = ({ e, i, rev }, expKey, isSub) => {
+    const va = rev ? e.b : e.a;
+    const var_ = rev ? e.br : e.ar;
+    const vb = rev ? e.a : e.b;
+    const vbr = rev ? e.ar : e.br;
+    const vaa = rev ? e.ba : e.aa;
+    const layer = castLayerClamp(e.layer);
+    const expanded = expKey !== null && castExpandedPairs.has(expKey);
+    const lead = isSub
+      ? '<span class="cast-submark" title="第二/第三关系子行">└</span>'
+      : expKey !== null
+        ? `<button type="button" class="cast-exp-btn" data-exp="${esc(expKey)}" title="${expanded ? '收起第二/第三关系' : '展开第二/第三关系'}">${expanded ? '▼' : '▶'}</button>`
+        : '';
+    const layerSel = `<select data-ef="layer" data-i="${i}" class="layer-sel" title="关系层：1第一/2第二/3第三">${[1, 2, 3]
+      .map((n) => `<option value="${n}"${n === layer ? ' selected' : ''}>${n}</option>`)
+      .join('')}</select>`;
+    const cls = [isSub ? 'cast-subrow' : '', castSelE.has(i) ? 'sel' : ''].filter(Boolean).join(' ');
+    return `<tr data-ei="${i}" data-rev="${rev ? 1 : 0}"${cls ? ` class="${cls}"` : ''}>
+      <td class="cast-ea${lead ? ' has-lead' : ''}">${lead}<input data-ef="a" data-i="${i}" value="${esc(va)}"></td>
       <td><input data-ef="ar" data-i="${i}" value="${esc(var_)}"></td>
       <td><input data-ef="b" data-i="${i}" value="${esc(vb)}"></td>
       <td><input data-ef="br" data-i="${i}" value="${esc(vbr)}"></td>
-      <td><input data-ef="rel" data-i="${i}" value="${esc(e.rel)}"></td>
+      <td class="cast-erel"><input data-ef="rel" data-i="${i}" value="${esc(e.rel)}">${layerSel}</td>
       <td><input data-ef="aa" data-i="${i}" value="${esc(vaa)}"></td></tr>`;
-        })
-        .join('')
+  };
+  const rows = [];
+  for (const [gk, arr] of groups) {
+    const key = gk.startsWith('solo:') ? null : gk;
+    const hasMore = arr.length > 1 && key !== null;
+    rows.push(edgeRow(arr[0], hasMore ? key : null, false));
+    if (hasMore && castExpandedPairs.has(key)) for (const v of arr.slice(1)) rows.push(edgeRow(v, null, true));
+  }
+  const etb = $('cast-edges').querySelector('tbody');
+  etb.innerHTML = rows.length
+    ? rows.join('')
     : `<tr><td colspan="6" class="empty">${castRelPerson ? `${esc(castRelPerson)} 作为${castRelRole === 'b' ? '乙' : '甲'}还没有关系；点人物表「为甲／为乙」切换` : '没有关系'}</td></tr>`;
   etb.querySelectorAll('input').forEach((inp) =>
     inp.addEventListener('change', () => {
@@ -4196,9 +4234,26 @@ function renderCastEditors() {
       castDirty = true;
     })
   );
+  etb.querySelectorAll('select[data-ef="layer"]').forEach((sel) =>
+    sel.addEventListener('change', () => {
+      const i = Number(sel.dataset.i);
+      castEdges[i].layer = castLayerClamp(sel.value);
+      castDirty = true;
+      renderCastEditors(); // 改层后重新分组排序
+    })
+  );
+  etb.querySelectorAll('button[data-exp]').forEach((btn) =>
+    btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const k = btn.dataset.exp;
+      if (castExpandedPairs.has(k)) castExpandedPairs.delete(k);
+      else castExpandedPairs.add(k);
+      renderCastEditors();
+    })
+  );
   etb.querySelectorAll('tr[data-ei]').forEach((tr) =>
     tr.addEventListener('click', (ev) => {
-      if (ev.target.tagName === 'INPUT') return;
+      if (['INPUT', 'SELECT', 'BUTTON', 'OPTION'].includes(ev.target.tagName)) return;
       const i = Number(tr.dataset.ei);
       if (ev.ctrlKey || ev.metaKey) {
         if (castSelE.has(i)) castSelE.delete(i);
@@ -4256,6 +4311,7 @@ function buildCastOut() {
     o.rel = e.rel.trim();
     o.aa = splitList(e.aa);
     o.ba = splitList(e.ba);
+    o.layer = castLayerClamp(e.layer);
     const rowEmpty = !o.a && !o.ar && !o.b && !o.br && !o.rel && !o.aa.length && !o.ba.length;
     if (rowEmpty) return; // 整行全空：跳过
     if (!o.rel) o.rel = relFromParentRoles(o.ar, o.br); // 机械补关系词
@@ -4405,10 +4461,10 @@ function castGraphSvg(src, centerName) {
     if (!line || /^(graph|flowchart)\s+/i.test(line)) { lastEdge = null; continue; }
     let m = line.match(/^([A-Za-z0-9_]+)\["(.*)"\]$/);
     if (m) { addNode(m[1], m[2]); lastEdge = null; continue; }
-    m = line.match(/^([A-Za-z0-9_]+)\s*-->\s*(?:\|"(.*?)"\|\s*)?([A-Za-z0-9_]+)$/);
+    m = line.match(/^([A-Za-z0-9_]+)\s*(-\.->|-->)\s*(?:\|"(.*?)"\|\s*)?([A-Za-z0-9_]+)$/);
     if (m) {
-      addNode(m[1], null); addNode(m[3], null);
-      lastEdge = { from: m[1], to: m[3], label: m[2] || '', ar: '', br: '' };
+      addNode(m[1], null); addNode(m[4], null);
+      lastEdge = { from: m[1], to: m[4], label: m[3] || '', ar: '', br: '', dashed: m[2] === '-.->' };
       edges.push(lastEdge);
       continue;
     }
@@ -4611,7 +4667,7 @@ function castGraphSvg(src, centerName) {
       samples.push({ x: u * u * p1.x + 2 * u * t * qx + t * t * p2.x, y: u * u * p1.y + 2 * u * t * qy + t * t * p2.y });
     }
     renderedEdges.push({ e, p1, p2, qx, qy, samples });
-    edgeEls.push(`<path class="cg-edge" data-a="${esc(e.from)}" data-b="${esc(e.to)}" d="${d}" marker-end="url(#cg-arrow)"/>`);
+    edgeEls.push(`<path class="cg-edge${e.dashed ? ' cg-dashed' : ''}" data-a="${esc(e.from)}" data-b="${esc(e.to)}" d="${d}" marker-end="url(#cg-arrow)"/>`);
   }
   for (let ei = 0; ei < renderedEdges.length; ei++) {
     const { e, p1, p2, qx, qy } = renderedEdges[ei];
@@ -4710,7 +4766,7 @@ async function onCastRowAct(act) {
     renderCastEditors();
     toast(`已删 ${gone.length} 个人物、连带 ${hit} 条关系，点「保存」落盘`, true);
   } else if (act === 'eadd') {
-    castEdges.push({ orig: {}, a: castRelPerson || '', ar: '', b: '', br: '', rel: '', aa: '', ba: '' });
+    castEdges.push({ orig: {}, a: castRelPerson || '', ar: '', b: '', br: '', rel: '', aa: '', ba: '', layer: 1 });
     castDirty = true;
     renderCastEditors();
   } else if (act === 'ecopy') {
@@ -4743,13 +4799,15 @@ async function onCastRowAct(act) {
     if (castDirty && !(await saveCast())) return;
     const r = await call('cast_view', { file: castFile });
     if (!r.ok) return toast(r.msg, false);
+    window._castGraph = { mermaid: r.mermaid, dot: r.dot, mermaid_all: r.mermaid_all || '', dot_all: r.dot_all || '', has_secondary: !!r.has_secondary, note: r.graph_note };
     const centerName = castRelPerson || (castPeople[0] && castPeople[0].name) || '';
     const svg = castGraphSvg(r.mermaid, centerName);
     const m = svg.match(/width="(\d+)" height="(\d+)"/);
     const gw = m ? Number(m[1]) : 640, gh = m ? Number(m[2]) : 480;
     const dw = Math.max(720, Math.min(1200, gw + 120));
     const dh = Math.max(480, Math.min(860, gh + 180));
-    const html = `<div class="graph-viewer">
+    const hasSecond = !!r.has_secondary && !!(r.mermaid_all || '');
+    const html = `<div class="graph-viewer" data-center="${esc(centerName)}">
       <div class="graph-tools">
         <button type="button" class="btn-ghost small" data-gzoom="out" title="缩小">－</button>
         <span id="gzoom_val" class="hint mono">100%</span>
@@ -4757,6 +4815,7 @@ async function onCastRowAct(act) {
         <button type="button" class="btn-ghost small" data-gzoom="fit" title="缩放到适应窗口">适应窗口</button>
         <button type="button" class="btn-ghost small" data-gzoom="100" title="恢复 100%">100%</button>
         <button type="button" class="btn-ghost small" data-gfocus="toggle" id="gfocus_btn" disabled title="聚焦选中人物及其直接关系人">聚焦</button>
+        <button type="button" class="btn-ghost small" data-glayer="toggle" id="glayer_btn" aria-pressed="false"${hasSecond ? ' title="打开后同时画第二/第三关系（虚线）"' : ' disabled title="本书没有第二关系"'}>显示第二关系</button>
         <span class="hint small">Ctrl+滚轮缩放 · 按住拖动平移 · 单击人物只看其关系边，双击人物或点「聚焦」看直接关系网，双击空白恢复</span>
       </div>
       <div class="cast-graph graph-stage" id="g_stage">${svg}</div>

@@ -27,8 +27,15 @@ pub(super) fn cast_view(p: &Value) -> Value {
     match cast::load_file(&fp) {
         Some(c) => {
             let c = cast::sanitize_relation_gender(&c).1;
+            // mermaid/dot：只画第一关系层；mermaid_all/dot_all：全层（第二/三层虚线＋后缀）。
             let (mm, dot, note) = cast::graph_render(&c);
-            json!({"ok": true, "cast": c, "mermaid": mm, "dot": dot, "graph_note": note})
+            let (mm_all, dot_all, _note_all, has_secondary) = cast::graph_render_all(&c);
+            json!({
+                "ok": true, "cast": c,
+                "mermaid": mm, "dot": dot, "graph_note": note,
+                "mermaid_all": mm_all, "dot_all": dot_all,
+                "has_secondary": has_secondary
+            })
         }
         None => fail("读不到这张人物表"),
     }
