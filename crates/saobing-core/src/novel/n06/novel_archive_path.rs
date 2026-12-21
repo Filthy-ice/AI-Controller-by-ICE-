@@ -377,6 +377,8 @@ pub fn audit_blueprint_characters(name: &str, draft: &str, roster: &str) -> Stri
         roster.trim(),
         draft
     );
+    // QCK-276：蓝图校对按连续性统一口径判，避免把起点既定事实的自然变化当成不一致改掉。
+    let base = format!("{}\n{}", base, CONTINUITY_RULES_BLUEPRINT);
     let mut last_err = String::new();
     for attempt in 0..2 {
         let q = if attempt == 0 {
@@ -482,6 +484,8 @@ pub fn audit_blueprint_against_plan(name: &str, draft: &str, author_idea: &str) 
 {}【续写蓝图草稿】\n{}",
         name, plan_block, draft
     );
+    // QCK-276：第二道蓝图校对同样按蓝图版连续性口径判，蓝图没提到某持续事实不算矛盾。
+    let base = format!("{}\n{}", base, CONTINUITY_RULES_BLUEPRINT);
     let mut last_err = String::new();
     for attempt in 0..2 {
         let q = if attempt == 0 {
@@ -641,6 +645,8 @@ pub fn audit_plan_against_blueprint(
     );
     let base = format!("{}\n{}", base, PLAN_TIME_PRESERVE);
     let base = format!("{}\n{}", base, BLUEPRINT_WINDOW_DONE_RULE);
+    // QCK-276：计划审核按章节计划版连续性口径判，防止已确认的持续事实在校对里被改写成丢失。
+    let base = format!("{}\n{}", base, CONTINUITY_RULES_PLAN);
     let mut last_err = String::new();
     for attempt in 0..2 {
         let q = if attempt == 0 {
@@ -945,6 +951,8 @@ pub fn generate_plan_from_blueprint(
             ("last_tail", tail_blk),
             ("archive", arch),
             ("plan_fmt", plan_fmt),
+            // QCK-276：模板里的连续性口径占位符，由程序注入章节计划版统一口径。
+            ("continuity_plan", CONTINUITY_RULES_PLAN.to_string()),
         ],
     );
     let bp_override = format!(
@@ -952,13 +960,15 @@ pub fn generate_plan_from_blueprint(
         BLUEPRINT_WINDOW_DONE_RULE
     );
     let prompt = format!(
-        "{}{}{}{}{}{}{}\n\n",
+        "{}{}{}{}{}{}{}{}\n\n",
         novel_style_prompt_block(name),
         plan_mode,
         novel_requirements_block(name),
         bp_override,
         NOVEL_CONSTRAINT_RULE,
         format!("人物现实常识硬规则：{}\n\n", PLAN_PLAUSIBILITY_RULE),
+        // QCK-276：蓝图→全书/章节计划入口注入章节计划版连续性口径。
+        format!("{}\n", CONTINUITY_RULES_PLAN),
         prompt
     );
     progress("正在按续写蓝图排大纲与章节计划…", 0.3);

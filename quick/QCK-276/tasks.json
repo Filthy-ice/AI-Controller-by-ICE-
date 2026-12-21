@@ -1,0 +1,71 @@
+{
+  "baseline": {
+    "change": "QCK-276",
+    "version": "v0.1",
+    "spec_hash": "7b019f48f2a22be262c4d6ca0b0e38ae87695c2cea1e5b3e6f86b87a6f384282"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "common.rs 三常量三层语义修正＋新增 PLAN/BLUEPRINT 口径版",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/common.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "计划/蓝图链全链路注入＋临时状态卡第4条＋死规则口径限定",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n04.rs",
+        "crates/saobing-core/src/novel/n05/volume.rs",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs",
+        "crates/saobing-core/src/novel/n06/novel_extend_outline.rs",
+        "crates/saobing-core/src/novel/n06/novel_memory_prompt.rs",
+        "crates/saobing-core/src/novel/n06/plan_audit.rs",
+        "crates/saobing-core/src/novel/n06/plan_state.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "prompts.rs 注册 continuity_plan 占位符＋四模板占位符",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/prompts.rs",
+        "crates/saobing-core/src/prompt_defaults/plan_from_blueprint.md",
+        "crates/saobing-core/src/prompt_defaults/plan_calibrate.md",
+        "crates/saobing-core/src/prompt_defaults/detail_volume.md",
+        "crates/saobing-core/src/prompt_defaults/detail_volume_confirmed.md"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "豁免名单确认＋7 守卫测试与 n15/n16 旧断言更新＋回归收尾",
+      "requirements": [
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/common.rs",
+        "crates/saobing-core/src/novel/n15.rs",
+        "crates/saobing-core/src/novel/n16/novel_req_hard.rs"
+      ]
+    }
+  ]
+}

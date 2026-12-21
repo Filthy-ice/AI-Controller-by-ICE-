@@ -1624,9 +1624,10 @@ mod continuity_req_tests {
     fn 连续性短条目自成一条不被字数上限切掉() {
         let flat = ws_re().replace_all(CONTINUITY_RULES_SHORT, "").into_owned();
         assert!(flat.chars().count() <= NOVEL_REQ_ITEM_CHARS);
-        assert!(flat.contains("持续/恒定状态无改变交代默认延续"));
-        assert!(flat.contains("可变属性按最新明确记录理解"));
-        assert!(flat.contains("跨章/跨天自然变化不算矛盾"));
+        assert!(flat.contains("持续/恒定事实无改变交代默认延续"));
+        assert!(flat.contains("具体时刻佩戴/持有等可变属性按场景自然变化"));
+        assert!(flat.contains("按最新明确记录理解"));
+        assert!(flat.contains("跨章/跨天不算矛盾"));
         assert!(!flat.contains("旧章时间线"));
         assert!(!flat.contains("旧章物品与资源"));
     }

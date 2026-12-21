@@ -1690,7 +1690,7 @@ mod continuity_rules_tests {
     #[test]
     fn 统一口径四条齐全() {
         assert!(CONTINUITY_RULES.contains("带「（第N章）」标注的条目按截至该章理解"));
-        assert!(CONTINUITY_RULES.contains("持续/恒定状态"));
+        assert!(CONTINUITY_RULES.contains("持续/恒定事实"));
         assert!(CONTINUITY_RULES.contains("默认延续到本章"));
         assert!(CONTINUITY_RULES.contains("以最新明确状态为准"));
         assert!(CONTINUITY_RULES.contains("数量/件数写错"));

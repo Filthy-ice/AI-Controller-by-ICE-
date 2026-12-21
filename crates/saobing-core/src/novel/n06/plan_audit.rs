@@ -21,7 +21,7 @@ pub fn audit_plan_continuity(
         "你是《{}》的章节计划连续性校对员。请只审查下面【本批章节计划】是否与【前文计划/已发生事实】冲突或重复，并只改写有问题的章节行。\n\
 规则：\n\
 1. 前文已经确认、完成或发生的事实与人物状态是既定状态：本批后面的章节一律不能再把它们写成“尚未发生/未确认/初次确认/再次确认/还在怀疑/还不知道”；已经确认的状态只能写后续推进，不能再重复确认。\n\
-2. 人物关系、身份、地点、时间、认知和状态不能倒退；同批内部前面章节已经发生的事件，后续章节也不能重复当作首次发生。\n\
+2. 人物关系、身份、地点、时间、认知和状态不能倒退（按注入的连续性统一口径判：持续/恒定事实没有改变交代就按原状态延续，计划没提到某个持续事实不等于它改变或丢失；具体时刻的佩戴/持有等可变属性按场景常理自然变化不算倒退）；同批内部前面章节已经发生的事件，后续章节也不能重复当作首次发生。\n\
 3. 每章必须有新推进，不能把同一件事拆成多章重复确认；如果有疑点必须明确是疑点，不能推翻已经确认的事实。\n\
 4. 不能改章号，不能改本批之外的章节。只输出需要改写的完整行，格式照原：第N章 原标题｜事件：…｜情绪：…｜钩子：…（原标题照抄输入行，不要写字面「章名」或「原标题」）；没有问题只输出「无」。不要解释、不要正文。\n\n\
 【前文计划/已发生事实】\n{}\n\n【本批章节计划】\n{}",
@@ -34,6 +34,8 @@ pub fn audit_plan_continuity(
         batch
     );
     let base = format!("{}\n{}", base, PLAN_TIME_PRESERVE);
+    // QCK-276：六道计划核查统一注入章节计划版连续性口径。
+    let base = format!("{}\n{}", base, CONTINUITY_RULES_PLAN);
     let known: HashMap<u64, String> = batch_lines
         .iter()
         .filter_map(|l| lead_num(l.trim()).map(|n| (n, l.trim().to_string())))
@@ -340,6 +342,8 @@ pub fn audit_plan_plausibility(
         name, fact_txt, batch
     );
     let base = format!("{}\n{}", base, PLAN_TIME_PRESERVE);
+    // QCK-276：六道计划核查统一注入章节计划版连续性口径。
+    let base = format!("{}\n{}", base, CONTINUITY_RULES_PLAN);
     let mut changed = run_fix_audit(&base, PLAN_PLAUSIBILITY_SYS, batch_lines)?;
     let batch2 = batch_lines.join("\n");
     let age_base = format!(
@@ -353,6 +357,8 @@ pub fn audit_plan_plausibility(
         name, fact_txt, batch2
     );
     let age_base = format!("{}\n{}", age_base, PLAN_TIME_PRESERVE);
+    // QCK-276：年龄/阶段核查同样注入连续性口径。
+    let age_base = format!("{}\n{}", age_base, CONTINUITY_RULES_PLAN);
     changed += run_fix_audit(&age_base, PLAN_AGE_SYS, batch_lines)?;
     Ok(changed)
 }
@@ -382,6 +388,8 @@ pub fn audit_plan_volume_scope(
         batch
     );
     let base = format!("{}\n{}", base, PLAN_TIME_PRESERVE);
+    // QCK-276：六道计划核查统一注入章节计划版连续性口径。
+    let base = format!("{}\n{}", base, CONTINUITY_RULES_PLAN);
     let base = format!("{}\n{}", base, BLUEPRINT_WINDOW_DONE_RULE);
     run_fix_audit(&base, PLAN_VOLUME_SYS, lines)
 }
@@ -467,6 +475,8 @@ pub fn audit_plan_chronology(
         batch
     );
     let base = format!("{}\n{}", base, PLAN_TIME_PRESERVE);
+    // QCK-276：六道计划核查统一注入章节计划版连续性口径。
+    let base = format!("{}\n{}", base, CONTINUITY_RULES_PLAN);
     let base = format!("{}\n{}", base, BLUEPRINT_WINDOW_DONE_RULE);
     run_fix_audit(&base, PLAN_CHRONO_SYS, lines)
 }
@@ -531,6 +541,8 @@ pub fn repair_plan_duplicate_lines(
         batch
     );
     let base = format!("{}\n{}", base, PLAN_TIME_PRESERVE);
+    // QCK-276：六道计划核查统一注入章节计划版连续性口径。
+    let base = format!("{}\n{}", base, CONTINUITY_RULES_PLAN);
     let known: HashMap<u64, String> = lines
         .iter()
         .filter_map(|l| lead_num(l.trim()).map(|n| (n, l.trim().to_string())))

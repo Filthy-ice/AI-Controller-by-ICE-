@@ -487,6 +487,8 @@ pub fn novel_calibrate_plan(
             ("boundaries", blist),
             ("have_next", (have + 1).to_string()),
             ("future_rows", lst),
+            // QCK-276：校准大纲的连续性口径占位符（章节计划版）。
+            ("continuity_plan", CONTINUITY_RULES_PLAN.to_string()),
         ],
     );
     let q = format!(

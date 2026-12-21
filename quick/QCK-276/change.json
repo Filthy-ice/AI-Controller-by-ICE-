@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "id": "QCK-276",
+  "title": "连续性口径三层语义：持续事实默认延续与佩戴持有可变属性自然变化＋计划蓝图链全注入",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-21T14:32:40+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-21T14:34:38+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-21T14:34:38+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-21T14:34:44+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "7b019f48f2a22be262c4d6ca0b0e38ae87695c2cea1e5b3e6f86b87a6f384282",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "用户2026-12-21会话确认注入范围与三层口径修正，原话：「一直佩戴/持有且无改变交代的物件默认延续 这个口径也不对…我戴眼镜，晚上也是要摘的」「（摘下/放下/换上）不光是这些，带上脱下等等」，最后放行「开工吧」（授权实施＋验证＋提交推送）",
+        "at": "2026-12-21T14:34:44+00:00",
+        "snapshot": "approvals/v0.1-7b019f48f2a22be262c4d6ca0b0e38ae87695c2cea1e5b3e6f86b87a6f384282.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-21T14:35:26+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-276",
+        "version": "v0.1",
+        "spec_hash": "7b019f48f2a22be262c4d6ca0b0e38ae87695c2cea1e5b3e6f86b87a6f384282"
+      }
+    },
+    {
+      "at": "2026-12-21T14:35:28+00:00",
+      "action": "seal-plan",
+      "detail": "5db214ec34e0dfdf13d82e5f9ec877bf64ec2ad2a3d518e83eb77ced347107c1"
+    },
+    {
+      "at": "2026-12-21T14:35:28+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-21T14:35:32+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-21T14:35:32+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-21T14:35:32+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-21T14:35:32+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-21T14:35:39+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T14:35:44+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T14:35:44+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T14:35:46+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T14:35:46+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T14:35:46+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T14:35:48+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "7b019f48f2a22be262c4d6ca0b0e38ae87695c2cea1e5b3e6f86b87a6f384282",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "用户2026-12-21会话确认注入范围与三层口径修正，原话：「一直佩戴/持有且无改变交代的物件默认延续 这个口径也不对…我戴眼镜，晚上也是要摘的」「（摘下/放下/换上）不光是这些，带上脱下等等」，最后放行「开工吧」（授权实施＋验证＋提交推送）",
+    "at": "2026-12-21T14:34:44+00:00",
+    "snapshot": "approvals/v0.1-7b019f48f2a22be262c4d6ca0b0e38ae87695c2cea1e5b3e6f86b87a6f384282.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "5db214ec34e0dfdf13d82e5f9ec877bf64ec2ad2a3d518e83eb77ced347107c1",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

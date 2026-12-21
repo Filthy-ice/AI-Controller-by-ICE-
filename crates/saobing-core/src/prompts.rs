@@ -24,6 +24,7 @@ pub const PROMPTS: &[PromptSpec] = &[
             "last_tail",
             "archive",
             "plan_fmt",
+            "continuity_plan",
         ],
         default_text: include_str!("prompt_defaults/plan_from_blueprint.md"),
         note: "按续写蓝图生成全书计划/章节计划；占位符由程序插入，必须保留。",
@@ -67,6 +68,7 @@ pub const PROMPTS: &[PromptSpec] = &[
             "boundaries",
             "have_next",
             "future_rows",
+            "continuity_plan",
         ],
         default_text: include_str!("prompt_defaults/plan_calibrate.md"),
         note: "对照已写章节校准分卷说明与未写计划行；占位符由程序插入，必须保留。",
@@ -100,6 +102,7 @@ pub const PROMPTS: &[PromptSpec] = &[
             "vol_beats_max",
             "cont_source",
             "thicken_block",
+            "continuity_plan",
         ],
         default_text: include_str!("prompt_defaults/detail_volume.md"),
         note: "把一卷说明细化成章计划（需先拆节拍）；占位符由程序插入，必须保留。",
@@ -129,6 +132,7 @@ pub const PROMPTS: &[PromptSpec] = &[
             "range_b",
             "todo_rows",
             "thicken_block",
+            "continuity_plan",
         ],
         default_text: include_str!("prompt_defaults/detail_volume_confirmed.md"),
         note: "按用户确认过的节拍排章计划；占位符由程序插入，必须保留。",
@@ -211,6 +215,9 @@ pub fn placeholder_desc(name: &str) -> &'static str {
         "vol_beats_max" => "本卷建议拆出的节拍上限",
         "cont_source" => "本卷开头要接续的依据（上一章正文结尾/计划）",
         "thicken_block" => "已有章加厚时的分镜/事件参考块",
+        "continuity_plan" => {
+            "连续性统一口径（章节计划版）：持续事实默认延续、可变属性按场景自然变化"
+        }
         "beats" => "用户确认过的本卷节拍",
         "n" => "当前要写的章号",
         "setting_card" => "设定卡（世界观与长期设定）",

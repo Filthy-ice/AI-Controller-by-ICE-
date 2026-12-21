@@ -247,6 +247,8 @@ pub fn novel_detail_volume(
                 ("vol_beats_max", (k_all * 2).to_string()),
                 ("cont_source", cont_source.to_string()),
                 ("thicken_block", thicken_block),
+                // QCK-276：细化本卷的连续性口径占位符（章节计划版）。
+                ("continuity_plan", CONTINUITY_RULES_PLAN.to_string()),
             ],
         )
     } else {
@@ -275,6 +277,8 @@ pub fn novel_detail_volume(
                 ("range_b", b.to_string()),
                 ("todo_rows", todo_txt.clone()),
                 ("thicken_block", thicken_block),
+                // QCK-276：细化本卷的连续性口径占位符（章节计划版）。
+                ("continuity_plan", CONTINUITY_RULES_PLAN.to_string()),
             ],
         )
     };
@@ -681,7 +685,10 @@ pub fn novel_detail_volume(
             } else {
                 qq.push_str("【这一章还没有计划】\n\n");
             }
-            qq.push_str("这一章已有计划时先对照【上一章的落点】和【人物状态】：对不上就整行修正；对得上就只给新增的场（别重复原事件）。\n只输出一行，两种格式之一：\n· 没有计划/需要整行修正：第N章 章名｜事件：1.… 2.… 3.…｜情绪：1.人物甲：平静→紧张；人物乙：轻松→担心 2.人物甲：紧张→缓和；人物乙：担心→安心 3.…｜钩子：…\n· 已有计划且不冲突：第N章｜新增：1.… 2.…｜心情：1.人物甲：平静→紧张；人物乙：轻松→担心 2.…\n3～5 场，情绪条数与事件相同（每条写本场各人物「人物：起始情绪→结束情绪」，用→表示变化，多人用「；」隔开）；这一章开头必须紧接着【上一章的落点】（时间、地点、人物状态），不许跳跃、不许倒退、不许超出这本书。");
+            qq.push_str(&format!(
+                "这一章已有计划时先对照【上一章的落点】和【人物状态】：对不上就整行修正；对得上就只给新增的场（别重复原事件）。\n只输出一行，两种格式之一：\n· 没有计划/需要整行修正：第N章 章名｜事件：1.… 2.… 3.…｜情绪：1.人物甲：平静→紧张；人物乙：轻松→担心 2.人物甲：紧张→缓和；人物乙：担心→安心 3.…｜钩子：…\n· 已有计划且不冲突：第N章｜新增：1.… 2.…｜心情：1.人物甲：平静→紧张；人物乙：轻松→担心 2.…\n3～5 场，情绪条数与事件相同（每条写本场各人物「人物：起始情绪→结束情绪」，用→表示变化，多人用「；」隔开）；这一章开头必须紧接着【上一章的落点】（时间、地点、人物状态），不许跳跃、不许倒退（按注入的连续性统一口径判）、不许超出这本书。\n{}",
+                CONTINUITY_RULES_PLAN
+            ));
             let mut row: Option<Value> = None;
             for _try in 0..2 {
                 let txr = match chat_auto(&qq, SYS_PROMPT, 2048, 0.4) {

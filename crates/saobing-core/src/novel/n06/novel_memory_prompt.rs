@@ -113,7 +113,12 @@ pub fn _novel_memory_prompt(
 {}\n
 {}",
         head, titles, tail, n_sections, NOVEL_PLOT_FMT,
-        if cont { NOVEL_BLUEPRINT_IMPORT_FMT } else { "" }
+        // QCK-276：续写蓝图入口注入蓝图版连续性口径（开书蓝图不带原书既定事实，不注入）。
+        if cont {
+            format!("{NOVEL_BLUEPRINT_IMPORT_FMT}\n{CONTINUITY_RULES_BLUEPRINT}")
+        } else {
+            String::new()
+        }
     ));
     if !cont {
         out = out.replace(
