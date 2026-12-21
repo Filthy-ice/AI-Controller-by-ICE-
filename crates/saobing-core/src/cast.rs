@@ -57,6 +57,10 @@ pub(crate) fn rel_from_parent_child(parent_sex: &str, child_sex: &str) -> Option
     })
 }
 
+/// 第一关系优先统一口径：注入全部关系提示词入口（扫描/完善/审核/补边/更新/对账），
+/// 语义判断交给模型，代码不做按关系词组合的语义摘边。
+pub const REL_PRIMARY_RULES: &str = "同一对人物之间，第一关系（最基础的亲缘/辈分层）优先：能明确认定亲缘（父母子女、祖孙、兄弟姐妹等）时，这条边必须报、必须留。按常识与伦理，亲缘成立时配偶/情人层不成立——即使原文写到、即使有暧昧称呼，也只保留亲缘这条第一关系，不另留配偶/情人边；玩笑、打趣、昵称式称呼不构成配偶/情人层的依据，更不得用来否定或顶掉亲缘。原文没有亲缘、只有配偶/情人依据时，按配偶/情人层正常建边。";
+
 pub fn generic() -> &'static HashSet<&'static str> {
     static G: std::sync::OnceLock<HashSet<&'static str>> = std::sync::OnceLock::new();
     G.get_or_init(|| {

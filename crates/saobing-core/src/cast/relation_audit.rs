@@ -149,10 +149,24 @@ pub fn novel_cast_audit_relations(
         &cast,
         &novel::read(&novel::book_dir(novel_root, name).join("人物状态.md")),
     );
-    cast = sanitize_relation_gender(&cast).1;
+    let (pre_notes, cleaned) = sanitize_relation_gender(&cast);
+    cast = cleaned;
+    let pre_note = if pre_notes.is_empty() {
+        String::new()
+    } else {
+        format!(
+            "保存前机械修正：{}；",
+            pre_notes
+                .iter()
+                .take(6)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join("；")
+        )
+    };
     let mut edges = arr(&cast, "edges").to_vec();
     if edges.is_empty() {
-        return (true, String::new());
+        return (true, pre_note.trim_end_matches('；').to_string());
     }
     let card_txt = novel::read(&novel::book_dir(novel_root, name).join("人物状态.md"));
     let book_text = novel_body_text(novel_root, name);
@@ -208,11 +222,11 @@ pub fn novel_cast_audit_relations(
         ));
     }
     let card_cut: String = card_txt.chars().take(12000).collect();
-    let prompt = format!(
+    let mut prompt = format!(
         "你是《{}》的人物关系核对员。请对照【人物表】【人物状态卡】【原文线索与上下文】逐条检查【现有关系】是否真实成立、方向/角色是否写错。\n\
 规则：\n\
-1. 每条关系必须有原文或人物状态卡的事实支持；对白、称谓、昵称、比喻或代词都可以作为线索，但必须结合上下文确认称谓所指的具体人物：甲对乙说「你X」通常指乙的X；甲对乙转述第三人的称谓时，该称谓指向被谈论的第三人，不能算作说话人与听话人之间的关系，也不能把第三人身份安到说话人或听话人头上；提到第三人时按上下文确定第三人是谁，不能把话里提到的第三人称谓安到说话人自己或关系另一端；只有上下文能确定该称谓说的是这条关系两端之间的事实，才算依据；同一对人物之间可以同时成立多层关系（包括亲缘关系与配偶/情人关系并存），每一层只要有原文/人物状态卡的依据就都保留；只删除原文无依据或原文明确否定的关系层；不得用现实常识、伦理或亲属逻辑去否定原文明写的关系层；原文后续揭示新身份/亲缘关系时可以更新或补齐，但不得据此删掉其他有依据的层；同一对可有多层关系，各自有原文/卡依据就都保留；只删除无依据或原文明确否定的那条。\n\
-2. 不能仅因为人物状态卡没提就删除原文明确支持的关系；同一对人物确实有两层以上关系且原文/卡有依据的可以都保留。\n\
+1. 每条关系必须有原文或人物状态卡的事实支持；对白、称谓、昵称、比喻或代词都可以作为线索，但必须结合上下文确认称谓所指的具体人物：甲对乙说「你X」通常指乙的X；甲对乙转述第三人的称谓时，该称谓指向被谈论的第三人，不能算作说话人与听话人之间的关系，也不能把第三人身份安到说话人或听话人头上；提到第三人时按上下文确定第三人是谁，不能把话里提到的第三人称谓安到说话人自己或关系另一端；只有上下文能确定该称谓说的是这条关系两端之间的事实，才算依据；每一层关系只要有原文/人物状态卡的依据就保留，只删除原文无依据或原文明确否定的那条；原文后续揭示新身份/亲缘关系时可以更新或补齐；同一对人物最终保留哪几层按末尾的统一口径执行。\n\
+2. 不能仅因为人物状态卡没提就删除原文明确支持的关系。\n\
 3. 关系词按甲左乙右读，并与两端性别、角色称谓一致；写反了用「对调」true 并给出正确关系/甲是/乙是，关系词写错就给出正确关系词；性别/角色与事实冲突且改不对的判「删除」。\n\
 4. 必须逐条列出每个编号，不能漏；保留只写号和结论，不要改无关关系。\n\
 只输出 JSON，第一个字符就得是 {{：{{\"结果\":[{{\"号\":1,\"结论\":\"保留|修正|删除\",\"关系\":\"\",\"甲是\":\"\",\"乙是\":\"\",\"对调\":false,\"理由\":\"\"}}]}}；不要写分析过程或 JSON 外文字。\n\n\
@@ -227,6 +241,7 @@ pub fn novel_cast_audit_relations(
             book_text.chars().take(60000).collect::<String>()
         }
     );
+    prompt.push_str(&format!("\n{REL_PRIMARY_RULES}"));
     let opts = novel::ChatOpts {
         think: Some(false),
         remote_think: Some(true),
@@ -270,10 +285,10 @@ pub fn novel_cast_audit_relations(
         let (notes, cleaned) = apply_audit_results(&cast, &d);
         let _ = save(style_root, &a, &cleaned);
         let msg = if notes.is_empty() {
-            format!("关系复核：{} 条核对完成，无需调整", edges.len())
+            format!("{pre_note}关系复核：{} 条核对完成，无需调整", edges.len())
         } else {
             format!(
-                "关系复核：{} 条核对完成（{}）",
+                "{pre_note}关系复核：{} 条核对完成（{}）",
                 edges.len(),
                 notes.iter().take(6).cloned().collect::<Vec<_>>().join("；")
             )

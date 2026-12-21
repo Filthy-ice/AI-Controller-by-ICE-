@@ -1,0 +1,68 @@
+{
+  "baseline": {
+    "change": "QCK-277",
+    "version": "v0.1",
+    "spec_hash": "2325b61b66bafdd3a775a2501a6d38566f4848b73800eb9b5c2a8d5d0c904fed"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "cast.rs 新增 REL_PRIMARY_RULES＋六入口注入＋calls.rs 闭包同步＋旧并存字面删除",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast.rs",
+        "crates/saobing-core/src/cast/scan_core.rs",
+        "crates/saobing-core/src/cast/refine.rs",
+        "crates/saobing-core/src/cast/relation_audit.rs",
+        "crates/saobing-core/src/cast/card_relations.rs",
+        "crates/saobing-core/src/cast/update.rs",
+        "crates/saobing-core/src/cast/prompt_graph.rs",
+        "crates/saobing-core/src/cast/calls.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "merge.rs 守护测试改向：sanitize 仅机械校验不判关系层",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/merge.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "app.js 关系行保存校验（全空跳过/缺项指明阻断/同名拦截）＋relFromParentRoles 机械补关系词",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "lib.rs cast_save 机械修正透出＋relation_audit.rs 保存前修正前缀＋app 守卫测试＋回归收尾",
+      "requirements": [
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-core/src/cast/relation_audit.rs",
+        "crates/saobing-core/src/cast/merge.rs"
+      ]
+    }
+  ]
+}

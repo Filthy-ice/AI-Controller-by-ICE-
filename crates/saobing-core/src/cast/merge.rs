@@ -899,8 +899,10 @@ mod relation_gender_tests {
         ));
     }
 
+    /// QCK-277 口径：第一关系优先是提示词语义规则，机械 sanitize 不按关系词组合摘边——
+    /// 亲缘＋配偶/情人两条边同时进 sanitize 时都保留，摘不摘由模型按 REL_PRIMARY_RULES 判断。
     #[test]
-    fn sanitizer_keeps_coexisting_relation_layers_for_same_pair() {
+    fn sanitizer_is_mechanical_and_never_judges_relation_layers() {
         let cast = json!({
             "people": [person("人物甲", "男"), person("人物乙", "女")],
             "edges": [
@@ -910,10 +912,10 @@ mod relation_gender_tests {
         });
         let (notes, clean) = sanitize_relation_gender(&cast);
         let es = arr(&clean, "edges");
-        assert_eq!(es.len(), 2, "有依据的多层关系应全部保留，不按类别摘边");
+        assert_eq!(es.len(), 2, "sanitize 只做机械校验，不按关系词组合语义摘边");
         assert!(es.iter().any(|e| s(e, "rel") == "夫妻"));
         assert!(es.iter().any(|e| s(e, "rel") == "父女"));
-        assert!(notes.is_empty(), "并存层不应产生任何摘边记录：{notes:?}");
+        assert!(notes.is_empty(), "机械层不应产生任何摘边记录：{notes:?}");
     }
 
     #[test]
@@ -978,17 +980,23 @@ mod relation_gender_tests {
         );
     }
 
-    /// QCK-275 措辞守卫：六处提示词都带上并存规则关键句；关系闭包与卡片关系这两处补单提示词
-    /// 不含该关键句，改为断言其含多层并存新口径字面。旧的互斥/单边口径字面在全部相关文件清零。
-    /// 禁字面用拼接构造，避免守卫自身文本命中检查。
+    /// QCK-277 措辞守卫：第一关系优先统一口径在 cast.rs 定义，并在六处关系提示词入口各注入一次；
+    /// 旧的「多层共存」口径字面在全部相关源文件清零（禁字面用拼接构造，避免守卫自身命中检查）。
     #[test]
-    fn 关系层并存措辞守卫与旧互斥字面清零() {
-        const KEY: &str = "不得用现实常识、伦理或亲属逻辑去否定原文明写的关系层";
-        let bad_excl = ["互相", "排斥"].concat();
-        let bad_coexist = ["无法", "并存"].concat();
-        let bad_one_per_pair = ["每对", "最多一条"].concat();
-        let bad_single_edge = ["只留一条", "关系边"].concat();
-        let bad_build_one = ["只建一条", "边"].concat();
+    fn 第一关系优先口径注入与旧并存字面清零() {
+        let old_key = ["不得用现实常识、伦理或亲属逻辑", "去否定原文明写的关系层"].concat();
+        let old_coexist = ["同一对人物之间可以同时成立", "多层关系"].concat();
+        let old_multi_edge = ["同一对人物可以有多层", "关系边"].concat();
+        let old_closure = ["同一对可多层", "并存"].concat();
+        assert!(
+            include_str!("../cast.rs").contains("pub const REL_PRIMARY_RULES"),
+            "cast.rs 缺 REL_PRIMARY_RULES 定义"
+        );
+        assert!(REL_PRIMARY_RULES.contains("第一关系（最基础的亲缘/辈分层）优先"));
+        assert!(REL_PRIMARY_RULES.contains("按常识与伦理"));
+        assert!(REL_PRIMARY_RULES.contains("只保留亲缘这条第一关系"));
+        assert!(REL_PRIMARY_RULES.contains("玩笑、打趣、昵称式称呼不构成配偶/情人层的依据"));
+        assert!(REL_PRIMARY_RULES.contains("原文没有亲缘、只有配偶/情人依据时"));
         let six: [(&str, &str); 6] = [
             ("scan_core.rs", include_str!("scan_core.rs")),
             ("refine.rs", include_str!("refine.rs")),
@@ -998,34 +1006,34 @@ mod relation_gender_tests {
             ("prompt_graph.rs", include_str!("prompt_graph.rs")),
         ];
         for (name, src) in &six {
-            assert!(src.contains(KEY), "{name} 缺并存规则关键短句");
+            assert_eq!(
+                src.matches("REL_PRIMARY_RULES").count(),
+                1,
+                "{name} 的 REL_PRIMARY_RULES 注入应恰好一次"
+            );
         }
         let mut all: Vec<(&str, &str)> = six.to_vec();
         all.push(("calls.rs", include_str!("calls.rs")));
         all.push(("merge.rs", include_str!("merge.rs")));
+        all.push(("cast.rs", include_str!("../cast.rs")));
         for (name, src) in &all {
-            assert!(!src.contains(bad_excl.as_str()), "{name} 残留旧互斥字面");
-            assert!(!src.contains(bad_coexist.as_str()), "{name} 残留旧互斥字面");
+            assert!(!src.contains(old_key.as_str()), "{name} 残留旧并存口径字面");
             assert!(
-                !src.contains(bad_one_per_pair.as_str()),
-                "{name} 残留旧单边口径"
+                !src.contains(old_coexist.as_str()),
+                "{name} 残留旧并存口径字面"
             );
             assert!(
-                !src.contains(bad_single_edge.as_str()),
-                "{name} 残留旧单边口径"
+                !src.contains(old_multi_edge.as_str()),
+                "{name} 残留旧并存口径字面"
             );
             assert!(
-                !src.contains(bad_build_one.as_str()),
-                "{name} 残留旧单边口径"
+                !src.contains(old_closure.as_str()),
+                "{name} 残留旧并存口径字面"
             );
         }
         assert!(
-            include_str!("calls.rs").contains("同一对可多层并存"),
-            "calls.rs 缺多层并存新口径"
-        );
-        assert!(
-            include_str!("card_relations.rs").contains("可以有多层关系边"),
-            "card_relations.rs 缺多层并存新口径"
+            include_str!("calls.rs").contains("第一关系"),
+            "calls.rs 缺第一关系优先口径"
         );
     }
 }

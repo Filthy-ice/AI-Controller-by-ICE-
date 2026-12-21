@@ -4213,6 +4213,23 @@ function renderCastEditors() {
     ' · 人物表点「为甲／为乙」切换';
 }
 
+// 机械补关系词：ar/br 是明确父母子女角色（甲长辈、乙晚辈）且 rel 空时，按方向规则补关系词。
+// 口径同后端 rel_from_parent_child / role_parent_child，只做机械映射，不做语义判断。
+function relFromParentRoles(ar, br) {
+  const info = (r) => {
+    if (['父亲', '爸爸', '爹', '父', '养父', '继父'].includes(r)) return ['男', true];
+    if (['母亲', '妈妈', '娘', '母', '养母', '继母'].includes(r)) return ['女', true];
+    if (['儿子', '子', '养子', '继子'].includes(r)) return ['男', false];
+    if (['女儿', '闺女', '女', '养女', '继女'].includes(r)) return ['女', false];
+    return null;
+  };
+  const ra = info(ar);
+  const rb = info(br);
+  if (!ra || !rb || !ra[1] || rb[1]) return '';
+  if (ra[0] === '男') return rb[0] === '男' ? '父子' : '父女';
+  return rb[0] === '男' ? '母子' : '母女';
+}
+
 function buildCastOut() {
   const out = JSON.parse(JSON.stringify(castObj || {}));
   out.people = castPeople.map((p) => {
@@ -4228,7 +4245,9 @@ function buildCastOut() {
     else delete o.generic;
     return o;
   }).filter((p) => p.name);
-  out.edges = castEdges.map((e) => {
+  const problems = [];
+  const edges = [];
+  castEdges.forEach((e, i) => {
     const o = Object.assign({}, e.orig || {});
     o.a = e.a.trim();
     o.ar = e.ar.trim();
@@ -4237,14 +4256,31 @@ function buildCastOut() {
     o.rel = e.rel.trim();
     o.aa = splitList(e.aa);
     o.ba = splitList(e.ba);
-    return o;
-  }).filter((e) => e.a && e.b);
+    const rowEmpty = !o.a && !o.ar && !o.b && !o.br && !o.rel && !o.aa.length && !o.ba.length;
+    if (rowEmpty) return; // 整行全空：跳过
+    if (!o.rel) o.rel = relFromParentRoles(o.ar, o.br); // 机械补关系词
+    const miss = [];
+    if (!o.a) miss.push('甲名');
+    if (!o.b) miss.push('乙名');
+    if (!o.rel) miss.push('关系词');
+    if (miss.length) problems.push(`第${i + 1}行缺${miss.join('、')}`);
+    else if (o.a === o.b) problems.push(`第${i + 1}行甲乙是同一人（${o.a}）`);
+    else edges.push(o);
+  });
+  out.edges = edges;
+  out.__edgeProblems = problems;
   return out;
 }
 
 async function saveCast() {
   if (!castFile || !castDirty) return true;
   const cast = buildCastOut();
+  const problems = cast.__edgeProblems || [];
+  if (problems.length) {
+    toast(`关系表有 ${problems.length} 处不能保存：${problems.slice(0, 6).join('；')}${problems.length > 6 ? ' 等' : ''}`, false);
+    return false;
+  }
+  delete cast.__edgeProblems;
   const r = await call('cast_save', { file: castFile, cast });
   if (r.ok) {
     castDirty = false;

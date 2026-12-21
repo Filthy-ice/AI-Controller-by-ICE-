@@ -1590,8 +1590,19 @@ fn cast_save(p: &Value) -> Value {
     if !fp.is_file() {
         return fail("表文件已经不在");
     }
+    let (notes, _) = cast::sanitize_relation_gender(&cast);
     match cast::save_file(&fp, &cast) {
-        Ok(_) => ok("人物表已保存"),
+        Ok(_) => {
+            let msg = if notes.is_empty() {
+                "人物表已保存".to_string()
+            } else {
+                format!(
+                    "人物表已保存（机械修正：{}）",
+                    notes.iter().take(6).cloned().collect::<Vec<_>>().join("；")
+                )
+            };
+            ok(msg)
+        }
         Err(e) => fail(e),
     }
 }
@@ -1630,5 +1641,33 @@ mod tests {
         );
         let unknown = dispatch("no_such_cmd", json!({}));
         assert_eq!(unknown["ok"], false);
+    }
+
+    /// QCK-277：cast_save 把 sanitize 的机械修正 notes 拼进返回 msg，让用户看得见摘掉/修正。
+    #[test]
+    fn cast_save_返回机械修正提示() {
+        let dir = std::env::temp_dir().join("qck277-cast-save-test");
+        std::fs::create_dir_all(&dir).unwrap();
+        let fp = dir.join("测试书甲.json");
+        std::fs::write(&fp, "{}").unwrap();
+        let cast = json!({
+            "people": [
+                {"name": "人物甲", "sex": "男", "aliases": [], "kinds": []},
+                {"name": "人物乙", "sex": "女", "aliases": [], "kinds": []}
+            ],
+            "edges": [
+                {"a": "人物乙", "ar": "女儿", "rel": "父女", "b": "人物甲", "br": "父亲"},
+                {"a": "人物甲", "ar": "父亲", "rel": "父女", "b": "人物乙", "br": "女儿"},
+                {"a": "人物甲", "ar": "父亲", "rel": "父女", "b": "人物乙", "br": "女儿"}
+            ]
+        });
+        let r = dispatch(
+            "cast_save",
+            json!({"file": fp.to_string_lossy(), "cast": cast}),
+        );
+        assert_eq!(r["ok"], true, "保存应成功：{r}");
+        let msg = r["msg"].as_str().unwrap_or_default().to_string();
+        assert!(msg.contains("机械修正"), "msg 应带 sanitize 提示：{msg}");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
