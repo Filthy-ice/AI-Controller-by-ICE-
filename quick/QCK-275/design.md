@@ -1,6 +1,6 @@
 Change: QCK-275
-Version: v0.1
-Spec-Hash: c1b5cb9319eae5417c9631ca2d1ca846b9c926ef117abce7f9edc4895f3444db
+Version: v0.2
+Spec-Hash: 80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906
 
 # QCK-275 · Design
 
@@ -17,13 +17,14 @@ Spec-Hash: c1b5cb9319eae5417c9631ca2d1ca846b9c926ef117abce7f9edc4895f3444db
 ## REQ-002 实现与验证
 - 八处提示词并存改写：`scan_core.rs:141`（规则 7.1）、`refine.rs:191`（规则段）、`update.rs:24`（规则 7）、`relation_audit.rs:214`（规则 1）、`card_relations.rs:255/:258`（规则 2／4.1）、`prompt_graph.rs:608` RECONCILE_Q 并存条＋【补】「同层查重」条、`calls.rs:545/:546`（REL_CLOSURE_Q 规则 2／3）。
 - 统一口径：同一对可多层并存（含亲缘与配偶/情人）；每层有原文/卡依据就保留；只删无依据或原文明确否定的层；不得用现实常识/伦理/亲属逻辑否定原文明写的层；揭示新身份可更新/补齐但不得据此删其他有依据层；去重口径「同层不重复」。
-- 验证：V-001、V-005（并存关键句六文件 grep 计数）、V-006（措辞守卫测试过滤跑，含逐文件断言与旧字面清零）。
+- v0.2 取代说明：本条「多层并存」口径已被 QCK-277 v0.2 第一关系优先（血亲/非血亲区分）取代，旧并存关键句字面删除，六入口改「按末尾的统一口径执行」指针指向 `REL_PRIMARY_RULES`；仍有效部分是「不留互斥/单边字面、取舍交模型」。
+- 验证：V-001、V-005（v0.2 改核：旧并存字面全 cast 目录清零＋六入口统一口径指针在位）、V-006（现守卫测试 `第一关系优先口径注入与旧并存字面清零` 过滤跑）。
 
 ## REQ-003 实现与验证
-- `merge.rs:903` `sanitizer_drops_mutually_exclusive_relation_layers` 改写为 `sanitizer_keeps_coexisting_relation_layers_for_same_pair`：同一对夫妻层＋亲子层两条边全保留、`assert!(notes.is_empty())`。
-- `merge.rs:985` 新增 `关系层并存措辞守卫与旧互斥字面清零`：KEY 关键句在六文件各≥1；「互相排斥/无法并存/每对最多一条/只留一条关系边/只建一条边」禁字面在 8 受控文件（六文件＋calls.rs＋merge.rs）清零，禁字面用 `["互相","排斥"].concat()` 拼接构造防守卫自命中；calls.rs 含「同一对可多层并存」、card_relations.rs 含「可以有多层关系边」新口径锚点。
+- `merge.rs:903` `sanitizer_drops_mutually_exclusive_relation_layers` 改写为并存断言（v0.2 现名 `sanitizer_is_mechanical_and_never_judges_relation_layers`）：同一对夫妻层＋亲子层两条边全保留、`assert!(notes.is_empty())`。
+- `merge.rs:985` 措辞守卫测试（v0.2 现名 `第一关系优先口径注入与旧并存字面清零`）：「互相排斥/无法并存/每对最多一条/只留一条关系边/只建一条边」与旧并存关键句禁字面在受控文件集清零（拼接构造防守卫自命中）；REL_PRIMARY_RULES 六入口各恰好一次。
 - `merge.rs:920` 性别/方向摘边与改名反向用例原样保留。
-- 验证：V-001、V-006、V-007。
+- 验证：V-001、V-006、V-007（v0.2 按现测试名过滤跑）。
 
 ## REQ-004 实现与验证
 - 豁免：`crates/saobing-core/src/novel/n13.rs:1245` 与 `crates/saobing-core/src/novel/n14/draft.rs:512` 的「互相排斥」是选择题选项/修改口径互斥语义，与人物关系链路无关，本单不改、不纳入受控文件集。
@@ -41,5 +42,5 @@ Spec-Hash: c1b5cb9319eae5417c9631ca2d1ca846b9c926ef117abce7f9edc4895f3444db
 
 ## 验证层次
 - 本地：`cargo test --workspace`（V-001）、`cargo fmt --all -- --check`（V-002）、`cargo build -p saobing-app`（V-003）、结构守卫 grep（V-004、V-005、V-008）、过滤测试子集（V-006、V-007）。
-- 运行态：真机对受影响书重跑完善/对账（亲缘边按原文重建、多层并存）——待用户业务验收，本单停在 VERIFIED 不 accept。
+- 运行态：真机对受影响书重跑完善/对账（亲缘边按原文重建；多层取舍按 QCK-277 v0.2 血亲/非血亲口径）——待用户业务验收，本单停在 VERIFIED 不 accept。
 - 记录：check 输出落 `quick/QCK-275/evidence/`；既有日志 /tmp/qck275-s1b-test.log、/tmp/qck275-s1b-build.log、/tmp/qck275-s1b-fmt.log、diff /tmp/qck275-s1b-diff.patch。

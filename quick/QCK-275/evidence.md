@@ -1,6 +1,6 @@
 Change: QCK-275
-Version: v0.1
-Spec-Hash: c1b5cb9319eae5417c9631ca2d1ca846b9c926ef117abce7f9edc4895f3444db
+Version: v0.2
+Spec-Hash: 80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906
 
 # Evidence（由 evidence.json 生成，勿直接修改）
 
@@ -51,3 +51,51 @@ Spec-Hash: c1b5cb9319eae5417c9631ca2d1ca846b9c926ef117abce7f9edc4895f3444db
 
 - 2026-12-21T14:36:46+00:00 V-008 **passed** VERIFIED_CODE/local
   argv=["grep", "-Fc", "互相排斥", "crates/saobing-core/src/novel/n13.rs", "crates/saobing-core/src/novel/n14/draft.rs"] exit=0；附件：evidence/0016-V-008.txt；Spec：c1b5cb9319eae5417c9631ca2d1ca846b9c926ef117abce7f9edc4895f3444db
+
+- 2026-12-21T15:42:23+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--workspace"] exit=0；附件：evidence/0017-V-001.txt；Spec：80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906
+
+- 2026-12-21T15:42:23+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["cargo", "fmt", "--all", "--", "--check"] exit=0；附件：evidence/0018-V-002.txt；Spec：80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906
+
+- 2026-12-21T15:42:23+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["cargo", "build", "-p", "saobing-app"] exit=0；附件：evidence/0019-V-003.txt；Spec：80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906
+
+- 2026-12-21T15:42:23+00:00 V-004 **passed** VERIFIED_CODE/local
+  argv=["bash", "-c", "! grep -Eq 'layers_conflict|drop_conflict|layer_of' crates/saobing-core/src/cast/merge.rs && ! grep -Fq '关系层互相排斥' crates/saobing-core/src/cast/merge.rs && echo merge-mutex-hardware-removed"] exit=0；附件：evidence/0020-V-004.txt；Spec：80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906
+
+- 2026-12-21T15:42:26+00:00 V-005 **failed** VERIFIED_CODE/local
+  argv=["bash", "-c", "! grep -rqF '不得用现实常识、伦理或亲属逻辑' crates/saobing-core/src/cast && for x in scan_core refine update relation_audit card_relations prompt_graph; do grep -qF '统一口径执行' crates/saobing-core/src/cast/$x.rs || exit 1; done && echo OLD_COEXIST_CLEARED_AND_POINTER_IN_PLACE"] exit=1；附件：evidence/0021-V-005.txt；Spec：80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906
+
+- 2026-12-21T15:42:26+00:00 V-006 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "-p", "saobing-core", "--lib", "第一关系优先口径注入与旧并存字面清零"] exit=0；附件：evidence/0022-V-006.txt；Spec：80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906
+
+- 2026-12-21T15:42:27+00:00 V-007 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "-p", "saobing-core", "--lib", "sanitizer_is_mechanical_and_never_judges_relation_layers"] exit=0；附件：evidence/0023-V-007.txt；Spec：80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906
+
+- 2026-12-21T15:42:27+00:00 V-008 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "互相排斥", "crates/saobing-core/src/novel/n13.rs", "crates/saobing-core/src/novel/n14/draft.rs"] exit=0；附件：evidence/0024-V-008.txt；Spec：80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906
+
+- 2026-12-21T15:42:48+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--workspace"] exit=0；附件：evidence/0025-V-001.txt；Spec：80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906
+
+- 2026-12-21T15:42:49+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["cargo", "fmt", "--all", "--", "--check"] exit=0；附件：evidence/0026-V-002.txt；Spec：80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906
+
+- 2026-12-21T15:42:49+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["cargo", "build", "-p", "saobing-app"] exit=0；附件：evidence/0027-V-003.txt；Spec：80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906
+
+- 2026-12-21T15:42:49+00:00 V-004 **passed** VERIFIED_CODE/local
+  argv=["bash", "-c", "! grep -Eq 'layers_conflict|drop_conflict|layer_of' crates/saobing-core/src/cast/merge.rs && ! grep -Fq '关系层互相排斥' crates/saobing-core/src/cast/merge.rs && echo merge-mutex-hardware-removed"] exit=0；附件：evidence/0028-V-004.txt；Spec：80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906
+
+- 2026-12-21T15:42:49+00:00 V-005 **passed** VERIFIED_CODE/local
+  argv=["bash", "-c", "! grep -rqF '不得用现实常识、伦理或亲属逻辑去否定原文明写的关系层' crates/saobing-core/src/cast && for x in scan_core refine update relation_audit card_relations prompt_graph; do grep -qF '统一口径执行' crates/saobing-core/src/cast/$x.rs || exit 1; done && echo OLD_COEXIST_CLEARED_AND_POINTER_IN_PLACE"] exit=0；附件：evidence/0029-V-005.txt；Spec：80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906
+
+- 2026-12-21T15:42:49+00:00 V-006 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "-p", "saobing-core", "--lib", "第一关系优先口径注入与旧并存字面清零"] exit=0；附件：evidence/0030-V-006.txt；Spec：80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906
+
+- 2026-12-21T15:42:49+00:00 V-007 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "-p", "saobing-core", "--lib", "sanitizer_is_mechanical_and_never_judges_relation_layers"] exit=0；附件：evidence/0031-V-007.txt；Spec：80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906
+
+- 2026-12-21T15:42:49+00:00 V-008 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "互相排斥", "crates/saobing-core/src/novel/n13.rs", "crates/saobing-core/src/novel/n14/draft.rs"] exit=0；附件：evidence/0032-V-008.txt；Spec：80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906

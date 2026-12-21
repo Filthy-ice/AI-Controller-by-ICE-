@@ -1,8 +1,8 @@
 {
   "baseline": {
     "change": "QCK-275",
-    "version": "v0.1",
-    "spec_hash": "c1b5cb9319eae5417c9631ca2d1ca846b9c926ef117abce7f9edc4895f3444db"
+    "version": "v0.2",
+    "spec_hash": "80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906"
   },
   "design": [
     {
@@ -104,16 +104,11 @@
       "environment": "local",
       "required": true,
       "command": [
-        "grep",
-        "-Fc",
-        "不得用现实常识、伦理或亲属逻辑去否定原文明写的关系层",
-        "crates/saobing-core/src/cast/scan_core.rs",
-        "crates/saobing-core/src/cast/refine.rs",
-        "crates/saobing-core/src/cast/update.rs",
-        "crates/saobing-core/src/cast/relation_audit.rs",
-        "crates/saobing-core/src/cast/card_relations.rs",
-        "crates/saobing-core/src/cast/prompt_graph.rs"
-      ]
+        "bash",
+        "-c",
+        "! grep -rqF '不得用现实常识、伦理或亲属逻辑去否定原文明写的关系层' crates/saobing-core/src/cast && for x in scan_core refine update relation_audit card_relations prompt_graph; do grep -qF '统一口径执行' crates/saobing-core/src/cast/$x.rs || exit 1; done && echo OLD_COEXIST_CLEARED_AND_POINTER_IN_PLACE"
+      ],
+      "note": "v0.2 取代重核：旧并存字面清零＋六入口统一口径指针在位"
     },
     {
       "id": "V-006",
@@ -131,8 +126,9 @@
         "-p",
         "saobing-core",
         "--lib",
-        "关系层并存措辞守卫与旧互斥字面清零"
-      ]
+        "第一关系优先口径注入与旧并存字面清零"
+      ],
+      "note": "v0.2 守卫测试随 QCK-277 改名，按现名重跑"
     },
     {
       "id": "V-007",
@@ -150,8 +146,9 @@
         "-p",
         "saobing-core",
         "--lib",
-        "coexisting"
-      ]
+        "sanitizer_is_mechanical_and_never_judges_relation_layers"
+      ],
+      "note": "v0.2 并存断言测试随 QCK-277 改名，按现名重跑"
     },
     {
       "id": "V-008",

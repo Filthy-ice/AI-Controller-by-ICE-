@@ -269,5 +269,6 @@
 | [QCK-272](../quick/QCK-272/spec.md) | v0.1 | VERIFIED | 蓝图生理相容规则与两道校对顺序调整＋校对动作日志 |
 | [QCK-273](../quick/QCK-273/spec.md) | v0.1 | VERIFIED | 删人物连带删除其全部关系边＋确认点数与删前自动保存点 |
 | [QCK-274](../quick/QCK-274/spec.md) | v0.1 | VERIFIED | 成长条章号锚点＋成长块窗口机械裁剪＋人物表临时副本＋导入收口全量临时件清理 |
-| [QCK-275](../quick/QCK-275/spec.md) | v0.1 | VERIFIED | 关系层并存：删机械互斥摘边矩阵＋八处提示词统一多层并存口径 |
+| [QCK-275](../quick/QCK-275/spec.md) | v0.2 | VERIFIED | 关系层并存：删机械互斥摘边矩阵＋八处提示词统一多层并存口径 |
 | [QCK-276](../quick/QCK-276/spec.md) | v0.1 | VERIFIED | 连续性口径三层语义：持续事实默认延续与佩戴持有可变属性自然变化＋计划蓝图链全注入 |
+| [QCK-277](../quick/QCK-277/spec.md) | v0.2 | VERIFIED | 关系表第一关系优先口径注入六入口＋人物关系保存静默丢弃修复与机械修正透出 |

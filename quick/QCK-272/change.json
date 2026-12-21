@@ -280,6 +280,59 @@
       "at": "2026-12-21T15:35:56+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-21T15:43:41+00:00",
+      "action": "replan",
+      "detail": "QCK-277 v0.2 血亲/非血亲细化改 cast.rs/calls.rs/merge.rs 源码，tree_hash 变动使旧证据过期；业务行为除口径细化外不变，重跑检查项刷新证据"
+    },
+    {
+      "at": "2026-12-21T15:43:41+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-272",
+        "version": "v0.1",
+        "spec_hash": "d7627b5a67f17cc48faf7294d4ec792d230b05fca643b088d6d5a22472f2666b"
+      }
+    },
+    {
+      "at": "2026-12-21T15:43:43+00:00",
+      "action": "seal-plan",
+      "detail": "b8baec7eff7a6f058394f71f432e0b0a2da6e20fce836476ea79e2cf9da7d242"
+    },
+    {
+      "at": "2026-12-21T15:43:43+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-21T15:44:14+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T15:44:14+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T15:44:15+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T15:44:43+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

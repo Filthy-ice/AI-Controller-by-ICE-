@@ -1,8 +1,8 @@
 {
   "baseline": {
     "change": "QCK-275",
-    "version": "v0.1",
-    "spec_hash": "c1b5cb9319eae5417c9631ca2d1ca846b9c926ef117abce7f9edc4895f3444db"
+    "version": "v0.2",
+    "spec_hash": "80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906"
   },
   "tasks": [
     {

@@ -1,6 +1,6 @@
 Change: QCK-275
-Version: v0.1
-Spec-Hash: c1b5cb9319eae5417c9631ca2d1ca846b9c926ef117abce7f9edc4895f3444db
+Version: v0.2
+Spec-Hash: 80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906
 
 # Tasks（由 tasks.json 生成，勿直接修改）
 - [x] T-001 merge.rs 删关系层互斥机械摘边整段，保留性别/方向/去重/aa 机械守卫 | controller | REQ-001

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "QCK-277",
   "title": "关系表第一关系优先口径注入六入口＋人物关系保存静默丢弃修复与机械修正透出",
-  "version": "v0.1",
+  "version": "v0.2",
   "status": "VERIFIED",
   "kind": "quick",
   "repos": [
@@ -133,22 +133,126 @@
       "at": "2026-12-21T15:33:28+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-21T15:39:27+00:00",
+      "action": "revise",
+      "detail": "用户本会话细化第一关系口径：区分血亲/非血亲——血亲只留第一关系，非血亲原文明写的配偶/情人第二层并存保留，玩笑/昵称不算明写；闭包规则同步；QCK-275 共存行为就此单取代"
+    },
+    {
+      "at": "2026-12-21T15:40:01+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "bc1021ed0b79d3b7c72b55d970d9cf0f905d01e0bd49d1fd29207a57da621e03",
+        "version": "v0.2",
+        "by": "user",
+        "reference": "用户本会话确认：血亲只留第一关系；非血亲（岳母/女婿、姐夫/小姨子、叔嫂等）原文明写的配偶/情人第二层并存保留；玩笑称呼不算明写",
+        "at": "2026-12-21T15:40:01+00:00",
+        "snapshot": "approvals/v0.2-bc1021ed0b79d3b7c72b55d970d9cf0f905d01e0bd49d1fd29207a57da621e03.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-21T15:40:01+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-277",
+        "version": "v0.2",
+        "spec_hash": "bc1021ed0b79d3b7c72b55d970d9cf0f905d01e0bd49d1fd29207a57da621e03"
+      }
+    },
+    {
+      "at": "2026-12-21T15:40:03+00:00",
+      "action": "seal-plan",
+      "detail": "dce304f550c1dd887fcf4e2fb854d4db549d95c1b8b6c1ed7b45789c268e2835"
+    },
+    {
+      "at": "2026-12-21T15:40:03+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-21T15:40:10+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-21T15:40:10+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-21T15:40:15+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T15:40:20+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T15:40:21+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T15:40:21+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T15:40:21+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T15:40:22+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T15:40:26+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {
-    "hash": "2325b61b66bafdd3a775a2501a6d38566f4848b73800eb9b5c2a8d5d0c904fed",
-    "version": "v0.1",
+    "hash": "bc1021ed0b79d3b7c72b55d970d9cf0f905d01e0bd49d1fd29207a57da621e03",
+    "version": "v0.2",
     "by": "user",
-    "reference": "用户本会话确认：『明显的多层也是只保留第一。第一关系。』『要遵守常识和伦理道德…仅用于人物关系之间…我们这个表只记录第一关系』；并授权 SDD 完成即 commit+push",
-    "at": "2026-12-21T15:32:25+00:00",
-    "snapshot": "approvals/v0.1-2325b61b66bafdd3a775a2501a6d38566f4848b73800eb9b5c2a8d5d0c904fed.md",
+    "reference": "用户本会话确认：血亲只留第一关系；非血亲（岳母/女婿、姐夫/小姨子、叔嫂等）原文明写的配偶/情人第二层并存保留；玩笑称呼不算明写",
+    "at": "2026-12-21T15:40:01+00:00",
+    "snapshot": "approvals/v0.2-bc1021ed0b79d3b7c72b55d970d9cf0f905d01e0bd49d1fd29207a57da621e03.md",
     "scope": "local-delivery",
     "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
     "branches": {
       "controller": "main"
     }
   },
-  "plan_hash": "68ceba0398405feebfd70fdb59672c1369b52f056c8317112622d02e0d29cae0",
+  "plan_hash": "dce304f550c1dd887fcf4e2fb854d4db549d95c1b8b6c1ed7b45789c268e2835",
   "risk_assessment": {
     "message": false,
     "rpc": false,

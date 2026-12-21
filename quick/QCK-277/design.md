@@ -1,6 +1,6 @@
 Change: QCK-277
-Version: v0.1
-Spec-Hash: 2325b61b66bafdd3a775a2501a6d38566f4848b73800eb9b5c2a8d5d0c904fed
+Version: v0.2
+Spec-Hash: bc1021ed0b79d3b7c72b55d970d9cf0f905d01e0bd49d1fd29207a57da621e03
 
 # QCK-277 · Design
 

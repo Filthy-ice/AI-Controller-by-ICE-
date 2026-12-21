@@ -201,6 +201,83 @@
       "at": "2026-12-21T15:36:16+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-21T15:43:48+00:00",
+      "action": "replan",
+      "detail": "QCK-277 v0.2 血亲/非血亲细化改 cast.rs/calls.rs/merge.rs 源码，tree_hash 变动使旧证据过期；业务行为除口径细化外不变，重跑检查项刷新证据"
+    },
+    {
+      "at": "2026-12-21T15:43:48+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-276",
+        "version": "v0.1",
+        "spec_hash": "7b019f48f2a22be262c4d6ca0b0e38ae87695c2cea1e5b3e6f86b87a6f384282"
+      }
+    },
+    {
+      "at": "2026-12-21T15:43:50+00:00",
+      "action": "seal-plan",
+      "detail": "5db214ec34e0dfdf13d82e5f9ec877bf64ec2ad2a3d518e83eb77ced347107c1"
+    },
+    {
+      "at": "2026-12-21T15:43:50+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-21T15:44:22+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T15:44:22+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T15:44:22+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T15:44:23+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T15:44:23+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T15:44:23+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T15:44:50+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

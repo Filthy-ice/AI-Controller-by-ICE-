@@ -1,0 +1,4 @@
+   Compiling saobing-app v0.1.0 (/home/zhanghaobing/骚冰控制器-rs/crates/saobing-app)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.92s
+NODE_CHECK_OK
+

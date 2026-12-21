@@ -993,10 +993,29 @@ mod relation_gender_tests {
             "cast.rs 缺 REL_PRIMARY_RULES 定义"
         );
         assert!(REL_PRIMARY_RULES.contains("第一关系（最基础的亲缘/辈分层）优先"));
+        assert!(REL_PRIMARY_RULES.contains("区分血亲与非血亲"));
         assert!(REL_PRIMARY_RULES.contains("按常识与伦理"));
-        assert!(REL_PRIMARY_RULES.contains("只保留亲缘这条第一关系"));
-        assert!(REL_PRIMARY_RULES.contains("玩笑、打趣、昵称式称呼不构成配偶/情人层的依据"));
+        assert!(REL_PRIMARY_RULES.contains("只保留血亲这条第一关系"));
+        assert!(
+            REL_PRIMARY_RULES
+                .contains("非血亲（姻亲如岳母/女婿、姐夫/小姨子、叔嫂，或无亲属关系）"),
+            "缺非血亲并存条款"
+        );
+        assert!(
+            REL_PRIMARY_RULES.contains("原文明写成立的配偶/情人第二层与原有关系层并存保留"),
+            "缺第二层并存保留关键句"
+        );
+        assert!(REL_PRIMARY_RULES.contains("玩笑、昵称、打趣式称呼不算明写"));
         assert!(REL_PRIMARY_RULES.contains("原文没有亲缘、只有配偶/情人依据时"));
+        assert!(
+            include_str!("calls.rs")
+                .contains("血亲成立时不要另补配偶/情人层，非血亲之间原文明写的配偶/情人第二层可补"),
+            "calls.rs 闭包规则2 未同步血亲/非血亲口径"
+        );
+        assert!(
+            !include_str!("calls.rs").contains(&["亲缘成立时不要另补配偶/情人层"].concat()),
+            "calls.rs 残留一刀切旧字面"
+        );
         let six: [(&str, &str); 6] = [
             ("scan_core.rs", include_str!("scan_core.rs")),
             ("refine.rs", include_str!("refine.rs")),
