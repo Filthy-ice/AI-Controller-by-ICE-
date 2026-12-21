@@ -130,7 +130,7 @@
       "command": [
         "bash",
         "-c",
-        "for t in 'data-addlayer' 'cast-addlayer' '给这一对补第二/第三关系' 'Math.min(maxLayer + 1, 3)' 'castExpandedPairs.add'; do rg -Fq -- \"$t\" crates/saobing-app/app/app.js || { echo \"MISS:$t\"; exit 1; }; done; rg -Fq 'cast-addlayer' crates/saobing-app/app/style.css || { echo MISS_CSS; exit 1; }; node --check crates/saobing-app/app/app.js || exit 1; echo QCK279_V007_OK"
+        "for t in 'data-addlayer' 'cast-addlayer' '添加一行第二层关系' 'Math.min(maxLayer + 1, 3)' 'castExpandedPairs.add'; do rg -Fq -- \"$t\" crates/saobing-app/app/app.js || { echo \"MISS:$t\"; exit 1; }; done; rg -Fq 'cast-addlayer' crates/saobing-app/app/style.css || { echo MISS_CSS; exit 1; }; node --check crates/saobing-app/app/app.js || exit 1; echo QCK279_V007_OK"
       ]
     }
   ]

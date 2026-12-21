@@ -1,0 +1,14 @@
+PLAN crates/saobing-core/src/novel/n04.rs=1
+PLAN crates/saobing-core/src/novel/n05/volume.rs=3
+PLAN crates/saobing-core/src/novel/n06/novel_archive_path.rs=3
+PLAN crates/saobing-core/src/novel/n06/novel_extend_outline.rs=2
+PLAN crates/saobing-core/src/novel/n06/plan_audit.rs=6
+BP crates/saobing-core/src/novel/n06/novel_memory_prompt.rs=1
+BP crates/saobing-core/src/novel/n06/novel_archive_path.rs=2
+1
+crates/saobing-core/src/prompt_defaults/plan_from_blueprint.md:1
+crates/saobing-core/src/prompt_defaults/plan_calibrate.md:1
+crates/saobing-core/src/prompt_defaults/detail_volume.md:1
+crates/saobing-core/src/prompt_defaults/detail_volume_confirmed.md:1
+plan-chain-injection-ok
+

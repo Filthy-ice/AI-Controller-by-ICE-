@@ -1098,21 +1098,23 @@ html[data-theme="light"] #tl-graph { background: #f8fafc; }
 .cast-rel-btn:hover { color: var(--txt); border-color: rgba(34,211,238,.5); background: rgba(34,211,238,.1); }
 .cast-rel-btn.on { color: var(--cyan-2); border-color: rgba(34,211,238,.7); background: rgba(34,211,238,.16); font-weight: 600; }
 
-/* 关系表第一/第二关系：分组折叠展开按钮、子行浅色缩进、关系层下拉 */
+/* 关系表第一/第二关系：分组折叠展开按钮、子行浅色缩进、关系层下拉、展开区提示行 */
 #cast-edges td.cast-ea, #cast-edges td.cast-erel { white-space: nowrap; }
-#cast-edges td.cast-ea .cast-exp-btn, #cast-edges td.cast-ea .cast-submark { display: inline-block; width: 20px; height: 28px; margin-right: 3px; vertical-align: middle; text-align: center; font-size: 10px; line-height: 26px; border-radius: 6px; border: 1px solid var(--line); background: rgba(13,21,40,.68); color: var(--dim); cursor: pointer; padding: 0; }
-#cast-edges td.cast-ea .cast-exp-btn:hover { color: var(--txt); border-color: rgba(34,211,238,.5); background: rgba(34,211,238,.1); }
-#cast-edges td.cast-ea .cast-addlayer { font-size: 12px; }
-html[data-theme="light"] #cast-edges td.cast-ea .cast-addlayer { background: #ffffff; border-color: rgba(14, 116, 144, 0.35); color: #0f4c5c; }
-#cast-edges td.cast-ea .cast-submark { border: none; background: none; cursor: default; color: var(--dim); font-size: 12px; }
+#cast-edges .cast-exp-btn, #cast-edges .cast-submark { display: inline-block; width: 20px; height: 28px; margin-right: 3px; vertical-align: middle; text-align: center; font-size: 10px; line-height: 26px; border-radius: 6px; border: 1px solid var(--line); background: rgba(13,21,40,.68); color: var(--dim); cursor: pointer; padding: 0; }
+#cast-edges .cast-exp-btn:hover { color: var(--txt); border-color: rgba(34,211,238,.5); background: rgba(34,211,238,.1); }
+#cast-edges .cast-addlayer { font-size: 12px; }
+html[data-theme="light"] #cast-edges .cast-addlayer { background: #ffffff; border-color: rgba(14, 116, 144, 0.35); color: #0f4c5c; }
+#cast-edges .cast-submark { border: none; background: none; cursor: default; color: var(--dim); font-size: 12px; }
+#cast-edges tr.cast-addrow td { padding: 4px 8px; }
+#cast-edges .cast-addhint { color: var(--dim); font-size: 11px; margin-left: 6px; vertical-align: middle; }
 #cast-edges td.cast-ea.has-lead input { width: calc(100% - 23px); vertical-align: middle; }
 #cast-edges td.cast-erel input { width: calc(100% - 49px); vertical-align: middle; }
 #cast-edges .layer-sel { width: 46px; height: 28px; margin-left: 3px; vertical-align: middle; padding: 0 2px; font-size: 11px; border-radius: 6px; border: 1px solid var(--line); background: rgba(13,21,40,.68); color: var(--dim); cursor: pointer; }
 #cast-edges .layer-sel:hover, #cast-edges .layer-sel:focus { color: var(--txt); border-color: rgba(34,211,238,.5); outline: none; }
 #cast-edges tr.cast-subrow { background: rgba(34,211,238,.05); }
 #cast-edges tr.cast-subrow td { border-top: 1px dashed rgba(34,211,238,.18); }
-html[data-theme="light"] #cast-edges td.cast-ea .cast-exp-btn, html[data-theme="light"] #cast-edges .layer-sel { background: #ffffff; border-color: rgba(14, 116, 144, 0.35); color: #0f4c5c; }
-html[data-theme="light"] #cast-edges td.cast-ea .cast-exp-btn:hover, html[data-theme="light"] #cast-edges .layer-sel:hover { background: rgba(8, 145, 178, 0.12); color: #082f49; }
+html[data-theme="light"] #cast-edges .cast-exp-btn, html[data-theme="light"] #cast-edges .layer-sel { background: #ffffff; border-color: rgba(14, 116, 144, 0.35); color: #0f4c5c; }
+html[data-theme="light"] #cast-edges .cast-exp-btn:hover, html[data-theme="light"] #cast-edges .layer-sel:hover { background: rgba(8, 145, 178, 0.12); color: #082f49; }
 html[data-theme="light"] #cast-edges tr.cast-subrow { background: rgba(8, 145, 178, 0.06); }
 
 /* 按钮拖动排序：只在同一栏内拖动，不改跨栏层级 */

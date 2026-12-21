@@ -1,0 +1,60 @@
+{
+  "baseline": {
+    "change": "QCK-280",
+    "version": "v0.1",
+    "spec_hash": "a71dac8464c52c236c46b76bbf1d3634e083cfaeb4bdb5038a947c9e848c68fa"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "主行只渲染 ▶/▼ 展开按钮、删除主行 addBtn、人名格 has-lead 恢复单前置不被挤",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "展开区先子行后沉底提示行（cast-addrow/colspan=6/＋/cast-addhint）、表头保持 6 列无操作列、CSS 选择器泛化＋新增 addrow/addhint",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/style.css",
+        "crates/saobing-app/app/index.html"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "提示行＋handler 保留 QCK-279 行为契约（规范方向建更高层边 min(maxLayer+1,3)、展开、置脏、聚焦 rel），提示行无 data-ei 不被数据操作命中",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "回归全绿：node --check app.js/dialog.js、cargo test --workspace（core 374/0、app 8/0）、build Finished、fmt 无输出、改动恰两文件",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/style.css"
+      ]
+    }
+  ]
+}

@@ -1096,6 +1096,105 @@
       "at": "2026-12-21T16:29:13+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-21T16:53:35+00:00",
+      "action": "replan",
+      "detail": "QCK-280 前端提示行改动使 tree_hash 变化，重跑证据；行为契约不变"
+    },
+    {
+      "at": "2026-12-21T16:53:38+00:00",
+      "action": "seal-plan",
+      "detail": "955145a62f5c3c4ab88ec8f047f681d6e35aff434e45e9cf2b8de8340add3927"
+    },
+    {
+      "at": "2026-12-21T16:53:38+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-21T16:53:38+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:53:40+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "failed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:54:25+00:00",
+      "action": "replan",
+      "detail": "QCK-280 前端提示行改动使 tree_hash 变化，重跑证据；行为契约不变"
+    },
+    {
+      "at": "2026-12-21T16:54:28+00:00",
+      "action": "seal-plan",
+      "detail": "955145a62f5c3c4ab88ec8f047f681d6e35aff434e45e9cf2b8de8340add3927"
+    },
+    {
+      "at": "2026-12-21T16:54:28+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-21T16:54:29+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:54:31+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:54:31+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:54:31+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:54:31+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:54:31+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:54:34+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

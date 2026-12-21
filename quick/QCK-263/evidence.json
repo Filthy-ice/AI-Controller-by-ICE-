@@ -2078,6 +2078,195 @@
       "summary": "argv=[\"grep\", \"-Fc\", \"复述/重演前面阶段已完成的事件＝错置\", \"crates/saobing-core/src/novel/n06/novel_archive_path.rs\"] exit=0",
       "artifact": "evidence/0077-V-007.txt",
       "artifact_hash": "5a0a2b76858bf8cc147613f783d84cd22c0047d142ba0d9ce13fcedf953b57ed"
+    },
+    {
+      "at": "2026-12-21T16:57:45+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "99195967968ac3960c9421bc2917707446a93d66",
+        "tree_hash": "c93c8789c8db9c84769431402d9fd4c9cd679ae5f9cd20cee5b1ef76a9ae1d54",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-263",
+        "version": "v0.1",
+        "spec_hash": "2dba27babce2fe98af443d1f3ca260784eb3bcb9730d5f1b9dfab514d29e5c10"
+      },
+      "plan_hash": "106938c21533b8455d857547267b83e1a39479d91e3656a56b4a1f716adb7776",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"fmt\", \"--all\", \"--\", \"--check\"] exit=0",
+      "artifact": "evidence/0078-V-001.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-21T16:57:48+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "99195967968ac3960c9421bc2917707446a93d66",
+        "tree_hash": "c93c8789c8db9c84769431402d9fd4c9cd679ae5f9cd20cee5b1ef76a9ae1d54",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-263",
+        "version": "v0.1",
+        "spec_hash": "2dba27babce2fe98af443d1f3ca260784eb3bcb9730d5f1b9dfab514d29e5c10"
+      },
+      "plan_hash": "106938c21533b8455d857547267b83e1a39479d91e3656a56b4a1f716adb7776",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0079-V-002.txt",
+      "artifact_hash": "560ea8fd1be5b1af9308d6799baad4983039d0b962a8d4ab204264c023598554"
+    },
+    {
+      "at": "2026-12-21T16:57:48+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "99195967968ac3960c9421bc2917707446a93d66",
+        "tree_hash": "c93c8789c8db9c84769431402d9fd4c9cd679ae5f9cd20cee5b1ef76a9ae1d54",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-263",
+        "version": "v0.1",
+        "spec_hash": "2dba27babce2fe98af443d1f3ca260784eb3bcb9730d5f1b9dfab514d29e5c10"
+      },
+      "plan_hash": "106938c21533b8455d857547267b83e1a39479d91e3656a56b4a1f716adb7776",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"build\", \"-p\", \"saobing-app\"] exit=0",
+      "artifact": "evidence/0080-V-003.txt",
+      "artifact_hash": "61ae94724cc516d20195ec8071aa3fc759bcd5f6017c7a6f69644af8c18e9443"
+    },
+    {
+      "at": "2026-12-21T16:57:48+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "99195967968ac3960c9421bc2917707446a93d66",
+        "tree_hash": "c93c8789c8db9c84769431402d9fd4c9cd679ae5f9cd20cee5b1ef76a9ae1d54",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-263",
+        "version": "v0.1",
+        "spec_hash": "2dba27babce2fe98af443d1f3ca260784eb3bcb9730d5f1b9dfab514d29e5c10"
+      },
+      "plan_hash": "106938c21533b8455d857547267b83e1a39479d91e3656a56b4a1f716adb7776",
+      "result": "passed",
+      "summary": "argv=[\"grep\", \"-Fc\", \"【阶段章号映射】\", \"crates/saobing-core/src/novel/n06/blueprint_stage.rs\"] exit=0",
+      "artifact": "evidence/0081-V-004.txt",
+      "artifact_hash": "b182162abfa9c6ff7b79b0ad7114f7a517a9f2f7a6396a13c14fe31b515f7c4b"
+    },
+    {
+      "at": "2026-12-21T16:57:48+00:00",
+      "verification": "V-005",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "99195967968ac3960c9421bc2917707446a93d66",
+        "tree_hash": "c93c8789c8db9c84769431402d9fd4c9cd679ae5f9cd20cee5b1ef76a9ae1d54",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-263",
+        "version": "v0.1",
+        "spec_hash": "2dba27babce2fe98af443d1f3ca260784eb3bcb9730d5f1b9dfab514d29e5c10"
+      },
+      "plan_hash": "106938c21533b8455d857547267b83e1a39479d91e3656a56b4a1f716adb7776",
+      "result": "passed",
+      "summary": "argv=[\"grep\", \"-c\", \"蓝图阶段映射与区间硬规则见注入的蓝图阶段块\", \"crates/saobing-core/src/novel/n06/novel_archive_path.rs\", \"crates/saobing-core/src/novel/n06/novel_extend_outline.rs\", \"crates/saobing-core/src/novel/n05/volume.rs\"] exit=0",
+      "artifact": "evidence/0082-V-005.txt",
+      "artifact_hash": "e51dd116c451ac9ccac4d3d44fe9b83cd917087ac47cd5448e9ff2af617cca99"
+    },
+    {
+      "at": "2026-12-21T16:57:48+00:00",
+      "verification": "V-006",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "99195967968ac3960c9421bc2917707446a93d66",
+        "tree_hash": "c93c8789c8db9c84769431402d9fd4c9cd679ae5f9cd20cee5b1ef76a9ae1d54",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-263",
+        "version": "v0.1",
+        "spec_hash": "2dba27babce2fe98af443d1f3ca260784eb3bcb9730d5f1b9dfab514d29e5c10"
+      },
+      "plan_hash": "106938c21533b8455d857547267b83e1a39479d91e3656a56b4a1f716adb7776",
+      "result": "passed",
+      "summary": "argv=[\"grep\", \"-Fc\", \"ch_re.is_match(t)\", \"crates/saobing-core/src/novel/n06/novel_archive_path.rs\"] exit=0",
+      "artifact": "evidence/0083-V-006.txt",
+      "artifact_hash": "5a0a2b76858bf8cc147613f783d84cd22c0047d142ba0d9ce13fcedf953b57ed"
+    },
+    {
+      "at": "2026-12-21T16:57:48+00:00",
+      "verification": "V-007",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "99195967968ac3960c9421bc2917707446a93d66",
+        "tree_hash": "c93c8789c8db9c84769431402d9fd4c9cd679ae5f9cd20cee5b1ef76a9ae1d54",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-263",
+        "version": "v0.1",
+        "spec_hash": "2dba27babce2fe98af443d1f3ca260784eb3bcb9730d5f1b9dfab514d29e5c10"
+      },
+      "plan_hash": "106938c21533b8455d857547267b83e1a39479d91e3656a56b4a1f716adb7776",
+      "result": "passed",
+      "summary": "argv=[\"grep\", \"-Fc\", \"复述/重演前面阶段已完成的事件＝错置\", \"crates/saobing-core/src/novel/n06/novel_archive_path.rs\"] exit=0",
+      "artifact": "evidence/0084-V-007.txt",
+      "artifact_hash": "5a0a2b76858bf8cc147613f783d84cd22c0047d142ba0d9ce13fcedf953b57ed"
     }
   ]
 }

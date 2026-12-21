@@ -526,6 +526,50 @@
       "at": "2026-12-21T16:29:44+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-21T16:58:00+00:00",
+      "action": "replan",
+      "detail": "QCK-280 前端提示行改动使 tree_hash 变化，重跑证据；行为契约不变"
+    },
+    {
+      "at": "2026-12-21T16:58:02+00:00",
+      "action": "seal-plan",
+      "detail": "5a194b9fcfbca44535c011ce5b54ee5673f6fda664d6509405310150a499fe81"
+    },
+    {
+      "at": "2026-12-21T16:58:02+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-21T16:58:05+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:58:05+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:58:05+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:58:07+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

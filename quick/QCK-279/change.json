@@ -185,6 +185,82 @@
       "at": "2026-12-21T16:27:25+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-21T16:59:06+00:00",
+      "action": "replan",
+      "detail": "QCK-280 前端提示行改动使 tree_hash 变化，重跑证据；行为契约不变"
+    },
+    {
+      "at": "2026-12-21T16:59:09+00:00",
+      "action": "seal-plan",
+      "detail": "c84ccf1c384cc6340d4b31d8e0c6e6e3e3679cdc5957ecb929b5d8d9ad73b8b4"
+    },
+    {
+      "at": "2026-12-21T16:59:09+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-21T16:59:11+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:59:12+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:59:12+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:59:12+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:59:12+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:59:13+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:59:13+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-007",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:59:15+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {
@@ -200,7 +276,7 @@
       "controller": "main"
     }
   },
-  "plan_hash": "7c67670601330f587c4a2d976a39aced1927f0e30c5c7d765ba89ef2b9d4d4c8",
+  "plan_hash": "c84ccf1c384cc6340d4b31d8e0c6e6e3e3679cdc5957ecb929b5d8d9ad73b8b4",
   "risk_assessment": {
     "message": false,
     "rpc": false,

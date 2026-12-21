@@ -4170,7 +4170,7 @@ function renderCastEditors() {
       return { e, i, rev };
     })
     .filter(Boolean);
-  // 按无序对分组：同一对人物默认只显示第一关系主行，其余层折叠为子行（▼ 展开）。
+  // 按无序对分组：主行只带 ▶/▼ 箭头（单层对也有），展开后显示第二/三层子行＋末尾提示行（＋号补层）。
   // 归组用原始 e.a/e.b（与为甲/为乙的显示方向无关），保证同一对无论方向都进同组。
   const pairKey = (e) => {
     const a = (e.a || '').trim();
@@ -4194,21 +4194,18 @@ function renderCastEditors() {
     const vaa = rev ? e.ba : e.aa;
     const layer = castLayerClamp(e.layer);
     const expanded = expKey !== null && castExpandedPairs.has(expKey);
+    // QCK-280：真实对主行（含单层对）一律给 ▶/▼ 下拉箭头；＋ 不在主行，在展开后的提示行上。
     const lead = isSub
       ? '<span class="cast-submark" title="第二/第三关系子行">└</span>'
       : expKey !== null
-        ? `<button type="button" class="cast-exp-btn" data-exp="${esc(expKey)}" title="${expanded ? '收起第二/第三关系' : '展开第二/第三关系'}">${expanded ? '▼' : '▶'}</button>`
+        ? `<button type="button" class="cast-exp-btn" data-exp="${esc(expKey)}" title="${expanded ? '收起第二层关系' : '展开查看／添加第二层关系'}">${expanded ? '▼' : '▶'}</button>`
         : '';
     const layerSel = `<select data-ef="layer" data-i="${i}" class="layer-sel" title="关系层：1第一/2第二/3第三">${[1, 2, 3]
       .map((n) => `<option value="${n}"${n === layer ? ' selected' : ''}>${n}</option>`)
       .join('')}</select>`;
-    // QCK-279：第一关系主行（真实对，含无折叠箭头的单层对）加「＋补层」按钮；solo 行（任一名空）不加。
-    const addBtn = !isSub && pairKey(e) !== null
-      ? `<button type="button" class="cast-exp-btn cast-addlayer" data-addlayer="${i}" title="给这一对补第二/第三关系">＋</button>`
-      : '';
     const cls = [isSub ? 'cast-subrow' : '', castSelE.has(i) ? 'sel' : ''].filter(Boolean).join(' ');
     return `<tr data-ei="${i}" data-rev="${rev ? 1 : 0}"${cls ? ` class="${cls}"` : ''}>
-      <td class="cast-ea${lead || addBtn ? ' has-lead' : ''}">${lead}${addBtn}<input data-ef="a" data-i="${i}" value="${esc(va)}"></td>
+      <td class="cast-ea${lead ? ' has-lead' : ''}">${lead}<input data-ef="a" data-i="${i}" value="${esc(va)}"></td>
       <td><input data-ef="ar" data-i="${i}" value="${esc(var_)}"></td>
       <td><input data-ef="b" data-i="${i}" value="${esc(vb)}"></td>
       <td><input data-ef="br" data-i="${i}" value="${esc(vbr)}"></td>
@@ -4218,9 +4215,18 @@ function renderCastEditors() {
   const rows = [];
   for (const [gk, arr] of groups) {
     const key = gk.startsWith('solo:') ? null : gk;
-    const hasMore = arr.length > 1 && key !== null;
-    rows.push(edgeRow(arr[0], hasMore ? key : null, false));
-    if (hasMore && castExpandedPairs.has(key)) for (const v of arr.slice(1)) rows.push(edgeRow(v, null, true));
+    if (key === null) {
+      rows.push(edgeRow(arr[0], null, false)); // solo 行：无箭头、无展开区
+      continue;
+    }
+    rows.push(edgeRow(arr[0], key, false));
+    // QCK-280：展开态＝已有子行在上、提示行永远沉底；收起时子行与提示行都不渲染。
+    if (castExpandedPairs.has(key)) {
+      for (const v of arr.slice(1)) rows.push(edgeRow(v, null, true));
+      rows.push(
+        `<tr class="cast-addrow"><td colspan="6"><button type="button" class="cast-exp-btn cast-addlayer" data-addlayer="${arr[0].i}" title="添加一行第二层关系">＋</button><span class="cast-addhint">点击＋号添加一行第二层关系</span></td></tr>`,
+      );
+    }
   }
   const etb = $('cast-edges').querySelector('tbody');
   etb.innerHTML = rows.length
@@ -4255,7 +4261,7 @@ function renderCastEditors() {
       renderCastEditors();
     })
   );
-  // QCK-279「＋补层」：用主行底层规范方向 e.a/e.b（非显示 rev 方向）新建一条更高层边并展开该对。
+  // QCK-280 提示行「＋」：用主行底层规范方向 e.a/e.b（非显示 rev 方向）新建一条更高层边并展开该对。
   etb.querySelectorAll('button[data-addlayer]').forEach((btn) =>
     btn.addEventListener('click', (ev) => {
       ev.stopPropagation();
