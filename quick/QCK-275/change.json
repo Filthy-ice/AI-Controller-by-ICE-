@@ -692,6 +692,90 @@
       "at": "2026-12-21T16:58:39+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-22T12:25:14+00:00",
+      "action": "replan",
+      "detail": "QCK-281 前端关系图切换修复使 tree_hash 变化，重跑证据；行为契约不变"
+    },
+    {
+      "at": "2026-12-22T12:25:16+00:00",
+      "action": "seal-plan",
+      "detail": "e69ec7a4240fbd40fc992056fe2fa02b38702dd8f4646874b32e26e46cb1f063"
+    },
+    {
+      "at": "2026-12-22T12:25:16+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-22T12:25:19+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T12:25:19+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T12:25:20+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T12:25:20+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T12:25:20+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T12:25:20+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T12:25:20+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-007",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T12:25:20+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-008",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T12:25:22+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

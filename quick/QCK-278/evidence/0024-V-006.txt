@@ -1,0 +1,6 @@
+test result: ok. 374 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.34s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+38
+QCK278_V006_OK
+

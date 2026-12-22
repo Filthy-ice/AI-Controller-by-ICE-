@@ -1,0 +1,45 @@
+{
+  "baseline": {
+    "change": "QCK-281",
+    "version": "v0.1",
+    "spec_hash": "c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "app.js graph 分支：hasSecond 上移、预渲染 svgAll、嵌入 g-src hidden 双源图 div，#g_stage 初始第一关系图，尺寸/工具条/modal 不变",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "dialog.js graph_view 分支：删 window._castGraph/castGraphSvg/centerName/viewer 死引用，切换只取 .g-src[data-gsrc] 源图 innerHTML，缺源回退 old.innerHTML 绝不清空，glayer_btn/mermaid_all/aria-pressed 字面保留",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/dialog.js"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "回归全绿：node --check 两文件、cargo test --workspace（core 374/0、app 8/0）、build Finished、fmt 无输出、改动恰 app.js＋dialog.js",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/dialog.js"
+      ]
+    }
+  ]
+}

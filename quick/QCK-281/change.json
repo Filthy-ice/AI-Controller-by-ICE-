@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "id": "QCK-281",
+  "title": "关系图弹框显示第二关系切换整图清空修复：预渲染双图、弹框内切换不依赖主窗口",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-22T12:15:12+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-22T12:16:42+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-22T12:16:42+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-22T12:16:45+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "用户报告：「我点显示第2层关系，然后所有的关系图都消失了。」确认修复方案：「是，赶紧吧，赶紧执行。赶紧改完。」（方案已告知：主窗口预渲染双图嵌入弹框、切换只换显示、缺源保持原图绝不清空）",
+        "at": "2026-12-22T12:16:45+00:00",
+        "snapshot": "approvals/v0.1-c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-22T12:16:46+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-281",
+        "version": "v0.1",
+        "spec_hash": "c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f"
+      }
+    },
+    {
+      "at": "2026-12-22T12:16:48+00:00",
+      "action": "seal-plan",
+      "detail": "6215097fab3c4a2ab55efc457972f5b802a7eeaf17f913d292d513727cc1c5aa"
+    },
+    {
+      "at": "2026-12-22T12:16:48+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-22T12:16:50+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-22T12:16:50+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-22T12:16:51+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-22T12:16:54+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T12:16:54+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T12:16:54+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T12:16:55+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T12:16:57+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T12:17:00+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "用户报告：「我点显示第2层关系，然后所有的关系图都消失了。」确认修复方案：「是，赶紧吧，赶紧执行。赶紧改完。」（方案已告知：主窗口预渲染双图嵌入弹框、切换只换显示、缺源保持原图绝不清空）",
+    "at": "2026-12-22T12:16:45+00:00",
+    "snapshot": "approvals/v0.1-c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "6215097fab3c4a2ab55efc457972f5b802a7eeaf17f913d292d513727cc1c5aa",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

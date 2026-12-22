@@ -1,0 +1,20 @@
+Change: QCK-281
+Version: v0.1
+Spec-Hash: c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f
+
+# Evidence（由 evidence.json 生成，勿直接修改）
+
+- 2026-12-22T12:16:54+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["bash", "-c", "node --check crates/saobing-app/app/app.js || exit 1; node --check crates/saobing-app/app/dialog.js || exit 1; echo QCK281_V003_OK"] exit=0；附件：evidence/0001-V-003.txt；Spec：c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f
+
+- 2026-12-22T12:16:54+00:00 V-004 **passed** VERIFIED_CODE/local
+  argv=["bash", "-c", "A=crates/saobing-app/app/app.js; for t in 'data-gsrc=\"mermaid_all\"' 'data-gsrc=\"mermaid\"' 'svgAll' 'g-src'; do rg -Fq -- \"$t\" \"$A\" || { echo \"MISS:$t\"; exit 1; }; done; echo QCK281_V004_OK"] exit=0；附件：evidence/0002-V-004.txt；Spec：c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f
+
+- 2026-12-22T12:16:54+00:00 V-005 **passed** VERIFIED_CODE/local
+  argv=["bash", "-c", "D=crates/saobing-app/app/dialog.js; rg -Fq 'castGraphSvg' \"$D\" && { echo DEAD_REF_LEFT; exit 1; }; rg -Fq 'window._castGraph' \"$D\" && { echo DEAD_SRC_LEFT; exit 1; }; for t in 'data-gsrc' 'mermaid_all' 'g-src' 'glayer_btn' 'aria-pressed' 'old.innerHTML'; do rg -Fq -- \"$t\" \"$D\" || { echo \"MISS:$t\"; exit 1; }; done; echo QCK281_V005_OK"] exit=0；附件：evidence/0003-V-005.txt；Spec：c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f
+
+- 2026-12-22T12:16:55+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["bash", "-c", "cargo build --workspace >/dev/null 2>&1 || { echo BUILD_BAD; exit 1; }; cargo fmt --check || { echo FMT_BAD; exit 1; }; echo QCK281_V002_OK"] exit=0；附件：evidence/0004-V-002.txt；Spec：c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f
+
+- 2026-12-22T12:16:57+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["bash", "-c", "cargo test --workspace 2>&1 | tee /tmp/qck281-ws.log >/dev/null; if grep -E 'test result: FAILED' /tmp/qck281-ws.log >/dev/null; then echo WS_FAILED; exit 1; fi; grep -E 'test result: ok\\. 374 passed; 0 failed' /tmp/qck281-ws.log >/dev/null || { echo CORE_BAD; exit 1; }; grep -E 'test result: ok\\. 8 passed; 0 failed' /tmp/qck281-ws.log >/dev/null || { echo APP_BAD; exit 1; }; echo QCK281_V001_OK"] exit=0；附件：evidence/0005-V-001.txt；Spec：c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f

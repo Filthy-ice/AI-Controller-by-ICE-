@@ -1,0 +1,100 @@
+{
+  "baseline": {
+    "change": "QCK-281",
+    "version": "v0.1",
+    "spec_hash": "c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f"
+  },
+  "design": [
+    {
+      "requirement": "REQ-001",
+      "section": "## REQ-001 实现与验证"
+    },
+    {
+      "requirement": "REQ-002",
+      "section": "## REQ-002 实现与验证"
+    },
+    {
+      "requirement": "REQ-003",
+      "section": "## REQ-003 实现与验证"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "V-001",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "bash",
+        "-c",
+        "cargo test --workspace 2>&1 | tee /tmp/qck281-ws.log >/dev/null; if grep -E 'test result: FAILED' /tmp/qck281-ws.log >/dev/null; then echo WS_FAILED; exit 1; fi; grep -E 'test result: ok\\. 374 passed; 0 failed' /tmp/qck281-ws.log >/dev/null || { echo CORE_BAD; exit 1; }; grep -E 'test result: ok\\. 8 passed; 0 failed' /tmp/qck281-ws.log >/dev/null || { echo APP_BAD; exit 1; }; echo QCK281_V001_OK"
+      ]
+    },
+    {
+      "id": "V-002",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "bash",
+        "-c",
+        "cargo build --workspace >/dev/null 2>&1 || { echo BUILD_BAD; exit 1; }; cargo fmt --check || { echo FMT_BAD; exit 1; }; echo QCK281_V002_OK"
+      ]
+    },
+    {
+      "id": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "bash",
+        "-c",
+        "node --check crates/saobing-app/app/app.js || exit 1; node --check crates/saobing-app/app/dialog.js || exit 1; echo QCK281_V003_OK"
+      ]
+    },
+    {
+      "id": "V-004",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "bash",
+        "-c",
+        "A=crates/saobing-app/app/app.js; for t in 'data-gsrc=\"mermaid_all\"' 'data-gsrc=\"mermaid\"' 'svgAll' 'g-src'; do rg -Fq -- \"$t\" \"$A\" || { echo \"MISS:$t\"; exit 1; }; done; echo QCK281_V004_OK"
+      ]
+    },
+    {
+      "id": "V-005",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "bash",
+        "-c",
+        "D=crates/saobing-app/app/dialog.js; rg -Fq 'castGraphSvg' \"$D\" && { echo DEAD_REF_LEFT; exit 1; }; rg -Fq 'window._castGraph' \"$D\" && { echo DEAD_SRC_LEFT; exit 1; }; for t in 'data-gsrc' 'mermaid_all' 'g-src' 'glayer_btn' 'aria-pressed' 'old.innerHTML'; do rg -Fq -- \"$t\" \"$D\" || { echo \"MISS:$t\"; exit 1; }; done; echo QCK281_V005_OK"
+      ]
+    }
+  ]
+}

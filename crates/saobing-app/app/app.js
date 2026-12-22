@@ -4842,12 +4842,13 @@ async function onCastRowAct(act) {
     if (!r.ok) return toast(r.msg, false);
     window._castGraph = { mermaid: r.mermaid, dot: r.dot, mermaid_all: r.mermaid_all || '', dot_all: r.dot_all || '', has_secondary: !!r.has_secondary, note: r.graph_note };
     const centerName = castRelPerson || (castPeople[0] && castPeople[0].name) || '';
+    const hasSecond = !!r.has_secondary && !!(r.mermaid_all || '');
     const svg = castGraphSvg(r.mermaid, centerName);
+    const svgAll = hasSecond ? castGraphSvg(r.mermaid_all, centerName) : '';
     const m = svg.match(/width="(\d+)" height="(\d+)"/);
     const gw = m ? Number(m[1]) : 640, gh = m ? Number(m[2]) : 480;
     const dw = Math.max(720, Math.min(1200, gw + 120));
     const dh = Math.max(480, Math.min(860, gh + 180));
-    const hasSecond = !!r.has_secondary && !!(r.mermaid_all || '');
     const html = `<div class="graph-viewer" data-center="${esc(centerName)}">
       <div class="graph-tools">
         <button type="button" class="btn-ghost small" data-gzoom="out" title="缩小">－</button>
@@ -4859,6 +4860,8 @@ async function onCastRowAct(act) {
         <button type="button" class="btn-ghost small" data-glayer="toggle" id="glayer_btn" aria-pressed="false"${hasSecond ? ' title="打开后同时画第二/第三关系（虚线）"' : ' disabled title="本书没有第二关系"'}>显示第二关系</button>
         <span class="hint small">Ctrl+滚轮缩放 · 按住拖动平移 · 单击人物只看其关系边，双击人物或点「聚焦」看直接关系网，双击空白恢复</span>
       </div>
+      <div class="g-src hidden" data-gsrc="mermaid">${svg}</div>
+      ${hasSecond ? `<div class="g-src hidden" data-gsrc="mermaid_all">${svgAll}</div>` : ''}
       <div class="cast-graph graph-stage" id="g_stage">${svg}</div>
     </div>`;
     await modal(`关系图 · ${curBook || castObj.title || ''}`, html, [

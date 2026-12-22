@@ -323,9 +323,6 @@ function runBuiltin(key, ctx) {
     });
     refreshCache();
   } else if (key === 'graph_view') {
-    const viewer = body.querySelector('.graph-viewer');
-    const centerName = ((viewer && viewer.dataset.center) || '').trim();
-    const gsrc = window._castGraph || {};
     let zoom = 1;
     let mounted = false;
     let detach = null;
@@ -518,11 +515,12 @@ function runBuiltin(key, ctx) {
         const old = body.querySelector('#g_stage');
         if (!old) return;
         showAll = !showAll;
-        const src = showAll ? (gsrc.mermaid_all || gsrc.mermaid || '') : (gsrc.mermaid || '');
         const ns = document.createElement('div');
         ns.className = old.className;
         ns.id = 'g_stage';
-        ns.innerHTML = typeof castGraphSvg === 'function' ? castGraphSvg(src, centerName) : '';
+        const srcEl = body.querySelector('.g-src[data-gsrc="' + (showAll ? 'mermaid_all' : 'mermaid') + '"]');
+        const nextHtml = srcEl && srcEl.innerHTML.trim() ? srcEl.innerHTML : old.innerHTML;
+        ns.innerHTML = nextHtml;
         old.replaceWith(ns);
         glayerBtn.textContent = showAll ? '只看第一关系' : '显示第二关系';
         glayerBtn.setAttribute('aria-pressed', showAll ? 'true' : 'false');

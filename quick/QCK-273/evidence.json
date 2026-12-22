@@ -1376,6 +1376,159 @@
       "summary": "argv=[\"grep\", \"-Fc\", \"if (names.has(castRelPerson)) castRelPerson = (castPeople[0] && (castPeople[0].name || '').trim()) || '';\", \"crates/saobing-app/app/app.js\"] exit=0",
       "artifact": "evidence/0054-V-006.txt",
       "artifact_hash": "5a0a2b76858bf8cc147613f783d84cd22c0047d142ba0d9ce13fcedf953b57ed"
+    },
+    {
+      "at": "2026-12-22T12:25:02+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f073580388c539675e32ba4bc6647f1f1117ef68",
+        "tree_hash": "65718e719fec25ec4eff394f6a2fc10036e755d3ec376bc0e86848c69e246b1f",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-273",
+        "version": "v0.1",
+        "spec_hash": "1fdab5ccb64f9c7908bb2f081ecb86bc8dbe430205e598eed62bd054623b88bc"
+      },
+      "plan_hash": "ae6280141280adc7f08cdea1a5ca92efa76f7ea17e96e6a11ebefc1754c432dd",
+      "result": "passed",
+      "summary": "argv=[\"node\", \"--check\", \"crates/saobing-app/app/app.js\"] exit=0",
+      "artifact": "evidence/0055-V-001.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-22T12:25:02+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f073580388c539675e32ba4bc6647f1f1117ef68",
+        "tree_hash": "65718e719fec25ec4eff394f6a2fc10036e755d3ec376bc0e86848c69e246b1f",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-273",
+        "version": "v0.1",
+        "spec_hash": "1fdab5ccb64f9c7908bb2f081ecb86bc8dbe430205e598eed62bd054623b88bc"
+      },
+      "plan_hash": "ae6280141280adc7f08cdea1a5ca92efa76f7ea17e96e6a11ebefc1754c432dd",
+      "result": "passed",
+      "summary": "argv=[\"grep\", \"-Fc\", \"castEdges = castEdges.filter((e) => !names.has((e.a || '').trim()) && !names.has((e.b || '').trim()));\", \"crates/saobing-app/app/app.js\"] exit=0",
+      "artifact": "evidence/0056-V-002.txt",
+      "artifact_hash": "5a0a2b76858bf8cc147613f783d84cd22c0047d142ba0d9ce13fcedf953b57ed"
+    },
+    {
+      "at": "2026-12-22T12:25:02+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f073580388c539675e32ba4bc6647f1f1117ef68",
+        "tree_hash": "65718e719fec25ec4eff394f6a2fc10036e755d3ec376bc0e86848c69e246b1f",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-273",
+        "version": "v0.1",
+        "spec_hash": "1fdab5ccb64f9c7908bb2f081ecb86bc8dbe430205e598eed62bd054623b88bc"
+      },
+      "plan_hash": "ae6280141280adc7f08cdea1a5ca92efa76f7ea17e96e6a11ebefc1754c432dd",
+      "result": "passed",
+      "summary": "argv=[\"grep\", \"-Fc\", \"并连带删除其中人物作为甲或乙的\", \"crates/saobing-app/app/app.js\"] exit=0",
+      "artifact": "evidence/0057-V-003.txt",
+      "artifact_hash": "5a0a2b76858bf8cc147613f783d84cd22c0047d142ba0d9ce13fcedf953b57ed"
+    },
+    {
+      "at": "2026-12-22T12:25:02+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f073580388c539675e32ba4bc6647f1f1117ef68",
+        "tree_hash": "65718e719fec25ec4eff394f6a2fc10036e755d3ec376bc0e86848c69e246b1f",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-273",
+        "version": "v0.1",
+        "spec_hash": "1fdab5ccb64f9c7908bb2f081ecb86bc8dbe430205e598eed62bd054623b88bc"
+      },
+      "plan_hash": "ae6280141280adc7f08cdea1a5ca92efa76f7ea17e96e6a11ebefc1754c432dd",
+      "result": "passed",
+      "summary": "argv=[\"grep\", \"-Fc\", \"if (castDirty && !(await saveCast())) return;\", \"crates/saobing-app/app/app.js\"] exit=0",
+      "artifact": "evidence/0058-V-004.txt",
+      "artifact_hash": "3782bd4de7c426a1abd1b2fe6c108759f7e94ca7e4df8528a1320051e1857d03"
+    },
+    {
+      "at": "2026-12-22T12:25:02+00:00",
+      "verification": "V-005",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f073580388c539675e32ba4bc6647f1f1117ef68",
+        "tree_hash": "65718e719fec25ec4eff394f6a2fc10036e755d3ec376bc0e86848c69e246b1f",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-273",
+        "version": "v0.1",
+        "spec_hash": "1fdab5ccb64f9c7908bb2f081ecb86bc8dbe430205e598eed62bd054623b88bc"
+      },
+      "plan_hash": "ae6280141280adc7f08cdea1a5ca92efa76f7ea17e96e6a11ebefc1754c432dd",
+      "result": "passed",
+      "summary": "argv=[\"grep\", \"-Fc\", \"title: '删人物前自动保存点'\", \"crates/saobing-app/app/app.js\"] exit=0",
+      "artifact": "evidence/0059-V-005.txt",
+      "artifact_hash": "5a0a2b76858bf8cc147613f783d84cd22c0047d142ba0d9ce13fcedf953b57ed"
+    },
+    {
+      "at": "2026-12-22T12:25:02+00:00",
+      "verification": "V-006",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f073580388c539675e32ba4bc6647f1f1117ef68",
+        "tree_hash": "65718e719fec25ec4eff394f6a2fc10036e755d3ec376bc0e86848c69e246b1f",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-273",
+        "version": "v0.1",
+        "spec_hash": "1fdab5ccb64f9c7908bb2f081ecb86bc8dbe430205e598eed62bd054623b88bc"
+      },
+      "plan_hash": "ae6280141280adc7f08cdea1a5ca92efa76f7ea17e96e6a11ebefc1754c432dd",
+      "result": "passed",
+      "summary": "argv=[\"grep\", \"-Fc\", \"if (names.has(castRelPerson)) castRelPerson = (castPeople[0] && (castPeople[0].name || '').trim()) || '';\", \"crates/saobing-app/app/app.js\"] exit=0",
+      "artifact": "evidence/0060-V-006.txt",
+      "artifact_hash": "5a0a2b76858bf8cc147613f783d84cd22c0047d142ba0d9ce13fcedf953b57ed"
     }
   ]
 }
