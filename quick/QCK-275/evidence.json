@@ -2265,6 +2265,212 @@
       "summary": "argv=[\"grep\", \"-Fc\", \"互相排斥\", \"crates/saobing-core/src/novel/n13.rs\", \"crates/saobing-core/src/novel/n14/draft.rs\"] exit=0",
       "artifact": "evidence/0088-V-008.txt",
       "artifact_hash": "349a91d1526c86407d38271efd8f9e5baaf7cd8fd8ec82243c67580959404b4d"
+    },
+    {
+      "at": "2026-12-22T15:27:45+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f03a4b214b87a0a35995e70a828417a08d45ab71",
+        "tree_hash": "9ea4d4ec2740d00eac7a69a3f8b40752556ad825d58df21f4f7f71fa05f55920",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-275",
+        "version": "v0.2",
+        "spec_hash": "80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906"
+      },
+      "plan_hash": "e69ec7a4240fbd40fc992056fe2fa02b38702dd8f4646874b32e26e46cb1f063",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0089-V-001.txt",
+      "artifact_hash": "8c979c67421c7c686d0909023fc5b3dd1e6fb25bcbdb940d97bcf7155637613d"
+    },
+    {
+      "at": "2026-12-22T15:27:46+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f03a4b214b87a0a35995e70a828417a08d45ab71",
+        "tree_hash": "9ea4d4ec2740d00eac7a69a3f8b40752556ad825d58df21f4f7f71fa05f55920",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-275",
+        "version": "v0.2",
+        "spec_hash": "80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906"
+      },
+      "plan_hash": "e69ec7a4240fbd40fc992056fe2fa02b38702dd8f4646874b32e26e46cb1f063",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"fmt\", \"--all\", \"--\", \"--check\"] exit=0",
+      "artifact": "evidence/0090-V-002.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-22T15:27:46+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f03a4b214b87a0a35995e70a828417a08d45ab71",
+        "tree_hash": "9ea4d4ec2740d00eac7a69a3f8b40752556ad825d58df21f4f7f71fa05f55920",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-275",
+        "version": "v0.2",
+        "spec_hash": "80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906"
+      },
+      "plan_hash": "e69ec7a4240fbd40fc992056fe2fa02b38702dd8f4646874b32e26e46cb1f063",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"build\", \"-p\", \"saobing-app\"] exit=0",
+      "artifact": "evidence/0091-V-003.txt",
+      "artifact_hash": "9972c2109f0181d4e818d6d97d12189fe7e62fa4b405c26a771207d45d51074a"
+    },
+    {
+      "at": "2026-12-22T15:27:46+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f03a4b214b87a0a35995e70a828417a08d45ab71",
+        "tree_hash": "9ea4d4ec2740d00eac7a69a3f8b40752556ad825d58df21f4f7f71fa05f55920",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-275",
+        "version": "v0.2",
+        "spec_hash": "80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906"
+      },
+      "plan_hash": "e69ec7a4240fbd40fc992056fe2fa02b38702dd8f4646874b32e26e46cb1f063",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"! grep -Eq 'layers_conflict|drop_conflict|layer_of' crates/saobing-core/src/cast/merge.rs && ! grep -Fq '关系层互相排斥' crates/saobing-core/src/cast/merge.rs && echo merge-mutex-hardware-removed\"] exit=0",
+      "artifact": "evidence/0092-V-004.txt",
+      "artifact_hash": "e747fa5574111a1cbda0364c93c39e56919e0414f4959cf4fcf5ea1285e0a486"
+    },
+    {
+      "at": "2026-12-22T15:27:46+00:00",
+      "verification": "V-005",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f03a4b214b87a0a35995e70a828417a08d45ab71",
+        "tree_hash": "9ea4d4ec2740d00eac7a69a3f8b40752556ad825d58df21f4f7f71fa05f55920",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-275",
+        "version": "v0.2",
+        "spec_hash": "80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906"
+      },
+      "plan_hash": "e69ec7a4240fbd40fc992056fe2fa02b38702dd8f4646874b32e26e46cb1f063",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"! grep -rqF '不得用现实常识、伦理或亲属逻辑去否定原文明写的关系层' crates/saobing-core/src/cast && for x in scan_core refine update relation_audit card_relations prompt_graph; do grep -qF '统一口径执行' crates/saobing-core/src/cast/$x.rs || exit 1; done && echo OLD_COEXIST_CLEARED_AND_POINTER_IN_PLACE\"] exit=0",
+      "artifact": "evidence/0093-V-005.txt",
+      "artifact_hash": "1950f4c79a9a6aa9d0d663b787dc488f19b08597fb56e6ad48310b1d58f53484"
+    },
+    {
+      "at": "2026-12-22T15:27:47+00:00",
+      "verification": "V-006",
+      "requirements": [
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f03a4b214b87a0a35995e70a828417a08d45ab71",
+        "tree_hash": "9ea4d4ec2740d00eac7a69a3f8b40752556ad825d58df21f4f7f71fa05f55920",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-275",
+        "version": "v0.2",
+        "spec_hash": "80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906"
+      },
+      "plan_hash": "e69ec7a4240fbd40fc992056fe2fa02b38702dd8f4646874b32e26e46cb1f063",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"-p\", \"saobing-core\", \"--lib\", \"第一关系优先口径注入与旧并存字面清零\"] exit=0",
+      "artifact": "evidence/0094-V-006.txt",
+      "artifact_hash": "0dac34437aab602c9e3983fac6c5fdde761fc0e8c111d9499c4cd6a54f6a84c6"
+    },
+    {
+      "at": "2026-12-22T15:27:47+00:00",
+      "verification": "V-007",
+      "requirements": [
+        "REQ-001",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f03a4b214b87a0a35995e70a828417a08d45ab71",
+        "tree_hash": "9ea4d4ec2740d00eac7a69a3f8b40752556ad825d58df21f4f7f71fa05f55920",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-275",
+        "version": "v0.2",
+        "spec_hash": "80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906"
+      },
+      "plan_hash": "e69ec7a4240fbd40fc992056fe2fa02b38702dd8f4646874b32e26e46cb1f063",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"-p\", \"saobing-core\", \"--lib\", \"sanitizer_is_mechanical_and_never_judges_relation_layers\"] exit=0",
+      "artifact": "evidence/0095-V-007.txt",
+      "artifact_hash": "b68026a9b983f55227c408b9afb090736cf947ea2387890568737c79fdd8d734"
+    },
+    {
+      "at": "2026-12-22T15:27:47+00:00",
+      "verification": "V-008",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f03a4b214b87a0a35995e70a828417a08d45ab71",
+        "tree_hash": "9ea4d4ec2740d00eac7a69a3f8b40752556ad825d58df21f4f7f71fa05f55920",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-275",
+        "version": "v0.2",
+        "spec_hash": "80e714a1914b8459234fdb2bb1af7b153c796cfcebe548201f7cf31d1a59e906"
+      },
+      "plan_hash": "e69ec7a4240fbd40fc992056fe2fa02b38702dd8f4646874b32e26e46cb1f063",
+      "result": "passed",
+      "summary": "argv=[\"grep\", \"-Fc\", \"互相排斥\", \"crates/saobing-core/src/novel/n13.rs\", \"crates/saobing-core/src/novel/n14/draft.rs\"] exit=0",
+      "artifact": "evidence/0096-V-008.txt",
+      "artifact_hash": "349a91d1526c86407d38271efd8f9e5baaf7cd8fd8ec82243c67580959404b4d"
     }
   ]
 }

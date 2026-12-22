@@ -10,6 +10,7 @@ pub fn _novel_model_reread(
     stop: &dyn Fn() -> bool,
     parts: Option<&[(String, String)]>,
     titles: Option<&[String]>,
+    cont: bool,
     author_idea: &str,
     blueprint_cb: Option<BlueprintCb>,
 ) -> (bool, String) {
@@ -134,7 +135,7 @@ pub fn _novel_model_reread(
         parts,
         progress,
         &memory_material,
-        true,
+        cont,
         author_idea,
         blueprint_cb,
     );
@@ -217,4 +218,166 @@ pub fn _novel_model_reread(
         ),
     );
     (ok1 && ok2 && !rows.is_empty(), msg)
+}
+
+#[cfg(test)]
+mod cont_switch_reread_tests {
+    use super::*;
+    use std::io::{Read, Write};
+
+    fn tmp_root(tag: &str) -> PathBuf {
+        let r = std::env::temp_dir().join(format!(
+            "sb-qck284r-{}-{:?}-{}",
+            std::process::id(),
+            std::thread::current().id(),
+            tag
+        ));
+        let _ = std::fs::remove_dir_all(&r);
+        std::fs::create_dir_all(r.join("小说")).unwrap();
+        std::fs::create_dir_all(r.join("文笔库")).unwrap();
+        r
+    }
+
+    fn env_at(root: &Path, port: u16) {
+        crate::novel::set_env(crate::novel::Env {
+            home: root.to_path_buf(),
+            novel_root: root.join("小说"),
+            style_root: root.join("文笔库"),
+            logs_dir: root.join("日志"),
+            port,
+            model: "假模型".to_string(),
+            ctx: 8192,
+        });
+    }
+
+    /// 只回同一段话的假 llama-server。
+    fn fake_server(reply: String) -> u16 {
+        let payload =
+            json!({"choices": [{"message": {"content": reply}, "finish_reason": "stop"}]})
+                .to_string();
+        let resp = format!(
+            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+            payload.len(),
+            payload
+        );
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = l.local_addr().unwrap().port();
+        std::thread::spawn(move || {
+            for stream in l.incoming() {
+                let Ok(mut s) = stream else { break };
+                let _ = s.set_read_timeout(Some(std::time::Duration::from_secs(5)));
+                let mut buf: Vec<u8> = Vec::new();
+                let mut tmp = [0u8; 8192];
+                loop {
+                    let n = s.read(&mut tmp).unwrap_or(0);
+                    if n == 0 {
+                        break;
+                    }
+                    buf.extend_from_slice(&tmp[..n]);
+                    if let Some(p) = buf.windows(4).position(|w| w == b"\r\n\r\n") {
+                        let head = String::from_utf8_lossy(&buf[..p]).to_ascii_lowercase();
+                        let need: usize = head
+                            .lines()
+                            .find_map(|x| x.strip_prefix("content-length:"))
+                            .and_then(|v| v.trim().parse().ok())
+                            .unwrap_or(0);
+                        if buf.len() >= p + 4 + need {
+                            break;
+                        }
+                    }
+                }
+                let _ = s.write_all(resp.as_bytes());
+                let _ = s.flush();
+            }
+        });
+        port
+    }
+
+    fn cards_reply() -> String {
+        "【设定卡】\n地点：测试城\n规则：事件A\n\n【人物状态】\n## 人物甲\n- 性别：女\n- 年龄：约20岁\n- 身份：测试员\n- 目标：查清事件A\n\n【前情摘要】\n人物甲在测试城遇上人物乙，发生了事件A。\n\n【故事线】\n1. 起：事件A\n2. 收：事件A 收尾\n\n【续写蓝图】\n已完结：是\n"
+            .to_string()
+    }
+
+    /// 全局在飞请求数被别的测试占住时重试，避免并行串味。
+    fn reread(
+        name: &str,
+        parts: &[(String, String)],
+        titles: &[String],
+        cont: bool,
+    ) -> (bool, String) {
+        let mut last = (false, String::new());
+        for i in 0..5 {
+            let mut prog = |_: &str, _: f64| {};
+            last = novel_model_reread(
+                name,
+                &mut prog,
+                &|| false,
+                Some(parts),
+                Some(titles),
+                cont,
+                "",
+                None,
+            );
+            if !last.1.contains("上一趟任务") {
+                return last;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100 * (i + 1)));
+        }
+        last
+    }
+
+    #[test]
+    fn cont_switch_off_reaches_memory_step_through_reread_chain() {
+        let root = tmp_root("chain-off");
+        let port = fake_server(cards_reply());
+        env_at(&root, port);
+        let name = "测试书甲";
+        let d = root.join("小说").join(name);
+        std::fs::create_dir_all(&d).unwrap();
+        let parts = vec![(
+            "第1章·事件A".to_string(),
+            "人物甲在测试城遇上人物乙，发生了事件A。".to_string(),
+        )];
+        let titles = vec!["事件A".to_string()];
+        let (_, msg) = reread(name, &parts, &titles, false);
+        let outline = std::fs::read_to_string(d.join("大纲.md")).unwrap_or_default();
+        assert!(
+            outline.contains("没勾续写开关"),
+            "reread 链应把不续写传到底：{msg}\n{outline}"
+        );
+        assert!(
+            std::fs::read_to_string(d.join("设定卡.md"))
+                .unwrap_or_default()
+                .contains("地点：测试城"),
+            "四张记忆卡属保留步骤：{msg}"
+        );
+        assert!(
+            !d.join("续写蓝图.md").exists(),
+            "不勾续写开关不许落蓝图文件"
+        );
+        std::fs::remove_dir_all(&root).ok();
+    }
+
+    #[test]
+    fn cont_switch_on_through_reread_chain_keeps_planning() {
+        let root = tmp_root("chain-on");
+        let port = fake_server(cards_reply());
+        env_at(&root, port);
+        let name = "测试书乙";
+        let d = root.join("小说").join(name);
+        std::fs::create_dir_all(&d).unwrap();
+        let parts = vec![(
+            "第1章·事件A".to_string(),
+            "人物甲在测试城遇上人物乙，发生了事件A。".to_string(),
+        )];
+        let titles = vec!["事件A".to_string()];
+        reread(name, &parts, &titles, true);
+        let outline = std::fs::read_to_string(d.join("大纲.md")).unwrap_or_default();
+        assert!(
+            outline.contains("AI 判断原书已经完结"),
+            "勾上时仍走蓝图判定：{outline}"
+        );
+        assert!(!outline.contains("没勾续写开关"), "勾上时不写待补模板");
+        std::fs::remove_dir_all(&root).ok();
+    }
 }

@@ -1,0 +1,90 @@
+{
+  "baseline": {
+    "change": "QCK-284",
+    "version": "v0.1",
+    "spec_hash": "22a574bc1411803a935bb5e959a9d17b6b3a8e3dc22fd6a3f48104e3c2931446"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "reread 链打通 cont：novel_model_reread／_novel_model_reread 签名加 cont: bool（titles 后 author_idea 前），硬编码 true 改 cont，with_cast_in_import reread 分支传 cont",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/novel_model_reread.rs",
+        "crates/saobing-core/src/novel/n08/novel_model_reread_2.rs",
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "手动「重读全书」按钮调用点显式补 cont=true（novel_ui.rs），行为与本单改动前一致",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/novel_ui.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "跳过清单与保留清单门控点复查：cont && 蓝图分支／cont && legacy 计划分支／提示词 if cont 段在位，四张卡与伏笔清单/台账/章名/分镜不受 cont 门控",
+      "requirements": [
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/import_plan_judged_finished.rs",
+        "crates/saobing-core/src/novel/n06/novel_memory_prompt.rs",
+        "crates/saobing-core/src/novel/n08/novel_model_reread_2.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "不续写时的大纲待补模板补引导：保留总章数/结局/分卷三行结构，新增指向「续写蓝图…」「全书计划…」「细化章节计划…」的按钮引导；不落任何书级标志位",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/import_plan_judged_finished.rs"
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "导入表单文案：cont 标签以「续写开关」开头重写，续写想法与必须遵守的要求各补一句不勾时仍会保存；key 与默认值不变",
+      "requirements": [
+        "REQ-006",
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-006",
+      "title": "新增脱敏单测 T1..T3（临时目录＋假 llama-server）：提示词段数、cont=false 落盘面、reread 链传到位；定向与全量回归全绿",
+      "requirements": [
+        "REQ-001",
+        "REQ-004",
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/import_plan_judged_finished.rs",
+        "crates/saobing-core/src/novel/n08/novel_model_reread_2.rs"
+      ]
+    }
+  ]
+}

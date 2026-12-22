@@ -940,6 +940,7 @@ pub fn novel_import(
         stop,
         Some(&parts),
         Some(&titles),
+        cont,
         author_idea,
         blueprint_cb,
     );

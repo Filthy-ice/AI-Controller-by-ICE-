@@ -614,6 +614,74 @@
       "at": "2026-12-22T14:50:49+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-22T15:28:11+00:00",
+      "action": "replan",
+      "detail": "导入续写开关 QCK-284 改 novel reread 链（novel_model_reread/novel_model_reread_2/with_cast_in_import）＋导入表单 app.js＋大纲待补模板源码，tree_hash 变化，按原锚点重跑证据；业务行为契约不变"
+    },
+    {
+      "at": "2026-12-22T15:28:14+00:00",
+      "action": "seal-plan",
+      "detail": "c09da1c243a7e76b67376efc9fe6a05b8160d818dd0d36e31a83262cb4ba5dbc"
+    },
+    {
+      "at": "2026-12-22T15:28:14+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-22T15:28:14+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T15:28:14+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T15:28:15+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T15:28:15+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T15:28:15+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T15:28:18+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T15:28:21+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

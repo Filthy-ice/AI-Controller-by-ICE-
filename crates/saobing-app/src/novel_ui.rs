@@ -1075,9 +1075,9 @@ pub(super) fn novel_job(p: &Value) -> Value {
                     "rebuild" => novel::novel_rebuild_memory(&name, &mut prog, &stop),
                     "timeline_rebuild" => novel::novel_timeline_rebuild(&name, &mut prog, &stop),
                     "timeline_plan" => novel::novel_timeline_plan_sync(&name),
-                    "reread" => {
-                        novel::novel_model_reread(&name, &mut prog, &stop, None, None, "", None)
-                    }
+                    "reread" => novel::novel_model_reread(
+                        &name, &mut prog, &stop, None, None, true, "", None,
+                    ),
                     "plan_extend" => {
                         let r0 = novel::novel_extend_outline_stop(&name, &mut prog, &stop);
                         with_plan_timeline(&name, r0)

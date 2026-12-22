@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "id": "QCK-284",
+  "title": "导入续写开关真正生效：打通 reread 链 cont 传递＋标签与缺计划引导",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-22T15:17:24+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-22T15:18:57+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-22T15:18:57+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-22T15:19:06+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "22a574bc1411803a935bb5e959a9d17b6b3a8e3dc22fd6a3f48104e3c2931446",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "用户要求：「我需要的是，增加一个按钮，续写开关，如果不点就不续写，也就是说续写用到的流程都可以跳过。」并澄清「导入时不续写，不等于导入后不续写」；范围经选项确认＝只在导入表单、只影响当次导入；不落书级标志位、手动重读全书行为不变",
+        "at": "2026-12-22T15:19:06+00:00",
+        "snapshot": "approvals/v0.1-22a574bc1411803a935bb5e959a9d17b6b3a8e3dc22fd6a3f48104e3c2931446.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-22T15:19:06+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-284",
+        "version": "v0.1",
+        "spec_hash": "22a574bc1411803a935bb5e959a9d17b6b3a8e3dc22fd6a3f48104e3c2931446"
+      }
+    },
+    {
+      "at": "2026-12-22T15:19:09+00:00",
+      "action": "seal-plan",
+      "detail": "3e24678aa7e8e4a6f0e05e97fc8cf31810a0819056857cf81c4aec18852cee07"
+    },
+    {
+      "at": "2026-12-22T15:19:09+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-22T15:22:30+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-22T15:22:30+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-22T15:22:30+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-22T15:22:30+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-22T15:22:30+00:00",
+      "action": "task-done",
+      "detail": "T-005"
+    },
+    {
+      "at": "2026-12-22T15:22:30+00:00",
+      "action": "task-done",
+      "detail": "T-006"
+    },
+    {
+      "at": "2026-12-22T15:26:10+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T15:26:10+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T15:26:20+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T15:26:23+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T15:26:23+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T15:26:23+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T15:26:23+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T15:26:23+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T15:26:26+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "22a574bc1411803a935bb5e959a9d17b6b3a8e3dc22fd6a3f48104e3c2931446",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "用户要求：「我需要的是，增加一个按钮，续写开关，如果不点就不续写，也就是说续写用到的流程都可以跳过。」并澄清「导入时不续写，不等于导入后不续写」；范围经选项确认＝只在导入表单、只影响当次导入；不落书级标志位、手动重读全书行为不变",
+    "at": "2026-12-22T15:19:06+00:00",
+    "snapshot": "approvals/v0.1-22a574bc1411803a935bb5e959a9d17b6b3a8e3dc22fd6a3f48104e3c2931446.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "3e24678aa7e8e4a6f0e05e97fc8cf31810a0819056857cf81c4aec18852cee07",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

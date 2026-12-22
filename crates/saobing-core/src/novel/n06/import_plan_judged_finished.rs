@@ -233,9 +233,182 @@ pub fn _novel_import_memory(
         }
     }
     if !cont {
-        let tmpl = "总章数：\n结局：\n分卷：\n\n（导入时选了不续写：想要续写就按上面格式把全书计划补全；再到「章节计划」子标签点「写计划全文…」或「插一行」补章节计划，之后可用「按原话拆」「补任务单」让模型整理。）";
+        let tmpl = "总章数：\n结局：\n分卷：\n\n（导入时没勾续写开关：这趟只整理了已有章节，没生成续写蓝图和全书计划，之后要续写随时能补，不影响续写能力。\n自己排：按上面格式把全书计划补全，再到「章节计划」子标签点「写计划全文…」或「插一行」补章节计划，之后可用「按原话拆」「补任务单」让模型整理。\n想让模型来排：点「续写蓝图…」生成蓝图并确认，或点「全书计划…」「细化章节计划…」。）";
         novel_outline_set(name, Some(tmpl), None);
         got.push("不续写：大纲模板已写入（总章数/结局/分卷待补）".to_string());
     }
     (true, got.join("；"))
+}
+
+#[cfg(test)]
+mod cont_switch_tests {
+    use super::*;
+    use std::io::{Read, Write};
+
+    fn tmp_root(tag: &str) -> PathBuf {
+        let r = std::env::temp_dir().join(format!(
+            "sb-qck284-{}-{:?}-{}",
+            std::process::id(),
+            std::thread::current().id(),
+            tag
+        ));
+        let _ = std::fs::remove_dir_all(&r);
+        std::fs::create_dir_all(r.join("小说")).unwrap();
+        std::fs::create_dir_all(r.join("文笔库")).unwrap();
+        r
+    }
+
+    fn env_at(root: &Path, port: u16) {
+        crate::novel::set_env(crate::novel::Env {
+            home: root.to_path_buf(),
+            novel_root: root.join("小说"),
+            style_root: root.join("文笔库"),
+            logs_dir: root.join("日志"),
+            port,
+            model: "假模型".to_string(),
+            ctx: 8192,
+        });
+    }
+
+    /// 只回同一段话的假 llama-server：既答 /v1/chat/completions 也答服务信息查询。
+    fn fake_server(reply: String) -> u16 {
+        let payload =
+            json!({"choices": [{"message": {"content": reply}, "finish_reason": "stop"}]})
+                .to_string();
+        let resp = format!(
+            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+            payload.len(),
+            payload
+        );
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = l.local_addr().unwrap().port();
+        std::thread::spawn(move || {
+            for stream in l.incoming() {
+                let Ok(mut s) = stream else { break };
+                let _ = s.set_read_timeout(Some(std::time::Duration::from_secs(5)));
+                let mut buf: Vec<u8> = Vec::new();
+                let mut tmp = [0u8; 8192];
+                loop {
+                    let n = s.read(&mut tmp).unwrap_or(0);
+                    if n == 0 {
+                        break;
+                    }
+                    buf.extend_from_slice(&tmp[..n]);
+                    if let Some(p) = buf.windows(4).position(|w| w == b"\r\n\r\n") {
+                        let head = String::from_utf8_lossy(&buf[..p]).to_ascii_lowercase();
+                        let need: usize = head
+                            .lines()
+                            .find_map(|x| x.strip_prefix("content-length:"))
+                            .and_then(|v| v.trim().parse().ok())
+                            .unwrap_or(0);
+                        if buf.len() >= p + 4 + need {
+                            break;
+                        }
+                    }
+                }
+                let _ = s.write_all(resp.as_bytes());
+                let _ = s.flush();
+            }
+        });
+        port
+    }
+
+    /// 四张卡齐、末尾带「已完结：是」蓝图段的模型回复（全脱敏占位内容）。
+    fn cards_reply() -> String {
+        "【设定卡】\n地点：测试城\n规则：事件A\n\n【人物状态】\n## 人物甲\n- 性别：女\n- 年龄：约20岁\n- 身份：测试员\n- 目标：查清事件A\n\n【前情摘要】\n人物甲在测试城遇上人物乙，发生了事件A。\n\n【故事线】\n1. 起：事件A\n2. 收：事件A 收尾\n\n【续写蓝图】\n已完结：是\n"
+            .to_string()
+    }
+
+    fn parts_one() -> Vec<(String, String)> {
+        vec![(
+            "第1章·事件A".to_string(),
+            "人物甲在测试城遇上人物乙，发生了事件A。".to_string(),
+        )]
+    }
+
+    #[test]
+    fn cont_switch_off_prompt_has_four_sections_without_blueprint() {
+        let parts = parts_one();
+        let off = _novel_memory_prompt("测试书甲", &parts, "", false, "");
+        assert!(
+            off.contains("严格按下面 4 个小标题输出"),
+            "不勾时应当只要四个小标题"
+        );
+        assert!(!off.contains("【续写蓝图】"), "不勾时不注入蓝图格式段");
+        assert!(!off.contains("【原书现状】"), "不勾时不注入续写现状段");
+        assert!(off.contains("只反推已有长期记忆"), "不勾时开头句改成只反推");
+        let on = _novel_memory_prompt("测试书甲", &parts, "", true, "");
+        assert!(
+            on.contains("严格按下面 5 个小标题输出"),
+            "勾上时要五个小标题"
+        );
+        assert!(on.contains("【续写蓝图】"), "勾上时注入蓝图格式段");
+        assert!(on.contains("【原书现状】"), "勾上时注入续写现状段");
+    }
+
+    #[test]
+    fn cont_switch_off_import_memory_keeps_cards_and_writes_pending_outline() {
+        let root = tmp_root("mem-off");
+        let port = fake_server(cards_reply());
+        env_at(&root, port);
+        let name = "测试书甲";
+        std::fs::create_dir_all(root.join("小说").join(name)).unwrap();
+        let mut prog = |_: &str, _: f64| {};
+        let (ok, msg) = _novel_import_memory(
+            name,
+            &parts_one(),
+            &mut prog,
+            "",
+            false,
+            "人物甲之后去外地",
+            None,
+        );
+        assert!(ok, "{msg}");
+        assert!(msg.contains("不续写：大纲模板已写入"), "{msg}");
+        let d = root.join("小说").join(name);
+        for f in ["设定卡.md", "人物状态.md", "前情摘要.md", "故事线.md"] {
+            let t = std::fs::read_to_string(d.join(f)).unwrap_or_default();
+            assert!(t.contains("#"), "{f} 应当照常落盘：{t}");
+        }
+        let outline = std::fs::read_to_string(d.join("大纲.md")).unwrap_or_default();
+        assert!(
+            outline.contains("没勾续写开关"),
+            "大纲应是待补模板：{outline}"
+        );
+        assert!(
+            outline.contains("总章数：\n结局：\n分卷："),
+            "三行结构要保留：{outline}"
+        );
+        for btn in ["续写蓝图…", "全书计划…", "细化章节计划…"] {
+            assert!(outline.contains(btn), "引导要指向真实按钮 {btn}：{outline}");
+        }
+        assert!(
+            novel_blueprint_read(name).trim().is_empty(),
+            "不勾续写开关不许落蓝图"
+        );
+        let meta = std::fs::read_to_string(d.join("novel.json")).unwrap_or_default();
+        assert!(!meta.contains("cont"), "不得写入书级续写标志位：{meta}");
+        std::fs::remove_dir_all(&root).ok();
+    }
+
+    #[test]
+    fn cont_switch_on_import_memory_runs_blueprint_branch() {
+        let root = tmp_root("mem-on");
+        let port = fake_server(cards_reply());
+        env_at(&root, port);
+        let name = "测试书乙";
+        std::fs::create_dir_all(root.join("小说").join(name)).unwrap();
+        let mut prog = |_: &str, _: f64| {};
+        let (ok, msg) = _novel_import_memory(name, &parts_one(), &mut prog, "", true, "", None);
+        assert!(ok, "{msg}");
+        assert!(msg.contains("AI 判断原书已完结"), "{msg}");
+        let outline = std::fs::read_to_string(root.join("小说").join(name).join("大纲.md"))
+            .unwrap_or_default();
+        assert!(
+            outline.contains("AI 判断原书已经完结"),
+            "勾上时应走蓝图判定分支：{outline}"
+        );
+        assert!(!outline.contains("没勾续写开关"), "勾上时不该写待补模板");
+        std::fs::remove_dir_all(&root).ok();
+    }
 }

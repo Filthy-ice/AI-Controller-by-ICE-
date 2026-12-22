@@ -10,6 +10,7 @@ pub fn novel_model_reread(
     stop: &dyn Fn() -> bool,
     parts: Option<&[(String, String)]>,
     titles: Option<&[String]>,
+    cont: bool,
     author_idea: &str,
     blueprint_cb: Option<BlueprintCb>,
 ) -> (bool, String) {
@@ -23,6 +24,7 @@ pub fn novel_model_reread(
         stop,
         parts,
         titles,
+        cont,
         author_idea,
         blueprint_cb,
     )

@@ -674,6 +674,50 @@
       "at": "2026-12-22T14:49:53+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-22T15:27:14+00:00",
+      "action": "replan",
+      "detail": "导入续写开关 QCK-284 改 novel reread 链（novel_model_reread/novel_model_reread_2/with_cast_in_import）＋导入表单 app.js＋大纲待补模板源码，tree_hash 变化，按原锚点重跑证据；业务行为契约不变"
+    },
+    {
+      "at": "2026-12-22T15:27:17+00:00",
+      "action": "seal-plan",
+      "detail": "b8baec7eff7a6f058394f71f432e0b0a2da6e20fce836476ea79e2cf9da7d242"
+    },
+    {
+      "at": "2026-12-22T15:27:17+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-22T15:27:19+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T15:27:20+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T15:27:20+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T15:27:23+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {
