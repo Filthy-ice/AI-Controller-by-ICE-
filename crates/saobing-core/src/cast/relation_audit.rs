@@ -293,7 +293,8 @@ pub fn novel_cast_audit_relations(
             last_err = "模型结果为空列表".to_string();
             continue;
         }
-        let (notes, cleaned) = apply_audit_results(&cast, &d);
+        let (notes, mut cleaned) = apply_audit_results(&cast, &d);
+        canon_edge_endpoints(&mut cleaned);
         let _ = save(style_root, &a, &cleaned);
         let msg = if notes.is_empty() {
             format!("{pre_note}关系复核：{} 条核对完成，无需调整", edges.len())

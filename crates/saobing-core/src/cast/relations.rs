@@ -342,6 +342,7 @@ pub fn novel_cast_fill_relations(
         );
     }
     cast["edges"] = json!(out);
+    canon_edge_endpoints(&mut cast);
     let _ = save(style_root, &a, &cast);
     let mut note = format!("按原文补关系 {} 条（{}）", added.len(), added.join("；"));
     note += &format!("；{stat}");

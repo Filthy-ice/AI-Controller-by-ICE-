@@ -488,6 +488,7 @@ pub fn novel_cast_fill_calls(
     res.insert("people".into(), Value::Array(cleaned));
     res.insert("edges".into(), Value::Array(edges_v));
     cast = Value::Object(res);
+    canon_edge_endpoints(&mut cast);
     let _ = save(style_root, &a, &cast);
     let mut say = String::new();
     if !added.is_empty() {

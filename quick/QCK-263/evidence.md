@@ -276,3 +276,24 @@ Spec-Hash: 2dba27babce2fe98af443d1f3ca260784eb3bcb9730d5f1b9dfab514d29e5c10
 
 - 2026-12-22T12:22:01+00:00 V-007 **passed** VERIFIED_CODE/local
   argv=["grep", "-Fc", "复述/重演前面阶段已完成的事件＝错置", "crates/saobing-core/src/novel/n06/novel_archive_path.rs"] exit=0；附件：evidence/0091-V-007.txt；Spec：2dba27babce2fe98af443d1f3ca260784eb3bcb9730d5f1b9dfab514d29e5c10
+
+- 2026-12-22T12:58:02+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "fmt", "--all", "--", "--check"] exit=0；附件：evidence/0092-V-001.txt；Spec：2dba27babce2fe98af443d1f3ca260784eb3bcb9730d5f1b9dfab514d29e5c10
+
+- 2026-12-22T12:58:05+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--workspace"] exit=0；附件：evidence/0093-V-002.txt；Spec：2dba27babce2fe98af443d1f3ca260784eb3bcb9730d5f1b9dfab514d29e5c10
+
+- 2026-12-22T12:58:05+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["cargo", "build", "-p", "saobing-app"] exit=0；附件：evidence/0094-V-003.txt；Spec：2dba27babce2fe98af443d1f3ca260784eb3bcb9730d5f1b9dfab514d29e5c10
+
+- 2026-12-22T12:58:05+00:00 V-004 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "【阶段章号映射】", "crates/saobing-core/src/novel/n06/blueprint_stage.rs"] exit=0；附件：evidence/0095-V-004.txt；Spec：2dba27babce2fe98af443d1f3ca260784eb3bcb9730d5f1b9dfab514d29e5c10
+
+- 2026-12-22T12:58:05+00:00 V-005 **passed** VERIFIED_CODE/local
+  argv=["grep", "-c", "蓝图阶段映射与区间硬规则见注入的蓝图阶段块", "crates/saobing-core/src/novel/n06/novel_archive_path.rs", "crates/saobing-core/src/novel/n06/novel_extend_outline.rs", "crates/saobing-core/src/novel/n05/volume.rs"] exit=0；附件：evidence/0096-V-005.txt；Spec：2dba27babce2fe98af443d1f3ca260784eb3bcb9730d5f1b9dfab514d29e5c10
+
+- 2026-12-22T12:58:05+00:00 V-006 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "ch_re.is_match(t)", "crates/saobing-core/src/novel/n06/novel_archive_path.rs"] exit=0；附件：evidence/0097-V-006.txt；Spec：2dba27babce2fe98af443d1f3ca260784eb3bcb9730d5f1b9dfab514d29e5c10
+
+- 2026-12-22T12:58:05+00:00 V-007 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "复述/重演前面阶段已完成的事件＝错置", "crates/saobing-core/src/novel/n06/novel_archive_path.rs"] exit=0；附件：evidence/0098-V-007.txt；Spec：2dba27babce2fe98af443d1f3ca260784eb3bcb9730d5f1b9dfab514d29e5c10

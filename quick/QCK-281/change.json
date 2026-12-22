@@ -120,6 +120,121 @@
       "at": "2026-12-22T12:17:00+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-22T12:59:31+00:00",
+      "action": "replan",
+      "detail": "QCK-282 别称源头修复使 tree_hash 变化，重跑证据；行为契约不变"
+    },
+    {
+      "at": "2026-12-22T12:59:34+00:00",
+      "action": "seal-plan",
+      "detail": "6215097fab3c4a2ab55efc457972f5b802a7eeaf17f913d292d513727cc1c5aa"
+    },
+    {
+      "at": "2026-12-22T12:59:34+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-22T12:59:36+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "failed"
+      }
+    },
+    {
+      "at": "2026-12-22T12:59:37+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T12:59:37+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T12:59:37+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T12:59:37+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T13:05:39+00:00",
+      "action": "replan",
+      "detail": "QCK-282 新增 10 个用例使 core 计数 374→384；把写死的精确计数断言改为 0 failed 且 passed≥原基线，行为契约不变"
+    },
+    {
+      "at": "2026-12-22T13:05:42+00:00",
+      "action": "seal-plan",
+      "detail": "ba155e6dba705c3285f124d5877355999d015070f281b17b6e1a81c567845675"
+    },
+    {
+      "at": "2026-12-22T13:05:42+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-22T13:06:06+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T13:06:07+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T13:06:07+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T13:06:07+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T13:06:07+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T13:06:13+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {
@@ -135,7 +250,7 @@
       "controller": "main"
     }
   },
-  "plan_hash": "6215097fab3c4a2ab55efc457972f5b802a7eeaf17f913d292d513727cc1c5aa",
+  "plan_hash": "ba155e6dba705c3285f124d5877355999d015070f281b17b6e1a81c567845675",
   "risk_assessment": {
     "message": false,
     "rpc": false,

@@ -745,6 +745,7 @@ pub fn cast_age_sync_book(
     for d in demoted.into_iter().rev() {
         age_notes.insert(0, d);
     }
+    canon_edge_endpoints(&mut cast);
     if cast != snap {
         let _ = save(style_root, &a, &cast);
     }

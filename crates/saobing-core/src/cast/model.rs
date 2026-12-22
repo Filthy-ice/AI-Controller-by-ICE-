@@ -391,3 +391,254 @@ pub fn roster_line(cast: &Value, limit: usize) -> String {
         items.join("；")
     )
 }
+
+// ---------------------------------------------------------------- 边端点机械归一兜底（QCK-282）
+
+/// QCK-282 兜底合并：两条同 rel 同无序对的边并成一条——n 相加、cues 去重≤3、aa 去重≤4、
+/// ar/br 取先非空、at 取先非空、layer 取 norm_layer 后最小。纯机械，不判任何语义。
+fn merge_edge_pair(dst: &mut Value, src: &Value) {
+    let n_sum = i64_of(dst, "n") + i64_of(src, "n");
+    dst["n"] = json!(n_sum);
+    for k in ["ar", "br"] {
+        if s(dst, k).is_empty() && !s(src, k).is_empty() {
+            dst[k] = json!(s(src, k));
+        }
+    }
+    let dst_at_null = dst.get("at").map(|v| v.is_null()).unwrap_or(true);
+    let src_at = src.get("at").cloned().unwrap_or(Value::Null);
+    if dst_at_null && !src_at.is_null() {
+        dst["at"] = src_at;
+    }
+    for (k, cap) in [("cues", 3usize), ("aa", 4usize)] {
+        let mut cur: Vec<String> = str_arr(dst, k);
+        for x in str_arr(src, k) {
+            if !x.is_empty() && !cur.iter().any(|c| *c == x) && cur.len() < cap {
+                cur.push(x);
+            }
+        }
+        if !cur.is_empty() {
+            dst[k] = json!(cur);
+        }
+    }
+    let dl = norm_layer(dst.get("layer"));
+    let sl = norm_layer(src.get("layer"));
+    dst["layer"] = json!(dl.min(sl));
+}
+
+/// QCK-282 机械兜底：把关系边端点按人物册 name+aliases→标准名映射归一（口径与 `_cast_canon` 一致，
+/// 首行优先），命中才改写；未命中（含空端点、归一后的自环）**一条不删**原样保留；
+/// 改写后按 rel|无序对去重合并。语义（这个字面是不是同一个人）只在册子里已有映射时才算数。
+/// 返回（改写端点数, 合并掉的重复边数）。
+pub fn canon_edge_endpoints(cast: &mut Value) -> (usize, usize) {
+    let mut map: HashMap<String, String> = HashMap::new();
+    for p in people(cast) {
+        let nm = cast_short(&s(p, "name"), 12);
+        if nm.is_empty() {
+            continue;
+        }
+        map.entry(nm.clone()).or_insert_with(|| nm.clone());
+        for al in str_arr(p, "aliases") {
+            let a = cast_short(&al, 12);
+            if !a.is_empty() {
+                map.entry(a).or_insert_with(|| nm.clone());
+            }
+        }
+    }
+    let mut rewritten = 0usize;
+    let mut merged = 0usize;
+    let Some(es) = cast.get_mut("edges").and_then(Value::as_array_mut) else {
+        return (0, 0);
+    };
+    for e in es.iter_mut() {
+        for k in ["a", "b"] {
+            let raw = s(e, k);
+            let key = cast_short(&raw, 12);
+            if let Some(std) = map.get(&key) {
+                if *std != raw {
+                    e[k] = json!(std);
+                    rewritten += 1;
+                }
+            }
+        }
+    }
+    let mut kept: Vec<Value> = Vec::with_capacity(es.len());
+    let mut idx: HashMap<String, usize> = HashMap::new();
+    for e in es.drain(..) {
+        let a = cast_short(&s(&e, "a"), 12);
+        let b = cast_short(&s(&e, "b"), 12);
+        let rel = cast_short(&s(&e, "rel"), 8);
+        if a.is_empty() || b.is_empty() || rel.is_empty() {
+            kept.push(e);
+            continue;
+        }
+        let pair = if a <= b {
+            format!("{a}|{b}")
+        } else {
+            format!("{b}|{a}")
+        };
+        let key = format!("{rel}|{pair}");
+        if let Some(&i) = idx.get(&key) {
+            merged += 1;
+            merge_edge_pair(&mut kept[i], &e);
+        } else {
+            idx.insert(key, kept.len());
+            kept.push(e);
+        }
+    }
+    *es = kept;
+    (rewritten, merged)
+}
+
+/// QCK-282 悬空端点清单：边端点不在任何人 name/aliases 里（cast_short 12 口径）。
+/// 返回（给模型看的行，字面集合）；行只含 rel＋两端字面＋cues 首条截断，不含任何硬编码语义判断。
+pub fn dangling_endpoint_lines(cast: &Value, cap: usize) -> (Vec<String>, HashSet<String>) {
+    let mut known: HashSet<String> = HashSet::new();
+    for p in people(cast) {
+        let nm = cast_short(&s(p, "name"), 12);
+        if !nm.is_empty() {
+            known.insert(nm);
+        }
+        for al in str_arr(p, "aliases") {
+            let a = cast_short(&al, 12);
+            if !a.is_empty() {
+                known.insert(a);
+            }
+        }
+    }
+    let mut lines: Vec<String> = Vec::new();
+    let mut lits: HashSet<String> = HashSet::new();
+    for e in arr(cast, "edges") {
+        let a = cast_short(&s(e, "a"), 12);
+        let b = cast_short(&s(e, "b"), 12);
+        let dang: Vec<&String> = [&a, &b]
+            .into_iter()
+            .filter(|x| !x.is_empty() && !known.contains(*x))
+            .collect();
+        if dang.is_empty() {
+            continue;
+        }
+        for d in dang {
+            lits.insert(d.clone());
+        }
+        if lines.len() >= cap {
+            continue;
+        }
+        let rel = cast_short(&s(e, "rel"), 8);
+        let cue: String = arr(e, "cues")
+            .first()
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .chars()
+            .take(30)
+            .collect();
+        lines.push(format!(
+            "- 关系「{rel}」：「{a}」—「{b}」，依据：{}",
+            if cue.is_empty() {
+                "（无）".to_string()
+            } else {
+                cue
+            }
+        ));
+    }
+    (lines, lits)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // QCK-282 T2：未知端点一条不删。
+    #[test]
+    fn 边端点归一未知端点一条不删() {
+        let mut cast = json!({
+            "people": [{"name": "人物甲", "aliases": ["昵称甲"], "n": 3},
+                       {"name": "人物乙", "aliases": [], "n": 2}],
+            "edges": [{"a": "人物甲", "b": "未知丙", "rel": "关系A", "n": 1, "cues": ["依据句一"], "layer": 1},
+                      {"a": "未知丁", "b": "未知戊", "rel": "关系B", "n": 2, "cues": [], "layer": 1}]
+        });
+        let (rw, mg) = canon_edge_endpoints(&mut cast);
+        assert_eq!((rw, mg), (0, 0));
+        let es = arr(&cast, "edges");
+        assert_eq!(es.len(), 2);
+        assert_eq!(s(&es[0], "b"), "未知丙");
+        assert_eq!(s(&es[1], "a"), "未知丁");
+    }
+
+    // QCK-282 T4：同 rel＋无序对合并——n 相加、cues/aa 去重封顶、layer 取最小、ar/br/at 先非空。
+    #[test]
+    fn 同关系同端点对去重合并() {
+        let mut cast = json!({
+            "people": [{"name": "人物甲", "aliases": []}],
+            "edges": [
+                {"a": "人物甲", "b": "人物乙", "rel": "关系A", "n": 2,
+                 "cues": ["句一", "句二"], "ar": "", "br": "角色乙", "aa": ["称呼一"], "layer": 2, "at": 10},
+                {"a": "人物甲", "b": "人物乙", "rel": "关系A", "n": 3,
+                 "cues": ["句二", "句三", "句四", "句五"], "ar": "角色甲", "br": "",
+                 "aa": ["称呼一", "称呼二", "称呼三", "称呼四", "称呼五"], "layer": 1, "at": 20}
+            ]
+        });
+        let (rw, mg) = canon_edge_endpoints(&mut cast);
+        assert_eq!((rw, mg), (0, 1));
+        let es = arr(&cast, "edges");
+        assert_eq!(es.len(), 1);
+        assert_eq!(i64_of(&es[0], "n"), 5);
+        assert_eq!(str_arr(&es[0], "cues").len(), 3);
+        assert_eq!(str_arr(&es[0], "aa").len(), 4);
+        assert_eq!(es[0]["layer"], json!(1));
+        assert_eq!(s(&es[0], "ar"), "角色甲");
+        assert_eq!(s(&es[0], "br"), "角色乙");
+        assert_eq!(es[0]["at"], json!(10));
+    }
+
+    // QCK-282 T6：别称端点经映射后与标准名边并为一条（人物表一行、关系一条）。
+    #[test]
+    fn 别称端点归一后与标准名边并为一条() {
+        let mut cast = json!({
+            "people": [{"name": "人物甲", "aliases": ["昵称甲"], "n": 5},
+                       {"name": "人物乙", "aliases": [], "n": 2}],
+            "edges": [
+                {"a": "人物甲", "b": "人物乙", "rel": "关系A", "n": 3, "cues": ["句一"], "layer": 1},
+                {"a": "昵称甲", "b": "人物乙", "rel": "关系A", "n": 2, "cues": ["句二"], "layer": 2}
+            ]
+        });
+        let (rw, mg) = canon_edge_endpoints(&mut cast);
+        assert_eq!(rw, 1);
+        assert_eq!(mg, 1);
+        let es = arr(&cast, "edges");
+        assert_eq!(es.len(), 1);
+        assert_eq!(s(&es[0], "a"), "人物甲");
+        assert_eq!(i64_of(&es[0], "n"), 5);
+    }
+
+    // QCK-282：归一成自环（同一个人的两个写法互为端点）也保留不删。
+    #[test]
+    fn 归一后自环边保留不删() {
+        let mut cast = json!({
+            "people": [{"name": "人物甲", "aliases": ["昵称甲"]}, {"name": "人物乙", "aliases": []}],
+            "edges": [{"a": "人物甲", "b": "昵称甲", "rel": "关系A", "n": 1, "cues": [], "layer": 1}]
+        });
+        let (_rw, mg) = canon_edge_endpoints(&mut cast);
+        let es = arr(&cast, "edges");
+        assert_eq!(mg, 0);
+        assert_eq!(es.len(), 1);
+        assert_eq!(s(&es[0], "b"), "人物甲");
+    }
+
+    // QCK-282：悬空端点清单只列不在册的写法（供并组模型补判）。
+    #[test]
+    fn 悬空端点清单只列不在人物册的写法() {
+        let cast = json!({
+            "people": [{"name": "人物甲", "aliases": ["昵称甲"]}],
+            "edges": [
+                {"a": "人物甲", "b": "悬空乙", "rel": "关系A", "n": 1, "cues": ["能看出关系的依据句一二三四五六七八九十个字还继续长"]},
+                {"a": "昵称甲", "b": "人物甲", "rel": "关系B", "n": 1, "cues": []}
+            ]
+        });
+        let (lines, lits) = dangling_endpoint_lines(&cast, 20);
+        assert_eq!(lits.len(), 1);
+        assert!(lits.contains("悬空乙"));
+        assert_eq!(lines.len(), 1);
+        assert!(lines[0].contains("悬空乙") && lines[0].contains("关系A"));
+        assert!(lines[0].chars().count() < 80, "依据截断≤30字");
+    }
+}

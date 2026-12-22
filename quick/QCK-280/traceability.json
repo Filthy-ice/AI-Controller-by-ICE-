@@ -35,7 +35,7 @@
       "command": [
         "bash",
         "-c",
-        "cargo test --workspace 2>&1 | tee /tmp/qck280-s2-ws.log >/dev/null; if grep -E 'test result: FAILED' /tmp/qck280-s2-ws.log >/dev/null; then echo WS_FAILED; exit 1; fi; grep -E 'test result: ok\\. 374 passed; 0 failed' /tmp/qck280-s2-ws.log >/dev/null || { echo CORE_BAD; exit 1; }; grep -E 'test result: ok\\. 8 passed; 0 failed' /tmp/qck280-s2-ws.log >/dev/null || { echo APP_BAD; exit 1; }; echo QCK280_V001_OK"
+        "cargo test --workspace 2>&1 | tee /tmp/qck280-s2-ws.log >/dev/null; if grep -E 'test result: FAILED' /tmp/qck280-s2-ws.log >/dev/null; then echo WS_FAILED; exit 1; fi; python3 -c 'import sys,re;R=re.findall(r\"(Running|Doc-tests)([^\\n]*)\\n.*?test result: (\\w+)\\. (\\d+) passed; (\\d+) failed\",open(sys.argv[2],encoding=\"utf-8\",errors=\"ignore\").read(),re.S);k=sys.argv[3];S=[(int(p),int(f),st) for a,b,st,p,f in R if k in b];sys.exit(0 if S and all(f==0 and st==\"ok\" for p,f,st in S) and max(p for p,f,st in S)>=int(sys.argv[1]) else 1)' 374 /tmp/qck280-s2-ws.log saobing_core >/dev/null || { echo CORE_BAD; exit 1; }; python3 -c 'import sys,re;R=re.findall(r\"(Running|Doc-tests)([^\\n]*)\\n.*?test result: (\\w+)\\. (\\d+) passed; (\\d+) failed\",open(sys.argv[2],encoding=\"utf-8\",errors=\"ignore\").read(),re.S);k=sys.argv[3];S=[(int(p),int(f),st) for a,b,st,p,f in R if k in b];sys.exit(0 if S and all(f==0 and st==\"ok\" for p,f,st in S) and max(p for p,f,st in S)>=int(sys.argv[1]) else 1)' 8 /tmp/qck280-s2-ws.log saobing_app >/dev/null || { echo APP_BAD; exit 1; }; echo QCK280_V001_OK"
       ]
     },
     {

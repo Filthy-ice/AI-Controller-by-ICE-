@@ -123,7 +123,7 @@
       "command": [
         "bash",
         "-c",
-        "cargo test -p saobing-core --lib 2>&1 | grep -E 'test result: ok\\. 374 passed; 0 failed' || { echo CORE_BAD; exit 1; }; cargo test -p saobing-app 2>&1 | grep -E 'test result: ok\\. 8 passed; 0 failed' || { echo APP_BAD; exit 1; }; cargo build --workspace 2>&1 | tail -1; cargo build --workspace >/dev/null 2>&1 || exit 1; cargo fmt --check || exit 1; git diff --name-only | wc -l; echo QCK278_V006_OK"
+        "cargo test -p saobing-core --lib 2>&1 | python3 -c 'import sys,re;R=re.findall(r\"(Running|Doc-tests)([^\\n]*)\\n.*?test result: (\\w+)\\. (\\d+) passed; (\\d+) failed\",sys.stdin.read(),re.S);k=sys.argv[2];S=[(int(p),int(f),st) for a,b,st,p,f in R if k in b];sys.exit(0 if S and all(f==0 and st==\"ok\" for p,f,st in S) and max(p for p,f,st in S)>=int(sys.argv[1]) else 1)' 374 saobing_core || { echo CORE_BAD; exit 1; }; cargo test -p saobing-app 2>&1 | python3 -c 'import sys,re;R=re.findall(r\"(Running|Doc-tests)([^\\n]*)\\n.*?test result: (\\w+)\\. (\\d+) passed; (\\d+) failed\",sys.stdin.read(),re.S);k=sys.argv[2];S=[(int(p),int(f),st) for a,b,st,p,f in R if k in b];sys.exit(0 if S and all(f==0 and st==\"ok\" for p,f,st in S) and max(p for p,f,st in S)>=int(sys.argv[1]) else 1)' 8 saobing_app || { echo APP_BAD; exit 1; }; cargo build --workspace 2>&1 | tail -1; cargo build --workspace >/dev/null 2>&1 || exit 1; cargo fmt --check || exit 1; git diff --name-only | wc -l; echo QCK278_V006_OK"
       ]
     }
   ]

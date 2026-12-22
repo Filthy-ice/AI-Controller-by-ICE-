@@ -126,6 +126,260 @@
       "summary": "argv=[\"bash\", \"-c\", \"cargo test --workspace 2>&1 | tee /tmp/qck281-ws.log >/dev/null; if grep -E 'test result: FAILED' /tmp/qck281-ws.log >/dev/null; then echo WS_FAILED; exit 1; fi; grep -E 'test result: ok\\\\. 374 passed; 0 failed' /tmp/qck281-ws.log >/dev/null || { echo CORE_BAD; exit 1; }; grep -E 'test result: ok\\\\. 8 passed; 0 failed' /tmp/qck281-ws.log >/dev/null || { echo APP_BAD; exit 1; }; echo QCK281_V001_OK\"] exit=0",
       "artifact": "evidence/0005-V-001.txt",
       "artifact_hash": "3cde21767323c6bfad6e27e7c078ac202558bb16bea3aabbfc3a1ec39a6b1503"
+    },
+    {
+      "at": "2026-12-22T12:59:36+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe83b01ca8b2ea596de1827688acfbc41e4b2f2",
+        "tree_hash": "136f39c4139762b41b9fea5ae281ba6a015c1b170221fab391eef3ac472b2f53",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-281",
+        "version": "v0.1",
+        "spec_hash": "c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f"
+      },
+      "plan_hash": "6215097fab3c4a2ab55efc457972f5b802a7eeaf17f913d292d513727cc1c5aa",
+      "result": "failed",
+      "summary": "argv=[\"bash\", \"-c\", \"cargo test --workspace 2>&1 | tee /tmp/qck281-ws.log >/dev/null; if grep -E 'test result: FAILED' /tmp/qck281-ws.log >/dev/null; then echo WS_FAILED; exit 1; fi; grep -E 'test result: ok\\\\. 374 passed; 0 failed' /tmp/qck281-ws.log >/dev/null || { echo CORE_BAD; exit 1; }; grep -E 'test result: ok\\\\. 8 passed; 0 failed' /tmp/qck281-ws.log >/dev/null || { echo APP_BAD; exit 1; }; echo QCK281_V001_OK\"] exit=1",
+      "artifact": "evidence/0006-V-001.txt",
+      "artifact_hash": "fd80d6346ee076fce8254acbea7f59f3c6e491998b70978df69c83385e165c1b"
+    },
+    {
+      "at": "2026-12-22T12:59:37+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe83b01ca8b2ea596de1827688acfbc41e4b2f2",
+        "tree_hash": "136f39c4139762b41b9fea5ae281ba6a015c1b170221fab391eef3ac472b2f53",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-281",
+        "version": "v0.1",
+        "spec_hash": "c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f"
+      },
+      "plan_hash": "6215097fab3c4a2ab55efc457972f5b802a7eeaf17f913d292d513727cc1c5aa",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"cargo build --workspace >/dev/null 2>&1 || { echo BUILD_BAD; exit 1; }; cargo fmt --check || { echo FMT_BAD; exit 1; }; echo QCK281_V002_OK\"] exit=0",
+      "artifact": "evidence/0007-V-002.txt",
+      "artifact_hash": "cb1ad976b5b344f7b2028411e8ec8d397abc8b08e609b8752e2bc0a81bab317f"
+    },
+    {
+      "at": "2026-12-22T12:59:37+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe83b01ca8b2ea596de1827688acfbc41e4b2f2",
+        "tree_hash": "136f39c4139762b41b9fea5ae281ba6a015c1b170221fab391eef3ac472b2f53",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-281",
+        "version": "v0.1",
+        "spec_hash": "c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f"
+      },
+      "plan_hash": "6215097fab3c4a2ab55efc457972f5b802a7eeaf17f913d292d513727cc1c5aa",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"node --check crates/saobing-app/app/app.js || exit 1; node --check crates/saobing-app/app/dialog.js || exit 1; echo QCK281_V003_OK\"] exit=0",
+      "artifact": "evidence/0008-V-003.txt",
+      "artifact_hash": "489431d70320893b8a7b834e72c09a24d6b5947871bfbda03e7c854525c9aa26"
+    },
+    {
+      "at": "2026-12-22T12:59:37+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe83b01ca8b2ea596de1827688acfbc41e4b2f2",
+        "tree_hash": "136f39c4139762b41b9fea5ae281ba6a015c1b170221fab391eef3ac472b2f53",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-281",
+        "version": "v0.1",
+        "spec_hash": "c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f"
+      },
+      "plan_hash": "6215097fab3c4a2ab55efc457972f5b802a7eeaf17f913d292d513727cc1c5aa",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"A=crates/saobing-app/app/app.js; for t in 'data-gsrc=\\\"mermaid_all\\\"' 'data-gsrc=\\\"mermaid\\\"' 'svgAll' 'g-src'; do rg -Fq -- \\\"$t\\\" \\\"$A\\\" || { echo \\\"MISS:$t\\\"; exit 1; }; done; echo QCK281_V004_OK\"] exit=0",
+      "artifact": "evidence/0009-V-004.txt",
+      "artifact_hash": "49e36afea0067740a3fe18d12cc3abf9e34a122de433661515f5c0f6ea1ed8ef"
+    },
+    {
+      "at": "2026-12-22T12:59:37+00:00",
+      "verification": "V-005",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe83b01ca8b2ea596de1827688acfbc41e4b2f2",
+        "tree_hash": "136f39c4139762b41b9fea5ae281ba6a015c1b170221fab391eef3ac472b2f53",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-281",
+        "version": "v0.1",
+        "spec_hash": "c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f"
+      },
+      "plan_hash": "6215097fab3c4a2ab55efc457972f5b802a7eeaf17f913d292d513727cc1c5aa",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"D=crates/saobing-app/app/dialog.js; rg -Fq 'castGraphSvg' \\\"$D\\\" && { echo DEAD_REF_LEFT; exit 1; }; rg -Fq 'window._castGraph' \\\"$D\\\" && { echo DEAD_SRC_LEFT; exit 1; }; for t in 'data-gsrc' 'mermaid_all' 'g-src' 'glayer_btn' 'aria-pressed' 'old.innerHTML'; do rg -Fq -- \\\"$t\\\" \\\"$D\\\" || { echo \\\"MISS:$t\\\"; exit 1; }; done; echo QCK281_V005_OK\"] exit=0",
+      "artifact": "evidence/0010-V-005.txt",
+      "artifact_hash": "b36540de6a7ee665287533e0db095ede3ce8f7feed25b95d7cab6b9dde47a2dd"
+    },
+    {
+      "at": "2026-12-22T13:06:06+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe83b01ca8b2ea596de1827688acfbc41e4b2f2",
+        "tree_hash": "136f39c4139762b41b9fea5ae281ba6a015c1b170221fab391eef3ac472b2f53",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-281",
+        "version": "v0.1",
+        "spec_hash": "c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f"
+      },
+      "plan_hash": "ba155e6dba705c3285f124d5877355999d015070f281b17b6e1a81c567845675",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"cargo test --workspace 2>&1 | tee /tmp/qck281-ws.log >/dev/null; if grep -E 'test result: FAILED' /tmp/qck281-ws.log >/dev/null; then echo WS_FAILED; exit 1; fi; python3 -c 'import sys,re;R=re.findall(r\\\"(Running|Doc-tests)([^\\\\n]*)\\\\n.*?test result: (\\\\w+)\\\\. (\\\\d+) passed; (\\\\d+) failed\\\",open(sys.argv[2],encoding=\\\"utf-8\\\",errors=\\\"ignore\\\").read(),re.S);k=sys.argv[3];S=[(int(p),int(f),st) for a,b,st,p,f in R if k in b];sys.exit(0 if S and all(f==0 and st==\\\"ok\\\" for p,f,st in S) and max(p for p,f,st in S)>=int(sys.argv[1]) else 1)' 374 /tmp/qck281-ws.log saobing_core >/dev/null || { echo CORE_BAD; exit 1; }; python3 -c 'import sys,re;R=re.findall(r\\\"(Running|Doc-tests)([^\\\\n]*)\\\\n.*?test result: (\\\\w+)\\\\. (\\\\d+) passed; (\\\\d+) failed\\\",open(sys.argv[2],encoding=\\\"utf-8\\\",errors=\\\"ignore\\\").read(),re.S);k=sys.argv[3];S=[(int(p),int(f),st) for a,b,st,p,f in R if k in b];sys.exit(0 if S and all(f==0 and st==\\\"ok\\\" for p,f,st in S) and max(p for p,f,st in S)>=int(sys.argv[1]) else 1)' 8 /tmp/qck281-ws.log saobing_app >/dev/null || { echo APP_BAD; exit 1; }; echo QCK281_V001_OK\"] exit=0",
+      "artifact": "evidence/0011-V-001.txt",
+      "artifact_hash": "3cde21767323c6bfad6e27e7c078ac202558bb16bea3aabbfc3a1ec39a6b1503"
+    },
+    {
+      "at": "2026-12-22T13:06:07+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe83b01ca8b2ea596de1827688acfbc41e4b2f2",
+        "tree_hash": "136f39c4139762b41b9fea5ae281ba6a015c1b170221fab391eef3ac472b2f53",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-281",
+        "version": "v0.1",
+        "spec_hash": "c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f"
+      },
+      "plan_hash": "ba155e6dba705c3285f124d5877355999d015070f281b17b6e1a81c567845675",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"cargo build --workspace >/dev/null 2>&1 || { echo BUILD_BAD; exit 1; }; cargo fmt --check || { echo FMT_BAD; exit 1; }; echo QCK281_V002_OK\"] exit=0",
+      "artifact": "evidence/0012-V-002.txt",
+      "artifact_hash": "cb1ad976b5b344f7b2028411e8ec8d397abc8b08e609b8752e2bc0a81bab317f"
+    },
+    {
+      "at": "2026-12-22T13:06:07+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe83b01ca8b2ea596de1827688acfbc41e4b2f2",
+        "tree_hash": "136f39c4139762b41b9fea5ae281ba6a015c1b170221fab391eef3ac472b2f53",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-281",
+        "version": "v0.1",
+        "spec_hash": "c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f"
+      },
+      "plan_hash": "ba155e6dba705c3285f124d5877355999d015070f281b17b6e1a81c567845675",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"node --check crates/saobing-app/app/app.js || exit 1; node --check crates/saobing-app/app/dialog.js || exit 1; echo QCK281_V003_OK\"] exit=0",
+      "artifact": "evidence/0013-V-003.txt",
+      "artifact_hash": "489431d70320893b8a7b834e72c09a24d6b5947871bfbda03e7c854525c9aa26"
+    },
+    {
+      "at": "2026-12-22T13:06:07+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe83b01ca8b2ea596de1827688acfbc41e4b2f2",
+        "tree_hash": "136f39c4139762b41b9fea5ae281ba6a015c1b170221fab391eef3ac472b2f53",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-281",
+        "version": "v0.1",
+        "spec_hash": "c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f"
+      },
+      "plan_hash": "ba155e6dba705c3285f124d5877355999d015070f281b17b6e1a81c567845675",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"A=crates/saobing-app/app/app.js; for t in 'data-gsrc=\\\"mermaid_all\\\"' 'data-gsrc=\\\"mermaid\\\"' 'svgAll' 'g-src'; do rg -Fq -- \\\"$t\\\" \\\"$A\\\" || { echo \\\"MISS:$t\\\"; exit 1; }; done; echo QCK281_V004_OK\"] exit=0",
+      "artifact": "evidence/0014-V-004.txt",
+      "artifact_hash": "49e36afea0067740a3fe18d12cc3abf9e34a122de433661515f5c0f6ea1ed8ef"
+    },
+    {
+      "at": "2026-12-22T13:06:07+00:00",
+      "verification": "V-005",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe83b01ca8b2ea596de1827688acfbc41e4b2f2",
+        "tree_hash": "136f39c4139762b41b9fea5ae281ba6a015c1b170221fab391eef3ac472b2f53",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-281",
+        "version": "v0.1",
+        "spec_hash": "c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f"
+      },
+      "plan_hash": "ba155e6dba705c3285f124d5877355999d015070f281b17b6e1a81c567845675",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"D=crates/saobing-app/app/dialog.js; rg -Fq 'castGraphSvg' \\\"$D\\\" && { echo DEAD_REF_LEFT; exit 1; }; rg -Fq 'window._castGraph' \\\"$D\\\" && { echo DEAD_SRC_LEFT; exit 1; }; for t in 'data-gsrc' 'mermaid_all' 'g-src' 'glayer_btn' 'aria-pressed' 'old.innerHTML'; do rg -Fq -- \\\"$t\\\" \\\"$D\\\" || { echo \\\"MISS:$t\\\"; exit 1; }; done; echo QCK281_V005_OK\"] exit=0",
+      "artifact": "evidence/0015-V-005.txt",
+      "artifact_hash": "b36540de6a7ee665287533e0db095ede3ce8f7feed25b95d7cab6b9dde47a2dd"
     }
   ]
 }

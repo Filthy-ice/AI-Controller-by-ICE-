@@ -18,3 +18,33 @@ Spec-Hash: c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f
 
 - 2026-12-22T12:16:57+00:00 V-001 **passed** VERIFIED_CODE/local
   argv=["bash", "-c", "cargo test --workspace 2>&1 | tee /tmp/qck281-ws.log >/dev/null; if grep -E 'test result: FAILED' /tmp/qck281-ws.log >/dev/null; then echo WS_FAILED; exit 1; fi; grep -E 'test result: ok\\. 374 passed; 0 failed' /tmp/qck281-ws.log >/dev/null || { echo CORE_BAD; exit 1; }; grep -E 'test result: ok\\. 8 passed; 0 failed' /tmp/qck281-ws.log >/dev/null || { echo APP_BAD; exit 1; }; echo QCK281_V001_OK"] exit=0；附件：evidence/0005-V-001.txt；Spec：c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f
+
+- 2026-12-22T12:59:36+00:00 V-001 **failed** VERIFIED_CODE/local
+  argv=["bash", "-c", "cargo test --workspace 2>&1 | tee /tmp/qck281-ws.log >/dev/null; if grep -E 'test result: FAILED' /tmp/qck281-ws.log >/dev/null; then echo WS_FAILED; exit 1; fi; grep -E 'test result: ok\\. 374 passed; 0 failed' /tmp/qck281-ws.log >/dev/null || { echo CORE_BAD; exit 1; }; grep -E 'test result: ok\\. 8 passed; 0 failed' /tmp/qck281-ws.log >/dev/null || { echo APP_BAD; exit 1; }; echo QCK281_V001_OK"] exit=1；附件：evidence/0006-V-001.txt；Spec：c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f
+
+- 2026-12-22T12:59:37+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["bash", "-c", "cargo build --workspace >/dev/null 2>&1 || { echo BUILD_BAD; exit 1; }; cargo fmt --check || { echo FMT_BAD; exit 1; }; echo QCK281_V002_OK"] exit=0；附件：evidence/0007-V-002.txt；Spec：c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f
+
+- 2026-12-22T12:59:37+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["bash", "-c", "node --check crates/saobing-app/app/app.js || exit 1; node --check crates/saobing-app/app/dialog.js || exit 1; echo QCK281_V003_OK"] exit=0；附件：evidence/0008-V-003.txt；Spec：c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f
+
+- 2026-12-22T12:59:37+00:00 V-004 **passed** VERIFIED_CODE/local
+  argv=["bash", "-c", "A=crates/saobing-app/app/app.js; for t in 'data-gsrc=\"mermaid_all\"' 'data-gsrc=\"mermaid\"' 'svgAll' 'g-src'; do rg -Fq -- \"$t\" \"$A\" || { echo \"MISS:$t\"; exit 1; }; done; echo QCK281_V004_OK"] exit=0；附件：evidence/0009-V-004.txt；Spec：c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f
+
+- 2026-12-22T12:59:37+00:00 V-005 **passed** VERIFIED_CODE/local
+  argv=["bash", "-c", "D=crates/saobing-app/app/dialog.js; rg -Fq 'castGraphSvg' \"$D\" && { echo DEAD_REF_LEFT; exit 1; }; rg -Fq 'window._castGraph' \"$D\" && { echo DEAD_SRC_LEFT; exit 1; }; for t in 'data-gsrc' 'mermaid_all' 'g-src' 'glayer_btn' 'aria-pressed' 'old.innerHTML'; do rg -Fq -- \"$t\" \"$D\" || { echo \"MISS:$t\"; exit 1; }; done; echo QCK281_V005_OK"] exit=0；附件：evidence/0010-V-005.txt；Spec：c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f
+
+- 2026-12-22T13:06:06+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["bash", "-c", "cargo test --workspace 2>&1 | tee /tmp/qck281-ws.log >/dev/null; if grep -E 'test result: FAILED' /tmp/qck281-ws.log >/dev/null; then echo WS_FAILED; exit 1; fi; python3 -c 'import sys,re;R=re.findall(r\"(Running|Doc-tests)([^\\n]*)\\n.*?test result: (\\w+)\\. (\\d+) passed; (\\d+) failed\",open(sys.argv[2],encoding=\"utf-8\",errors=\"ignore\").read(),re.S);k=sys.argv[3];S=[(int(p),int(f),st) for a,b,st,p,f in R if k in b];sys.exit(0 if S and all(f==0 and st==\"ok\" for p,f,st in S) and max(p for p,f,st in S)>=int(sys.argv[1]) else 1)' 374 /tmp/qck281-ws.log saobing_core >/dev/null || { echo CORE_BAD; exit 1; }; python3 -c 'import sys,re;R=re.findall(r\"(Running|Doc-tests)([^\\n]*)\\n.*?test result: (\\w+)\\. (\\d+) passed; (\\d+) failed\",open(sys.argv[2],encoding=\"utf-8\",errors=\"ignore\").read(),re.S);k=sys.argv[3];S=[(int(p),int(f),st) for a,b,st,p,f in R if k in b];sys.exit(0 if S and all(f==0 and st==\"ok\" for p,f,st in S) and max(p for p,f,st in S)>=int(sys.argv[1]) else 1)' 8 /tmp/qck281-ws.log saobing_app >/dev/null || { echo APP_BAD; exit 1; }; echo QCK281_V001_OK"] exit=0；附件：evidence/0011-V-001.txt；Spec：c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f
+
+- 2026-12-22T13:06:07+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["bash", "-c", "cargo build --workspace >/dev/null 2>&1 || { echo BUILD_BAD; exit 1; }; cargo fmt --check || { echo FMT_BAD; exit 1; }; echo QCK281_V002_OK"] exit=0；附件：evidence/0012-V-002.txt；Spec：c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f
+
+- 2026-12-22T13:06:07+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["bash", "-c", "node --check crates/saobing-app/app/app.js || exit 1; node --check crates/saobing-app/app/dialog.js || exit 1; echo QCK281_V003_OK"] exit=0；附件：evidence/0013-V-003.txt；Spec：c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f
+
+- 2026-12-22T13:06:07+00:00 V-004 **passed** VERIFIED_CODE/local
+  argv=["bash", "-c", "A=crates/saobing-app/app/app.js; for t in 'data-gsrc=\"mermaid_all\"' 'data-gsrc=\"mermaid\"' 'svgAll' 'g-src'; do rg -Fq -- \"$t\" \"$A\" || { echo \"MISS:$t\"; exit 1; }; done; echo QCK281_V004_OK"] exit=0；附件：evidence/0014-V-004.txt；Spec：c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f
+
+- 2026-12-22T13:06:07+00:00 V-005 **passed** VERIFIED_CODE/local
+  argv=["bash", "-c", "D=crates/saobing-app/app/dialog.js; rg -Fq 'castGraphSvg' \"$D\" && { echo DEAD_REF_LEFT; exit 1; }; rg -Fq 'window._castGraph' \"$D\" && { echo DEAD_SRC_LEFT; exit 1; }; for t in 'data-gsrc' 'mermaid_all' 'g-src' 'glayer_btn' 'aria-pressed' 'old.innerHTML'; do rg -Fq -- \"$t\" \"$D\" || { echo \"MISS:$t\"; exit 1; }; done; echo QCK281_V005_OK"] exit=0；附件：evidence/0015-V-005.txt；Spec：c3266b4a7a5026aed2c4a10f5ca1a66d30c9f1325bb510a62e7b4bbf0e6a420f

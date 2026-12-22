@@ -542,6 +542,50 @@
       "at": "2026-12-22T12:24:59+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-22T12:58:21+00:00",
+      "action": "replan",
+      "detail": "QCK-282 别称源头修复使 tree_hash 变化，重跑证据；行为契约不变"
+    },
+    {
+      "at": "2026-12-22T12:58:24+00:00",
+      "action": "seal-plan",
+      "detail": "b8baec7eff7a6f058394f71f432e0b0a2da6e20fce836476ea79e2cf9da7d242"
+    },
+    {
+      "at": "2026-12-22T12:58:24+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-22T12:58:26+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T12:58:27+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T12:58:27+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T12:58:30+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

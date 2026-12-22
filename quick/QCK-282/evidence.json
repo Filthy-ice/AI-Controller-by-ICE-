@@ -1,0 +1,142 @@
+{
+  "events": [
+    {
+      "at": "2026-12-22T12:56:30+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007",
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe83b01ca8b2ea596de1827688acfbc41e4b2f2",
+        "tree_hash": "136f39c4139762b41b9fea5ae281ba6a015c1b170221fab391eef3ac472b2f53",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-282",
+        "version": "v0.2",
+        "spec_hash": "b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea"
+      },
+      "plan_hash": "673a6524f16ee8db789d5b4a5ece61fa56455d1b94847026798889bf6bdbb781",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"-p\", \"saobing-core\", \"cast::\"] exit=0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "d6ed6a0c134b9c911a1feb54b63fe3f4f114e9b7d7e4fadf329f46cb3a161847"
+    },
+    {
+      "at": "2026-12-22T12:57:18+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe83b01ca8b2ea596de1827688acfbc41e4b2f2",
+        "tree_hash": "136f39c4139762b41b9fea5ae281ba6a015c1b170221fab391eef3ac472b2f53",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "QCK-282",
+        "version": "v0.2",
+        "spec_hash": "b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea"
+      },
+      "plan_hash": "673a6524f16ee8db789d5b4a5ece61fa56455d1b94847026798889bf6bdbb781",
+      "result": "passed",
+      "summary": "代码锚点核验：scan_core.rs:538 循环内每块调 build_known_block(&people, opts.known)（:147 定义，seed 与累积行合并、别称不丢）；注入块编号 9.（:181）不与规则8撞号；SCAN_PROMPT 标准名纪律在位",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea"
+    },
+    {
+      "at": "2026-12-22T12:57:18+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe83b01ca8b2ea596de1827688acfbc41e4b2f2",
+        "tree_hash": "136f39c4139762b41b9fea5ae281ba6a015c1b170221fab391eef3ac472b2f53",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "QCK-282",
+        "version": "v0.2",
+        "spec_hash": "b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea"
+      },
+      "plan_hash": "673a6524f16ee8db789d5b4a5ece61fa56455d1b94847026798889bf6bdbb781",
+      "result": "passed",
+      "summary": "canon_edge_endpoints（model.rs:432）函数体无 retain/remove/clear 删边路径，未知端点原样保留含自环；merge_edge_pair（:399）按 rel|无序对去重合并；dangling_endpoint_lines 悬空段 scan_core.rs:1083 交模型判；canon 挂点全仓23处覆盖18个生产落盘入口（scan_core8/calls1/relations1/refine2/age1/relation_audit1/update3/reconcile3/model内部4）",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea"
+    },
+    {
+      "at": "2026-12-22T12:57:18+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-002",
+        "REQ-005",
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe83b01ca8b2ea596de1827688acfbc41e4b2f2",
+        "tree_hash": "136f39c4139762b41b9fea5ae281ba6a015c1b170221fab391eef3ac472b2f53",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "QCK-282",
+        "version": "v0.2",
+        "spec_hash": "b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea"
+      },
+      "plan_hash": "673a6524f16ee8db789d5b4a5ece61fa56455d1b94847026798889bf6bdbb781",
+      "result": "passed",
+      "summary": "人物表检查三入口 cleanup/reconcile_card/update 均经 canon 守卫（update.rs:792/895/1024、relation_audit.rs:297、refine.rs:553/883）落盘前归一；本单未读写任何真实用户书数据，测试全用临时目录脱敏构造",
+      "artifact": "evidence/0004-V-004.txt",
+      "artifact_hash": "b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea"
+    },
+    {
+      "at": "2026-12-22T12:57:18+00:00",
+      "verification": "V-005",
+      "requirements": [
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe83b01ca8b2ea596de1827688acfbc41e4b2f2",
+        "tree_hash": "136f39c4139762b41b9fea5ae281ba6a015c1b170221fab391eef3ac472b2f53",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-282",
+        "version": "v0.2",
+        "spec_hash": "b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea"
+      },
+      "plan_hash": "673a6524f16ee8db789d5b4a5ece61fa56455d1b94847026798889bf6bdbb781",
+      "result": "passed",
+      "summary": "T1..T6 定向测试在 cast:: 套件全绿（V-001 check passed）；全量回归 core 384 passed/0 failed（基线374+新增10）、app 8/0，fmt 收尾后复跑一致",
+      "artifact": "evidence/0005-V-005.txt",
+      "artifact_hash": "1e5167956e060a4cb71818539d7c0b80efea377047698d8f6d400f72ff211f4a"
+    }
+  ]
+}

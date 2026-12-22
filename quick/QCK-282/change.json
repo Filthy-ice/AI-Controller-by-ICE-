@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "id": "QCK-282",
+  "title": "别称分裂源头修复：扫描逐块回喂人物册＋边端点机械归一兜底",
+  "version": "v0.2",
+  "status": "VERIFIED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-22T12:40:14+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-22T12:43:38+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-22T12:43:38+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-22T12:44:04+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "4cc2d234e195ec91540c1167fa2059709c0896703bb20750b5fc901c0a73b1a5",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "用户批准方案并要求派单执行：「那就派单执行吧。」（方案＝扫描逐块回喂人物册＋机械兜底不删边＋悬空端点交模型判＋全入口守卫）",
+        "at": "2026-12-22T12:44:04+00:00",
+        "snapshot": "approvals/v0.1-4cc2d234e195ec91540c1167fa2059709c0896703bb20750b5fc901c0a73b1a5.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-22T12:44:04+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-282",
+        "version": "v0.1",
+        "spec_hash": "4cc2d234e195ec91540c1167fa2059709c0896703bb20750b5fc901c0a73b1a5"
+      }
+    },
+    {
+      "at": "2026-12-22T12:44:19+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-282",
+        "version": "v0.1",
+        "spec_hash": "4cc2d234e195ec91540c1167fa2059709c0896703bb20750b5fc901c0a73b1a5"
+      }
+    },
+    {
+      "at": "2026-12-22T12:44:27+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-282",
+        "version": "v0.1",
+        "spec_hash": "4cc2d234e195ec91540c1167fa2059709c0896703bb20750b5fc901c0a73b1a5"
+      }
+    },
+    {
+      "at": "2026-12-22T12:45:28+00:00",
+      "action": "revise",
+      "detail": "机器门禁要求每条 REQ 独立 ### REQ-XXX: 标题；拆分合并标题，Spec 语义内容未变"
+    },
+    {
+      "at": "2026-12-22T12:45:31+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea",
+        "version": "v0.2",
+        "by": "user",
+        "reference": "用户批准方案并要求派单执行：「那就派单执行吧。」（方案＝扫描逐块回喂人物册＋机械兜底不删边＋悬空端点交模型判＋全入口守卫；本次批准哈希对应 v0.2 仅标题结构修正，语义与 v0.1 批准内容一致）",
+        "at": "2026-12-22T12:45:31+00:00",
+        "snapshot": "approvals/v0.2-b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-22T12:46:04+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-282",
+        "version": "v0.2",
+        "spec_hash": "b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea"
+      }
+    },
+    {
+      "at": "2026-12-22T12:46:06+00:00",
+      "action": "seal-plan",
+      "detail": "673a6524f16ee8db789d5b4a5ece61fa56455d1b94847026798889bf6bdbb781"
+    },
+    {
+      "at": "2026-12-22T12:46:06+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-22T12:53:32+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-22T12:53:32+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-22T12:53:32+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-22T12:53:32+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-22T12:53:32+00:00",
+      "action": "task-done",
+      "detail": "T-005"
+    },
+    {
+      "at": "2026-12-22T12:53:32+00:00",
+      "action": "task-done",
+      "detail": "T-006"
+    },
+    {
+      "at": "2026-12-22T12:56:30+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T12:57:18+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T12:57:18+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T12:57:18+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T12:57:18+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T12:57:21+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea",
+    "version": "v0.2",
+    "by": "user",
+    "reference": "用户批准方案并要求派单执行：「那就派单执行吧。」（方案＝扫描逐块回喂人物册＋机械兜底不删边＋悬空端点交模型判＋全入口守卫；本次批准哈希对应 v0.2 仅标题结构修正，语义与 v0.1 批准内容一致）",
+    "at": "2026-12-22T12:45:31+00:00",
+    "snapshot": "approvals/v0.2-b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "673a6524f16ee8db789d5b4a5ece61fa56455d1b94847026798889bf6bdbb781",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

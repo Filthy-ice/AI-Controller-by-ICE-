@@ -550,6 +550,7 @@ pub fn novel_cast_refine_p(
             if !sg.is_empty() {
                 rnote += &format!("；关系性别/方向修正：{}", sg.join("；"));
             }
+            canon_edge_endpoints(&mut c2);
             let _ = save(style_root, &a, &c2);
         }
         // 同一轮里把「关系里的称呼」也完善（模型看原文补，带依据/角色/归属校验）
@@ -879,6 +880,7 @@ pub fn novel_cast_infer_calls(
     }
     if filled > 0 {
         cast["edges"] = json!(edges);
+        canon_edge_endpoints(&mut cast);
         let _ = save(style_root, &a, &cast);
     }
     let mut msg = if filled > 0 {

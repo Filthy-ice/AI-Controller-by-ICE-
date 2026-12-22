@@ -789,6 +789,7 @@ fn recheck_inferred_ages(
         cast_age_repin_changed(&before, &mut cast, day, cno);
         let _ = cast_age_advance(&mut cast, day, cno);
     }
+    canon_edge_endpoints(&mut cast);
     if let Err(e) = save(style_root, &a, &cast) {
         return (notes, Some(format!("年龄复核写盘失败：{e}")));
     }
@@ -891,6 +892,7 @@ fn fill_blank_profiles(
     if let Some((day, cno)) = cast_story_clock(novel_root, name) {
         let _ = cast_age_advance(&mut cast, day, cno);
     }
+    canon_edge_endpoints(&mut cast);
     if cast != snap {
         let _ = save(style_root, &a, &cast);
     }
@@ -1019,6 +1021,7 @@ fn fill_blank_profiles(
             },
         );
     }
+    canon_edge_endpoints(&mut cast);
     if let Err(e) = save(style_root, &a, &cast) {
         return (false, format!("补全档案写盘失败：{e}"));
     }

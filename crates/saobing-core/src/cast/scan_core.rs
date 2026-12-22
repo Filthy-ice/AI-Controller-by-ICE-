@@ -127,8 +127,8 @@ pub(super) const SCAN_PROMPT: &str = "__GENRE__这是长篇小说《__FNAME__》
 任务：只从下面这一块里，记下**确实出现过**的具体人物和人物关系。\n\
 必须遵守：\n\
 1. 一次输出一个 JSON 数组，两种条目混着放：\n\
-   人物：{\"what\":\"人\",\"name\":\"这一块的写法\",\"aliases\":[\"这一块里真出现过的别的叫法\"],\"kind\":\"身份，能写几个写几个，用、隔开（同一个人可以既是人妻又是母亲又是女儿）\",\"age\":\"出场时年龄。这一块原文只要写出了这个人的年龄（如「才十二岁」「他今年 12 岁」「年方二十」），必须照抄成一个精确值（写「12 岁」「20 岁」），禁止把明确写出的年龄改成区间或约数；只有这一块完全没有年龄线索时，才按身份、辈分、亲属关系、学校/工作阶段、时间线推断并写约数或范围（如 约30岁、16-18岁）；完全推不出才写不详\",\"sex\":\"男或女。原文没直接说时，根据称呼（爸爸/妈妈/儿子/女儿）、代词（他/她）、身份、关系等上下文推断；必须尽量填男或女，完全推不出才写不详；不要只凭名字常见就猜\",\"age_quote\":\"年龄依据：逐字抄出这一块里写明这个人年龄的那一句原话（8～40 字，必须含年龄数字或『生日/周岁/年纪/年方』这类原话）；这一块没明写年龄就留空\",\"cue\":\"支撑该人物身份/性别/关系的原话，逐字抄 8～40 字（推断性别也要抄出上下文依据）\"}\n\
-   关系：{\"what\":\"关系\",\"rel\":\"不超过6字，例：父女/夫妻/婆媳\",\"a\":\"甲的 name\",\"ar\":\"甲在这条关系里是什么（父亲）\",\"b\":\"乙的 name\",\"br\":\"乙在这条关系里是什么（女儿）\",\"aa\":\"甲平时怎么称呼乙（0～2 个，用、隔开，必须是片段里逐字出现过的叫法；只能是甲叫乙的，乙叫甲的（仆人喊主人「老爷」）不算；没有就空）\",\"layer\":\"整数：同一对人物若有多层关系，给每条边标层——第一层＝血亲/明面关系（这一对最基础的亲缘或明面上的关系；没有血亲/明面关系时别的关系如情人等就作为第一层）=1，第二层＝别的关系（情人等，不限于配偶/情人，原文明写才建）=2，第三层=3；玩笑昵称不算明写、不建第二层；只有一层就写 1\",\"cue\":\"能看出这条关系的原话，逐字抄 8～40 字\"}\n\
+   人物：{\"what\":\"人\",\"name\":\"标准名：下面册子里已有这个人就照抄册子里的标准名；册子里没有才用这一块的写法\",\"aliases\":[\"这一块里真出现过的别的叫法（只收原文逐字出现过的写法；此人已在下面的册子里就报册子里的标准名，新写法填进这一行，别另建一行重复的人）\"],\"kind\":\"身份，能写几个写几个，用、隔开（同一个人可以既是人妻又是母亲又是女儿）\",\"age\":\"出场时年龄。这一块原文只要写出了这个人的年龄（如「才十二岁」「他今年 12 岁」「年方二十」），必须照抄成一个精确值（写「12 岁」「20 岁」），禁止把明确写出的年龄改成区间或约数；只有这一块完全没有年龄线索时，才按身份、辈分、亲属关系、学校/工作阶段、时间线推断并写约数或范围（如 约30岁、16-18岁）；完全推不出才写不详\",\"sex\":\"男或女。原文没直接说时，根据称呼（爸爸/妈妈/儿子/女儿）、代词（他/她）、身份、关系等上下文推断；必须尽量填男或女，完全推不出才写不详；不要只凭名字常见就猜\",\"age_quote\":\"年龄依据：逐字抄出这一块里写明这个人年龄的那一句原话（8～40 字，必须含年龄数字或『生日/周岁/年纪/年方』这类原话）；这一块没明写年龄就留空\",\"cue\":\"支撑该人物身份/性别/关系的原话，逐字抄 8～40 字（推断性别也要抄出上下文依据）\"}\n\
+   关系：{\"what\":\"关系\",\"rel\":\"不超过6字，例：父女/夫妻/婆媳\",\"a\":\"甲的标准名（此人已在下面册子里就照抄册子里的写法）\",\"ar\":\"甲在这条关系里是什么（父亲）\",\"b\":\"乙的标准名（此人已在下面册子里就照抄册子里的写法）\",\"br\":\"乙在这条关系里是什么（女儿）\",\"aa\":\"甲平时怎么称呼乙（0～2 个，用、隔开，必须是片段里逐字出现过的叫法；只能是甲叫乙的，乙叫甲的（仆人喊主人「老爷」）不算；没有就空）\",\"layer\":\"整数：同一对人物若有多层关系，给每条边标层——第一层＝血亲/明面关系（这一对最基础的亲缘或明面上的关系；没有血亲/明面关系时别的关系如情人等就作为第一层）=1，第二层＝别的关系（情人等，不限于配偶/情人，原文明写才建）=2，第三层=3；玩笑昵称不算明写、不建第二层；只有一层就写 1\",\"cue\":\"能看出这条关系的原话，逐字抄 8～40 字\"}\n\
 2. cue 必须是这一块里一字不差的原话（程序逐字比对，改过的会被扔进「未核」）。\n\
 3. 身份只写这一块看得出来的：写「人妻」就得有「嫁了／丈夫／婚后／媳妇」这类依据；看不出来就写「不明」，别照常识补；但**性别和年龄必须按上下文推断（见 3.1）**，不要因为原文没直说就整项留空。\n\
 3.1 原文明确写出年龄时必须照抄精确值（写「12 岁」这样的单值），不许写成「12-15岁」「约12岁」，并把那句原话逐字放进 age_quote。「X的12岁生日」「年满十二」「年方二十」「才十二岁」都算明写：必须照抄精确值并把含该年龄的那句原话放进 age_quote。\n\
@@ -141,6 +141,47 @@ pub(super) const SCAN_PROMPT: &str = "__GENRE__这是长篇小说《__FNAME__》
 7.1 对白里人物提到的亲属称谓必须先确定说话人、听话人和被谈论的第三人：转述第三人称谓时，称谓指向被谈论的第三人，不能当作说话人与听话人之间的关系，也不能把第三人身份安到说话人或听话人头上；每一层关系只要有原文/人物状态卡的依据就报出来，只删除原文无依据或原文明确否定的关系；原文后续揭示新的身份/亲缘关系时可以更新、替换或补齐；同一对人物最终保留哪几层按末尾的统一口径执行。
 8. 同一片段里有多个角色时，人物条目的身份/年龄/性别/cue 必须严格对应该 name 本人：cue 要能直接看出是这个人自己的依据，不能拿甲的动作/称谓当乙的依据；关系条目的 a/b 按原句动作主语和对象填，不要调换或把两个人的关系串一起；原文用「他/她/对方/那人」或称呼分不清是谁时不要硬认到某个人；age_quote 也必须是这个人自己的年龄原话，不能拿别人的年龄句当依据。\n\
 __KNOWN__\n【片段开始】\n__PIECE__\n【片段结束】";
+
+/// QCK-282 逐块回喂：把当前已累积的人物行（＋调用方给的种子册，别称取并集不丢）渲染成
+/// `__KNOWN__` 注入块。既有规则编号到 8，注入规则用 "9."。纯函数，便于单测。
+pub(super) fn build_known_block(cur: &[Value], seed: Option<&Value>) -> String {
+    let mut merged: Vec<Value> = cur.to_vec();
+    if let Some(k) = seed {
+        for kp in arr(k, "people") {
+            let knm = cast_short(&s(kp, "name"), 12);
+            if knm.is_empty() {
+                continue;
+            }
+            match person_idx_by_name_or_alias(&merged, &knm) {
+                Some(i) => {
+                    let mut al = str_arr(&merged[i], "aliases");
+                    let base = cast_short(&s(&merged[i], "name"), 12);
+                    let mut add: Vec<String> = vec![knm.clone()];
+                    add.extend(str_arr(kp, "aliases"));
+                    for a in add {
+                        let a = cast_short(&a, 12);
+                        if a.is_empty() || a == base {
+                            continue;
+                        }
+                        if !al.iter().any(|x| cast_short(x, 12) == a) {
+                            al.push(a);
+                        }
+                    }
+                    merged[i]["aliases"] = json!(al);
+                }
+                None => merged.push(kp.clone()),
+            }
+        }
+    }
+    let line = roster_line(&json!({"people": merged}), 40);
+    if line.is_empty() {
+        return String::new();
+    }
+    format!(
+        "9. {line} 若这段写到的人在册子里已有，标准名照抄册子；关系条目两头的名字也照册子里的标准名写；\
+这一段出现的新写法如果就是册子里某个人，把新写法填进那个人的 aliases（必须是原文真出现过的写法），别新建一行重复的人；只有确实是新的人才新建。\n"
+    )
+}
 
 pub struct CastScanOpts<'a> {
     pub chunk_chars: usize,
@@ -462,12 +503,10 @@ pub fn cast_scan(
         alias_bad = 0;
         kin_alias = 0;
     }
-    let known_line = match opts.known {
-        Some(k) => roster_line(k, 40),
-        None => String::new(),
-    };
     let mut stopped = false;
     let mut premerge = 0usize;
+    let mut canon_rw = 0usize;
+    let mut canon_mg = 0usize;
     let base = path
         .file_name()
         .map(|x| x.to_string_lossy().into_owned())
@@ -496,11 +535,7 @@ pub fn cast_scan(
         }
         let pstart = off.saturating_sub(300);
         let piece: String = chars[pstart..end].iter().collect();
-        let known_block = if known_line.is_empty() {
-            String::new()
-        } else {
-            format!("8. {known_line}\n")
-        };
+        let known_block = build_known_block(&people, opts.known);
         let mut prompt = SCAN_PROMPT
             .replace("__GENRE__", &genre_line)
             .replace("__FNAME__", &base)
@@ -544,7 +579,10 @@ pub fn cast_scan(
                 let mut sv = suspect.clone();
                 sv.truncate(40);
                 c.insert("未核".into(), Value::Array(sv));
-                let cval = Value::Object(c);
+                let mut cval = Value::Object(c);
+                let (rw, mg) = canon_edge_endpoints(&mut cval);
+                canon_rw += rw;
+                canon_mg += mg;
                 let _ = save(style_root, path, &cval);
                 return (
                     false,
@@ -809,6 +847,10 @@ pub fn cast_scan(
         let _ = fix_aa_dir(&mut ef, &cast);
         cast["edges"] = json!(ef);
         edges = ef;
+        let (rw, mg) = canon_edge_endpoints(&mut cast);
+        canon_rw += rw;
+        canon_mg += mg;
+        edges = arr(&cast, "edges").to_vec();
         let _ = save(style_root, path, &cast);
     }
     let mut cast = load(style_root, path).unwrap_or(cast);
@@ -821,17 +863,26 @@ pub fn cast_scan(
             }
         }
     }
+    let kind = if style_root.components().any(|c| c.as_os_str() == "文笔库") {
+        "文笔库"
+    } else {
+        "小说工坊"
+    };
     if premerge > 0 {
-        let kind = if style_root.components().any(|c| c.as_os_str() == "文笔库") {
-            "文笔库"
-        } else {
-            "小说工坊"
-        };
         novel::act_log(kind, &format!("人物表：按别称机械并组 {premerge} 行"));
     }
     let demoted = cast_age_demote_unsupported(&mut cast);
     if !demoted.is_empty() {
+        let (rw, mg) = canon_edge_endpoints(&mut cast);
+        canon_rw += rw;
+        canon_mg += mg;
         let _ = save(style_root, path, &cast);
+    }
+    if canon_rw + canon_mg > 0 {
+        novel::act_log(
+            kind,
+            &format!("人物表：边端点机械归一 {canon_rw} 处、并掉重复边 {canon_mg} 条"),
+        );
     }
     let mut msg = format!(
         "《{base}》人物表：{} 个人（{}{}）、{} 条关系，扫了 {} 块 / 到第 {} 字",
@@ -868,6 +919,14 @@ pub fn cast_scan(
     }
     if stopped {
         cast["scan"]["done"] = json!(false);
+        let (rw, mg) = canon_edge_endpoints(&mut cast);
+        canon_rw += rw;
+        canon_mg += mg;
+        if canon_rw + canon_mg > 0 {
+            msg += &format!(
+                "\n边端点机械归一：改写 {canon_rw} 处、并掉重复边 {canon_mg} 条（未知端点一条不删）"
+            );
+        }
         let _ = save(style_root, path, &cast);
         return (
             false,
@@ -923,6 +982,14 @@ pub fn cast_scan(
     if !sg.is_empty() {
         msg += &format!("\n{}", sg.join("；"));
     }
+    let (rw, mg) = canon_edge_endpoints(&mut cast);
+    canon_rw += rw;
+    canon_mg += mg;
+    if canon_rw + canon_mg > 0 {
+        msg += &format!(
+            "\n边端点机械归一：改写 {canon_rw} 处、并掉重复边 {canon_mg} 条（未知端点一条不删）"
+        );
+    }
     let _ = save(style_root, path, &cast);
     if opts.merge && off >= total {
         let (ok, m2, c2) = cast_merge(style_root, path, &cast, port, model);
@@ -948,8 +1015,20 @@ pub fn cast_merge(
     model: &str,
 ) -> (bool, String, Value) {
     let people: Vec<Value> = arr(cast, "people").to_vec();
+    // QCK-282：每个早退分支也要先做边端点机械归一（有改动就落盘），未知端点一条不删。
+    let canon_ret = |src: &Value, ok: bool, note: String| -> (bool, String, Value) {
+        let mut c = src.clone();
+        let (rw, mg) = canon_edge_endpoints(&mut c);
+        let msg = if rw + mg > 0 {
+            let _ = save(style_root, anchor, &c);
+            format!("{note}；边端点机械归一 {rw} 处、并掉重复边 {mg} 条（未知端点一条不删）")
+        } else {
+            note
+        };
+        (ok, msg, c)
+    };
     if people.len() < 2 {
-        return (true, "人太少，不用并组".into(), cast.clone());
+        return canon_ret(cast, true, "人太少，不用并组".into());
     }
     let lst = people
         .iter()
@@ -992,7 +1071,7 @@ pub fn cast_merge(
         .file_name()
         .map(|x| x.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let prompt = format!(
+    let mut prompt = format!(
         "下面是从小说《{base}》里认出的人物行（相邻的两行可能是同一个人的不同叫法）。\n\
 任务：把**确定是同一个人**的行归到一组。\n\
 必须遵守：\n\
@@ -1000,24 +1079,46 @@ pub fn cast_merge(
 2. 只输出 JSON 数组，形如 [[\"王芳\", [\"王芳\", \"芳姐\"]], [\"小美\", [\"小美\", \"美美\"]]]；没有可并的就输出 []。\n\
 3. 一组里最多 6 个写法，标准名用大家最熟的那个。\n\n【人物行】\n{lst}"
     );
+    // QCK-282：把边端点里不在人物行的悬空写法列给模型逐条判归属；判否/看不准的代码原样保留。
+    let (dang_lines, _) = dangling_endpoint_lines(cast, 20);
+    if !dang_lines.is_empty() {
+        let dang_txt = dang_lines.join("\n");
+        prompt.push_str(&format!(
+            "\n\n【悬空端点】下面这些关系边里的写法不在上面人物行里，逐条判断它是不是上面某个人的另一种叫法：\n\
+{dang_txt}\n\
+确定是同一个人的，在分组之外再各输出一个对象：{{\"what\":\"端点\",\"lit\":\"那个写法\",\"as\":\"表里那个人的标准名\"}}；\
+判断不是同一人或看不准就把 as 写成空串。这些对象和分组放在同一个 JSON 数组里；as 非空时必须是上面人物行里出现过的标准名，宁可留空也别认亲。"
+        ));
+    }
     let r = match novel::chat_opt(port, &prompt, CAST_SYS, 16384, 0.1, model, semantic_opts()) {
         Ok(r) => r,
         Err(e) => {
-            return (
+            return canon_ret(
+                cast,
                 false,
                 format!(
                     "并组这步没跑成（{e}），表照旧按名字精确匹配，你在 json 里手动加 aliases 也一样用"
                 ),
-                cast.clone(),
             );
         }
     };
     let grp = groups(&r.text);
+    // QCK-282：模型对悬空端点的确认归属（{"what":"端点","lit":…,"as":…}）；as 空/非法一律不应用。
+    let mut confirm: Vec<(String, String)> = Vec::new();
+    for g in &grp {
+        if g.get("what").and_then(Value::as_str) == Some("端点") {
+            let lit = cast_short(&s(g, "lit"), 12);
+            let asg = cast_short(&s(g, "as"), 12);
+            if !lit.is_empty() && !asg.is_empty() && lit != asg {
+                confirm.push((lit, asg));
+            }
+        }
+    }
     if grp.is_empty() {
-        return (
+        return canon_ret(
+            cast,
             true,
             "并组没并出新东西（模型回的是空），表照旧".into(),
-            cast.clone(),
         );
     }
     let mut by: HashMap<String, usize> = HashMap::new();
@@ -1174,27 +1275,39 @@ pub fn cast_merge(
             out.push(p.clone());
         }
     }
-    let canon = |x: &str| -> String {
-        for p in &out {
-            if s(p, "name") == x || str_arr(p, "aliases").iter().any(|a| a == x) {
-                return s(p, "name");
+    // QCK-282：模型确认的悬空端点归属先加进那个人 aliases（标准名行存在才应用），
+    // 之后端点改写与重复边合并统一走 canon_edge_endpoints（替换旧手工闭包：只改写不去重）。
+    for (lit, asg) in &confirm {
+        if let Some(i) = out
+            .iter()
+            .position(|p| cast_short(&s(p, "name"), 12) == *asg)
+        {
+            let base = cast_short(&s(&out[i], "name"), 12);
+            let mut al = str_arr(&out[i], "aliases");
+            if *lit != base && !al.iter().any(|a| cast_short(a, 12) == *lit) {
+                al.push(lit.clone());
+                out[i]["aliases"] = json!(al);
             }
-        }
-        x.to_string()
-    };
-    let mut cast2 = cast.clone();
-    if let Some(es) = cast2.get_mut("edges").and_then(Value::as_array_mut) {
-        for e in es.iter_mut() {
-            let a = canon(&s(e, "a"));
-            let b = canon(&s(e, "b"));
-            e["a"] = json!(a);
-            e["b"] = json!(b);
         }
     }
     out.sort_by(|a, b| i64_of(b, "n").cmp(&i64_of(a, "n")));
+    let mut cast2 = cast.clone();
     cast2["people"] = json!(out);
+    let (crw, cmg) = canon_edge_endpoints(&mut cast2);
     let (sg, cleaned) = sanitize_relation_gender(&cast2);
     cast2 = cleaned;
+    let (_, keep_set) = dangling_endpoint_lines(&cast2, usize::MAX);
+    if !keep_set.is_empty() {
+        let kind = if style_root.components().any(|c| c.as_os_str() == "文笔库") {
+            "文笔库"
+        } else {
+            "小说工坊"
+        };
+        novel::act_log(
+            kind,
+            &format!("人物表并组：悬空端点 {} 个字面原样保留", keep_set.len()),
+        );
+    }
     let _ = save(style_root, anchor, &cast2);
     let m = if !merged.is_empty() {
         format!(
@@ -1224,6 +1337,16 @@ pub fn cast_merge(
     } else {
         format!("{}；{}", m, sg.join("；"))
     };
+    let mut m = m;
+    if crw + cmg > 0 {
+        m.push_str(&format!("；边端点机械归一 {crw} 处、并掉重复边 {cmg} 条"));
+    }
+    if !keep_set.is_empty() {
+        m.push_str(&format!(
+            "；悬空端点 {} 个字面原样保留（模型判不是同一人或看不准，一条边没删）",
+            keep_set.len()
+        ));
+    }
     (true, m, cast2)
 }
 
@@ -1293,5 +1416,142 @@ mod tests {
         assert_eq!(strip_name_paren("甲（乙（丙））"), "甲");
         assert_eq!(strip_name_paren("甲（乙"), "甲（乙");
         assert_eq!(strip_name_paren("（甲）"), "");
+    }
+
+    // ------------------------------------------------ QCK-282 别称分裂源头修复
+
+    fn qck282_tmp(tag: &str) -> PathBuf {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let d = std::env::temp_dir().join(format!("qck282-{tag}-{}-{nanos}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    #[test]
+    fn 逐块回喂注入编号九且含前块累积别称() {
+        let cur = vec![json!({"name": "人物甲", "aliases": ["昵称甲"], "n": 2})];
+        let seed = json!({"people": [
+            {"name": "人物乙", "aliases": ["昵称乙"]},
+            {"name": "人物甲", "aliases": ["别称甲"]}
+        ]});
+        let block = build_known_block(&cur, Some(&seed));
+        assert!(block.starts_with("9. "), "注入块编号应为 9：{block}");
+        assert!(block.contains("人物甲") && block.contains("昵称甲"));
+        assert!(block.contains("人物乙") && block.contains("昵称乙"));
+        assert!(block.contains("别称甲"), "种子册合并不得丢别称");
+        assert!(!block.contains("\n8. ") && !block.starts_with("8. "));
+        assert!(
+            SCAN_PROMPT.contains("8. 同一片段里有多个角色时"),
+            "既有规则 8 保留"
+        );
+        assert!(SCAN_PROMPT.contains("标准名：下面册子里已有这个人就照抄册子里的标准名"));
+        assert!(SCAN_PROMPT.contains("甲的标准名（此人已在下面册子里就照抄册子里的写法）"));
+        assert!(block.contains("新写法填进那个人的 aliases") || block.contains("新写法填进"));
+        assert_eq!(build_known_block(&[], None), "");
+    }
+
+    #[test]
+    fn 并组早退人太少仍机械归一不删边() {
+        let root = qck282_tmp("few");
+        let style_root = root.join("库");
+        let anchor = root.join("测试书甲.txt");
+        std::fs::write(&anchor, "人物甲与人物乙的事件A。").unwrap();
+        let cast = json!({"people": [{"name": "人物甲", "aliases": ["昵称甲"], "n": 3}],
+        "edges": [
+            {"a": "昵称甲", "b": "人物乙", "rel": "关系A", "n": 1, "cues": ["依据句一"], "layer": 2},
+            {"a": "未知丁", "b": "未知戊", "rel": "关系B", "n": 1, "cues": ["依据句二"], "layer": 1}
+        ]});
+        let (ok, msg, out) = cast_merge(&style_root, &anchor, &cast, 1, "模型");
+        assert!(ok);
+        assert!(msg.contains("人太少"));
+        assert!(msg.contains("边端点机械归一"), "早退也要报归一计数：{msg}");
+        let es = arr(&out, "edges");
+        assert_eq!(es.len(), 2, "早退归一绝不删边");
+        assert_eq!(s(&es[0], "a"), "人物甲");
+        assert_eq!(s(&es[1], "a"), "未知丁");
+        let disk = load(&style_root, &anchor).unwrap();
+        let de = arr(&disk, "edges");
+        assert_eq!(de.len(), 2);
+        assert_eq!(s(&de[0], "a"), "人物甲", "早退也要落盘一致");
+        std::fs::remove_dir_all(&root).ok();
+    }
+
+    #[test]
+    fn 并组早退模型失败仍机械归一不删边() {
+        let root = qck282_tmp("fail");
+        let style_root = root.join("库");
+        let anchor = root.join("测试书甲.txt");
+        std::fs::write(&anchor, "人物甲与人物丙的事件A。").unwrap();
+        let cast = json!({"people": [
+            {"name": "人物甲", "aliases": ["昵称甲"], "n": 5},
+            {"name": "人物丙", "aliases": [], "n": 2}
+        ],
+        "edges": [
+            {"a": "昵称甲", "b": "人物丙", "rel": "关系A", "n": 2, "cues": ["依据句一"], "layer": 1},
+            {"a": "昵称甲", "b": "人物丙", "rel": "关系A", "n": 1, "cues": ["依据句二"], "layer": 3},
+            {"a": "未知丁", "b": "未知戊", "rel": "关系B", "n": 1, "cues": ["依据句三"], "layer": 1}
+        ]});
+        let (ok, msg, out) = cast_merge(&style_root, &anchor, &cast, 1, "模型");
+        assert!(!ok, "port=1 连不上，应走模型失败早退");
+        assert!(msg.contains("没跑成"));
+        assert!(msg.contains("边端点机械归一"), "模型失败也要归一：{msg}");
+        let es = arr(&out, "edges");
+        assert_eq!(es.len(), 2, "命中端点归一后重复边并一条，未知端点边保留");
+        assert_eq!(s(&es[0], "a"), "人物甲");
+        assert_eq!(i64_of(&es[0], "n"), 3);
+        assert_eq!(es[0]["layer"], json!(1), "layer 取最小");
+        assert_eq!(s(&es[1], "a"), "未知丁");
+        std::fs::remove_dir_all(&root).ok();
+    }
+
+    #[test]
+    fn 并组早退空返回仍机械归一不删边() {
+        let root = qck282_tmp("empty");
+        let style_root = root.join("库");
+        let anchor = root.join("测试书甲.txt");
+        std::fs::write(&anchor, "人物甲与人物丙的事件A。").unwrap();
+        let payload = json!({"choices": [{"message": {"content": "[]"}, "finish_reason": "stop"}]})
+            .to_string();
+        let resp = format!(
+            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+            payload.len(),
+            payload
+        );
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        std::thread::spawn(move || {
+            use std::io::{Read, Write};
+            for stream in listener.incoming().take(2) {
+                if let Ok(mut s) = stream {
+                    let mut buf = [0u8; 8192];
+                    let _ = s.read(&mut buf);
+                    let _ = s.write_all(resp.as_bytes());
+                    let _ = s.flush();
+                }
+            }
+        });
+        let cast = json!({"people": [
+            {"name": "人物甲", "aliases": ["昵称甲"], "n": 5},
+            {"name": "人物丙", "aliases": [], "n": 2}
+        ],
+        "edges": [
+            {"a": "昵称甲", "b": "人物丙", "rel": "关系A", "n": 1, "cues": ["依据句一"], "layer": 1},
+            {"a": "未知丁", "b": "人物丙", "rel": "关系B", "n": 1, "cues": ["依据句二"], "layer": 2}
+        ]});
+        let (ok, msg, out) = cast_merge(&style_root, &anchor, &cast, port, "模型");
+        assert!(ok);
+        assert!(
+            msg.contains("并组没并出新东西"),
+            "应走空 groups 早退：{msg}"
+        );
+        assert!(msg.contains("边端点机械归一"), "空返回也要归一：{msg}");
+        let es = arr(&out, "edges");
+        assert_eq!(es.len(), 2, "一条边不删");
+        assert_eq!(s(&es[0], "a"), "人物甲");
+        assert_eq!(s(&es[1], "a"), "未知丁");
+        std::fs::remove_dir_all(&root).ok();
     }
 }

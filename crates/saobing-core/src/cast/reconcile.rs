@@ -98,6 +98,7 @@ pub fn novel_cast_cleanup(
             ));
         }
     }
+    canon_edge_endpoints(&mut cast);
     let _ = save(style_root, &a, &cast);
     let (_, qmsg) = novel_cast_audit_relations(novel_root, style_root, name, port, model);
     if !qmsg.is_empty() {
@@ -177,6 +178,7 @@ pub fn novel_cast_reconcile_card(
     if !sg.is_empty() {
         notes.push(sg.join("；"));
     }
+    canon_edge_endpoints(&mut cast);
     let _ = save(style_root, &a, &cast);
     (true, notes.join("；"))
 }
@@ -406,6 +408,7 @@ pub fn novel_cast_update(
                 };
             }
         }
+        canon_edge_endpoints(&mut merged);
         let _ = save(style_root, &a, &merged);
         if let Some(pt) = port {
             // 年龄推进之后补一道复核：卡/蓝图/原书定位句里逐字明写的精确年龄把推断值升明写。
@@ -517,4 +520,57 @@ pub fn novel_cast_update(
         );
     }
     (true, say)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // QCK-282 T5：存量书「人物表检查」路径落盘后端点已归一、未知端点一条不删。
+    #[test]
+    fn 人物表检查落盘后端点已归一且未知端点保留() {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let novel_root =
+            std::env::temp_dir().join(format!("qck282-clean-{}-{nanos}", std::process::id()));
+        let book = novel_root.join("测试书甲");
+        std::fs::create_dir_all(&book).unwrap();
+        let style_root = novel_root.join("库");
+        std::fs::create_dir_all(&style_root).unwrap();
+        std::fs::write(
+            book.join("测试书甲.txt"),
+            "人物甲与人物丙的事件A；人物乙拾起物件A。",
+        )
+        .unwrap();
+        let anchor = book.join("测试书甲.txt");
+        let cast = json!({"people": [
+                {"name": "人物甲", "aliases": ["昵称甲"], "n": 5, "sex": "男", "kind": "身份甲", "age": ""},
+                {"name": "人物丙", "aliases": [], "n": 2, "sex": "女", "kind": "身份丙", "age": ""}
+            ],
+            "edges": [
+                {"a": "昵称甲", "b": "人物丙", "rel": "关系A", "n": 1, "cues": ["依据句一"], "ar": "", "br": "", "aa": [], "layer": 1},
+                {"a": "未知丁", "b": "人物丙", "rel": "关系B", "n": 1, "cues": ["依据句二"], "ar": "", "br": "", "aa": [], "layer": 1}
+            ],
+            "scan": {"offset": 1, "blocks": 1, "chars": 1, "done": true, "schema": SCHEMA}});
+        save(&style_root, &anchor, &cast).unwrap();
+        // port=1 连不上本地模型：并组/审计各步走失败路径，机械归一守卫仍要在落盘前生效。
+        let (ok, say) = novel_cast_cleanup(&novel_root, &style_root, "测试书甲", 1, "模型");
+        let _ = (ok, say);
+        let disk = load(&style_root, &anchor).expect("检查后表还在");
+        let es = arr(&disk, "edges");
+        assert_eq!(es.len(), 2, "一条边不删：{es:?}");
+        let hit = es
+            .iter()
+            .find(|e| s(e, "rel") == "关系A")
+            .expect("关系A 边保留");
+        assert_eq!(s(hit, "a"), "人物甲", "别称端点落盘前应归一成标准名");
+        let dang = es
+            .iter()
+            .find(|e| s(e, "rel") == "关系B")
+            .expect("未知端点边保留");
+        assert_eq!(s(dang, "a"), "未知丁", "未知端点原样保留");
+        std::fs::remove_dir_all(&novel_root).ok();
+    }
 }
