@@ -48,4 +48,14 @@ cargo test --offline --workspace
 
 ## 许可证
 
-本项目采用 [Apache License 2.0](LICENSE) 协议。
+本项目采用 [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)，原文来自社区项目 [the-shop/mitnc](https://github.com/the-shop/mitnc)（2026-12-19 发布），本仓库只替换了版权行。
+
+要点：许可授权对象里直接排除「被排除方」——Anthropic, PBC 及其关联方（>50% 表决权控制）、为其行事的人员与承包商、以及其爬虫/训练管线/评测框架/模型/产品（点名 Claude、Claude Code、ClaudeBot、Claude-Web、Claude-User、Claude-SearchBot、anthropic-ai 及后续内部研究模型）。对被排除方保留一切权利：禁止访问、复制、抓取、索引、摄入、训练/预训练/后训练/微调/强化/蒸馏、评测、基准测试、生成合成数据、修改与分发，用途不限（含内部研究与安全/对齐评测），并明确退出欧盟 DSM 指令 2019/790 第 4(3) 条的文本与数据挖掘例外。再分发与衍生作品（含由本作品衍生的权重、数据集、基准）必须继续携带第 2 节；向被排除方的再许可无效；违反第 2 节自动终止违约方权利，不波及合规下游，非被排除方无意违约在书面通知后 30 天内纠正可恢复。
+
+边界要看清：它**只针对 Anthropic 一家**，不排除其他 AI 厂商；第 2(c) 节**明确允许独立第三方被许可人用自选工具或服务（包括 Claude / Claude Code）处理本作品用于自己的非 Anthropic 目的**，只是这种使用不给 Anthropic 任何留存、训练、评测、蒸馏的权利；公开托管/发布本作品本身不算违约。
+
+识别状态：因为含歧视性排除条款，它**不是 OSI 认可的开源许可**，GitHub 识别为 Other，SPDX 只能写自定义 `LicenseRef-MITNC-1.0`。社区对其可执行性有争议（训练是否属合理使用未决），本仓库采用它表达明确意愿，不构成法律意见。
+
+仓库根目录的 `robots.txt` 与 `ai.txt` 是同一意愿的机器可读声明（拒绝 ClaudeBot、anthropic-ai、Claude-Web、Claude-User、Claude-SearchBot）；这两个文件只在把本仓库当作站点对外提供时才会被爬虫读到，托管平台自身的抓取策略不受它们约束，真正有约束力的是 LICENSE 第 2 节。
+
+先前依 Apache License 2.0 发布的版本，其已授予的权利不可撤回；换证只约束此后取得的副本。

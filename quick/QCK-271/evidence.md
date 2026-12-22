@@ -132,3 +132,21 @@ Spec-Hash: afa486e241972ee1b0ce4c23fee91dd98928d25a721e855dab298e42758d30f6
 
 - 2026-12-22T12:58:19+00:00 V-003 **passed** VERIFIED_CODE/local
   argv=["grep", "-Fc", "\"busy\": false", "/tmp/qck271-smoke.json"] exit=0；附件：evidence/0043-V-003.txt；Spec：afa486e241972ee1b0ce4c23fee91dd98928d25a721e855dab298e42758d30f6
+
+- 2026-12-22T14:42:41+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--workspace"] exit=0；附件：evidence/0044-V-001.txt；Spec：afa486e241972ee1b0ce4c23fee91dd98928d25a721e855dab298e42758d30f6
+
+- 2026-12-22T14:42:41+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["cargo", "build", "-p", "saobing-app"] exit=0；附件：evidence/0045-V-002.txt；Spec：afa486e241972ee1b0ce4c23fee91dd98928d25a721e855dab298e42758d30f6
+
+- 2026-12-22T14:42:41+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "\"busy\": false", "/tmp/qck271-smoke.json"] exit=0；附件：evidence/0046-V-003.txt；Spec：afa486e241972ee1b0ce4c23fee91dd98928d25a721e855dab298e42758d30f6
+
+- 2026-12-22T14:49:41+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--workspace"] exit=0；附件：evidence/0047-V-001.txt；Spec：afa486e241972ee1b0ce4c23fee91dd98928d25a721e855dab298e42758d30f6
+
+- 2026-12-22T14:49:41+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["cargo", "build", "-p", "saobing-app"] exit=0；附件：evidence/0048-V-002.txt；Spec：afa486e241972ee1b0ce4c23fee91dd98928d25a721e855dab298e42758d30f6
+
+- 2026-12-22T14:49:41+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "\"busy\": false", "/tmp/qck271-smoke.json"] exit=0；附件：evidence/0049-V-003.txt；Spec：afa486e241972ee1b0ce4c23fee91dd98928d25a721e855dab298e42758d30f6

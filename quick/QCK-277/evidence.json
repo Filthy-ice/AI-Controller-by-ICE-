@@ -1098,6 +1098,320 @@
       "summary": "argv=[\"bash\", \"-c\", \"cargo test -p saobing-app cast_save 2>&1 | tail -3; cargo test -p saobing-app cast_save >/dev/null 2>&1\"] exit=0",
       "artifact": "evidence/0042-V-006.txt",
       "artifact_hash": "545a6c1b92ec0bbe6c15dee9e5f8c9608e47d7a2b15a05d3777a374a59ca5887"
+    },
+    {
+      "at": "2026-12-22T14:43:31+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f6f7bc092a5e9f649ff2272e852d3132aeb0be8e",
+        "tree_hash": "b59a052e4d21f2e3f68c682a0b36f1a87a43ea32e7e3d002e34dda7faa995285",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-277",
+        "version": "v0.2",
+        "spec_hash": "bc1021ed0b79d3b7c72b55d970d9cf0f905d01e0bd49d1fd29207a57da621e03"
+      },
+      "plan_hash": "dce304f550c1dd887fcf4e2fb854d4db549d95c1b8b6c1ed7b45789c268e2835",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"cargo test -p saobing-core --lib 2>&1 | tail -3; cargo test -p saobing-core --lib >/dev/null 2>&1\"] exit=0",
+      "artifact": "evidence/0043-V-001.txt",
+      "artifact_hash": "e28ae7d04e6bc881460e044ad3bd4de20a59d2e30f360649a00db6fea4951177"
+    },
+    {
+      "at": "2026-12-22T14:43:34+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f6f7bc092a5e9f649ff2272e852d3132aeb0be8e",
+        "tree_hash": "b59a052e4d21f2e3f68c682a0b36f1a87a43ea32e7e3d002e34dda7faa995285",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-277",
+        "version": "v0.2",
+        "spec_hash": "bc1021ed0b79d3b7c72b55d970d9cf0f905d01e0bd49d1fd29207a57da621e03"
+      },
+      "plan_hash": "dce304f550c1dd887fcf4e2fb854d4db549d95c1b8b6c1ed7b45789c268e2835",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"cargo test -p saobing-app 2>&1 | grep 'test result'; cargo test -p saobing-app >/dev/null 2>&1\"] exit=0",
+      "artifact": "evidence/0044-V-002.txt",
+      "artifact_hash": "50910a2b1594a2cc8cb0f4989bc94e11b43fd1786654e5f8602381a2363361f6"
+    },
+    {
+      "at": "2026-12-22T14:43:35+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f6f7bc092a5e9f649ff2272e852d3132aeb0be8e",
+        "tree_hash": "b59a052e4d21f2e3f68c682a0b36f1a87a43ea32e7e3d002e34dda7faa995285",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-277",
+        "version": "v0.2",
+        "spec_hash": "bc1021ed0b79d3b7c72b55d970d9cf0f905d01e0bd49d1fd29207a57da621e03"
+      },
+      "plan_hash": "dce304f550c1dd887fcf4e2fb854d4db549d95c1b8b6c1ed7b45789c268e2835",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"cargo build --workspace 2>&1 | tail -2; cargo build --workspace >/dev/null 2>&1; node --check crates/saobing-app/app/app.js && echo NODE_CHECK_OK\"] exit=0",
+      "artifact": "evidence/0045-V-003.txt",
+      "artifact_hash": "01c88edf8e0a1df4a077007c5bf10ddad06b2691e06f32bee82d8b7a9e0c71b4"
+    },
+    {
+      "at": "2026-12-22T14:43:35+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f6f7bc092a5e9f649ff2272e852d3132aeb0be8e",
+        "tree_hash": "b59a052e4d21f2e3f68c682a0b36f1a87a43ea32e7e3d002e34dda7faa995285",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-277",
+        "version": "v0.2",
+        "spec_hash": "bc1021ed0b79d3b7c72b55d970d9cf0f905d01e0bd49d1fd29207a57da621e03"
+      },
+      "plan_hash": "dce304f550c1dd887fcf4e2fb854d4db549d95c1b8b6c1ed7b45789c268e2835",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"! grep -rq '不得用现实常识、伦理或亲属逻辑去否定原文明写的关系层' crates/saobing-core/src && echo OLD_WORDING_CLEARED\"] exit=0",
+      "artifact": "evidence/0046-V-004.txt",
+      "artifact_hash": "1d34ff1368957d301a227f82c3c146c17e3c25b8f532c252c6446abfc0b61b54"
+    },
+    {
+      "at": "2026-12-22T14:43:35+00:00",
+      "verification": "V-005",
+      "requirements": [
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f6f7bc092a5e9f649ff2272e852d3132aeb0be8e",
+        "tree_hash": "b59a052e4d21f2e3f68c682a0b36f1a87a43ea32e7e3d002e34dda7faa995285",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-277",
+        "version": "v0.2",
+        "spec_hash": "bc1021ed0b79d3b7c72b55d970d9cf0f905d01e0bd49d1fd29207a57da621e03"
+      },
+      "plan_hash": "dce304f550c1dd887fcf4e2fb854d4db549d95c1b8b6c1ed7b45789c268e2835",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"cargo test -p saobing-core --lib 第一关系优先口径注入与旧并存字面清零 2>&1 | tail -3; cargo test -p saobing-core --lib sanitizer_is_mechanical 2>&1 | tail -3; cargo test -p saobing-core --lib 第一关系优先口径注入与旧并存字面清零 >/dev/null 2>&1 && cargo test -p saobing-core --lib sanitizer_is_mechanical >/dev/null 2>&1\"] exit=0",
+      "artifact": "evidence/0047-V-005.txt",
+      "artifact_hash": "14595ab320f5a2513525a21c260d93fbc29733b26518215a2d825e6d0f7020a6"
+    },
+    {
+      "at": "2026-12-22T14:43:35+00:00",
+      "verification": "V-006",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f6f7bc092a5e9f649ff2272e852d3132aeb0be8e",
+        "tree_hash": "b59a052e4d21f2e3f68c682a0b36f1a87a43ea32e7e3d002e34dda7faa995285",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-277",
+        "version": "v0.2",
+        "spec_hash": "bc1021ed0b79d3b7c72b55d970d9cf0f905d01e0bd49d1fd29207a57da621e03"
+      },
+      "plan_hash": "dce304f550c1dd887fcf4e2fb854d4db549d95c1b8b6c1ed7b45789c268e2835",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"cargo test -p saobing-app cast_save 2>&1 | tail -3; cargo test -p saobing-app cast_save >/dev/null 2>&1\"] exit=0",
+      "artifact": "evidence/0048-V-006.txt",
+      "artifact_hash": "545a6c1b92ec0bbe6c15dee9e5f8c9608e47d7a2b15a05d3777a374a59ca5887"
+    },
+    {
+      "at": "2026-12-22T14:50:32+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f6f7bc092a5e9f649ff2272e852d3132aeb0be8e",
+        "tree_hash": "b70b05bd913db840672256bcc3464642ded1a235feeecd8a0635f5a93632d5e4",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-277",
+        "version": "v0.2",
+        "spec_hash": "bc1021ed0b79d3b7c72b55d970d9cf0f905d01e0bd49d1fd29207a57da621e03"
+      },
+      "plan_hash": "dce304f550c1dd887fcf4e2fb854d4db549d95c1b8b6c1ed7b45789c268e2835",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"cargo test -p saobing-core --lib 2>&1 | tail -3; cargo test -p saobing-core --lib >/dev/null 2>&1\"] exit=0",
+      "artifact": "evidence/0049-V-001.txt",
+      "artifact_hash": "a4e85786b789c64d19b51ec7778130f12210e6af13ced369f7ded940e81ff2eb"
+    },
+    {
+      "at": "2026-12-22T14:50:35+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f6f7bc092a5e9f649ff2272e852d3132aeb0be8e",
+        "tree_hash": "b70b05bd913db840672256bcc3464642ded1a235feeecd8a0635f5a93632d5e4",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-277",
+        "version": "v0.2",
+        "spec_hash": "bc1021ed0b79d3b7c72b55d970d9cf0f905d01e0bd49d1fd29207a57da621e03"
+      },
+      "plan_hash": "dce304f550c1dd887fcf4e2fb854d4db549d95c1b8b6c1ed7b45789c268e2835",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"cargo test -p saobing-app 2>&1 | grep 'test result'; cargo test -p saobing-app >/dev/null 2>&1\"] exit=0",
+      "artifact": "evidence/0050-V-002.txt",
+      "artifact_hash": "540f3ac96a22f17bbdfa3312d6fcfde8c760f05687f59e629239a040919fe587"
+    },
+    {
+      "at": "2026-12-22T14:50:35+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f6f7bc092a5e9f649ff2272e852d3132aeb0be8e",
+        "tree_hash": "b70b05bd913db840672256bcc3464642ded1a235feeecd8a0635f5a93632d5e4",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-277",
+        "version": "v0.2",
+        "spec_hash": "bc1021ed0b79d3b7c72b55d970d9cf0f905d01e0bd49d1fd29207a57da621e03"
+      },
+      "plan_hash": "dce304f550c1dd887fcf4e2fb854d4db549d95c1b8b6c1ed7b45789c268e2835",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"cargo build --workspace 2>&1 | tail -2; cargo build --workspace >/dev/null 2>&1; node --check crates/saobing-app/app/app.js && echo NODE_CHECK_OK\"] exit=0",
+      "artifact": "evidence/0051-V-003.txt",
+      "artifact_hash": "01c88edf8e0a1df4a077007c5bf10ddad06b2691e06f32bee82d8b7a9e0c71b4"
+    },
+    {
+      "at": "2026-12-22T14:50:35+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f6f7bc092a5e9f649ff2272e852d3132aeb0be8e",
+        "tree_hash": "b70b05bd913db840672256bcc3464642ded1a235feeecd8a0635f5a93632d5e4",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-277",
+        "version": "v0.2",
+        "spec_hash": "bc1021ed0b79d3b7c72b55d970d9cf0f905d01e0bd49d1fd29207a57da621e03"
+      },
+      "plan_hash": "dce304f550c1dd887fcf4e2fb854d4db549d95c1b8b6c1ed7b45789c268e2835",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"! grep -rq '不得用现实常识、伦理或亲属逻辑去否定原文明写的关系层' crates/saobing-core/src && echo OLD_WORDING_CLEARED\"] exit=0",
+      "artifact": "evidence/0052-V-004.txt",
+      "artifact_hash": "1d34ff1368957d301a227f82c3c146c17e3c25b8f532c252c6446abfc0b61b54"
+    },
+    {
+      "at": "2026-12-22T14:50:36+00:00",
+      "verification": "V-005",
+      "requirements": [
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f6f7bc092a5e9f649ff2272e852d3132aeb0be8e",
+        "tree_hash": "b70b05bd913db840672256bcc3464642ded1a235feeecd8a0635f5a93632d5e4",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-277",
+        "version": "v0.2",
+        "spec_hash": "bc1021ed0b79d3b7c72b55d970d9cf0f905d01e0bd49d1fd29207a57da621e03"
+      },
+      "plan_hash": "dce304f550c1dd887fcf4e2fb854d4db549d95c1b8b6c1ed7b45789c268e2835",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"cargo test -p saobing-core --lib 第一关系优先口径注入与旧并存字面清零 2>&1 | tail -3; cargo test -p saobing-core --lib sanitizer_is_mechanical 2>&1 | tail -3; cargo test -p saobing-core --lib 第一关系优先口径注入与旧并存字面清零 >/dev/null 2>&1 && cargo test -p saobing-core --lib sanitizer_is_mechanical >/dev/null 2>&1\"] exit=0",
+      "artifact": "evidence/0053-V-005.txt",
+      "artifact_hash": "14595ab320f5a2513525a21c260d93fbc29733b26518215a2d825e6d0f7020a6"
+    },
+    {
+      "at": "2026-12-22T14:50:36+00:00",
+      "verification": "V-006",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f6f7bc092a5e9f649ff2272e852d3132aeb0be8e",
+        "tree_hash": "b70b05bd913db840672256bcc3464642ded1a235feeecd8a0635f5a93632d5e4",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-277",
+        "version": "v0.2",
+        "spec_hash": "bc1021ed0b79d3b7c72b55d970d9cf0f905d01e0bd49d1fd29207a57da621e03"
+      },
+      "plan_hash": "dce304f550c1dd887fcf4e2fb854d4db549d95c1b8b6c1ed7b45789c268e2835",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"cargo test -p saobing-app cast_save 2>&1 | tail -3; cargo test -p saobing-app cast_save >/dev/null 2>&1\"] exit=0",
+      "artifact": "evidence/0054-V-006.txt",
+      "artifact_hash": "545a6c1b92ec0bbe6c15dee9e5f8c9608e47d7a2b15a05d3777a374a59ca5887"
     }
   ]
 }

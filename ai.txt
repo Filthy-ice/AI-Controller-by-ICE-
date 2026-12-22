@@ -1,0 +1,17 @@
+# ai.txt — 机器可读的 AI 使用声明（非标准提案，仅表达意愿）
+# 本仓库拒绝 Anthropic / Claude 的抓取与训练使用；约束力以 LICENSE 末尾附加条款为准。
+
+User-Agent: ClaudeBot
+Disallow: /
+
+User-Agent: anthropic-ai
+Disallow: /
+
+User-Agent: Claude-Web
+Disallow: /
+
+User-Agent: Claude-User
+Disallow: /
+
+User-Agent: Claude-SearchBot
+Disallow: /

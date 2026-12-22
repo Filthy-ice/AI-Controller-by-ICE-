@@ -478,6 +478,142 @@
       "at": "2026-12-22T13:06:23+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-22T14:43:38+00:00",
+      "action": "replan",
+      "detail": "许可改为 MIT＋附加禁用条款并新增 robots.txt/ai.txt，tree_hash 变化，重跑证据；业务行为契约不变"
+    },
+    {
+      "at": "2026-12-22T14:43:41+00:00",
+      "action": "seal-plan",
+      "detail": "c09da1c243a7e76b67376efc9fe6a05b8160d818dd0d36e31a83262cb4ba5dbc"
+    },
+    {
+      "at": "2026-12-22T14:43:41+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-22T14:43:41+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T14:43:41+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T14:43:42+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T14:43:42+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T14:43:42+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T14:43:45+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T14:43:48+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-22T14:50:39+00:00",
+      "action": "replan",
+      "detail": "许可换用社区 MITNC-1.0 原文（MIT + NO CLAUDE），tree_hash 变化，重跑证据；业务行为契约不变"
+    },
+    {
+      "at": "2026-12-22T14:50:42+00:00",
+      "action": "seal-plan",
+      "detail": "c09da1c243a7e76b67376efc9fe6a05b8160d818dd0d36e31a83262cb4ba5dbc"
+    },
+    {
+      "at": "2026-12-22T14:50:42+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-22T14:50:42+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T14:50:42+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T14:50:43+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T14:50:43+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T14:50:43+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T14:50:46+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T14:50:49+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {
