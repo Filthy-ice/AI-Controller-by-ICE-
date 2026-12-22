@@ -790,6 +790,142 @@
       "at": "2026-12-22T15:28:11+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-22T16:48:35+00:00",
+      "action": "replan",
+      "detail": "QCK-285/286 源码变动统一重录"
+    },
+    {
+      "at": "2026-12-22T16:48:38+00:00",
+      "action": "seal-plan",
+      "detail": "dce304f550c1dd887fcf4e2fb854d4db549d95c1b8b6c1ed7b45789c268e2835"
+    },
+    {
+      "at": "2026-12-22T16:48:38+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-22T16:48:39+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:48:42+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:48:43+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:48:43+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:48:43+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:48:43+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:48:46+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-22T16:54:38+00:00",
+      "action": "replan",
+      "detail": "QCK-285/286 源码变动统一重录"
+    },
+    {
+      "at": "2026-12-22T16:54:41+00:00",
+      "action": "seal-plan",
+      "detail": "dce304f550c1dd887fcf4e2fb854d4db549d95c1b8b6c1ed7b45789c268e2835"
+    },
+    {
+      "at": "2026-12-22T16:54:41+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-22T16:54:42+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:54:44+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:54:45+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:54:45+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:54:45+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:54:45+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:54:48+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

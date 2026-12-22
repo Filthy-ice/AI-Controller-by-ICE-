@@ -582,6 +582,7 @@ pub fn _audit_prompt(items: &[Value], text: &str, kin: Option<&[(String, usize)]
     out.push_str(
         "先看这一条是「要写出来的事」还是「约束」：\n\
 · 前面标了【约束】的条目一律按约束判：只核正文有没有违反，正文没写到相关情节不算没写，判「没违反」。\n\
+· 与本章无关的【约束】条目（说的是后面章节才该展开的情节或别处才用到的规定）一律判「没违反」，不得因后续章节才该发生的事没在本章出现而判违反。\n\
 · 标了【约束·旧章历史】的条目是前面章节已经发生的时间线/物品记录，不是本章要重写的场景、也不是要求本章沿用旧章的时间地点：本章推进到新的时间、地点、场景一律不算违反；只有本章把时间倒回更早、把已经发生过的旧事重复写一遍、物品/事实凭空恢复或与旧事实矛盾才判「违反了」。不要因为条目里写的是旧章而本章是新章就判违反，也不要要求正文重写或照搬旧章场景；\
 ",
     );
@@ -893,38 +894,17 @@ pub fn _novel_req_audit_batch(items: &[Value], text: &str) -> (Vec<Value>, f64) 
 // ---------------------------------------------------------------- 写前核对 / 写后复核
 
 /// 旧版 `novel_plan_common_sense`：写前常识核对 → (有无毛病, 一句为什么)。
-pub fn novel_plan_common_sense(plan_text: &str, state_text: &str) -> (bool, String) {
+pub fn novel_plan_common_sense(
+    plan_text: &str,
+    state_text: &str,
+    req_text: &str,
+) -> (bool, String) {
     let null = Value::Null;
 
     if plan_text.trim().is_empty() || cur_port() == 0 {
         return (false, String::new());
     }
-    let st = if state_text.is_empty() {
-        "（没有）"
-    } else {
-        state_text
-    };
-    let mut q = String::new();
-    q.push_str(
-        "下面是这一章的计划/任务单和人物当前状态卡。只核**现实常识**，\
-不核文笔、不核书内一致性（那两样另有专门的核对）。\n\
-计划里写的事件，按现实世界的常识做得到吗？常见的几类毛病：\n\
-- 时间词被自行升级或降级（把「同一天」当成「同一胎／同一时刻」，\
-把「随后」拖成几个月，把一次当成反复多次）；\n\
-- 身体的条件不允许（年龄、生产方式、伤、孕周、体力撑不住）；\n\
-- 数量对不上（一个人变成两个人、两个变成三个）；\n\
-- 需要器械／场所／手续的事被当成随手就能做；\n\
-- 人物做了以他的身份、处境、知识做不出的事。\n\
-拿不准就按「成立」处理，不要为了凑数硬挑一条。\n\
-只输出 JSON：{\"bad\":true/false,\"why\":\"一句话说清计划里哪句在现实里站不住、\
-按常识应该怎么写\",\"quote\":\"计划里那句原文\"}；没有毛病就 bad=false，\
-why/quote 留空。**第一个字符就得是 {**，不要写分析过程、也不要在 JSON 后面补充说明。\n\n\
-【人物状态卡】\n",
-    );
-    q.push_str(st);
-    q.push_str("\n\n【这一章计划/任务单】\n");
-    q.push_str(plan_text);
-    q.push('\n');
+    let q = plan_common_sense_prompt(plan_text, state_text, req_text);
     let Ok(r) = chat_auto(&q, SYS_PROMPT, 2048, 0.1) else {
         return (false, String::new());
     };
@@ -954,8 +934,45 @@ why/quote 留空。**第一个字符就得是 {**，不要写分析过程、也�
     }
 }
 
+/// QCK-285：写前常识核对提示词（纯函数，便于离线断言要求注入与空要求不变）。
+pub fn plan_common_sense_prompt(plan_text: &str, state_text: &str, req_text: &str) -> String {
+    let st = if state_text.is_empty() {
+        "（没有）"
+    } else {
+        state_text
+    };
+    let mut q = String::new();
+    q.push_str(
+        "下面是这一章的计划/任务单和人物当前状态卡。只核**现实常识**，\
+不核文笔、不核书内一致性（那两样另有专门的核对）。\n\
+计划里写的事件，按现实世界的常识做得到吗？常见的几类毛病：\n\
+- 时间词被自行升级或降级（把「同一天」当成「同一胎／同一时刻」，\
+把「随后」拖成几个月，把一次当成反复多次）；\n\
+- 身体的条件不允许（年龄、生产方式、伤、孕周、体力撑不住）；\n\
+- 数量对不上（一个人变成两个人、两个变成三个）；\n\
+- 需要器械／场所／手续的事被当成随手就能做；\n\
+- 人物做了以他的身份、处境、知识做不出的事。\n\
+拿不准就按「成立」处理，不要为了凑数硬挑一条。\n\
+只输出 JSON：{\"bad\":true/false,\"why\":\"一句话说清计划里哪句在现实里站不住、\
+按常识应该怎么写\",\"quote\":\"计划里那句原文\"}；没有毛病就 bad=false，\
+why/quote 留空。**第一个字符就得是 {**，不要写分析过程、也不要在 JSON 后面补充说明。\n\n\
+【人物状态卡】\n",
+    );
+    q.push_str(st);
+    q.push_str("\n\n【这一章计划/任务单】\n");
+    q.push_str(plan_text);
+    if !req_text.trim().is_empty() {
+        q.push_str(
+            "\n\n【本书写作要求（作者硬性规定；只用来判断这一章的计划是否与它冲突，\
+与本章无关的要求不用管；计划直接抵触这些要求的按毛病报，why 里说清抵触的是哪条要求）】\n",
+        );
+        q.push_str(req_text.trim());
+    }
+    q
+}
+
 /// QCK-239：写前计划核对提示词（纯函数，便于离线断言规则片段）。
-pub fn plan_fact_check_prompt(plan_text: &str, state_text: &str) -> String {
+pub fn plan_fact_check_prompt(plan_text: &str, state_text: &str, req_text: &str) -> String {
     let mut q = String::new();
     q.push_str(
         "下面是这一章的计划/任务单和人物当前状态卡。只核对**事实一致性**：\n\
@@ -978,18 +995,25 @@ pub fn plan_fact_check_prompt(plan_text: &str, state_text: &str) -> String {
     q.push_str(state_text);
     q.push_str("\n\n【这一章计划/任务单】\n");
     q.push_str(plan_text);
+    if !req_text.trim().is_empty() {
+        q.push_str(
+            "\n\n【本书写作要求（作者硬性规定；只用来判断这一章的计划是否与它冲突，\
+与本章无关的要求不用管；计划直接抵触这些要求的按冲突报，why 里说清抵触的是哪条要求）】\n",
+        );
+        q.push_str(req_text.trim());
+    }
     q.push('\n');
     q
 }
 
 /// 旧版 `novel_plan_fact_check`：写前事实核对（计划跟状态卡对不对得上）→ (有无冲突, 一句为什么)。
-pub fn novel_plan_fact_check(plan_text: &str, state_text: &str) -> (bool, String) {
+pub fn novel_plan_fact_check(plan_text: &str, state_text: &str, req_text: &str) -> (bool, String) {
     let null = Value::Null;
 
     if plan_text.trim().is_empty() || state_text.trim().is_empty() || cur_port() == 0 {
         return (false, String::new());
     }
-    let q = plan_fact_check_prompt(plan_text, state_text);
+    let q = plan_fact_check_prompt(plan_text, state_text, req_text);
     let Ok(r) = chat_auto(&q, SYS_PROMPT, 1024, 0.1) else {
         return (false, String::new());
     };
@@ -1721,9 +1745,49 @@ mod continuity_rules_tests {
 
     #[test]
     fn 写前计划核对提示词含统一口径() {
-        let p = plan_fact_check_prompt("第4章计划：剧情要点A", "## 人物甲\n- 身份：甲职\n");
+        let p = plan_fact_check_prompt("第4章计划：剧情要点A", "## 人物甲\n- 身份：甲职\n", "");
         assert!(p.contains(CONTINUITY_RULES));
         assert!(p.contains("只有计划与状态卡的最新明确记录"));
         assert!(p.contains("只有状态卡明确标成不可逆/不可变的事实"));
+    }
+}
+
+#[cfg(test)]
+mod book_req_tests {
+    use super::*;
+
+    #[test]
+    fn book_requirements_precheck_prompts_carry_requirements() {
+        let req = "人物甲的称呼全程只用甲名";
+        let pf = plan_fact_check_prompt("第7章 计划：事件A", "## 人物甲\n- 身份：甲职\n", req);
+        assert!(pf.contains("【本书写作要求"));
+        assert!(pf.contains(req));
+        assert!(pf.contains("与本章无关的要求不用管"));
+        let pf0 = plan_fact_check_prompt("第7章 计划：事件A", "## 人物甲\n- 身份：甲职\n", "");
+        assert!(!pf0.contains("【本书写作要求"), "空要求不注入");
+        let cs = plan_common_sense_prompt("第7章 计划：事件A", "## 人物甲\n- 身份：甲职\n", req);
+        assert!(cs.contains("【本书写作要求"));
+        assert!(cs.contains(req));
+        assert!(cs.contains("与本章无关的要求不用管"));
+        let cs0 = plan_common_sense_prompt("第7章 计划：事件A", "## 人物甲\n- 身份：甲职\n", "");
+        assert!(!cs0.contains("【本书写作要求"), "空要求不注入");
+    }
+
+    #[test]
+    fn book_requirements_audit_prompt_has_skip_rule() {
+        let items = vec![json!({"text": "人物甲之后不得黑化", "terms": [], "约束": true})];
+        let p = _audit_prompt(&items, "人物甲把茶喝了，说改天再来。", None);
+        assert!(
+            p.contains("（1）【约束】人物甲之后不得黑化"),
+            "约束标记照旧渲染"
+        );
+        assert!(
+            p.contains("与本章无关的【约束】条目"),
+            "缺只判违反的跳过规则句"
+        );
+        assert!(
+            p.contains("不得因后续章节才该发生的事没在本章出现而判违反"),
+            "缺不得按后续章节判违反的规则句"
+        );
     }
 }

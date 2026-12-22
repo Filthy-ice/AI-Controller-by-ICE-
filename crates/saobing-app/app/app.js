@@ -630,15 +630,26 @@ function confirmDeleteBox(title, msg) {
   ], { width: 560, height: 300, footerCheck: { id: 'dlg_hard', label: '彻底删除（不进回收站，删除后无法还原）' } });
 }
 
-function formBox(title, fields) {
-  const singleText = fields.length === 1 && fields[0].type === 'textarea';
+function formBox(title, fields, boxOpts = {}) {
+  const visFields = fields.filter((f) => {
+    if (!f.dep) return true;
+    const dep = fields.find((x) => x.key === f.dep);
+    return !!(dep && dep.value);
+  });
+  const singleText = visFields.length === 1 && visFields[0].type === 'textarea';
   const html = fields
     .map((f) => {
       const id = 'mf_' + f.key;
+      const attr =
+        (f.tip ? ` title="${esc(f.tip)}"` : '') +
+        (f.dep ? ` data-dep="${esc(f.dep)}"` : '') +
+        (visFields.includes(f) ? '' : ' hidden');
       if (f.type === 'textarea')
-        return `<label class="mf${singleText ? ' fill-edit' : ''}"><span>${esc(f.label)}</span><textarea id="${id}" rows="${f.rows || 4}" placeholder="${esc(f.placeholder || '')}">${esc(f.value || '')}</textarea></label>`;
+        return `<label class="mf${singleText ? ' fill-edit' : ''}"${attr}><span>${esc(f.label)}</span><textarea id="${id}" rows="${f.rows || 4}" placeholder="${esc(f.placeholder || '')}">${esc(f.value || '')}</textarea></label>`;
+      if (f.type === 'switch')
+        return `<label class="mf switch"${attr}><span>${esc(f.label)}</span><span class="sw"><input type="checkbox" id="${id}" ${f.value ? 'checked' : ''}><span class="sw-track"></span></span></label>`;
       if (f.type === 'check')
-        return `<label class="mf check"><input type="checkbox" id="${id}" ${f.value ? 'checked' : ''}><span>${esc(f.label)}</span></label>`;
+        return `<label class="mf check"${attr}><input type="checkbox" id="${id}" ${f.value ? 'checked' : ''}><span>${esc(f.label)}</span></label>`;
       if (f.type === 'select') {
         const opts = (f.options || [])
           .map((o) => {
@@ -647,20 +658,20 @@ function formBox(title, fields) {
             return `<option value="${esc(v)}" ${String(v) === String(f.value ?? '') ? 'selected' : ''}>${esc(l)}</option>`;
           })
           .join('');
-        return `<label class="mf"><span>${esc(f.label)}</span><select id="${id}">${opts}</select></label>`;
+        return `<label class="mf"${attr}><span>${esc(f.label)}</span><select id="${id}">${opts}</select></label>`;
       }
-      return `<label class="mf"><span>${esc(f.label)}</span><input id="${id}" type="${f.type || 'text'}" value="${esc(f.value || '')}" placeholder="${esc(f.placeholder || '')}"></label>`;
+      return `<label class="mf"${attr}><span>${esc(f.label)}</span><input id="${id}" type="${f.type || 'text'}" value="${esc(f.value || '')}" placeholder="${esc(f.placeholder || '')}"></label>`;
     })
     .join('');
-  const hasTextarea = fields.some((f) => f.type === 'textarea');
-  const rows = singleText ? Math.max(6, Number(fields[0].rows || 16)) : 0;
+  const hasTextarea = visFields.some((f) => f.type === 'textarea');
+  const rows = singleText ? Math.max(6, Number(visFields[0].rows || 16)) : 0;
   const height = singleText
     ? Math.max(360, Math.min(800, 240 + rows * 22))
-    : Math.min(760, 260 + fields.length * 64 + (hasTextarea ? 140 : 0));
+    : Math.min(760, 260 + visFields.length * 64 + (hasTextarea ? 140 : 0));
   return modal(title, html, [
     { label: '取消', value: null, cls: 'btn-ghost' },
     { label: '确定', cls: 'btn-primary', collectKind: 'mf' },
-  ], { width: 760, height });
+  ], { width: 760, height, script: boxOpts.script || '' });
 }
 
 function renderNav() {
@@ -1863,7 +1874,7 @@ function openBookCtxMenu(x, y, book) {
   const items = [
     { act: 'enter', icon: 'open', label: '进入这本书' },
     { sep: true },
-    { act: 'requirements_view', icon: 'view', label: '编辑必须遵守的要求…' },
+    { act: 'requirements_view', icon: 'view', label: '编辑本书写作要求…' },
     { act: 'style_view', icon: 'view', label: '查看/编辑文笔和文风…' },
     { act: 'style_gen', icon: 'styleprofile', label: '总结/重新总结文笔和文风…' },
     { sep: true },
@@ -1940,9 +1951,9 @@ async function editBookRequirements(book) {
   const nm = book || activeBook();
   if (!nm) return toast('先选中一本书', false);
   const r = await call('novel_sync', { op: 'requirements_read', name: nm });
-  if (!r || !r.ok) return toast((r && r.msg) || '读不到必须遵守的要求', false);
-  const f = await formBox(`必须遵守的要求 ·《${nm}》`, [
-    { key: 'text', label: '这些是作者硬性要求：人物之后的性格走向、禁止出现的人物/关系/情节、必须遵守的设定等；保存后蓝图、章节计划、写章、改章、验收都会作为必须遵守的硬约束注入；留空＝清除', type: 'textarea', rows: 12, value: r.msg || '' },
+  if (!r || !r.ok) return toast((r && r.msg) || '读不到本书写作要求', false);
+  const f = await formBox(`本书写作要求 ·《${nm}》`, [
+    { key: 'text', label: '本书写作要求是作者硬性规定：人物之后的性格走向、禁止出现的人物/关系/情节、必须遵守的设定等；保存后蓝图、章节计划、写章、改章、验收都会作为必须遵守的硬约束注入；留空＝清除', type: 'textarea', rows: 12, value: r.msg || '' },
   ]);
   if (!f) return;
   const w = await call('novel_sync', { op: 'requirements_write', name: nm, text: f.text || '' });
@@ -3087,7 +3098,7 @@ async function onNvNewImport(act) {
       { key: 'name', label: '书名' },
       { key: 'genre', label: '类型', placeholder: '都市 / 玄幻 / 家长里短…' },
       { key: 'plan_total', label: '计划总章数（打算多少章完结，留空＝模型按类型定；超过 300 章按大书分卷分段规划）', type: 'number', value: '' },
-      { key: 'requirements', label: '必须遵守的要求（作者硬性规定：人物之后的性格走向、禁止出现的人物/关系/情节等；蓝图、章节计划、写章、改章全程都会注入，留空＝不额外指定）', type: 'textarea', rows: 4 },
+      { key: 'requirements', label: '本书写作要求（作者硬性规定：人物之后的性格走向、禁止出现的人物/关系/情节等；蓝图、章节计划、写章、改章全程都会注入，留空＝不额外指定）', type: 'textarea', rows: 4 },
       { key: 'idea', label: '点子 / 想要什么故事（随便写；模型会补全成续写蓝图，生成前给你确认；之后按蓝图拆分卷/段交给计划模型，可跳过）', type: 'textarea', rows: 4 },
     ]);
     if (!f || !f.name) return;
@@ -3112,14 +3123,14 @@ async function onNvNewImport(act) {
       { key: 'path', label: '已选文本文件', value: pick.path },
       { key: 'name', label: '书名（留空=取文件名）', value: base },
       { key: 'genre', label: '类型（可选）' },
-      { key: 'idea', label: '续写想法（随便写你的想法和规划，可留空；模型会结合原书补全成续写蓝图，生成前给你确认；之后按蓝图拆分卷/段交给计划模型，可跳过；不勾下面的续写开关时本次不用，但会保存，之后续写仍可用）', type: 'textarea', rows: 4 },
-      { key: 'requirements', label: '必须遵守的要求（作者硬性规定：人物之后的性格走向、禁止出现的人物/关系/情节等；蓝图、章节计划、写章、改章全程都会注入，留空＝不额外指定；不勾下面的续写开关时本次不用，但会保存，之后续写仍可用）', type: 'textarea', rows: 4 },
-      { key: 'memory', label: '导入时让模型逐章读一遍（推荐）', type: 'check', value: true },
-      { key: 'cont', label: '续写开关（勾上＝导入后由模型判断原书是否已完结并规划后续：续写蓝图＋全书计划＋章节计划，判断已完结就不排后续；不勾＝这趟只整理已有章节（记忆卡/人物表/关系表/分镜/时间线/伏笔清单/台账章名），蓝图和计划都不生成；不勾不影响以后续写，导入后随时可点「续写蓝图…」「全书计划…」「细化章节计划…」补上）', type: 'check', value: true },
-      { key: 'allow_same_day', label: '首章计划允许与已写内容同一天（不勾＝衔接已写内容的第一个计划章节必须从次日或更晚开始；勾选＝由模型按剧情决定，可同一天也可更晚）', type: 'check', value: false },
-      { key: 'styleprofile', label: '导入时先提取原文笔和原作者文风并生成优化版，弹窗对照编辑后选用（之后排大纲/写章都按它）', type: 'check', value: true },
-      { key: 'nocache', label: '忽略缓存，重新提取（本次导入不读任何已有缓存：切章/提料/文笔文风全部重新跑，并清掉归属这本书的旧缓存；勾上会把这本书现有人物表挪进历史（可还原），重扫完成前人物表页显示无表）', type: 'check', value: false },
-    ]);
+      { key: 'cont', type: 'switch', label: '续写开关（导入后让模型规划后续）', value: true, tip: '勾上＝导入后由模型判断原书是否已完结并规划后续：续写蓝图＋全书计划＋章节计划，判断已完结就不排后续；不勾＝这趟只整理已有章节（记忆卡/人物表/关系表/分镜/时间线/伏笔清单/台账章名），蓝图和计划都不生成；不勾不影响以后续写，导入后随时可点「续写蓝图…」「全书计划…」「细化章节计划…」补上' },
+      { key: 'idea', label: '续写想法（可留空）', type: 'textarea', rows: 4, dep: 'cont', tip: '随便写你的想法和规划，可留空；模型会结合原书补全成续写蓝图，生成前给你确认；之后按蓝图拆分卷/段交给计划模型，可跳过；关掉上面的续写开关时本次不用，但会保存，之后续写仍可用' },
+      { key: 'requirements', label: '本书写作要求（硬性规定）', type: 'textarea', rows: 4, tip: '作者硬性规定：人物之后的性格走向、禁止出现的人物/关系/情节等；蓝图、章节计划、写章、改章全程都会注入，留空＝不额外指定；关掉上面的续写开关时本次不用，但会保存，之后续写仍可用' },
+      { key: 'memory', label: '导入时逐章重读（推荐）', type: 'check', value: true, dep: 'cont', tip: '导入时让模型逐章读一遍，用于逐章提料与记忆重建；关掉上面的续写开关时这趟只整理已有章节，不生成蓝图与计划' },
+      { key: 'allow_same_day', label: '首章计划允许同一天', type: 'check', value: false, dep: 'cont', tip: '不勾＝衔接已写内容的第一个计划章节必须从次日或更晚开始；勾选＝由模型按剧情决定，可同一天也可更晚' },
+      { key: 'styleprofile', label: '提取文笔文风（推荐）', type: 'check', value: true, dep: 'cont', tip: '导入时先提取原文笔和原作者文风并生成优化版，弹窗对照编辑后选用（之后排大纲/写章都按它）' },
+      { key: 'nocache', label: '忽略缓存，重新提取', type: 'check', value: false, dep: 'cont', tip: '本次导入不读任何已有缓存：切章/提料/文笔文风全部重新跑，并清掉归属这本书的旧缓存；勾上会把这本书现有人物表挪进历史（可还原），重扫完成前人物表页显示无表' },
+    ], { script: 'mf_deps' });
     if (!f || !f.path) return;
     const nm = f.name || f.path.split('/').pop().replace(/\.[^.]+$/, '');
     if (f.nocache) {

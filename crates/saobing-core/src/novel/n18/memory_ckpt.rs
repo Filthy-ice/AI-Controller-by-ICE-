@@ -255,8 +255,11 @@ pub fn _novel_update_memory(
     }
 
     let head = format!(
-        "《{}》刚写完新的一章。\n\n【新写的这一章全文】\n{}\n\n",
-        name, body
+        // QCK-285：四张卡都从这一章正文提取/合并，本书写作要求只作参照，不得据此新增正文里没有的事实。
+        "《{}》刚写完新的一章。\n\n{}\n【新写的这一章全文】\n{}\n\n",
+        name,
+        novel_requirements_ref_block(name),
+        body
     );
     let tail = "\n这一章没有让这张卡发生任何变化时，只输出「（不变）」，不要输出别的。\
 不要重复卡里已有的内容，不要抄正文原文。";
@@ -626,4 +629,146 @@ pub fn _novel_update_memory(
         .collect::<Vec<_>>()
         .join("；");
     (true, format!("{}；用时 {:.0} 秒{}", joined, secs, stale))
+}
+
+#[cfg(test)]
+mod book_req_tests {
+    use super::*;
+    use std::io::{Read, Write};
+    use std::sync::{Arc, Mutex};
+
+    const REQ_TEXT: &str = "人物甲之后不得黑化\n事件A的真相只能由人物乙揭晓";
+
+    /// 记录型假 llama-server：收每个请求原文，回一段不会命中「（不变）」哨兵的正文。
+    fn recording_server(content: &'static str) -> (u16, Arc<Mutex<Vec<String>>>) {
+        let rec: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
+        let payload =
+            json!({"choices": [{"message": {"content": content}, "finish_reason": "stop"}]})
+                .to_string();
+        let resp = format!(
+            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+            payload.len(),
+            payload
+        );
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = l.local_addr().unwrap().port();
+        let sink = rec.clone();
+        std::thread::spawn(move || {
+            for stream in l.incoming() {
+                let Ok(mut s) = stream else { break };
+                let _ = s.set_read_timeout(Some(std::time::Duration::from_secs(5)));
+                let mut buf: Vec<u8> = Vec::new();
+                let mut tmp = [0u8; 8192];
+                loop {
+                    let n = s.read(&mut tmp).unwrap_or(0);
+                    if n == 0 {
+                        break;
+                    }
+                    buf.extend_from_slice(&tmp[..n]);
+                    if let Some(p) = buf.windows(4).position(|w| w == b"\r\n\r\n") {
+                        let head = String::from_utf8_lossy(&buf[..p]).to_ascii_lowercase();
+                        let need: usize = head
+                            .lines()
+                            .find_map(|x| x.strip_prefix("content-length:"))
+                            .and_then(|v| v.trim().parse().ok())
+                            .unwrap_or(0);
+                        if buf.len() >= p + 4 + need {
+                            break;
+                        }
+                    }
+                }
+                sink.lock()
+                    .unwrap()
+                    .push(String::from_utf8_lossy(&buf).to_string());
+                let _ = s.write_all(resp.as_bytes());
+                let _ = s.flush();
+            }
+        });
+        (port, rec)
+    }
+
+    /// 跑一趟章后记忆更新：返回模型实际收到的请求体（多张卡各一趟）。
+    fn memory_run(tag: &str, write_req: bool) -> Vec<String> {
+        let name = "测试书甲";
+        let root = std::env::temp_dir().join(format!(
+            "sb-qck285c-{}-{}-{:?}",
+            tag,
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        let book = root.join("小说").join(name);
+        std::fs::create_dir_all(&book).unwrap();
+        std::fs::write(
+            book.join("第011章 测试章.md"),
+            "第11章 测试章\n人物甲在测试城撞上了事件A，人物乙说了半句话就走了。\n",
+        )
+        .unwrap();
+        if write_req {
+            std::fs::write(book.join(NOVEL_REQUIREMENTS_FILE), REQ_TEXT).unwrap();
+        }
+        let (port, rec) = recording_server("（无）");
+        crate::novel::set_env(crate::novel::Env {
+            home: root.clone(),
+            novel_root: root.join("小说"),
+            style_root: root.join("文笔库"),
+            logs_dir: root.join("日志"),
+            port,
+            model: "假模型".to_string(),
+            ctx: 8192,
+        });
+        let chap = book.join("第011章 测试章.md");
+        for i in 0..5 {
+            let mut prog = |_: &str, _: f64| {};
+            let _ = novel_update_memory(name, &chap, &mut prog);
+            let bodies = rec.lock().unwrap().clone();
+            if !bodies.is_empty() {
+                let _ = std::fs::remove_dir_all(&root);
+                return bodies;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(120 * (i + 1)));
+        }
+        let bodies = rec.lock().unwrap().clone();
+        let _ = std::fs::remove_dir_all(&root);
+        bodies
+    }
+
+    /// QCK-285 REQ-006：章后四张卡都从本章正文提取/合并，要求只能以参照形态进提示词。
+    #[test]
+    fn book_requirements_ref_block_in_chapter_memory_prompt() {
+        let bodies = memory_run("mem", true);
+        assert!(
+            !bodies.is_empty(),
+            "章后记忆更新应向模型发请求（假服务未收到）"
+        );
+        let joined = bodies.join("\n");
+        assert!(
+            joined.contains("人物甲之后不得黑化"),
+            "章后记忆提示词应含要求原文"
+        );
+        assert!(
+            joined.contains("仅供参照"),
+            "章后记忆提示词应以参照形态注入"
+        );
+        assert!(
+            joined.contains("《测试书甲》刚写完新的一章"),
+            "书名占位必须仍是书名（插入参照块后实参顺序不能错位）"
+        );
+        assert!(
+            !joined.contains("【本书必须遵守的硬性要求"),
+            "章后记忆是提取趟，不得吃硬约束块"
+        );
+    }
+
+    /// 要求文件不存在时，章后记忆提示词里不得出现任何要求块字样（空块＝与改前逐字一致）。
+    #[test]
+    fn book_requirements_empty_file_keeps_chapter_memory_prompt_unchanged() {
+        let bodies = memory_run("mem0", false);
+        assert!(!bodies.is_empty(), "章后记忆更新应向模型发请求");
+        let joined = bodies.join("\n");
+        assert!(
+            !joined.contains("本书写作要求"),
+            "空要求时不应出现要求块字样"
+        );
+    }
 }

@@ -1,0 +1,4 @@
+warning: `saobing-app` (lib) generated 3 warnings (run `cargo fix --lib -p saobing-app` to apply 3 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+NODE_CHECK_OK
+

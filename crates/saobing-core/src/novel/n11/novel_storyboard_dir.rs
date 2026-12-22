@@ -907,6 +907,8 @@ pub fn novel_storyboard(name: &str, no: i64, target_chars: i64, force: bool, not
             first_n(note.trim(), 1500)
         ));
     }
+    // QCK-285：分镜只拆任务单里已有的场次，本书写作要求在此只作参照，不得据此加场或改人设。
+    prompt.push_str(&novel_requirements_ref_block(name));
     let state_s = c
         .get("人物状态")
         .and_then(|v| v.as_str())
@@ -1129,7 +1131,7 @@ pub fn novel_storyboard_from_text(name: &str, no: i64, text: &str) -> (bool, Str
     let body6k = first_n(&body, 6000);
     let per_words = std::cmp::max(1, (nws_n / 3) as i64);
     let prompt = format!(
-        "{}下面是《{}》第 {} 章的正文，把它拆成场景表：每一场在什么时间、什么地点、谁在场、哪个人物的情绪从什么变到什么、跟上一场怎么接、约占多少字。\n\n\
+        "{}{}下面是《{}》第 {} 章的正文，把它拆成场景表：每一场在什么时间、什么地点、谁在场、哪个人物的情绪从什么变到什么、跟上一场怎么接、约占多少字。\n\n\
 【第 {} 章正文】\n{}\n\n\
 【人物当前状态】\n{}\n\n\
 只输出一个 JSON 数组，不要输出别的字。一共拆成几场由你按正文里的场景变化定（至少 1 场，最多 8 场），每一场一个对象，按这个格式：\n\
@@ -1140,6 +1142,9 @@ pub fn novel_storyboard_from_text(name: &str, no: i64, text: &str) -> (bool, Str
 - emotions 写**这一场里每个人物的情绪变化**：格式「人物：起始情绪→结束情绪」，多个人物用「；」隔开，必须用→写出从什么过渡到什么；人物从这一场在场的人里认，不要只写一个固定心情；看不出情绪变化就写「看不出来」。\n\
 - transition 跳了时间或换了地方就一句话写清楚；同一地同一刻直接接，写「直接接」。\n\
 - words 是这一场约占多少字；各场合计约等于全章 {} 字。\n",
+        // QCK-285 v0.3 REQ-006：粘贴文本拆镜只拆已有正文里的场次，本书写作要求在此只作参照，
+        // 不得据此补写正文里没发生的戏。
+        novel_requirements_ref_block(name),
         NOVEL_STORYBOARD_TEXT_TAG,
         name,
         no,
@@ -1518,4 +1523,146 @@ pub fn novel_storyboard_report(sb: &Value) -> String {
         ),
         120,
     )
+}
+
+#[cfg(test)]
+mod book_req_tests {
+    use super::*;
+    use std::io::{Read, Write};
+    use std::sync::{Arc, Mutex};
+
+    const REQ_TEXT: &str = "人物甲之后不得黑化\n事件A的真相只能由人物乙揭晓";
+
+    /// 记录型假 llama-server：收下每个请求原文，回一段解析不出场次的正文（只关心发出去什么）。
+    fn recording_server(content: &'static str) -> (u16, Arc<Mutex<Vec<String>>>) {
+        let rec: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
+        let payload =
+            json!({"choices": [{"message": {"content": content}, "finish_reason": "stop"}]})
+                .to_string();
+        let resp = format!(
+            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+            payload.len(),
+            payload
+        );
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = l.local_addr().unwrap().port();
+        let sink = rec.clone();
+        std::thread::spawn(move || {
+            for stream in l.incoming() {
+                let Ok(mut s) = stream else { break };
+                let _ = s.set_read_timeout(Some(std::time::Duration::from_secs(5)));
+                let mut buf: Vec<u8> = Vec::new();
+                let mut tmp = [0u8; 8192];
+                loop {
+                    let n = s.read(&mut tmp).unwrap_or(0);
+                    if n == 0 {
+                        break;
+                    }
+                    buf.extend_from_slice(&tmp[..n]);
+                    if let Some(p) = buf.windows(4).position(|w| w == b"\r\n\r\n") {
+                        let head = String::from_utf8_lossy(&buf[..p]).to_ascii_lowercase();
+                        let need: usize = head
+                            .lines()
+                            .find_map(|x| x.strip_prefix("content-length:"))
+                            .and_then(|v| v.trim().parse().ok())
+                            .unwrap_or(0);
+                        if buf.len() >= p + 4 + need {
+                            break;
+                        }
+                    }
+                }
+                sink.lock()
+                    .unwrap()
+                    .push(String::from_utf8_lossy(&buf).to_string());
+                let _ = s.write_all(resp.as_bytes());
+                let _ = s.flush();
+            }
+        });
+        (port, rec)
+    }
+
+    /// 跑一趟粘贴文本拆镜：返回模型实际收到的请求体（剥掉请求头再比对）。
+    fn storyboard_run(tag: &str, mode: &str) -> Vec<String> {
+        let name = "测试书甲";
+        let root = std::env::temp_dir().join(format!(
+            "sb-qck285d-{}-{}-{:?}",
+            tag,
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        let book = root.join("小说").join(name);
+        std::fs::create_dir_all(&book).unwrap();
+        if mode == "req" {
+            std::fs::write(book.join(NOVEL_REQUIREMENTS_FILE), REQ_TEXT).unwrap();
+        } else if mode == "blank" {
+            std::fs::write(book.join(NOVEL_REQUIREMENTS_FILE), "  \n\t\n").unwrap();
+        }
+        let (port, rec) = recording_server("这不是 JSON");
+        crate::novel::set_env(crate::novel::Env {
+            home: root.clone(),
+            novel_root: root.join("小说"),
+            style_root: root.join("文笔库"),
+            logs_dir: root.join("日志"),
+            port,
+            model: "假模型".to_string(),
+            ctx: 8192,
+        });
+        let body = format!(
+            "人物甲走进测试城，在门口撞上了人物乙。{}人物甲说了一句就走了。",
+            "事件A的经过写在这里，足够长以满足拆镜的字数门槛。".repeat(4)
+        );
+        let _ = novel_storyboard_from_text(name, 1, &body);
+        let bodies: Vec<String> = rec
+            .lock()
+            .unwrap()
+            .iter()
+            .map(|b| b.splitn(2, "\r\n\r\n").nth(1).unwrap_or(b).to_string())
+            .collect();
+        let _ = std::fs::remove_dir_all(&root);
+        bodies
+    }
+
+    /// QCK-285 v0.3 REQ-006：粘贴文本拆镜只拆已有正文里的场次，
+    /// 本书写作要求以参照形态进提示词，不得据它加戏或改写正文事实。
+    #[test]
+    fn book_requirements_ref_block_in_storyboard_from_text_prompt() {
+        let bodies = storyboard_run("sb", "req");
+        assert!(!bodies.is_empty(), "粘贴拆镜应向模型发请求（假服务没收到）");
+        let joined = bodies.join("\n");
+        assert!(
+            joined.contains("人物甲之后不得黑化") && joined.contains("事件A的真相只能由人物乙揭晓"),
+            "拆镜提示词应含要求原文：{}",
+            first_n(&joined, 160)
+        );
+        assert!(joined.contains("仅供参照"), "拆镜提示词应以参照形态注入");
+        assert!(
+            joined.contains("不得据此改写"),
+            "参照块必须写明不得据此改写已有内容"
+        );
+        assert!(
+            joined.contains("《测试书甲》第 1 章的正文，把它拆成场景表"),
+            "书名占位必须仍是书名（插入参照块后实参顺序不能错位）"
+        );
+        assert!(
+            !joined.contains("【本书必须遵守的硬性要求"),
+            "拆镜是提取趟，不得吃硬约束块"
+        );
+    }
+
+    /// v0.3 兼容性：没有要求文件时拆镜请求体逐字不变。
+    #[test]
+    fn book_requirements_empty_file_keeps_storyboard_prompt_unchanged() {
+        let none = storyboard_run("e1", "none");
+        let blank = storyboard_run("e2", "blank");
+        assert!(!none.is_empty() && !blank.is_empty());
+        assert_eq!(
+            none, blank,
+            "空要求时拆镜请求体必须完全一致（空块等同没注入）"
+        );
+        assert!(
+            !none.join("\n").contains("本书写作要求"),
+            "空要求时不该出现任何要求块字样"
+        );
+    }
 }

@@ -1,0 +1,159 @@
+{
+  "baseline": {
+    "change": "QCK-285",
+    "version": "v0.3",
+    "spec_hash": "0b86f4de02359720fb64740dda1a6f9b533d0a5f19aaeda2fb563531630a2bb4"
+  },
+  "design": [
+    {
+      "requirement": "REQ-001",
+      "section": "## REQ-001 实现与验证"
+    },
+    {
+      "requirement": "REQ-002",
+      "section": "## REQ-002 实现与验证"
+    },
+    {
+      "requirement": "REQ-003",
+      "section": "## REQ-003 实现与验证"
+    },
+    {
+      "requirement": "REQ-004",
+      "section": "## REQ-004 实现与验证"
+    },
+    {
+      "requirement": "REQ-005",
+      "section": "## REQ-005 实现与验证（第二片已实现）"
+    },
+    {
+      "requirement": "REQ-006",
+      "section": "## REQ-006 实现与验证（第三片）"
+    },
+    {
+      "requirement": "REQ-007",
+      "section": "## REQ-007 实现与验证"
+    },
+    {
+      "requirement": "REQ-008",
+      "section": "## REQ-008 实现与验证"
+    },
+    {
+      "requirement": "REQ-005",
+      "section": "## v0.3 增列 7 处缺口实现与验证（第四片）"
+    },
+    {
+      "requirement": "REQ-006",
+      "section": "## v0.3 增列 7 处缺口实现与验证（第四片）"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "V-001",
+      "requirements": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-007",
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "saobing-core",
+        "book_requirements"
+      ]
+    },
+    {
+      "id": "V-002",
+      "requirements": [
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--workspace"
+      ]
+    },
+    {
+      "id": "V-003",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "required": true
+    },
+    {
+      "id": "V-004",
+      "requirements": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "required": true
+    },
+    {
+      "id": "V-005",
+      "requirements": [
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "required": true
+    },
+    {
+      "id": "V-006",
+      "requirements": [
+        "REQ-001",
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "node",
+        "--check",
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "V-007",
+      "requirements": [
+        "REQ-005",
+        "REQ-006",
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "saobing-core",
+        "book_requirements"
+      ]
+    }
+  ]
+}

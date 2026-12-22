@@ -259,6 +259,12 @@ pub(super) fn draft_check_prompt(
     k: usize,
     tl_text: &str,
 ) -> String {
+    // QCK-285 v0.3 REQ-005：草稿查问题是拿作者拍板过的硬性要求当对照口径找违反，吃硬块。
+    // 没有要求文件时 novel_requirements_block 返回空串，附加口径也整段不出现，提示词与注入前逐字一致。
+    let mut req = novel_requirements_block(name);
+    if !req.is_empty() {
+        req.push_str("本趟仍以「只列明确需要修改的关键问题、不改写草稿」为限：草稿明确违反上面某一条的，按所属场列成问题并写清违反了哪一条；要求里写明必须有而正文没有的算漏写，正文写了但与要求相反的算矛盾；不得因为要求里另有更好写法就把措辞偏好列成问题，也不得照着要求去改写正文。\n\n");
+    }
     let mut q = format!(
         "下面是《{name}》第 {n} 章的**分场情节草稿**、分场表和本章要求。请检查草稿，只列出明确需要修改的关键问题。\n\
 **核对口径：只列明确需要修改的关键问题；没有明确问题就只输出「无」（0 条是正常结果）。不要为了凑数硬找，不要把可改可不改的措辞偏好/风格建议/“更好写法”/不确定猜测列成问题；但下面这些明确错误一旦出现就必须列出，不能因为想宽松而漏报。**\n\
@@ -270,11 +276,12 @@ pub(super) fn draft_check_prompt(
 **上一轮问题已按作者确认口径修改时，复核只检查当前草稿是否有明确残留：已经按口径改好的旧问题绝对不要再列（也不要换个说法再列）；只有当前草稿仍明确违反口径或仍有明确关键错误时才列出，并写清当前稿具体还差什么，不要照抄上一轮问题原句；没有明确残留就只输出「无」。**\n\
 每条一行，格式严格为「第X场：具体问题」，必须写清这一场具体哪里有问题/缺什么/和什么冲突（不能只写人物名或一个词）；如果没有明确问题，只输出「无」。\n\
 不要改写草稿，不要写正文，不要解释。\n\n\
-【本章分场表（共 {k} 场，仅作补漏参考；作者改过的地方以当前草稿为准）】\n{rows_txt}\n\
+{}【本章分场表（共 {k} 场，仅作补漏参考；作者改过的地方以当前草稿为准）】\n{rows_txt}\n\
 【本章要求】\n{}\n\
 【必须解决的问题/修改口径（含作者已确认口径；复核当前草稿是否已落实）】\n{}\n\n\
 【当前分场草稿（作者手动修改优先）】\n{}\n\n\
 【上下文】\n{}",
+        req,
         if note.trim().is_empty() {
             "按大纲自然推进"
         } else {
@@ -318,7 +325,7 @@ pub(super) fn check_chapter_draft(
         .into_iter()
         .filter(|x| !issue_looks_names_only(x, &names))
         .collect();
-    draft_issue_objects(&issues, draft, &names)
+    draft_issue_objects(&issues, draft, &names, &novel_requirements_read(name))
 }
 
 pub(super) fn issue_looks_names_only(issue: &str, names: &[String]) -> bool {
@@ -488,7 +495,12 @@ pub(super) fn normalize_draft_who(raw: &str, names: &[String]) -> String {
         .unwrap_or_default()
 }
 
-pub(super) fn draft_issue_objects(issues: &[String], draft: &str, names: &[String]) -> Vec<Value> {
+pub(super) fn draft_issue_objects(
+    issues: &[String],
+    draft: &str,
+    names: &[String],
+    req_text: &str,
+) -> Vec<Value> {
     let mut out: Vec<Value> = issues
         .iter()
         .map(|x| json!({"src": "草稿", "text": x, "why": "草稿检查发现的问题", "who": ""}))
@@ -508,13 +520,15 @@ pub(super) fn draft_issue_objects(issues: &[String], draft: &str, names: &[Strin
         names.join("、")
     };
     let base_q = format!(
-        "下面是分场草稿的问题清单和人物名单。给每一条问题列 2~3 个候选修改口径，供作者点选；作者也可以自己写。\n\
+        "{}下面是分场草稿的问题清单和人物名单。给每一条问题列 2~3 个候选修改口径，供作者点选；作者也可以自己写。\n\
 每个口径必须是一句**具体可执行的修改办法**（6~40字，针对这条问题说明改哪里、改成什么），互相排斥，第一个写你建议的那个；禁止只写人名/称谓/两三个字/“保留/删除/修改”这种空话，不要用引号、JSON、解释。\n\
 严格按下面格式输出：每条问题独占一行，行首用「1.」「2.」按问题编号；第一段固定写「人物=涉及人物」（必须从【人物名单】照抄一个，牵涉不到具体人就写「人物=无」），后面每个口径用全角竖线「｜」分隔，不要把多个口径拆成多行。\n\
 格式示例：\n1. 人物=张三｜把第1场改成傍晚在书房发生｜按分场表补上漏掉的事件｜删掉与第2场重复的句子\n2. 人物=无｜重写这一场的开头并交代怎么从上一场过来｜只改重复的那几句\n\n\
 == 人物名单 ==\n{}\n\n\
 == 问题清单（共 {} 条，必须输出 {} 行，编号 1 到 {}） ==\n{}\n\n\
 == 当前分场草稿（节选） ==\n{}\n",
+        // QCK-285 REQ-005：草稿修订候选口径按本书写作要求给（本函数无书名，调用点传原文）。
+        novel_requirements_block_text(req_text),
         names_show,
         issues.len(),
         issues.len(),
@@ -744,14 +758,16 @@ pub fn sync_plan_with_answers(name: &str, n: i64, qa: &[(String, String)]) -> (b
         .collect::<Vec<_>>()
         .join("\n");
     let base_q = format!(
-        "下面是《{name}》第 {n} 章当前章节计划行，以及作者刚才对写前问题的回答。请把作者回答落实到这一行的固定格式里。\n\
+        "{}下面是《{name}》第 {n} 章当前章节计划行，以及作者刚才对写前问题的回答。请把作者回答落实到这一行的固定格式里。\n\
 规则：\n\
 1. 只输出修改后的第{n}章这一行；禁止解释、禁止输出其他章节、禁止代码块。\n\
 2. 格式固定为：第{n}章 章名｜事件：1.谁做了什么 2.谁做了什么 3.谁做了什么｜情绪：1.人物甲：起始情绪→结束情绪；人物乙：… 2.…｜钩子：……\n\
 3. 作者回答改了什么就改对应的事件/场景/时间/地点/称呼/事实；回答没涉及的部分（含事件里的时间定位）保持原样，不得改丢。\n\
 4. 若某场事件被改/被换，对应情绪也要按新事件重写；情绪按场编号、一场一条，用「人物：起→终」，多人用「；」隔开，条数与事件一一对应。\n\
 5. 章名默认不改；只有回答明确要求改章名才改。\n\
-6. 不要写正文。\n\n【当前章节计划行】\n{cur}\n\n【作者问答】\n{qa_txt}\n"
+6. 不要写正文。\n\n【当前章节计划行】\n{cur}\n\n【作者问答】\n{qa_txt}\n",
+        // QCK-285 REQ-005：写前问答回写章节计划行同样按本书硬性要求落。
+        novel_requirements_block(name)
     );
     let sys = "你是中文网络小说的细纲编辑，只按固定格式输出修改后的章节计划行，不写正文，不解释，不用客套话。";
     let mut last_err = String::new();
@@ -1055,5 +1071,119 @@ mod continuity_tests {
             "",
         );
         assert!(!p2.contains("【时间线（精简"));
+    }
+
+    /// QCK-285 v0.3：跑一趟草稿查问题提示词，返回模型会看到的原文。
+    /// `mode`：none＝没有要求文件；blank＝只有空白；req＝写了脱敏要求。
+    /// 测试只写临时目录与脱敏串，绝不碰真实书数据。
+    fn draft_req_prompt(tag: &str, mode: &str) -> String {
+        let name = "测试书甲";
+        let root = std::env::temp_dir().join(format!(
+            "sb-qck285d-{}-{}-{:?}",
+            tag,
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        let book = root.join("小说").join(name);
+        std::fs::create_dir_all(&book).unwrap();
+        let req = match mode {
+            "req" => "人物甲之后不得黑化\n事件A的真相只能由人物乙揭晓",
+            "blank" => "   \n\t \n",
+            _ => "",
+        };
+        if !req.is_empty() {
+            std::fs::write(book.join(NOVEL_REQUIREMENTS_FILE), req).unwrap();
+        }
+        crate::novel::set_env(crate::novel::Env {
+            home: root.clone(),
+            novel_root: root.join("小说"),
+            style_root: root.join("文笔库"),
+            logs_dir: root.join("日志"),
+            port: 1,
+            model: "假模型".to_string(),
+            ctx: 8192,
+        });
+        let want = mode == "req";
+        let mut p = String::new();
+        for _ in 0..5 {
+            p = draft_check_prompt(
+                name,
+                4,
+                "上下文",
+                "本场要点A",
+                "口径B",
+                "草稿正文",
+                "第1场：剧情要点A",
+                1,
+                "",
+            );
+            // 并发用例可能临时改走全局 env，重试到本次 env 生效为止。
+            if p.contains("人物甲之后不得黑化") == want {
+                break;
+            }
+            crate::novel::set_env(crate::novel::Env {
+                home: root.clone(),
+                novel_root: root.join("小说"),
+                style_root: root.join("文笔库"),
+                logs_dir: root.join("日志"),
+                port: 1,
+                model: "假模型".to_string(),
+                ctx: 8192,
+            });
+            std::thread::sleep(std::time::Duration::from_millis(80));
+        }
+        let _ = std::fs::remove_dir_all(&root);
+        p
+    }
+
+    /// REQ-005 v0.3：草稿查问题是核对创作稿，本书要求以硬块进提示词，
+    /// 并且明确「只列问题不改写」的原限定不被推翻。
+    #[test]
+    fn book_requirements_hard_block_in_draft_check_prompt() {
+        let p = draft_req_prompt("hard", "req");
+        assert!(
+            p.contains("【本书必须遵守的硬性要求"),
+            "草稿查问题应吃硬约束块：{}",
+            &p[..p.len().min(200)]
+        );
+        assert!(
+            p.contains("事件A的真相只能由人物乙揭晓"),
+            "硬块要带要求原文"
+        );
+        let at = p.find("【本书必须遵守的硬性要求").unwrap();
+        let tbl = p.find("【本章分场表").unwrap();
+        assert!(at < tbl, "要求块应排在分场表之前");
+        assert!(
+            p.contains("本趟仍以「只列明确需要修改的关键问题、不改写草稿」为限"),
+            "应有「当对照口径、不改写」的限定句"
+        );
+        assert!(
+            p.contains("不要改写草稿，不要写正文，不要解释。"),
+            "原有的只查不改限定必须保留"
+        );
+        assert!(
+            p.contains("只按**本章**的计划/要求核对"),
+            "按本章核对的原口径不得被要求块改掉"
+        );
+    }
+
+    /// v0.3 兼容性：没有要求文件（多数存量书）时，提示词与注入前逐字一致——
+    /// 空文件与全空白文件两条路径产出的提示词彼此相同，且不含任何要求块字样。
+    #[test]
+    fn book_requirements_empty_file_keeps_draft_check_prompt_unchanged() {
+        let none = draft_req_prompt("e1", "none");
+        let blank = draft_req_prompt("e2", "blank");
+        assert!(!none.is_empty());
+        assert_eq!(
+            none, blank,
+            "要求为空时提示词必须逐字不变（空块等同没注入）"
+        );
+        assert!(!none.contains("本书写作要求"), "空要求时不该出现参照块字样");
+        assert!(
+            !none.contains("【本书必须遵守的硬性要求"),
+            "空要求时不该出现硬约束块字样"
+        );
+        assert!(!none.contains("对照口径"), "空要求时附加口径句也不该出现");
     }
 }

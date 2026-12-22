@@ -500,8 +500,12 @@ pub fn novel_style_profile_propose(
 第二，指出这份写法作为**续写规范**的缺点（3～6 条，具体到规则，不评价内容好坏）。\n\n\
 严格按两个小标题输出（标题照抄）：\n\
 【当前文笔和文风】\n…\n【缺点】\n…\n\
-不要输出正文、不要输出优化版、不要解释。\n\n【原文样本】\n{}",
-        name, genre_line, sample
+不要输出正文、不要输出优化版、不要解释。\n\n{}【原文样本】\n{}",
+        name,
+        genre_line,
+        // QCK-285：这一趟是照原文提取当前文风，本书写作要求只作参照，不许拿它美化原文写法。
+        novel_requirements_ref_block(name),
+        sample
     );
     let mut stage1 = String::new();
     let mut last_err = String::new();
@@ -580,8 +584,13 @@ pub fn novel_style_profile_propose(
 （用词、叙述视角、语气、章节开头结尾等）\n\
 ## 作者文风（写章用）\n\
 （这本书/原作者独有的叙述腔调、用词气质、意象/比喻习惯、节奏与留白、对话语气、题材味道，续写必须保持）\n\n\
-【当前文笔和文风】\n{}\n\n【缺点】\n{}\n\n【原文样本（只用于核对文风和用词，不要改写正文）】\n{}",
-        name, current, flaws_txt, sample
+{}【当前文笔和文风】\n{}\n\n【缺点】\n{}\n\n【原文样本（只用于核对文风和用词，不要改写正文）】\n{}",
+        // QCK-285：优化版文笔会当成后续写章规范用，属创作口径 → 吃硬约束块（不是只作参照）。
+        name,
+        novel_requirements_block(name),
+        current,
+        flaws_txt,
+        sample
     );
     let mut optimized_raw = String::new();
     let mut last_err2 = String::new();
@@ -1306,7 +1315,9 @@ pub fn novel_state_rewrite(name: &str, progress: &mut dyn FnMut(&str, f64)) -> (
 标记也原样留着，不要给它换生命周期标签。\n\
 3. 不要新增剧情、不要改名字、不要替人物做判断。\n\
 4. 只输出整理后的卡片正文，不要解释。\n\n\
-【旧人物状态卡】\n{}\n\n【大纲已写章节】\n{}\n\n【前情摘要】\n{}",
+{}【旧人物状态卡】\n{}\n\n【大纲已写章节】\n{}\n\n【前情摘要】\n{}",
+        // QCK-285：这趟只整理已有卡的格式与归类，本书写作要求只作参照，不得据它新增或改动事实。
+        novel_requirements_ref_block(name),
         old,
         if ledger.is_empty() {
             "（没有）"

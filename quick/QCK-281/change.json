@@ -423,6 +423,98 @@
       "at": "2026-12-22T15:28:50+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-22T16:49:44+00:00",
+      "action": "replan",
+      "detail": "QCK-285/286 源码变动统一重录"
+    },
+    {
+      "at": "2026-12-22T16:49:47+00:00",
+      "action": "seal-plan",
+      "detail": "ba155e6dba705c3285f124d5877355999d015070f281b17b6e1a81c567845675"
+    },
+    {
+      "at": "2026-12-22T16:49:47+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-22T16:49:49+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:49:50+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "failed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:49:56+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "failed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:50:02+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "failed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:56:44+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:56:45+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:56:45+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:56:45+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:56:45+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:56:48+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

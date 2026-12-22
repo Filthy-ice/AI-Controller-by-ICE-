@@ -22,7 +22,7 @@ pub fn _novel_extract_prompt(name: &str, items: &[(usize, String, String)]) -> S
     let first_no = items.first().map(|x| x.0).unwrap_or(0);
     let last_no = items.last().map(|x| x.0).unwrap_or(0);
     format!(
-        "{}下面是《{}》第 {}～{} 章的原文，每章前面用【第N章 原标题】标好了。\n\
+        "{}{}下面是《{}》第 {}～{} 章的原文，每章前面用【第N章 原标题】标好了。\n\
 给每一章记一份素材，四行一组，一章一组，组与组之间空一行；\
 不要写章号、不要写解释、不要把两章并成一组、不要照抄原文句子：\n\
 章名：按这一章的内容自己起一个，不超过 16 个字。下面标的原标题很多是被发布网站\
@@ -38,9 +38,100 @@ pub fn _novel_extract_prompt(name: &str, items: &[(usize, String, String)]) -> S
 只照这个形状输出，内容别抄示例：\n\
 章名：…\n内容：…\n人物线：\n- 姓名：…\n- 姓名：…\n人物：…\n伏笔：埋=…；收=…\n\n{}",
         genre_line_for(name),
+        // QCK-285 v0.3 REQ-006：逐章提料只记录原文已有事实，本书写作要求在此只作参照。
+        novel_requirements_ref_block(name),
         name,
         first_no,
         last_no,
         body
     )
+}
+
+#[cfg(test)]
+mod book_req_tests {
+    use super::*;
+
+    const REQ_TEXT: &str = "人物甲之后不得黑化\n事件A的真相只能由人物乙揭晓";
+
+    /// 跑一次提料提示词组装：mode 见 n14 同名助手（none/blank/req）。
+    fn extract_prompt_run(tag: &str, mode: &str) -> String {
+        let name = "测试书甲";
+        let root = std::env::temp_dir().join(format!(
+            "sb-qck285d-{}-{}-{:?}",
+            tag,
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        let book = root.join("小说").join(name);
+        std::fs::create_dir_all(&book).unwrap();
+        if mode == "req" {
+            std::fs::write(book.join(NOVEL_REQUIREMENTS_FILE), REQ_TEXT).unwrap();
+        } else if mode == "blank" {
+            std::fs::write(book.join(NOVEL_REQUIREMENTS_FILE), "  \n\t\n").unwrap();
+        }
+        let env = crate::novel::Env {
+            home: root.clone(),
+            novel_root: root.join("小说"),
+            style_root: root.join("文笔库"),
+            logs_dir: root.join("日志"),
+            port: 1,
+            model: "假模型".to_string(),
+            ctx: 8192,
+        };
+        let items = vec![(
+            11usize,
+            "测试章".to_string(),
+            "人物甲在测试城撞上了事件A。".to_string(),
+        )];
+        let want = mode == "req";
+        let mut p = String::new();
+        for _ in 0..5 {
+            crate::novel::set_env(env.clone());
+            p = _novel_extract_prompt(name, &items);
+            if p.contains("人物甲之后不得黑化") == want {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(80));
+        }
+        let _ = std::fs::remove_dir_all(&root);
+        p
+    }
+
+    /// QCK-285 v0.3 REQ-006：逐章提料是事实提取趟，要求只能以参照形态进提示词。
+    #[test]
+    fn book_requirements_ref_block_in_extract_prompt() {
+        let p = extract_prompt_run("ext", "req");
+        assert!(
+            p.contains("仅供参照"),
+            "提料提示词应以参照形态注入：{}",
+            first_n(&p, 160)
+        );
+        assert!(
+            p.contains("不得据此改写"),
+            "参照块必须写明不得据此改写已有内容"
+        );
+        assert!(p.contains(REQ_TEXT), "参照块要带作者要求原文");
+        assert!(
+            !p.contains("【本书必须遵守的硬性要求"),
+            "提料是提取趟，不得吃硬约束块"
+        );
+        let at = p.find("【本书写作要求").unwrap();
+        let body = p.find("下面是《测试书甲》").unwrap();
+        assert!(at < body, "参照块应前置在正文样本之前");
+    }
+
+    /// v0.3 兼容性：没有要求文件时提料提示词逐字不变（含缓存键不变）。
+    #[test]
+    fn book_requirements_empty_file_keeps_extract_prompt_unchanged() {
+        let none = extract_prompt_run("e1", "none");
+        let blank = extract_prompt_run("e2", "blank");
+        assert!(!none.is_empty());
+        assert_eq!(none, blank, "空要求时提料提示词必须逐字一致");
+        assert!(!none.contains("本书写作要求"), "空要求时不该出现参照块字样");
+        assert!(
+            none.contains("下面是《测试书甲》第 11～11 章的原文"),
+            "原提示词主体完好"
+        );
+    }
 }

@@ -61,7 +61,7 @@ pub fn novel_task_ask(
     };
     let tl_blk = timeline_block(name, asks.first().map(|x| x.0).unwrap_or(1));
     let prompt = format!(
-        "《{}》要按下面的清单逐章写正文。现在把每一章排成一张任务单，\
+        "{}《{}》要按下面的清单逐章写正文。现在把每一章排成一张任务单，\
 供程序逐条核对写出来的正文有没有照计划写。\n\n\
 【设定卡】\n{}\n\n\
 【人物当前状态】\n{}\n\n\
@@ -83,6 +83,8 @@ pub fn novel_task_ask(
 不许推翻已经写定的剧情、不许新增重要人物。\n\
 5. 一行只写一章，序号照抄上面给的（1）（2）……，一行都不许多、一行都不许少。\n\
 6. 时间定位由你按剧情判定：每章事件开头要写清相对上一章的时间——跨天/跨周/跨年就写明过了多久（如「三天后」「半年后」「次年」），若紧接上一章同一时段就写明承接（如「同日下午」「接着上一场」），不要大量章挤在同一天却无交代；人物年龄随故事时间增长，同一人物年龄只增不减，不同人物的年龄/身份/阶段不得互换或串写。",
+        // QCK-285 REQ-005：补任务单是排计划，本书硬性要求按硬约束形态注入。
+        novel_requirements_block(name),
         name,
         take_chars(&_read(&d.join("设定卡.md")), 1200),
         _state,
@@ -243,7 +245,7 @@ pub fn novel_mood_ask(
         ));
     }
     let prompt = format!(
-        "《{}》下面每一章已经排好了要发生的事（一场一行，已经编号）。\n\
+        "{}《{}》下面每一章已经排好了要发生的事（一场一行，已经编号）。\n\
 现在只做一件事：**给每一场写这场里各个人物的情绪变化**，别的一个字都不许多写。\n\n\
 {}\n\n\
 每章输出一行，严格这个样子（编号跟上面那几场一一对上，不许多不许少）：\n\
@@ -254,6 +256,8 @@ pub fn novel_mood_ask(
 2. 本场的主要人物都要写；同一个人的情绪要写出从哪到哪的变化，第一场要接得住上一章刚刚停下的那一刻。\n\
 3. 不许改上面的事件，不许输出事件、正文、解释、代码块。\n\
 4. 一行只写一章，序号照抄给的（1）（2）……，一行都不许多、一行都不许少。",
+        // QCK-285 REQ-005：按原话拆每场情绪也是排计划，注入本书硬性要求。
+        novel_requirements_block(name),
         name,
         blocks.join("\n\n")
     );
@@ -1197,4 +1201,120 @@ pub fn novel_plan_put_line(name: &str, no: i64, line: &str) -> (bool, String) {
             &act,
         ),
     )
+}
+
+#[cfg(test)]
+mod book_req_plan_tests {
+    use super::*;
+    use std::io::{Read, Write};
+    use std::sync::{Arc, Mutex};
+
+    /// QCK-285：只回同一段话的记录型假 llama-server，把收到的请求原文存下来供断言。
+    fn recording_server(content: &'static str) -> (u16, Arc<Mutex<Vec<String>>>) {
+        let rec: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
+        let payload =
+            json!({"choices": [{"message": {"content": content}, "finish_reason": "stop"}]})
+                .to_string();
+        let resp = format!(
+            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+            payload.len(),
+            payload
+        );
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = l.local_addr().unwrap().port();
+        let sink = rec.clone();
+        std::thread::spawn(move || {
+            for stream in l.incoming() {
+                let Ok(mut s) = stream else { break };
+                let _ = s.set_read_timeout(Some(std::time::Duration::from_secs(5)));
+                let mut buf: Vec<u8> = Vec::new();
+                let mut tmp = [0u8; 8192];
+                loop {
+                    let n = s.read(&mut tmp).unwrap_or(0);
+                    if n == 0 {
+                        break;
+                    }
+                    buf.extend_from_slice(&tmp[..n]);
+                    if let Some(p) = buf.windows(4).position(|w| w == b"\r\n\r\n") {
+                        let head = String::from_utf8_lossy(&buf[..p]).to_ascii_lowercase();
+                        let need: usize = head
+                            .lines()
+                            .find_map(|x| x.strip_prefix("content-length:"))
+                            .and_then(|v| v.trim().parse().ok())
+                            .unwrap_or(0);
+                        if buf.len() >= p + 4 + need {
+                            break;
+                        }
+                    }
+                }
+                sink.lock()
+                    .unwrap()
+                    .push(String::from_utf8_lossy(&buf).to_string());
+                let _ = s.write_all(resp.as_bytes());
+                let _ = s.flush();
+            }
+        });
+        (port, rec)
+    }
+
+    fn task_ask_run(write_req: bool) -> Vec<String> {
+        let name = "测试书甲";
+        let root = std::env::temp_dir().join(format!(
+            "sb-qck285-task-{}-{}",
+            std::process::id(),
+            if write_req { "on" } else { "off" }
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("小说").join(name)).unwrap();
+        if write_req {
+            std::fs::write(
+                root.join("小说").join(name).join(NOVEL_REQUIREMENTS_FILE),
+                "人物甲的称呼全程只用甲名",
+            )
+            .unwrap();
+        }
+        let (port, rec) = recording_server(
+            "（1）｜事件：1.人物甲做事件A｜情绪：1.人物甲：平静→紧张｜钩子：悬念A",
+        );
+        crate::novel::set_env(crate::novel::Env {
+            home: root.clone(),
+            novel_root: root.join("小说"),
+            style_root: root.join("文笔库"),
+            logs_dir: root.join("日志"),
+            port,
+            model: "假模型".to_string(),
+            ctx: 8192,
+        });
+        let _ = novel_task_ask(
+            name,
+            &[(7, "事件A".to_string(), "人物甲做了事件A。".to_string())],
+        );
+        let bodies = rec.lock().unwrap().clone();
+        let _ = std::fs::remove_dir_all(&root);
+        bodies
+    }
+
+    #[test]
+    fn book_requirements_task_ask_prompt_includes_block() {
+        let bodies = task_ask_run(true);
+        assert!(!bodies.is_empty(), "补任务单应向模型发请求");
+        let joined = bodies.join("\n");
+        assert!(
+            joined.contains("【本书必须遵守的硬性要求"),
+            "补任务单提示词缺本书写作要求硬约束块"
+        );
+        assert!(
+            joined.contains("人物甲的称呼全程只用甲名"),
+            "补任务单提示词应含全书写作要求原文"
+        );
+        let bodies0 = task_ask_run(false);
+        assert!(
+            !bodies0.is_empty(),
+            "空要求时也要发请求（不得因注入改动主流程）"
+        );
+        assert!(
+            !bodies0.join("\n").contains("【本书必须遵守的硬性要求"),
+            "空要求时补任务单提示词不得出现要求块"
+        );
+    }
 }

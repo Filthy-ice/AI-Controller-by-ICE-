@@ -1,0 +1,20 @@
+QCK-285 v0.2 V-003 静态核对（REQ-001 UI 说法统一）·重录于第三片
+口径：数据文件名 必须遵守.md、op 名 requirements_read/requirements_write、模型硬约束措辞均不改
+
+[app.js 文案锚点]
+1877:    { act: 'requirements_view', icon: 'view', label: '编辑本书写作要求…' },
+1954:  if (!r || !r.ok) return toast((r && r.msg) || '读不到本书写作要求', false);
+1955:  const f = await formBox(`本书写作要求 ·《${nm}》`, [
+1956:    { key: 'text', label: '本书写作要求是作者硬性规定：人物之后的性格走向、禁止出现的人物/关系/情节、必须遵守的设定等；保存后蓝图、章节计划、写章、改章、验收都会作为必须遵守的硬约束注入；留空＝清除', type: 'textarea', rows: 12, value: r.msg || '' },
+3101:      { key: 'requirements', label: '本书写作要求（作者硬性规定：人物之后的性格走向、禁止出现的人物/关系/情节等；蓝图、章节计划、写章、改章全程都会注入，留空＝不额外指定）', type: 'textarea', rows: 4 },
+3128:      { key: 'requirements', label: '本书写作要求（硬性规定）', type: 'textarea', rows: 4, tip: '作者硬性规定：人物之后的性格走向、禁止出现的人物/关系/情节等；蓝图、章节计划、写章、改章全程都会注入，留空＝不额外指定；关掉上面的续写开关时本次不用，但会保存，之后续写仍可用' },
+
+[novel_archive_path 回执]
+338:        return Ok("本书写作要求已清空".to_string());
+341:    Ok("本书写作要求已保存（之后蓝图/计划/写章/改章/验收都会按它执行）".to_string())
+
+[不得改动的三项仍在位]
+318:pub const NOVEL_REQUIREMENTS_FILE: &str = "必须遵守.md";
+2
+352:            "【本书必须遵守的硬性要求（作者明确指定；蓝图、章节计划、写章、改章、验收全程必须遵守，不能忽略、不能改写成相反意思）】\n{}\n\n",
+1831:        assert!(blk.contains("【本书必须遵守的硬性要求"));

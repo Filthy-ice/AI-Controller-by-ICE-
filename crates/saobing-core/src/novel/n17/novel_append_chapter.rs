@@ -71,6 +71,7 @@ pub fn novel_append_chapter(
         name, chap_no
     ));
     prompt.push_str(&format!("【作者的要求】\n{}\n\n", note.trim()));
+    prompt.push_str(&novel_requirements_block(name));
     prompt.push_str(&phint);
     prompt.push_str(&sb_blk);
     prompt.push_str(&format!(

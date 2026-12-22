@@ -543,6 +543,7 @@ pub fn novel_revise_chapter(
             name, n, old_words
         ));
         prompt.push_str(&format!("【作者的要求】\n{}\n\n", note));
+        prompt.push_str(&novel_requirements_block(name));
         prompt.push_str(&phint);
         prompt.push_str(&scene_blk);
         prompt.push_str(&format!(

@@ -221,8 +221,9 @@ fn write_chapter_impl(
     // 塞进去会让它按提醒里的词去捡素材。
     let mut cs_blk = String::new();
     let state_fmt0 = novel_state_fmt(c["人物状态"].as_str().unwrap_or(""));
+    let book_req = novel_requirements_read(name);
     if NOVEL_COMMON_SENSE && hint.is_empty() && !outline_hint.trim().is_empty() {
-        let (cs_bad, why) = novel_plan_common_sense(&outline_hint, &state_fmt0);
+        let (cs_bad, why) = novel_plan_common_sense(&outline_hint, &state_fmt0, &book_req);
         _cs_why = why;
         if cs_bad {
             cs_blk = format!(
@@ -239,7 +240,7 @@ fn write_chapter_impl(
         }
     }
     if NOVEL_PLAN_FACT_CHECK && hint.is_empty() {
-        let (pf_bad, why) = novel_plan_fact_check(&outline_hint, &state_fmt0);
+        let (pf_bad, why) = novel_plan_fact_check(&outline_hint, &state_fmt0, &book_req);
         _pf_why = why;
         if pf_bad {
             _pf_warn = _pf_why.clone();
@@ -2001,9 +2002,13 @@ fn write_chapter_impl(
             "钩子已经在这一章里写过了，不要重复它。\n".to_string()
         };
         let q = format!(
-            "{}{}{}最后一句不要是写景或抒情概括；不要重复上面的句子，不要标题，第一行直接接上一句；\
+            "{}{}{}{}最后一句不要是写景或抒情概括；不要重复上面的句子，不要标题，第一行直接接上一句；\
 别用「一个字……一个省略号」那种写法。",
-            skill_blk, head_txt, hook_line
+            // QCK-285 REQ-005：补收尾/补钩子要写正文，按硬约束形态注入本书写作要求。
+            novel_requirements_block(name),
+            skill_blk,
+            head_txt,
+            hook_line
         );
         let end = match chat_prose_auto(&q, SYS_PROMPT, 512, 0.85, None) {
             Ok(c) => chat_to_val(&c),
@@ -2194,8 +2199,8 @@ fn write_chapter_impl(
     if stop() {
         return (false, "已中断，本章没有保存".to_string());
     }
-    // 验收只提取本章章节计划这一行传给验收清单，不把整份章节计划/大纲/全书要求交给验收模型；
-    // 清单由本章计划 + 本章要求 + 通用人物/关系约束组成。
+    // 验收只提取本章章节计划这一行传给验收清单，不把整份章节计划/大纲交给验收模型：
+    // 跨章牵扯是它误报的主因。全书要求以「约束」条目单独成批进清单，只判违反。
     let plan_line = novel_outline_line(&plan_plan, n as u64);
     let (items, cut, cut_why) = novel_req_set(name, note, &plan_line, n, &body);
     let (audit, asecs) = novel_req_audit(&items, &body);
@@ -2213,7 +2218,8 @@ fn write_chapter_impl(
     if !problems.is_empty() || !_repeat_why.is_empty() {
         if let Some(rev) = revise {
             if !problems.is_empty() {
-                let with_opts = novel_revise_options(&problems, &body);
+                let with_opts =
+                    novel_revise_options(&problems, &body, &novel_requirements_read(name));
                 if stop() {
                     return (false, "已中断，本章没有保存".to_string());
                 }

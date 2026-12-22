@@ -710,7 +710,7 @@ pub fn novel_calibrate_plan(
                 ));
             }
             let q2 = format!(
-                "下面是卷与卷的交界。每条的「上一卷最后一行」是已经写完/排好的事实。\n\
+                "{}下面是卷与卷的交界。每条的「上一卷最后一行」是已经写完/排好的事实。\n\
 逐条检查：下一卷说明里开始时的时间、地点、人物状态、手里有什么线索/东西，\
 能不能接得上上一卷最后一行？能接上就跳过；接不上就只改接不上的起点，\
 **保留这一卷原本的主线/目的地（原来说去北境就还是去北境）**，不许换方向；\
@@ -718,6 +718,8 @@ pub fn novel_calibrate_plan(
 写的是整卷，不许只写某一章，也不许以「第N章…」开头。\n\n{}\n\n\
 只输出 JSON 数组，元素 {{\"kind\":\"volume\",\"idx\":编号,\"new\":\"只写冒号后面那段新正文\",\"why\":\"…\"}}；\
 都能接上就输出 []。",
+                // QCK-285 REQ-005：校准卷边界是子步独立提示词（主入口 :497 已注入不影响这里）。
+                novel_requirements_block(name),
                 lines_q.join("\n\n")
             );
             let arr2: Vec<Value> = match chat_auto(&q2, SYS_PROMPT, 4096, 0.2) {
@@ -1027,7 +1029,7 @@ pub fn novel_detail_beats(
         format!("【人物关系（只列相关）】\n{}\n\n", _cast_blk)
     };
     let q = format!(
-        "你是《{name}》的编辑。现在只把第 {vol_no} 卷的说明拆成节拍，先不排章节计划。\n\n\
+        "{req}你是《{name}》的编辑。现在只把第 {vol_no} 卷的说明拆成节拍，先不排章节计划。\n\n\
 【全书计划】\n{full}\n\n\
 【这一卷的说明】\n{vol_line}\n\n\
 {tail_part}{prev_part}【人物状态】\n{state}\n\n\
@@ -1047,6 +1049,8 @@ pub fn novel_detail_beats(
 ④ 只用已有的人/地点/规则，新人物只能是次要配角。\n\n\
 只输出按章标注的节拍，不要章节计划、不要解释：\n\
 【本卷节拍】\n第17章：阿青 · 城门 · 想混进城 · 卡在盘查 · 结果亮腰牌过关\n第18章：……",
+        // QCK-285 REQ-005：细化章节计划拆节拍是排计划，注入本书硬性要求。
+        req = novel_requirements_block(name),
         name = name,
         vol_no = vol_idx + 1,
         full = outline_plan,

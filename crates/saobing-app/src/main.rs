@@ -293,6 +293,20 @@ fn dialog_cmd(app: &tauri::AppHandle, name: &str, p: serde_json::Value) -> serde
             }
             json!({"ok": true})
         }
+        "dialog_fit" => {
+            let h = p["h"].as_f64().unwrap_or(0.0);
+            if let Some(lbl) = cur_dialog_label() {
+                if let Some(win) = app.get_window(&lbl) {
+                    if let Ok(sz) = win.inner_size() {
+                        let sf = win.scale_factor().unwrap_or(1.0);
+                        let w_logical = sz.width as f64 / sf;
+                        let _ = win
+                            .set_size(tauri::LogicalSize::new(w_logical, h.clamp(300.0, 1000.0)));
+                    }
+                }
+            }
+            json!({"ok": true})
+        }
         "dialog_close" => {
             let id = p["id"].as_str().unwrap_or("");
             let mut close_label: Option<String> = None;

@@ -449,6 +449,7 @@ pub fn novel_expand_whole(
         if !note_t.is_empty() {
             p.push_str(&format!("【作者对这一章的要求】\n{}\n\n", note_t));
         }
+        p.push_str(&novel_requirements_block(name));
         p.push_str(&extra);
         p.push_str("【整章润色】这是这一章的第一版，请用上一章的文笔把整章重新写一遍：");
         p.push_str("每一场、每个情绪、事件顺序和最后一句都不变，只在每一场里把动作、对白、");
@@ -687,6 +688,8 @@ pub fn novel_expand_whole(
                         prev_got, tgt
                     ));
                 }
+                // QCK-285 REQ-005：整章润色的分场趟是独立提示词组装点，同样注入本书硬性要求。
+                p.push_str(&novel_requirements_block(name));
                 p.push_str(&pick_block);
                 p.push_str(&skill_blk);
                 p.push_str("只输出这一场润完的正文（原句＋插入的内容，不要标题、不要解释、不要「第几场」字样），简体中文。");
@@ -1253,7 +1256,9 @@ pub fn novel_open_questions(
     q.push_str(&plan_show);
     q.push_str("\n\n【作者填的本章要求】\n");
     q.push_str(&note_show);
-    q.push_str("\n\n【人物状态卡】\n");
+    q.push_str("\n\n");
+    q.push_str(&novel_requirements_block(name));
+    q.push_str("【人物状态卡】\n");
     q.push_str(&card_show);
     q.push_str("\n\n【上一章结尾】\n");
     q.push_str(&prev_show);
@@ -1335,4 +1340,117 @@ pub fn novel_open_questions(
 #[allow(dead_code)]
 fn _n13_keep_helpers(v: &Value) -> i64 {
     to_i64_val(v)
+}
+
+#[cfg(test)]
+mod book_req_tests {
+    use super::*;
+    use std::io::{Read, Write};
+    use std::sync::{Arc, Mutex};
+
+    /// 记录型假 llama-server：把每个请求原文收进 rec，回固定 JSON 对话响应。
+    fn recording_server(content: &'static str) -> (u16, Arc<Mutex<Vec<String>>>) {
+        let rec: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
+        let payload =
+            json!({"choices": [{"message": {"content": content}, "finish_reason": "stop"}]})
+                .to_string();
+        let resp = format!(
+            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+            payload.len(),
+            payload
+        );
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = l.local_addr().unwrap().port();
+        let sink = rec.clone();
+        std::thread::spawn(move || {
+            for stream in l.incoming() {
+                let Ok(mut s) = stream else { break };
+                let _ = s.set_read_timeout(Some(std::time::Duration::from_secs(5)));
+                let mut buf: Vec<u8> = Vec::new();
+                let mut tmp = [0u8; 8192];
+                loop {
+                    let n = s.read(&mut tmp).unwrap_or(0);
+                    if n == 0 {
+                        break;
+                    }
+                    buf.extend_from_slice(&tmp[..n]);
+                    if let Some(p) = buf.windows(4).position(|w| w == b"\r\n\r\n") {
+                        let head = String::from_utf8_lossy(&buf[..p]).to_ascii_lowercase();
+                        let need: usize = head
+                            .lines()
+                            .find_map(|x| x.strip_prefix("content-length:"))
+                            .and_then(|v| v.trim().parse().ok())
+                            .unwrap_or(0);
+                        if buf.len() >= p + 4 + need {
+                            break;
+                        }
+                    }
+                }
+                sink.lock()
+                    .unwrap()
+                    .push(String::from_utf8_lossy(&buf).to_string());
+                let _ = s.write_all(resp.as_bytes());
+                let _ = s.flush();
+            }
+        });
+        (port, rec)
+    }
+
+    fn ask_run(write_req: bool) -> Vec<String> {
+        let name = "测试书甲";
+        let root = std::env::temp_dir().join(format!(
+            "sb-qck285-ask-{}-{}",
+            std::process::id(),
+            if write_req { "on" } else { "off" }
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("小说").join(name)).unwrap();
+        if write_req {
+            std::fs::write(
+                root.join("小说").join(name).join("必须遵守.md"),
+                "人物甲的称呼全程只用甲名",
+            )
+            .unwrap();
+        }
+        let (port, rec) = recording_server("[]");
+        crate::novel::set_env(crate::novel::Env {
+            home: root.clone(),
+            novel_root: root.join("小说"),
+            style_root: root.join("文笔库"),
+            logs_dir: root.join("日志"),
+            port,
+            model: "假模型".to_string(),
+            ctx: 8192,
+        });
+        let _ = novel_open_questions(
+            name,
+            7,
+            "把这场写紧",
+            "第7章 阶段A收束7｜事件：1.人物甲做事件A 2.人物甲撞上人物乙｜情绪：1.人物甲：平静→紧张｜钩子：悬念7",
+            "## 人物甲\n- 性别：男\n- 身份：测试员\n",
+            None,
+        );
+        let bodies = rec.lock().unwrap().clone();
+        let _ = std::fs::remove_dir_all(&root);
+        bodies
+    }
+
+    #[test]
+    fn book_requirements_open_questions_prompt_includes_block() {
+        let bodies = ask_run(true);
+        assert!(!bodies.is_empty(), "写前问答应向模型发请求");
+        let joined = bodies.join("\n");
+        assert!(
+            joined.contains("人物甲的称呼全程只用甲名"),
+            "写前问答提示词应含全书写作要求原文"
+        );
+        assert!(joined.contains("【本书必须遵守的硬性要求"));
+        let bodies0 = ask_run(false);
+        let joined0 = bodies0.join("\n");
+        assert!(!bodies0.is_empty());
+        assert!(
+            !joined0.contains("【本书必须遵守的硬性要求"),
+            "空要求时写前问答提示词不得出现要求块"
+        );
+    }
 }

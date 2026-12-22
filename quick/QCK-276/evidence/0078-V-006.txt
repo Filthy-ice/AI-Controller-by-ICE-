@@ -1,0 +1,4 @@
+crates/saobing-core/src/novel/n18/memory_ckpt.rs
+crates/saobing-core/src/novel/n21.rs
+EXEMPT_TOUCHED
+

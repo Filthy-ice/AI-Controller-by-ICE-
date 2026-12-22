@@ -949,7 +949,34 @@ function runBuiltin(key, ctx) {
         paint();
       }
     });
-    setTimeout(paint, 30);  }
+    setTimeout(paint, 30);
+  } else if (key === 'mf_deps') {
+    const rows = [...body.querySelectorAll('[data-dep]')];
+    if (rows.length) {
+      const syncAll = () => {
+        rows.forEach((el) => {
+          const cb = body.querySelector('#mf_' + el.dataset.dep);
+          if (cb) el.hidden = !cb.checked;
+        });
+      };
+      const fit = () => {
+        // 量弹框外壳高度要拿滚动容器 #dlg-body 比：document.body 是 100vh 的 flex 容器，
+        // 与 window.innerHeight 差值恒≈0，dialog_fit 会漏算标题栏和按钮栏，弹框底部被顶出屏幕。
+        const chrome = window.innerHeight - body.clientHeight;
+        call('dialog_fit', { h: body.scrollHeight + chrome + 24 }).catch(() => {});
+      };
+      rows.forEach((el) => {
+        const cb = body.querySelector('#mf_' + el.dataset.dep);
+        if (!cb) return;
+        cb.addEventListener('change', () => {
+          syncAll();
+          fit();
+        });
+      });
+      syncAll();
+      setTimeout(fit, 60);
+    }
+  }
 }
 
 async function answer(value) {

@@ -1,0 +1,73 @@
+QCK-285 第二片 REQ-005 计划/任务单/审查/修候选类入口注入覆盖表
+形态口径：硬块=novel_requirements_block(name)（无书名函数走 novel_requirements_block_text(req_text)，由调用点传 novel_requirements_read(name)）
+文件根：/home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/novel/
+
+共享 helper
+novel_requirements_block_text｜n06/novel_archive_path.rs:342｜新增纯函数｜硬约束块的纯文本形态，novel_requirements_block 改为转调它，块文案逐字不变
+novel_requirements_block｜n06/novel_archive_path.rs:355｜已有(重构不改文案)｜空文件→空串
+novel_requirements_ref_block｜n06/novel_archive_path.rs:361｜新增纯函数｜本片只建 helper＋单测，供下一片 REQ-006 提取/总结/记录类注入
+
+计划/任务单类
+novel_task_ask（补任务单）｜n03.rs:87｜硬块(新增)｜排章节计划，要求必须落进事件/情绪/钩子
+
+novel_mood_ask（按原话拆每场情绪）｜n03.rs:260｜硬块(新增)｜同批计划行子趟，独立提示词
+novel_detail_beats（细化章节计划拆节拍）｜n04.rs:1053｜硬块(新增)｜拆节拍即排计划
+novel_calibrate_plan 主入口｜n04.rs:497｜已有｜第一片/既有注入未动
+novel_calibrate_plan 卷交界子趟｜n04.rs:722｜硬块(新增)｜卷边界重写是另一条独立提示词，主入口注入不覆盖
+normalize_author_volumes_by_model（分卷规范化）｜n06/plan_volume.rs:35｜硬块(新增, req_text形参)｜无书名；调用点 n06/plan_volume.rs:477 传 novel_requirements_read(name)
+ask_volumes（分卷补排）｜n06/plan_volume.rs:319｜已有｜既有注入未动
+build_regex_prompt（蓝图锚点章号正则）｜n06/blueprint_regex.rs:128｜硬块(新增, req_text形参)｜无书名；调用点 :175 传 req_txt=novel_requirements_read(name)（:165 读一次，三趟复用）
+ensure_blueprint_regex 缓存命中分支｜n06/blueprint_regex.rs:158｜不适用｜命中缓存零模型调用，不组提示词
+
+审查类（六道子审查）
+audit_plan_continuity｜n06/plan_audit.rs:29｜硬块(新增)
+audit_plan_plausibility 现实常识趟｜n06/plan_audit.rs:344｜硬块(新增)
+audit_plan_plausibility 年龄阶段趟｜n06/plan_audit.rs:362｜硬块(新增)
+audit_plan_volume_scope｜n06/plan_audit.rs:395｜硬块(新增)
+audit_plan_chronology｜n06/plan_audit.rs:483｜硬块(新增)
+repair_plan_duplicate_lines｜n06/plan_audit.rs:551｜硬块(新增)
+run_fix_audit（回喂重试）｜n06/plan_audit.rs:272｜不适用｜只把已含要求块的 base 加失败原因回喂，不另起提示词
+novel_plan_align_blueprint 各子步｜n06/novel_archive_path.rs:1361/1438/1478/1496｜已有(经 plan_audit 覆盖)｜该函数只调用 audit_plan_*，无自己的提示词组装点，重复拼会双份注入
+audit_plan_against_blueprint｜n06/novel_archive_path.rs:620｜已有｜既有注入未动
+novel_extend_outline 批量续排｜n06/novel_extend_outline.rs:746｜已有｜既有注入未动
+novel_extend_outline 单章顶补｜n06/novel_extend_outline.rs:874｜硬块(新增)｜补问缺章是独立提示词
+
+修候选类
+novel_revise_options（验收修订候选口径）｜n16/novel_revise_problems.rs:98｜硬块(新增, req_text形参)｜无书名；调用点 n14.rs:2222 传 novel_requirements_read(name)
+novel_compress_memory（记忆压缩）｜n16/novel_revise_problems.rs:579｜参照类(本片不动)｜从已有正文提取总结→REQ-006 下一片用 ref_block
+draft_issue_objects（草稿修订候选）｜n14/draft.rs:524｜硬块(新增, req_text形参)｜无书名；调用点 n14/draft.rs:321 传 novel_requirements_read(name)
+sync_plan_with_answers（写前问答回写计划行）｜n14/draft.rs:763｜硬块(新增)｜回写章节计划行属规划
+draft_check_prompt（草稿查问题）｜n14/draft.rs:251｜参照类(本片不动)｜只报问题不改写，候选 REQ-006 评估
+draft_issue_prompt（问题口径汇成改写要求）｜n14/draft.rs:836｜不适用｜纯拼装作者已选的口径文本，改写趟在 n17 已注入（第一片）
+
+写章/扩写类
+write_chapter_impl 补收尾/补钩子趟｜n14.rs:2008｜硬块(新增)｜要往正文里写字，属生成
+write_chapter_impl 查重定点重写｜n14.rs:2087｜不适用｜只许换说法（剧情/人物/时间线都不许变），注入要求会给它改剧情的由头；已加负向守卫测试
+novel_expand_whole 整章润色主趟｜n13.rs:452｜已有(第一片)
+novel_expand_whole 分场润色趟 sp_prompt｜n13.rs:692｜硬块(新增)｜简报第 14 条所问"另有独立提示词组装点"＝确有，逐场加厚不经过主趟提示词
+novel_open_questions（写前问答）｜n13.rs:1260｜已有(第一片)
+novel_plan_common_sense / novel_plan_fact_check 要求块｜n15.rs:964/998｜已有(第一片)
+
+volume.rs 修卷子
+novel_detail_volume 主入口｜n05/volume.rs:288｜已有｜既有注入未动
+novel_detail_volume 共享块声明｜n05/volume.rs:296｜硬块(新增)｜一次读盘，子趟复用
+是否已过时判定趟 qc｜n05/volume.rs:434｜硬块(新增)
+旧行整行重写趟 qf｜n05/volume.rs:449｜硬块(新增)
+补问缺章趟 q2｜n05/volume.rs:514｜硬块(新增)
+只要格式趟 q3｜n05/volume.rs:563｜硬块(新增)
+按失败原因再修趟 q4｜n05/volume.rs:614｜硬块(新增)
+逐章顶补趟 qq｜n05/volume.rs:657｜硬块(新增)
+相邻章衔接判定趟 qa｜n05/volume.rs:833｜硬块(新增)
+衔接重写趟 qb｜n05/volume.rs:883｜硬块(新增)
+事件重复重写趟 qd｜n05/volume.rs:948｜硬块(新增)
+节拍落实重写趟 qg｜n05/volume.rs:1048｜硬块(新增)
+
+前端顺手修
+dialog_fit 外壳高度量法｜crates/saobing-app/app/dialog.js:963-967｜已改｜改用 ctx 滚动容器 body(#dlg-body) 的 clientHeight；document.body 是 100vh flex 容器，差值恒≈0 会漏算标题栏/按钮栏
+
+计数汇总（本片）
+新增硬块注入处数=28（n03 2、n04 2、plan_audit 6、plan_volume 1、blueprint_regex 1、volume 10、novel_extend_outline 1、novel_revise_problems 1、draft 2、n14 1、n13 1）
+复查为已有不重复拼=10（n04:497、plan_volume:319、archive_path:620、novel_extend_outline:746、volume:288、n13:452、n13:1260、n15:964、n15:998、novel_plan_align_blueprint 各子步经 plan_audit 覆盖）
+判为不适用=5（n14 查重定点重写、n19 重新分段（第一片已守卫）、plan_audit run_fix_audit 回喂、blueprint_regex 缓存命中分支、draft_issue_prompt 纯拼装）
+参照类本片不动=3（novel_compress_memory、draft_check_prompt、以及 spec REQ-006 全部入口）
+新增脱敏测试=5（ref_block 空/非空 2 条、task_ask 记录型假服务器捕获 1 条、plan_entries 源文件静态守卫 1 条、dedup 负向守卫 1 条）

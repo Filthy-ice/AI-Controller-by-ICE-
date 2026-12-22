@@ -471,3 +471,51 @@ Spec-Hash: 54dac255949c63260ff90e7d00c414e7dc458db1b9185b9510e1858365e72874
 
 - 2026-12-22T15:27:37+00:00 V-012 **passed** VERIFIED_CODE/local
   argv=["cargo", "test", "-p", "saobing-core", "--lib", "临时副本"] exit=0；附件：evidence/0156-V-012.txt；Spec：54dac255949c63260ff90e7d00c414e7dc458db1b9185b9510e1858365e72874
+
+- 2026-12-22T16:47:49+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--workspace"] exit=0；附件：evidence/0157-V-001.txt；Spec：54dac255949c63260ff90e7d00c414e7dc458db1b9185b9510e1858365e72874
+
+- 2026-12-22T16:47:49+00:00 V-002 **failed** VERIFIED_CODE/local
+  argv=["cargo", "fmt", "--all", "--", "--check"] exit=1；附件：evidence/0158-V-002.txt；Spec：54dac255949c63260ff90e7d00c414e7dc458db1b9185b9510e1858365e72874
+
+- 2026-12-22T16:47:55+00:00 V-002 **failed** VERIFIED_CODE/local
+  argv=["cargo", "fmt", "--all", "--", "--check"] exit=1；附件：evidence/0159-V-002.txt；Spec：54dac255949c63260ff90e7d00c414e7dc458db1b9185b9510e1858365e72874
+
+- 2026-12-22T16:48:01+00:00 V-002 **failed** VERIFIED_CODE/local
+  argv=["cargo", "fmt", "--all", "--", "--check"] exit=1；附件：evidence/0160-V-002.txt；Spec：54dac255949c63260ff90e7d00c414e7dc458db1b9185b9510e1858365e72874
+
+- 2026-12-22T16:55:56+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--workspace"] exit=0；附件：evidence/0161-V-001.txt；Spec：54dac255949c63260ff90e7d00c414e7dc458db1b9185b9510e1858365e72874
+
+- 2026-12-22T16:55:56+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["cargo", "fmt", "--all", "--", "--check"] exit=0；附件：evidence/0162-V-002.txt；Spec：54dac255949c63260ff90e7d00c414e7dc458db1b9185b9510e1858365e72874
+
+- 2026-12-22T16:55:56+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["cargo", "build", "-p", "saobing-app"] exit=0；附件：evidence/0163-V-003.txt；Spec：54dac255949c63260ff90e7d00c414e7dc458db1b9185b9510e1858365e72874
+
+- 2026-12-22T16:55:56+00:00 V-004 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "带章号锚点", "crates/saobing-core/src/novel/n06/novel_memory_prompt.rs", "crates/saobing-core/src/novel/n06/novel_archive_path.rs"] exit=0；附件：evidence/0164-V-004.txt；Spec：54dac255949c63260ff90e7d00c414e7dc458db1b9185b9510e1858365e72874
+
+- 2026-12-22T16:55:56+00:00 V-005 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "（已完成事实·状态参照，不得重演）", "crates/saobing-core/src/novel/n06/blueprint_stage.rs"] exit=0；附件：evidence/0165-V-005.txt；Spec：54dac255949c63260ff90e7d00c414e7dc458db1b9185b9510e1858365e72874
+
+- 2026-12-22T16:55:56+00:00 V-006 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "blueprint_growth_stats_log(", "crates/saobing-core/src/novel/n05/volume.rs", "crates/saobing-core/src/novel/n06/novel_archive_path.rs", "crates/saobing-core/src/novel/n06/novel_extend_outline.rs", "crates/saobing-core/src/novel/n06/plan_volume.rs"] exit=0；附件：evidence/0166-V-006.txt；Spec：54dac255949c63260ff90e7d00c414e7dc458db1b9185b9510e1858365e72874
+
+- 2026-12-22T16:55:57+00:00 V-007 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "事实表里的当前年龄是截至前文已排章节的推进值", "crates/saobing-core/src/novel/n06/plan_audit.rs"] exit=0；附件：evidence/0167-V-007.txt；Spec：54dac255949c63260ff90e7d00c414e7dc458db1b9185b9510e1858365e72874
+
+- 2026-12-22T16:55:57+00:00 V-008 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "年龄已推进到第", "crates/saobing-core/src/novel/n06/novel_extend_outline.rs"] exit=0；附件：evidence/0168-V-008.txt；Spec：54dac255949c63260ff90e7d00c414e7dc458db1b9185b9510e1858365e72874
+
+- 2026-12-22T16:55:57+00:00 V-009 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "novel_import_temp_cleanup(&name)", "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"] exit=0；附件：evidence/0169-V-009.txt；Spec：54dac255949c63260ff90e7d00c414e7dc458db1b9185b9510e1858365e72874
+
+- 2026-12-22T16:55:57+00:00 V-010 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "中间临时件，导入收口会自动清理", "crates/saobing-core/src/novel/n08/novel_model_reread_2.rs"] exit=0；附件：evidence/0170-V-010.txt；Spec：54dac255949c63260ff90e7d00c414e7dc458db1b9185b9510e1858365e72874
+
+- 2026-12-22T16:55:57+00:00 V-011 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "-p", "saobing-core", "--lib", "年龄合并"] exit=0；附件：evidence/0171-V-011.txt；Spec：54dac255949c63260ff90e7d00c414e7dc458db1b9185b9510e1858365e72874
+
+- 2026-12-22T16:55:57+00:00 V-012 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "-p", "saobing-core", "--lib", "临时副本"] exit=0；附件：evidence/0172-V-012.txt；Spec：54dac255949c63260ff90e7d00c414e7dc458db1b9185b9510e1858365e72874

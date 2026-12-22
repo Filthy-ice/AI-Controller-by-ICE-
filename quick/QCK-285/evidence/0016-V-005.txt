@@ -1,0 +1,130 @@
+QCK-285 全书写作要求·全入口覆盖表（v0.2 收口版＝第一片＋第二片＋第三片合并）
+形态口径：
+  硬块＝novel_requirements_block(name)（无书名函数走 novel_requirements_block_text(req_text)，调用点传 novel_requirements_read(name)）
+  参照＝novel_requirements_ref_block(name)（只作参照：不得据此改写/新增/删除已有章节的事实、文风、时间线）
+  已有＝基线或第一/二片已注入，本片复查不重复拼
+  不注入＝spec REQ-007 明令禁止
+  不适用＝该入口不组自己的提示词（通用封装/回喂/缓存命中）或只答一字的二值复核，注入无信息增益且会稀释硬指令
+文件根：/home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/novel/
+
+================= 共享 helper（n06/novel_archive_path.rs） =================
+novel_requirements_read｜n06/novel_archive_path.rs:317｜已有｜读盘原样文本
+novel_requirements_block_text｜n06/novel_archive_path.rs:342｜已有(第二片新增)｜硬块纯文本形态
+novel_requirements_block｜n06/novel_archive_path.rs:355｜已有｜空文件→空串
+novel_requirements_ref_block｜n06/novel_archive_path.rs:365｜已有(第二片新增)｜参照块；空文件→空串
+
+================= 写章主链（生成正文＝硬块） =================
+write_chapter_impl 主稿（含 author_blk 携带要求）｜n14.rs:90-96｜已有｜基线注入
+one_scene 分场生成｜n14.rs:1001｜已有(经外层 author_blk/req_txt)｜提示词在外层拼装
+one_draft 草稿趟｜n14.rs:1067｜已有(经外层)
+one_draft 续写趟｜n14.rs:1930｜已有(经外层)
+write_chapter_impl 补收尾/补钩子趟｜n14.rs:2011｜硬块(第二片)｜要往正文里写字属生成（v0.2 从 REQ-007 移入 REQ-005）
+one_draft 查重定点重写｜n14.rs:2090｜不注入｜REQ-007：只许换说法，剧情/人物/时间线都不许变
+novel_expand_whole 整章润色主趟｜n13.rs:452｜已有(第一片)
+novel_expand_whole 分场润色趟｜n13.rs:692｜硬块(第二片)
+novel_append_chapter 续写追加｜n17/novel_append_chapter.rs:74｜已有(第一片)
+novel_revise_chapter 整章重写｜n17/novel_revise_chapter.rs:546｜已有(第一片)
+novel_revise_chapter 查重定点重写趟｜n17/novel_revise_chapter.rs:743-764｜不注入｜同 n14 口径：「只换说法，剧情/人物/时间线都不许变」属 REQ-007 机械改写（本片核查后从"已有"改判）
+novel_clean_junk 点名清理趟｜n17/novel_clean_junk.rs:34｜限称参照(第一片)｜只指认不改写，防诱导多删
+novel_open_questions 写前问答｜n13.rs:1260｜已有(第一片)
+plan_fact_check_prompt/novel_plan_fact_check 写前事实核对｜n15.rs(req_text 形参)｜已有(第一片)
+plan_common_sense_prompt/novel_plan_common_sense 写前常识核对｜n15.rs(req_text 形参)｜已有(第一片)
+
+================= 计划/任务单/审查（规划＝硬块） =================
+novel_task_ask 补任务单｜n03.rs:87｜硬块(第二片)
+novel_mood_ask 按原话拆情绪｜n03.rs:260｜硬块(第二片)
+novel_calibrate_plan 主入口｜n04.rs:497｜已有
+novel_calibrate_plan 卷交界子趟｜n04.rs:722｜硬块(第二片)
+novel_detail_beats 拆节拍｜n04.rs:1053｜硬块(第二片)
+audit_plan_continuity｜n06/plan_audit.rs:29｜硬块(第二片)
+audit_plan_plausibility 现实常识趟｜n06/plan_audit.rs:344｜硬块(第二片)
+audit_plan_plausibility 年龄阶段趟｜n06/plan_audit.rs:362｜硬块(第二片)
+audit_plan_volume_scope｜n06/plan_audit.rs:395｜硬块(第二片)
+audit_plan_chronology｜n06/plan_audit.rs:483｜硬块(第二片)
+repair_plan_duplicate_lines｜n06/plan_audit.rs:551｜硬块(第二片)
+run_fix_audit 回喂重试｜n06/plan_audit.rs:272｜不适用｜只把已含要求块的 base 加失败原因回喂
+normalize_author_volumes_by_model 分卷规范化｜n06/plan_volume.rs:35(req_text)｜硬块(第二片)｜调用点 :481 传 novel_requirements_read
+ask_volumes 分卷补排｜n06/plan_volume.rs:319｜已有
+build_regex_prompt 蓝图锚点｜n06/blueprint_regex.rs:128(req_text)｜硬块(第二片)｜调用点 :165 读一次三趟复用
+ensure_blueprint_regex 缓存命中分支｜n06/blueprint_regex.rs:158｜不适用｜命中缓存零模型调用
+novel_plan_align_blueprint 连续性/常识/年代子步｜n06/novel_archive_path.rs:1361/1438/1478/1496｜已有(经 plan_audit 覆盖)｜无自有提示词，重复拼会双份
+audit_plan_against_blueprint｜n06/novel_archive_path.rs:620｜已有
+audit_blueprint_against_plan｜n06/novel_archive_path.rs:456｜已有
+audit_blueprint_characters｜n06/novel_archive_path.rs:389(let req = novel_requirements_block)｜已有
+generate_plan_from_blueprint 全书计划｜n06/novel_archive_path.rs:853(req_blk :990)｜已有
+novel_extend_outline 批量续排｜n06/novel_extend_outline.rs:746｜已有
+novel_extend_outline 单章顶补｜n06/novel_extend_outline.rs:874｜硬块(第二片)
+novel_detail_volume 主入口｜n05/volume.rs:288｜已有
+novel_detail_volume 共享块声明＋10 个子趟｜n05/volume.rs:296/434/449/514/563/614/657/833/883/948/1048｜硬块(第二片)
+novel_create 开书｜n06/novel_create.rs:69｜已有
+导入记忆反推 novel_memory_prompt｜n06/novel_memory_prompt.rs:49｜已有
+_novel_import_memory（导入记忆趟）｜n06/import_plan_judged_finished.rs:25｜已有(经 _novel_memory_prompt)｜无自有提示词
+
+================= 修候选/改写判定（v0.2 归创作类＝硬块） =================
+novel_revise_options 验收修订候选口径｜n16/novel_revise_problems.rs:98(req_text)｜硬块(第二片)｜调用点 n14.rs:2222
+draft_issue_objects 草稿修订候选｜n14/draft.rs:524(req_text)｜硬块(第二片)｜调用点 :321
+sync_plan_with_answers 问答回写计划行｜n14/draft.rs:763｜硬块(第二片)｜回写计划属规划
+draft_check_prompt 草稿查问题｜n14/draft.rs:251｜本片未动(待裁定)｜spec REQ-006 未列它；它是找毛病的核对趟，与 REQ-004 验收同族（候选应吃硬块或参照，交 leader 定）
+
+================= 验收（REQ-004） =================
+novel_req_set 全书要求→约束条目独立批｜n16/novel_req_hard.rs:394｜已有(第一片)
+_novel_req_audit_batch 验收批次｜n15.rs:865｜已有(经 novel_req_set 条目)｜要求已作为【约束】条目进清单，提示词不再拼整份要求原文
+novel_fact_audit 写后事实复核｜n15.rs:1487｜已有(经 n14.rs:90-96 author_blk 携带)
+
+================= REQ-006 事实提取/总结/记录类＝参照（本片新增） =================
+novel_storyboard 分镜拆解｜n11/novel_storyboard_dir.rs:911｜参照(本片)｜拆的是任务单里已有的场次，不得据此加场/改人设
+novel_update_memory 章后四张卡（本章一句话/人物状态/故事线/前情摘要）｜n18/memory_ckpt.rs:261(head)｜参照(本片)｜一处注入覆盖四趟：head 是四个提示词的公共前缀
+novel_compress_memory 记忆压缩｜n16/novel_revise_problems.rs:676｜参照(本片)｜只压已有卡
+novel_revise_card 改卡｜n16/novel_req_hard.rs:749｜参照(本片)｜只按作者点名改，硬块会诱导越权重写没点名的条目
+ask_cards 多卡联改｜n16/novel_req_hard.rs:1149｜参照(本片)｜同上
+novel_foreshadow_update 伏笔回收/新埋提取｜n09.rs:1033｜参照(本片)｜逐字抄正文原句当证据
+novel_foreshadow_backfill 伏笔补核｜n09.rs:1399(转调)｜已有(转调 novel_foreshadow_update)｜一处注入覆盖整批补核
+update_one_card 计划临时人物状态卡｜n06/plan_state.rs:72｜参照(本片)｜按本批计划推进已有事实
+update_plan_temp_cast 计划临时年龄副本｜n06/plan_state.rs:344｜参照(本片)
+novel_style_profile_propose 当前文笔文风提取｜n10.rs:507｜参照(本片)｜照原文提取，不许美化
+novel_state_rewrite 人物状态卡整理｜n10.rs:1320｜参照(本片)｜只整理格式与归类
+archive_summarize_text 档案/阶段摘要压缩｜n06/novel_archive_path.rs:99（两个分支同用 req_ref）｜参照(本片)｜注意：spec 锚点 novel_archive_path.rs:113 指的 novel_archive_block 只拼文本块不送模型，真正的模型趟是同文件 archive_summarize_text
+timeline_review_time 时间线时间校验（从正文推天数/时段）｜n21.rs:890｜参照(本片)
+timeline_apply_chapter 时间线节点提取｜n21.rs:979｜参照(本片)
+
+================= REQ-006 锚点里实为创作/规划生成者＝改判硬块（本片） =================
+novel_style_profile_propose 优化版文笔规范｜n10.rs:590｜硬块(本片改判)｜产出的就是后续写章规范
+plan_timeline_anchors 锚点规划趟｜n21.rs:1439（挂载 :1443）｜硬块(本片改判)｜给未写章节排时间
+plan_timeline_anchors 锚点审查趟｜n21.rs:挂载 :1514（复用同一 req）｜硬块(本片改判)｜同上
+novel_timeline_plan_sync_scope 计划时间线节点生成｜n21.rs:1850｜硬块(本片改判)｜给未写章节生成计划节点
+
+================= 不送模型的二值复核/机械趟＝不适用（本片逐处核对） =================
+_fs_verdicts 伏笔复核解析｜n09.rs:924｜不适用｜通用「问题→JSON 判定」封装，question 由调用方给；两处调用（回收/新埋复核）都是「只答 有/没有」二值，要求块会污染判定方向
+_state_fix_lifecycle 生命周期二值判定｜n10.rs:1074｜不适用｜8 token 只答 是/否
+novel_state_upgrade 已发生/未发生判定｜n10.rs:1169｜不适用｜16 token 只答三词，且有本机缓存
+plot_build 新线索有无正文依据｜n18/plot_fact_merge.rs:264｜不适用｜只答一字
+plot_build 旧线索是否已解决｜n18/plot_fact_merge.rs:302｜不适用｜只答一字
+plot_build 接点是否本章结尾｜n18/plot_fact_merge.rs:347｜不适用｜只答一字
+_cast_title_alias 别称归一判定｜n18/cast_merge.rs:112｜不适用｜只判称呼归属，不涉书级要求
+novel_twin_clash 撞名判定｜n18/memory_ckpt.rs:63｜不适用｜只挑重名
+draft_call_with 草稿模型调用封装｜n14/draft.rs:142｜不适用｜纯封装，无自有提示词
+novel_de_en 中英混杂清洗｜n15.rs:1077｜不适用｜「一个字都不要动」的机械改写
+novel_fix_sex_slip 性别用词修正｜n15.rs:1324｜不适用｜同上
+novel_reparagraph_chapter 重新分段｜n19.rs:208/291｜不注入｜REQ-007
+
+================= spec 未列的提取类缺口（本片不动，交 leader 裁定） =================
+novel_import_summaries 导入逐章摘要｜n07.rs:868｜候选缺口｜事实提取类，按口径可吃参照，但 REQ-006 锚点清单没有它
+novel_extract_material 逐章素材提取｜n08/novel_extract_material.rs:65｜候选缺口｜同上
+novel_ledger_cards 台账卡提取｜n08/novel_ledger_cards.rs:23｜候选缺口｜同上
+novel_ledger_rows 逐章台账｜n08/novel_ledger_rows.rs:97｜候选缺口｜同上
+novel_big_rolling_digest 素材滚总｜n08/novel_material_text.rs:142｜候选缺口｜同上
+novel_storyboard_from_text 粘贴文本拆镜｜n11/novel_storyboard_dir.rs:1159｜候选缺口｜分镜的另一个入口（不走任务单），spec 只列了 novel_storyboard
+
+================= 前端（顺手修，非注入面） =================
+dialog_fit 外壳高度量法｜crates/saobing-app/app/dialog.js:963-967｜已改(第二片)｜改用 #dlg-body 的 clientHeight
+import 表单/右键文案与续写开关标签｜crates/saobing-app/app/app.js｜已改(第一片)
+
+================= 计数汇总（本片＝第三片） =================
+参照块新增注入处数＝13（n11 1、memory_ckpt 1 覆盖四趟、revise_problems 1、req_hard 2、n09 1 覆盖补核、plan_state 2、archive_path 1 覆盖两分支、n10 2、n21 2）
+参照块覆盖的模型趟数＝17（head 一处覆盖 4 张卡；n09 一处覆盖 backfill 逐章；archive 一处覆盖两分支）
+锚点改判为硬块的新增处数＝4（n10 优化文风 1、n21 锚点规划 1、n21 锚点审查 1（复用同一 req）、n21 计划节点 1）
+记为不适用（二值/机械/无自有提示词）＝13 处
+spec 未列的候选缺口（本片未动）＝6 处
+已有注入复查不重复拼＝25 处（含第一/二片与基线）
+新增脱敏测试＝7（plan_state 记录型假服务器 2：参照形态入提示词＋空文件逐字一致；memory_ckpt 记录型假服务器 2：参照形态入提示词＋空文件无要求字样；n16 源文件静态守卫 3：提取趟参照处数＋n21 硬块改判＋二值/机械趟负向守卫）
+saobing-core 测试总数＝409（本片 book_requirements 定向 20 passed/0 failed）

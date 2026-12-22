@@ -1,0 +1,33 @@
+QCK-285 v0.2 V-004 静态核对（REQ-002 改写正文类／REQ-003 写前判定类／REQ-007 不注入两处）·重录于第三片
+
+[REQ-002 改写正文类注入锚点]
+crates/saobing-core/src/novel/n17/novel_revise_chapter.rs:546:        prompt.push_str(&novel_requirements_block(name));
+crates/saobing-core/src/novel/n17/novel_append_chapter.rs:74:    prompt.push_str(&novel_requirements_block(name));
+crates/saobing-core/src/novel/n17/novel_clean_junk.rs:34:    let req_txt = novel_requirements_read(name);
+crates/saobing-core/src/novel/n13.rs:452:        p.push_str(&novel_requirements_block(name));
+crates/saobing-core/src/novel/n13.rs:692:                p.push_str(&novel_requirements_block(name));
+crates/saobing-core/src/novel/n13.rs:1260:    q.push_str(&novel_requirements_block(name));
+
+[REQ-003 写前判定类 req_text 形参与调用点]
+900:    req_text: &str,
+907:    let q = plan_common_sense_prompt(plan_text, state_text, req_text);
+938:pub fn plan_common_sense_prompt(plan_text: &str, state_text: &str, req_text: &str) -> String {
+964:    if !req_text.trim().is_empty() {
+969:        q.push_str(req_text.trim());
+975:pub fn plan_fact_check_prompt(plan_text: &str, state_text: &str, req_text: &str) -> String {
+998:    if !req_text.trim().is_empty() {
+1003:        q.push_str(req_text.trim());
+1010:pub fn novel_plan_fact_check(plan_text: &str, state_text: &str, req_text: &str) -> (bool, String) {
+1016:    let q = plan_fact_check_prompt(plan_text, state_text, req_text);
+1756:mod book_req_tests {
+1760:    fn book_requirements_precheck_prompts_carry_requirements() {
+1777:    fn book_requirements_audit_prompt_has_skip_rule() {
+90:    let req_txt = novel_requirements_read(name);
+224:    let book_req = novel_requirements_read(name);
+2222:                    novel_revise_options(&problems, &body, &novel_requirements_read(name));
+
+[REQ-007 两处机械操作仍无注入（负向）]
+0
+0
+92:        let req_block = novel_requirements_block(name);
+2008:            novel_requirements_block(name),

@@ -278,3 +278,5 @@
 | [QCK-281](../quick/QCK-281/spec.md) | v0.1 | VERIFIED | 关系图弹框显示第二关系切换整图清空修复：预渲染双图、弹框内切换不依赖主窗口 |
 | [QCK-282](../quick/QCK-282/spec.md) | v0.2 | VERIFIED | 别称分裂源头修复：扫描逐块回喂人物册＋边端点机械归一兜底 |
 | [QCK-284](../quick/QCK-284/spec.md) | v0.1 | VERIFIED | 导入续写开关真正生效：打通 reread 链 cont 传递＋标签与缺计划引导 |
+| [QCK-285](../quick/QCK-285/spec.md) | v0.3 | VERIFIED | 本书写作要求：UI 说法统一＋全入口注入补齐＋验收只判违反 |
+| [QCK-286](../quick/QCK-286/spec.md) | v0.1 | VERIFIED | 导入续写开关改滑动开关并按开关折叠续写字段 |

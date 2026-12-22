@@ -14,6 +14,7 @@ pub fn normalize_author_volumes_by_model(
     text: &str,
     total: u64,
     floor_no: u64,
+    req_text: &str,
 ) -> Option<Vec<PlanVol>> {
     let text = text.trim();
     if text.is_empty() || total == 0 || floor_no >= total || cur_port() == 0 {
@@ -21,7 +22,7 @@ pub fn normalize_author_volumes_by_model(
     }
     let start = floor_no + 1;
     let q = format!(
-        "你是小说续写计划的分卷解析员。请从【续写蓝图】中按语义理解并整理出分卷划分，只输出 JSON，第一个字符就得是 {{。\n\
+        "{}你是小说续写计划的分卷解析员。请从【续写蓝图】中按语义理解并整理出分卷划分，只输出 JSON，第一个字符就得是 {{。\n\
 规则：\n\
 1. 蓝图可能是模型生成或用户手改的任意自由文本，不要求固定标题、固定格式或固定字段名；按语义理解全文，不要因为格式不工整就拒绝或漏读；\n\
 2. 蓝图里已写明的卷数、卷号、章号范围、每卷内容和关键阶段必须原样保留，不得增删改卷数或改范围；\n\
@@ -30,7 +31,15 @@ pub fn normalize_author_volumes_by_model(
 5. 每卷的「内容」要从蓝图提取该卷对应的完整要点（剧情阶段、人物与事件、时间/年龄推进、关键约束），按顺序保留该卷范围内所有关键阶段细节，不能只抄概括卷名；供后续单独喂给章节计划模型；不要漏关键点，不要编造别的剧情；\n\
 6. 只输出 JSON：{{\"卷\":[{{\"起\":{}, \"止\":{}, \"内容\":\"\"}}]}}；不要解释，JSON 外不要有任何字。\n\n\
 【续写蓝图】\n{}",
-        start, total, start, total, start, total, text
+        // QCK-285 REQ-005：分卷规范化也是规划入口；本函数无书名，由调用点传本书写作要求原文。
+        novel_requirements_block_text(req_text),
+        start,
+        total,
+        start,
+        total,
+        start,
+        total,
+        text
     );
     let sys = "你是小说续写计划的分卷解析员。只输出分卷 JSON，不写解释、不写正文。";
     let mut last_err = String::new();
@@ -465,7 +474,12 @@ pub fn ensure_volumes_in_block(
     let hint = planning_hint_text(name, blueprint);
     let start = floor_no.saturating_add(1);
     if floor_no < total {
-        if let Some(vs) = normalize_author_volumes_by_model(&hint, total, floor_no) {
+        if let Some(vs) = normalize_author_volumes_by_model(
+            &hint,
+            total,
+            floor_no,
+            &novel_requirements_read(name),
+        ) {
             if volumes_covered_end(&vs, start, total) >= total {
                 let new_block = apply_volumes_to_block(block_body, &vs);
                 return Ok((new_block, vs));

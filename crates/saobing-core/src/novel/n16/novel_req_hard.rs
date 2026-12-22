@@ -389,6 +389,39 @@ pub fn novel_req_set(
             items[i]["批"] = json!(i / NOVEL_REQ_MAX_ITEMS);
         }
     }
+    // 全书写作要求只以「约束」形态进验收：拆条后单独编批、追加在本章清单之后，
+    // 本章事件/情绪/钩子的条数与分批不因它变化（8 条一批是模型答错行的实测边界，不调大）。
+    let book_req = novel_requirements_read(name);
+    if !book_req.trim().is_empty() {
+        let seen: HashSet<String> = items
+            .iter()
+            .filter_map(|i| i["text"].as_str().map(|t| t.to_string()))
+            .collect();
+        let extra: Vec<Value> = novel_req_items(&book_req, "")
+            .into_iter()
+            .filter(|i| {
+                let t = i["text"].as_str().unwrap_or("");
+                !t.is_empty() && !seen.contains(t) && !_req_meta_only(t)
+            })
+            .map(|mut i| {
+                i["约束"] = json!(true);
+                i["src"] = json!("全书要求");
+                i
+            })
+            .collect();
+        if !extra.is_empty() {
+            let base = items
+                .iter()
+                .filter_map(|i| i["批"].as_i64())
+                .max()
+                .map(|m| m + 1)
+                .unwrap_or(0);
+            for (j, mut i) in extra.into_iter().enumerate() {
+                i["批"] = json!(base + (j / NOVEL_REQ_MAX_ITEMS) as i64);
+                items.push(i);
+            }
+        }
+    }
     let mut why = novel_req_cut_txt(&cut);
     if !tl.is_empty() {
         why += &format!(
@@ -712,6 +745,8 @@ pub fn novel_revise_card(
         name, card
     ));
     prompt.push_str(&format!("== 作者的要求 ==\n{}\n\n", note.trim()));
+    // QCK-285：改卡只按作者点名改，本书写作要求在此只作对齐参照，免得模型拿它越权重写没点名的条目。
+    prompt.push_str(&novel_requirements_ref_block(name));
     prompt.push_str(&format!("== 现在的{} ==\n{}\n\n", card, oldf));
     if ol {
         prompt.push_str(
@@ -1110,6 +1145,8 @@ pub fn novel_revise_cards(
             subset.len()
         ));
         prompt.push_str(&format!("【作者的要求】\n{}\n\n", note.trim()));
+        // QCK-285：多卡联改同样只按作者点名改，本书写作要求只作对齐参照，不据此新增没点名的条目。
+        prompt.push_str(&novel_requirements_ref_block(name));
         prompt.push_str(&format!(
             "【要改的卡（一共 {} 张，每张都要交回来）】\n{}\n\n",
             subset.len(),
@@ -1630,5 +1667,487 @@ mod continuity_req_tests {
         assert!(flat.contains("跨章/跨天不算矛盾"));
         assert!(!flat.contains("旧章时间线"));
         assert!(!flat.contains("旧章物品与资源"));
+    }
+}
+
+#[cfg(test)]
+mod book_req_tests {
+    use super::*;
+
+    const REQ_TEXT: &str = "人物甲之后不得黑化\n事件A的真相只能由人物乙揭晓";
+
+    fn book_env(name: &str, req: Option<&str>) -> std::path::PathBuf {
+        let root = std::env::temp_dir().join(format!(
+            "sb-qck285-accept-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("小说").join(name)).unwrap();
+        if let Some(r) = req {
+            std::fs::write(
+                root.join("小说").join(name).join(NOVEL_REQUIREMENTS_FILE),
+                r,
+            )
+            .unwrap();
+        }
+        crate::novel::set_env(crate::novel::Env {
+            home: root.clone(),
+            novel_root: root.join("小说"),
+            style_root: root.join("文笔库"),
+            logs_dir: root.join("日志"),
+            port: 0,
+            model: "假模型".to_string(),
+            ctx: 8192,
+        });
+        root
+    }
+
+    fn plan_line() -> String {
+        "第7章 阶段A收束7｜事件：1.人物甲做事件A 2.人物甲撞上人物乙 3.收尾7｜情绪：1.人物甲：平静→紧张｜钩子：悬念7"
+            .to_string()
+    }
+
+    fn key(v: &Value) -> String {
+        format!(
+            "{}#{}#{}",
+            v["src"].as_str().unwrap_or(""),
+            v["text"].as_str().unwrap_or(""),
+            v["批"].as_i64().unwrap_or(-1)
+        )
+    }
+
+    #[test]
+    fn book_requirements_accept_items_constraint_separate_batch() {
+        let name = "测试书甲";
+        let root = book_env(name, Some(REQ_TEXT));
+        let body = "人物甲做了事件A，随后撞见人物乙。";
+        let (items, _cut, _why) = novel_req_set(name, "", &plan_line(), 7, body);
+        let book: Vec<&Value> = items
+            .iter()
+            .filter(|i| i["src"] == json!("全书要求"))
+            .collect();
+        assert!(!book.is_empty(), "有全书要求文件时清单必须含全书要求条目");
+        for b in &book {
+            assert_eq!(b["约束"], json!(true), "全书要求条目必须全部标约束");
+        }
+        for b in &book {
+            assert!(
+                items
+                    .iter()
+                    .all(|i| i["批"] != b["批"] || i["src"] == json!("全书要求")),
+                "全书要求条目必须单独成批，不得与本章条目混批"
+            );
+        }
+        let non_book: Vec<&Value> = items
+            .iter()
+            .filter(|i| i["src"] != json!("全书要求"))
+            .collect();
+        assert!(
+            non_book.iter().any(|i| py_truthy(&i["情绪"])),
+            "前提：本章情绪条目在场"
+        );
+        assert!(
+            non_book.iter().any(|i| py_truthy(&i["钩子"])),
+            "前提：本章钩子条目在场"
+        );
+        let root0 = book_env(name, None);
+        let (items0, _, _) = novel_req_set(name, "", &plan_line(), 7, body);
+        assert!(
+            items0.iter().all(|i| i["src"] != json!("全书要求")),
+            "空要求时不得出现全书要求条目"
+        );
+        let mut a: Vec<String> = items0.iter().map(key).collect();
+        let mut b: Vec<String> = non_book.iter().map(|v| key(v)).collect();
+        a.sort();
+        b.sort();
+        assert_eq!(
+            a, b,
+            "本章条目集合与分批不得因全书要求注入而变化（不挤占预算）"
+        );
+        let _ = std::fs::remove_dir_all(&root);
+        let _ = std::fs::remove_dir_all(&root0);
+    }
+
+    #[test]
+    fn book_requirements_accept_empty_file_unchanged() {
+        let name = "测试书甲";
+        let root = book_env(name, None);
+        let body = "人物甲做了事件A，随后撞见人物乙。";
+        let (items, _cut, _why) = novel_req_set(name, "", &plan_line(), 7, body);
+        assert!(items.iter().all(|i| i["src"] != json!("全书要求")));
+        assert!(
+            !items
+                .iter()
+                .any(|i| i["text"].as_str().unwrap_or("").contains("不得黑化"))
+        );
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn book_requirements_rewrite_entries_inject_shared_block() {
+        let revise = include_str!("../n17/novel_revise_chapter.rs");
+        assert!(
+            revise.contains("prompt.push_str(&novel_requirements_block(name));"),
+            "改章提示词缺全书要求注入"
+        );
+        let append = include_str!("../n17/novel_append_chapter.rs");
+        assert!(
+            append.contains("prompt.push_str(&novel_requirements_block(name));"),
+            "续写追加提示词缺全书要求注入"
+        );
+        let expand = include_str!("../n13.rs");
+        assert!(
+            expand.contains("p.push_str(&novel_requirements_block(name));"),
+            "整章扩写提示词缺全书要求注入"
+        );
+        assert!(
+            expand.contains("q.push_str(&novel_requirements_block(name));"),
+            "写前问答提示词缺全书要求注入"
+        );
+        let clean = include_str!("../n17/novel_clean_junk.rs");
+        assert!(clean.contains("只作识别参照"), "清理点名趟缺限称形态注入");
+    }
+
+    #[test]
+    fn book_requirements_not_injected_into_mech_ops() {
+        let seg = include_str!("../n19.rs");
+        assert!(
+            !seg.contains("novel_requirements"),
+            "重新分段是字不许改的机械操作，不得注入要求"
+        );
+    }
+
+    /// QCK-285 REQ-005：计划/任务单/审查/修候选类入口按硬约束形态注入本书写作要求。
+    /// 测法＝源文件静态守卫（照本片 `book_requirements_rewrite_entries_inject_shared_block`）：
+    /// 这些入口都在大函数里、参数不同，逐个起假服务器代价远大于收益，故只核对注入调用在场与处数。
+    #[test]
+    fn book_requirements_plan_entries_inject_hard_block() {
+        let n03 = include_str!("../n03.rs");
+        assert_eq!(
+            n03.matches("novel_requirements_block(name)").count(),
+            2,
+            "补任务单与按原话拆各需 1 处注入"
+        );
+        let n04 = include_str!("../n04.rs");
+        assert!(
+            n04.matches("novel_requirements_block(name)").count() >= 3,
+            "细化主入口＋拆节拍＋校准卷边界都要注入"
+        );
+        let pa = include_str!("../n06/plan_audit.rs");
+        assert_eq!(
+            pa.matches("novel_requirements_block(name)").count(),
+            6,
+            "六道计划核查各需 1 处注入"
+        );
+        let vol = include_str!("../n05/volume.rs");
+        assert!(
+            vol.contains("let req_blk = novel_requirements_block(name);"),
+            "修卷子子趟缺共享要求块"
+        );
+        assert!(
+            vol.matches("req_blk").count() >= 11,
+            "修卷子各子趟（判定/重写/补问/审计）注入处数不足"
+        );
+        let eo = include_str!("../n06/novel_extend_outline.rs");
+        assert!(
+            eo.matches("novel_requirements_block(name)").count() >= 2,
+            "批量续排与单章顶补都要注入"
+        );
+        for (file, src) in [
+            ("plan_volume.rs", include_str!("../n06/plan_volume.rs")),
+            (
+                "blueprint_regex.rs",
+                include_str!("../n06/blueprint_regex.rs"),
+            ),
+            (
+                "novel_revise_problems.rs",
+                include_str!("../n16/novel_revise_problems.rs"),
+            ),
+            ("draft.rs", include_str!("../n14/draft.rs")),
+        ] {
+            assert!(
+                src.contains("novel_requirements_block_text(req_text)"),
+                "{file} 的无书名入口缺硬约束块注入"
+            );
+        }
+        let pv = include_str!("../n06/plan_volume.rs");
+        assert!(
+            pv.contains("&novel_requirements_read(name)"),
+            "分卷规范化调用点没把本书要求原文传下去"
+        );
+        let br = include_str!("../n06/blueprint_regex.rs");
+        assert!(
+            br.contains("let req_txt = novel_requirements_read(name);"),
+            "蓝图锚点调用点没读本书要求"
+        );
+        let dr = include_str!("../n14/draft.rs");
+        assert!(
+            dr.contains("novel_requirements_block(name)"),
+            "写前问答回写章节计划缺注入"
+        );
+        let n13 = include_str!("../n13.rs");
+        assert_eq!(
+            n13.matches("novel_requirements_block(name)").count(),
+            3,
+            "整章扩写主趟＋分场趟＋写前问答各 1 处"
+        );
+        let n14 = include_str!("../n14.rs");
+        assert!(
+            n14.contains("novel_requirements_block(name),\n            skill_blk,"),
+            "补收尾/补钩子趟缺注入"
+        );
+    }
+
+    /// QCK-285 REQ-005：查重后的定点重写只是换说法（剧情/人物/时间线都不许变），
+    /// 属机械改写，不注入要求块——注入反而会给它"顺手改剧情"的由头。
+    #[test]
+    fn book_requirements_not_injected_into_dedup_rewrite() {
+        let n14 = include_str!("../n14.rs");
+        let seg = n14
+            .split("下面这一章有几处跟别的文字雷同")
+            .nth(1)
+            .unwrap_or("")
+            .split("chat_auto(&q")
+            .next()
+            .unwrap_or("");
+        assert!(!seg.is_empty(), "查重定点重写提示词锚点没找到");
+        assert!(
+            !seg.contains("novel_requirements"),
+            "查重定点重写是机械换说法，不得注入本书写作要求"
+        );
+    }
+
+    /// QCK-285 REQ-006：事实提取/总结/记录类入口按「只作参照」形态注入。
+    /// 测法＝源文件静态守卫（这些趟都在带整套书环境的流程里，逐个起假服务器不划算）：
+    /// 核对每个入口的参照块调用在场与处数；参照块措辞由 n06 的
+    /// `book_requirements_ref_block_keeps_original_text_and_reference_only_words` 证明，
+    /// 空要求＝空串（提示词与改前逐字一致）由 plan_state 的记录型假服务器用例证明。
+    #[test]
+    fn book_requirements_ref_block_in_extraction_entries() {
+        for (file, src, want) in [
+            (
+                "n11/novel_storyboard_dir.rs",
+                include_str!("../n11/novel_storyboard_dir.rs"),
+                2,
+            ),
+            (
+                "n18/memory_ckpt.rs",
+                include_str!("../n18/memory_ckpt.rs"),
+                1,
+            ),
+            (
+                "n16/novel_revise_problems.rs",
+                include_str!("../n16/novel_revise_problems.rs"),
+                1,
+            ),
+            (
+                "n16/novel_req_hard.rs",
+                include_str!("novel_req_hard.rs"),
+                2,
+            ),
+            ("n09.rs", include_str!("../n09.rs"), 1),
+            ("n06/plan_state.rs", include_str!("../n06/plan_state.rs"), 2),
+            (
+                "n06/novel_archive_path.rs",
+                include_str!("../n06/novel_archive_path.rs"),
+                1,
+            ),
+            ("n21.rs", include_str!("../n21.rs"), 2),
+            ("n10.rs", include_str!("../n10.rs"), 2),
+        ] {
+            // 只数生产代码：测试模块里守卫自己写的匹配串不算注入
+            let prod = src.split("#[cfg(test)]").next().unwrap_or(src);
+            assert_eq!(
+                prod.matches("novel_requirements_ref_block(name)").count(),
+                want,
+                "{file} 的参照块注入处数应为 {want}"
+            );
+        }
+        // 文笔文风：提取趟（当前文笔总结＋状态卡整理）吃参照，优化规范趟吃硬块
+        let n10 = include_str!("../n10.rs");
+        let n10_prod = n10.split("#[cfg(test)]").next().unwrap_or(n10);
+        assert_eq!(
+            n10_prod.matches("novel_requirements_block(name)").count(),
+            1,
+            "优化版文风是续写规范生成，应有 1 处硬约束注入"
+        );
+    }
+
+    /// QCK-285 v0.2 口径：计划时间线锚点/审查与计划节点生成是「给未写章节排」的规划生成，
+    /// 不属事实提取，按硬约束块注入（spec REQ-005 的 n21 部分）。
+    #[test]
+    fn book_requirements_plan_timeline_entries_use_hard_block() {
+        let n21 = include_str!("../n21.rs");
+        let n21_prod = n21.split("#[cfg(test)]").next().unwrap_or(n21);
+        assert_eq!(
+            n21_prod.matches("novel_requirements_block(name)").count(),
+            2,
+            "锚点规划（共享 req）与计划节点生成各 1 处硬约束注入"
+        );
+        assert!(
+            n21.contains("let req = novel_requirements_block(name);"),
+            "锚点规划与锚点审查共用一份硬约束块"
+        );
+        assert_eq!(
+            n21.matches("{req}\\").count(),
+            2,
+            "锚点规划趟与锚点审查趟各挂一次要求块"
+        );
+    }
+
+    /// QCK-285 REQ-006/REQ-007 边界：只答一字/只判归属的二值复核趟不注入——
+    /// 它们 8～16 token 出「是/否」，要求块既没有信息增益又会稀释「只回答一个字」。
+    #[test]
+    fn book_requirements_not_injected_into_binary_verifiers() {
+        let plot = include_str!("../n18/plot_fact_merge.rs");
+        assert!(
+            !plot.contains("novel_requirements"),
+            "故事线三条线索复核都是只答一字，不得注入"
+        );
+        let cast = include_str!("../n18/cast_merge.rs");
+        assert!(!cast.contains("novel_requirements"), "别称归一判定不注入");
+        let n10 = include_str!("../n10.rs");
+        let seg = n10
+            .split("pub fn _state_fix_lifecycle(")
+            .nth(1)
+            .unwrap_or("")
+            .split("pub fn ")
+            .next()
+            .unwrap_or("");
+        assert!(!seg.is_empty(), "生命周期判定趟锚点没找到");
+        assert!(
+            !seg.contains("novel_requirements"),
+            "生命周期二值判定不注入"
+        );
+        let n09 = include_str!("../n09.rs");
+        let seg = n09
+            .split("pub fn _fs_verdicts(")
+            .nth(1)
+            .unwrap_or("")
+            .split("pub fn ")
+            .next()
+            .unwrap_or("");
+        assert!(!seg.is_empty(), "伏笔复核解析锚点没找到");
+        assert!(
+            !seg.contains("novel_requirements"),
+            "伏笔二值复核是通用 JSON 解析入口，不注入"
+        );
+        let twin = include_str!("../n18/memory_ckpt.rs")
+            .split("pub fn novel_twin_clash(")
+            .nth(1)
+            .unwrap_or("")
+            .split("\npub fn ")
+            .next()
+            .unwrap_or("")
+            .to_string();
+        assert!(!twin.is_empty(), "撞名判定趟锚点没找到");
+        assert!(
+            !twin.contains("novel_requirements"),
+            "撞名判定只挑重名，不注入要求"
+        );
+    }
+
+    /// QCK-285 v0.3：第三片覆盖表清出的 7 处 spec 未列缺口全部补齐注入。
+    /// 测法＝源文件静态守卫（逐处核对注入点存在、形态正确、处数不多不少）；
+    /// 提示词层的真实形态由 n14（硬块入草稿查问题）、n08（提料参照）、
+    /// n11（粘贴拆镜参照）的记录型/纯函数用例证明。
+    #[test]
+    fn book_requirements_slice3_gaps_all_injected() {
+        // 参照形态：6 处事实提取/总结/记录趟
+        for (file, src, want) in [
+            ("n07.rs", include_str!("../n07.rs"), 1),
+            (
+                "n08/novel_extract_prompt.rs",
+                include_str!("../n08/novel_extract_prompt.rs"),
+                1,
+            ),
+            (
+                "n08/novel_ledger_cards.rs",
+                include_str!("../n08/novel_ledger_cards.rs"),
+                1,
+            ),
+            (
+                "n08/novel_ledger_rows.rs",
+                include_str!("../n08/novel_ledger_rows.rs"),
+                1,
+            ),
+            (
+                "n08/novel_material_text.rs",
+                include_str!("../n08/novel_material_text.rs"),
+                1,
+            ),
+            (
+                "n11/novel_storyboard_dir.rs",
+                include_str!("../n11/novel_storyboard_dir.rs"),
+                2,
+            ),
+        ] {
+            let prod = src.split("#[cfg(test)]").next().unwrap_or(src);
+            assert_eq!(
+                prod.matches("novel_requirements_ref_block(name)").count(),
+                want,
+                "{file} 的参照块注入处数应为 {want}"
+            );
+        }
+        // 逐处锚点：注入必须落在对应趟自己的提示词里，不是别处蹭到的同形参调用
+        let n07 = include_str!("../n07.rs");
+        let seg = n07
+            .split("pub fn novel_import_summaries(")
+            .nth(1)
+            .unwrap_or("")
+            .split("第 {}～{} 章的原文")
+            .next()
+            .unwrap_or("");
+        assert!(
+            seg.contains("novel_requirements_ref_block(name)"),
+            "导入逐章摘要提示词缺参照块"
+        );
+        let lt = include_str!("../n08/novel_ledger_rows.rs");
+        assert!(
+            lt.contains("\"{}{}下面有《{}》的逐章素材"),
+            "逐章台账提示词缺参照块占位"
+        );
+        let mt = include_str!("../n08/novel_material_text.rs");
+        assert!(
+            mt.contains("let req_ref = novel_requirements_ref_block(name);")
+                && mt.contains("\"{}下面是《{}》大书导入的分段滚动汇总"),
+            "大书分段汇总提示词缺参照块"
+        );
+        let sb = include_str!("../n11/novel_storyboard_dir.rs");
+        assert!(
+            sb.contains("\"{}{}下面是《{}》第 {} 章的正文，把它拆成场景表"),
+            "粘贴文本拆镜提示词缺参照块占位"
+        );
+        // 硬块形态：草稿查问题（核对创作稿，要求是找违反的对照口径）
+        let dr = include_str!("../n14/draft.rs");
+        let dr_prod = dr.split("#[cfg(test)]").next().unwrap_or(dr);
+        let seg = dr
+            .split("pub(super) fn draft_check_prompt(")
+            .nth(1)
+            .unwrap_or("")
+            .split("pub(super) fn check_chapter_draft(")
+            .next()
+            .unwrap_or("");
+        assert!(
+            seg.contains("let mut req = novel_requirements_block(name);"),
+            "草稿查问题缺本书硬约束块注入"
+        );
+        assert!(
+            seg.contains("if !req.is_empty()"),
+            "草稿查问题的对照口径附加句必须只在有要求时出现（空文件保持逐字一致）"
+        );
+        assert!(
+            seg.contains("{}【本章分场表"),
+            "草稿查问题的要求块要落在分场表之前"
+        );
+        assert!(
+            seg.contains("本趟仍以「只列明确需要修改的关键问题、不改写草稿」为限"),
+            "草稿查问题要保持只找毛病不改写的原限定"
+        );
+        assert!(
+            dr_prod.contains("novel_requirements_block(name)"),
+            "draft.rs 生产代码应有硬块注入"
+        );
     }
 }

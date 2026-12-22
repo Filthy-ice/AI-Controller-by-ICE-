@@ -1,0 +1,512 @@
+{
+  "schema_version": 1,
+  "id": "QCK-285",
+  "title": "本书写作要求：UI 说法统一＋全入口注入补齐＋验收只判违反",
+  "version": "v0.3",
+  "status": "VERIFIED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-22T15:38:10+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-22T15:39:54+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-22T15:39:54+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-22T15:40:10+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "c9096a521e2b5e27ac72ee5b1e6526f75c43d13ddf17244aa120babb2d95984b",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "用户原话：「编辑必须遵守的要求难以理解，要改成\"编辑本书写作要求\"」；「那这样就需要给书本的右键增加一个写作要求编辑了…因为这个要求是跟随所有章节的，如果仅仅因为导入时没有写，后续却要续写导致丢失这块，得不偿失。」（核查：右键入口已存在，只需改名＋补注入）。选项结论：注入缺口范围＝所有缺口一次补齐（分片实现）；验收＝以「只判违反」形态重新引入。硬约束：语义判断交本地模型，代码只装配提示词/解析/机械守卫；不硬编码人名/关系组合/情节例子；不新增一次性标志位",
+        "at": "2026-12-22T15:40:10+00:00",
+        "snapshot": "approvals/v0.1-c9096a521e2b5e27ac72ee5b1e6526f75c43d13ddf17244aa120babb2d95984b.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-22T15:40:10+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-285",
+        "version": "v0.1",
+        "spec_hash": "c9096a521e2b5e27ac72ee5b1e6526f75c43d13ddf17244aa120babb2d95984b"
+      }
+    },
+    {
+      "at": "2026-12-22T15:40:29+00:00",
+      "action": "seal-plan",
+      "detail": "8abc97e98e1ab6adffc8eb7507bdc7eb8d5076222a2a9c0b3e8b645232bd62b5"
+    },
+    {
+      "at": "2026-12-22T15:40:29+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-22T15:46:51+00:00",
+      "action": "replan",
+      "detail": "实现前细化设计：测试清单补充 n13 记录型假服务器用例命名、n16 源码守卫用例命名与覆盖面描述；行为契约（REQ-001..008）未变"
+    },
+    {
+      "at": "2026-12-22T15:46:52+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-285",
+        "version": "v0.1",
+        "spec_hash": "c9096a521e2b5e27ac72ee5b1e6526f75c43d13ddf17244aa120babb2d95984b"
+      }
+    },
+    {
+      "at": "2026-12-22T15:46:54+00:00",
+      "action": "seal-plan",
+      "detail": "1d9aaf1a020a42d40a6fa27b1f4d3afa89d4196648a29edf9989953dacebcc27"
+    },
+    {
+      "at": "2026-12-22T15:46:55+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-22T15:47:14+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-22T15:47:14+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-22T15:47:14+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-22T15:47:14+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-22T15:47:14+00:00",
+      "action": "task-done",
+      "detail": "T-005"
+    },
+    {
+      "at": "2026-12-22T16:10:24+00:00",
+      "action": "task-done",
+      "detail": "T-006"
+    },
+    {
+      "at": "2026-12-22T16:10:29+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:10:39+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:10:39+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:11:01+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:12:45+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:12:46+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:12:47+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:13:08+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:13:08+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:13:08+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:16:02+00:00",
+      "action": "revise",
+      "detail": "起草归类纠正（业务意图与批准范围不变）：修订候选三处与补钩子会新增/改写创作内容，从 REQ-006 参照形态移入 REQ-005 硬约束形态；REQ-007 不注入只保留重新分段与查重定点重写两处纯机械操作。leader 2026-12-23 公布口径：参照形态只给事实提取类，其余缺口补硬约束。"
+    },
+    {
+      "at": "2026-12-22T16:28:31+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "b76c983efd3eec6231d1bc28a719be869c84139968a81b26fce50900a51611c4",
+        "version": "v0.2",
+        "by": "user",
+        "reference": "用户 2026-12-22 选项结论：所有缺口一次补齐；验收以只判违反形态重新引入。leader 公布口径：参照形态只给事实提取类（时间线/人物卡/剧情卡/文风/伏笔/章后更新），其余缺口补硬约束；纯机械不注入仅重新分段与查重定点重写。本次 v0.2 为起草归类纠正，业务意图与批准范围不变",
+        "at": "2026-12-22T16:28:31+00:00",
+        "snapshot": "approvals/v0.2-b76c983efd3eec6231d1bc28a719be869c84139968a81b26fce50900a51611c4.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-22T16:28:31+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-285",
+        "version": "v0.2",
+        "spec_hash": "b76c983efd3eec6231d1bc28a719be869c84139968a81b26fce50900a51611c4"
+      }
+    },
+    {
+      "at": "2026-12-22T16:28:34+00:00",
+      "action": "seal-plan",
+      "detail": "53c5213b8d44bdd0e3f91709098a85e9ca258e4b22f18cdbd2c5f95fd376ee27"
+    },
+    {
+      "at": "2026-12-22T16:28:34+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-22T16:29:36+00:00",
+      "action": "task-done",
+      "detail": "T-007"
+    },
+    {
+      "at": "2026-12-22T16:29:36+00:00",
+      "action": "task-done",
+      "detail": "T-008"
+    },
+    {
+      "at": "2026-12-22T16:29:41+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:29:41+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:29:46+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:29:53+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:29:53+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:29:58+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:30:07+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-22T16:39:04+00:00",
+      "action": "revise",
+      "detail": "范围清单补全：第三片覆盖表清出的 7 处 spec 未列缺口并入（6 处事实提取类走参照块、draft_check_prompt 走硬块）；业务意图不变"
+    },
+    {
+      "at": "2026-12-22T16:39:27+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "0b86f4de02359720fb64740dda1a6f9b533d0a5f19aaeda2fb563531630a2bb4",
+        "version": "v0.3",
+        "by": "user",
+        "reference": "用户 2026-12-22 选项结论：所有缺口一次补齐。leader 裁定：覆盖表清出的 7 处 spec 未列缺口属同一批准范围；事实提取类参照、创作核对类硬块。v0.3 为范围清单补全，业务意图不变",
+        "at": "2026-12-22T16:39:27+00:00",
+        "snapshot": "approvals/v0.3-0b86f4de02359720fb64740dda1a6f9b533d0a5f19aaeda2fb563531630a2bb4.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-22T16:40:00+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-285",
+        "version": "v0.3",
+        "spec_hash": "0b86f4de02359720fb64740dda1a6f9b533d0a5f19aaeda2fb563531630a2bb4"
+      }
+    },
+    {
+      "at": "2026-12-22T16:40:41+00:00",
+      "action": "seal-plan",
+      "detail": "f043be61680bcfa625605b9df25271b269302ecb88ee43fba362606f502e7bd5"
+    },
+    {
+      "at": "2026-12-22T16:40:41+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-22T16:41:11+00:00",
+      "action": "task-done",
+      "detail": "T-009"
+    },
+    {
+      "at": "2026-12-22T16:41:38+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:41:38+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-007",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:41:42+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:41:45+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:41:51+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:41:51+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:41:51+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:41:58+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-22T16:55:04+00:00",
+      "action": "replan",
+      "detail": "QCK-285/286 源码变动统一重录"
+    },
+    {
+      "at": "2026-12-22T16:55:07+00:00",
+      "action": "seal-plan",
+      "detail": "f043be61680bcfa625605b9df25271b269302ecb88ee43fba362606f502e7bd5"
+    },
+    {
+      "at": "2026-12-22T16:55:07+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-22T16:55:07+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:55:10+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:55:10+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:55:10+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:55:10+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:55:10+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:55:10+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-007",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:55:13+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "0b86f4de02359720fb64740dda1a6f9b533d0a5f19aaeda2fb563531630a2bb4",
+    "version": "v0.3",
+    "by": "user",
+    "reference": "用户 2026-12-22 选项结论：所有缺口一次补齐。leader 裁定：覆盖表清出的 7 处 spec 未列缺口属同一批准范围；事实提取类参照、创作核对类硬块。v0.3 为范围清单补全，业务意图不变",
+    "at": "2026-12-22T16:39:27+00:00",
+    "snapshot": "approvals/v0.3-0b86f4de02359720fb64740dda1a6f9b533d0a5f19aaeda2fb563531630a2bb4.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "f043be61680bcfa625605b9df25271b269302ecb88ee43fba362606f502e7bd5",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

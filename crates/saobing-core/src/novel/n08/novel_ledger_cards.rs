@@ -6,7 +6,7 @@ use super::*;
 /// 旧版 `novel_ledger_cards`：伏笔清单：整坨素材交给模型，它自己判哪条收回了。
 pub fn novel_ledger_cards(name: &str, material: &str) -> (bool, String) {
     let prompt = format!(
-        "{}下面有《{}》全书的逐章素材（多线程一本一本问回来的，没整理过，\
+        "{}{}下面有《{}》全书的逐章素材（多线程一本一本问回来的，没整理过，\
 重复、漏项、前后矛盾都在里面）。\n\
 请整理成一块，严格按这个标题分段，标题占一行：\n\
 【伏笔清单】\n每条一行，两种写法二选一：\n\
@@ -17,6 +17,8 @@ pub fn novel_ledger_cards(name: &str, material: &str) -> (bool, String) {
 收回的也留着别删。\n\
 只输出这一段，不要解释、不要正文、不要别的段落标题。\n\n{}",
         genre_line_for(name),
+        // QCK-285 v0.3 REQ-006：伏笔清单只整理已有素材，本书写作要求在此只作参照。
+        novel_requirements_ref_block(name),
         name,
         _novel_feed_material(material)
     );

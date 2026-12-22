@@ -1,0 +1,385 @@
+{
+  "events": [
+    {
+      "at": "2026-12-22T15:56:10+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe4cdb6f939f714dc444e363cbf623f6ad26ef4",
+        "tree_hash": "00ca07c20d983e95b51f2873ccecb769a34112a98f76c7de1f1eb9b2f89bdd43",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-286",
+        "version": "v0.1",
+        "spec_hash": "df85e07119d130367c11be5c3fc7c6e97b2c37fde2c43caf6ee10c82f1a2ddd1"
+      },
+      "plan_hash": "077c49ea935ced512ad29fe1db40bd0474bfccb11f74d65e3da5f14a6423aff9",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"node --check crates/saobing-app/app/app.js && node --check crates/saobing-app/app/dialog.js && { cargo build --offline -p saobing-app 2>&1 | tail -n 2; exit ${PIPESTATUS[0]}; } && echo NODE_BUILD_OK\"] exit=0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "266d92fa9b05fb2c12d162b9d9ba3d2ef2112cfccd512f065aa8cdde7934bedd"
+    },
+    {
+      "at": "2026-12-22T15:56:10+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe4cdb6f939f714dc444e363cbf623f6ad26ef4",
+        "tree_hash": "00ca07c20d983e95b51f2873ccecb769a34112a98f76c7de1f1eb9b2f89bdd43",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-286",
+        "version": "v0.1",
+        "spec_hash": "df85e07119d130367c11be5c3fc7c6e97b2c37fde2c43caf6ee10c82f1a2ddd1"
+      },
+      "plan_hash": "077c49ea935ced512ad29fe1db40bd0474bfccb11f74d65e3da5f14a6423aff9",
+      "result": "failed",
+      "summary": "argv=[\"bash\", \"-c\", \"grep -qF 'sw-track' crates/saobing-app/app/app.js && grep -qF 'data-dep' crates/saobing-app/app/app.js && grep -qF \\\"script: 'mf_deps'\\\" crates/saobing-app/app/app.js && grep -qF \\\"type: 'switch'\\\" crates/saobing-app/app/app.js && grep -qF \\\"key === 'mf_deps'\\\" crates/saobing-app/app/dialog.js && grep -qF dialog_fit crates/saobing-app/app/dialog.js && grep -qF '\\\"dialog_fit\\\"' crates/saobing-app/src/main.rs && grep -qF '.mf.switch' crates/saobing-app/app/style.css && grep -qF '.mf[hidden]' crates/saobing-app/app/style.css && grep -qF 'light\\\" .mf.switch' crates/saobing-app/app/style.css && grep -qF '上面的续写开关' crates/saobing-app/app/app.js && echo STATIC_MARKERS_OK\"] exit=1",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-22T15:56:45+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe4cdb6f939f714dc444e363cbf623f6ad26ef4",
+        "tree_hash": "00ca07c20d983e95b51f2873ccecb769a34112a98f76c7de1f1eb9b2f89bdd43",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-286",
+        "version": "v0.1",
+        "spec_hash": "df85e07119d130367c11be5c3fc7c6e97b2c37fde2c43caf6ee10c82f1a2ddd1"
+      },
+      "plan_hash": "39a193cdd27897200b2440aab95d54346e57d65c3adb2b9b8ba60486456162af",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"node --check crates/saobing-app/app/app.js && node --check crates/saobing-app/app/dialog.js && { cargo build --offline -p saobing-app 2>&1 | tail -n 2; exit ${PIPESTATUS[0]}; } && echo NODE_BUILD_OK\"] exit=0",
+      "artifact": "evidence/0003-V-001.txt",
+      "artifact_hash": "8da26fa70419e91e3a3c48059bea42444d4544770ce96b6315415797438f4a39"
+    },
+    {
+      "at": "2026-12-22T15:56:45+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe4cdb6f939f714dc444e363cbf623f6ad26ef4",
+        "tree_hash": "00ca07c20d983e95b51f2873ccecb769a34112a98f76c7de1f1eb9b2f89bdd43",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-286",
+        "version": "v0.1",
+        "spec_hash": "df85e07119d130367c11be5c3fc7c6e97b2c37fde2c43caf6ee10c82f1a2ddd1"
+      },
+      "plan_hash": "39a193cdd27897200b2440aab95d54346e57d65c3adb2b9b8ba60486456162af",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"grep -qF 'sw-track' crates/saobing-app/app/app.js && grep -qF 'data-dep' crates/saobing-app/app/app.js && grep -qF \\\"script: 'mf_deps'\\\" crates/saobing-app/app/app.js && grep -qF \\\"type: 'switch'\\\" crates/saobing-app/app/app.js && grep -qF \\\"key === 'mf_deps'\\\" crates/saobing-app/app/dialog.js && grep -qF dialog_fit crates/saobing-app/app/dialog.js && grep -qF '\\\"dialog_fit\\\"' crates/saobing-app/src/main.rs && grep -qF '.mf.switch' crates/saobing-app/app/style.css && grep -qF '.mf[hidden]' crates/saobing-app/app/style.css && grep -qF 'light\\\"] .mf.switch' crates/saobing-app/app/style.css && grep -qF '上面的续写开关' crates/saobing-app/app/app.js && echo STATIC_MARKERS_OK\"] exit=0",
+      "artifact": "evidence/0004-V-002.txt",
+      "artifact_hash": "a7f4217d95db8ddbd4146577b27654ae21e291073d41fd37951f3edd8204cc82"
+    },
+    {
+      "at": "2026-12-22T15:56:45+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-003",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe4cdb6f939f714dc444e363cbf623f6ad26ef4",
+        "tree_hash": "00ca07c20d983e95b51f2873ccecb769a34112a98f76c7de1f1eb9b2f89bdd43",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-286",
+        "version": "v0.1",
+        "spec_hash": "df85e07119d130367c11be5c3fc7c6e97b2c37fde2c43caf6ee10c82f1a2ddd1"
+      },
+      "plan_hash": "39a193cdd27897200b2440aab95d54346e57d65c3adb2b9b8ba60486456162af",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"grep -A4 \\\"if (kind === 'mf')\\\" crates/saobing-app/app/dialog.js | grep -qF '[id^=\\\"mf_\\\"]' && grep -qF \\\"el.type === 'checkbox' ? el.checked : el.value\\\" crates/saobing-app/app/dialog.js && grep -qF 'reread: f.memory, cont: f.cont, allow_same_day: f.allow_same_day, styleprofile: f.styleprofile, nocache: f.nocache' crates/saobing-app/app/app.js && test \\\"$(grep -cF \\\"dep: 'cont'\\\" crates/saobing-app/app/app.js)\\\" -eq 5 && test -z \\\"$(grep \\\"key: 'requirements'\\\" crates/saobing-app/app/app.js | grep -F dep)\\\" && test \\\"$(git diff --numstat -- crates/saobing-app/src/main.rs | awk '{print $2}')\\\" -eq 0 && echo CONTRACT_OK\"] exit=0",
+      "artifact": "evidence/0005-V-003.txt",
+      "artifact_hash": "bc725440227a58acde7ba7e7db6421a952e0c3db381723afc43426a55742cd1a"
+    },
+    {
+      "at": "2026-12-22T15:56:45+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe4cdb6f939f714dc444e363cbf623f6ad26ef4",
+        "tree_hash": "00ca07c20d983e95b51f2873ccecb769a34112a98f76c7de1f1eb9b2f89bdd43",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "QCK-286",
+        "version": "v0.1",
+        "spec_hash": "df85e07119d130367c11be5c3fc7c6e97b2c37fde2c43caf6ee10c82f1a2ddd1"
+      },
+      "plan_hash": "39a193cdd27897200b2440aab95d54346e57d65c3adb2b9b8ba60486456162af",
+      "result": "passed",
+      "summary": "单据门禁静态记录：QCK-286 单卡 plan_valid 通过（approve→plan-stamp→seal-plan→IMPLEMENTING，tasks T-001..004 done）；V-001..003 命令全 passed；改动文件清单＝app.js/dialog.js/style.css/src/main.rs 四个（source 内含 git diff --name-only 快照与 collect/mapping 原文行）；全仓 ./sdd validate 因其它 VERIFIED 单 tree_hash 过期为红，属后续提交片既定动作，不在本单范围；真机弹框观感验收待用户",
+      "artifact": "evidence/0006-V-004.txt",
+      "artifact_hash": "a72428eb2925c68b28764fc9651b2cd6a086f4d93c64e927a8c487cbc26b337c"
+    },
+    {
+      "at": "2026-12-22T16:50:20+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe4cdb6f939f714dc444e363cbf623f6ad26ef4",
+        "tree_hash": "5b71be9e46cfc0d264a549bcecdc1c2fd45c9e848c4f7675e4cc424294301b2c",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-286",
+        "version": "v0.1",
+        "spec_hash": "df85e07119d130367c11be5c3fc7c6e97b2c37fde2c43caf6ee10c82f1a2ddd1"
+      },
+      "plan_hash": "39a193cdd27897200b2440aab95d54346e57d65c3adb2b9b8ba60486456162af",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"node --check crates/saobing-app/app/app.js && node --check crates/saobing-app/app/dialog.js && { cargo build --offline -p saobing-app 2>&1 | tail -n 2; exit ${PIPESTATUS[0]}; } && echo NODE_BUILD_OK\"] exit=0",
+      "artifact": "evidence/0007-V-001.txt",
+      "artifact_hash": "01cbca8785b7143ab34c5f7e9dc559c401d7c8d867318bd114ba872186550ada"
+    },
+    {
+      "at": "2026-12-22T16:50:20+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe4cdb6f939f714dc444e363cbf623f6ad26ef4",
+        "tree_hash": "5b71be9e46cfc0d264a549bcecdc1c2fd45c9e848c4f7675e4cc424294301b2c",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-286",
+        "version": "v0.1",
+        "spec_hash": "df85e07119d130367c11be5c3fc7c6e97b2c37fde2c43caf6ee10c82f1a2ddd1"
+      },
+      "plan_hash": "39a193cdd27897200b2440aab95d54346e57d65c3adb2b9b8ba60486456162af",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"grep -qF 'sw-track' crates/saobing-app/app/app.js && grep -qF 'data-dep' crates/saobing-app/app/app.js && grep -qF \\\"script: 'mf_deps'\\\" crates/saobing-app/app/app.js && grep -qF \\\"type: 'switch'\\\" crates/saobing-app/app/app.js && grep -qF \\\"key === 'mf_deps'\\\" crates/saobing-app/app/dialog.js && grep -qF dialog_fit crates/saobing-app/app/dialog.js && grep -qF '\\\"dialog_fit\\\"' crates/saobing-app/src/main.rs && grep -qF '.mf.switch' crates/saobing-app/app/style.css && grep -qF '.mf[hidden]' crates/saobing-app/app/style.css && grep -qF 'light\\\"] .mf.switch' crates/saobing-app/app/style.css && grep -qF '上面的续写开关' crates/saobing-app/app/app.js && echo STATIC_MARKERS_OK\"] exit=0",
+      "artifact": "evidence/0008-V-002.txt",
+      "artifact_hash": "a7f4217d95db8ddbd4146577b27654ae21e291073d41fd37951f3edd8204cc82"
+    },
+    {
+      "at": "2026-12-22T16:50:21+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-003",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe4cdb6f939f714dc444e363cbf623f6ad26ef4",
+        "tree_hash": "5b71be9e46cfc0d264a549bcecdc1c2fd45c9e848c4f7675e4cc424294301b2c",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-286",
+        "version": "v0.1",
+        "spec_hash": "df85e07119d130367c11be5c3fc7c6e97b2c37fde2c43caf6ee10c82f1a2ddd1"
+      },
+      "plan_hash": "39a193cdd27897200b2440aab95d54346e57d65c3adb2b9b8ba60486456162af",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"grep -A4 \\\"if (kind === 'mf')\\\" crates/saobing-app/app/dialog.js | grep -qF '[id^=\\\"mf_\\\"]' && grep -qF \\\"el.type === 'checkbox' ? el.checked : el.value\\\" crates/saobing-app/app/dialog.js && grep -qF 'reread: f.memory, cont: f.cont, allow_same_day: f.allow_same_day, styleprofile: f.styleprofile, nocache: f.nocache' crates/saobing-app/app/app.js && test \\\"$(grep -cF \\\"dep: 'cont'\\\" crates/saobing-app/app/app.js)\\\" -eq 5 && test -z \\\"$(grep \\\"key: 'requirements'\\\" crates/saobing-app/app/app.js | grep -F dep)\\\" && test \\\"$(git diff --numstat -- crates/saobing-app/src/main.rs | awk '{print $2}')\\\" -eq 0 && echo CONTRACT_OK\"] exit=0",
+      "artifact": "evidence/0009-V-003.txt",
+      "artifact_hash": "bc725440227a58acde7ba7e7db6421a952e0c3db381723afc43426a55742cd1a"
+    },
+    {
+      "at": "2026-12-22T16:50:21+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe4cdb6f939f714dc444e363cbf623f6ad26ef4",
+        "tree_hash": "5b71be9e46cfc0d264a549bcecdc1c2fd45c9e848c4f7675e4cc424294301b2c",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "QCK-286",
+        "version": "v0.1",
+        "spec_hash": "df85e07119d130367c11be5c3fc7c6e97b2c37fde2c43caf6ee10c82f1a2ddd1"
+      },
+      "plan_hash": "39a193cdd27897200b2440aab95d54346e57d65c3adb2b9b8ba60486456162af",
+      "result": "passed",
+      "summary": "单据门禁静态记录：QCK-286 单卡 plan_valid 通过（approve→plan-stamp→seal-plan→IMPLEMENTING，tasks T-001..004 done）；V-001..003 命令全 passed；改动文件清单＝app.js/dialog.js/style.css/src/main.rs 四个（source 内含 git diff --name-only 快照与 collect/mapping 原文行）；全仓 ./sdd validate 因其它 VERIFIED 单 tree_hash 过期为红，属后续提交片既定动作，不在本单范围；真机弹框观感验收待用户",
+      "artifact": "evidence/0010-V-004.txt",
+      "artifact_hash": "a72428eb2925c68b28764fc9651b2cd6a086f4d93c64e927a8c487cbc26b337c"
+    },
+    {
+      "at": "2026-12-22T16:55:17+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe4cdb6f939f714dc444e363cbf623f6ad26ef4",
+        "tree_hash": "3e9372b385fba6dd6df734e01d6e35fac3ce906bb64729c762683f00ce714d19",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-286",
+        "version": "v0.1",
+        "spec_hash": "df85e07119d130367c11be5c3fc7c6e97b2c37fde2c43caf6ee10c82f1a2ddd1"
+      },
+      "plan_hash": "39a193cdd27897200b2440aab95d54346e57d65c3adb2b9b8ba60486456162af",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"node --check crates/saobing-app/app/app.js && node --check crates/saobing-app/app/dialog.js && { cargo build --offline -p saobing-app 2>&1 | tail -n 2; exit ${PIPESTATUS[0]}; } && echo NODE_BUILD_OK\"] exit=0",
+      "artifact": "evidence/0011-V-001.txt",
+      "artifact_hash": "01cbca8785b7143ab34c5f7e9dc559c401d7c8d867318bd114ba872186550ada"
+    },
+    {
+      "at": "2026-12-22T16:55:17+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe4cdb6f939f714dc444e363cbf623f6ad26ef4",
+        "tree_hash": "3e9372b385fba6dd6df734e01d6e35fac3ce906bb64729c762683f00ce714d19",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-286",
+        "version": "v0.1",
+        "spec_hash": "df85e07119d130367c11be5c3fc7c6e97b2c37fde2c43caf6ee10c82f1a2ddd1"
+      },
+      "plan_hash": "39a193cdd27897200b2440aab95d54346e57d65c3adb2b9b8ba60486456162af",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"grep -qF 'sw-track' crates/saobing-app/app/app.js && grep -qF 'data-dep' crates/saobing-app/app/app.js && grep -qF \\\"script: 'mf_deps'\\\" crates/saobing-app/app/app.js && grep -qF \\\"type: 'switch'\\\" crates/saobing-app/app/app.js && grep -qF \\\"key === 'mf_deps'\\\" crates/saobing-app/app/dialog.js && grep -qF dialog_fit crates/saobing-app/app/dialog.js && grep -qF '\\\"dialog_fit\\\"' crates/saobing-app/src/main.rs && grep -qF '.mf.switch' crates/saobing-app/app/style.css && grep -qF '.mf[hidden]' crates/saobing-app/app/style.css && grep -qF 'light\\\"] .mf.switch' crates/saobing-app/app/style.css && grep -qF '上面的续写开关' crates/saobing-app/app/app.js && echo STATIC_MARKERS_OK\"] exit=0",
+      "artifact": "evidence/0012-V-002.txt",
+      "artifact_hash": "a7f4217d95db8ddbd4146577b27654ae21e291073d41fd37951f3edd8204cc82"
+    },
+    {
+      "at": "2026-12-22T16:55:17+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-003",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe4cdb6f939f714dc444e363cbf623f6ad26ef4",
+        "tree_hash": "3e9372b385fba6dd6df734e01d6e35fac3ce906bb64729c762683f00ce714d19",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-286",
+        "version": "v0.1",
+        "spec_hash": "df85e07119d130367c11be5c3fc7c6e97b2c37fde2c43caf6ee10c82f1a2ddd1"
+      },
+      "plan_hash": "39a193cdd27897200b2440aab95d54346e57d65c3adb2b9b8ba60486456162af",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"grep -A4 \\\"if (kind === 'mf')\\\" crates/saobing-app/app/dialog.js | grep -qF '[id^=\\\"mf_\\\"]' && grep -qF \\\"el.type === 'checkbox' ? el.checked : el.value\\\" crates/saobing-app/app/dialog.js && grep -qF 'reread: f.memory, cont: f.cont, allow_same_day: f.allow_same_day, styleprofile: f.styleprofile, nocache: f.nocache' crates/saobing-app/app/app.js && test \\\"$(grep -cF \\\"dep: 'cont'\\\" crates/saobing-app/app/app.js)\\\" -eq 5 && test -z \\\"$(grep \\\"key: 'requirements'\\\" crates/saobing-app/app/app.js | grep -F dep)\\\" && test \\\"$(git diff --numstat -- crates/saobing-app/src/main.rs | awk '{print $2}')\\\" -eq 0 && echo CONTRACT_OK\"] exit=0",
+      "artifact": "evidence/0013-V-003.txt",
+      "artifact_hash": "bc725440227a58acde7ba7e7db6421a952e0c3db381723afc43426a55742cd1a"
+    },
+    {
+      "at": "2026-12-22T16:55:17+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "bfe4cdb6f939f714dc444e363cbf623f6ad26ef4",
+        "tree_hash": "3e9372b385fba6dd6df734e01d6e35fac3ce906bb64729c762683f00ce714d19",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "QCK-286",
+        "version": "v0.1",
+        "spec_hash": "df85e07119d130367c11be5c3fc7c6e97b2c37fde2c43caf6ee10c82f1a2ddd1"
+      },
+      "plan_hash": "39a193cdd27897200b2440aab95d54346e57d65c3adb2b9b8ba60486456162af",
+      "result": "passed",
+      "summary": "单据门禁静态记录：QCK-286 单卡 plan_valid 通过（approve→plan-stamp→seal-plan→IMPLEMENTING，tasks T-001..004 done）；V-001..003 命令全 passed；改动文件清单＝app.js/dialog.js/style.css/src/main.rs 四个（source 内含 git diff --name-only 快照与 collect/mapping 原文行）；全仓 ./sdd validate 因其它 VERIFIED 单 tree_hash 过期为红，属后续提交片既定动作，不在本单范围；真机弹框观感验收待用户",
+      "artifact": "evidence/0014-V-004.txt",
+      "artifact_hash": "a72428eb2925c68b28764fc9651b2cd6a086f4d93c64e927a8c487cbc26b337c"
+    }
+  ]
+}

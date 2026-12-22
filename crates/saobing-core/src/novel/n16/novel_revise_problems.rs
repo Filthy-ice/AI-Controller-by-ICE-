@@ -69,7 +69,7 @@ fn clean_revise_opts(items: Option<&[Value]>) -> Vec<String> {
 /// 让模型为每条问题现给候选修改口径（每条 2–3 个），供作者点选或自写。
 /// 最多两轮：第一轮后仍不足 2 条口径的问题，第二轮把上次输出和格式不合格反馈一起再要一次；
 /// 两轮后仍不足 2 条的填兜底口径，保证界面每条至少有 2 个可点选项（模型整体失败时同样兜底）。
-pub fn novel_revise_options(problems: &[Value], body: &str) -> Vec<Value> {
+pub fn novel_revise_options(problems: &[Value], body: &str, req_text: &str) -> Vec<Value> {
     if problems.is_empty() {
         return problems.to_vec();
     }
@@ -88,12 +88,14 @@ pub fn novel_revise_options(problems: &[Value], body: &str) -> Vec<Value> {
         .collect::<Vec<_>>()
         .join("\n");
     let base_q = format!(
-        "下面是一章正文没通过验收的问题清单。给每一条问题列 2–3 个候选修改口径：\
+        "{}下面是一章正文没通过验收的问题清单。给每一条问题列 2–3 个候选修改口径：\
 每条口径说清“改哪里、改成什么口径”，一句话，供作者点选；作者也可以不选、自己写。\
 不要解释、不要判对错。\n\
 只输出 JSON：{{\"口径\":[[\"…\",\"…\"],[\"…\"]]}}；\
 组的个数与问题条数一致、按顺序排。\n\n\
 == 问题清单 ==\n{}\n\n== 当前正文（节选）==\n{}\n",
+        // QCK-285 REQ-005：修订候选口径必须按本书写作要求给（本函数无书名，调用点传要求原文）。
+        novel_requirements_block_text(req_text),
         lines,
         tchars(body, 3000)
     );
@@ -664,8 +666,15 @@ pub fn novel_compress_memory(
             "下面是小说《{}》的「{}」记忆卡。请把它压缩：只删掉重复、过时、可合并的枝节和重复解释；\
 必须完整保留所有未回收伏笔/约定/悬念、人物状态/关系/称呼/年龄、时间线/日期、物品与资源、关键事实和因果。\
 不许编造、不许改事实、不许截断、不许用省略号省略内容。\
-只输出压缩后的完整「{}」卡片全文，第一行写「# {}」，不要解释。{}{}\n\n{}",
-            name, card, card, card, state_extra, other_extra, old_show
+只输出压缩后的完整「{}」卡片全文，第一行写「# {}」，不要解释。{}{}{}\n\n{}",
+            name,
+            card,
+            card,
+            card,
+            state_extra,
+            other_extra,
+            novel_requirements_ref_block(name),
+            old_show
         );
         let r = match chat_auto(&prompt, SYS_PROMPT, MAX_OUT, 0.3) {
             Ok(r) => r,
@@ -897,7 +906,7 @@ mod revise_tests {
         // 离线（无模型服务）：两轮都拿不到候选口径 → 填兜底口径，每条至少 2 个可点选项
         let facts = vec![json!({"why": "人物甲的称呼写错", "quote": "剧情要点A"})];
         let problems = novel_revise_problems(&[hard_item("甲", "没写")], &facts);
-        let out = novel_revise_options(&problems, "正文");
+        let out = novel_revise_options(&problems, "正文", "");
         assert_eq!(out.len(), 2);
         assert_eq!(out[0]["src"].as_str(), Some("硬缺口"));
         assert_eq!(out[1]["src"].as_str(), Some("事实矛盾"));
@@ -931,7 +940,7 @@ mod revise_tests {
             json!({"src": "硬缺口", "text": "甲必须发生", "why": "没写", "opts": ["把剧情要点A补写成一场戏"]}),
             json!({"src": "事实矛盾", "text": "人物甲称呼写错", "why": "正文：剧情要点A", "opts": ["把称呼改回人物甲的姐姐",""]}),
         ];
-        let out = novel_revise_options(&problems, "正文");
+        let out = novel_revise_options(&problems, "正文", "");
         assert_eq!(out.len(), 2);
         for d in &out {
             let opts: Vec<&str> = d["opts"]

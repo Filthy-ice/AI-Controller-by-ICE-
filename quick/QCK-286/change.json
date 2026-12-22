@@ -1,0 +1,316 @@
+{
+  "schema_version": 1,
+  "id": "QCK-286",
+  "title": "导入续写开关改滑动开关并按开关折叠续写字段",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-22T15:52:17+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-22T15:55:27+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-22T15:55:27+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-22T15:55:48+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "df85e07119d130367c11be5c3fc7c6e97b2c37fde2c43caf6ee10c82f1a2ddd1",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "用户原话：「没有开关啊？关着的时候下面这一坨除了类型只留必须要遵守的要求。而且开关需要是类似于左右移动按钮的那种。」＋此前已确认口径「续写开关只在导入表单」（QCK-284 已确认）；本单范围＝前端呈现＋dialog_fit 弹框自适应 op，不改 novel 后端语义、不新增书级标志位",
+        "at": "2026-12-22T15:55:48+00:00",
+        "snapshot": "approvals/v0.1-df85e07119d130367c11be5c3fc7c6e97b2c37fde2c43caf6ee10c82f1a2ddd1.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-22T15:55:52+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-286",
+        "version": "v0.1",
+        "spec_hash": "df85e07119d130367c11be5c3fc7c6e97b2c37fde2c43caf6ee10c82f1a2ddd1"
+      }
+    },
+    {
+      "at": "2026-12-22T15:55:55+00:00",
+      "action": "seal-plan",
+      "detail": "077c49ea935ced512ad29fe1db40bd0474bfccb11f74d65e3da5f14a6423aff9"
+    },
+    {
+      "at": "2026-12-22T15:55:55+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-22T15:56:09+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-22T15:56:10+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-22T15:56:10+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-22T15:56:10+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-22T15:56:10+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T15:56:10+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "failed"
+      }
+    },
+    {
+      "at": "2026-12-22T15:56:26+00:00",
+      "action": "replan",
+      "detail": "验证命令修正：V-002 light 主题静态标记 pattern 由 light\\\" .mf.switch 改为 light\\\"] .mf.switch（style.css 实文为 html[data-theme=\"light\"] .mf.switch），业务契约 REQ-001..007 未变"
+    },
+    {
+      "at": "2026-12-22T15:56:26+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-286",
+        "version": "v0.1",
+        "spec_hash": "df85e07119d130367c11be5c3fc7c6e97b2c37fde2c43caf6ee10c82f1a2ddd1"
+      }
+    },
+    {
+      "at": "2026-12-22T15:56:29+00:00",
+      "action": "seal-plan",
+      "detail": "077c49ea935ced512ad29fe1db40bd0474bfccb11f74d65e3da5f14a6423aff9"
+    },
+    {
+      "at": "2026-12-22T15:56:29+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-22T15:56:36+00:00",
+      "action": "replan",
+      "detail": "验证命令修正：V-002 light 主题静态标记 pattern 补上 ]（style.css 实文为 html[data-theme=\"light\"] .mf.switch），业务契约 REQ-001..007 未变"
+    },
+    {
+      "at": "2026-12-22T15:56:36+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-286",
+        "version": "v0.1",
+        "spec_hash": "df85e07119d130367c11be5c3fc7c6e97b2c37fde2c43caf6ee10c82f1a2ddd1"
+      }
+    },
+    {
+      "at": "2026-12-22T15:56:39+00:00",
+      "action": "seal-plan",
+      "detail": "39a193cdd27897200b2440aab95d54346e57d65c3adb2b9b8ba60486456162af"
+    },
+    {
+      "at": "2026-12-22T15:56:39+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-22T15:56:45+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T15:56:45+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T15:56:45+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T15:56:45+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T15:56:52+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-22T16:50:17+00:00",
+      "action": "replan",
+      "detail": "QCK-285/286 源码变动统一重录"
+    },
+    {
+      "at": "2026-12-22T16:50:20+00:00",
+      "action": "seal-plan",
+      "detail": "39a193cdd27897200b2440aab95d54346e57d65c3adb2b9b8ba60486456162af"
+    },
+    {
+      "at": "2026-12-22T16:50:20+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-22T16:50:20+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:50:20+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:50:21+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:50:21+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:50:24+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-22T16:55:13+00:00",
+      "action": "replan",
+      "detail": "QCK-285/286 源码变动统一重录"
+    },
+    {
+      "at": "2026-12-22T16:55:17+00:00",
+      "action": "seal-plan",
+      "detail": "39a193cdd27897200b2440aab95d54346e57d65c3adb2b9b8ba60486456162af"
+    },
+    {
+      "at": "2026-12-22T16:55:17+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-22T16:55:17+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:55:17+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:55:17+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:55:17+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-22T16:55:20+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "df85e07119d130367c11be5c3fc7c6e97b2c37fde2c43caf6ee10c82f1a2ddd1",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "用户原话：「没有开关啊？关着的时候下面这一坨除了类型只留必须要遵守的要求。而且开关需要是类似于左右移动按钮的那种。」＋此前已确认口径「续写开关只在导入表单」（QCK-284 已确认）；本单范围＝前端呈现＋dialog_fit 弹框自适应 op，不改 novel 后端语义、不新增书级标志位",
+    "at": "2026-12-22T15:55:48+00:00",
+    "snapshot": "approvals/v0.1-df85e07119d130367c11be5c3fc7c6e97b2c37fde2c43caf6ee10c82f1a2ddd1.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "39a193cdd27897200b2440aab95d54346e57d65c3adb2b9b8ba60486456162af",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

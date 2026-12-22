@@ -61,8 +61,17 @@ fn update_one_card(
 4. 持续/恒定事实（长期身份关系、不可逆事实、物件的拥有/持有本身与长期稳定的佩戴习惯等）没有明确改变交代时默认延续，计划没提到不等于改变或丢失，不得从卡上删掉；\\n\\
 具体时刻的佩戴/持有状态属于可变属性，随场景/时段/活动按生活常理自然变化（戴上、脱下、放下、换上等，不限于所列），不需要改变交代；\\n\\
 已有明确改变记录（取下/丢失/损坏/送人/换上等）时以最新明确状态为准，本批与之冲突才更新。\\n\\n\\
-【当前临时{}】\\n{}\\n\\n【本批新排章节计划】\\n{}",
-        name, key, key, key, rule, key, current, batch
+{}【当前临时{}】\\n{}\\n\\n【本批新排章节计划】\\n{}",
+        // QCK-285：临时卡按本批计划前进，本书写作要求只作参照，不得据它提前落实后面章节的事实。
+        name,
+        key,
+        key,
+        key,
+        rule,
+        key,
+        novel_requirements_ref_block(name),
+        current,
+        batch,
     );
     let mut last_err = String::new();
     for attempt in 0..2 {
@@ -329,8 +338,10 @@ pub fn update_plan_temp_cast(
 2. 只列本批故事时间里年龄确实向前推进的人；每人一项，格式 {{\"name\":\"标准姓名\",\"age_now\":\"N岁\"}}，name 必须照抄名册里的标准姓名；\n\
 3. age_now 是截至本批末尾的年龄，只能比名册里的当前年龄大或相等，不得减小；拿不准就不列；\n\
 4. 没有年龄变化就输出 []。\n\n\
-【人物名册】（标准姓名｜性别｜出场年龄｜当前年龄｜身份）\n{}\n\n【本批章节计划】\n{}",
+{}【人物名册】（标准姓名｜性别｜出场年龄｜当前年龄｜身份）\n{}\n\n【本批章节计划】\n{}",
         name,
+        // QCK-285：年龄只按本批计划推进的事实算，写作要求在此只作参照，不据它提前给人物加龄。
+        novel_requirements_ref_block(name),
         if roster.is_empty() {
             "（空）".to_string()
         } else {
@@ -526,6 +537,151 @@ mod tests {
         assert!(
             ext.matches("update_plan_temp_cast").count() >= 2,
             "年龄副本没接进每批更新与续排重建（update_plan_temp_cast <2 处）"
+        );
+    }
+}
+
+#[cfg(test)]
+mod book_req_tests {
+    use super::*;
+    use std::io::{Read, Write};
+    use std::sync::{Arc, Mutex};
+
+    const REQ_TEXT: &str = "人物甲之后不得黑化\n事件A的真相只能由人物乙揭晓";
+
+    /// 记录型假 llama-server：把每个请求原文收进 rec，回一段固定卡片正文。
+    fn recording_server(content: &'static str) -> (u16, Arc<Mutex<Vec<String>>>) {
+        let rec: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
+        let payload =
+            json!({"choices": [{"message": {"content": content}, "finish_reason": "stop"}]})
+                .to_string();
+        let resp = format!(
+            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+            payload.len(),
+            payload
+        );
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = l.local_addr().unwrap().port();
+        let sink = rec.clone();
+        std::thread::spawn(move || {
+            for stream in l.incoming() {
+                let Ok(mut s) = stream else { break };
+                let _ = s.set_read_timeout(Some(std::time::Duration::from_secs(5)));
+                let mut buf: Vec<u8> = Vec::new();
+                let mut tmp = [0u8; 8192];
+                loop {
+                    let n = s.read(&mut tmp).unwrap_or(0);
+                    if n == 0 {
+                        break;
+                    }
+                    buf.extend_from_slice(&tmp[..n]);
+                    if let Some(p) = buf.windows(4).position(|w| w == b"\r\n\r\n") {
+                        let head = String::from_utf8_lossy(&buf[..p]).to_ascii_lowercase();
+                        let need: usize = head
+                            .lines()
+                            .find_map(|x| x.strip_prefix("content-length:"))
+                            .and_then(|v| v.trim().parse().ok())
+                            .unwrap_or(0);
+                        if buf.len() >= p + 4 + need {
+                            break;
+                        }
+                    }
+                }
+                sink.lock()
+                    .unwrap()
+                    .push(String::from_utf8_lossy(&buf).to_string());
+                let _ = s.write_all(resp.as_bytes());
+                let _ = s.flush();
+            }
+        });
+        (port, rec)
+    }
+
+    /// 跑一趟临时卡更新：write_req 决定是否落 requirements 文件，返回模型收到的请求原文。
+    fn card_run(tag: &str, write_req: bool) -> Vec<String> {
+        let name = "测试书甲";
+        let root = std::env::temp_dir().join(format!(
+            "sb-qck285c-{}-{}-{:?}",
+            tag,
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("小说").join(name)).unwrap();
+        if write_req {
+            std::fs::write(
+                root.join("小说").join(name).join(NOVEL_REQUIREMENTS_FILE),
+                REQ_TEXT,
+            )
+            .unwrap();
+        }
+        let (port, rec) =
+            recording_server("# 人物状态\n## 人物甲\n- 状态：[进行中] 事件A（第11章）\n");
+        crate::novel::set_env(crate::novel::Env {
+            home: root.clone(),
+            novel_root: root.join("小说"),
+            style_root: root.join("文笔库"),
+            logs_dir: root.join("日志"),
+            port,
+            model: "假模型".to_string(),
+            ctx: 8192,
+        });
+        let _ = update_one_card(
+            name,
+            "人物状态",
+            "## 人物甲\n- 状态：[进行中] 事件A（第10章）\n",
+            "只按本批计划更新",
+            "第11章 阶段A收束11｜事件：1.人物甲做事件A",
+        );
+        let bodies = rec.lock().unwrap().clone();
+        let _ = std::fs::remove_dir_all(&root);
+        bodies
+    }
+
+    /// QCK-285 REQ-006：临时人物状态卡是「按本批计划更新已有事实」，
+    /// 本书写作要求只能以参照形态进提示词（带原文、带『仅供参照』，不带硬约束措辞）。
+    #[test]
+    fn book_requirements_ref_block_in_temp_card_prompt() {
+        let bodies = card_run("card", true);
+        assert!(!bodies.is_empty(), "临时卡更新应向模型发请求");
+        let joined = bodies.join("\n");
+        assert!(
+            joined.contains("人物甲之后不得黑化"),
+            "临时卡提示词应含要求原文：{}",
+            first_n(&joined, 120)
+        );
+        assert!(joined.contains("仅供参照"), "临时卡提示词应以参照形态注入");
+        assert!(
+            joined.contains("你是《测试书甲》的章节计划临时记忆卡维护员"),
+            "书名占位必须仍是书名（插入参照块后实参顺序不能错位）"
+        );
+        assert!(
+            !joined.contains("【本书必须遵守的硬性要求"),
+            "临时卡是记录趟，不得吃硬约束块"
+        );
+    }
+
+    /// 要求文件不存在（多数存量书）时，提示词必须与注入改动前逐字一致。
+    #[test]
+    fn book_requirements_empty_file_keeps_temp_card_prompt_unchanged() {
+        let strip = |bodies: &[String]| -> String {
+            bodies
+                .iter()
+                .map(|b| b.splitn(2, "\r\n\r\n").nth(1).unwrap_or(b).to_string())
+                .collect::<Vec<_>>()
+                .join("\n")
+        };
+        let with = card_run("empty-a", false);
+        let again = card_run("empty-b", false);
+        assert!(!with.is_empty() && !again.is_empty());
+        assert!(
+            !with.join("\n").contains("本书写作要求"),
+            "空要求时提示词里不该出现任何要求块字样"
+        );
+        assert_eq!(
+            strip(&with),
+            strip(&again),
+            "同一输入两次请求体必须完全一致（空块等同没注入）"
         );
     }
 }

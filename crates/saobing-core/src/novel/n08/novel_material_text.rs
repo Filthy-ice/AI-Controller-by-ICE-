@@ -85,6 +85,9 @@ pub fn novel_big_rolling_digest(
         }
     }
     let total_windows = windows.len();
+    // QCK-285 v0.3 REQ-006：分段滚动汇总只合并已有素材里的事实，本书写作要求在此只作参照
+    // （读一次复用，空文件时是空串，提示词与注入前逐字一致）。
+    let req_ref = novel_requirements_ref_block(name);
     for (idx, win) in windows.iter().enumerate().skip(start_idx) {
         if stop() {
             return Err(format!(
@@ -115,7 +118,7 @@ pub fn novel_big_rolling_digest(
             rolling.trim().to_string()
         };
         let base_q = format!(
-            "下面是《{}》大书导入的分段滚动汇总。请把【已有滚动汇总】和【本段素材（第{}～{}章）】合并成新的长期记忆底稿，供续写和后面排大纲使用。\n\
+            "{}下面是《{}》大书导入的分段滚动汇总。请把【已有滚动汇总】和【本段素材（第{}～{}章）】合并成新的长期记忆底稿，供续写和后面排大纲使用。\n\
 要求：\n\
 1. 只输出下面五个标题，标题各占一行、不要解释、不要写正文、不要其他标题：\n\
 【全书总览】\n（目前全书主线、关键阶段、重要人物关系、仍在推进的核心矛盾；压缩但不要漏主线）\n\
@@ -126,7 +129,7 @@ pub fn novel_big_rolling_digest(
 2. 不能丢掉旧汇总里仍有效的主线、人物状态和未回收伏笔；本段原文与旧汇总冲突时以本段原文为准并更新。\n\
 3. 宁可压缩早期细节，也不能漏掉主线、关键关系/身份/年龄变化、未回收伏笔。\n\
 4. 总内容尽量控制在 2500 字以内。\n\n【已有滚动汇总】\n{}\n\n【本段素材（第{}～{}章）】\n{}",
-            name, first, last, prev, first, last, body
+            req_ref, name, first, last, prev, first, last, body
         );
         let mut got = String::new();
         let mut last_err = String::new();

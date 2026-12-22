@@ -1,0 +1,13 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-app/src/main.rs:300:
+                     if let Ok(sz) = win.inner_size() {
+                         let sf = win.scale_factor().unwrap_or(1.0);
+                         let w_logical = sz.width as f64 / sf;
+-                        let _ = win.set_size(tauri::LogicalSize::new(w_logical, h.clamp(300.0, 1000.0)));
++                        let _ = win
++                            .set_size(tauri::LogicalSize::new(w_logical, h.clamp(300.0, 1000.0)));
+                     }
+                 }
+             }
+FMT_BAD
+

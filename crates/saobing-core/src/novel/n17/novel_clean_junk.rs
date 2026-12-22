@@ -30,6 +30,17 @@ pub fn novel_clean_junk(
         .map(|(i, ln)| format!("{}|{}", i + 1, ln))
         .collect::<Vec<_>>()
         .join("\n");
+    // 点名趟只指认不改写：标准硬性块会诱导把「违反要求的正文」也指认掉，故用限称形态。
+    let req_txt = novel_requirements_read(name);
+    let req_blk = if req_txt.trim().is_empty() {
+        String::new()
+    } else {
+        format!(
+            "【本书写作要求（只作识别参照：帮助判断哪些段落属于作者附言、预告这类非正文；\
+不得据此指认或删任何正文段落）】\n{}\n\n",
+            req_txt
+        )
+    };
     progress(
         &format!(
             "第一步：让模型点名这一章里夹的非正文（共 {} 段）…",
@@ -47,11 +58,12 @@ pub fn novel_clean_junk(
 A 整段都是非正文：{{\"no\":段号,\"start\":\"这一段开头的 8～14 个字，照抄\"}}\n\
 B 正文那段的尾巴上粘着一截非正文：{{\"no\":段号,\
 \"cut\":\"从这一截开头的那几个字，照抄\"}}（程序把它和后面的都删掉）\n\n\
-{}\n\n\
+{}{}\n\n\
 只输出一个 JSON 数组，元素按上面的写法，没有要删的就输出 []。\
 不要输出正文，不要解释，不要用省略号，只用简体中文。",
         name,
         chapter_no_of(path),
+        req_blk,
         listing
     );
     let mt = budget(1600).min(MAX_OUT);

@@ -119,10 +119,16 @@ fn regex_from_model_out(out: &str) -> Option<String> {
     Some(rx.to_string())
 }
 
-/// 生成任务的用户提示词：蓝图原文注入 + 硬性要求；`extra` 为上次失败原因回喂。
-fn build_regex_prompt(bp: &str, extra: &str) -> String {
-    let mut s = String::from(
-        "下面是一份续写蓝图原文。请输出一个 Rust regex crate 语法的正则，用来从这份蓝图里抠出每条关键阶段/分卷的章号区间。\n\
+/// 生成任务的用户提示词：本书写作要求硬约束块 + 蓝图原文注入；`extra` 为上次失败原因回喂。
+/// QCK-285 REQ-005：蓝图锚点（阶段/卷的章号区间）由这一趟判定，区间错了后续排章就错，
+/// 所以本书写作要求按硬约束形态注入；`req_text` 是「必须遵守.md」原文，空串时不注入。
+fn build_regex_prompt(bp: &str, extra: &str, req_text: &str) -> String {
+    let mut s = format!(
+        "{}下面是一份续写蓝图原文。",
+        novel_requirements_block_text(req_text)
+    );
+    s.push_str(
+        "请输出一个 Rust regex crate 语法的正则，用来从这份蓝图里抠出每条关键阶段/分卷的章号区间。\n\
 硬性要求：\n\
 - 必须用命名捕获组：(?P<no>…)（阶段/卷序号，可选）、(?P<from>…)（起章号，必需）、(?P<to>…)（止章号，可选；单章写法时允许缺省）；\n\
 - 数字组只捕获阿拉伯数字；\n\
@@ -156,6 +162,7 @@ pub fn ensure_blueprint_regex(
     let system = "你是文本格式分析助手，只输出一个 JSON 对象，不输出任何解释、代码块标记或正文。";
     let mut last_snippet = String::new();
     let mut last_reason = "模型无输出";
+    let req_txt = novel_requirements_read(name);
     for attempt in 0..3 {
         let extra = if attempt == 0 || last_snippet.is_empty() {
             String::new()
@@ -165,7 +172,7 @@ pub fn ensure_blueprint_regex(
                 first_n(&last_snippet, 600)
             )
         };
-        let user = build_regex_prompt(bp, &extra);
+        let user = build_regex_prompt(bp, &extra, &req_txt);
         let out = match chat_semantic_auto(&user, system, MAX_OUT, 0.1) {
             Ok(c) => c.text.trim().to_string(),
             Err(e) => {

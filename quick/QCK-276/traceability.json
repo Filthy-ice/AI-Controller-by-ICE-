@@ -131,7 +131,7 @@
       "command": [
         "bash",
         "-c",
-        "git diff --name-only | grep -E \"novel_create\\.rs|n21\\.rs|write_chapter\\.md|n18/\" && { echo EXEMPT_TOUCHED; exit 1; } || echo exempt-untouched"
+        "h=$(git log --format=%H --grep='CHANGE-ID: QCK-276' -1); [ -n \"$h\" ] || h=$(git log --format=%H --grep='QCK-276' -1); [ -n \"$h\" ] || { echo NO_COMMIT; exit 1; }; git diff --name-only \"$h^\" \"$h\" | grep -E \"novel_create\\.rs|n21\\.rs|write_chapter\\.md|n18/\" && { echo EXEMPT_TOUCHED; exit 1; } || echo exempt-untouched"
       ]
     }
   ]

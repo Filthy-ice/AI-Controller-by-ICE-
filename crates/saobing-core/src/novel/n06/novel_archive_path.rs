@@ -95,17 +95,21 @@ pub(super) fn archive_summarize_text(
         return None;
     }
     let bp = novel_blueprint_read(name);
+    // QCK-285：归档摘要是从已写章节摘要里再压缩，本书写作要求只作参照，不得据它补写没发生的事。
+    let req_ref = novel_requirements_ref_block(name);
     let prompt = if prev_children {
         format!(
-            "把下面这组相邻阶段摘要合并压缩成一条更粗的阶段摘要（{}），不得遗漏主线推进、重要人物成长/关系/婚姻/子女/师承变化、关键伏笔/物品、时间推进；保留人物标准姓名，不能把不同角色的事串人；不要编造、不要截断、不要分点，只输出一行摘要正文。\\n\\n【续写蓝图（背景，可参考）】\\n{}\\n\\n【要合并的阶段摘要】\\n{}",
+            "把下面这组相邻阶段摘要合并压缩成一条更粗的阶段摘要（{}），不得遗漏主线推进、重要人物成长/关系/婚姻/子女/师承变化、关键伏笔/物品、时间推进；保留人物标准姓名，不能把不同角色的事串人；不要编造、不要截断、不要分点，只输出一行摘要正文。\\n\\n{}【续写蓝图（背景，可参考）】\\n{}\\n\\n【要合并的阶段摘要】\\n{}",
             label,
+            req_ref,
             bp.trim(),
             lines.join("\n")
         )
     } else {
         format!(
-            "把下面这些章的小说摘要压缩成一条阶段摘要（{}），不得遗漏主线推进、重要人物成长/关系/婚姻/子女/师承变化、关键伏笔/物品、时间推进；保留人物标准姓名，不能把不同角色的事串人；不要编造、不要截断、不要分点，只输出一行摘要正文。\\n\\n【续写蓝图（背景，可参考）】\\n{}\\n\\n【章节摘要】\\n{}",
+            "把下面这些章的小说摘要压缩成一条阶段摘要（{}），不得遗漏主线推进、重要人物成长/关系/婚姻/子女/师承变化、关键伏笔/物品、时间推进；保留人物标准姓名，不能把不同角色的事串人；不要编造、不要截断、不要分点，只输出一行摘要正文。\\n\\n{}【续写蓝图（背景，可参考）】\\n{}\\n\\n【章节摘要】\\n{}",
             label,
+            req_ref,
             bp.trim(),
             lines.join("\n")
         )
@@ -310,10 +314,10 @@ pub(super) const NOVEL_BLUEPRINT_IMPORT_FMT: &str = "【续写蓝图】\n先判�
 /// 作者/蓝图的否定约束是硬规则：所有排蓝图/计划的入口都要注入。
 pub const NOVEL_CONSTRAINT_RULE: &str = "作者/蓝图的禁止与限定是硬约束：作者想法或续写蓝图里明确写「没有/不出现/禁止/不要/只能/不能/不会/不许」的人物类型、身份、关系、事件，必须原样保留并落实到蓝图、全书计划和每一章计划；不得为了凑场面新增该类角色，也不得用路人、司机、医生、老师、同学等身份绕过；计划里只允许使用蓝图、设定卡、人物状态里已有的角色；蓝图没写到的地方可以补，但不得违反这些否定约束。";
 
-/// 每本书独立的「必须遵守的要求」文件名。
+/// 每本书独立的「本书写作要求」文件名（历史名，存量书都靠它，不许改）。
 pub const NOVEL_REQUIREMENTS_FILE: &str = "必须遵守.md";
 
-/// 读本书必须遵守的要求（原样文本）。
+/// 读本书写作要求（原样文本）。
 pub fn novel_requirements_read(name: &str) -> String {
     let p = _novel_dir(name).join(NOVEL_REQUIREMENTS_FILE);
     if p.is_file() {
@@ -323,7 +327,7 @@ pub fn novel_requirements_read(name: &str) -> String {
     }
 }
 
-/// 保存本书必须遵守的要求；空内容清除文件。
+/// 保存本书写作要求；空内容清除文件。
 pub fn novel_requirements_save(name: &str, text: &str) -> Result<String, String> {
     let p = _novel_dir(name).join(NOVEL_REQUIREMENTS_FILE);
     let t = text.trim();
@@ -331,20 +335,40 @@ pub fn novel_requirements_save(name: &str, text: &str) -> Result<String, String>
         if p.is_file() {
             let _ = std::fs::remove_file(&p);
         }
-        return Ok("必须遵守的要求已清空".to_string());
+        return Ok("本书写作要求已清空".to_string());
     }
     _write(&p, &format!("{}\n", t))?;
-    Ok("必须遵守的要求已保存（之后蓝图/计划/写章/改章都会按它执行）".to_string())
+    Ok("本书写作要求已保存（之后蓝图/计划/写章/改章/验收都会按它执行）".to_string())
 }
 
-/// 注入提示词的本书硬性要求块；没有时返回空串。
-pub fn novel_requirements_block(name: &str) -> String {
-    let t = novel_requirements_read(name);
+/// 硬约束块的纯文本形态：调用方已经把要求读出来了就用它，避免重复读盘。
+/// 空（或全空白）→ 空串；提示词一律用 `format!("{}…", blk, …)` 前置拼接，空串时等同没注入。
+pub fn novel_requirements_block_text(text: &str) -> String {
+    let t = text.trim();
     if t.is_empty() {
         String::new()
     } else {
         format!(
             "【本书必须遵守的硬性要求（作者明确指定；蓝图、章节计划、写章、改章、验收全程必须遵守，不能忽略、不能改写成相反意思）】\n{}\n\n",
+            t
+        )
+    }
+}
+
+/// 注入提示词的本书硬性要求块；没有时返回空串。
+pub fn novel_requirements_block(name: &str) -> String {
+    novel_requirements_block_text(&novel_requirements_read(name))
+}
+
+/// 注入提示词的本书写作要求**参照**块：只给「从已有正文里提取/总结/记录」的趟子当背景，
+/// 不许拿它去改写、新增或删除已有章节的既有内容；没有要求时返回空串。
+pub fn novel_requirements_ref_block(name: &str) -> String {
+    let t = novel_requirements_read(name);
+    if t.is_empty() {
+        String::new()
+    } else {
+        format!(
+            "【本书写作要求（作者明确指定；仅供参照：提取/总结/记录已有内容时不得据此改写、新增或删除已有章节的事实、文风、时间线；后续创作才按它执行）】\n{}\n\n",
             t
         )
     }
@@ -1754,5 +1778,116 @@ mod tests {
             ap < ac,
             "开书蓝图必须最后过人物事实校对这道：ap={ap} ac={ac}"
         );
+    }
+}
+
+#[cfg(test)]
+mod book_req_tests {
+    use super::*;
+
+    fn book_env(name: &str, req: Option<&str>) -> PathBuf {
+        let root = std::env::temp_dir().join(format!(
+            "sb-qck285-{}-{}-{:?}",
+            name,
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("小说").join(name)).unwrap();
+        if let Some(r) = req {
+            std::fs::write(
+                root.join("小说").join(name).join(NOVEL_REQUIREMENTS_FILE),
+                r,
+            )
+            .unwrap();
+        }
+        crate::novel::set_env(crate::novel::Env {
+            home: root.clone(),
+            novel_root: root.join("小说"),
+            style_root: root.join("文笔库"),
+            logs_dir: root.join("日志"),
+            port: 0,
+            model: "假模型".to_string(),
+            ctx: 8192,
+        });
+        root
+    }
+
+    #[test]
+    fn book_requirements_block_present_and_absent() {
+        let name = "测试书甲";
+        let root = book_env(name, None);
+        assert!(
+            novel_requirements_block(name).is_empty(),
+            "空要求必须是空串"
+        );
+        std::fs::write(
+            root.join("小说").join(name).join(NOVEL_REQUIREMENTS_FILE),
+            "人物甲之后的性格走向不得反转",
+        )
+        .unwrap();
+        let blk = novel_requirements_block(name);
+        assert!(blk.contains("人物甲之后的性格走向不得反转"));
+        assert!(blk.contains("【本书必须遵守的硬性要求"));
+        std::fs::write(
+            root.join("小说").join(name).join(NOVEL_REQUIREMENTS_FILE),
+            "  
+",
+        )
+        .unwrap();
+        assert!(
+            novel_requirements_block(name).is_empty(),
+            "全空白等同没有要求"
+        );
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn book_requirements_ref_block_empty_is_empty_string() {
+        let name = "测试书甲";
+        let root = book_env(name, None);
+        assert!(
+            novel_requirements_ref_block(name).is_empty(),
+            "空要求时参照块必须是空串"
+        );
+        std::fs::write(
+            root.join("小说").join(name).join(NOVEL_REQUIREMENTS_FILE),
+            "  \n",
+        )
+        .unwrap();
+        assert!(
+            novel_requirements_ref_block(name).is_empty(),
+            "全空白等同没有要求，参照块也应是空串"
+        );
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn book_requirements_ref_block_keeps_original_text_and_reference_only_words() {
+        let name = "测试书甲";
+        let root = book_env(name, Some("事件A的真相只能由人物乙揭晓"));
+        let blk = novel_requirements_ref_block(name);
+        assert!(
+            blk.contains("仅供参照"),
+            "参照块必须写明只作参照：{}",
+            first_n(&blk, 80)
+        );
+        assert!(
+            blk.contains("不得据此改写"),
+            "参照块必须写明不得据此改写既有事实"
+        );
+        assert!(
+            blk.contains("事件A的真相只能由人物乙揭晓"),
+            "参照块必须原样带上作者要求"
+        );
+        assert!(
+            !blk.contains("【本书必须遵守的硬性要求"),
+            "参照块不得写成硬约束形态"
+        );
+        assert!(
+            novel_requirements_block(name).contains("【本书必须遵守的硬性要求"),
+            "同一份要求的硬约束形态不受影响"
+        );
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

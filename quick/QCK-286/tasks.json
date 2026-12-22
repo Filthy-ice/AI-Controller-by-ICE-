@@ -1,0 +1,72 @@
+{
+  "baseline": {
+    "change": "QCK-286",
+    "version": "v0.1",
+    "spec_hash": "df85e07119d130367c11be5c3fc7c6e97b2c37fde2c43caf6ee10c82f1a2ddd1"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "app.js formBox 扩展（type:'switch'/tip/dep/第三参 boxOpts/初始高度按可见字段）＋导入表单字段重排与短标签+tip 改造",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "dialog.js runBuiltin 新增 mf_deps（data-dep 同步 hidden＋调 dialog_fit）；main.rs 新增 dialog_fit op（保持宽度、h clamp 300..1000）；collect 与提交映射不动",
+      "requirements": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/dialog.js",
+        "crates/saobing-app/src/main.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "style.css 新增 .mf.switch 三条规则与 .mf[hidden] 最小守卫＋light 主题对应色；.sw 本体不改",
+      "requirements": [
+        "REQ-001",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "验证：node --check、cargo build、静态 grep 证据、collect/映射未改守卫、单据门禁记录",
+      "requirements": [
+        "REQ-003",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/dialog.js",
+        "crates/saobing-app/app/style.css",
+        "crates/saobing-app/src/main.rs"
+      ]
+    }
+  ]
+}

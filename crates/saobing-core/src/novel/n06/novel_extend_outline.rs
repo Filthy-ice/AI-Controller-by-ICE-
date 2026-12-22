@@ -869,8 +869,12 @@ fn extend_plan_one_batch(
             .collect();
         let last_gen = cur_lines[cur_lines.len().saturating_sub(3)..].join("\n");
         let mut q2 = format!(
-            "继续排《{}》第 {} 章往后的大纲。已经排好的行：\n{}\n\n",
-            name, n, last_gen
+            "{}继续排《{}》第 {} 章往后的大纲。已经排好的行：\n{}\n\n",
+            // QCK-285 REQ-005：单章顶补是独立提示词组装点，注入本书硬性要求。
+            novel_requirements_block(name),
+            name,
+            n,
+            last_gen
         );
         if !last_tail.is_empty() {
             q2.push_str(&format!(

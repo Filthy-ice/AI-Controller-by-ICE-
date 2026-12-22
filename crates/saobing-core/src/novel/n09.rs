@@ -1028,8 +1028,12 @@ pub fn novel_foreshadow_update(
 每条从正文里逐字抄一句埋它的原句当证据。跟上面已有的伏笔明显是同一件事的不要列。\n\
 只输出 JSON：{{\"recycled\":[{{\"no\":条号,\"evidence\":\"正文原句\"}}],\
 \"new\":[{{\"text\":\"新埋的伏笔\",\"evidence\":\"埋它的正文原句\"}}]}}\n\n\
-【未回收的伏笔】\n{}\n\n【第 {} 章正文】\n{}",
-        n, lst, n, body
+{}【未回收的伏笔】\n{}\n\n【第 {} 章正文】\n{}",
+        n,
+        novel_requirements_ref_block(name),
+        lst,
+        n,
+        body
     );
     progress("正在核伏笔清单（这一章回收了哪几条）…", 0.92);
     let r = match chat_auto(&prompt, "你是伏笔核对员。只输出 JSON。", 4096, 0.2) {

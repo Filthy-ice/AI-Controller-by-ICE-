@@ -849,6 +849,8 @@ pub fn novel_import_summaries(
         let first_no = items.first().map(|x| x.0).unwrap_or(0);
         let last_no = items.last().map(|x| x.0).unwrap_or(0);
         let mut prompt = novel_genre_line(Some(name), None);
+        // QCK-285 v0.3 REQ-006：逐章摘要只记录已有正文的事实，本书写作要求在此只作参照。
+        prompt.push_str(&novel_requirements_ref_block(name));
         prompt.push_str(&format!(
             "下面是《{}》第 {}～{} 章的原文，每章前面用【第N章 章名】标好了。\n\
 请给每一章写一行摘要，严格用这个格式，一章一行：\n\
