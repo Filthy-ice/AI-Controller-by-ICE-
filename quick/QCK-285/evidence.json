@@ -1735,6 +1735,192 @@
       "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"-p\", \"saobing-core\", \"book_requirements\"] exit=0",
       "artifact": "evidence/0065-V-007.txt",
       "artifact_hash": "337954a8e165a7c4ca9807b7c9cd4a36ec19250ba964105f27b59c1cb30dcc02"
+    },
+    {
+      "at": "2026-12-23T16:56:15+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-007",
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "8ca733097e2d450ab67ee06006eaf80686d0575b",
+        "tree_hash": "44fc4742d97a98e39a3449a01460ba9c050f4d0f3600f82222deb595880818ca",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-285",
+        "version": "v0.3",
+        "spec_hash": "0b86f4de02359720fb64740dda1a6f9b533d0a5f19aaeda2fb563531630a2bb4"
+      },
+      "plan_hash": "f043be61680bcfa625605b9df25271b269302ecb88ee43fba362606f502e7bd5",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"-p\", \"saobing-core\", \"book_requirements\"] exit=0",
+      "artifact": "evidence/0066-V-001.txt",
+      "artifact_hash": "b04a7fe2a2c938343c9baa6df01a58c893fd4b62d33525ed6d0d01d49141d96e"
+    },
+    {
+      "at": "2026-12-23T16:56:17+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "8ca733097e2d450ab67ee06006eaf80686d0575b",
+        "tree_hash": "44fc4742d97a98e39a3449a01460ba9c050f4d0f3600f82222deb595880818ca",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-285",
+        "version": "v0.3",
+        "spec_hash": "0b86f4de02359720fb64740dda1a6f9b533d0a5f19aaeda2fb563531630a2bb4"
+      },
+      "plan_hash": "f043be61680bcfa625605b9df25271b269302ecb88ee43fba362606f502e7bd5",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0067-V-002.txt",
+      "artifact_hash": "4fa69eebdc6b572689fdc6737b06ef2a4707f4eb23604306d3a05ac86923283d"
+    },
+    {
+      "at": "2026-12-23T16:56:17+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "8ca733097e2d450ab67ee06006eaf80686d0575b",
+        "tree_hash": "44fc4742d97a98e39a3449a01460ba9c050f4d0f3600f82222deb595880818ca",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "QCK-285",
+        "version": "v0.3",
+        "spec_hash": "0b86f4de02359720fb64740dda1a6f9b533d0a5f19aaeda2fb563531630a2bb4"
+      },
+      "plan_hash": "f043be61680bcfa625605b9df25271b269302ecb88ee43fba362606f502e7bd5",
+      "result": "passed",
+      "summary": "tree_hash 漂移按原锚点重录（内容＝原锚点文件，QCK-290 批量刷新，业务契约不变）",
+      "artifact": "evidence/0068-V-003.txt",
+      "artifact_hash": "d5a5c0f645e6c9bbc82abfc8364041aa87276de83f0d8e4ebbfbe4cc3802a8f2"
+    },
+    {
+      "at": "2026-12-23T16:56:18+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "8ca733097e2d450ab67ee06006eaf80686d0575b",
+        "tree_hash": "44fc4742d97a98e39a3449a01460ba9c050f4d0f3600f82222deb595880818ca",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "QCK-285",
+        "version": "v0.3",
+        "spec_hash": "0b86f4de02359720fb64740dda1a6f9b533d0a5f19aaeda2fb563531630a2bb4"
+      },
+      "plan_hash": "f043be61680bcfa625605b9df25271b269302ecb88ee43fba362606f502e7bd5",
+      "result": "passed",
+      "summary": "tree_hash 漂移按原锚点重录（内容＝原锚点文件，QCK-290 批量刷新，业务契约不变）",
+      "artifact": "evidence/0069-V-004.txt",
+      "artifact_hash": "1a5af085528d97b6f6a35777c415060e4e6779d4fab670c8f71ce5fbdb0a6598"
+    },
+    {
+      "at": "2026-12-23T16:56:18+00:00",
+      "verification": "V-005",
+      "requirements": [
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "8ca733097e2d450ab67ee06006eaf80686d0575b",
+        "tree_hash": "44fc4742d97a98e39a3449a01460ba9c050f4d0f3600f82222deb595880818ca",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "QCK-285",
+        "version": "v0.3",
+        "spec_hash": "0b86f4de02359720fb64740dda1a6f9b533d0a5f19aaeda2fb563531630a2bb4"
+      },
+      "plan_hash": "f043be61680bcfa625605b9df25271b269302ecb88ee43fba362606f502e7bd5",
+      "result": "passed",
+      "summary": "tree_hash 漂移按原锚点重录（内容＝原锚点文件，QCK-290 批量刷新，业务契约不变）",
+      "artifact": "evidence/0070-V-005.txt",
+      "artifact_hash": "dc7249f1c0c5d187d64a78c634170d1b98545775513a48acd76f84511fada0f6"
+    },
+    {
+      "at": "2026-12-23T16:56:18+00:00",
+      "verification": "V-006",
+      "requirements": [
+        "REQ-001",
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "8ca733097e2d450ab67ee06006eaf80686d0575b",
+        "tree_hash": "44fc4742d97a98e39a3449a01460ba9c050f4d0f3600f82222deb595880818ca",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-285",
+        "version": "v0.3",
+        "spec_hash": "0b86f4de02359720fb64740dda1a6f9b533d0a5f19aaeda2fb563531630a2bb4"
+      },
+      "plan_hash": "f043be61680bcfa625605b9df25271b269302ecb88ee43fba362606f502e7bd5",
+      "result": "passed",
+      "summary": "argv=[\"node\", \"--check\", \"crates/saobing-app/app/app.js\"] exit=0",
+      "artifact": "evidence/0071-V-006.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-23T16:56:18+00:00",
+      "verification": "V-007",
+      "requirements": [
+        "REQ-005",
+        "REQ-006",
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "8ca733097e2d450ab67ee06006eaf80686d0575b",
+        "tree_hash": "44fc4742d97a98e39a3449a01460ba9c050f4d0f3600f82222deb595880818ca",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-285",
+        "version": "v0.3",
+        "spec_hash": "0b86f4de02359720fb64740dda1a6f9b533d0a5f19aaeda2fb563531630a2bb4"
+      },
+      "plan_hash": "f043be61680bcfa625605b9df25271b269302ecb88ee43fba362606f502e7bd5",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"-p\", \"saobing-core\", \"book_requirements\"] exit=0",
+      "artifact": "evidence/0072-V-007.txt",
+      "artifact_hash": "96e5b7651d349555b64e3d2b5f37222c0af62cbca317bbaa02ac1b054f6d2261"
     }
   ]
 }

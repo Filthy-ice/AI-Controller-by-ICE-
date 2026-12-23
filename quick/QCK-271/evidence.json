@@ -2230,6 +2230,93 @@
       "summary": "argv=[\"grep\", \"-Fc\", \"\\\"busy\\\": false\", \"/tmp/qck271-smoke.json\"] exit=0",
       "artifact": "evidence/0077-V-003.txt",
       "artifact_hash": "5a0a2b76858bf8cc147613f783d84cd22c0047d142ba0d9ce13fcedf953b57ed"
+    },
+    {
+      "at": "2026-12-23T16:53:02+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "8ca733097e2d450ab67ee06006eaf80686d0575b",
+        "tree_hash": "44fc4742d97a98e39a3449a01460ba9c050f4d0f3600f82222deb595880818ca",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-271",
+        "version": "v0.1",
+        "spec_hash": "afa486e241972ee1b0ce4c23fee91dd98928d25a721e855dab298e42758d30f6"
+      },
+      "plan_hash": "5a194b9fcfbca44535c011ce5b54ee5673f6fda664d6509405310150a499fe81",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0078-V-001.txt",
+      "artifact_hash": "23ed423e4310695d108e3814a3aa79e9108fe3df5376b4c88e4d8355a029b920"
+    },
+    {
+      "at": "2026-12-23T16:53:02+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "8ca733097e2d450ab67ee06006eaf80686d0575b",
+        "tree_hash": "44fc4742d97a98e39a3449a01460ba9c050f4d0f3600f82222deb595880818ca",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-271",
+        "version": "v0.1",
+        "spec_hash": "afa486e241972ee1b0ce4c23fee91dd98928d25a721e855dab298e42758d30f6"
+      },
+      "plan_hash": "5a194b9fcfbca44535c011ce5b54ee5673f6fda664d6509405310150a499fe81",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"build\", \"-p\", \"saobing-app\"] exit=0",
+      "artifact": "evidence/0079-V-002.txt",
+      "artifact_hash": "745d8e815ad5bd37496cc1bb251ed7625596d36fbc0676acec216c8be052bc60"
+    },
+    {
+      "at": "2026-12-23T16:53:02+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "8ca733097e2d450ab67ee06006eaf80686d0575b",
+        "tree_hash": "44fc4742d97a98e39a3449a01460ba9c050f4d0f3600f82222deb595880818ca",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-271",
+        "version": "v0.1",
+        "spec_hash": "afa486e241972ee1b0ce4c23fee91dd98928d25a721e855dab298e42758d30f6"
+      },
+      "plan_hash": "5a194b9fcfbca44535c011ce5b54ee5673f6fda664d6509405310150a499fe81",
+      "result": "passed",
+      "summary": "argv=[\"grep\", \"-Fc\", \"\\\"busy\\\": false\", \"/tmp/qck271-smoke.json\"] exit=0",
+      "artifact": "evidence/0080-V-003.txt",
+      "artifact_hash": "5a0a2b76858bf8cc147613f783d84cd22c0047d142ba0d9ce13fcedf953b57ed"
     }
   ]
 }

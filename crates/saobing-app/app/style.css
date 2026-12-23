@@ -967,6 +967,8 @@ table td.ck input[type=checkbox], table td.ctr input[type=checkbox] { margin: 0 
 .nv-jobstrip .nv-jobrow .bar { flex: 0 0 260px; width: 260px; min-width: 260px; margin-bottom: 0; }
 .nv-jobstrip .nv-jobrow #nv-job-stage { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nv-jobstrip .nv-jobrow #nv-cancel { flex: 0 0 auto; }
+/* QCK-293 分段导入 ▶ 继续：图标按钮与 #nv-cancel 同挂点，默认 hidden 由 app.js 控显隐 */
+.nv-jobstrip .nv-jobrow #nv-resume { flex: 0 0 auto; }
 
 /* 人物表两表：各自限高内滚（覆盖 #nv-detail .table-wrap.tall 的 max-height:none）+ 外层兜底滚动 */
 #nv-detail .tabpane .col-stack { flex: 1 1 auto; min-height: 0; overflow-y: auto; }

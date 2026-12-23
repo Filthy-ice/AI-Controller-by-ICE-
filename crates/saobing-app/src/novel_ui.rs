@@ -1194,7 +1194,13 @@ pub(super) fn novel_job(p: &Value) -> Value {
                             a["requirements"].as_str().unwrap_or(""),
                             a["allow_same_day"].as_bool().unwrap_or(false),
                             a["nocache"].as_bool().unwrap_or(false),
+                            a["gates"].as_bool().unwrap_or(false),
                         )
+                    }
+                    "import_resume" => {
+                        // QCK-293 分段导入续跑：按书目录 .导入进度.json 停在哪个闸续哪段。
+                        let nm3 = name.clone();
+                        novel::novel_import_resume(&nm3, &mut prog, &stop)
                     }
                     "tidy" => {
                         let paths2: Vec<PathBuf> = a["paths"]
@@ -1494,9 +1500,45 @@ pub(super) fn novel_job(p: &Value) -> Value {
                 };
             }
         }
+        // QCK-293 分段导入暂停＝任务正常结束：busy=false 界面不锁，last_kind 带 novel: 前缀
+        // （checkNovelJob 对非 novel:/style: 前缀直接过滤，不带前缀 ▶ 永远出不来）。
+        if let Some(stage) = novel::import_paused_stage(&res.1) {
+            job_finish(
+                true,
+                novel::import_gate_label(&stage).to_string(),
+                "novel:import_paused",
+            );
+            return;
+        }
         job_finish(res.0, res.1, &format!("novel:{kind2}"));
     });
     ok("已开始")
+}
+
+/// QCK-293 只读查询：这本书有没有停在半路的分段导入（`.导入进度.json` 在哪个闸）。
+/// 书目录不在/没断点都返回 `paused:false`，绝不报错——GUI 每次进书都要调它。
+pub(super) fn novel_import_gate(p: &Value) -> Value {
+    let name = p["name"].as_str().unwrap_or("").trim().to_string();
+    if name.is_empty() {
+        return json!({"ok": false, "msg": "没给书名", "paused": false, "stage": ""});
+    }
+    let paths = Paths::detect();
+    let d = novel::book_dir(&novel_root_of(&paths), &name);
+    let fp = d.join(".导入进度.json");
+    let stage = std::fs::read_to_string(&fp)
+        .ok()
+        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+        .and_then(|v| {
+            v.get("stage")
+                .and_then(Value::as_str)
+                .filter(|s| !s.trim().is_empty())
+                .map(|s| s.to_string())
+        })
+        .unwrap_or_default();
+    if stage.is_empty() {
+        return json!({"ok": true, "paused": false, "stage": ""});
+    }
+    json!({"ok": true, "paused": true, "stage": stage, "msg": novel::import_gate_label(&stage)})
 }
 
 #[cfg(test)]

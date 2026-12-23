@@ -110,6 +110,7 @@ pub fn dispatch(name: &str, p: Value) -> Value {
         "novel_job_status" => job_status(),
         "novel_job_cancel" => cancel_job(),
         "novel_job_answer" => job_answer(&p),
+        "novel_import_gate" => novel_import_gate(&p),
         "novel_sync" => novel_sync(&p),
         "model_add" => model_add(&p),
         "remote_add" => remote_add(&p),

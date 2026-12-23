@@ -29,6 +29,86 @@ where
     }
 }
 
+/// QCK-293 导入分段阶段：All＝三段一口气跑完（旧行为一字不变）；
+/// ScanClean＝段2（扫建/清洗人物表，跑完停关系闸）；ModelChain＝段3（七模型步＋入库＋收尾）。
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum CastPhase {
+    All,
+    ScanClean,
+    ModelChain,
+}
+
+/// 分段导入的暂停语义：结果消息以此前缀开头＝任务正常结束、等人改表后点 ▶ 续跑；
+/// 前缀后是停住的闸名（gate_cast＝人物闸／gate_relations＝关系闸）。
+pub const IMPORT_PAUSE_PREFIX: &str = "PAUSED:";
+
+/// 闸名 → 进度区文案（core 与界面共用，别处不再抄一份）。
+pub fn import_gate_label(stage: &str) -> &'static str {
+    match stage {
+        "gate_cast" => "已暂停：请修改人物表/人物状态卡，改完点 ▶ 继续",
+        "gate_relations" => "已暂停：请修改关系表，改完点 ▶ 继续",
+        _ => "已暂停：改完点 ▶ 继续",
+    }
+}
+
+/// 从结果消息里取暂停闸名：没暂停＝None。
+pub fn import_paused_stage(msg: &str) -> Option<String> {
+    msg.strip_prefix(IMPORT_PAUSE_PREFIX)
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+}
+
+/// 断点文件（书目录根，与 .导入中/时间线.json 同目录同惯例）。
+pub fn import_gate_file(name: &str) -> PathBuf {
+    _novel_dir(name).join(".导入进度.json")
+}
+
+/// 写断点 `{stage,name,src_path,gates,no_cache,saved_at}`：no_cache 只作段2 空表清理的判据
+/// （段1 勾了「忽略缓存」＝旧表已挪进历史）；段3 一律视同 false——续跑轮绝不再挪用户改过的表。
+fn write_import_gate(name: &str, stage: &str, src_path: &str, no_cache: bool) {
+    let v = json!({
+        "stage": stage,
+        "name": name,
+        "src_path": src_path,
+        "gates": true,
+        "no_cache": no_cache,
+        "saved_at": now_ts(),
+    });
+    let _ = _write(&import_gate_file(name), &format!("{}\n", v.to_string()));
+}
+
+/// 落闸：写断点 → 播暂停文案 → 返回暂停标记消息（调用处直接 return）。
+fn pause_at_gate(
+    name: &str,
+    stage: &str,
+    src_path: &str,
+    no_cache: bool,
+    progress: &mut dyn FnMut(&str, f64),
+) -> String {
+    write_import_gate(name, stage, src_path, no_cache);
+    progress(import_gate_label(stage), 0.62);
+    format!("{IMPORT_PAUSE_PREFIX}{stage}")
+}
+
+/// 在 `_with_cast_in_import` 之前拦人物闸：没勾选分段＝放行（返回 None，走整本一口气）。
+fn cast_gate_or_pause(
+    gates: bool,
+    name: &str,
+    path: &str,
+    no_cache: bool,
+    progress: &mut dyn FnMut(&str, f64),
+) -> Option<(bool, String)> {
+    gates.then(|| {
+        (
+            true,
+            pause_at_gate(name, "gate_cast", path, no_cache, progress),
+        )
+    })
+}
+
+/// 段2 完成后的关系闸由 `pause_at_gate` 落闸；扫描失败/取消不落闸（断点留人物闸可重试）。
+
+/// `_with_cast_in_import` 的 panic 容错壳：按当前阶段收口，内部异常不让整本导入失败。
 fn _with_cast_in_import_guarded(
     name: &str,
     path: &str,
@@ -37,10 +117,20 @@ fn _with_cast_in_import_guarded(
     stop: &dyn Fn() -> bool,
     genre: &str,
     no_cache: bool,
+    phase: CastPhase,
 ) -> String {
     let base_msg = msg.clone();
     let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        _with_cast_in_import(name, path, msg, &mut *progress, stop, genre, no_cache)
+        _with_cast_in_import(
+            name,
+            path,
+            msg,
+            &mut *progress,
+            stop,
+            genre,
+            no_cache,
+            phase,
+        )
     }));
     match res {
         Ok(s) => s,
@@ -73,26 +163,35 @@ pub(super) fn _with_cast_in_import(
     stop: &dyn Fn() -> bool,
     genre: &str,
     no_cache: bool,
+    phase: CastPhase,
 ) -> String {
     if cur_port() == 0 {
+        // 段2 没服务可扫：直接落关系闸（服务起来后点 ▶ 续段3）；段3/整本维持原早退。
+        if phase == CastPhase::ScanClean {
+            return pause_at_gate(name, "gate_relations", path, false, progress);
+        }
         return msg;
     }
     // 工坊这本书的人物表存在书目录里；拿不到书目录就没表可建（不回落到文笔库那份）。
     // 用**不迁移**入口：导入自己会扫建表，绝不能把文笔库旧表（可能带错年龄）复制进来。
     let Some((store, anchor)) = novel_cast_store_local(name) else {
+        if phase == CastPhase::ScanClean {
+            return pause_at_gate(name, "gate_relations", path, false, progress);
+        }
         return msg;
     };
     let (a0, have) = novel_cast_load_local(name);
     // 勾了「忽略缓存」＝这张旧表本轮作废：先**挪**进历史（不是复制、不是删除），
     // 重扫期间工坊位置就没有表，也不会拿旧表顶替；没勾才沿用老规矩留一份历史拷贝。
+    // 段3（ModelChain）不动表位：留底/挪表都在段1/段2 消费过，用户暂停期间的手改必须原样进模型链。
     let mut stash_msg = String::new();
-    if no_cache {
+    if no_cache && phase != CastPhase::ModelChain {
         if let Some(ap) = a0.as_ref() {
             if let Some(note) = crate::cast::workshop::stash_for_rebuild(&store, ap, name) {
                 stash_msg = note;
             }
         }
-    } else if a0.is_some() {
+    } else if a0.is_some() && phase != CastPhase::ModelChain {
         // 导入之前那张表留一份（没有表就留个空档）。
         let empty = json!({});
         let h = have.as_ref().unwrap_or(&empty);
@@ -104,7 +203,7 @@ pub(super) fn _with_cast_in_import(
         .and_then(Value::as_array)
         .map(|a| a.len())
         .unwrap_or(0);
-    if people_n > 0 && !no_cache {
+    if people_n > 0 && !no_cache && phase != CastPhase::ModelChain {
         let edges_n = have
             .as_ref()
             .and_then(|h| h.get("edges"))
@@ -127,6 +226,14 @@ pub(super) fn _with_cast_in_import(
                 notes.extend(pm);
             }
             let _ = crate::cast::save(&store, a0p, &c);
+        }
+        if phase == CastPhase::ScanClean {
+            // 段2 到这就够了：机械清洗已落盘，模型核对留给关系闸之后。
+            act_log(
+                "小说工坊",
+                &format!("《{name}》导入分段：人物表沿用并机械清洗完成，停在关系闸"),
+            );
+            return pause_at_gate(name, "gate_relations", path, false, progress);
         }
         let pt = cur_port();
         if pt != 0 {
@@ -238,7 +345,7 @@ pub(super) fn _with_cast_in_import(
         );
     }
     // 勾了「忽略缓存」且原表里有人：旧表已挪进历史（可还原），本轮整本重扫建新表。
-    let rescanned = no_cache && people_n > 0;
+    let rescanned = no_cache && people_n > 0 && phase != CastPhase::ModelChain;
     let stash_say = if stash_msg.is_empty() {
         "忽略缓存：旧表已挪进历史（可还原），本轮整本重扫建新表".to_string()
     } else {
@@ -247,39 +354,48 @@ pub(super) fn _with_cast_in_import(
     if rescanned {
         progress(&format!("{stash_say}…"), 0.54);
     }
-    progress(
-        "正在建人物关系表（写作时按表锁人名和辈分；整本书再过一遍）…",
-        0.54,
-    );
-    let mut adapt = |s2: &str, f: f64| {
+    let (cok, mut cmsg) = if phase == CastPhase::ModelChain {
+        // 段3：不再扫描清洗，人物表以盘上为准（函数入口刚 load 过，暂停期间的手改都在盘上）。
+        progress("人物关系表：按盘上人物表开始模型核对（分段续跑）…", 0.62);
+        (
+            true,
+            "分段续跑：关系表模型核对（以盘上人物表为准）".to_string(),
+        )
+    } else {
         progress(
-            &format!("建人物关系表：{}", s2),
-            0.54 + 0.085 * 1.0f64.min(f),
-        )
-    };
-    // 都按续扫走：勾「忽略缓存」时旧表已挪进历史，这里是**空表**，resume=true 就是整本扫建；
-    // 蓝图前那段预扫（ensure_import_cast_for_blueprint）已经扫过的话，这里只补完剩下的轮次，不重复烧模型。
-    let (resume, merge) = (true, true);
-    let (cok, mut cmsg) = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        novel_cast_scan(
-            name,
-            Path::new(&abspath(path)),
-            &mut adapt,
-            stop,
-            resume,
-            merge,
-            None,
-            genre.trim(),
-        )
-    })) {
-        Ok((a, b, _)) => (a, b),
-        Err(e) => (
-            false,
-            format!(
-                "⚠ 建人物关系表内部异常，软件已自动容错继续：{}",
-                cast_panic_text(e)
+            "正在建人物关系表（写作时按表锁人名和辈分；整本书再过一遍）…",
+            0.54,
+        );
+        let mut adapt = |s2: &str, f: f64| {
+            progress(
+                &format!("建人物关系表：{}", s2),
+                0.54 + 0.085 * 1.0f64.min(f),
+            )
+        };
+        // 都按续扫走：勾「忽略缓存」时旧表已挪进历史，这里是**空表**，resume=true 就是整本扫建；
+        // 蓝图前那段预扫（ensure_import_cast_for_blueprint）已经扫过的话，这里只补完剩下的轮次，不重复烧模型。
+        let (resume, merge) = (true, true);
+        match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            novel_cast_scan(
+                name,
+                Path::new(&abspath(path)),
+                &mut adapt,
+                stop,
+                resume,
+                merge,
+                None,
+                genre.trim(),
+            )
+        })) {
+            Ok((a, b, _)) => (a, b),
+            Err(e) => (
+                false,
+                format!(
+                    "⚠ 建人物关系表内部异常，软件已自动容错继续：{}",
+                    cast_panic_text(e)
+                ),
             ),
-        ),
+        }
     };
     if rescanned {
         cmsg = format!("{stash_say}；{cmsg}");
@@ -287,7 +403,7 @@ pub(super) fn _with_cast_in_import(
     // 补口 B：no_cache 轮扫完/中断/失败后，如果工坊位只剩一张 0 人 0 关系的空档
     // （扫描过程在中断和失败出口也会落盘），把它清掉——界面应显示「无表」引导而不是「0 人」。
     // 旧内容早已挪进历史，删这张空档不丢东西；补性别只会改已有人的字段，不会增人，先清后补都安全。
-    if no_cache {
+    if no_cache && phase != CastPhase::ModelChain {
         let fp = crate::cast::cast_file(&store, &anchor);
         if fp.is_file() {
             let cur = crate::cast::load_file(&fp).unwrap_or_else(|| json!({}));
@@ -312,11 +428,21 @@ pub(super) fn _with_cast_in_import(
         }
     }
     if cok {
-        // 把人物状态卡里的性别补进人物表并落盘（read_table 只在内存补）
-        if let (_fp, Some(c_opt)) = crate::cast::workshop::read_table(&store, &anchor, name) {
-            if c_opt.is_object() {
-                let _ = crate::cast::save(&store, &anchor, &c_opt);
+        // 把人物状态卡里的性别补进人物表并落盘（read_table 只在内存补）；段3 不再动表位。
+        if phase != CastPhase::ModelChain {
+            if let (_fp, Some(c_opt)) = crate::cast::workshop::read_table(&store, &anchor, name) {
+                if c_opt.is_object() {
+                    let _ = crate::cast::save(&store, &anchor, &c_opt);
+                }
             }
+        }
+        if phase == CastPhase::ScanClean {
+            // 段2 收口：扫描＋机械清洗完成，落关系闸等人改表；模型链留给段3。
+            act_log(
+                "小说工坊",
+                &format!("《{name}》导入分段：人物关系表扫描与机械清洗完成，停在关系闸（{cmsg}）"),
+            );
+            return pause_at_gate(name, "gate_relations", path, false, progress);
         }
         // 导入建表后用人物状态卡对账补关系（与写章后对账同一套）
         let pt = cur_port();
@@ -461,6 +587,10 @@ pub(super) fn _with_cast_in_import(
         "小说工坊",
         &format!("《{}》导入后建人物关系表失败：{}", name, cmsg),
     );
+    if phase == CastPhase::ScanClean {
+        // 段2 扫描失败/被取消：不落关系闸，断点仍停在人物闸，▶ 可重试段2。
+        return format!("{msg}\n⚠ 人物关系表没建成（{cmsg}）；断点仍停在人物闸，可点 ▶ 重试这一段");
+    }
     _timeline_import_tail(
         name,
         format!(
@@ -612,6 +742,7 @@ pub fn novel_import(
     requirements: &str,
     allow_same_day: bool,
     no_cache: bool,
+    gates: bool,
 ) -> (bool, String) {
     if !Path::new(path).is_file() {
         return (false, format!("没有 {} 这个文件", path));
@@ -861,8 +992,19 @@ pub fn novel_import(
             },
             style_msg
         );
-        let out_msg =
-            _with_cast_in_import_guarded(&name, path, msg, progress, stop, genre, no_cache);
+        if let Some(ret) = cast_gate_or_pause(gates, &name, path, no_cache, progress) {
+            return ret;
+        }
+        let out_msg = _with_cast_in_import_guarded(
+            &name,
+            path,
+            msg,
+            progress,
+            stop,
+            genre,
+            no_cache,
+            CastPhase::All,
+        );
         crate::novel::novel_import_temp_cleanup(&name);
         let _ = std::fs::remove_file(d.join(".导入中"));
         return (true, out_msg);
@@ -921,8 +1063,19 @@ pub fn novel_import(
         if !sb_msg.is_empty() {
             msg0.push_str(&format!("\n场景表：{}", sb_msg));
         }
-        let out_msg =
-            _with_cast_in_import_guarded(&name, path, msg0, progress, stop, genre, no_cache);
+        if let Some(ret) = cast_gate_or_pause(gates, &name, path, no_cache, progress) {
+            return ret;
+        }
+        let out_msg = _with_cast_in_import_guarded(
+            &name,
+            path,
+            msg0,
+            progress,
+            stop,
+            genre,
+            no_cache,
+            CastPhase::All,
+        );
         crate::novel::novel_import_temp_cleanup(&name);
         let _ = std::fs::remove_file(d.join(".导入中"));
         return (true, out_msg);
@@ -965,10 +1118,102 @@ pub fn novel_import(
         msg,
         style_msg
     );
-    let out_msg = _with_cast_in_import_guarded(&name, path, msg0, progress, stop, genre, no_cache);
+    if let Some(ret) = cast_gate_or_pause(gates, &name, path, no_cache, progress) {
+        return ret;
+    }
+    let out_msg = _with_cast_in_import_guarded(
+        &name,
+        path,
+        msg0,
+        progress,
+        stop,
+        genre,
+        no_cache,
+        CastPhase::All,
+    );
     crate::novel::novel_import_temp_cleanup(&name);
     let _ = std::fs::remove_file(d.join(".导入中"));
     (true, out_msg)
+}
+
+/// QCK-293 分段导入续跑：读 `<书目录>/.导入进度.json` 按停住的闸续下一段。
+/// stage=gate_cast → 段2（扫描＋机械清洗，停关系闸）；stage=gate_relations → 段3（模型链＋入库＋收口）。
+/// 段3 从盘上重新 load 人物表——暂停期间用户手改必须以盘上为准；续跑轮 no_cache 视同已消费
+/// （段1 已把旧表挪进历史，段3 绝不再挪）。取消/失败不清断点：下次 ▶ 从同一闸再续。
+/// 不走「拒绝重导」守卫：那是整本导入入口的事，续跑不碰章节。
+pub fn novel_import_resume(
+    name: &str,
+    progress: &mut dyn FnMut(&str, f64),
+    stop: &dyn Fn() -> bool,
+) -> (bool, String) {
+    let d = _novel_dir(name);
+    let fp = import_gate_file(name);
+    let Ok(txt) = std::fs::read_to_string(&fp) else {
+        return (false, format!("《{name}》没有暂停中的导入"));
+    };
+    let v: Value = serde_json::from_str(&txt).unwrap_or_else(|_| json!({}));
+    let stage = v
+        .get("stage")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_string();
+    let src = v
+        .get("src_path")
+        .and_then(Value::as_str)
+        .filter(|s| !s.trim().is_empty())
+        .map(|s| s.to_string())
+        .unwrap_or_else(|| {
+            novel_meta(name)
+                .get("src")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string()
+        });
+    let genre = novel_meta(name)
+        .get("genre")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_string();
+    let no_cache_rec = v.get("no_cache").and_then(Value::as_bool).unwrap_or(false);
+    let msg0 = format!("《{name}》分段导入续跑：");
+    match stage.as_str() {
+        "gate_cast" => {
+            let out = _with_cast_in_import_guarded(
+                name,
+                &src,
+                msg0,
+                progress,
+                stop,
+                &genre,
+                no_cache_rec,
+                CastPhase::ScanClean,
+            );
+            if import_paused_stage(&out).is_some() {
+                return (true, out);
+            }
+            (false, out)
+        }
+        "gate_relations" => {
+            let out = _with_cast_in_import_guarded(
+                name,
+                &src,
+                msg0,
+                progress,
+                stop,
+                &genre,
+                false,
+                CastPhase::ModelChain,
+            );
+            let _ = std::fs::remove_file(&fp);
+            let _ = std::fs::remove_file(d.join(".导入中"));
+            crate::novel::novel_import_temp_cleanup(name);
+            (true, out)
+        }
+        other => (
+            false,
+            format!("《{name}》暂停记录里的阶段不认识（{other}）；重新整本导入即可覆盖断点"),
+        ),
+    }
 }
 
 #[cfg(test)]
@@ -1060,6 +1305,7 @@ mod guard_tests {
             &stop,
             "",
             true,
+            CastPhase::All,
         );
         assert!(out.contains("忽略缓存"), "{out}");
         assert!(out.contains("挪进历史"), "{out}");
@@ -1118,6 +1364,7 @@ mod guard_tests {
             &stop,
             "",
             false,
+            CastPhase::All,
         );
         assert!(wf.is_file(), "没勾就别挪走旧表");
         assert_eq!(
@@ -1224,6 +1471,7 @@ mod guard_tests {
             "",
             false,
             true,
+            false,
         );
         assert!(!ok, "本该被取消：{msg}");
         assert!(msg.contains("已取消"), "{msg}");
@@ -1270,6 +1518,7 @@ mod guard_tests {
             &stop,
             "",
             true,
+            CastPhase::All,
         );
         assert!(out.contains("空表已清掉"), "{out}");
         assert!(out.contains("重扫前主表"), "{out}");
@@ -1321,6 +1570,7 @@ mod guard_tests {
             "",
             false,
             false,
+            false,
         );
         assert!(!ok, "本该被拒：{msg}");
         assert!(msg.contains("已经有 1 章"), "{msg}");
@@ -1331,6 +1581,208 @@ mod guard_tests {
                 .iter()
                 .any(|(lb, _, _)| lb == "重扫前主表"),
             "被拒时不许挪表进历史"
+        );
+    }
+
+    // ---------------------------------------------------------------- QCK-293
+
+    /// port=0：没有模型服务，人物表链只走机械/退化出口——分段闸的收口行为全在这条路上可测。
+    fn env_zero(nr: &Path, sr: &Path) {
+        crate::novel::set_env(crate::novel::Env {
+            home: nr.parent().unwrap().to_path_buf(),
+            novel_root: nr.to_path_buf(),
+            style_root: sr.to_path_buf(),
+            logs_dir: nr.join("日志"),
+            port: 0,
+            model: "无服务".to_string(),
+            ctx: 8192,
+        });
+    }
+
+    /// 勾选「分段导入」的整本入口（memory=false 走无服务出口分支，人物闸在三个出口都拦）。
+    fn gated_import(name: &str, src: &Path) -> (bool, String) {
+        let mut prog = |_st: &str, _f: f64| {};
+        let stop = || false;
+        novel_import(
+            &src.display().to_string(),
+            Some(name),
+            &mut prog,
+            &stop,
+            false,
+            false,
+            "",
+            false,
+            "",
+            None,
+            false,
+            None,
+            "",
+            false,
+            false,
+            true,
+        )
+    }
+
+    /// 布一段1 停人物闸的地，返回（作品根，原书路径）。
+    fn pause_at_cast_gate(name: &str, tag: &str) -> (PathBuf, PathBuf) {
+        let (nr, sr) = fresh(tag);
+        env_zero(&nr, &sr);
+        let src = sr.join(format!("导入原书{tag}.txt"));
+        std::fs::write(&src, import_body_text()).unwrap();
+        let (ok, msg) = gated_import(name, &src);
+        assert!(ok, "段1 本该正常停闸：{msg}");
+        assert_eq!(msg, format!("{IMPORT_PAUSE_PREFIX}gate_cast"));
+        (nr, src)
+    }
+
+    fn resume_gate(name: &str) -> (bool, String) {
+        let mut prog = |_st: &str, _f: f64| {};
+        let stop = || false;
+        novel_import_resume(name, &mut prog, &stop)
+    }
+
+    fn gate_json(name: &str) -> Value {
+        let t = std::fs::read_to_string(import_gate_file(name)).unwrap_or_default();
+        serde_json::from_str(&t).unwrap_or_else(|_| json!({}))
+    }
+
+    /// 段1 跑完（切章已落盘）勾了分段＝停人物闸：断点写盘、.导入中 保留、返回暂停语义。
+    #[test]
+    fn 分段导入停在人物闸断点与导入中俱在() {
+        let (nr, _src) = pause_at_cast_gate("测试书壹", "gate-cast");
+        let d = nr.join("测试书壹");
+        let j = gate_json("测试书壹");
+        assert_eq!(j["stage"], "gate_cast", "断点必须记人物闸：{j}");
+        assert_eq!(j["name"], "测试书壹");
+        assert_eq!(j["gates"], true);
+        assert!(j["src_path"].is_string(), "断点要记原书路径：{j}");
+        assert!(
+            j["saved_at"].is_number() || j["saved_at"].is_string(),
+            "断点要记时间：{j}"
+        );
+        assert!(d.join(".导入中").is_file(), "暂停时 .导入中 必须保留");
+        assert!(
+            std::fs::read_dir(d.join("章节"))
+                .map(|it| it.count())
+                .unwrap_or(0)
+                > 0,
+            "段1 的切章应已落盘"
+        );
+    }
+
+    /// 人物闸点 ▶：段2 跑完（无服务＝机械退化）停关系闸，断点改写不清除。
+    #[test]
+    fn 分段导入人物闸续跑停在关系闸() {
+        let (nr, _src) = pause_at_cast_gate("测试书贰", "gate-relations");
+        let (ok, msg) = resume_gate("测试书贰");
+        assert!(ok, "段2 停闸也算正常结束：{msg}");
+        assert_eq!(msg, format!("{IMPORT_PAUSE_PREFIX}gate_relations"));
+        assert_eq!(gate_json("测试书贰")["stage"], "gate_relations");
+        assert!(
+            nr.join("测试书贰/.导入中").is_file(),
+            "关系闸时 .导入中 仍在"
+        );
+    }
+
+    /// 关系闸再点 ▶：段3 收口，断点与 .导入中 一起删掉。
+    #[test]
+    fn 分段导入关系闸续跑完成清断点与导入中() {
+        let (nr, _src) = pause_at_cast_gate("测试书叁", "gate-finish");
+        let (ok, msg) = resume_gate("测试书叁");
+        assert!(
+            ok && msg == format!("{IMPORT_PAUSE_PREFIX}gate_relations"),
+            "{msg}"
+        );
+        let (ok2, msg2) = resume_gate("测试书叁");
+        assert!(ok2, "段3 收口该报成功：{msg2}");
+        assert!(
+            !msg2.starts_with(IMPORT_PAUSE_PREFIX),
+            "段3 后不该再是暂停：{msg2}"
+        );
+        assert!(!import_gate_file("测试书叁").exists(), "完成后断点必须删");
+        assert!(
+            !nr.join("测试书叁/.导入中").exists(),
+            "完成后 .导入中 必须删"
+        );
+    }
+
+    /// 没勾分段＝旧行为：一次跑完，全程不落断点。
+    #[test]
+    fn 分段导入不勾选时全程无断点一次跑完() {
+        let (nr, sr) = fresh("gate-off");
+        env_zero(&nr, &sr);
+        let src = sr.join("导入原书gate-off.txt");
+        std::fs::write(&src, import_body_text()).unwrap();
+        let mut prog = |_st: &str, _f: f64| {};
+        let stop = || false;
+        let (ok, msg) = novel_import(
+            &src.display().to_string(),
+            Some("测试书肆"),
+            &mut prog,
+            &stop,
+            false,
+            false,
+            "",
+            false,
+            "",
+            None,
+            false,
+            None,
+            "",
+            false,
+            false,
+            false,
+        );
+        assert!(ok, "不勾选时该一次跑完：{msg}");
+        assert!(msg.contains("导入完成"), "旧出口消息不变：{msg}");
+        assert!(
+            !msg.starts_with(IMPORT_PAUSE_PREFIX),
+            "不勾选不许有暂停语义：{msg}"
+        );
+        assert!(
+            !import_gate_file("测试书肆").exists(),
+            "不勾选全程不许落断点"
+        );
+        assert!(
+            !nr.join("测试书肆/.导入中").exists(),
+            "一次跑完 .导入中 照旧删除"
+        );
+    }
+
+    /// 暂停期间用户手改盘上人物表（加边＋加别名）：段3 续跑后改动必须原样在表里。
+    #[test]
+    fn 分段导入暂停期间改盘上人物表段三保留() {
+        let (_nr, _src) = pause_at_cast_gate("测试书伍", "gate-edit");
+        let (ok, msg) = resume_gate("测试书伍");
+        assert!(
+            ok && msg == format!("{IMPORT_PAUSE_PREFIX}gate_relations"),
+            "{msg}"
+        );
+        let (store, anchor) = novel_cast_store_local("测试书伍").expect("书目录在就有钥匙");
+        let mut c = demo_cast();
+        c["edges"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"a": "人物乙", "ar": "师父", "b": "人物甲", "br": "徒弟", "rel": "师徒", "n": 1, "aa": []}));
+        c["people"][0]["aliases"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!("甲爷"));
+        crate::cast::save(&store, &anchor, &c).unwrap();
+        let (ok2, msg2) = resume_gate("测试书伍");
+        assert!(ok2, "段3 该正常收口：{msg2}");
+        let after = crate::cast::load(&store, &anchor).expect("表还在盘上");
+        assert_eq!(
+            after["edges"].as_array().map(|a| a.len()).unwrap_or(0),
+            2,
+            "用户手加的边段3 之后必须还在：{after}"
+        );
+        assert!(
+            after["people"][0]["aliases"]
+                .as_array()
+                .map(|a| a.iter().any(|x| x.as_str() == Some("甲爷")))
+                .unwrap_or(false),
+            "用户手加的别名同样不许丢：{after}"
         );
     }
 }

@@ -611,6 +611,67 @@
       "at": "2026-12-23T16:28:55+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-23T16:56:23+00:00",
+      "action": "replan",
+      "detail": "tree_hash 漂移，按原锚点重录证据（QCK-290 批量刷新，不改 Spec/Design 业务契约）"
+    },
+    {
+      "at": "2026-12-23T16:56:23+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-286",
+        "version": "v0.1",
+        "spec_hash": "df85e07119d130367c11be5c3fc7c6e97b2c37fde2c43caf6ee10c82f1a2ddd1"
+      }
+    },
+    {
+      "at": "2026-12-23T16:56:27+00:00",
+      "action": "seal-plan",
+      "detail": "c5634289e5f907859a293b3167e7439d54e2006be064bbb4b95aac769deb42f4"
+    },
+    {
+      "at": "2026-12-23T16:56:27+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-23T16:56:27+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T16:56:27+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T16:56:27+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T16:56:27+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T16:56:32+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

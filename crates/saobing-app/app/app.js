@@ -498,6 +498,9 @@ try {
   if (Number.isFinite(v)) tlSplitPct = Math.max(20, Math.min(80, v));
 } catch (e) {}
 let nvJobWasBusy = false;
+// QCK-293 分段导入：▶ 继续按钮的显隐状态（当前详情书有没有停在闸上的断点＋闸文案）。
+let nvGateBook = '';
+let nvGateMsg = '';
 // 蓝图保存后先跑年龄复核；「按新蓝图校准章节计划」确认框延后到该作业完成再弹（作业单槽互斥）。存待弹框对应的书名，空串＝没有待弹的框。
 let nvPendingPlanAlign = '';
 let nvJobWatchSeq = 0;
@@ -2399,6 +2402,7 @@ function openBookDetail(name) {
   setTimeout(ensureTableResize, 30);
   loadNovelDetail()
     .then(() => {
+      checkImportGate(name, true); // QCK-293：进书即查暂停断点，有则亮 ▶ 并提示
       const pane = document.querySelector('[data-pane="nv"][data-val="cast"]');
       if (pane && !pane.classList.contains('hidden')) {
         pendingCastBook = name;
@@ -2849,6 +2853,24 @@ function jobKindOf(js) {
   return String((js && (js.busy ? js.kind : ((js.last && js.last.kind) || js.kind))) || '');
 }
 
+// QCK-293 查这本书有没有停在闸上的分段导入断点（.导入进度.json）；announce＝进书时主动 toast 提示。
+async function checkImportGate(nm, announce) {
+  if (!nm) return;
+  const g = await call('novel_import_gate', { name: nm }).catch(() => null);
+  if (nm !== curBook) return;
+  if (g && g.ok && g.paused) {
+    nvGateBook = nm;
+    nvGateMsg = g.msg || (g.stage === 'gate_relations' ? '已暂停：请修改关系表，改完点 ▶ 继续' : '已暂停：请修改人物表/人物状态卡，改完点 ▶ 继续');
+    if (announce) {
+      const gate = g.stage === 'gate_relations' ? '关系闸' : '人物闸';
+      toast(`《${nm}》有暂停中的导入（停在${gate}），人工改完表点 ▶ 继续`, true);
+    }
+  } else if (nvGateBook === nm) {
+    nvGateBook = '';
+    nvGateMsg = '';
+  }
+}
+
 async function checkNovelJob() {
   const prevBusy = nvJobWasBusy;
   const js = await call('novel_job_status', {});
@@ -2863,6 +2885,22 @@ async function checkNovelJob() {
   const stTxt = js.busy ? `${js.stage}  ${Math.round((js.pct || 0) * 100)}%` : (js.last.ok == null ? '空闲' : (js.last.ok ? '上次完成' : '上次失败'));
   $('nv-job-stage').textContent = stTxt;
   $('nv-job-stage').title = stTxt;
+  // QCK-293 ▶ 继续：任务空闲且（本轮刚暂停在这本书 或 断点查询说这本书在闸上）才显示；
+  // 放在 stTxt 之后，暂停文案覆盖"上次完成"占位。
+  const rs = $('nv-resume');
+  if (rs) {
+    const pausedJob = !js.busy && !!(js.last && js.last.kind === 'novel:import_paused');
+    const jobBook = String(js.name || '');
+    const show = !js.busy && !!curBook && (nvGateBook === curBook || (pausedJob && jobBook === curBook));
+    rs.classList.toggle('hidden', !show);
+    if (show) {
+      const t = (pausedJob && jobBook === curBook && js.last.msg) || nvGateMsg;
+      if (t) {
+        $('nv-job-stage').textContent = t;
+        $('nv-job-stage').title = t;
+      }
+    }
+  }
   if (!js.busy && js.last && js.last.ok != null) {
     $('nv-job-last').textContent = js.last.msg || '';
   }
@@ -2877,6 +2915,7 @@ async function checkNovelJob() {
     $('nv-job-last').textContent = last.msg || '';
     toast(`任务${last.ok ? '完成' : '失败'}：${(last.msg || '').slice(0, 120)}`, !!last.ok);
     await loadNovel();
+    await checkImportGate(curBook, false); // QCK-293：本轮停没停闸以断点文件为准（重启不丢）
     if (current === 'novel' && !castDirty && document.querySelector('[data-pane="nv"][data-val="cast"]:not(.hidden)')) {
       await loadNovelCastTab();
     }
@@ -3053,6 +3092,11 @@ async function onNvButton(act) {
     const r = await call('novel_job_cancel', {});
     await call('dialog_close', {}).catch(() => {});
     toast(r.msg, r.ok);
+  } else if (act === 'resume') {
+    // QCK-293 分段导入 ▶ 继续：按书目录断点续下一段；服务参数与导入表单同款。
+    const ab = curBook || activeBook();
+    if (!ab) return toast('先选中一本书', false);
+    if (await startNovelJob('import_resume', { ...nvSrv() }, ab)) await checkImportGate(ab, false);
   } else if (act === 'snaps') await openNovelSnaps();
 }
 
@@ -3138,6 +3182,7 @@ async function onNvNewImport(act) {
       { key: 'memory', label: '导入时逐章重读（推荐）', type: 'check', value: true, dep: 'cont', tip: '导入时让模型逐章读一遍，用于逐章提料与记忆重建；关掉上面的续写开关时这趟只整理已有章节，不生成蓝图与计划' },
       { key: 'allow_same_day', label: '首章计划允许同一天', type: 'check', value: false, dep: 'cont', tip: '不勾＝衔接已写内容的第一个计划章节必须从次日或更晚开始；勾选＝由模型按剧情决定，可同一天也可更晚' },
       { key: 'styleprofile', label: '提取文笔文风（推荐）', type: 'check', value: true, dep: 'cont', tip: '导入时先提取原文笔和原作者文风并生成优化版，弹窗对照编辑后选用（之后排大纲/写章都按它）' },
+      { key: 'gates', label: '分段导入（人物、关系提取后各暂停一次，人工修改完点 ▶ 继续）', type: 'check', value: true, tip: '导入拆三段：段1 切章/记忆卡/蓝图等重活跑完停人物闸，可改人物表/人物状态卡；段2 关系表扫描＋机械清洗完停关系闸，可改关系表；点进度条旁的 ▶ 续下一段。断点写在书目录，重启不丢；不勾＝照旧一口气跑完' },
       { key: 'nocache', label: '忽略缓存，重新提取', type: 'check', value: false, dep: 'cont', tip: '本次导入不读任何已有缓存：切章/提料/文笔文风全部重新跑，并清掉归属这本书的旧缓存；勾上会把这本书现有人物表挪进历史（可还原），重扫完成前人物表页显示无表' },
     ], { script: 'mf_deps' });
     if (!f || !f.path) return;
@@ -3146,7 +3191,7 @@ async function onNvNewImport(act) {
       const cr = await call('novel_sync', { op: 'import_cache_clear', scope: 'book', name: nm, src: f.path });
       toast(`${(cr.msg || (cr.ok ? '已清掉这本书的导入缓存' : '清缓存失败'))}；本次导入不读任何旧缓存`, !!cr.ok);
     }
-    const r = await call('novel_job', { kind: 'import', name: nm, args: { path: f.path, name: f.name, genre: f.genre, idea: f.idea || '', requirements: f.requirements || '', memory: f.memory, reread: f.memory, cont: f.cont, allow_same_day: f.allow_same_day, styleprofile: f.styleprofile, nocache: f.nocache, ...s } });
+    const r = await call('novel_job', { kind: 'import', name: nm, args: { path: f.path, name: f.name, genre: f.genre, idea: f.idea || '', requirements: f.requirements || '', memory: f.memory, reread: f.memory, cont: f.cont, allow_same_day: f.allow_same_day, styleprofile: f.styleprofile, nocache: f.nocache, gates: !!f.gates, ...s } });
     toast(r.msg, r.ok);
     listSelBook = nm;
     if (r.ok) {

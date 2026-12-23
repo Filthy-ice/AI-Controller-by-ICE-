@@ -130,6 +130,137 @@
       "summary": "cargo build --offline（debug 三crate）与 cargo build --release --offline 均 Finished，exit=0，日志 /tmp/qck292-build.log",
       "artifact": "evidence/0005-V-005.txt",
       "artifact_hash": "53e9349b7526792c869516ebc1396c8e3b9a20a93ce05ba2c9e800be2d11146c"
+    },
+    {
+      "at": "2026-12-23T16:58:01+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "8ca733097e2d450ab67ee06006eaf80686d0575b",
+        "tree_hash": "44fc4742d97a98e39a3449a01460ba9c050f4d0f3600f82222deb595880818ca",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-292",
+        "version": "v0.1",
+        "spec_hash": "07716e575782af0dc15d16546f7cd94e69343fe9f055bc125e4ac492ae109d6c"
+      },
+      "plan_hash": "9e2b022f24de46a2d165571c2be8d5bacdaa1f6d239fcdc29fd65616e6841cb4",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0006-V-001.txt",
+      "artifact_hash": "2b065ddd735d1f7bc14ea0244a781f67a7888d93c426f0d13559c24a43aa733b"
+    },
+    {
+      "at": "2026-12-23T16:58:01+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "8ca733097e2d450ab67ee06006eaf80686d0575b",
+        "tree_hash": "44fc4742d97a98e39a3449a01460ba9c050f4d0f3600f82222deb595880818ca",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-292",
+        "version": "v0.1",
+        "spec_hash": "07716e575782af0dc15d16546f7cd94e69343fe9f055bc125e4ac492ae109d6c"
+      },
+      "plan_hash": "9e2b022f24de46a2d165571c2be8d5bacdaa1f6d239fcdc29fd65616e6841cb4",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"-p\", \"saobing-core\", \"qck292_think_budget_guard\"] exit=0",
+      "artifact": "evidence/0007-V-002.txt",
+      "artifact_hash": "18085f1a96430ee4c6dcdcf4675b6ad8a5cbf827aa5c66ed128be8dd955e73c8"
+    },
+    {
+      "at": "2026-12-23T16:58:02+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "8ca733097e2d450ab67ee06006eaf80686d0575b",
+        "tree_hash": "44fc4742d97a98e39a3449a01460ba9c050f4d0f3600f82222deb595880818ca",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-292",
+        "version": "v0.1",
+        "spec_hash": "07716e575782af0dc15d16546f7cd94e69343fe9f055bc125e4ac492ae109d6c"
+      },
+      "plan_hash": "9e2b022f24de46a2d165571c2be8d5bacdaa1f6d239fcdc29fd65616e6841cb4",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"fmt\", \"--all\", \"--check\"] exit=0",
+      "artifact": "evidence/0008-V-003.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-23T16:58:02+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "8ca733097e2d450ab67ee06006eaf80686d0575b",
+        "tree_hash": "44fc4742d97a98e39a3449a01460ba9c050f4d0f3600f82222deb595880818ca",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-292",
+        "version": "v0.1",
+        "spec_hash": "07716e575782af0dc15d16546f7cd94e69343fe9f055bc125e4ac492ae109d6c"
+      },
+      "plan_hash": "9e2b022f24de46a2d165571c2be8d5bacdaa1f6d239fcdc29fd65616e6841cb4",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"build\", \"--offline\", \"-p\", \"saobing-app\", \"-p\", \"saobing-core\", \"-p\", \"saobing-cli\"] exit=0",
+      "artifact": "evidence/0009-V-004.txt",
+      "artifact_hash": "745d8e815ad5bd37496cc1bb251ed7625596d36fbc0676acec216c8be052bc60"
+    },
+    {
+      "at": "2026-12-23T16:58:02+00:00",
+      "verification": "V-005",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "8ca733097e2d450ab67ee06006eaf80686d0575b",
+        "tree_hash": "44fc4742d97a98e39a3449a01460ba9c050f4d0f3600f82222deb595880818ca",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-292",
+        "version": "v0.1",
+        "spec_hash": "07716e575782af0dc15d16546f7cd94e69343fe9f055bc125e4ac492ae109d6c"
+      },
+      "plan_hash": "9e2b022f24de46a2d165571c2be8d5bacdaa1f6d239fcdc29fd65616e6841cb4",
+      "result": "passed",
+      "summary": "tree_hash 漂移按原锚点重录（内容＝原锚点文件，QCK-290 批量刷新，业务契约不变）",
+      "artifact": "evidence/0010-V-005.txt",
+      "artifact_hash": "53e9349b7526792c869516ebc1396c8e3b9a20a93ce05ba2c9e800be2d11146c"
     }
   ]
 }

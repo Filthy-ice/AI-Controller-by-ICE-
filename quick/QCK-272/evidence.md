@@ -204,3 +204,12 @@ Spec-Hash: d7627b5a67f17cc48faf7294d4ec792d230b05fca643b088d6d5a22472f2666b
 
 - 2026-12-23T16:25:51+00:00 V-003 **passed** VERIFIED_CODE/local
   argv=["cargo", "build", "--workspace"] exit=0；附件：evidence/0067-V-003.txt；Spec：d7627b5a67f17cc48faf7294d4ec792d230b05fca643b088d6d5a22472f2666b
+
+- 2026-12-23T16:53:16+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--workspace"] exit=0；附件：evidence/0068-V-001.txt；Spec：d7627b5a67f17cc48faf7294d4ec792d230b05fca643b088d6d5a22472f2666b
+
+- 2026-12-23T16:53:17+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["cargo", "fmt", "--all", "--", "--check"] exit=0；附件：evidence/0069-V-002.txt；Spec：d7627b5a67f17cc48faf7294d4ec792d230b05fca643b088d6d5a22472f2666b
+
+- 2026-12-23T16:53:17+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["cargo", "build", "--workspace"] exit=0；附件：evidence/0070-V-003.txt；Spec：d7627b5a67f17cc48faf7294d4ec792d230b05fca643b088d6d5a22472f2666b

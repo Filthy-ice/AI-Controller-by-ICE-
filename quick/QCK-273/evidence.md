@@ -381,3 +381,21 @@ Spec-Hash: 1fdab5ccb64f9c7908bb2f081ecb86bc8dbe430205e598eed62bd054623b88bc
 
 - 2026-12-23T16:26:00+00:00 V-006 **passed** VERIFIED_CODE/local
   argv=["grep", "-Fc", "if (names.has(castRelPerson)) castRelPerson = (castPeople[0] && (castPeople[0].name || '').trim()) || '';", "crates/saobing-app/app/app.js"] exit=0；附件：evidence/0126-V-006.txt；Spec：1fdab5ccb64f9c7908bb2f081ecb86bc8dbe430205e598eed62bd054623b88bc
+
+- 2026-12-23T16:53:26+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["node", "--check", "crates/saobing-app/app/app.js"] exit=0；附件：evidence/0127-V-001.txt；Spec：1fdab5ccb64f9c7908bb2f081ecb86bc8dbe430205e598eed62bd054623b88bc
+
+- 2026-12-23T16:53:26+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "castEdges = castEdges.filter((e) => !names.has((e.a || '').trim()) && !names.has((e.b || '').trim()));", "crates/saobing-app/app/app.js"] exit=0；附件：evidence/0128-V-002.txt；Spec：1fdab5ccb64f9c7908bb2f081ecb86bc8dbe430205e598eed62bd054623b88bc
+
+- 2026-12-23T16:53:26+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "并连带删除其中人物作为甲或乙的", "crates/saobing-app/app/app.js"] exit=0；附件：evidence/0129-V-003.txt；Spec：1fdab5ccb64f9c7908bb2f081ecb86bc8dbe430205e598eed62bd054623b88bc
+
+- 2026-12-23T16:53:26+00:00 V-004 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "if (castDirty && !(await saveCast())) return;", "crates/saobing-app/app/app.js"] exit=0；附件：evidence/0130-V-004.txt；Spec：1fdab5ccb64f9c7908bb2f081ecb86bc8dbe430205e598eed62bd054623b88bc
+
+- 2026-12-23T16:53:27+00:00 V-005 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "title: '删人物前自动保存点'", "crates/saobing-app/app/app.js"] exit=0；附件：evidence/0131-V-005.txt；Spec：1fdab5ccb64f9c7908bb2f081ecb86bc8dbe430205e598eed62bd054623b88bc
+
+- 2026-12-23T16:53:27+00:00 V-006 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "if (names.has(castRelPerson)) castRelPerson = (castPeople[0] && (castPeople[0].name || '').trim()) || '';", "crates/saobing-app/app/app.js"] exit=0；附件：evidence/0132-V-006.txt；Spec：1fdab5ccb64f9c7908bb2f081ecb86bc8dbe430205e598eed62bd054623b88bc

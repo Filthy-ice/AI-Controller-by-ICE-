@@ -75,3 +75,15 @@ Spec-Hash: 10b1be32c5949ebc6a767e7a22cc4f4a61f8f33906a26da7ef386e7ac48a3833
 
 - 2026-12-23T16:29:16+00:00 V-004 **passed** VERIFIED_CODE/local
   argv=["cargo", "test", "--offline", "-p", "saobing-core", "第一关系优先口径注入与旧并存字面清零"] exit=0；附件：evidence/0024-V-004.txt；Spec：10b1be32c5949ebc6a767e7a22cc4f4a61f8f33906a26da7ef386e7ac48a3833
+
+- 2026-12-23T16:56:57+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline", "-p", "saobing-core"] exit=0；附件：evidence/0025-V-001.txt；Spec：10b1be32c5949ebc6a767e7a22cc4f4a61f8f33906a26da7ef386e7ac48a3833
+
+- 2026-12-23T16:56:58+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline", "-p", "saobing-core", "亲属边证据规则注入全部建边复核口"] exit=0；附件：evidence/0026-V-002.txt；Spec：10b1be32c5949ebc6a767e7a22cc4f4a61f8f33906a26da7ef386e7ac48a3833
+
+- 2026-12-23T16:56:58+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["cargo", "fmt", "-p", "saobing-core", "--check"] exit=0；附件：evidence/0027-V-003.txt；Spec：10b1be32c5949ebc6a767e7a22cc4f4a61f8f33906a26da7ef386e7ac48a3833
+
+- 2026-12-23T16:56:58+00:00 V-004 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline", "-p", "saobing-core", "第一关系优先口径注入与旧并存字面清零"] exit=0；附件：evidence/0028-V-004.txt；Spec：10b1be32c5949ebc6a767e7a22cc4f4a61f8f33906a26da7ef386e7ac48a3833

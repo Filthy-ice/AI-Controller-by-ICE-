@@ -1,0 +1,9 @@
+==== QCK-293b finalize start 2026-12-24T00:48:57+08:00 ====
+[2026-12-24T00:48:57+08:00] -- stepC 2026-12-24T00:48:57+08:00
+[2026-12-24T00:48:57+08:00] stepC binary fresh check done (debug=2026-12-24 00:45:59.747055071 +0800)
+[2026-12-24T00:48:57+08:00] stepC ping pre: {"ok":true,"msg":"pong"}
+Running as unit: qck293-gui.service; invocation ID: c4799b44aa8841028aec65120b3be27d
+[2026-12-24T00:49:04+08:00] stepC OK
+[2026-12-24T00:49:04+08:00] -- stepD smoke 2026-12-24T00:49:04+08:00
+[2026-12-24T00:49:07+08:00] stepD novel_import_gate(不存在书) -> {"ok":true,"paused":false,"stage":""}
+[2026-12-24T00:49:08+08:00] stepD OK
