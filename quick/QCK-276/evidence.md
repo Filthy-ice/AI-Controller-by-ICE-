@@ -312,3 +312,21 @@ Spec-Hash: 7b019f48f2a22be262c4d6ca0b0e38ae87695c2cea1e5b3e6f86b87a6f384282
 
 - 2026-12-23T14:58:44+00:00 V-006 **passed** VERIFIED_CODE/local
   argv=["bash", "-c", "h=$(git log --format=%H --grep='CHANGE-ID: QCK-276' -1); [ -n \"$h\" ] || h=$(git log --format=%H --grep='QCK-276' -1); [ -n \"$h\" ] || { echo NO_COMMIT; exit 1; }; git diff --name-only \"$h^\" \"$h\" | grep -E \"novel_create\\.rs|n21\\.rs|write_chapter\\.md|n18/\" && { echo EXEMPT_TOUCHED; exit 1; } || echo exempt-untouched"] exit=0；附件：evidence/0103-V-006.txt；Spec：7b019f48f2a22be262c4d6ca0b0e38ae87695c2cea1e5b3e6f86b87a6f384282
+
+- 2026-12-23T16:09:40+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--workspace"] exit=0；附件：evidence/0104-V-001.txt；Spec：7b019f48f2a22be262c4d6ca0b0e38ae87695c2cea1e5b3e6f86b87a6f384282
+
+- 2026-12-23T16:09:40+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["cargo", "fmt", "--all", "--", "--check"] exit=0；附件：evidence/0105-V-002.txt；Spec：7b019f48f2a22be262c4d6ca0b0e38ae87695c2cea1e5b3e6f86b87a6f384282
+
+- 2026-12-23T16:09:40+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["cargo", "build", "-p", "saobing-app"] exit=0；附件：evidence/0106-V-003.txt；Spec：7b019f48f2a22be262c4d6ca0b0e38ae87695c2cea1e5b3e6f86b87a6f384282
+
+- 2026-12-23T16:09:41+00:00 V-004 **passed** VERIFIED_CODE/local
+  argv=["bash", "-c", "cargo test -p saobing-core --lib 连续性 && cargo test -p saobing-core --lib 注入 && cargo test -p saobing-core --lib 具体物件"] exit=0；附件：evidence/0107-V-004.txt；Spec：7b019f48f2a22be262c4d6ca0b0e38ae87695c2cea1e5b3e6f86b87a6f384282
+
+- 2026-12-23T16:09:41+00:00 V-005 **passed** VERIFIED_CODE/local
+  argv=["bash", "-c", "for f in crates/saobing-core/src/novel/n04.rs crates/saobing-core/src/novel/n05/volume.rs crates/saobing-core/src/novel/n06/novel_archive_path.rs crates/saobing-core/src/novel/n06/novel_extend_outline.rs crates/saobing-core/src/novel/n06/plan_audit.rs; do c=$(grep -c CONTINUITY_RULES_PLAN \"$f\") && [ \"$c\" -ge 1 ] || { echo \"MISS_PLAN $f\"; exit 1; }; echo \"PLAN $f=$c\"; done; for f in crates/saobing-core/src/novel/n06/novel_memory_prompt.rs crates/saobing-core/src/novel/n06/novel_archive_path.rs; do c=$(grep -c CONTINUITY_RULES_BLUEPRINT \"$f\") && [ \"$c\" -ge 1 ] || { echo \"MISS_BP $f\"; exit 1; }; echo \"BP $f=$c\"; done; grep -Fc \"不得从卡上删掉\" crates/saobing-core/src/novel/n06/plan_state.rs; [ \"$(grep -c continuity_plan crates/saobing-core/src/prompts.rs)\" -ge 5 ] || { echo \"MISS_prompts_reg\"; exit 1; }; grep -Fc \"{{continuity_plan}}\" crates/saobing-core/src/prompt_defaults/plan_from_blueprint.md crates/saobing-core/src/prompt_defaults/plan_calibrate.md crates/saobing-core/src/prompt_defaults/detail_volume.md crates/saobing-core/src/prompt_defaults/detail_volume_confirmed.md && echo plan-chain-injection-ok"] exit=0；附件：evidence/0108-V-005.txt；Spec：7b019f48f2a22be262c4d6ca0b0e38ae87695c2cea1e5b3e6f86b87a6f384282
+
+- 2026-12-23T16:09:41+00:00 V-006 **passed** VERIFIED_CODE/local
+  argv=["bash", "-c", "h=$(git log --format=%H --grep='CHANGE-ID: QCK-276' -1); [ -n \"$h\" ] || h=$(git log --format=%H --grep='QCK-276' -1); [ -n \"$h\" ] || { echo NO_COMMIT; exit 1; }; git diff --name-only \"$h^\" \"$h\" | grep -E \"novel_create\\.rs|n21\\.rs|write_chapter\\.md|n18/\" && { echo EXEMPT_TOUCHED; exit 1; } || echo exempt-untouched"] exit=0；附件：evidence/0109-V-006.txt；Spec：7b019f48f2a22be262c4d6ca0b0e38ae87695c2cea1e5b3e6f86b87a6f384282

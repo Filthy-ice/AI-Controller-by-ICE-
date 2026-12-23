@@ -36,3 +36,18 @@ Spec-Hash: bdc0942f35ace058066e464343a9588b1ea1662a13b13705139bd028de43295b
 
 - 2026-12-23T15:01:32+00:00 V-005 **passed** VERIFIED_CODE/local
   argv=["cargo", "build", "--offline", "-p", "saobing-app", "-p", "saobing-core", "-p", "saobing-cli"] exit=0；附件：evidence/0011-V-005.txt；Spec：bdc0942f35ace058066e464343a9588b1ea1662a13b13705139bd028de43295b
+
+- 2026-12-23T16:11:31+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline", "--workspace"] exit=0；附件：evidence/0012-V-001.txt；Spec：bdc0942f35ace058066e464343a9588b1ea1662a13b13705139bd028de43295b
+
+- 2026-12-23T16:11:31+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline", "-p", "saobing-core", "第二层种类互斥口径注入全部关系口"] exit=0；附件：evidence/0013-V-002.txt；Spec：bdc0942f35ace058066e464343a9588b1ea1662a13b13705139bd028de43295b
+
+- 2026-12-23T16:11:31+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline", "-p", "saobing-core", "第一关系优先口径注入与旧并存字面清零"] exit=0；附件：evidence/0014-V-003.txt；Spec：bdc0942f35ace058066e464343a9588b1ea1662a13b13705139bd028de43295b
+
+- 2026-12-23T16:11:32+00:00 V-004 **passed** VERIFIED_CODE/local
+  argv=["cargo", "fmt", "--all", "--check"] exit=0；附件：evidence/0015-V-004.txt；Spec：bdc0942f35ace058066e464343a9588b1ea1662a13b13705139bd028de43295b
+
+- 2026-12-23T16:11:32+00:00 V-005 **passed** VERIFIED_CODE/local
+  argv=["cargo", "build", "--offline", "-p", "saobing-app", "-p", "saobing-core", "-p", "saobing-cli"] exit=0；附件：evidence/0016-V-005.txt；Spec：bdc0942f35ace058066e464343a9588b1ea1662a13b13705139bd028de43295b

@@ -254,7 +254,7 @@ pub fn novel_cast_audit_relations(
     );
     prompt.push_str(&format!("\n{REL_PRIMARY_RULES}"));
     let opts = novel::ChatOpts {
-        think: Some(false),
+        think: Some(true),
         remote_think: Some(true),
         ..Default::default()
     };

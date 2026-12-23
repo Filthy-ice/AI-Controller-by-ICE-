@@ -718,6 +718,91 @@
       "at": "2026-12-23T15:00:48+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-23T16:10:36+00:00",
+      "action": "replan",
+      "detail": "tree_hash 漂移，按原锚点重录证据（QCK-290 批量刷新，不改 Spec/Design 业务契约）"
+    },
+    {
+      "at": "2026-12-23T16:10:36+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-285",
+        "version": "v0.3",
+        "spec_hash": "0b86f4de02359720fb64740dda1a6f9b533d0a5f19aaeda2fb563531630a2bb4"
+      }
+    },
+    {
+      "at": "2026-12-23T16:10:40+00:00",
+      "action": "seal-plan",
+      "detail": "f043be61680bcfa625605b9df25271b269302ecb88ee43fba362606f502e7bd5"
+    },
+    {
+      "at": "2026-12-23T16:10:40+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-23T16:10:41+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T16:10:43+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T16:10:43+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T16:10:43+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T16:10:43+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T16:10:43+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T16:10:43+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-007",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T16:10:48+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

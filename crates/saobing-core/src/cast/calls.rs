@@ -700,7 +700,7 @@ pub(super) fn complete_relations_via_paths(
         .replace("__EDGES__", &edge_txt)
         .replace("__PAIRS__", &pairs_txt.join("\n"));
     let opts = novel::ChatOpts {
-        think: Some(false),
+        think: Some(true),
         remote_think: Some(true),
         ..Default::default()
     };
@@ -785,7 +785,7 @@ pub(super) fn complete_relations_via_paths(
         .replace("__EDGES__", &edge_txt)
         .replace("__PROPS__", &prop_lines.join("\n"));
     let opts2 = novel::ChatOpts {
-        think: Some(false),
+        think: Some(true),
         remote_think: Some(true),
         ..Default::default()
     };

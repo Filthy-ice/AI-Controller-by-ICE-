@@ -57,7 +57,7 @@ pub(super) fn repair_relations_from_text(
         book_text.to_string()
     };
     let opts = novel::ChatOpts {
-        think: Some(false),
+        think: Some(true),
         remote_think: Some(true),
         ..Default::default()
     };
@@ -270,7 +270,7 @@ pub(super) fn refine_relations_round(
         .replace("__CARD__", &card_cut);
     q.push_str(&format!("\n{REL_PRIMARY_RULES}"));
     let opts = novel::ChatOpts {
-        think: Some(false),
+        think: Some(true),
         remote_think: Some(true),
         ..Default::default()
     };

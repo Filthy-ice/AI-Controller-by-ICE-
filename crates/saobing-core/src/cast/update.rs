@@ -451,7 +451,15 @@ pub fn cast_update_from_text(
         .replace("__EDGES__", &edges_txt)
         .replace("__TEXT__", &body);
     prompt.push_str(&format!("\n{REL_PRIMARY_RULES}"));
-    let r = match novel::chat_opt(port, &prompt, CAST_SYS, 16384, 0.1, model, semantic_opts()) {
+    let r = match novel::chat_opt(
+        port,
+        &prompt,
+        CAST_SYS,
+        16384,
+        0.1,
+        model,
+        semantic_opts_think(),
+    ) {
         Ok(r) => r,
         Err(e) => return (false, format!("人物表更新模型调用失败：{e}"), base.clone()),
     };

@@ -1,0 +1,57 @@
+{
+  "baseline": {
+    "change": "QCK-291",
+    "version": "v0.1",
+    "spec_hash": "fcaf2531231b80c04e29ab9618ac2d80d7e4b04c410773b515dc86ede0baeec7"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "prompt_graph.rs 新增 semantic_opts_think 与 chat_plain_think 辅助，semantic_opts/chat_plain 本体不动",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/prompt_graph.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "白名单 8 落点开本地思考：update 写章更新、RECONCILE_Q、refine 两口、relation_audit 逐边、calls 闭口/核对、relations 补关系；其余口不动，无 budget 替换点",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/relations.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "merge.rs 新增 qck291_think_opts_guard 守卫（辅助函数取值＋生产段开/关字面计数），QCK-279/290 守卫不动",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/merge.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "回归：cargo fmt --all 零漂移、cargo test --workspace 0 失败、debug build、release build 日志落 /tmp",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/merge.rs"
+      ]
+    }
+  ]
+}

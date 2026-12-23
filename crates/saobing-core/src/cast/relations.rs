@@ -163,7 +163,7 @@ pub fn novel_cast_fill_relations(
             );
             let max_tok = (900 + chunk.len() as u64 * 160).min(3600);
             let opts = novel::ChatOpts {
-                think: Some(false),
+                think: Some(true),
                 remote_think: Some(true),
                 ..Default::default()
             };

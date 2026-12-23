@@ -286,6 +286,136 @@
       "summary": "argv=[\"cargo\", \"build\", \"--offline\", \"-p\", \"saobing-app\", \"-p\", \"saobing-core\", \"-p\", \"saobing-cli\"] exit=0",
       "artifact": "evidence/0011-V-005.txt",
       "artifact_hash": "d966b1c9740c89d61c293b67752a0a11f0b613a1d3ae2f2813a3d5ae83946fa9"
+    },
+    {
+      "at": "2026-12-23T16:11:31+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "35b6d5f3c10b59ae2c3a8e15ba1b16ba2907eeb5",
+        "tree_hash": "2a43f21a415c3272992f7023023d68176c3a7638d4c2a3ef2fe91f1b6107d0f1",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-289",
+        "version": "v0.2",
+        "spec_hash": "bdc0942f35ace058066e464343a9588b1ea1662a13b13705139bd028de43295b"
+      },
+      "plan_hash": "e5ddc2a20b94b51dbdd07ca9de3af6c8902805e8e883d1504b0e817b3d86dc13",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0012-V-001.txt",
+      "artifact_hash": "4345c243b946a224343b6733c691c57d5ae7d396ca2cafa6ba02e322027c786e"
+    },
+    {
+      "at": "2026-12-23T16:11:31+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "35b6d5f3c10b59ae2c3a8e15ba1b16ba2907eeb5",
+        "tree_hash": "2a43f21a415c3272992f7023023d68176c3a7638d4c2a3ef2fe91f1b6107d0f1",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-289",
+        "version": "v0.2",
+        "spec_hash": "bdc0942f35ace058066e464343a9588b1ea1662a13b13705139bd028de43295b"
+      },
+      "plan_hash": "e5ddc2a20b94b51dbdd07ca9de3af6c8902805e8e883d1504b0e817b3d86dc13",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"-p\", \"saobing-core\", \"第二层种类互斥口径注入全部关系口\"] exit=0",
+      "artifact": "evidence/0013-V-002.txt",
+      "artifact_hash": "672451705c667613efe5eafe203b3aa1d77bf25433fb60b1be7f6925e91fad35"
+    },
+    {
+      "at": "2026-12-23T16:11:31+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "35b6d5f3c10b59ae2c3a8e15ba1b16ba2907eeb5",
+        "tree_hash": "2a43f21a415c3272992f7023023d68176c3a7638d4c2a3ef2fe91f1b6107d0f1",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-289",
+        "version": "v0.2",
+        "spec_hash": "bdc0942f35ace058066e464343a9588b1ea1662a13b13705139bd028de43295b"
+      },
+      "plan_hash": "e5ddc2a20b94b51dbdd07ca9de3af6c8902805e8e883d1504b0e817b3d86dc13",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"-p\", \"saobing-core\", \"第一关系优先口径注入与旧并存字面清零\"] exit=0",
+      "artifact": "evidence/0014-V-003.txt",
+      "artifact_hash": "0a36b23b90693f7acba217f6c38ef8e142b571f989046b0cde33ed61e258e1f9"
+    },
+    {
+      "at": "2026-12-23T16:11:32+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "35b6d5f3c10b59ae2c3a8e15ba1b16ba2907eeb5",
+        "tree_hash": "2a43f21a415c3272992f7023023d68176c3a7638d4c2a3ef2fe91f1b6107d0f1",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-289",
+        "version": "v0.2",
+        "spec_hash": "bdc0942f35ace058066e464343a9588b1ea1662a13b13705139bd028de43295b"
+      },
+      "plan_hash": "e5ddc2a20b94b51dbdd07ca9de3af6c8902805e8e883d1504b0e817b3d86dc13",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"fmt\", \"--all\", \"--check\"] exit=0",
+      "artifact": "evidence/0015-V-004.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-23T16:11:32+00:00",
+      "verification": "V-005",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "35b6d5f3c10b59ae2c3a8e15ba1b16ba2907eeb5",
+        "tree_hash": "2a43f21a415c3272992f7023023d68176c3a7638d4c2a3ef2fe91f1b6107d0f1",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-289",
+        "version": "v0.2",
+        "spec_hash": "bdc0942f35ace058066e464343a9588b1ea1662a13b13705139bd028de43295b"
+      },
+      "plan_hash": "e5ddc2a20b94b51dbdd07ca9de3af6c8902805e8e883d1504b0e817b3d86dc13",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"build\", \"--offline\", \"-p\", \"saobing-app\", \"-p\", \"saobing-core\", \"-p\", \"saobing-cli\"] exit=0",
+      "artifact": "evidence/0016-V-005.txt",
+      "artifact_hash": "7c3a32c0141ba6bb032ef22d31c5bf8a3e68cccf55d1bcb9d3d91953ec4765c8"
     }
   ]
 }

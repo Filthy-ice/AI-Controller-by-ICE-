@@ -423,6 +423,112 @@
       "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"-p\", \"saobing-core\", \"第一关系优先口径注入与旧并存字面清零\"] exit=0",
       "artifact": "evidence/0016-V-004.txt",
       "artifact_hash": "ef8bcc25b88101bba73da752ffca4add25b51066d692582d7f6eeb89d6d88bca"
+    },
+    {
+      "at": "2026-12-23T16:11:16+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "35b6d5f3c10b59ae2c3a8e15ba1b16ba2907eeb5",
+        "tree_hash": "2a43f21a415c3272992f7023023d68176c3a7638d4c2a3ef2fe91f1b6107d0f1",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-288",
+        "version": "v0.1",
+        "spec_hash": "10b1be32c5949ebc6a767e7a22cc4f4a61f8f33906a26da7ef386e7ac48a3833"
+      },
+      "plan_hash": "2b72800c4efe5a3df3b832dce58edd7b9f717faced516cce87a8e429af404450",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"-p\", \"saobing-core\"] exit=0",
+      "artifact": "evidence/0017-V-001.txt",
+      "artifact_hash": "35ac6ad62e8328aefa1772a2fd7c78239524d9315aeb3523cfe32928253732aa"
+    },
+    {
+      "at": "2026-12-23T16:11:17+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "35b6d5f3c10b59ae2c3a8e15ba1b16ba2907eeb5",
+        "tree_hash": "2a43f21a415c3272992f7023023d68176c3a7638d4c2a3ef2fe91f1b6107d0f1",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-288",
+        "version": "v0.1",
+        "spec_hash": "10b1be32c5949ebc6a767e7a22cc4f4a61f8f33906a26da7ef386e7ac48a3833"
+      },
+      "plan_hash": "2b72800c4efe5a3df3b832dce58edd7b9f717faced516cce87a8e429af404450",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"-p\", \"saobing-core\", \"亲属边证据规则注入全部建边复核口\"] exit=0",
+      "artifact": "evidence/0018-V-002.txt",
+      "artifact_hash": "b6ac1c3c71f9c244105c3b5cdbcff5d55eb03b713e4b4b970baa82ba04058d97"
+    },
+    {
+      "at": "2026-12-23T16:11:17+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "35b6d5f3c10b59ae2c3a8e15ba1b16ba2907eeb5",
+        "tree_hash": "2a43f21a415c3272992f7023023d68176c3a7638d4c2a3ef2fe91f1b6107d0f1",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-288",
+        "version": "v0.1",
+        "spec_hash": "10b1be32c5949ebc6a767e7a22cc4f4a61f8f33906a26da7ef386e7ac48a3833"
+      },
+      "plan_hash": "2b72800c4efe5a3df3b832dce58edd7b9f717faced516cce87a8e429af404450",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"fmt\", \"-p\", \"saobing-core\", \"--check\"] exit=0",
+      "artifact": "evidence/0019-V-003.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-23T16:11:17+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "35b6d5f3c10b59ae2c3a8e15ba1b16ba2907eeb5",
+        "tree_hash": "2a43f21a415c3272992f7023023d68176c3a7638d4c2a3ef2fe91f1b6107d0f1",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-288",
+        "version": "v0.1",
+        "spec_hash": "10b1be32c5949ebc6a767e7a22cc4f4a61f8f33906a26da7ef386e7ac48a3833"
+      },
+      "plan_hash": "2b72800c4efe5a3df3b832dce58edd7b9f717faced516cce87a8e429af404450",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"-p\", \"saobing-core\", \"第一关系优先口径注入与旧并存字面清零\"] exit=0",
+      "artifact": "evidence/0020-V-004.txt",
+      "artifact_hash": "0a36b23b90693f7acba217f6c38ef8e142b571f989046b0cde33ed61e258e1f9"
     }
   ]
 }

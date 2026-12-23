@@ -223,6 +223,15 @@ pub(super) fn semantic_opts() -> novel::ChatOpts {
     }
 }
 
+/// QCK-291：本地模型思考同开的语义口（仅白名单模型口使用，其余口仍走 semantic_opts）。
+pub(super) fn semantic_opts_think() -> novel::ChatOpts {
+    novel::ChatOpts {
+        think: Some(true),
+        remote_think: Some(true),
+        ..Default::default()
+    }
+}
+
 pub(super) fn chat_plain(
     port: u16,
     model: &str,
@@ -238,6 +247,25 @@ pub(super) fn chat_plain(
         temperature,
         model,
         semantic_opts(),
+    )
+}
+
+/// QCK-291：与 chat_plain 同参同链，仅 opts 换 semantic_opts_think（本地思考同开）。
+pub(super) fn chat_plain_think(
+    port: u16,
+    model: &str,
+    prompt: &str,
+    max_tokens: u64,
+    temperature: f64,
+) -> Result<novel::Chat, String> {
+    novel::chat_opt(
+        port,
+        prompt,
+        novel::SYS_PROMPT,
+        max_tokens,
+        temperature,
+        model,
+        semantic_opts_think(),
     )
 }
 
@@ -795,7 +823,7 @@ pub fn card_reconcile(
         .replace("__CARD__", &card_txt2)
         .replace("__HELD__", &held_line);
     q.push_str(&format!("\n{REL_PRIMARY_RULES}"));
-    let Ok(r) = chat_plain(port, model, &q, 16384, 0.1) else {
+    let Ok(r) = chat_plain_think(port, model, &q, 16384, 0.1) else {
         return (String::new(), cast.clone());
     };
     let t = chat_text(&r);

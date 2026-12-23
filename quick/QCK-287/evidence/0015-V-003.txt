@@ -1,0 +1,2 @@
+STATIC_ASSERT_OK
+

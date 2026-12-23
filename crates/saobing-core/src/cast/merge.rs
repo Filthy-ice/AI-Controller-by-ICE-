@@ -1257,6 +1257,60 @@ mod relation_gender_tests {
         }
     }
 
+    /// QCK-291：思考口守卫——semantic_opts_think 本地思考开、semantic_opts 基线不动（think 为 None）；
+    /// 白名单外口（fill_calls 补空称呼/PROFILE_FILL_Q 年龄性别/年龄复核/CARD_REL_Q/scan_core）保持关。
+    #[test]
+    fn qck291_think_opts_guard() {
+        use super::super::prompt_graph;
+        assert_eq!(prompt_graph::semantic_opts_think().think, Some(true));
+        assert_eq!(prompt_graph::semantic_opts_think().remote_think, Some(true));
+        assert!(
+            prompt_graph::semantic_opts().think.is_none(),
+            "semantic_opts 基线被改动：think 应为 None（THINK_DEFAULT 关）"
+        );
+        // 生产段（剔除 #[cfg(test)] 之后）think 字面分布与 spec 落点一致
+        fn prod(src: &str) -> &str {
+            src.split("#[cfg(test)]").next().unwrap_or(src)
+        }
+        let calls = prod(include_str!("calls.rs"));
+        let refine = prod(include_str!("refine.rs"));
+        let relations = prod(include_str!("relations.rs"));
+        // 开：calls 闭包/核对两口、refine 修正/完善两口、relations 候选对补关系一口
+        assert_eq!(calls.matches(" think: Some(true)").count(), 2);
+        assert_eq!(refine.matches(" think: Some(true)").count(), 2);
+        assert_eq!(relations.matches(" think: Some(true)").count(), 1);
+        // 关：calls fill_calls、refine 补空称呼、relations 非白名单口、card_relations CARD_REL_Q
+        assert_eq!(calls.matches(" think: Some(false)").count(), 1);
+        assert_eq!(refine.matches(" think: Some(false)").count(), 1);
+        assert_eq!(relations.matches(" think: Some(false)").count(), 1);
+        assert_eq!(
+            prod(include_str!("card_relations.rs"))
+                .matches(" think: Some(false)")
+                .count(),
+            1
+        );
+        // 经辅助函数开口的两处调用点各恰好一次，且基线辅助未被顺手改
+        assert_eq!(
+            prod(include_str!("update.rs"))
+                .matches("semantic_opts_think()")
+                .count(),
+            1
+        );
+        assert_eq!(
+            prod(include_str!("prompt_graph.rs"))
+                .matches("chat_plain_think(port")
+                .count(),
+            1
+        );
+        // scan_core 两口仍走 semantic_opts 基线
+        assert_eq!(
+            prod(include_str!("scan_core.rs"))
+                .matches("semantic_opts()")
+                .count(),
+            2
+        );
+    }
+
     /// QCK-278：并表机械保留关系层——同对不同 rel 的两条边（父女 layer1＋情人 layer2）都在，layer 不丢。
     #[test]
     fn 并表保留关系层layer() {
