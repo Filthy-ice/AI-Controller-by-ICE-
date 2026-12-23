@@ -1,0 +1,63 @@
+== QCK-286 static evidence 2026-12-22T23:55:27+08:00 ==
+-- app.js switch/dep --
+634:  const visFields = fields.filter((f) => {
+639:  const singleText = visFields.length === 1 && visFields[0].type === 'textarea';
+645:        (f.dep ? ` data-dep="${esc(f.dep)}"` : '') +
+646:        (visFields.includes(f) ? '' : ' hidden');
+650:        return `<label class="mf switch"${attr}><span>${esc(f.label)}</span><span class="sw"><input type="checkbox" id="${id}" ${f.value ? 'checked' : ''}><span class="sw-track"></span></span></label>`;
+666:  const hasTextarea = visFields.some((f) => f.type === 'textarea');
+667:  const rows = singleText ? Math.max(6, Number(visFields[0].rows || 16)) : 0;
+670:    : Math.min(760, 260 + visFields.length * 64 + (hasTextarea ? 140 : 0));
+3126:      { key: 'cont', type: 'switch', label: '续写开关（导入后让模型规划后续）', value: true, tip: '勾上＝导入后由模型判断原书是否已完结并规划后续：续写蓝图＋全书计划＋章节计划，判断已完结就不排后续；不勾＝这趟只整理已有章节（记忆卡/人物表/关系表/分镜/时间线/伏笔清单/台账章名），蓝图和计划都不生成；不勾不影响以后续写，导入后随时可点「续写蓝图…」「全书计划…」「细化章节计划…」补上' },
+3133:    ], { script: 'mf_deps' });
+-- app.js dep:'cont' fields (5) --
+3127:      { key: 'idea', label: '续写想法（可留空）', type: 'textarea', rows: 4, dep: 'cont', tip: '随便写你的想法和规划，可留空；模型会结合原书补全成续写蓝图，生成前给你确认；之后按蓝图拆分卷/段交给计划模型，可跳过；关掉上面的续写开关时本次不用，但会保存，之后续写仍可用' },
+3129:      { key: 'memory', label: '导入时逐章重读（推荐）', type: 'check', value: true, dep: 'cont', tip: '导入时让模型逐章读一遍，用于逐章提料与记忆重建；关掉上面的续写开关时这趟只整理已有章节，不生成蓝图与计划' },
+3130:      { key: 'allow_same_day', label: '首章计划允许同一天', type: 'check', value: false, dep: 'cont', tip: '不勾＝衔接已写内容的第一个计划章节必须从次日或更晚开始；勾选＝由模型按剧情决定，可同一天也可更晚' },
+3131:      { key: 'styleprofile', label: '提取文笔文风（推荐）', type: 'check', value: true, dep: 'cont', tip: '导入时先提取原文笔和原作者文风并生成优化版，弹窗对照编辑后选用（之后排大纲/写章都按它）' },
+3132:      { key: 'nocache', label: '忽略缓存，重新提取', type: 'check', value: false, dep: 'cont', tip: '本次导入不读任何已有缓存：切章/提料/文笔文风全部重新跑，并清掉归属这本书的旧缓存；勾上会把这本书现有人物表挪进历史（可还原），重扫完成前人物表页显示无表' },
+-- app.js requirements lines --
+3101:      { key: 'requirements', label: '本书写作要求（作者硬性规定：人物之后的性格走向、禁止出现的人物/关系/情节等；蓝图、章节计划、写章、改章全程都会注入，留空＝不额外指定）', type: 'textarea', rows: 4 },
+3128:      { key: 'requirements', label: '本书写作要求（硬性规定）', type: 'textarea', rows: 4, tip: '作者硬性规定：人物之后的性格走向、禁止出现的人物/关系/情节等；蓝图、章节计划、写章、改章全程都会注入，留空＝不额外指定；关掉上面的续写开关时本次不用，但会保存，之后续写仍可用' },
+-- app.js submit mapping --
+3140:    const r = await call('novel_job', { kind: 'import', name: nm, args: { path: f.path, name: f.name, genre: f.genre, idea: f.idea || '', requirements: f.requirements || '', memory: f.memory, reread: f.memory, cont: f.cont, allow_same_day: f.allow_same_day, styleprofile: f.styleprofile, nocache: f.nocache, ...s } });
+-- dialog.js --
+953:  } else if (key === 'mf_deps') {
+954:    const rows = [...body.querySelectorAll('[data-dep]')];
+964:        call('dialog_fit', { h: body.scrollHeight + chrome + 24 }).catch(() => {});
+-- dialog.js collect mf --
+function collect(kind) {
+  const body = $('dlg-body');
+  if (!kind) return undefined;
+  if (kind === 'mf') {
+    const out = {};
+    body.querySelectorAll('[id^="mf_"]').forEach((el) => {
+      const k = el.id.slice(3);
+      out[k] = el.type === 'checkbox' ? el.checked : el.value;
+    });
+    return out;
+  }
+-- main.rs dialog_fit --
+296:        "dialog_fit" => {
+-- style.css --
+294:.mf.check { flex-direction: row; align-items: center; gap: 8px; color: #d4e3f7; }
+295:.mf.switch { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; color: #d4e3f7; }
+296:.mf.switch > span:first-child { flex: 1 1 auto; }
+297:.mf.switch .sw { flex: none; }
+298:.mf[hidden] { display: none !important; }
+792:html[data-theme="light"] .mf.check { color: #1e293b; }
+793:html[data-theme="light"] .mf.switch { color: #1e293b; }
+-- changed files (this session 4) --
+crates/saobing-app/app/app.js
+crates/saobing-app/app/dialog.js
+crates/saobing-app/app/style.css
+crates/saobing-app/src/main.rs
+crates/saobing-core/src/novel/n06/novel_archive_path.rs
+crates/saobing-core/src/novel/n13.rs
+crates/saobing-core/src/novel/n14.rs
+crates/saobing-core/src/novel/n15.rs
+crates/saobing-core/src/novel/n16/novel_req_hard.rs
+crates/saobing-core/src/novel/n17/novel_append_chapter.rs
+crates/saobing-core/src/novel/n17/novel_clean_junk.rs
+crates/saobing-core/src/novel/n17/novel_revise_chapter.rs
+project/STATE.md

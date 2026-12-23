@@ -161,7 +161,7 @@ pub fn novel_cast_fill_relations(
                     .replace("__EDGES__", &edges_txt)
                     .replace("__PAIRS__", &pairs_txt)
             );
-            let max_tok = (900 + chunk.len() as u64 * 160).min(3600);
+            let max_tok = (900 + chunk.len() as u64 * 160).min(3600) + novel::THINK_TOKENS;
             let opts = novel::ChatOpts {
                 think: Some(true),
                 remote_think: Some(true),

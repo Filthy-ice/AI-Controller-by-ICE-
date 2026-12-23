@@ -1311,6 +1311,43 @@ mod relation_gender_tests {
         );
     }
 
+    /// QCK-292：思考额度守卫——开思考的五口 max_tokens 已含 4096 思考余量
+    /// （闭口 8192→12288、核对提议 4096→8192、补关系公式 +THINK_TOKENS、修正/完善 8192→12288）；
+    /// 未动口字面（fill_calls 16384、非白名单 1024、补空称呼 .min(8192)、逐边核对 16384）计数不变。
+    #[test]
+    fn qck292_think_budget_guard() {
+        fn prod(src: &str) -> &str {
+            src.split("#[cfg(test)]").next().unwrap_or(src)
+        }
+        let calls = prod(include_str!("calls.rs"));
+        let relations = prod(include_str!("relations.rs"));
+        let refine = prod(include_str!("refine.rs"));
+        // calls：闭口 12288、核对提议 8192、旧 4096 清零、fill_calls 16384 不动
+        assert_eq!(calls.matches(" 12288,").count(), 1);
+        assert_eq!(calls.matches(" 8192,").count(), 1);
+        assert_eq!(calls.matches(" 4096,").count(), 0);
+        assert_eq!(calls.matches(" 16384,").count(), 1);
+        // relations：公式整体加思考额度，1024 两口未动
+        assert_eq!(
+            relations
+                .matches(".min(3600) + novel::THINK_TOKENS")
+                .count(),
+            1
+        );
+        assert_eq!(relations.matches(" 1024,").count(), 2);
+        // refine：修正/完善两口 12288，旧 8192 字面清零，补空称呼 .min(8192) 不动
+        assert_eq!(refine.matches(" 12288,").count(), 2);
+        assert_eq!(refine.matches(" 8192,").count(), 0);
+        assert_eq!(refine.matches(".min(8192)").count(), 1);
+        // relation_audit 逐边核对口（16384 已含余量）不动
+        assert_eq!(
+            prod(include_str!("relation_audit.rs"))
+                .matches(" 16384,")
+                .count(),
+            1
+        );
+    }
+
     /// QCK-278：并表机械保留关系层——同对不同 rel 的两条边（父女 layer1＋情人 layer2）都在，layer 不丢。
     #[test]
     fn 并表保留关系层layer() {

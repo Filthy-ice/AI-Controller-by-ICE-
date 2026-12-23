@@ -84,7 +84,7 @@ pub(super) fn repair_relations_from_text(
         let q = REL_REPAIR_Q
             .replace("__EDGES__", &edge_lines.join("\n"))
             .replace("__TEXT__", &text);
-        let Ok(r) = novel::chat_opt(port, &q, novel::SYS_PROMPT, 8192, 0.1, model, opts) else {
+        let Ok(r) = novel::chat_opt(port, &q, novel::SYS_PROMPT, 12288, 0.1, model, opts) else {
             continue;
         };
         if r.think_only || r.text.trim().is_empty() {
@@ -274,7 +274,7 @@ pub(super) fn refine_relations_round(
         remote_think: Some(true),
         ..Default::default()
     };
-    let Ok(r) = novel::chat_opt(port, &q, novel::SYS_PROMPT, 8192, 0.1, model, opts) else {
+    let Ok(r) = novel::chat_opt(port, &q, novel::SYS_PROMPT, 12288, 0.1, model, opts) else {
         return (
             format!("第{round}轮完善：模型调用失败"),
             false,

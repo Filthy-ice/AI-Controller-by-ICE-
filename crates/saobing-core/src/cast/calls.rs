@@ -704,7 +704,7 @@ pub(super) fn complete_relations_via_paths(
         remote_think: Some(true),
         ..Default::default()
     };
-    let Ok(r) = novel::chat_opt(port, &q, novel::SYS_PROMPT, 8192, 0.1, model, opts) else {
+    let Ok(r) = novel::chat_opt(port, &q, novel::SYS_PROMPT, 12288, 0.1, model, opts) else {
         return (Vec::new(), cast.clone());
     };
     if r.think_only || r.text.trim().is_empty() {
@@ -790,7 +790,7 @@ pub(super) fn complete_relations_via_paths(
         ..Default::default()
     };
     let keep: HashSet<usize> =
-        match novel::chat_opt(port, &vq, novel::SYS_PROMPT, 4096, 0.1, model, opts2) {
+        match novel::chat_opt(port, &vq, novel::SYS_PROMPT, 8192, 0.1, model, opts2) {
             Ok(vr) => {
                 let vd = if vr.think_only {
                     json!({})

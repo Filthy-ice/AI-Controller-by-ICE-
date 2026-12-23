@@ -427,6 +427,113 @@
       "summary": "argv=[\"bash\", \"-c\", \"cargo fmt -p saobing-app -- --check && echo FMT_OK\"] exit=0",
       "artifact": "evidence/0016-V-004.txt",
       "artifact_hash": "87c1f84c0c88a8c685460428930365753fcc1aa72d3221967263420e390a520f"
+    },
+    {
+      "at": "2026-12-23T16:29:02+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "493fcc70eef9ff1a7a190005a766936c475326ce",
+        "tree_hash": "26ca6c9ed17f9c5c66225e7194d51bcab472cce51af7596e4c848d71a97ed0a0",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-287",
+        "version": "v0.1",
+        "spec_hash": "f383ee2b32a247f0eb0e92e031d0a6986fae41a87f6035be2e24160ea8ce554e"
+      },
+      "plan_hash": "40d5c72ffc8c7a290e20e787216cf51a52ad974af32d43eb40fbe719297ed5b8",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"{ cargo test --offline -p saobing-app 2>&1 | tail -n 25; exit ${PIPESTATUS[0]}; }\"] exit=0",
+      "artifact": "evidence/0017-V-001.txt",
+      "artifact_hash": "6facd332233ed3806bf5e85941cf3358f36e212941c04f96417b454667b216dd"
+    },
+    {
+      "at": "2026-12-23T16:29:02+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-003",
+        "REQ-004",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "493fcc70eef9ff1a7a190005a766936c475326ce",
+        "tree_hash": "26ca6c9ed17f9c5c66225e7194d51bcab472cce51af7596e4c848d71a97ed0a0",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-287",
+        "version": "v0.1",
+        "spec_hash": "f383ee2b32a247f0eb0e92e031d0a6986fae41a87f6035be2e24160ea8ce554e"
+      },
+      "plan_hash": "40d5c72ffc8c7a290e20e787216cf51a52ad974af32d43eb40fbe719297ed5b8",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"node --check crates/saobing-app/app/app.js && echo NODE_CHECK_OK\"] exit=0",
+      "artifact": "evidence/0018-V-002.txt",
+      "artifact_hash": "a0f21a7ff7c31ff709491c79bae7d1016b1b48bb15c41200716d3cc329544276"
+    },
+    {
+      "at": "2026-12-23T16:29:03+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "493fcc70eef9ff1a7a190005a766936c475326ce",
+        "tree_hash": "26ca6c9ed17f9c5c66225e7194d51bcab472cce51af7596e4c848d71a97ed0a0",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-287",
+        "version": "v0.1",
+        "spec_hash": "f383ee2b32a247f0eb0e92e031d0a6986fae41a87f6035be2e24160ea8ce554e"
+      },
+      "plan_hash": "40d5c72ffc8c7a290e20e787216cf51a52ad974af32d43eb40fbe719297ed5b8",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"grep -qF 'side_stats' crates/saobing-app/src/lib.rs && grep -qF 'fn side_stats()' crates/saobing-app/src/lib.rs && grep -qF \\\"call('side_stats'\\\" crates/saobing-app/app/app.js && grep -qF 'setInterval(refreshSideStats, 3000)' crates/saobing-app/app/app.js && ! (grep -n 'timers.push' crates/saobing-app/app/app.js | grep -q 'refreshSideStats') && ! (grep -n 'refreshSideStats' crates/saobing-app/app/app.js | grep -q 'timers') && echo STATIC_ASSERT_OK\"] exit=0",
+      "artifact": "evidence/0019-V-003.txt",
+      "artifact_hash": "d6fb28d192095267dd49479261b4ce4ee968854ed6f5ccf5302cf9264afbdb95"
+    },
+    {
+      "at": "2026-12-23T16:29:03+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "493fcc70eef9ff1a7a190005a766936c475326ce",
+        "tree_hash": "26ca6c9ed17f9c5c66225e7194d51bcab472cce51af7596e4c848d71a97ed0a0",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-287",
+        "version": "v0.1",
+        "spec_hash": "f383ee2b32a247f0eb0e92e031d0a6986fae41a87f6035be2e24160ea8ce554e"
+      },
+      "plan_hash": "40d5c72ffc8c7a290e20e787216cf51a52ad974af32d43eb40fbe719297ed5b8",
+      "result": "passed",
+      "summary": "argv=[\"bash\", \"-c\", \"cargo fmt -p saobing-app -- --check && echo FMT_OK\"] exit=0",
+      "artifact": "evidence/0020-V-004.txt",
+      "artifact_hash": "87c1f84c0c88a8c685460428930365753fcc1aa72d3221967263420e390a520f"
     }
   ]
 }

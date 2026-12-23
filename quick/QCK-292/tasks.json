@@ -1,0 +1,69 @@
+{
+  "baseline": {
+    "change": "QCK-292",
+    "version": "v0.1",
+    "spec_hash": "07716e575782af0dc15d16546f7cd94e69343fe9f055bc125e4ac492ae109d6c"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "calls.rs 两口额度：REL_CLOSURE_Q 8192→12288、REL_VERIFY_Q 4096→8192，fill_calls 16384 不动",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/calls.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "relations.rs REL_FILL_Q max_tok 公式整体加 novel::THINK_TOKENS，1024 两口不动",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/relations.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "refine.rs 两口额度 8192→12288（修正/完善），补空称呼 .min(8192) 不动",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/refine.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "merge.rs 新增 qck292_think_budget_guard 守卫（生产段字面计数），QCK-279/290/291 守卫不动",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/merge.rs"
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "回归：cargo fmt --all 零漂移、cargo test --workspace 0 失败、debug build、release build 日志落 /tmp",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/merge.rs"
+      ]
+    }
+  ]
+}
