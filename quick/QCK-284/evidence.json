@@ -531,6 +531,166 @@
       "summary": "argv=[\"node\", \"--check\", \"crates/saobing-app/app/app.js\"] exit=0",
       "artifact": "evidence/0020-V-006.txt",
       "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-23T13:07:17+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "cff0baf05fe9156367d580367cfe45bfca947223",
+        "tree_hash": "0afdc34b599994125dee884b026921788dd25cba54b0cca6d63d8486ea44644a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-284",
+        "version": "v0.1",
+        "spec_hash": "22a574bc1411803a935bb5e959a9d17b6b3a8e3dc22fd6a3f48104e3c2931446"
+      },
+      "plan_hash": "3e24678aa7e8e4a6f0e05e97fc8cf31810a0819056857cf81c4aec18852cee07",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"-p\", \"saobing-core\", \"cont_switch\"] exit=0",
+      "artifact": "evidence/0021-V-001.txt",
+      "artifact_hash": "80c8e5a74eab30bfd49733474513edf023340d2764c1ae091ea02f5452157de6"
+    },
+    {
+      "at": "2026-12-23T13:07:19+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-005",
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "cff0baf05fe9156367d580367cfe45bfca947223",
+        "tree_hash": "0afdc34b599994125dee884b026921788dd25cba54b0cca6d63d8486ea44644a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-284",
+        "version": "v0.1",
+        "spec_hash": "22a574bc1411803a935bb5e959a9d17b6b3a8e3dc22fd6a3f48104e3c2931446"
+      },
+      "plan_hash": "3e24678aa7e8e4a6f0e05e97fc8cf31810a0819056857cf81c4aec18852cee07",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0022-V-002.txt",
+      "artifact_hash": "84b52cd85048821dbf96fc6de088d37b461556ce4ebc8f536f25464350921912"
+    },
+    {
+      "at": "2026-12-23T13:07:20+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "cff0baf05fe9156367d580367cfe45bfca947223",
+        "tree_hash": "0afdc34b599994125dee884b026921788dd25cba54b0cca6d63d8486ea44644a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "QCK-284",
+        "version": "v0.1",
+        "spec_hash": "22a574bc1411803a935bb5e959a9d17b6b3a8e3dc22fd6a3f48104e3c2931446"
+      },
+      "plan_hash": "3e24678aa7e8e4a6f0e05e97fc8cf31810a0819056857cf81c4aec18852cee07",
+      "result": "passed",
+      "summary": "tree_hash 漂移按原锚点重录（证据内容＝原锚点文件）",
+      "artifact": "evidence/0023-V-003.txt",
+      "artifact_hash": "22a574bc1411803a935bb5e959a9d17b6b3a8e3dc22fd6a3f48104e3c2931446"
+    },
+    {
+      "at": "2026-12-23T13:07:20+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "cff0baf05fe9156367d580367cfe45bfca947223",
+        "tree_hash": "0afdc34b599994125dee884b026921788dd25cba54b0cca6d63d8486ea44644a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "QCK-284",
+        "version": "v0.1",
+        "spec_hash": "22a574bc1411803a935bb5e959a9d17b6b3a8e3dc22fd6a3f48104e3c2931446"
+      },
+      "plan_hash": "3e24678aa7e8e4a6f0e05e97fc8cf31810a0819056857cf81c4aec18852cee07",
+      "result": "passed",
+      "summary": "tree_hash 漂移按原锚点重录（证据内容＝原锚点文件）",
+      "artifact": "evidence/0024-V-004.txt",
+      "artifact_hash": "22a574bc1411803a935bb5e959a9d17b6b3a8e3dc22fd6a3f48104e3c2931446"
+    },
+    {
+      "at": "2026-12-23T13:07:20+00:00",
+      "verification": "V-005",
+      "requirements": [
+        "REQ-004",
+        "REQ-006",
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "cff0baf05fe9156367d580367cfe45bfca947223",
+        "tree_hash": "0afdc34b599994125dee884b026921788dd25cba54b0cca6d63d8486ea44644a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "QCK-284",
+        "version": "v0.1",
+        "spec_hash": "22a574bc1411803a935bb5e959a9d17b6b3a8e3dc22fd6a3f48104e3c2931446"
+      },
+      "plan_hash": "3e24678aa7e8e4a6f0e05e97fc8cf31810a0819056857cf81c4aec18852cee07",
+      "result": "passed",
+      "summary": "tree_hash 漂移按原锚点重录（证据内容＝原锚点文件）",
+      "artifact": "evidence/0025-V-005.txt",
+      "artifact_hash": "22a574bc1411803a935bb5e959a9d17b6b3a8e3dc22fd6a3f48104e3c2931446"
+    },
+    {
+      "at": "2026-12-23T13:07:20+00:00",
+      "verification": "V-006",
+      "requirements": [
+        "REQ-006",
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "cff0baf05fe9156367d580367cfe45bfca947223",
+        "tree_hash": "0afdc34b599994125dee884b026921788dd25cba54b0cca6d63d8486ea44644a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-284",
+        "version": "v0.1",
+        "spec_hash": "22a574bc1411803a935bb5e959a9d17b6b3a8e3dc22fd6a3f48104e3c2931446"
+      },
+      "plan_hash": "3e24678aa7e8e4a6f0e05e97fc8cf31810a0819056857cf81c4aec18852cee07",
+      "result": "passed",
+      "summary": "argv=[\"node\", \"--check\", \"crates/saobing-app/app/app.js\"] exit=0",
+      "artifact": "evidence/0026-V-006.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
     }
   ]
 }

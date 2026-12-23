@@ -1,0 +1,50 @@
+{
+  "baseline": {
+    "change": "QCK-287",
+    "version": "v0.1",
+    "spec_hash": "f383ee2b32a247f0eb0e92e031d0a6986fae41a87f6035be2e24160ea8ce554e"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "lib.rs 新增 side_stats() 轻量 op 与 dispatch 分支；把 snapshot 的 cpu/gpu 两块构造抽成共用私有函数（纯重构，输出不变）",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/lib.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "app.js 新增 refreshSideStats() 守卫式绘制 + 顶层全局 setInterval(3000)（不进 timers 数组）+ 初始化立即调一次",
+      "requirements": [
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "验证与证据：cargo test / node --check / 静态断言 / cargo fmt 四条登记并跑通，输出落文件",
+      "requirements": [
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

@@ -85,7 +85,7 @@
       "command": [
         "bash",
         "-c",
-        "grep -A4 \"if (kind === 'mf')\" crates/saobing-app/app/dialog.js | grep -qF '[id^=\"mf_\"]' && grep -qF \"el.type === 'checkbox' ? el.checked : el.value\" crates/saobing-app/app/dialog.js && grep -qF 'reread: f.memory, cont: f.cont, allow_same_day: f.allow_same_day, styleprofile: f.styleprofile, nocache: f.nocache' crates/saobing-app/app/app.js && test \"$(grep -cF \"dep: 'cont'\" crates/saobing-app/app/app.js)\" -eq 5 && test -z \"$(grep \"key: 'requirements'\" crates/saobing-app/app/app.js | grep -F dep)\" && test \"$(git diff --numstat -- crates/saobing-app/src/main.rs | awk '{print $2}')\" -eq 0 && echo CONTRACT_OK"
+        "grep -A4 \"if (kind === 'mf')\" crates/saobing-app/app/dialog.js | grep -qF '[id^=\"mf_\"]' && grep -qF \"el.type === 'checkbox' ? el.checked : el.value\" crates/saobing-app/app/dialog.js && grep -qF 'reread: f.memory, cont: f.cont, allow_same_day: f.allow_same_day, styleprofile: f.styleprofile, nocache: f.nocache' crates/saobing-app/app/app.js && test \"$(grep -cF \"dep: 'cont'\" crates/saobing-app/app/app.js)\" -eq 5 && test -z \"$(grep \"key: 'requirements'\" crates/saobing-app/app/app.js | grep -F dep)\" && h=$(git log --format=%H --grep='CHANGE-ID: QCK-286' -1); [ -n \"$h\" ] || { echo NO_COMMIT; exit 1; }; d=$(git diff --numstat \"$h^\" \"$h\" -- crates/saobing-app/src/main.rs | awk '{print $2}'); test \"${d:-0}\" -eq 0 && echo CONTRACT_OK"
       ]
     },
     {

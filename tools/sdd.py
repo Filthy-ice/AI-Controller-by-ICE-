@@ -27,7 +27,7 @@ SECRETS = {
     'credential': re.compile(r'(?i)\b(?:password|api[_-]?key|secret|access[_-]?token)\s*[=:]\s*["\']?(?!\[REDACTED\]|<|\$)[A-Za-z0-9+/_.-]{12,}'),
     'private-ip': re.compile(r'\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b'),
     'email': re.compile(r'\b[A-Za-z0-9._%+-]+@(?!example\.(?:com|org|net)\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b'),
-    'phone-cn': re.compile(r'(?<!\d)1[3-9]\d{9}(?!\d)'),
+    'phone-cn': re.compile(r'(?<![0-9a-fA-F])1[3-9]\d{9}(?![0-9a-fA-F])'),
     'internal-host': re.compile(r'https?://[^\s/]+\.(?:internal|local|corp)(?:[/\s]|$)'),
 }
 

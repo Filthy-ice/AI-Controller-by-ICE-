@@ -285,6 +285,97 @@
       "at": "2026-12-22T16:55:20+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-23T13:10:13+00:00",
+      "action": "replan",
+      "detail": "tree_hash 漂移，按原锚点重录证据（QCK-289 收尾批量刷新，不改 Spec/Design）"
+    },
+    {
+      "at": "2026-12-23T13:10:17+00:00",
+      "action": "seal-plan",
+      "detail": "39a193cdd27897200b2440aab95d54346e57d65c3adb2b9b8ba60486456162af"
+    },
+    {
+      "at": "2026-12-23T13:10:17+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-23T13:10:17+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T13:10:17+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T13:10:17+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "failed"
+      }
+    },
+    {
+      "at": "2026-12-23T13:11:42+00:00",
+      "action": "replan",
+      "detail": "V-003 守卫改测本单提交区间：提交后工作树 diff 为空致 test 空串误失败（同 QCK-276 V-006 先例），不改 Spec/Design"
+    },
+    {
+      "at": "2026-12-23T13:11:55+00:00",
+      "action": "seal-plan",
+      "detail": "c5634289e5f907859a293b3167e7439d54e2006be064bbb4b95aac769deb42f4"
+    },
+    {
+      "at": "2026-12-23T13:11:55+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-23T13:12:20+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T13:12:23+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T13:12:24+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T13:12:34+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T13:12:39+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {
@@ -300,7 +391,7 @@
       "controller": "main"
     }
   },
-  "plan_hash": "39a193cdd27897200b2440aab95d54346e57d65c3adb2b9b8ba60486456162af",
+  "plan_hash": "c5634289e5f907859a293b3167e7439d54e2006be064bbb4b95aac769deb42f4",
   "risk_assessment": {
     "message": false,
     "rpc": false,

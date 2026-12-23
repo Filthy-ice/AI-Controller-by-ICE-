@@ -1,0 +1,216 @@
+{
+  "events": [
+    {
+      "at": "2026-12-23T12:52:49+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "cff0baf05fe9156367d580367cfe45bfca947223",
+        "tree_hash": "0afdc34b599994125dee884b026921788dd25cba54b0cca6d63d8486ea44644a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-288",
+        "version": "v0.1",
+        "spec_hash": "10b1be32c5949ebc6a767e7a22cc4f4a61f8f33906a26da7ef386e7ac48a3833"
+      },
+      "plan_hash": "2b72800c4efe5a3df3b832dce58edd7b9f717faced516cce87a8e429af404450",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"-p\", \"saobing-core\"] exit=0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "ae710a1157ae5ff4da9706aaf0898e29ba69178851cdb1b87510a9b8776587c4"
+    },
+    {
+      "at": "2026-12-23T12:52:52+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "cff0baf05fe9156367d580367cfe45bfca947223",
+        "tree_hash": "0afdc34b599994125dee884b026921788dd25cba54b0cca6d63d8486ea44644a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-288",
+        "version": "v0.1",
+        "spec_hash": "10b1be32c5949ebc6a767e7a22cc4f4a61f8f33906a26da7ef386e7ac48a3833"
+      },
+      "plan_hash": "2b72800c4efe5a3df3b832dce58edd7b9f717faced516cce87a8e429af404450",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"-p\", \"saobing-core\", \"亲属边证据规则注入全部建边复核口\"] exit=0",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "0c30c1824fe63c93322e405a760211fafa20e6090337afc8a45d7a3b6c374407"
+    },
+    {
+      "at": "2026-12-23T12:52:52+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "cff0baf05fe9156367d580367cfe45bfca947223",
+        "tree_hash": "0afdc34b599994125dee884b026921788dd25cba54b0cca6d63d8486ea44644a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-288",
+        "version": "v0.1",
+        "spec_hash": "10b1be32c5949ebc6a767e7a22cc4f4a61f8f33906a26da7ef386e7ac48a3833"
+      },
+      "plan_hash": "2b72800c4efe5a3df3b832dce58edd7b9f717faced516cce87a8e429af404450",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"fmt\", \"-p\", \"saobing-core\", \"--check\"] exit=0",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-23T12:52:53+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "cff0baf05fe9156367d580367cfe45bfca947223",
+        "tree_hash": "0afdc34b599994125dee884b026921788dd25cba54b0cca6d63d8486ea44644a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-288",
+        "version": "v0.1",
+        "spec_hash": "10b1be32c5949ebc6a767e7a22cc4f4a61f8f33906a26da7ef386e7ac48a3833"
+      },
+      "plan_hash": "2b72800c4efe5a3df3b832dce58edd7b9f717faced516cce87a8e429af404450",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"-p\", \"saobing-core\", \"第一关系优先口径注入与旧并存字面清零\"] exit=0",
+      "artifact": "evidence/0004-V-004.txt",
+      "artifact_hash": "6b400e80b34fe0dc7adc9ace6b4c879d516652638ea6de1000a90c2a5fa1fbc6"
+    },
+    {
+      "at": "2026-12-23T12:53:35+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "cff0baf05fe9156367d580367cfe45bfca947223",
+        "tree_hash": "0afdc34b599994125dee884b026921788dd25cba54b0cca6d63d8486ea44644a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-288",
+        "version": "v0.1",
+        "spec_hash": "10b1be32c5949ebc6a767e7a22cc4f4a61f8f33906a26da7ef386e7ac48a3833"
+      },
+      "plan_hash": "2b72800c4efe5a3df3b832dce58edd7b9f717faced516cce87a8e429af404450",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"-p\", \"saobing-core\"] exit=0",
+      "artifact": "evidence/0005-V-001.txt",
+      "artifact_hash": "0ad5b6102fca3ad2639aa7714552c9e473d8cd62bcfe8c80b5c8881a4ddcabad"
+    },
+    {
+      "at": "2026-12-23T12:53:35+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "cff0baf05fe9156367d580367cfe45bfca947223",
+        "tree_hash": "0afdc34b599994125dee884b026921788dd25cba54b0cca6d63d8486ea44644a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-288",
+        "version": "v0.1",
+        "spec_hash": "10b1be32c5949ebc6a767e7a22cc4f4a61f8f33906a26da7ef386e7ac48a3833"
+      },
+      "plan_hash": "2b72800c4efe5a3df3b832dce58edd7b9f717faced516cce87a8e429af404450",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"-p\", \"saobing-core\", \"亲属边证据规则注入全部建边复核口\"] exit=0",
+      "artifact": "evidence/0006-V-002.txt",
+      "artifact_hash": "0c30c1824fe63c93322e405a760211fafa20e6090337afc8a45d7a3b6c374407"
+    },
+    {
+      "at": "2026-12-23T12:53:35+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "cff0baf05fe9156367d580367cfe45bfca947223",
+        "tree_hash": "0afdc34b599994125dee884b026921788dd25cba54b0cca6d63d8486ea44644a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-288",
+        "version": "v0.1",
+        "spec_hash": "10b1be32c5949ebc6a767e7a22cc4f4a61f8f33906a26da7ef386e7ac48a3833"
+      },
+      "plan_hash": "2b72800c4efe5a3df3b832dce58edd7b9f717faced516cce87a8e429af404450",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"fmt\", \"-p\", \"saobing-core\", \"--check\"] exit=0",
+      "artifact": "evidence/0007-V-003.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-23T12:53:35+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "cff0baf05fe9156367d580367cfe45bfca947223",
+        "tree_hash": "0afdc34b599994125dee884b026921788dd25cba54b0cca6d63d8486ea44644a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-288",
+        "version": "v0.1",
+        "spec_hash": "10b1be32c5949ebc6a767e7a22cc4f4a61f8f33906a26da7ef386e7ac48a3833"
+      },
+      "plan_hash": "2b72800c4efe5a3df3b832dce58edd7b9f717faced516cce87a8e429af404450",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"-p\", \"saobing-core\", \"第一关系优先口径注入与旧并存字面清零\"] exit=0",
+      "artifact": "evidence/0008-V-004.txt",
+      "artifact_hash": "6b400e80b34fe0dc7adc9ace6b4c879d516652638ea6de1000a90c2a5fa1fbc6"
+    }
+  ]
+}

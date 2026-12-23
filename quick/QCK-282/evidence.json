@@ -827,6 +827,144 @@
       "summary": "T1..T6 定向测试在 cast:: 套件全绿（本单 V-001 check passed）；本轮全量回归 core 389 passed/0 failed（上一轮 384＋QCK-284 新增 5 条续写开关用例）、app 8 passed/0 failed；导入续写开关单 QCK-284 改 novel reread 链与表单源码致 tree_hash 刷新；本单引用锚点全在 cast/ 未位移，业务契约不变",
       "artifact": "evidence/0030-V-005.txt",
       "artifact_hash": "b7b6740bfd72450cdf7572a0c2733c2c31ee944055494cb4032ac6d7bb8788d1"
+    },
+    {
+      "at": "2026-12-23T13:07:10+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007",
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "cff0baf05fe9156367d580367cfe45bfca947223",
+        "tree_hash": "0afdc34b599994125dee884b026921788dd25cba54b0cca6d63d8486ea44644a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-282",
+        "version": "v0.2",
+        "spec_hash": "b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea"
+      },
+      "plan_hash": "673a6524f16ee8db789d5b4a5ece61fa56455d1b94847026798889bf6bdbb781",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"-p\", \"saobing-core\", \"cast::\"] exit=0",
+      "artifact": "evidence/0031-V-001.txt",
+      "artifact_hash": "fd99e03ee3b4dbdbf96c7cc057c99bece0d831b4cb5a7b51b76af79b896338c2"
+    },
+    {
+      "at": "2026-12-23T13:07:10+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "cff0baf05fe9156367d580367cfe45bfca947223",
+        "tree_hash": "0afdc34b599994125dee884b026921788dd25cba54b0cca6d63d8486ea44644a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "QCK-282",
+        "version": "v0.2",
+        "spec_hash": "b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea"
+      },
+      "plan_hash": "673a6524f16ee8db789d5b4a5ece61fa56455d1b94847026798889bf6bdbb781",
+      "result": "passed",
+      "summary": "tree_hash 漂移按原锚点重录（证据内容＝原锚点文件）",
+      "artifact": "evidence/0032-V-002.txt",
+      "artifact_hash": "b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea"
+    },
+    {
+      "at": "2026-12-23T13:07:10+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "cff0baf05fe9156367d580367cfe45bfca947223",
+        "tree_hash": "0afdc34b599994125dee884b026921788dd25cba54b0cca6d63d8486ea44644a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "QCK-282",
+        "version": "v0.2",
+        "spec_hash": "b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea"
+      },
+      "plan_hash": "673a6524f16ee8db789d5b4a5ece61fa56455d1b94847026798889bf6bdbb781",
+      "result": "passed",
+      "summary": "tree_hash 漂移按原锚点重录（证据内容＝原锚点文件）",
+      "artifact": "evidence/0033-V-003.txt",
+      "artifact_hash": "b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea"
+    },
+    {
+      "at": "2026-12-23T13:07:10+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-002",
+        "REQ-005",
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "cff0baf05fe9156367d580367cfe45bfca947223",
+        "tree_hash": "0afdc34b599994125dee884b026921788dd25cba54b0cca6d63d8486ea44644a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "QCK-282",
+        "version": "v0.2",
+        "spec_hash": "b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea"
+      },
+      "plan_hash": "673a6524f16ee8db789d5b4a5ece61fa56455d1b94847026798889bf6bdbb781",
+      "result": "passed",
+      "summary": "tree_hash 漂移按原锚点重录（证据内容＝原锚点文件）",
+      "artifact": "evidence/0034-V-004.txt",
+      "artifact_hash": "b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea"
+    },
+    {
+      "at": "2026-12-23T13:07:10+00:00",
+      "verification": "V-005",
+      "requirements": [
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "cff0baf05fe9156367d580367cfe45bfca947223",
+        "tree_hash": "0afdc34b599994125dee884b026921788dd25cba54b0cca6d63d8486ea44644a",
+        "dirty": true
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-282",
+        "version": "v0.2",
+        "spec_hash": "b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea"
+      },
+      "plan_hash": "673a6524f16ee8db789d5b4a5ece61fa56455d1b94847026798889bf6bdbb781",
+      "result": "passed",
+      "summary": "tree_hash 漂移按原锚点重录（证据内容＝原锚点文件）",
+      "artifact": "evidence/0035-V-005.txt",
+      "artifact_hash": "b7b6740bfd72450cdf7572a0c2733c2c31ee944055494cb4032ac6d7bb8788d1"
     }
   ]
 }

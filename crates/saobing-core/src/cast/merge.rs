@@ -1113,6 +1113,77 @@ mod relation_gender_tests {
         );
     }
 
+    /// QCK-288 措辞守卫：亲属边证据规则（依据必须明确指向两端具名人物本人、不得仅凭对白里的
+    /// 称谓词建边、未具名亲属不落具名人物、拿不准一律不写）注入全部建边口与复核口的生产提示词，
+    /// 且 REL_PRIMARY_RULES 原有 QCK-279 全称开放字句整体保留；只数生产代码（#\[cfg(test)\] 之前），
+    /// 断言短语直接写字面（非 QCK-279 守卫的禁字面清单，无需拼接）。
+    #[test]
+    fn 亲属边证据规则注入全部建边复核口() {
+        fn prod(src: &str) -> &str {
+            src.split("#[cfg(test)]").next().unwrap_or(src)
+        }
+        // QCK-279 既有关键短语仍在全称开放口径里
+        for lit in [
+            "第一关系优先，必须报、必须留",
+            "第一层＝血亲/明面关系",
+            "玩笑、昵称、打趣式称呼不算明写",
+            "全由你按原文判断",
+        ] {
+            assert!(
+                REL_PRIMARY_RULES.contains(lit),
+                "REL_PRIMARY_RULES 丢了 QCK-279 字句「{lit}」"
+            );
+        }
+        // 新证据规则进统一口径本体
+        for lit in [
+            "未具名",
+            "不得仅凭对白里的称谓词",
+            "拿不准一律不写",
+            "原文明写的多层关系照旧并存保留",
+        ] {
+            assert!(
+                REL_PRIMARY_RULES.contains(lit),
+                "REL_PRIMARY_RULES 缺 QCK-288 新字句「{lit}」"
+            );
+        }
+        // 逐建边口/复核口生产段在位
+        let sites: [(&str, &str); 7] = [
+            ("scan_core.rs", include_str!("scan_core.rs")),
+            ("update.rs", include_str!("update.rs")),
+            ("refine.rs", include_str!("refine.rs")),
+            ("card_relations.rs", include_str!("card_relations.rs")),
+            ("relation_audit.rs", include_str!("relation_audit.rs")),
+            ("prompt_graph.rs", include_str!("prompt_graph.rs")),
+            ("calls.rs", include_str!("calls.rs")),
+        ];
+        for (name, src) in &sites {
+            let body = prod(src);
+            assert!(body.contains("未具名"), "{name} 生产段缺未具名亲属条款");
+            assert!(
+                body.contains("不得仅凭对白里的称谓词"),
+                "{name} 生产段缺不得仅凭对白称谓词建边条款"
+            );
+            assert!(
+                body.contains("拿不准一律"),
+                "{name} 生产段缺拿不准一律兜底条款"
+            );
+        }
+        // calls.rs 闭包与核对两个常量各含未具名条款（链上补边同判据）
+        let calls = prod(include_str!("calls.rs"));
+        assert!(
+            calls.matches("未具名").count() >= 2,
+            "calls.rs 闭包/核对两处未具名亲属判据缺其一"
+        );
+        // 边界：只杀无依据推断，不得引入常识/伦理闸字面
+        let cast_prod = prod(include_str!("../cast.rs"));
+        for lit in ["不可能同时", "违反伦理", "辈分冲突即删"] {
+            assert!(
+                !cast_prod.contains(lit),
+                "REL_PRIMARY_RULES 混入常识/伦理闸字面「{lit}」"
+            );
+        }
+    }
+
     /// QCK-278：并表机械保留关系层——同对不同 rel 的两条边（父女 layer1＋情人 layer2）都在，layer 不丢。
     #[test]
     fn 并表保留关系层layer() {

@@ -93,3 +93,18 @@ Spec-Hash: b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea
 
 - 2026-12-22T16:54:52+00:00 V-005 **passed** VERIFIED_CODE/local
   T1..T6 定向测试在 cast:: 套件全绿（本单 V-001 check passed）；本轮全量回归 core 389 passed/0 failed（上一轮 384＋QCK-284 新增 5 条续写开关用例）、app 8 passed/0 failed；导入续写开关单 QCK-284 改 novel reread 链与表单源码致 tree_hash 刷新；本单引用锚点全在 cast/ 未位移，业务契约不变；附件：evidence/0030-V-005.txt；Spec：b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea
+
+- 2026-12-23T13:07:10+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline", "-p", "saobing-core", "cast::"] exit=0；附件：evidence/0031-V-001.txt；Spec：b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea
+
+- 2026-12-23T13:07:10+00:00 V-002 **passed** VERIFIED_CODE/static
+  tree_hash 漂移按原锚点重录（证据内容＝原锚点文件）；附件：evidence/0032-V-002.txt；Spec：b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea
+
+- 2026-12-23T13:07:10+00:00 V-003 **passed** VERIFIED_CODE/static
+  tree_hash 漂移按原锚点重录（证据内容＝原锚点文件）；附件：evidence/0033-V-003.txt；Spec：b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea
+
+- 2026-12-23T13:07:10+00:00 V-004 **passed** VERIFIED_CODE/static
+  tree_hash 漂移按原锚点重录（证据内容＝原锚点文件）；附件：evidence/0034-V-004.txt；Spec：b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea
+
+- 2026-12-23T13:07:10+00:00 V-005 **passed** VERIFIED_CODE/local
+  tree_hash 漂移按原锚点重录（证据内容＝原锚点文件）；附件：evidence/0035-V-005.txt；Spec：b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea

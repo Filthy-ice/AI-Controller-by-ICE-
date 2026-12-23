@@ -1,0 +1,24 @@
+QCK-285 v0.3 REQ-002/003/007 静态锚点重录（第四片，业务契约未变）：
+
+[REQ-002 改章/追加/清理点名硬块]
+crates/saobing-core/src/novel/n17/novel_revise_chapter.rs:546:        prompt.push_str(&novel_requirements_block(name));
+crates/saobing-core/src/novel/n17/novel_append_chapter.rs:74:    prompt.push_str(&novel_requirements_block(name));
+
+[REQ-003 写前问答/事实/常识核对]
+crates/saobing-core/src/novel/n13.rs:452:        p.push_str(&novel_requirements_block(name));
+crates/saobing-core/src/novel/n13.rs:692:                p.push_str(&novel_requirements_block(name));
+crates/saobing-core/src/novel/n13.rs:1260:    q.push_str(&novel_requirements_block(name));
+crates/saobing-core/src/novel/n15.rs:900:    req_text: &str,
+crates/saobing-core/src/novel/n15.rs:938:pub fn plan_common_sense_prompt(plan_text: &str, state_text: &str, req_text: &str) -> String {
+crates/saobing-core/src/novel/n15.rs:975:pub fn plan_fact_check_prompt(plan_text: &str, state_text: &str, req_text: &str) -> String {
+crates/saobing-core/src/novel/n15.rs:1010:pub fn novel_plan_fact_check(plan_text: &str, state_text: &str, req_text: &str) -> (bool, String) 
+
+[REQ-007 机械趟负向：n19 重新分段无引用]
+0
+0
+[REQ-007 机械趟负向：n14 查重定点重写段无引用]
+5
+
+[守卫用例]
+1813:    fn book_requirements_not_injected_into_mech_ops() {
+1905:    fn book_requirements_not_injected_into_dedup_rewrite() {

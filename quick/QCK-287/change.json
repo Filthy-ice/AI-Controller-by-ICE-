@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "id": "QCK-287",
+  "title": "侧栏资源读数全局实时刷新",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-23T12:47:47+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-23T12:49:15+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-23T12:49:15+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-23T12:49:42+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "f383ee2b32a247f0eb0e92e031d0a6986fae41a87f6035be2e24160ea8ce554e",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "用户确认：两边任务如果不影响的话，你就派两个智能体；此前已确认内存改法方案（侧栏读数只在模型服务页刷新，改法＝后端轻量 side_stats op＋不进 timers 数组的全局 3s 定时器；内存/CPU 算法公式不改）",
+        "at": "2026-12-23T12:49:42+00:00",
+        "snapshot": "approvals/v0.1-f383ee2b32a247f0eb0e92e031d0a6986fae41a87f6035be2e24160ea8ce554e.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-23T12:50:22+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-287",
+        "version": "v0.1",
+        "spec_hash": "f383ee2b32a247f0eb0e92e031d0a6986fae41a87f6035be2e24160ea8ce554e"
+      }
+    },
+    {
+      "at": "2026-12-23T12:50:34+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-287",
+        "version": "v0.1",
+        "spec_hash": "f383ee2b32a247f0eb0e92e031d0a6986fae41a87f6035be2e24160ea8ce554e"
+      }
+    },
+    {
+      "at": "2026-12-23T12:50:37+00:00",
+      "action": "seal-plan",
+      "detail": "40d5c72ffc8c7a290e20e787216cf51a52ad974af32d43eb40fbe719297ed5b8"
+    },
+    {
+      "at": "2026-12-23T12:50:37+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-23T12:52:23+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-23T12:52:23+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-23T12:52:25+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-23T12:52:32+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T12:52:32+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T12:52:32+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T12:52:32+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T12:52:40+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "f383ee2b32a247f0eb0e92e031d0a6986fae41a87f6035be2e24160ea8ce554e",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "用户确认：两边任务如果不影响的话，你就派两个智能体；此前已确认内存改法方案（侧栏读数只在模型服务页刷新，改法＝后端轻量 side_stats op＋不进 timers 数组的全局 3s 定时器；内存/CPU 算法公式不改）",
+    "at": "2026-12-23T12:49:42+00:00",
+    "snapshot": "approvals/v0.1-f383ee2b32a247f0eb0e92e031d0a6986fae41a87f6035be2e24160ea8ce554e.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "40d5c72ffc8c7a290e20e787216cf51a52ad974af32d43eb40fbe719297ed5b8",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

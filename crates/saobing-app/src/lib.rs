@@ -39,6 +39,7 @@ use std::sync::{Mutex, OnceLock};
 pub fn dispatch(name: &str, p: Value) -> Value {
     match name {
         "snapshot" => snapshot(),
+        "side_stats" => side_stats(),
         "pref_set" => pref_set(&p),
         "file_pick" => file_pick(&p),
         "ctx_default_set" => ctx_default_set(&p),
@@ -749,6 +750,42 @@ fn ram_used_mib() -> Option<u64> {
     }
 }
 
+/// 侧栏 CPU 读数构造（QCK-287）：snapshot 的 "cpu" 与 side_stats 共用同一份，防形状漂移。
+fn cpu_block() -> Value {
+    let (percent, cores, threads, model) = cpu_stats();
+    json!({"percent": percent, "cores": cores, "threads": threads, "model": model})
+}
+
+/// 侧栏显存/内存读数构造（QCK-287）：snapshot 的 "gpu" 与 side_stats 共用同一份。
+/// 算法口径不变：总量取 probe.ram_total_mib，已用取 ram_used_mib()（(MemTotal−MemAvailable)/1024）。
+fn gpu_block(probe: &gpu::Probe) -> Value {
+    let gpus: Vec<Value> = probe
+        .gpus
+        .iter()
+        .map(|g| {
+            json!({
+                "index": g.index, "name": g.name,
+                "total_mib": g.total_mib, "used_mib": g.used_mib,
+                "free_mib": g.free_mib(), "backend": g.backend.label(),
+            })
+        })
+        .collect();
+    json!({
+        "gpus": gpus, "note": probe.note.clone(),
+        "ram_total_mib": probe.ram_total_mib, "ram_used_mib": ram_used_mib().unwrap_or(0),
+    })
+}
+
+/// 侧栏资源读数的轻量轮询 op（QCK-287）：只算 cpu 与 gpu/内存两块，不做 scan/store/services 等重活。
+/// 字段形状与 snapshot 里对应部分逐字段一致（共用 cpu_block/gpu_block），算法与口径一律不改。
+fn side_stats() -> Value {
+    json!({
+        "ok": true,
+        "cpu": cpu_block(),
+        "gpu": gpu_block(&gpu::probe_quick()),
+    })
+}
+
 fn snapshot() -> Value {
     let p = Paths::detect();
     let probe = gpu::probe_quick();
@@ -766,7 +803,6 @@ fn snapshot() -> Value {
             .collect();
     let text_count = items.iter().filter(|it| !it.group.contains("扩散")).count();
     let free_mib = probe.primary().map(|g| g.free_mib()).unwrap_or(0);
-    let (cpu_pct, cpu_cores, cpu_threads, cpu_model) = cpu_stats();
     let saved_engines = prefs
         .rest
         .get("model_engine")
@@ -961,20 +997,9 @@ fn snapshot() -> Value {
         m["reach_msg"] = json!(msg);
     }
     let home = &p.home;
-    let gpus: Vec<Value> = probe
-        .gpus
-        .iter()
-        .map(|g| {
-            json!({
-                "index": g.index, "name": g.name,
-                "total_mib": g.total_mib, "used_mib": g.used_mib,
-                "free_mib": g.free_mib(), "backend": g.backend.label(),
-            })
-        })
-        .collect();
     json!({
-        "gpu": {"gpus": gpus, "note": probe.note, "ram_total_mib": probe.ram_total_mib, "ram_used_mib": ram_used_mib().unwrap_or(0)},
-        "cpu": {"percent": cpu_pct, "cores": cpu_cores, "threads": cpu_threads, "model": cpu_model},
+        "gpu": gpu_block(&probe),
+        "cpu": cpu_block(),
         "engines": {
             "llama_bin": srv::llama_bin_at(home).display().to_string(),
             "llama_bin_qwen4": srv::llama_bin_qwen4_at(home).display().to_string(),
@@ -1615,6 +1640,7 @@ mod tests {
     fn 每个页面的首个读取命令都能跑通不崩() {
         for (name, p) in [
             ("snapshot", json!({})),
+            ("side_stats", json!({})),
             ("novel_view", json!({})),
             ("style_view", json!({})),
             ("logs_sources", json!({})),
@@ -1632,6 +1658,35 @@ mod tests {
             "模型表要在"
         );
         assert!(snap.get("gpu").is_some());
+        // QCK-287：侧栏轻量 op 必须自成一体，且 cpu/gpu 两块字段与 snapshot 逐项对齐（共用构造，禁形状漂移）
+        let side = dispatch("side_stats", json!({}));
+        assert_eq!(side["ok"], json!(true), "side_stats 要返回 ok=true");
+        assert!(
+            side["gpu"]["gpus"].as_array().is_some(),
+            "side_stats 的显存数组要在"
+        );
+        assert!(
+            side["cpu"]["percent"].as_f64().is_some(),
+            "side_stats 的 CPU 百分比要在"
+        );
+        assert!(
+            side.get("models").is_none() && side.get("services").is_none(),
+            "side_stats 不该带 snapshot 的重活字段"
+        );
+        for k in ["gpus", "note", "ram_total_mib", "ram_used_mib"] {
+            assert_eq!(
+                snap["gpu"].get(k).is_some(),
+                side["gpu"].get(k).is_some(),
+                "side_stats.gpu.{k} 与 snapshot 形状不一致"
+            );
+        }
+        for k in ["percent", "cores", "threads", "model"] {
+            assert_eq!(
+                snap["cpu"].get(k).is_some(),
+                side["cpu"].get(k).is_some(),
+                "side_stats.cpu.{k} 与 snapshot 形状不一致"
+            );
+        }
         let wiz = dispatch("wizard_view", json!({}));
         assert!(
             wiz.get("components")

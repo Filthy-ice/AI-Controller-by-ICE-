@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "id": "QCK-288",
+  "title": "亲属关系边须有明确指向两端本人的依据",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-23T12:48:42+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-23T12:49:46+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-23T12:49:46+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-23T12:50:05+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "10b1be32c5949ebc6a767e7a22cc4f4a61f8f33906a26da7ef386e7ac48a3833",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "用户确认：两边任务如果不影响的话，你就派两个智能体；此前已确认亲属边证据规则方案",
+        "at": "2026-12-23T12:50:05+00:00",
+        "snapshot": "approvals/v0.1-10b1be32c5949ebc6a767e7a22cc4f4a61f8f33906a26da7ef386e7ac48a3833.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-23T12:50:30+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-288",
+        "version": "v0.1",
+        "spec_hash": "10b1be32c5949ebc6a767e7a22cc4f4a61f8f33906a26da7ef386e7ac48a3833"
+      }
+    },
+    {
+      "at": "2026-12-23T12:50:33+00:00",
+      "action": "seal-plan",
+      "detail": "2b72800c4efe5a3df3b832dce58edd7b9f717faced516cce87a8e429af404450"
+    },
+    {
+      "at": "2026-12-23T12:50:33+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-23T12:52:48+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-23T12:52:48+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-23T12:52:48+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-23T12:52:48+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-23T12:52:48+00:00",
+      "action": "task-done",
+      "detail": "T-005"
+    },
+    {
+      "at": "2026-12-23T12:52:49+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T12:52:52+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T12:52:52+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T12:52:53+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T12:52:56+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-23T12:53:30+00:00",
+      "action": "replan",
+      "detail": "并行执行器改动使工作树 tree_hash 变化，V-001..004 证据过期；按 QCK-284 先例原锚点重录证据（业务契约不变）"
+    },
+    {
+      "at": "2026-12-23T12:53:33+00:00",
+      "action": "seal-plan",
+      "detail": "2b72800c4efe5a3df3b832dce58edd7b9f717faced516cce87a8e429af404450"
+    },
+    {
+      "at": "2026-12-23T12:53:34+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-23T12:53:35+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T12:53:35+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T12:53:35+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T12:53:35+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T12:53:39+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "10b1be32c5949ebc6a767e7a22cc4f4a61f8f33906a26da7ef386e7ac48a3833",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "用户确认：两边任务如果不影响的话，你就派两个智能体；此前已确认亲属边证据规则方案",
+    "at": "2026-12-23T12:50:05+00:00",
+    "snapshot": "approvals/v0.1-10b1be32c5949ebc6a767e7a22cc4f4a61f8f33906a26da7ef386e7ac48a3833.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "2b72800c4efe5a3df3b832dce58edd7b9f717faced516cce87a8e429af404450",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

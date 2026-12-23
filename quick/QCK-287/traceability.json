@@ -1,0 +1,102 @@
+{
+  "baseline": {
+    "change": "QCK-287",
+    "version": "v0.1",
+    "spec_hash": "f383ee2b32a247f0eb0e92e031d0a6986fae41a87f6035be2e24160ea8ce554e"
+  },
+  "design": [
+    {
+      "requirement": "REQ-001",
+      "section": "## REQ-001 实现与验证"
+    },
+    {
+      "requirement": "REQ-002",
+      "section": "## REQ-002 实现与验证"
+    },
+    {
+      "requirement": "REQ-003",
+      "section": "## REQ-003 实现与验证"
+    },
+    {
+      "requirement": "REQ-004",
+      "section": "## REQ-004 实现与验证"
+    },
+    {
+      "requirement": "REQ-005",
+      "section": "## REQ-005 实现与验证"
+    },
+    {
+      "requirement": "REQ-006",
+      "section": "## REQ-006 实现与验证"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "bash",
+        "-c",
+        "{ cargo test --offline -p saobing-app 2>&1 | tail -n 25; exit ${PIPESTATUS[0]}; }"
+      ]
+    },
+    {
+      "id": "V-002",
+      "requirements": [
+        "REQ-003",
+        "REQ-004",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "bash",
+        "-c",
+        "node --check crates/saobing-app/app/app.js && echo NODE_CHECK_OK"
+      ]
+    },
+    {
+      "id": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "bash",
+        "-c",
+        "grep -qF 'side_stats' crates/saobing-app/src/lib.rs && grep -qF 'fn side_stats()' crates/saobing-app/src/lib.rs && grep -qF \"call('side_stats'\" crates/saobing-app/app/app.js && grep -qF 'setInterval(refreshSideStats, 3000)' crates/saobing-app/app/app.js && ! (grep -n 'timers.push' crates/saobing-app/app/app.js | grep -q 'refreshSideStats') && ! (grep -n 'refreshSideStats' crates/saobing-app/app/app.js | grep -q 'timers') && echo STATIC_ASSERT_OK"
+      ]
+    },
+    {
+      "id": "V-004",
+      "requirements": [
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "bash",
+        "-c",
+        "cargo fmt -p saobing-app -- --check && echo FMT_OK"
+      ]
+    }
+  ]
+}

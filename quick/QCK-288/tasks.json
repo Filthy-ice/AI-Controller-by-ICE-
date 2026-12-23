@@ -1,0 +1,74 @@
+{
+  "baseline": {
+    "change": "QCK-288",
+    "version": "v0.1",
+    "spec_hash": "10b1be32c5949ebc6a767e7a22cc4f4a61f8f33906a26da7ef386e7ac48a3833"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "cast.rs REL_PRIMARY_RULES 末尾追加亲属边证据规则（原字句全保留）",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "建边提示词入口同步：scan_core 7.1／update 规则7／refine 规则段／card_relations 补边规则与 REL_FILL_Q 规则6",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/scan_core.rs",
+        "crates/saobing-core/src/cast/update.rs",
+        "crates/saobing-core/src/cast/refine.rs",
+        "crates/saobing-core/src/cast/card_relations.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "补全与复核入口同步：REL_CLOSURE_Q／REL_VERIFY_Q／relation_audit 判据／prompt_graph RECONCILE_Q；全仓副本复查不漏口",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/calls.rs",
+        "crates/saobing-core/src/cast/relation_audit.rs",
+        "crates/saobing-core/src/cast/prompt_graph.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "merge.rs 新增静态守卫测试：逐入口生产段关键短语在位＋QCK-279 旧短语保留",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/merge.rs"
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "回归：cargo test -p saobing-core 全绿、cargo fmt -p saobing-core --check、不动运行时逻辑与 merge 守卫",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/merge.rs"
+      ]
+    }
+  ]
+}

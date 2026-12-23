@@ -807,6 +807,15 @@ function paintSidebar(d) {
   } else if ($('top-cpu')) $('top-cpu').textContent = '—';
 }
 
+// QCK-287：侧栏资源读数的全局刷新链。走轻量 op side_stats（只算 cpu/gpu，不做 snapshot 重活）。
+// 单次失败（后端 fail、结构缺失、调用异常）只跳过本轮绘制，不炸界面、不停定时器。
+async function refreshSideStats() {
+  try {
+    const d = await call('side_stats', {});
+    if (d && d.ok && d.gpu && d.cpu) paintSidebar(d);
+  } catch (e) { /* 忽略本轮，下一轮再试 */ }
+}
+
 function showSub(key, val) {
   const bar = document.querySelector(`.subtabs[data-subs="${key}"]`);
   if (!bar) return;
@@ -5344,6 +5353,10 @@ initSettings();
 initButtonDrag();
 setInterval(checkNovelJob, 1000);
 setInterval(checkStyleJob, 1000);
+// QCK-287：侧栏内存/显存/CPU 读数全局实时刷新。这里刻意不 push 进页签级 timers（showPage 切页会 clearInterval 清空），
+// 否则离开「模型服务」页就读数冻结在旧值。收起态环形与展开态进度条同走 paintSidebar，一起生效。
+refreshSideStats();
+setInterval(refreshSideStats, 3000);
 setTimeout(ensureTableResize, 60);
 applyIconButtons();
 renderNav();
