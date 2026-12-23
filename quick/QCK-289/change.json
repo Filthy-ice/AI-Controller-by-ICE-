@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "id": "QCK-289",
+  "title": "第二层关系种类互斥与常识相容判断归模型（回退QCK-288字句）",
+  "version": "v0.2",
+  "status": "VERIFIED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-23T13:58:44+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-23T13:59:43+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-23T13:59:43+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-23T13:59:50+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "ee4d31041e2e0baac30b5123657d2bea739400910da776bef6c464f8fc17531b",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "用户原话（脱敏简报）：把上一版的改动回退；第2层不应该出现第一层的这种关系；按照正常人的思路，常理互斥的多层关系不并存；这个判断应该交给模型而不是机械判断",
+        "at": "2026-12-23T13:59:50+00:00",
+        "snapshot": "approvals/v0.1-ee4d31041e2e0baac30b5123657d2bea739400910da776bef6c464f8fc17531b.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-23T13:59:54+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-289",
+        "version": "v0.1",
+        "spec_hash": "ee4d31041e2e0baac30b5123657d2bea739400910da776bef6c464f8fc17531b"
+      }
+    },
+    {
+      "at": "2026-12-23T13:59:57+00:00",
+      "action": "seal-plan",
+      "detail": "e62e8e73cf6172d95015c644860b4585892bbd671e9070194d1274ea5d14f80c"
+    },
+    {
+      "at": "2026-12-23T13:59:57+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-23T14:05:58+00:00",
+      "action": "revise",
+      "detail": "用户最新口径：第二层及其它层关系成立不要求原文逐字明写，按原文能理解坐实即可（玩笑昵称仍不算成立）；第一层已有血亲/明面关系时第二层出现第一层种类关系边判删；常理互斥并存保护条件由原文明写同步改为按原文能坐实"
+    },
+    {
+      "at": "2026-12-23T14:07:35+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "bdc0942f35ace058066e464343a9588b1ea1662a13b13705139bd028de43295b",
+        "version": "v0.2",
+        "by": "user",
+        "reference": "用户原话（脱敏简报，v0.2）：也不用是原文明写。模型能理解的也行；但是很明显的这种第一层的关系、明面上的关系，他放到了第2层。第一层已经有明面的关系了。这种是不可行的。那第2层就要去掉",
+        "at": "2026-12-23T14:07:35+00:00",
+        "snapshot": "approvals/v0.2-bdc0942f35ace058066e464343a9588b1ea1662a13b13705139bd028de43295b.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-23T14:07:35+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-289",
+        "version": "v0.2",
+        "spec_hash": "bdc0942f35ace058066e464343a9588b1ea1662a13b13705139bd028de43295b"
+      }
+    },
+    {
+      "at": "2026-12-23T14:07:38+00:00",
+      "action": "seal-plan",
+      "detail": "6df260acac918375602e44b451cc119716a1264c1c94358a76fe0ad9d7655460"
+    },
+    {
+      "at": "2026-12-23T14:07:38+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-23T14:10:35+00:00",
+      "action": "replan",
+      "detail": "design.md 正文同步 v0.2 落点与守卫断言清单，计划重封"
+    },
+    {
+      "at": "2026-12-23T14:10:35+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-289",
+        "version": "v0.2",
+        "spec_hash": "bdc0942f35ace058066e464343a9588b1ea1662a13b13705139bd028de43295b"
+      }
+    },
+    {
+      "at": "2026-12-23T14:10:39+00:00",
+      "action": "seal-plan",
+      "detail": "e5ddc2a20b94b51dbdd07ca9de3af6c8902805e8e883d1504b0e817b3d86dc13"
+    },
+    {
+      "at": "2026-12-23T14:10:39+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-23T14:17:41+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-23T14:17:41+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-23T14:17:41+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-23T14:17:41+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-23T14:17:41+00:00",
+      "action": "task-done",
+      "detail": "T-005"
+    },
+    {
+      "at": "2026-12-23T14:17:43+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "failed"
+      }
+    },
+    {
+      "at": "2026-12-23T14:18:08+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-23T14:18:08+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-23T14:18:08+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-23T14:18:08+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-23T14:18:08+00:00",
+      "action": "task-done",
+      "detail": "T-005"
+    },
+    {
+      "at": "2026-12-23T14:18:10+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T14:18:11+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T14:18:11+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T14:18:11+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T14:18:11+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T14:18:15+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "bdc0942f35ace058066e464343a9588b1ea1662a13b13705139bd028de43295b",
+    "version": "v0.2",
+    "by": "user",
+    "reference": "用户原话（脱敏简报，v0.2）：也不用是原文明写。模型能理解的也行；但是很明显的这种第一层的关系、明面上的关系，他放到了第2层。第一层已经有明面的关系了。这种是不可行的。那第2层就要去掉",
+    "at": "2026-12-23T14:07:35+00:00",
+    "snapshot": "approvals/v0.2-bdc0942f35ace058066e464343a9588b1ea1662a13b13705139bd028de43295b.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "e5ddc2a20b94b51dbdd07ca9de3af6c8902805e8e883d1504b0e817b3d86dc13",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

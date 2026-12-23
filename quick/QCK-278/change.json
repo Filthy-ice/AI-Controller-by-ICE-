@@ -882,6 +882,97 @@
       "at": "2026-12-23T13:06:34+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-23T14:20:16+00:00",
+      "action": "replan",
+      "detail": "tree_hash 漂移，按原锚点重录证据（QCK-289 v0.2 收尾批量刷新，不改 Spec/Design）"
+    },
+    {
+      "at": "2026-12-23T14:20:20+00:00",
+      "action": "seal-plan",
+      "detail": "c09da1c243a7e76b67376efc9fe6a05b8160d818dd0d36e31a83262cb4ba5dbc"
+    },
+    {
+      "at": "2026-12-23T14:20:20+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-23T14:20:20+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "failed"
+      }
+    },
+    {
+      "at": "2026-12-23T14:24:58+00:00",
+      "action": "replan",
+      "detail": "QCK-289 v0.2 将 REL_PRIMARY_RULES 中「玩笑、昵称、打趣式称呼不算明写」按批准口径改写为「玩笑、昵称、打趣式称呼不算关系成立」（成立判据由原文明写放宽为按原文能理解坐实），tree_hash 漂移致 V-001 字面锚点过期；行为契约不变（并存保留/第一关系为准/layer 标层级/不限于配偶·情人/不同种类互斥均保留），V-001 检查锚点重定到当前字面；同批重录 V-002..V-006。不改 Spec/Design"
+    },
+    {
+      "at": "2026-12-23T14:25:02+00:00",
+      "action": "seal-plan",
+      "detail": "de389a6bc8a7155d9d14637f367a1f9812d1759a68799ada11483822c9796884"
+    },
+    {
+      "at": "2026-12-23T14:25:02+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-23T14:25:05+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T14:25:06+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T14:25:06+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T14:25:06+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T14:25:06+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T14:25:09+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-006",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T14:25:13+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {
@@ -897,7 +988,7 @@
       "controller": "main"
     }
   },
-  "plan_hash": "c09da1c243a7e76b67376efc9fe6a05b8160d818dd0d36e31a83262cb4ba5dbc",
+  "plan_hash": "de389a6bc8a7155d9d14637f367a1f9812d1759a68799ada11483822c9796884",
   "risk_assessment": {
     "message": false,
     "rpc": false,

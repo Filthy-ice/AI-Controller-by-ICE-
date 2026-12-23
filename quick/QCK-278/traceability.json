@@ -43,7 +43,7 @@
       "command": [
         "bash",
         "-c",
-        "for s in '与第一层并存保留' '写章与判断以第一关系为准' '玩笑、昵称、打趣式称呼不算明写' '用 layer 标层级' '不限于配偶/情人'; do rg -q -- \"$s\" crates/saobing-core/src/cast.rs || { echo \"MISS:$s\"; exit 1; }; done; for f in scan_core refine relation_audit card_relations update prompt_graph; do c=$(rg -c REL_PRIMARY_RULES crates/saobing-core/src/cast/$f.rs); [ \"$c\" = 1 ] || { echo \"COUNT_BAD:$f=$c\"; exit 1; }; done; rg -q '作为第二层可补可留' crates/saobing-core/src/cast/calls.rs || { echo MISS_CALLS; exit 1; }; rg '不另留配偶/情人边|只保留血亲这条第一关系|不得用现实常识、伦理或亲属逻辑去否定原文明写的关系层' crates/saobing-core/src crates/saobing-app/src >/dev/null && { echo OLD_LITERAL_LEFT; exit 1; }; echo QCK278_V001_OK"
+        "for s in '与第一层并存保留' '写章与判断以第一关系为准' '玩笑、昵称、打趣式称呼不算关系成立' '用 layer 标层级' '不限于配偶/情人'; do rg -q -- \"$s\" crates/saobing-core/src/cast.rs || { echo \"MISS:$s\"; exit 1; }; done; for f in scan_core refine relation_audit card_relations update prompt_graph; do c=$(rg -c REL_PRIMARY_RULES crates/saobing-core/src/cast/$f.rs); [ \"$c\" = 1 ] || { echo \"COUNT_BAD:$f=$c\"; exit 1; }; done; rg -q '作为第二层可补可留' crates/saobing-core/src/cast/calls.rs || { echo MISS_CALLS; exit 1; }; rg '不另留配偶/情人边|只保留血亲这条第一关系|不得用现实常识、伦理或亲属逻辑去否定原文明写的关系层' crates/saobing-core/src crates/saobing-app/src >/dev/null && { echo OLD_LITERAL_LEFT; exit 1; }; echo QCK278_V001_OK"
       ]
     },
     {

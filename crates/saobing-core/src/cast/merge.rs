@@ -1024,14 +1024,15 @@ mod relation_gender_tests {
         assert!(REL_PRIMARY_RULES.contains("第一关系优先，必须报、必须留"));
         assert!(REL_PRIMARY_RULES.contains("第一层＝血亲/明面关系"));
         assert!(
-            REL_PRIMARY_RULES
-                .contains("别的关系（情人等，凡原文明写的其它关系都算，不限于配偶/情人）"),
+            REL_PRIMARY_RULES.contains(
+                "别的关系（情人等，凡你按原文能理解坐实的其它关系都算，不限于配偶/情人）"
+            ),
             "缺第二层全称开放条款"
         );
         assert!(REL_PRIMARY_RULES.contains("这一对若没有血亲/明面关系"));
         assert!(REL_PRIMARY_RULES.contains("就作为第一层"));
         assert!(REL_PRIMARY_RULES.contains("绝不因为没有亲缘第一层就不报、不显示或丢掉"));
-        assert!(REL_PRIMARY_RULES.contains("玩笑、昵称、打趣式称呼不算明写"));
+        assert!(REL_PRIMARY_RULES.contains("玩笑、昵称、打趣式称呼不算关系成立"));
         assert!(REL_PRIMARY_RULES.contains("全由你按原文判断"));
         assert!(REL_PRIMARY_RULES.contains("用 layer 标层级"));
         assert!(!REL_PRIMARY_RULES.contains(&old_drop), "残留血亲摘边旧字面");
@@ -1113,20 +1114,21 @@ mod relation_gender_tests {
         );
     }
 
-    /// QCK-288 措辞守卫：亲属边证据规则（依据必须明确指向两端具名人物本人、不得仅凭对白里的
-    /// 称谓词建边、未具名亲属不落具名人物、拿不准一律不写）注入全部建边口与复核口的生产提示词，
-    /// 且 REL_PRIMARY_RULES 原有 QCK-279 全称开放字句整体保留；只数生产代码（#\[cfg(test)\] 之前），
-    /// 断言短语直接写字面（非 QCK-279 守卫的禁字面清单，无需拼接）。
+    /// QCK-289 措辞守卫：第二层「种类互斥＋常识相容判断归模型」新规则注入统一口径本体
+    /// （六个 runtime 注入口随注入链自动带上，各文件 REL_PRIMARY_RULES 字面仍恰好一次）
+    /// 与 calls.rs REL_CLOSURE_Q/REL_VERIFY_Q 两处内联同步；QCK-279 全称开放字句整体保留；
+    /// QCK-288 证据规则字句已回退清零；具体关系组合禁字面只在新规则切片内核验，
+    /// 不触碰 279 既有「不限于配偶/情人」措辞。只数生产代码（#\[cfg(test)\] 之前）。
     #[test]
-    fn 亲属边证据规则注入全部建边复核口() {
+    fn 第二层种类互斥口径注入全部关系口() {
         fn prod(src: &str) -> &str {
             src.split("#[cfg(test)]").next().unwrap_or(src)
         }
-        // QCK-279 既有关键短语仍在全称开放口径里
+        // QCK-279 既有关键短语仍在全称开放口径里（v0.2 起第二层成立判据为「能坐实」口径）
         for lit in [
             "第一关系优先，必须报、必须留",
             "第一层＝血亲/明面关系",
-            "玩笑、昵称、打趣式称呼不算明写",
+            "玩笑、昵称、打趣式称呼不算关系成立",
             "全由你按原文判断",
         ] {
             assert!(
@@ -1134,53 +1136,96 @@ mod relation_gender_tests {
                 "REL_PRIMARY_RULES 丢了 QCK-279 字句「{lit}」"
             );
         }
-        // 新证据规则进统一口径本体
+        // QCK-289 新规则进统一口径本体（v0.2：放宽成立口径＋第二层第一层种类边判删）
         for lit in [
-            "未具名",
-            "不得仅凭对白里的称谓词",
-            "拿不准一律不写",
-            "原文明写的多层关系照旧并存保留",
+            "不同种类",
+            "换方向",
+            "正常人的常识",
+            "常理上不能并存",
+            "按原文能坐实的多层关系照旧并存保留",
+            "判删",
+            "按原文能坐实",
+            "不必原文逐字写明",
         ] {
             assert!(
                 REL_PRIMARY_RULES.contains(lit),
-                "REL_PRIMARY_RULES 缺 QCK-288 新字句「{lit}」"
+                "REL_PRIMARY_RULES 缺 QCK-289 新字句「{lit}」"
             );
         }
-        // 逐建边口/复核口生产段在位
-        let sites: [(&str, &str); 7] = [
+        // 新规则句本体不含具体关系组合字面与旧「明写」判据（只查从起始句到常量末尾的切片）
+        let idx = REL_PRIMARY_RULES
+            .find("同一对人物已有第一层血亲/明面关系时")
+            .expect("REL_PRIMARY_RULES 缺 QCK-289 新规则起始句");
+        let new_rule = &REL_PRIMARY_RULES[idx..];
+        for lit in ["夫妻", "父女", "姐弟", "兄妹", "原文明写"] {
+            assert!(!new_rule.contains(lit), "新规则句写入了禁字面「{lit}」");
+        }
+        // 六个关系提示词入口仍各注入统一口径恰好一次（新规则随注入链自动带上）
+        let six: [(&str, &str); 6] = [
             ("scan_core.rs", include_str!("scan_core.rs")),
             ("update.rs", include_str!("update.rs")),
             ("refine.rs", include_str!("refine.rs")),
             ("card_relations.rs", include_str!("card_relations.rs")),
             ("relation_audit.rs", include_str!("relation_audit.rs")),
             ("prompt_graph.rs", include_str!("prompt_graph.rs")),
-            ("calls.rs", include_str!("calls.rs")),
         ];
-        for (name, src) in &sites {
+        for (name, src) in &six {
+            assert_eq!(
+                src.matches("REL_PRIMARY_RULES").count(),
+                1,
+                "{name} 的 REL_PRIMARY_RULES 注入应恰好一次"
+            );
+            // v0.2：各口内联 layer 口径句同步「能坐实」判据（含 card_relations CARD_REL_Q）
             let body = prod(src);
-            assert!(body.contains("未具名"), "{name} 生产段缺未具名亲属条款");
             assert!(
-                body.contains("不得仅凭对白里的称谓词"),
-                "{name} 生产段缺不得仅凭对白称谓词建边条款"
+                body.contains("按原文能坐实才建"),
+                "{name} layer 口径句未同步能坐实判据"
             );
             assert!(
-                body.contains("拿不准一律"),
-                "{name} 生产段缺拿不准一律兜底条款"
+                body.contains("不算关系成立、不建第二层"),
+                "{name} layer 口径句残留旧不算明写判据"
             );
         }
-        // calls.rs 闭包与核对两个常量各含未具名条款（链上补边同判据）
+        // calls.rs 闭包/核对两常量内联同步：闭包含种类互斥句，两常量各含常理判断句
         let calls = prod(include_str!("calls.rs"));
         assert!(
-            calls.matches("未具名").count() >= 2,
-            "calls.rs 闭包/核对两处未具名亲属判据缺其一"
+            calls.contains("不同种类"),
+            "calls.rs 闭包缺第二层种类互斥口径"
         );
-        // 边界：只杀无依据推断，不得引入常识/伦理闸字面
-        let cast_prod = prod(include_str!("../cast.rs"));
-        for lit in ["不可能同时", "违反伦理", "辈分冲突即删"] {
-            assert!(
-                !cast_prod.contains(lit),
-                "REL_PRIMARY_RULES 混入常识/伦理闸字面「{lit}」"
-            );
+        assert!(
+            calls.matches("常理").count() >= 2,
+            "calls.rs 闭包/核对两处常理判断口径缺其一"
+        );
+        for lit in ["判删", "按原文能坐实", "换方向"] {
+            assert!(calls.contains(lit), "calls.rs 缺 v0.2 同步字面「{lit}」");
+        }
+        // QCK-288 证据规则字句在全部生产段回退清零
+        let mut sites: Vec<(&str, &str)> = six.to_vec();
+        sites.push(("calls.rs", include_str!("calls.rs")));
+        sites.push(("cast.rs", include_str!("../cast.rs")));
+        for (name, src) in &sites {
+            let body = prod(src);
+            for lit in ["未具名", "不得仅凭对白里的称谓词"] {
+                assert!(
+                    !body.contains(lit),
+                    "{name} 生产段残留 QCK-288 字面「{lit}」"
+                );
+            }
+            // v0.2 旧「明写」成立判据字面在各关系口生产段清零（无关语义明写不在清单内）
+            for lit in [
+                "原文明写才建",
+                "不算明写",
+                "凡原文明写",
+                "是否明写",
+                "原文没有明写",
+                "并未明写",
+                "明确写出这两个人的关系",
+            ] {
+                assert!(
+                    !body.contains(lit),
+                    "{name} 生产段残留旧成立判据字面「{lit}」"
+                );
+            }
         }
     }
 

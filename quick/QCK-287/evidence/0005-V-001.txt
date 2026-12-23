@@ -1,0 +1,26 @@
+
+running 8 tests
+test cast_ui::cast_ui_tests::工坊表路径的暂存根是小说根 ... ok
+test cast_ui::cast_ui_tests::文笔库表路径的暂存根是文笔库根 ... ok
+test cast_ui::cast_ui_tests::表不在人物目录下按文笔库兜底 ... ok
+test novel_ui::src_guard_tests::原书路径为空与文件不在都给出拒绝文案 ... ok
+test progress::tests::等作者看草稿的时间不计入阶段耗时 ... ok
+test progress::tests::阶段权重可保存并读回 ... ok
+test tests::cast_save_返回机械修正提示 ... ok
+test tests::每个页面的首个读取命令都能跑通不崩 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.30s
+
+     Running unittests src/main.rs (target/debug/deps/saobing_app-abd2b3c926ef6c63)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests saobing_app
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+

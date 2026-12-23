@@ -717,3 +717,42 @@ Spec-Hash: 4003673d1aa427985ce45f1b394256b5bfb7c43eb2d70c5b5da47481f00477ec
 
 - 2026-12-23T13:00:40+00:00 V-013 **passed** VERIFIED_CODE/local
   argv=["grep", "-Fc", "\"footerCheck\": st.footer_check", "crates/saobing-app/src/main.rs"] exit=0；附件：evidence/0238-V-013.txt；Spec：4003673d1aa427985ce45f1b394256b5bfb7c43eb2d70c5b5da47481f00477ec
+
+- 2026-12-23T14:18:55+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "fmt", "--all", "--", "--check"] exit=0；附件：evidence/0239-V-001.txt；Spec：4003673d1aa427985ce45f1b394256b5bfb7c43eb2d70c5b5da47481f00477ec
+
+- 2026-12-23T14:18:58+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--workspace"] exit=0；附件：evidence/0240-V-002.txt；Spec：4003673d1aa427985ce45f1b394256b5bfb7c43eb2d70c5b5da47481f00477ec
+
+- 2026-12-23T14:18:58+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["cargo", "build", "-p", "saobing-app"] exit=0；附件：evidence/0241-V-003.txt；Spec：4003673d1aa427985ce45f1b394256b5bfb7c43eb2d70c5b5da47481f00477ec
+
+- 2026-12-23T14:18:58+00:00 V-004 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "footerCheck: opts.footerCheck || null", "crates/saobing-app/app/app.js"] exit=0；附件：evidence/0242-V-004.txt；Spec：4003673d1aa427985ce45f1b394256b5bfb7c43eb2d70c5b5da47481f00477ec
+
+- 2026-12-23T14:18:58+00:00 V-005 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "footerCheck: { id: 'dlg_hard'", "crates/saobing-app/app/app.js"] exit=0；附件：evidence/0243-V-005.txt；Spec：4003673d1aa427985ce45f1b394256b5bfb7c43eb2d70c5b5da47481f00477ec
+
+- 2026-12-23T14:18:58+00:00 V-006 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "modal-hard bar-hard", "crates/saobing-app/app/dialog.js"] exit=0；附件：evidence/0244-V-006.txt；Spec：4003673d1aa427985ce45f1b394256b5bfb7c43eb2d70c5b5da47481f00477ec
+
+- 2026-12-23T14:18:58+00:00 V-007 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "btns.insertBefore(lb, btns.firstChild)", "crates/saobing-app/app/dialog.js"] exit=0；附件：evidence/0245-V-007.txt；Spec：4003673d1aa427985ce45f1b394256b5bfb7c43eb2d70c5b5da47481f00477ec
+
+- 2026-12-23T14:18:58+00:00 V-008 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", ".modal-btns { display: flex; justify-content: flex-end; align-items: center", "crates/saobing-app/app/style.css"] exit=0；附件：evidence/0246-V-008.txt；Spec：4003673d1aa427985ce45f1b394256b5bfb7c43eb2d70c5b5da47481f00477ec
+
+- 2026-12-23T14:18:58+00:00 V-009 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", ".modal-btns .modal-hard { margin: 0 auto 0 0; }", "crates/saobing-app/app/style.css"] exit=0；附件：evidence/0247-V-009.txt；Spec：4003673d1aa427985ce45f1b394256b5bfb7c43eb2d70c5b5da47481f00477ec
+
+- 2026-12-23T14:18:58+00:00 V-010 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "document.querySelector('#dlg_hard')", "crates/saobing-app/app/dialog.js"] exit=0；附件：evidence/0248-V-010.txt；Spec：4003673d1aa427985ce45f1b394256b5bfb7c43eb2d70c5b5da47481f00477ec
+
+- 2026-12-23T14:18:58+00:00 V-011 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "footer_check: serde_json::Value", "crates/saobing-app/src/main.rs"] exit=0；附件：evidence/0249-V-011.txt；Spec：4003673d1aa427985ce45f1b394256b5bfb7c43eb2d70c5b5da47481f00477ec
+
+- 2026-12-23T14:18:58+00:00 V-012 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", ".get(\"footerCheck\")", "crates/saobing-app/src/main.rs"] exit=0；附件：evidence/0250-V-012.txt；Spec：4003673d1aa427985ce45f1b394256b5bfb7c43eb2d70c5b5da47481f00477ec
+
+- 2026-12-23T14:18:58+00:00 V-013 **passed** VERIFIED_CODE/local
+  argv=["grep", "-Fc", "\"footerCheck\": st.footer_check", "crates/saobing-app/src/main.rs"] exit=0；附件：evidence/0251-V-013.txt；Spec：4003673d1aa427985ce45f1b394256b5bfb7c43eb2d70c5b5da47481f00477ec

@@ -81,3 +81,21 @@ Spec-Hash: 22a574bc1411803a935bb5e959a9d17b6b3a8e3dc22fd6a3f48104e3c2931446
 
 - 2026-12-23T13:07:20+00:00 V-006 **passed** VERIFIED_CODE/local
   argv=["node", "--check", "crates/saobing-app/app/app.js"] exit=0；附件：evidence/0026-V-006.txt；Spec：22a574bc1411803a935bb5e959a9d17b6b3a8e3dc22fd6a3f48104e3c2931446
+
+- 2026-12-23T14:26:11+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline", "-p", "saobing-core", "cont_switch"] exit=0；附件：evidence/0027-V-001.txt；Spec：22a574bc1411803a935bb5e959a9d17b6b3a8e3dc22fd6a3f48104e3c2931446
+
+- 2026-12-23T14:26:14+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline", "--workspace"] exit=0；附件：evidence/0028-V-002.txt；Spec：22a574bc1411803a935bb5e959a9d17b6b3a8e3dc22fd6a3f48104e3c2931446
+
+- 2026-12-23T14:26:14+00:00 V-003 **passed** VERIFIED_CODE/static
+  tree_hash 漂移按原锚点重录（证据内容＝原锚点文件）；附件：evidence/0029-V-003.txt；Spec：22a574bc1411803a935bb5e959a9d17b6b3a8e3dc22fd6a3f48104e3c2931446
+
+- 2026-12-23T14:26:14+00:00 V-004 **passed** VERIFIED_CODE/static
+  tree_hash 漂移按原锚点重录（证据内容＝原锚点文件）；附件：evidence/0030-V-004.txt；Spec：22a574bc1411803a935bb5e959a9d17b6b3a8e3dc22fd6a3f48104e3c2931446
+
+- 2026-12-23T14:26:14+00:00 V-005 **passed** VERIFIED_CODE/static
+  tree_hash 漂移按原锚点重录（证据内容＝原锚点文件）；附件：evidence/0031-V-005.txt；Spec：22a574bc1411803a935bb5e959a9d17b6b3a8e3dc22fd6a3f48104e3c2931446
+
+- 2026-12-23T14:26:14+00:00 V-006 **passed** VERIFIED_CODE/local
+  argv=["node", "--check", "crates/saobing-app/app/app.js"] exit=0；附件：evidence/0032-V-006.txt；Spec：22a574bc1411803a935bb5e959a9d17b6b3a8e3dc22fd6a3f48104e3c2931446

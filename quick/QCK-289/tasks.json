@@ -1,0 +1,75 @@
+{
+  "baseline": {
+    "change": "QCK-289",
+    "version": "v0.2",
+    "spec_hash": "bdc0942f35ace058066e464343a9588b1ea1662a13b13705139bd028de43295b"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "git apply -R 反转 QCK-288 cast 提示词 hunks 与 merge.rs 守卫测试，逐字对照 cfa7336^",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "cast.rs REL_PRIMARY_RULES 末尾追加第二层种类互斥新规则（QCK-279 字句全保留）",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "calls.rs REL_CLOSURE_Q/REL_VERIFY_Q 内联同步新语义；六口注入链逐口核对；全仓副本复查不漏口",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/calls.rs",
+        "crates/saobing-core/src/cast/scan_core.rs",
+        "crates/saobing-core/src/cast/update.rs",
+        "crates/saobing-core/src/cast/refine.rs",
+        "crates/saobing-core/src/cast/card_relations.rs",
+        "crates/saobing-core/src/cast/relation_audit.rs",
+        "crates/saobing-core/src/cast/prompt_graph.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "merge.rs 删除 QCK-288 守卫测试并新增 QCK-289 脱敏静态守卫测试",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/merge.rs"
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "回归：cargo fmt --all、cargo test --workspace 0 失败、cargo build，日志落 /tmp",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/merge.rs"
+      ]
+    }
+  ]
+}
