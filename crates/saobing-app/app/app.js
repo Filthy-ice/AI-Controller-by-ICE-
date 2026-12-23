@@ -2905,7 +2905,11 @@ async function checkNovelJob() {
       }
     }
   }
-  if (!js.busy && js.last && js.last.ok != null) {
+  if (js.busy) {
+    // QCK-297 缺陷A：跑动期间清掉 last 行旧暂停/完成文案，不许挂一整轮
+    $('nv-job-last').textContent = '';
+  } else if (js.last && js.last.ok != null && js.last.kind !== 'novel:import_paused') {
+    // QCK-297：暂停收口的文案 stage 行已显示，last 行不再重复
     $('nv-job-last').textContent = js.last.msg || '';
   }
   if (js.busy && js.ask && !_modalActive) {
@@ -2916,7 +2920,10 @@ async function checkNovelJob() {
   }
   if (prevBusy && !js.busy) {
     const last = js.last || {};
-    $('nv-job-last').textContent = last.msg || '';
+    // QCK-297：import_paused 落定不写 last 行（暂停文案在 stage 行），toast 保留
+    if (last.kind !== 'novel:import_paused') {
+      $('nv-job-last').textContent = last.msg || '';
+    }
     toast(`任务${last.ok ? '完成' : '失败'}：${(last.msg || '').slice(0, 120)}`, !!last.ok);
     await loadNovel();
     await checkImportGate(curBook, false); // QCK-293：本轮停没停闸以断点文件为准（重启不丢）

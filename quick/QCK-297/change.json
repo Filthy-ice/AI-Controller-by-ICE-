@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "id": "QCK-297",
+  "title": "分段导入暂停文案残留＋记忆闸提前到记忆卡落盘即停",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-23T18:11:33+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-23T18:16:03+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-23T18:16:03+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-23T18:16:21+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "7be068aaa64ecc0d94815fa79e5c46f6bcc1294e5996fa36ebd328b39c50b9e5",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "用户原话（2026-12-24 主会话）：『他提取完记忆卡之后，没有卡带。就是说，他没等我审核那个记忆卡。直接就走后面流程。』『下面的这一行提示还卡在哪？』方案两句已确认",
+        "at": "2026-12-23T18:16:21+00:00",
+        "snapshot": "approvals/v0.1-7be068aaa64ecc0d94815fa79e5c46f6bcc1294e5996fa36ebd328b39c50b9e5.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-23T18:16:21+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-297",
+        "version": "v0.1",
+        "spec_hash": "7be068aaa64ecc0d94815fa79e5c46f6bcc1294e5996fa36ebd328b39c50b9e5"
+      }
+    },
+    {
+      "at": "2026-12-23T18:16:26+00:00",
+      "action": "seal-plan",
+      "detail": "7caf8b02c8e194e8bf278bc36712f255ab76256009b602a1a35e55984fc9d72b"
+    },
+    {
+      "at": "2026-12-23T18:16:26+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-23T18:21:12+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-23T18:21:12+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-23T18:21:12+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-23T18:21:12+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-23T18:21:16+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T18:21:25+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T18:21:38+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T18:21:53+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T18:22:22+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T18:22:28+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "7be068aaa64ecc0d94815fa79e5c46f6bcc1294e5996fa36ebd328b39c50b9e5",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "用户原话（2026-12-24 主会话）：『他提取完记忆卡之后，没有卡带。就是说，他没等我审核那个记忆卡。直接就走后面流程。』『下面的这一行提示还卡在哪？』方案两句已确认",
+    "at": "2026-12-23T18:16:21+00:00",
+    "snapshot": "approvals/v0.1-7be068aaa64ecc0d94815fa79e5c46f6bcc1294e5996fa36ebd328b39c50b9e5.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "7caf8b02c8e194e8bf278bc36712f255ab76256009b602a1a35e55984fc9d72b",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

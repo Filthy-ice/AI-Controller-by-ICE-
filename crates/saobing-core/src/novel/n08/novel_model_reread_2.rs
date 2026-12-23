@@ -13,7 +13,8 @@ pub fn _novel_model_reread(
     cont: bool,
     author_idea: &str,
     blueprint_cb: Option<BlueprintCb>,
-) -> (bool, String) {
+    cards_only: bool,
+) -> (bool, String, String, String) {
     let d = _novel_dir(name);
     let busy = novel_inflight();
     if busy != 0 {
@@ -25,6 +26,8 @@ pub fn _novel_model_reread(
 等那几个跑完，或者把这个模型服务停止再运行一次，然后重来。",
                 busy
             ),
+            String::new(),
+            String::new(),
         );
     }
     let (parts_vec, titles_vec): (Vec<(String, String)>, Vec<String>) = if let Some(p) = parts {
@@ -32,7 +35,12 @@ pub fn _novel_model_reread(
     } else {
         let chs = novel_chapters(name);
         if chs.is_empty() {
-            return (false, format!("《{}》还没有章节，没什么可重读的", name));
+            return (
+                false,
+                format!("《{}》还没有章节，没什么可重读的", name),
+                String::new(),
+                String::new(),
+            );
         }
         let mut ps: Vec<(String, String)> = Vec::new();
         let mut ts: Vec<String> = Vec::new();
@@ -48,7 +56,12 @@ pub fn _novel_model_reread(
         (ps, ts)
     };
     if parts_vec.is_empty() {
-        return (false, format!("《{}》一章都没有", name));
+        return (
+            false,
+            format!("《{}》一章都没有", name),
+            String::new(),
+            String::new(),
+        );
     }
     let parts = &parts_vec[..];
     let titles = &titles_vec[..];
@@ -69,6 +82,8 @@ pub fn _novel_model_reread(
         return (
             false,
             "已取消：素材还没混总落盘，重来一遍要重问".to_string(),
+            String::new(),
+            String::new(),
         );
     }
     let material = novel_material_text(name, &batches, &raws);
@@ -91,6 +106,8 @@ pub fn _novel_model_reread(
                         "《{}》分段汇总没完成：{}（逐章素材在 {}，分段进度已保存）",
                         name, e, NOVEL_MATERIAL_FILE
                     ),
+                    String::new(),
+                    String::new(),
                 );
             }
         }
@@ -121,6 +138,8 @@ pub fn _novel_model_reread(
                 why,
                 NOVEL_MATERIAL_FILE
             ),
+            String::new(),
+            String::new(),
         );
     }
     progress(
@@ -130,7 +149,7 @@ pub fn _novel_model_reread(
         ),
         0.08,
     );
-    let (ok1, msg1) = _novel_import_memory(
+    let (ok1, msg1, bp_raw, plan_raw) = _novel_import_memory(
         name,
         parts,
         progress,
@@ -138,9 +157,10 @@ pub fn _novel_model_reread(
         cont,
         author_idea,
         blueprint_cb,
+        cards_only,
     );
     if !ok1 && msg1.contains("已取消") {
-        return (false, msg1);
+        return (false, msg1, bp_raw, plan_raw);
     }
     progress(
         "设定卡/人物状态/前情摘要/故事线好了，正在整理伏笔清单和账本…",
@@ -217,7 +237,7 @@ pub fn _novel_model_reread(
             n_miss_named
         ),
     );
-    (ok1 && ok2 && !rows.is_empty(), msg)
+    (ok1 && ok2 && !rows.is_empty(), msg, bp_raw, plan_raw)
 }
 
 #[cfg(test)]
@@ -308,7 +328,7 @@ mod cont_switch_reread_tests {
         let mut last = (false, String::new());
         for i in 0..5 {
             let mut prog = |_: &str, _: f64| {};
-            last = novel_model_reread(
+            let (o, m, _, _) = novel_model_reread(
                 name,
                 &mut prog,
                 &|| false,
@@ -317,7 +337,9 @@ mod cont_switch_reread_tests {
                 cont,
                 "",
                 None,
+                false,
             );
+            last = (o, m);
             if !last.1.contains("上一趟任务") {
                 return last;
             }

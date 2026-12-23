@@ -1075,9 +1075,13 @@ pub(super) fn novel_job(p: &Value) -> Value {
                     "rebuild" => novel::novel_rebuild_memory(&name, &mut prog, &stop),
                     "timeline_rebuild" => novel::novel_timeline_rebuild(&name, &mut prog, &stop),
                     "timeline_plan" => novel::novel_timeline_plan_sync(&name),
-                    "reread" => novel::novel_model_reread(
-                        &name, &mut prog, &stop, None, None, true, "", None,
-                    ),
+                    "reread" => {
+                        // QCK-297：手动重读保持原行为（cards_only=false），蓝图/计划原文不上交。
+                        let (ok, msg, _, _) = novel::novel_model_reread(
+                            &name, &mut prog, &stop, None, None, true, "", None, false,
+                        );
+                        (ok, msg)
+                    }
                     "plan_extend" => {
                         let r0 = novel::novel_extend_outline_stop(&name, &mut prog, &stop);
                         with_plan_timeline(&name, r0)
@@ -1594,6 +1598,19 @@ mod src_guard_tests {
         assert!(
             js.contains("g.stage === 'gate_cast' ? '人物闸' : '记忆闸'"),
             "闸名文案按 QCK-295 新闸位（gate_cast/gate_memory）"
+        );
+        // QCK-297 缺陷A：跑动期必须清 last 行；import_paused 落定不再重复写 last 行（文案在 stage 行）。
+        assert!(
+            js.contains("$('nv-job-last').textContent = '';"),
+            "busy 分支必须清空 nv-job-last，暂停文案不许挂一整轮"
+        );
+        assert!(
+            js.contains("js.last.ok != null && js.last.kind !== 'novel:import_paused'"),
+            "空闲且非暂停收口才写 last 行（与 stage 行去重）"
+        );
+        assert!(
+            js.contains("if (last.kind !== 'novel:import_paused') {"),
+            "busy→idle 落定处 import_paused 不再写 last 行，toast 保留"
         );
         let html = std::fs::read_to_string(
             std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("app/index.html"),

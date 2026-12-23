@@ -1,0 +1,172 @@
+{
+  "events": [
+    {
+      "at": "2026-12-23T18:21:16+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "d6510cde6d3415c2f762bcd06fe69bea5652e19b",
+        "tree_hash": "23a094dc4048f1f717ad80ae3d5b9c3853fde6a595bc5a57de71d7c0b951ab75",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "8f3f4e5d6a4dd4a3097063458d7570737edb009b44badcf179befe7464f7c246",
+          "crates/saobing-app/src/novel_ui.rs": "fc29c5c811488cafd78a677c616e054e2623212391339be9fab253a2893f7ff1",
+          "crates/saobing-core/src/novel/n06/import_plan_judged_finished.rs": "72b347fd68c52d1af37354682c9cfcfff9b28a21ba9d024663b5035dfac2b4a9",
+          "crates/saobing-core/src/novel/n08/novel_model_reread.rs": "b5815a2ba139ba3166107e0d2227c285faae23fdb20ab556b7aff30d5d7b41f7",
+          "crates/saobing-core/src/novel/n08/novel_model_reread_2.rs": "47f2a77680793e11b1719d2940c7b677b138e3427c2089cb275b2bb0e0eaac52",
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "0933689de7d480d4b887371ecd212a06f259f0b30420c0ae57d2ef3a5278dfed"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-297",
+        "version": "v0.1",
+        "spec_hash": "7be068aaa64ecc0d94815fa79e5c46f6bcc1294e5996fa36ebd328b39c50b9e5"
+      },
+      "plan_hash": "7caf8b02c8e194e8bf278bc36712f255ab76256009b602a1a35e55984fc9d72b",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"fmt\", \"--check\"] exit=0",
+      "artifact": "evidence/0001-V-002.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-23T18:21:25+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "d6510cde6d3415c2f762bcd06fe69bea5652e19b",
+        "tree_hash": "23a094dc4048f1f717ad80ae3d5b9c3853fde6a595bc5a57de71d7c0b951ab75",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "8f3f4e5d6a4dd4a3097063458d7570737edb009b44badcf179befe7464f7c246",
+          "crates/saobing-app/src/novel_ui.rs": "fc29c5c811488cafd78a677c616e054e2623212391339be9fab253a2893f7ff1",
+          "crates/saobing-core/src/novel/n06/import_plan_judged_finished.rs": "72b347fd68c52d1af37354682c9cfcfff9b28a21ba9d024663b5035dfac2b4a9",
+          "crates/saobing-core/src/novel/n08/novel_model_reread.rs": "b5815a2ba139ba3166107e0d2227c285faae23fdb20ab556b7aff30d5d7b41f7",
+          "crates/saobing-core/src/novel/n08/novel_model_reread_2.rs": "47f2a77680793e11b1719d2940c7b677b138e3427c2089cb275b2bb0e0eaac52",
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "0933689de7d480d4b887371ecd212a06f259f0b30420c0ae57d2ef3a5278dfed"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-297",
+        "version": "v0.1",
+        "spec_hash": "7be068aaa64ecc0d94815fa79e5c46f6bcc1294e5996fa36ebd328b39c50b9e5"
+      },
+      "plan_hash": "7caf8b02c8e194e8bf278bc36712f255ab76256009b602a1a35e55984fc9d72b",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\"] exit=0",
+      "artifact": "evidence/0002-V-001.txt",
+      "artifact_hash": "b6d378c42a1690a4a88886ec01f4695a47a23489f2e0214df6bfd5de4c34df4c"
+    },
+    {
+      "at": "2026-12-23T18:21:38+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "d6510cde6d3415c2f762bcd06fe69bea5652e19b",
+        "tree_hash": "23a094dc4048f1f717ad80ae3d5b9c3853fde6a595bc5a57de71d7c0b951ab75",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "8f3f4e5d6a4dd4a3097063458d7570737edb009b44badcf179befe7464f7c246",
+          "crates/saobing-app/src/novel_ui.rs": "fc29c5c811488cafd78a677c616e054e2623212391339be9fab253a2893f7ff1",
+          "crates/saobing-core/src/novel/n06/import_plan_judged_finished.rs": "72b347fd68c52d1af37354682c9cfcfff9b28a21ba9d024663b5035dfac2b4a9",
+          "crates/saobing-core/src/novel/n08/novel_model_reread.rs": "b5815a2ba139ba3166107e0d2227c285faae23fdb20ab556b7aff30d5d7b41f7",
+          "crates/saobing-core/src/novel/n08/novel_model_reread_2.rs": "47f2a77680793e11b1719d2940c7b677b138e3427c2089cb275b2bb0e0eaac52",
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "0933689de7d480d4b887371ecd212a06f259f0b30420c0ae57d2ef3a5278dfed"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-297",
+        "version": "v0.1",
+        "spec_hash": "7be068aaa64ecc0d94815fa79e5c46f6bcc1294e5996fa36ebd328b39c50b9e5"
+      },
+      "plan_hash": "7caf8b02c8e194e8bf278bc36712f255ab76256009b602a1a35e55984fc9d72b",
+      "result": "passed",
+      "summary": "argv=[\"./sdd\", \"validate\", \"--offline\"] exit=0",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "254030cdecfca76b205dda0cd083657415723847891c15b8526b49ba2218d7b3"
+    },
+    {
+      "at": "2026-12-23T18:21:53+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "d6510cde6d3415c2f762bcd06fe69bea5652e19b",
+        "tree_hash": "23a094dc4048f1f717ad80ae3d5b9c3853fde6a595bc5a57de71d7c0b951ab75",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "8f3f4e5d6a4dd4a3097063458d7570737edb009b44badcf179befe7464f7c246",
+          "crates/saobing-app/src/novel_ui.rs": "fc29c5c811488cafd78a677c616e054e2623212391339be9fab253a2893f7ff1",
+          "crates/saobing-core/src/novel/n06/import_plan_judged_finished.rs": "72b347fd68c52d1af37354682c9cfcfff9b28a21ba9d024663b5035dfac2b4a9",
+          "crates/saobing-core/src/novel/n08/novel_model_reread.rs": "b5815a2ba139ba3166107e0d2227c285faae23fdb20ab556b7aff30d5d7b41f7",
+          "crates/saobing-core/src/novel/n08/novel_model_reread_2.rs": "47f2a77680793e11b1719d2940c7b677b138e3427c2089cb275b2bb0e0eaac52",
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "0933689de7d480d4b887371ecd212a06f259f0b30420c0ae57d2ef3a5278dfed"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-297",
+        "version": "v0.1",
+        "spec_hash": "7be068aaa64ecc0d94815fa79e5c46f6bcc1294e5996fa36ebd328b39c50b9e5"
+      },
+      "plan_hash": "7caf8b02c8e194e8bf278bc36712f255ab76256009b602a1a35e55984fc9d72b",
+      "result": "passed",
+      "summary": "cargo build --offline debug 产物 Finished 成功；cargo test --offline 全绿 core 438/app 9（基线 436/9，+2 新用例：cards_only 停卡、记忆闸卡停续跑补完蓝图再收口），全量输出 /tmp/qck297-test.log；服务未重启（用户硬约束），运行时生效待下次开机",
+      "artifact": "evidence/0004-V-004.txt",
+      "artifact_hash": "c11c482fd46af1611ed73587918b2fbfbc2967db24d4d94dd28a0e107a4c9744"
+    },
+    {
+      "at": "2026-12-23T18:22:22+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "d6510cde6d3415c2f762bcd06fe69bea5652e19b",
+        "tree_hash": "23a094dc4048f1f717ad80ae3d5b9c3853fde6a595bc5a57de71d7c0b951ab75",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "8f3f4e5d6a4dd4a3097063458d7570737edb009b44badcf179befe7464f7c246",
+          "crates/saobing-app/src/novel_ui.rs": "fc29c5c811488cafd78a677c616e054e2623212391339be9fab253a2893f7ff1",
+          "crates/saobing-core/src/novel/n06/import_plan_judged_finished.rs": "72b347fd68c52d1af37354682c9cfcfff9b28a21ba9d024663b5035dfac2b4a9",
+          "crates/saobing-core/src/novel/n08/novel_model_reread.rs": "b5815a2ba139ba3166107e0d2227c285faae23fdb20ab556b7aff30d5d7b41f7",
+          "crates/saobing-core/src/novel/n08/novel_model_reread_2.rs": "47f2a77680793e11b1719d2940c7b677b138e3427c2089cb275b2bb0e0eaac52",
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "0933689de7d480d4b887371ecd212a06f259f0b30420c0ae57d2ef3a5278dfed"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-297",
+        "version": "v0.1",
+        "spec_hash": "7be068aaa64ecc0d94815fa79e5c46f6bcc1294e5996fa36ebd328b39c50b9e5"
+      },
+      "plan_hash": "7caf8b02c8e194e8bf278bc36712f255ab76256009b602a1a35e55984fc9d72b",
+      "result": "passed",
+      "summary": "cargo test --offline 全绿 core 438/app 9（基线 436/9，+2 新用例：cards_only 停卡上交蓝图、记忆闸卡停续跑补完蓝图确认再收口）；cargo build --offline debug Finished；服务未重启（用户硬约束），运行时生效待下次开机",
+      "artifact": "evidence/0005-V-004.txt",
+      "artifact_hash": "874705b5c08c0b7d691d8ff0b50180845bd4081d7110c8354311ced29ffdd30d"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "baseline": {
+    "change": "QCK-297",
+    "version": "v0.1",
+    "spec_hash": "7be068aaa64ecc0d94815fa79e5c46f6bcc1294e5996fa36ebd328b39c50b9e5"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "app：checkNovelJob busy 清空 nv-job-last＋import_paused 落定去重（缺陷A）",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/src/novel_ui.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "core：_novel_import_memory 加 cards_only＋抽 novel_memory_plan_tail（人物状态盘上现读），reread 链透传（缺陷B 拆分）",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/import_plan_judged_finished.rs",
+        "crates/saobing-core/src/novel/n08/novel_model_reread.rs",
+        "crates/saobing-core/src/novel/n08/novel_model_reread_2.rs",
+        "crates/saobing-app/src/novel_ui.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "core：ImportGateCtx/断点增 mem_phase/bp_raw/plan_raw＋resume 分流（cards 停闸/续跑补 tail/旧断点直收口）",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "测试：更新记忆路闸位断言＋新增 cards 续跑 tail 用例＋app.js 清行守卫＋全量回归/fmt/build/validate",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs",
+        "crates/saobing-core/src/novel/n06/import_plan_judged_finished.rs",
+        "crates/saobing-app/src/novel_ui.rs"
+      ]
+    }
+  ]
+}

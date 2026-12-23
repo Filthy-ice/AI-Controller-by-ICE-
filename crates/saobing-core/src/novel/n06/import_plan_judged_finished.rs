@@ -12,6 +12,9 @@ pub fn _import_plan_judged_finished(plan_txt: &str) -> bool {
 
 /// 旧版 `_novel_import_memory`：导入的书让模型反推四张卡；续写时先生成可编辑的续写蓝图，
 /// 作者确认后按蓝图生成全书计划+章节计划。
+/// QCK-297：`cards_only=true` 写完四张卡即返回，蓝图/计划原文随返回上交调用方（分段导入停卡核对）；
+/// `cards_only=false` 写卡后直接续跑 `novel_memory_plan_tail`，行为与旧版一致。
+/// 返回 (ok, msg, bp_raw, plan_raw)。
 pub fn _novel_import_memory(
     name: &str,
     parts: &[(String, String)],
@@ -20,7 +23,8 @@ pub fn _novel_import_memory(
     cont: bool,
     author_idea: &str,
     blueprint_cb: Option<BlueprintCb>,
-) -> (bool, String) {
+    cards_only: bool,
+) -> (bool, String, String, String) {
     let prompt = _novel_memory_prompt(name, parts, material, cont, author_idea);
     let r = match chat_semantic_auto(&prompt, SYS_PROMPT, MAX_OUT, 0.4) {
         Ok(r) => r,
@@ -28,6 +32,8 @@ pub fn _novel_import_memory(
             return (
                 false,
                 format!("模型调用失败，没生成记忆（finish=出错：{}）", e),
+                String::new(),
+                String::new(),
             );
         }
     };
@@ -39,6 +45,8 @@ pub fn _novel_import_memory(
                 novel_blank_reason(&r),
                 r.finish
             ),
+            String::new(),
+            String::new(),
         );
     }
     let sec = sections(
@@ -81,6 +89,8 @@ pub fn _novel_import_memory(
                 "模型没按小标题输出，一张卡都没解析出来（finish={}）",
                 r.finish
             ),
+            String::new(),
+            String::new(),
         );
     }
     let blueprint_raw = sec
@@ -95,6 +105,54 @@ pub fn _novel_import_memory(
         .unwrap_or_default()
         .trim()
         .to_string();
+    if cards_only {
+        // QCK-297 缺陷B：卡落盘即停——蓝图/计划原文交调用方存断点，▶ 续跑再补 tail。
+        return (true, got.join("；"), blueprint_raw, plan_txt);
+    }
+    let (tok, tmsgs) = novel_memory_plan_tail(
+        name,
+        parts.len(),
+        &blueprint_raw,
+        &plan_txt,
+        cont,
+        author_idea,
+        blueprint_cb,
+        progress,
+    );
+    if !tok {
+        return (false, tmsgs.join("；"), blueprint_raw, plan_txt);
+    }
+    got.extend(tmsgs);
+    (true, got.join("；"), blueprint_raw, plan_txt)
+}
+
+/// 盘上记忆卡正文现读（去掉 `# 标题` 头）；文件不在返回空串。
+fn novel_card_body_from_disk(name: &str, key: &str) -> String {
+    let raw = _read(&_novel_dir(name).join(format!("{}.md", key)));
+    match raw.strip_prefix(&format!("# {}\n\n", key)) {
+        Some(b) => b.to_string(),
+        None => raw,
+    }
+}
+
+/// QCK-297：记忆段写卡之后的尾巴——已完结判定→蓝图校对（保留/确认两分支）→作者确认→落蓝图→
+/// 章节计划（失败自动分批续排兜底）→旧版【续写计划】兼容→不续写大纲模板。
+/// 正常路径（cards_only=false）由 `_novel_import_memory` 写卡后直接调用，行为与拆分前一致；
+/// 分段导入 gate_memory 停卡核对后由 ▶ 续跑补跑本函数再收口。
+/// 「人物状态」段改为盘上 人物状态.md 现读：暂停期间用户改卡即以盘上为准。返回 (ok, 报告消息行)。
+pub fn novel_memory_plan_tail(
+    name: &str,
+    parts_len: usize,
+    bp_raw: &str,
+    plan_raw: &str,
+    cont: bool,
+    author_idea: &str,
+    blueprint_cb: Option<BlueprintCb>,
+    progress: &mut dyn FnMut(&str, f64),
+) -> (bool, Vec<String>) {
+    let blueprint_raw = bp_raw.trim().to_string();
+    let plan_txt = plan_raw.trim().to_string();
+    let mut got: Vec<String> = Vec::new();
     if cont && !blueprint_raw.is_empty() {
         if _import_plan_judged_finished(&blueprint_raw) {
             let tmpl = "总章数：\n结局：\n分卷：\n\n（AI 判断原书已经完结，没有规划后续。若要接着写，请按上面格式手动补全书计划，再去「章节计划」子标签补章节计划。）";
@@ -103,7 +161,8 @@ pub fn _novel_import_memory(
         } else {
             // 重读任务没有确认回调时，已有蓝图优先保留；首次导入/新书走作者确认。
             let existing = novel_blueprint_read(name);
-            let state_txt = sec.get("人物状态").cloned().unwrap_or_default();
+            // QCK-297：人物状态以盘上卡现读（暂停期改卡即生效），不再依赖本次模型输出。
+            let state_txt = novel_card_body_from_disk(name, "人物状态");
             let draft = if blueprint_cb.is_none() && !existing.is_empty() {
                 // 保留分支：已有蓝图按作者已确认的安排处理，只按人物事实做最后一道相容性校对，不再对照作者规划改写。
                 let cast_blk = novel_cast_block(name, "", &existing, "", "", "").0;
@@ -127,12 +186,11 @@ pub fn _novel_import_memory(
             };
             progress("正在等待作者确认续写蓝图…", 0.25);
             let Some(final_bp) = blueprint_after_confirm(&draft, author_idea, blueprint_cb) else {
-                return (false, "已取消：续写蓝图没确认".to_string());
+                return (false, vec!["已取消：续写蓝图没确认".to_string()]);
             };
             let (_, bmsg) = novel_blueprint_save(name, &final_bp);
             got.push(bmsg);
-            match generate_plan_from_blueprint(name, &final_bp, parts.len() as u64, None, progress)
-            {
+            match generate_plan_from_blueprint(name, &final_bp, parts_len as u64, None, progress) {
                 Ok(s) => got.push(s),
                 Err(e) => {
                     act_log(
@@ -194,9 +252,9 @@ pub fn _novel_import_memory(
                 }
                 None => String::new(),
             };
-            let mut cl = novel_plan_clean(&pm_str, &cm_str, parts.len() as u64);
+            let mut cl = novel_plan_clean(&pm_str, &cm_str, parts_len as u64);
             if cl["total"].is_null() {
-                let t = parts.len() as u64 + 30;
+                let t = parts_len as u64 + 30;
                 cl["total"] = json!(t);
                 let blk_old = cl["block"].as_str().unwrap_or("").to_string();
                 cl["block"] = json!(format!("总章数：{}\n{}", t, blk_old));
@@ -237,7 +295,7 @@ pub fn _novel_import_memory(
         novel_outline_set(name, Some(tmpl), None);
         got.push("不续写：大纲模板已写入（总章数/结局/分卷待补）".to_string());
     }
-    (true, got.join("；"))
+    (true, got)
 }
 
 #[cfg(test)]
@@ -354,7 +412,7 @@ mod cont_switch_tests {
         let name = "测试书甲";
         std::fs::create_dir_all(root.join("小说").join(name)).unwrap();
         let mut prog = |_: &str, _: f64| {};
-        let (ok, msg) = _novel_import_memory(
+        let (ok, msg, _, _) = _novel_import_memory(
             name,
             &parts_one(),
             &mut prog,
@@ -362,6 +420,7 @@ mod cont_switch_tests {
             false,
             "人物甲之后去外地",
             None,
+            false,
         );
         assert!(ok, "{msg}");
         assert!(msg.contains("不续写：大纲模板已写入"), "{msg}");
@@ -399,7 +458,8 @@ mod cont_switch_tests {
         let name = "测试书乙";
         std::fs::create_dir_all(root.join("小说").join(name)).unwrap();
         let mut prog = |_: &str, _: f64| {};
-        let (ok, msg) = _novel_import_memory(name, &parts_one(), &mut prog, "", true, "", None);
+        let (ok, msg, _, _) =
+            _novel_import_memory(name, &parts_one(), &mut prog, "", true, "", None, false);
         assert!(ok, "{msg}");
         assert!(msg.contains("AI 判断原书已完结"), "{msg}");
         let outline = std::fs::read_to_string(root.join("小说").join(name).join("大纲.md"))
@@ -409,6 +469,39 @@ mod cont_switch_tests {
             "勾上时应走蓝图判定分支：{outline}"
         );
         assert!(!outline.contains("没勾续写开关"), "勾上时不该写待补模板");
+        std::fs::remove_dir_all(&root).ok();
+    }
+
+    /// QCK-297：cards_only=true 写完四卡即停——蓝图/计划原文上交，尾巴（大纲/蓝图）一步不跑。
+    #[test]
+    fn cards_only_writes_cards_and_hands_blueprint_back_untouched() {
+        let root = tmp_root("mem-cards-only");
+        let port = fake_server(cards_reply());
+        env_at(&root, port);
+        let name = "测试书丙";
+        std::fs::create_dir_all(root.join("小说").join(name)).unwrap();
+        let mut prog = |_: &str, _: f64| {};
+        let (ok, msg, bp, plan) =
+            _novel_import_memory(name, &parts_one(), &mut prog, "", true, "", None, true);
+        assert!(ok, "{msg}");
+        assert!(bp.contains("已完结：是"), "蓝图原文应上交调用方：{bp}");
+        assert!(plan.is_empty(), "本回复没有续写计划段：{plan}");
+        let d = root.join("小说").join(name);
+        for f in ["设定卡.md", "人物状态.md", "前情摘要.md", "故事线.md"] {
+            let t = std::fs::read_to_string(d.join(f)).unwrap_or_default();
+            assert!(t.contains("#"), "{f} 应当照常落盘：{t}");
+        }
+        assert!(
+            !d.join("大纲.md").exists(),
+            "停卡轮不许跑尾巴写大纲：{}",
+            std::fs::read_to_string(d.join("大纲.md")).unwrap_or_default()
+        );
+        assert!(
+            std::fs::read_to_string(d.join("续写蓝图.md"))
+                .unwrap_or_default()
+                .is_empty(),
+            "停卡轮不许落蓝图"
+        );
         std::fs::remove_dir_all(&root).ok();
     }
 }
