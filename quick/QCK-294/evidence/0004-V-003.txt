@@ -1,0 +1,45 @@
+== QCK-294 过期判定实测（/tmp/qck294-mini 一次性 git 夹具，真实仓库文件零改动）==
+
+-- A. 基线：新格式 files 映射证据 validate QCK-294 --
+变更门禁通过：VERIFIED
+rc=0（预期 0）
+
+-- B. 无关文件改动：新增未跟踪 other.rs（非本票引用）--
+变更门禁通过：VERIFIED
+rc=0（预期 0：无关改动不过期）
+
+-- C. 本票引用文件改动：docs/workflow.md 追加一行 --
+SDD BLOCKED: V-001 检查后本票引用文件已改变（docs/workflow.md），证据过期
+rc=2（预期 2：报过期并点出 docs/workflow.md）
+
+-- C2. 引用文件删除：tools/sdd.py 改名 --
+Traceback (most recent call last):
+  File "/tmp/qck294-mini/./sdd", line 5, in <module>
+（工具本体被删以退出码验证，仅夹具内）
+
+-- D. 历史旧格式豁免：QCK-293 事件无 files 映射，改动其 code_ref 文件后 validate --
+变更门禁通过：VERIFIED
+rc=0（预期 0：历史证据豁免，旧口径下此处必红）
+变更门禁通过：VERIFIED
+rc=0（预期 0：QCK-293 引用文件不波及 QCK-294）
+
+-- 附：QCK-294 证据事件 repo_state.files 样例（V-001）--
+{
+ "verification": "V-001",
+ "tree_hash_kept_for_audit": "44fc4742d97a98e3…",
+ "files": {
+  "tools/sdd.py": "819467b1cacd6afbc7d51d6077a4c1a8842a3c4d4bd59b4a8cfd2216a321b288",
+  "tests/test_workflow.py": "159fcb483b1b19062fda01aa80ace0f949963f509ce2ce6f194c0538ec001046",
+  "docs/workflow.md": "4966f741465d85e8687833e0d524867e6a848e542cb42de69c424a37fce72684",
+  "docs/design-decisions.md": "e841c3e15dadf268d7662e54c7f6396ff79d9283747ded0182f8c19a719e02cb",
+  "docs/verification.md": "e770416161f569d1d118b0187e4b5188f60d2256f83c64b1b1c2a544dea6606c",
+  "AGENTS.md": "8855d57e6c9536892b6e1d45494b5c1d6073046262d0395228eb04ecf1ae3e5d",
+  "skills/sdd-feature-delivery/SKILL.md": "76ba3a9014b3017e9ce2af755c20c72172b0c3d9ef35ee0148c20fdd40f660ca"
+ }
+}
+
+== 实验结束 ==
+
+-- C2. 引用文件删除：docs/verification.md 移走（缺失按不一致处理）--
+SDD BLOCKED: Code/Test 引用失效
+rc=2（预期 2：删除也报过期）

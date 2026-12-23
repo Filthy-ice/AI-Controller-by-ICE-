@@ -280,3 +280,11 @@
 | [QCK-284](../quick/QCK-284/spec.md) | v0.1 | VERIFIED | 导入续写开关真正生效：打通 reread 链 cont 传递＋标签与缺计划引导 |
 | [QCK-285](../quick/QCK-285/spec.md) | v0.3 | VERIFIED | 本书写作要求：UI 说法统一＋全入口注入补齐＋验收只判违反 |
 | [QCK-286](../quick/QCK-286/spec.md) | v0.1 | VERIFIED | 导入续写开关改滑动开关并按开关折叠续写字段 |
+| [QCK-287](../quick/QCK-287/spec.md) | v0.1 | VERIFIED | 侧栏资源读数全局实时刷新 |
+| [QCK-288](../quick/QCK-288/spec.md) | v0.1 | VERIFIED | 亲属关系边须有明确指向两端本人的依据 |
+| [QCK-289](../quick/QCK-289/spec.md) | v0.2 | VERIFIED | 第二层关系种类互斥与常识相容判断归模型（回退QCK-288字句） |
+| [QCK-290](../quick/QCK-290/spec.md) | v0.1 | VERIFIED | 同一对人物第一层只报一条与种类互斥坐实豁免提示词口径 |
+| [QCK-291](../quick/QCK-291/spec.md) | v0.1 | VERIFIED | 人物关系流水线模型口开启本地模型思考think |
+| [QCK-292](../quick/QCK-292/spec.md) | v0.1 | VERIFIED | 人物关系流水线开思考模型口补思考token额度防截断 |
+| [QCK-293](../quick/QCK-293/spec.md) | v0.1 | VERIFIED | 整本导入分段＋人物闸/关系闸暂停续跑 |
+| [QCK-294](../quick/QCK-294/spec.md) | v0.1 | VERIFIED | 证据过期判定改为按票内引用文件逐文件哈希（历史旧证据豁免） |

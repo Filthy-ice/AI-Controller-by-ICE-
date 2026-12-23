@@ -145,10 +145,32 @@ class Workflow(unittest.TestCase):
         (self.repo / 'calc.py').write_text('def add(a, b):\n    return a - b\n')
         self.cli('validate', 'CHG-001', code=2)
 
-    def test_untracked_code_invalidates_evidence(self):
+    def test_unreferenced_untracked_code_keeps_evidence(self):
         self.verify()
         (self.repo / 'new_logic.py').write_text('print(42)\n')
+        self.cli('validate', 'CHG-001')
+
+    def test_evidence_records_ref_file_hashes(self):
+        self.verify()
+        state = sdd.read(self.p / 'evidence.json')['events'][0]['repo_state']
+        self.assertEqual(set(state['files']), {'calc.py', 'test_calc.py'})
+        self.assertEqual(state['files']['calc.py'], sdd.digest((self.repo / 'calc.py').read_bytes()))
+        self.assertIn('tree_hash', state)
+
+    def test_deleted_ref_file_invalidates_evidence(self):
+        self.verify()
+        (self.repo / 'calc.py').unlink()
         self.cli('validate', 'CHG-001', code=2)
+
+    def test_legacy_events_without_file_map_are_exempt(self):
+        self.verify()
+        doc = sdd.read(self.p / 'evidence.json')
+        for event in doc['events']:
+            event['repo_state'].pop('files', None)
+        sdd.write(self.p / 'evidence.json', doc)
+        (self.repo / 'calc.py').write_text('def add(a, b):\n    return a - b\n')
+        (self.repo / 'other.py').write_text('print(1)\n')
+        self.cli('validate', 'CHG-001')
 
     def test_evidence_attachment_hash(self):
         self.verify()

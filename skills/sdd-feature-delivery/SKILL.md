@@ -18,7 +18,7 @@ description: "在 inShocking SDD 中交付已批准 Feature：设计、任务、
 2. 编写 tasks.json 和 traceability.json；每条 REQ 有 Design 小节、可验证 Task、至少一个 required Verification。任务不引用规格外要求。真实外部契约必需时登记独立 required sandbox Verification，不用本地/Mock 代替它。
 3. `plan-stamp ID` 自动写跨文件基线，`seal-plan ID` 封存计划，`transition ID IMPLEMENTING` 进入实施。仅技术计划变化用 `replan ID --reason ...`；业务变化用 revise。
 4. 在登记代码仓库实施任务，验证业务边界和有意义的回归；先获得能区分正确/错误行为的测试，不为低影响改动制造镜像测试。通过实际文件引用执行 `task-done ID T-001 --code ...`。状态完成不等于验证成功。
-5. 本地命令在 traceability.json 以 argv 声明，经授权范围核对后运行 `check ID V-001`。命令自身没有运行沙箱，不能把部署/生产写命令包装成本地测试。失败/超时保留证据。检查后源码变化会使证据过期，重新验证。
+5. 本地命令在 traceability.json 以 argv 声明，经授权范围核对后运行 `check ID V-001`。命令自身没有运行沙箱，不能把部署/生产写命令包装成本地测试。失败/超时保留证据。检查后本票引用文件变化会使证据过期，重新验证；无关提交不影响已记录证据。
 6. 只有实际授权的沙箱/生产验证才能执行外部动作，按授权范围和停止条件操作。脱敏文本用 `record ID V-002 --source ... --result ... --summary ...` 导入，写真实来源/时间/环境；人工导入不能代替有 command 的检查。
 
 ## 偏差、验证与验收

@@ -97,7 +97,7 @@ traceability.json：
 ```
 
 检查前后对 Git 跟踪文件和非忽略新文件计算内容哈希（含执行位），Git SHA 和 dirty 状态单独留存。构建/缓存目录应在代码仓库正确忽略；测试修改源码或非忽略文件时本次检查不作为有效证据。失败或超时保存失败记录并返回非零；同一 Verification 的最新当前基线结果决定门禁。
-源码变动后旧证据过期；已 VERIFIED 需 `replan --reason`，再次封存并进入 IMPLEMENTING 后重跑。基线/计划变化要求新证据，不复用旧通过结果。
+证据绑定本票引用文件：check/record 时在 repo_state 写入本票 code_refs 的逐文件 SHA-256（files 映射），整仓 tree_hash 仅审计留存不参与判定；只有这些引用文件变动才使旧证据过期，无关提交不回刷历史票；无 files 映射的历史旧证据按已封存记录豁免内容比对。已 VERIFIED 需 `replan --reason`，再次封存并进入 IMPLEMENTING 后重跑。基线/计划变化要求新证据，不复用旧通过结果。
 ACCEPTED 保留历史代码哈希和验收，不与将来的业务仓库内容比较。`validate --offline` 只校验存档的结构、批准/计划与附件完整性，用于 CI/换机；不能证明当前本机代码通过，也不能用来进入 VERIFIED 或 ACCEPTED。
 
 ## 偏差与重新规划

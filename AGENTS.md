@@ -14,7 +14,7 @@
 - 已批准行为可自主实施；新增业务判断交回用户；外部副作用按会话实际授权执行。批准 local-delivery 不授予部署、沙箱或生产写权限。
 - APPROVED 可设计与拆任务；seal-plan 后 DESIGNED；进入 IMPLEMENTING 才实施映射任务。
 - tasks.json、traceability.json、evidence.json 是机器可校验记录；tasks.md/evidence.md 是生成视图。
-- 验证引用当前批准哈希和 plan_hash；源码变动使旧证据过期。VERIFIED 后记录实际业务验收才能 ACCEPTED。
+- 验证引用当前批准哈希和 plan_hash；证据绑定本票引用文件，只有这些文件变动才过期，无关提交不回刷历史票。VERIFIED 后记录实际业务验收才能 ACCEPTED。
 - 外部契约推翻前提，记录 SPEC_DEVIATION 并退回 SPEC_REVIEW。修改 Spec 用 revise 递增版本；仅技术方案变化用 replan。
 - 遵循业务仓库自己的 AGENTS.md，先确认路径、分支与 Git 状态，不覆盖用户未提交修改。
 - 提交/PR 引用 `CHANGE-ID@version` 与 Spec SHA-256。提交、推送和外部写操作按用户授权处理。

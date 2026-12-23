@@ -1,0 +1,84 @@
+{
+  "baseline": {
+    "change": "QCK-294",
+    "version": "v0.1",
+    "spec_hash": "6798ee25d887219e4802e6f699f292610279c4bbeb15be42d670990c98373c2e"
+  },
+  "design": [
+    {
+      "requirement": "REQ-001",
+      "section": "## REQ-001 实现与验证"
+    },
+    {
+      "requirement": "REQ-002",
+      "section": "## REQ-002 实现与验证"
+    },
+    {
+      "requirement": "REQ-003",
+      "section": "## REQ-003 实现与验证"
+    },
+    {
+      "requirement": "REQ-004",
+      "section": "## REQ-004 实现与验证"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "python3",
+        "-B",
+        "tests/test_workflow.py"
+      ]
+    },
+    {
+      "id": "V-002",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "./sdd",
+        "validate"
+      ]
+    },
+    {
+      "id": "V-003",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "required": true
+    },
+    {
+      "id": "V-004",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "python3",
+        "-B",
+        "-c",
+        "import pathlib,sys\nold = ('源码变动使旧证据过期', '测试后源码变动使证据过期', '检查后源码变化会使证据过期')\nfiles = ['docs/workflow.md', 'AGENTS.md', 'skills/sdd-feature-delivery/SKILL.md', 'docs/design-decisions.md', 'docs/verification.md']\nhits = [f for f in files for o in old if o in pathlib.Path(f).read_text()]\nprint('旧口径残留：' + ', '.join(hits) if hits else '五处现行文档旧口径已清零')\nsys.exit(1 if hits else 0)"
+      ]
+    }
+  ]
+}

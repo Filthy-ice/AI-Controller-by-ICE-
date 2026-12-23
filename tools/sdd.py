@@ -184,6 +184,19 @@ def fingerprint(path):
             'dirty': bool(git(path, 'status', '--porcelain'))}
 
 
+def ref_hashes(root, p, repo, repo_id):
+    # Evidence binds to this ticket's own code_refs; unrelated commits never stale past tickets.
+    files = {}
+    for t in read(p / 'tasks.json')['tasks']:
+        if t['repo'] != repo_id:
+            continue
+        for ref in t.get('code_refs') or []:
+            f = (repo / ref).resolve()
+            if f.is_relative_to(repo) and f.is_file():
+                files[ref] = digest(f.read_bytes())
+    return files
+
+
 def plan_valid(root, p, m, sealed=True):
     approved(p, m)
     reqs = requirements(p)
@@ -250,8 +263,18 @@ def verified(root, p, m, offline=False):
         require(relevant and relevant[-1]['result'] == 'passed', f"{v['id']} 缺少当前基线成功证据或最后一次失败")
         e = relevant[-1]
         if not offline:
-            require(e['repo_state']['tree_hash'] == fingerprint(mapped_repo(root, v['repo']))['tree_hash'],
-                    f"{v['id']} 检查后代码改变，证据过期")
+            files = e['repo_state'].get('files')
+            if files is not None:
+                repo = mapped_repo(root, v['repo'])
+                changed = []
+                for ref, h in files.items():
+                    f = (repo / ref).resolve()
+                    current = digest(f.read_bytes()) if f.is_relative_to(repo) and f.is_file() else None
+                    if current != h:
+                        changed.append(ref)
+                require(not changed,
+                        f"{v['id']} 检查后本票引用文件已改变（{', '.join(changed)}），证据过期")
+            # 事件无 files 映射＝旧格式历史证据，按已封存记录豁免内容比对。
         require(e['requirements'] == v['requirements'] and e['repo'] == v['repo'] and
                 e['kind'] == v['kind'] and e['environment'] == v['environment'], '证据元数据与验证计划不一致')
         artifact = p / e['artifact']
@@ -493,6 +516,7 @@ def execute(root, a):
         require(v is not None, 'Verification 不存在')
         repo = mapped_repo(root, v['repo'])
         state = fingerprint(repo)
+        state['files'] = ref_hashes(root, p, repo, v['repo'])
         if a.cmd == 'check':
             require(v.get('command'), '未登记本地检查命令')
             try:

@@ -1,0 +1,64 @@
+{
+  "baseline": {
+    "change": "QCK-294",
+    "version": "v0.1",
+    "spec_hash": "6798ee25d887219e4802e6f699f292610279c4bbeb15be42d670990c98373c2e"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "sdd.py：ref_hashes 助手 + check/record 写 files 映射 + verified 过期判定改逐文件比对与历史豁免",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "tools/sdd.py"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "测试：改写旧语义用例，新增引用文件过期/删除过期/历史豁免/files 落盘四用例",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "tests/test_workflow.py"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "文档：五处现行口径同步新过期语义",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "docs/workflow.md",
+        "docs/design-decisions.md",
+        "docs/verification.md",
+        "AGENTS.md",
+        "skills/sdd-feature-delivery/SKILL.md"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "验收：全量/离线 validate 零刷新 + /tmp 副本过期实验并留证",
+      "requirements": [
+        "REQ-002",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "tools/sdd.py",
+        "tests/test_workflow.py"
+      ]
+    }
+  ]
+}

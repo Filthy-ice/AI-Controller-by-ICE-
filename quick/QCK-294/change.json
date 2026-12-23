@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "id": "QCK-294",
+  "title": "证据过期判定改为按票内引用文件逐文件哈希（历史旧证据豁免）",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-23T17:10:21+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-23T17:11:07+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-23T17:11:07+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-23T17:11:13+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "6798ee25d887219e4802e6f699f292610279c4bbeb15be42d670990c98373c2e",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "用户原话：怎么每次都要重算之前的提交？没必要啊？…sdd的作用是记录和规范，不是限制 / 改吧，按你说的来（2026-12-24 主会话）",
+        "at": "2026-12-23T17:11:13+00:00",
+        "snapshot": "approvals/v0.1-6798ee25d887219e4802e6f699f292610279c4bbeb15be42d670990c98373c2e.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-23T17:11:13+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-294",
+        "version": "v0.1",
+        "spec_hash": "6798ee25d887219e4802e6f699f292610279c4bbeb15be42d670990c98373c2e"
+      }
+    },
+    {
+      "at": "2026-12-23T17:11:18+00:00",
+      "action": "seal-plan",
+      "detail": "66be5943892585f41cb8b68ea743895caae2302a7a4bca9fd76acb3ce8a955b5"
+    },
+    {
+      "at": "2026-12-23T17:11:18+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-23T17:12:03+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-23T17:12:04+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-23T17:12:04+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-23T17:12:04+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-23T17:12:14+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T17:12:20+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T17:12:20+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T17:17:48+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T17:17:53+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "6798ee25d887219e4802e6f699f292610279c4bbeb15be42d670990c98373c2e",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "用户原话：怎么每次都要重算之前的提交？没必要啊？…sdd的作用是记录和规范，不是限制 / 改吧，按你说的来（2026-12-24 主会话）",
+    "at": "2026-12-23T17:11:13+00:00",
+    "snapshot": "approvals/v0.1-6798ee25d887219e4802e6f699f292610279c4bbeb15be42d670990c98373c2e.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "66be5943892585f41cb8b68ea743895caae2302a7a4bca9fd76acb3ce8a955b5",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

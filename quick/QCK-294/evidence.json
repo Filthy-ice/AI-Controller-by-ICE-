@@ -1,0 +1,142 @@
+{
+  "events": [
+    {
+      "at": "2026-12-23T17:12:14+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0c06d2e933fd7346e920b262313dba5495267804",
+        "tree_hash": "44fc4742d97a98e39a3449a01460ba9c050f4d0f3600f82222deb595880818ca",
+        "dirty": true,
+        "files": {
+          "tools/sdd.py": "819467b1cacd6afbc7d51d6077a4c1a8842a3c4d4bd59b4a8cfd2216a321b288",
+          "tests/test_workflow.py": "159fcb483b1b19062fda01aa80ace0f949963f509ce2ce6f194c0538ec001046",
+          "docs/workflow.md": "4966f741465d85e8687833e0d524867e6a848e542cb42de69c424a37fce72684",
+          "docs/design-decisions.md": "e841c3e15dadf268d7662e54c7f6396ff79d9283747ded0182f8c19a719e02cb",
+          "docs/verification.md": "e770416161f569d1d118b0187e4b5188f60d2256f83c64b1b1c2a544dea6606c",
+          "AGENTS.md": "8855d57e6c9536892b6e1d45494b5c1d6073046262d0395228eb04ecf1ae3e5d",
+          "skills/sdd-feature-delivery/SKILL.md": "76ba3a9014b3017e9ce2af755c20c72172b0c3d9ef35ee0148c20fdd40f660ca"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-294",
+        "version": "v0.1",
+        "spec_hash": "6798ee25d887219e4802e6f699f292610279c4bbeb15be42d670990c98373c2e"
+      },
+      "plan_hash": "66be5943892585f41cb8b68ea743895caae2302a7a4bca9fd76acb3ce8a955b5",
+      "result": "passed",
+      "summary": "argv=[\"python3\", \"-B\", \"tests/test_workflow.py\"] exit=0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "5c484a2143b4c04b23eb0254107f2b1376d4825175f92aa539bcd1a538730d40"
+    },
+    {
+      "at": "2026-12-23T17:12:20+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0c06d2e933fd7346e920b262313dba5495267804",
+        "tree_hash": "44fc4742d97a98e39a3449a01460ba9c050f4d0f3600f82222deb595880818ca",
+        "dirty": true,
+        "files": {
+          "tools/sdd.py": "819467b1cacd6afbc7d51d6077a4c1a8842a3c4d4bd59b4a8cfd2216a321b288",
+          "tests/test_workflow.py": "159fcb483b1b19062fda01aa80ace0f949963f509ce2ce6f194c0538ec001046",
+          "docs/workflow.md": "4966f741465d85e8687833e0d524867e6a848e542cb42de69c424a37fce72684",
+          "docs/design-decisions.md": "e841c3e15dadf268d7662e54c7f6396ff79d9283747ded0182f8c19a719e02cb",
+          "docs/verification.md": "e770416161f569d1d118b0187e4b5188f60d2256f83c64b1b1c2a544dea6606c",
+          "AGENTS.md": "8855d57e6c9536892b6e1d45494b5c1d6073046262d0395228eb04ecf1ae3e5d",
+          "skills/sdd-feature-delivery/SKILL.md": "76ba3a9014b3017e9ce2af755c20c72172b0c3d9ef35ee0148c20fdd40f660ca"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-294",
+        "version": "v0.1",
+        "spec_hash": "6798ee25d887219e4802e6f699f292610279c4bbeb15be42d670990c98373c2e"
+      },
+      "plan_hash": "66be5943892585f41cb8b68ea743895caae2302a7a4bca9fd76acb3ce8a955b5",
+      "result": "passed",
+      "summary": "argv=[\"./sdd\", \"validate\"] exit=0",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "254030cdecfca76b205dda0cd083657415723847891c15b8526b49ba2218d7b3"
+    },
+    {
+      "at": "2026-12-23T17:12:20+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0c06d2e933fd7346e920b262313dba5495267804",
+        "tree_hash": "44fc4742d97a98e39a3449a01460ba9c050f4d0f3600f82222deb595880818ca",
+        "dirty": true,
+        "files": {
+          "tools/sdd.py": "819467b1cacd6afbc7d51d6077a4c1a8842a3c4d4bd59b4a8cfd2216a321b288",
+          "tests/test_workflow.py": "159fcb483b1b19062fda01aa80ace0f949963f509ce2ce6f194c0538ec001046",
+          "docs/workflow.md": "4966f741465d85e8687833e0d524867e6a848e542cb42de69c424a37fce72684",
+          "docs/design-decisions.md": "e841c3e15dadf268d7662e54c7f6396ff79d9283747ded0182f8c19a719e02cb",
+          "docs/verification.md": "e770416161f569d1d118b0187e4b5188f60d2256f83c64b1b1c2a544dea6606c",
+          "AGENTS.md": "8855d57e6c9536892b6e1d45494b5c1d6073046262d0395228eb04ecf1ae3e5d",
+          "skills/sdd-feature-delivery/SKILL.md": "76ba3a9014b3017e9ce2af755c20c72172b0c3d9ef35ee0148c20fdd40f660ca"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-294",
+        "version": "v0.1",
+        "spec_hash": "6798ee25d887219e4802e6f699f292610279c4bbeb15be42d670990c98373c2e"
+      },
+      "plan_hash": "66be5943892585f41cb8b68ea743895caae2302a7a4bca9fd76acb3ce8a955b5",
+      "result": "passed",
+      "summary": "argv=[\"python3\", \"-B\", \"-c\", \"import pathlib,sys\\nold = ('源码变动使旧证据过期', '测试后源码变动使证据过期', '检查后源码变化会使证据过期')\\nfiles = ['docs/workflow.md', 'AGENTS.md', 'skills/sdd-feature-delivery/SKILL.md', 'docs/design-decisions.md', 'docs/verification.md']\\nhits = [f for f in files for o in old if o in pathlib.Path(f).read_text()]\\nprint('旧口径残留：' + ', '.join(hits) if hits else '五处现行文档旧口径已清零')\\nsys.exit(1 if hits else 0)\"] exit=0",
+      "artifact": "evidence/0003-V-004.txt",
+      "artifact_hash": "57ad7d0946f0f3e016a6f274de907325c6acab37b3cab5aa3549068c278d7c12"
+    },
+    {
+      "at": "2026-12-23T17:17:48+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0c06d2e933fd7346e920b262313dba5495267804",
+        "tree_hash": "44fc4742d97a98e39a3449a01460ba9c050f4d0f3600f82222deb595880818ca",
+        "dirty": true,
+        "files": {
+          "tools/sdd.py": "819467b1cacd6afbc7d51d6077a4c1a8842a3c4d4bd59b4a8cfd2216a321b288",
+          "tests/test_workflow.py": "159fcb483b1b19062fda01aa80ace0f949963f509ce2ce6f194c0538ec001046",
+          "docs/workflow.md": "4966f741465d85e8687833e0d524867e6a848e542cb42de69c424a37fce72684",
+          "docs/design-decisions.md": "e841c3e15dadf268d7662e54c7f6396ff79d9283747ded0182f8c19a719e02cb",
+          "docs/verification.md": "e770416161f569d1d118b0187e4b5188f60d2256f83c64b1b1c2a544dea6606c",
+          "AGENTS.md": "8855d57e6c9536892b6e1d45494b5c1d6073046262d0395228eb04ecf1ae3e5d",
+          "skills/sdd-feature-delivery/SKILL.md": "76ba3a9014b3017e9ce2af755c20c72172b0c3d9ef35ee0148c20fdd40f660ca"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "QCK-294",
+        "version": "v0.1",
+        "spec_hash": "6798ee25d887219e4802e6f699f292610279c4bbeb15be42d670990c98373c2e"
+      },
+      "plan_hash": "66be5943892585f41cb8b68ea743895caae2302a7a4bca9fd76acb3ce8a955b5",
+      "result": "passed",
+      "summary": "一次性 git 夹具 /tmp/qck294-mini 实测：A 基线绿；B 无关未跟踪文件不过期；C 改引用文件 docs/workflow.md 报过期且点出文件名；C2 删引用文件被引用失效闸拦截；D 历史无 files 映射事件（QCK-293）改动其引用文件仍豁免通过且不波及本票。真实仓库文件未动。",
+      "artifact": "evidence/0004-V-003.txt",
+      "artifact_hash": "d8f721919f37acd210a96f87b4f666eea4025943e338fb6383a2a195c961127e"
+    }
+  ]
+}
