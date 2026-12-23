@@ -2853,17 +2853,19 @@ function jobKindOf(js) {
   return String((js && (js.busy ? js.kind : ((js.last && js.last.kind) || js.kind))) || '');
 }
 
-// QCK-293 查这本书有没有停在闸上的分段导入断点（.导入进度.json）；announce＝进书时主动 toast 提示。
+// QCK-293/295 查这本书有没有停在闸上的分段导入断点（.导入进度.json）；announce＝进书时主动 toast 提示。
+// QCK-295 闸位：gate_cast＝人物表已扫建并补称呼（改表闸）；gate_memory＝记忆卡已完成（核对闸）；
+// gate_relations 是旧版断点名，续跑按记忆闸接续。
 async function checkImportGate(nm, announce) {
   if (!nm) return;
   const g = await call('novel_import_gate', { name: nm }).catch(() => null);
   if (nm !== curBook) return;
   if (g && g.ok && g.paused) {
     nvGateBook = nm;
-    nvGateMsg = g.msg || (g.stage === 'gate_relations' ? '已暂停：请修改关系表，改完点 ▶ 继续' : '已暂停：请修改人物表/人物状态卡，改完点 ▶ 继续');
+    nvGateMsg = g.msg || (g.stage === 'gate_cast' ? '已暂停：人物表已提取并补称呼，暂停等你修改，改完点 ▶ 继续' : '已暂停：记忆卡已完成，暂停等你核对，改完点 ▶ 继续');
     if (announce) {
-      const gate = g.stage === 'gate_relations' ? '关系闸' : '人物闸';
-      toast(`《${nm}》有暂停中的导入（停在${gate}），人工改完表点 ▶ 继续`, true);
+      const gate = g.stage === 'gate_cast' ? '人物闸' : '记忆闸';
+      toast(`《${nm}》有暂停中的导入（停在${gate}），人工改完点 ▶ 继续`, true);
     }
   } else if (nvGateBook === nm) {
     nvGateBook = '';
@@ -2893,6 +2895,8 @@ async function checkNovelJob() {
     const jobBook = String(js.name || '');
     const show = !js.busy && !!curBook && (nvGateBook === curBook || (pausedJob && jobBook === curBook));
     rs.classList.toggle('hidden', !show);
+    // QCK-295 暂停态：取消键在原位变播放键（隐藏 #nv-cancel、同排显示 #nv-resume）；跑动/空闲反之。
+    $('nv-cancel').classList.toggle('hidden', show);
     if (show) {
       const t = (pausedJob && jobBook === curBook && js.last.msg) || nvGateMsg;
       if (t) {

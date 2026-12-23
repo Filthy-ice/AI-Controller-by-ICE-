@@ -1,0 +1,13 @@
+==== QCK-295 smoke start 2026-12-24T01:40:31+08:00 ====
+[2026-12-24T01:40:31+08:00] -- pre
+[2026-12-24T01:40:31+08:00] pre ping: {"ok":true,"msg":"pong"}
+[2026-12-24T01:40:31+08:00] pre model 8083=14324 8089=9792 MainPID=747260
+[2026-12-24T01:40:31+08:00] -- restart
+[2026-12-24T01:40:36+08:00] post ping: {"ok":true,"msg":"pong"} (waited 5s)
+[2026-12-24T01:40:36+08:00] gate(不存在书): {"ok":true,"paused":false,"stage":""}
+[2026-12-24T01:40:36+08:00] post model 8083=14324 8089=9792（不变，进程在）MainPID=897004
+[2026-12-24T01:40:36+08:00] -- gui
+Running as unit: qck295-gui.service; invocation ID: 137ba060f7b2416699f71337f231808a
+[2026-12-24T01:40:39+08:00] gui window: 0xe0002b-IsViewable
+[2026-12-24T01:40:39+08:00] gui 测试实例已停（qck295-gui stop）
+[2026-12-24T01:40:39+08:00] SMOKE_OK

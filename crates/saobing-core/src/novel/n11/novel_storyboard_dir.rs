@@ -161,6 +161,20 @@ pub fn _novel_storyboard_load(name: &str, no: i64) -> (String, String, String) {
     (body, m[2].to_string(), kind.to_string())
 }
 
+/// QCK-295：已写正文拆镜的场景表内容指纹＝正文＋人物表文件内容＋人物状态.md 内容（一律现读盘）。
+/// 分段导入暂停期间用户改表/改状态卡 → 指纹必变 → only_stale 重拆按新内容重出场景表；
+/// 文件缺失按空串参与（不炸）。存盘（novel_storyboard_from_text）与过期判定（decompose_book）共用本函数。
+pub fn _novel_storyboard_text_fp(name: &str, body: &str) -> String {
+    let mut cast_s = String::new();
+    if let Some((store, anchor)) = novel_cast_store_local(name) {
+        if let Ok(b) = std::fs::read(crate::cast::cast_file(&store, &anchor)) {
+            cast_s = String::from_utf8_lossy(&b).to_string();
+        }
+    }
+    let state = _read(&_novel_dir(name).join("人物状态.md"));
+    sha1_hex8(format!("{}\u{1}{}\u{1}{}", body.trim(), cast_s.trim(), state.trim()).as_bytes())
+}
+
 /// 旧版 `_novel_storyboard_sync_name`：章节文件在而关联文件跟它不同名 → 改成同名。
 pub fn _novel_storyboard_sync_name(name: &str, no: i64) {
     let Some(sbp) = _novel_storyboard_find(name, no) else {
@@ -1222,7 +1236,7 @@ pub fn novel_storyboard_from_text(name: &str, no: i64, text: &str) -> (bool, Str
             );
         }
     };
-    let fp = sha1_hex8(body.as_bytes());
+    let fp = _novel_storyboard_text_fp(name, &body);
     let table = _novel_storyboard_table(&rows, &[], "");
     _novel_storyboard_save(name, no, &fp, &table, "text", "");
     (
@@ -1262,7 +1276,7 @@ pub fn novel_storyboard_decompose_book(
             if kind == "task" {
                 continue;
             }
-            if kind == "text" && fp == sha1_hex8(_read(p).trim().as_bytes()) {
+            if kind == "text" && fp == _novel_storyboard_text_fp(name, &_read(p)) {
                 continue;
             }
         }
@@ -1663,6 +1677,65 @@ mod book_req_tests {
         assert!(
             !none.join("\n").contains("本书写作要求"),
             "空要求时不该出现任何要求块字样"
+        );
+    }
+
+    /// QCK-295：分镜正文指纹必须并入人物表与人物状态.md 的内容哈希——
+    /// 分段导入暂停期间用户改表/改卡 → 指纹变 → only_stale 重拆按新内容重出场景表。
+    #[test]
+    fn 分镜正文指纹含人物表与状态卡哈希() {
+        let root = std::env::temp_dir().join(format!(
+            "sb-sbfp-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        let nr = root.join("小说");
+        let sr = root.join("文笔库");
+        std::fs::create_dir_all(&nr).unwrap();
+        std::fs::create_dir_all(&sr).unwrap();
+        crate::novel::set_env(crate::novel::Env {
+            home: root.clone(),
+            novel_root: nr.clone(),
+            style_root: sr.clone(),
+            logs_dir: nr.join("日志"),
+            port: 0,
+            model: "无服务".to_string(),
+            ctx: 8192,
+        });
+        let d = nr.join("指纹书");
+        std::fs::create_dir_all(&d).unwrap();
+        let body = "第一章正文测试。".repeat(4);
+        let fp0 = _novel_storyboard_text_fp("指纹书", &body);
+        assert_eq!(
+            fp0,
+            _novel_storyboard_text_fp("指纹书", &body),
+            "同输入必须稳定"
+        );
+        std::fs::write(d.join("人物状态.md"), "# 人物状态\n\n人物甲：20岁\n").unwrap();
+        let fp1 = _novel_storyboard_text_fp("指纹书", &body);
+        assert_ne!(fp0, fp1, "状态卡落盘要变指纹");
+        let (store, anchor) = novel_cast_store_local("指纹书").unwrap();
+        crate::cast::save(
+            &store,
+            &anchor,
+            &json!({"people": [{"name": "人物甲", "sex": "女"}], "edges": []}),
+        )
+        .unwrap();
+        let fp2 = _novel_storyboard_text_fp("指纹书", &body);
+        assert_ne!(fp1, fp2, "人物表出现要变指纹");
+        crate::cast::save(
+            &store,
+            &anchor,
+            &json!({"people": [{"name": "人物乙", "sex": "男"}], "edges": []}),
+        )
+        .unwrap();
+        let fp3 = _novel_storyboard_text_fp("指纹书", &body);
+        assert_ne!(fp2, fp3, "手改人物表必须变指纹（续跑重拆分镜的依据）");
+        assert_ne!(
+            _novel_storyboard_text_fp("指纹书", "换了段正文"),
+            fp3,
+            "正文不同指纹仍要不同"
         );
     }
 }

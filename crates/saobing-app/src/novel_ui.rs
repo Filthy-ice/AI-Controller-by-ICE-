@@ -1198,9 +1198,11 @@ pub(super) fn novel_job(p: &Value) -> Value {
                         )
                     }
                     "import_resume" => {
-                        // QCK-293 分段导入续跑：按书目录 .导入进度.json 停在哪个闸续哪段。
+                        // QCK-295 分段导入续跑：按书目录 .导入进度.json 停在哪个闸续哪段；
+                        // 记忆段（gate_cast 续跑）要弹续写蓝图确认，回调与整本导入同款。
                         let nm3 = name.clone();
-                        novel::novel_import_resume(&nm3, &mut prog, &stop)
+                        let bp_cb = |draft: &str, idea2: &str| ask_blueprint(&name, draft, idea2);
+                        novel::novel_import_resume(&nm3, &mut prog, &stop, Some(&bp_cb))
                     }
                     "tidy" => {
                         let paths2: Vec<PathBuf> = a["paths"]
@@ -1561,5 +1563,45 @@ mod src_guard_tests {
         std::fs::write(&here, "正文").unwrap();
         assert!(src_txt_guard("测试书甲", &here.display().to_string(), "整本重扫").is_none());
         let _ = std::fs::remove_file(&here);
+    }
+
+    /// QCK-295 GUI 回归：暂停语义字段不变（last_kind=novel:import_paused），
+    /// 暂停态取消键原位变播放键，▶ 悬停文案与闸名文案按新闸位更新。
+    #[test]
+    fn 分段导入暂停态界面字段回归() {
+        let ui = include_str!("novel_ui.rs");
+        assert!(
+            ui.contains("\"novel:import_paused\""),
+            "暂停收口 last_kind 不许改语义"
+        );
+        assert!(
+            ui.contains("import_resume\" =>")
+                && ui.contains("novel_import_resume(&nm3, &mut prog, &stop, Some(&bp_cb))"),
+            "续跑分支必须把蓝图回调传给 novel_import_resume"
+        );
+        let js = std::fs::read_to_string(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("app/app.js"),
+        )
+        .expect("app.js 在位");
+        assert!(
+            js.contains("$('nv-cancel').classList.toggle('hidden', show);"),
+            "暂停态必须原位隐藏取消键"
+        );
+        assert!(
+            js.contains("rs.classList.toggle('hidden', !show);"),
+            "暂停态必须原位显示播放键"
+        );
+        assert!(
+            js.contains("g.stage === 'gate_cast' ? '人物闸' : '记忆闸'"),
+            "闸名文案按 QCK-295 新闸位（gate_cast/gate_memory）"
+        );
+        let html = std::fs::read_to_string(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("app/index.html"),
+        )
+        .expect("index.html 在位");
+        assert!(
+            html.contains("继续导入（从断点续跑）"),
+            "▶ 悬停提示必须改为从断点续跑"
+        );
     }
 }
