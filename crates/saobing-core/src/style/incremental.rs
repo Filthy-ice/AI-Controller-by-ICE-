@@ -1143,7 +1143,9 @@ pub fn backfill_calls(
         let rel = e.get("rel").and_then(Value::as_str).unwrap_or("不明");
         let q = format!(
             "下面是从小说原文里摘的片段。只回答一个问题：{a} 平时怎么称呼 {b}（两人关系：{rel}）。\n\
-只输出称呼本身，多个用、隔开；必须是片段里**逐字出现过**的叫法；找不到就输出空。不要解释、不要写名字以外的东西。\n\n【片段】\n{ctx}"
+只输出称呼本身，多个用、隔开；必须是片段里**逐字出现过**的叫法；{}\
+找不到就输出空。不要解释、不要写名字以外的东西。\n\n【片段】\n{ctx}",
+            crate::cast::NARRATION_CALL_PROMPT_RULE
         );
         progress(
             &format!("补称呼：{}／{}（{a}→{b}）…", i + 1, n_try),
@@ -1223,6 +1225,20 @@ pub fn backfill_calls(
                 e["aa"] = json!(terms);
             }
         }
+    }
+    // QCK-296：风格回补入口守卫——新补与存量的无背书叙述身份词在写盘前摘掉，说明进报告
+    let gnotes = crate::cast::guard_cast_role_calls(&mut cast);
+    if !gnotes.is_empty() {
+        body += &format!(
+            "\n摘掉称呼栏叙述身份词 {} 个（{}）",
+            gnotes.len(),
+            gnotes
+                .iter()
+                .take(5)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join("；")
+        );
     }
     let mut ef = cast.get("edges").cloned().unwrap_or(json!([]));
     let edges_vec = ef.as_array_mut().cloned().unwrap_or_default();

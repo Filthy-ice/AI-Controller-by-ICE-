@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "id": "QCK-296",
+  "title": "关系表称呼栏叙述身份词守卫挂满写盘入口＋存量脏值合并自清",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-23T17:54:43+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-23T17:55:48+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-23T17:55:48+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-23T17:56:15+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "082ba2357e50190d76e6d9d91e8b83c1adec9c34e98e41fbf18418710580da96",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "用户原话（2026-12-24 主会话）：这个女的身份里面有妻子。书里的别称，他没有妻子这个称呼。但是她丈夫就是在补全称呼的时候，称呼里面包含妻子。身份这个东西不能当做称呼…我如果喊我老婆妻子会很别扭 ＋ 这个改完先不要重启。我在跑任务。",
+        "at": "2026-12-23T17:56:15+00:00",
+        "snapshot": "approvals/v0.1-082ba2357e50190d76e6d9d91e8b83c1adec9c34e98e41fbf18418710580da96.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-23T17:56:15+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-296",
+        "version": "v0.1",
+        "spec_hash": "082ba2357e50190d76e6d9d91e8b83c1adec9c34e98e41fbf18418710580da96"
+      }
+    },
+    {
+      "at": "2026-12-23T17:56:51+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-296",
+        "version": "v0.1",
+        "spec_hash": "082ba2357e50190d76e6d9d91e8b83c1adec9c34e98e41fbf18418710580da96"
+      }
+    },
+    {
+      "at": "2026-12-23T17:56:56+00:00",
+      "action": "seal-plan",
+      "detail": "4dd22afd276684e2bcdc6ddacbd84aa63ecceb9123e24ed6f34864a6d050a20a"
+    },
+    {
+      "at": "2026-12-23T17:56:56+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-23T18:04:41+00:00",
+      "action": "replan",
+      "detail": "登记 V-001..V-004 验证命令（技术方案微调，业务行为不变）"
+    },
+    {
+      "at": "2026-12-23T18:04:46+00:00",
+      "action": "seal-plan",
+      "detail": "c67b47e67cd8f0c0abe9a6132baa8f9a3132f49704e9fc9492a31ac868e2a154"
+    },
+    {
+      "at": "2026-12-23T18:04:46+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-23T18:04:54+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-23T18:04:54+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-23T18:04:54+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-23T18:04:54+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-23T18:04:54+00:00",
+      "action": "task-done",
+      "detail": "T-005"
+    },
+    {
+      "at": "2026-12-23T18:05:03+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T18:05:04+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T18:05:09+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T18:05:09+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-23T18:05:18+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "082ba2357e50190d76e6d9d91e8b83c1adec9c34e98e41fbf18418710580da96",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "用户原话（2026-12-24 主会话）：这个女的身份里面有妻子。书里的别称，他没有妻子这个称呼。但是她丈夫就是在补全称呼的时候，称呼里面包含妻子。身份这个东西不能当做称呼…我如果喊我老婆妻子会很别扭 ＋ 这个改完先不要重启。我在跑任务。",
+    "at": "2026-12-23T17:56:15+00:00",
+    "snapshot": "approvals/v0.1-082ba2357e50190d76e6d9d91e8b83c1adec9c34e98e41fbf18418710580da96.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "c67b47e67cd8f0c0abe9a6132baa8f9a3132f49704e9fc9492a31ac868e2a154",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

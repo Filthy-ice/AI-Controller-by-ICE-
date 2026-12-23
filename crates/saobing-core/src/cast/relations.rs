@@ -361,7 +361,8 @@ pub fn novel_cast_fill_relations(
     (true, note)
 }
 
-pub(super) const CALL_FILL_Q: &str = "你在补全小说《__FNAME__》人物关系表里的「甲称呼乙」（谁平时怎么叫谁）。\n\
+pub(super) const CALL_FILL_Q: &str = concat!(
+    "你在补全小说《__FNAME__》人物关系表里的「甲称呼乙」（谁平时怎么叫谁）。\n\
 下面给了【人物表】【关系表】【原文】。\n\
 任务：找出原文里明确写到的、人物表里的人与人物表里的人之间互相怎么称呼，输出成称呼条目。\n\
 硬规则：\n\
@@ -369,10 +370,14 @@ pub(super) const CALL_FILL_Q: &str = "你在补全小说《__FNAME__》人物关
 2. 只收原文里明确出现的称呼（如 明仔/强子/丫头/老陈/芳芳/大伯/大娘/表哥/外婆/爷爷/妈/爸/闺女 等），称呼词必须在「原文」引句里逐字出现；引句要逐字抄原文（4～40字）。\n\
 3. 旁白/外人叫的职衔（周厂长/周工/周经理/陈医生/陈主任/赵总/林护士/王老师/小周/小林等）不算两人之间的称呼，不要收。\n\
 3.1 「被称人」是被这个称呼指的那个人，不是说话的人：例「小陈对小晴说：丫头，叫外婆」里，外婆指的是赵姨，不是小陈；「小晴喊了一声外婆，赵姨答应」里称呼人是小晴、被称人是赵姨。被称人不在人物表里就不要收。\n\
+3.2 ",
+    narration_call_rule!(),
+    "旁白叙述里出现的身份词不算有人这么喊。\n\
 4. 每个称呼人只收他主动叫被称人的叫法；称呼人和被称人不能是同一个人；每人每对最多2个。对白里提到的名字/小名也算称呼（如「跟浩浩说一声」→ 小陈或小晴提张浩的小名浩浩）。\n\
 5. 原文没直接写、猜的、推断的都不要。\n\
 只输出 JSON，第一个字符就得是 {：{\"称呼\":[{\"称呼人\":\"\",\"被称人\":\"\",\"叫法\":[\"\"],\"原文\":\"\"}]}；没有就 {\"称呼\":[]}。不要解释。\n\n\
-【人物表】\n__PEOPLE__\n\n【关系表】\n__EDGES__\n\n【原文】\n__TEXT__";
+【人物表】\n__PEOPLE__\n\n【关系表】\n__EDGES__\n\n【原文】\n__TEXT__"
+);
 
 pub(super) fn kin_call_fits(term: &str, target_role: &str, target_extra: &str) -> bool {
     let t = term.trim();
@@ -457,6 +462,72 @@ pub(super) fn is_narration_role_word(t: &str) -> bool {
             | "弟弟"
             | "妹妹"
     )
+}
+
+/// QCK-296：叙述身份词守卫词表——描述关系身份、当面一般喊不出口的名词，不进关系表「甲称呼乙/乙称呼甲」栏。
+/// 基线是 [`is_narration_role_word`] 24 词，剔除「哥哥/姐姐/弟弟/妹妹/兄弟/姐妹」（这些当面喊得出，属合法称呼）；
+/// 「夫人/老爷/太太/老公/老婆/先生」等当面可喊的词有意不进表。与旧的无条件拦截点并存：
+/// 解析入口（补称呼/推断）维持全拦，合并/写盘入口走本表的「无逐字背书才摘」守卫。
+pub const NARRATION_CALL_WORDS: &[&str] = &[
+    "妻子", "丈夫", "父亲", "母亲", "儿子", "女儿", "岳父", "岳母", "公公", "婆婆", "老伴", "儿媳",
+    "女婿", "媳妇", "侄子", "侄女", "孙子", "孙女",
+];
+
+/// 提示词通用口径句：所有产出称呼的提示词复用同一措辞（与 cast.rs 的 narration_call_rule! 字面同源）。
+pub const NARRATION_CALL_PROMPT_RULE: &str = narration_call_rule!();
+
+pub fn is_narration_call_word(t: &str) -> bool {
+    let x = t.trim();
+    !x.is_empty() && NARRATION_CALL_WORDS.contains(&x)
+}
+
+/// 单边称呼机械守卫（QCK-296）：把 aa/ba 里没有逐字背书的叙述身份词摘掉，返回说明行。
+/// 背书＝该边 cues/why/原文/basis 引句的逐字拼接；背书里含该词视为原文有逐字喊法，保留。
+/// 幂等：已摘干净的边再跑无副作用；非表内词一律不动。
+pub fn guard_edge_role_calls(e: &mut Value) -> Vec<String> {
+    let mut dropped: Vec<String> = Vec::new();
+    if !e.is_object() {
+        return dropped;
+    }
+    let a = s(e, "a");
+    let b = s(e, "b");
+    let mut backing: String = str_arr(e, "cues").join("\n");
+    for k in ["why", "原文", "basis"] {
+        let v = s(e, k);
+        if !v.is_empty() {
+            backing.push('\n');
+            backing.push_str(&v);
+        }
+    }
+    for fld in ["aa", "ba"] {
+        let vals = str_arr(e, fld);
+        if vals.iter().all(|t| !is_narration_call_word(t)) {
+            continue;
+        }
+        let mut keep: Vec<String> = Vec::new();
+        for t in vals {
+            if is_narration_call_word(&t) && !backing.contains(t.as_str()) {
+                dropped.push(format!(
+                    "{a}→{b}「{t}」是叙述身份词、原文对白无逐字背书，摘掉"
+                ));
+                continue;
+            }
+            keep.push(t);
+        }
+        e[fld] = json!(keep);
+    }
+    dropped
+}
+
+/// 整表称呼守卫（QCK-296）：对全部关系边跑 [`guard_edge_role_calls`]，存量脏值在此自清。
+pub fn guard_cast_role_calls(cast: &mut Value) -> Vec<String> {
+    let mut notes: Vec<String> = Vec::new();
+    if let Some(edges) = cast.get_mut("edges").and_then(Value::as_array_mut) {
+        for e in edges.iter_mut() {
+            notes.extend(guard_edge_role_calls(e));
+        }
+    }
+    notes
 }
 
 pub(super) fn is_relation_call_word(t: &str) -> bool {

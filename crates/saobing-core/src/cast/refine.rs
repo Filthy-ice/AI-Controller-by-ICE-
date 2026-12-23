@@ -586,18 +586,22 @@ pub fn novel_cast_refine_p(
     (true, notes.join("；"))
 }
 
-pub(super) const CALL_INFER_Q: &str = "下面是一个小说的完整人物表、关系表（带编号）和原文。\n\
+pub(super) const CALL_INFER_Q: &str = concat!(
+    "下面是一个小说的完整人物表、关系表（带编号）和原文。\n\
 任务：根据人物表（名字、性别、年龄/辈分、身份、别称）和关系表、原文，给关系表里**空着的称呼栏**推理出合理称呼。\n\
 规则：\n\
 1. 只填标了「（空）」的那一栏；已经有称呼的不要动、不要重复输出；不要新增/删除人物或关系。\n\
 2. 年龄用来判断辈分：长辈/晚辈/平辈的称呼必须符合年龄、性别和关系；不确定就留空，不要硬编。\n\
 3. 只收真的当称呼用的词：可用原文里出现过的叫法，或按关系/辈分可确定的称呼（爸、妈、爷爷、奶奶、外公、外婆、大伯、大娘、叔叔、阿姨、哥哥、姐姐、弟弟、妹妹、老公、老婆、嫂子、闺女等），或人物表里已有的小名/别称（明仔、强子、丫头、浩浩、小雅等）。\n\
-4. 不要填姓名全名本人；不要填“父亲/母亲/儿子/女儿/妻子/丈夫/岳父/岳母/公公/婆婆/老伴”这类叙述身份词。\n\
+4. 不要填姓名全名本人；",
+    narration_call_rule!(),
+    "\n\
 5. 严禁把职场/社会头衔当亲属间称呼：夫妻/父母子女/亲戚之间不要填「王老师/周厂长/陈医生/陈主任/赵总/林护士/周经理/周工」这类头衔，除非原文明确写出对方就是这么叫的；拿不准就留空。\n\
 6. 晚辈对父母/祖辈必须用亲属称呼（爸/妈/爷爷/奶奶/外公/外婆等），不要让小孩/晚辈叫长辈外号或小名；长辈对晚辈可以用小名/别称。\n\
 7. 每边最多2个，用、隔开；没有把握就写 []；每条给一句依据（原文或人物表推理）。\n\
 只输出 JSON，第一个字符就得是 {：{\"补\":[{\"号\":1,\"甲叫乙\":[\"\"],\"乙叫甲\":[\"\"],\"依据\":\"\"}]}；没有空位就 {\"补\":[]}。不要解释。\n\n\
-【人物表】\n__PEOPLE__\n\n【关系表】\n__EDGES__\n\n【原文】\n__TEXT__";
+【人物表】\n__PEOPLE__\n\n【关系表】\n__EDGES__\n\n【原文】\n__TEXT__"
+);
 
 /// 手动按钮「补全空称呼」：完整人物表（含年龄/辈分）+ 现有关系 + 原文 → 本地模型推理空称呼，只填空白。
 pub fn novel_cast_infer_calls(
@@ -664,6 +668,11 @@ pub fn novel_cast_infer_calls(
         return (false, "人物表是空的".to_string());
     }
     let mut edges = arr(&cast, "edges").to_vec();
+    // QCK-296：补全称呼入口守卫——存量的无背书叙述身份词先摘掉（摘除也算改动，要落盘）
+    let mut gnotes: Vec<String> = Vec::new();
+    for e in edges.iter_mut() {
+        gnotes.extend(guard_edge_role_calls(e));
+    }
     let todo: Vec<usize> = edges
         .iter()
         .enumerate()
@@ -671,6 +680,24 @@ pub fn novel_cast_infer_calls(
         .map(|(i, _)| i)
         .collect();
     if todo.is_empty() {
+        if !gnotes.is_empty() {
+            cast["edges"] = json!(edges);
+            canon_edge_endpoints(&mut cast);
+            let _ = save(style_root, &a, &cast);
+            return (
+                true,
+                format!(
+                    "关系表里的称呼都已经填满了；顺手摘掉称呼栏叙述身份词 {} 个（{}）",
+                    gnotes.len(),
+                    gnotes
+                        .iter()
+                        .take(5)
+                        .cloned()
+                        .collect::<Vec<_>>()
+                        .join("；")
+                ),
+            );
+        }
         return (true, "关系表里的称呼都已经填满了，没有空位要补".to_string());
     }
     let text: String = if book_text.chars().count() > 12000 {
@@ -878,7 +905,7 @@ pub fn novel_cast_infer_calls(
             let _ = basis;
         }
     }
-    if filled > 0 {
+    if filled > 0 || !gnotes.is_empty() {
         cast["edges"] = json!(edges);
         canon_edge_endpoints(&mut cast);
         let _ = save(style_root, &a, &cast);
@@ -904,6 +931,18 @@ pub fn novel_cast_infer_calls(
             skipped
                 .iter()
                 .take(3)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join("；")
+        );
+    }
+    if !gnotes.is_empty() {
+        msg += &format!(
+            "；摘掉称呼栏叙述身份词 {} 个（{}）",
+            gnotes.len(),
+            gnotes
+                .iter()
+                .take(5)
                 .cloned()
                 .collect::<Vec<_>>()
                 .join("；")

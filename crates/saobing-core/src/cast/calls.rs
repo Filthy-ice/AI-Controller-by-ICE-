@@ -392,6 +392,15 @@ pub fn novel_cast_fill_calls(
                 if arr_v.is_empty() {
                     continue;
                 }
+                // QCK-296：补称呼入口的存量自清——叙述身份词且该边 cues/why 无逐字背书就摘掉
+                let mut cueback: String = str_arr(e, "cues").join("\n");
+                for k in ["why", "原文", "basis"] {
+                    let v = s(e, k);
+                    if !v.is_empty() {
+                        cueback.push('\n');
+                        cueback.push_str(&v);
+                    }
+                }
                 let t_terms = b_info.get(&target).cloned().unwrap_or_default();
                 let t_has = |t: &str| {
                     t == target
@@ -418,6 +427,10 @@ pub fn novel_cast_fill_calls(
                     .map(|p| str_arr(p, "aliases").join("｜"))
                     .unwrap_or_default();
                 arr_v.retain(|t| {
+                    if is_narration_call_word(t) && !cueback.contains(t.as_str()) {
+                        dropped_aa.push(format!("{caller}→{target}「{t}」(叙述身份词无对白背书)"));
+                        return false;
+                    }
                     if t == &caller {
                         return true;
                     }

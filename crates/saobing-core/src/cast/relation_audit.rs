@@ -135,6 +135,8 @@ fn apply_audit_results(cast: &Value, reply: &Value) -> (Vec<String>, Value) {
     if let Some(o) = next.as_object_mut() {
         o.insert("edges".into(), Value::Array(std::mem::take(&mut out)));
     }
+    // QCK-296：审核修正入口守卫——翻边/修正后 aa/ba 里的无背书叙述身份词摘掉，说明进 notes
+    notes.extend(guard_cast_role_calls(&mut next));
     let (more, cleaned) = sanitize_relation_gender(&next);
     notes.extend(more);
     (notes, cleaned)

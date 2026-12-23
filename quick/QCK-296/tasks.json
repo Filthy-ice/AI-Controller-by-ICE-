@@ -1,0 +1,81 @@
+{
+  "baseline": {
+    "change": "QCK-296",
+    "version": "v0.1",
+    "spec_hash": "082ba2357e50190d76e6d9d91e8b83c1adec9c34e98e41fbf18418710580da96"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "core：relations.rs 新增 NARRATION_CALL_WORDS 词表常量＋guard_edge_role_calls/guard_cast_role_calls 共用守卫",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/relations.rs",
+        "crates/saobing-core/src/cast.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "core：守卫挂满八处 aa/ba 写盘/合并入口（union/apply_cast_patch/cast_scan/card_reconcile/backfill/fill保留环/infer落盘前/audit）",
+      "requirements": [
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/merge.rs",
+        "crates/saobing-core/src/cast/update.rs",
+        "crates/saobing-core/src/cast/scan_core.rs",
+        "crates/saobing-core/src/cast/prompt_graph.rs",
+        "crates/saobing-core/src/cast/calls.rs",
+        "crates/saobing-core/src/cast/refine.rs",
+        "crates/saobing-core/src/cast/relation_audit.rs",
+        "crates/saobing-core/src/style/incremental.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "core：NARRATION_CALL_PROMPT_RULE 通用口径句注入六个产出称呼的提示词（infer/fill/reconcile/update/scan/backfill）",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "测试：守卫单测＋存量自清用例＋include_str! 入口覆盖守卫测试",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast.rs"
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "验收：cargo test --offline 全绿、fmt 零漂移、debug 构建、validate 离线+全量；不重启服务",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "quick/QCK-296/spec.md"
+      ]
+    }
+  ]
+}

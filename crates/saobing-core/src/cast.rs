@@ -188,6 +188,14 @@ fn pretty_write(path: &Path, v: &Value) -> Result<(), String> {
     std::fs::rename(&tmp, path).map_err(|e| format!("{} 换成正式文件失败：{e}", tmp.display()))
 }
 
+/// QCK-296：叙述身份词提示词通用口径句——所有产出称呼的提示词用 concat! 编译期拼同一句，
+/// 运行期常量 [`relations::NARRATION_CALL_PROMPT_RULE`] 与本宏字面同源同文。
+macro_rules! narration_call_rule {
+    () => {
+        "叙述身份词（描述关系身份、当面喊不出口的名词，例：妻子/丈夫/父亲/母亲/儿子/女儿/岳父/岳母/公公/婆婆/老伴）不进称呼栏，除非原文对白里逐字有人这么喊；"
+    };
+}
+
 mod age;
 mod book;
 mod calls;
@@ -940,5 +948,131 @@ mod cast_patch_tests {
         let extra = json!({"people": [{"name": "张三", "sex": "男", "aliases": [], "kinds": [], "age": "", "n": 1}], "edges": []});
         let out = union(&base, &extra);
         assert_eq!(out["people"][0]["sex"], "男");
+    }
+
+    /// QCK-296：守卫单测——无背书的叙述身份词摘掉＋报告；cues 逐字背书保留；非身份词不动；幂等
+    #[test]
+    fn 守卫_叙述身份词无背书摘除有背书保留() {
+        let mut e = json!({"a":"人物甲","ar":"丈夫","b":"人物乙","br":"妻子","rel":"夫妻",
+            "aa":["妻子","老爷"],"ba":["老公","丈夫"],"cues":["二人成婚"]});
+        let d = guard_edge_role_calls(&mut e);
+        assert_eq!(d.len(), 2, "妻子/丈夫 应被摘：{d:?}");
+        assert!(d.iter().all(|x| x.contains("叙述身份词")));
+        assert_eq!(str_arr(&e, "aa"), vec!["老爷".to_string()]);
+        assert_eq!(str_arr(&e, "ba"), vec!["老公".to_string()]);
+        let mut e2 = json!({"a":"人物甲","b":"人物乙","aa":["妻子"],"cues":["他当众喊了声「妻子，辛苦了」"]});
+        assert!(guard_edge_role_calls(&mut e2).is_empty());
+        assert_eq!(str_arr(&e2, "aa"), vec!["妻子".to_string()]);
+        let mut e3 = json!({"a":"人物甲","b":"人物乙","aa":["姐姐"],"cues":[]});
+        assert!(guard_edge_role_calls(&mut e3).is_empty());
+        assert_eq!(str_arr(&e3, "aa"), vec!["姐姐".to_string()]);
+        assert!(guard_edge_role_calls(&mut e3).is_empty());
+    }
+
+    /// QCK-296：存量脏值在 union 合并时被自动摘掉（角色栏 ar/br 不受影响）
+    #[test]
+    fn 并表合并自动摘掉存量叙述身份词() {
+        let base = json!({"people": [{"name": "人物甲", "n": 1}, {"name": "人物乙", "n": 1}],
+            "edges": [{"a":"人物甲","ar":"丈夫","b":"人物乙","br":"妻子","rel":"夫妻","n":1,"cues":["二人成婚"],"aa":["妻子"],"ba":["老公"]}]});
+        let extra = json!({"people": [], "edges": []});
+        let out = union(&base, &extra);
+        let e = arr(&out, "edges")
+            .iter()
+            .find(|x| x["rel"] == "夫妻")
+            .unwrap();
+        assert_eq!(e["aa"], json!([]), "无背书的「妻子」应在合并时被摘");
+        assert_eq!(e["ba"], json!(["老公"]));
+        assert_eq!(e["br"], "妻子", "ar/br 角色栏是正确用法，不许动");
+    }
+
+    /// QCK-296：章后更新合并入口——存量与新增的无背书叙述身份词都摘掉并出报告
+    #[test]
+    fn 章更新合并摘掉叙述身份词并出报告() {
+        let base = json!({"people": [{"name":"人物甲","sex":"男","n":1},{"name":"人物乙","sex":"女","n":1}],
+            "edges": [{"a":"人物甲","ar":"丈夫","b":"人物乙","br":"妻子","rel":"夫妻","n":1,"cues":["二人成婚"],"aa":["妻子"],"ba":[]}]});
+        let patch = json!({"更新人物": [], "新增人物": [], "新增关系": []});
+        let (out, notes) = apply_cast_patch(&base, &patch, "");
+        assert_eq!(out["edges"][0]["aa"], json!([]));
+        assert!(
+            notes.iter().any(|x| x.contains("叙述身份词")),
+            "报告通道缺摘除说明：{notes:?}"
+        );
+    }
+
+    /// QCK-296 入口覆盖守卫：每个 aa/ba 写盘/合并入口都调共用守卫；六个产出称呼的提示词都注入通用口径
+    #[test]
+    fn qck296守卫挂满称呼写盘入口() {
+        let mounts: [(&str, &str); 8] = [
+            ("cast/merge.rs", include_str!("cast/merge.rs")),
+            ("cast/update.rs", include_str!("cast/update.rs")),
+            ("cast/scan_core.rs", include_str!("cast/scan_core.rs")),
+            ("cast/prompt_graph.rs", include_str!("cast/prompt_graph.rs")),
+            ("cast/calls.rs", include_str!("cast/calls.rs")),
+            ("cast/refine.rs", include_str!("cast/refine.rs")),
+            (
+                "cast/relation_audit.rs",
+                include_str!("cast/relation_audit.rs"),
+            ),
+            ("style/incremental.rs", include_str!("style/incremental.rs")),
+        ];
+        for (name, src) in &mounts {
+            assert!(
+                src.contains("guard_edge_role_calls")
+                    || src.contains("guard_cast_role_calls")
+                    || src.contains("is_narration_call_word"),
+                "{name} 有 aa/ba 写盘合并却没挂 QCK-296 守卫（guard_* 或谓词内联）"
+            );
+        }
+        assert!(
+            include_str!("style/incremental.rs").contains("NARRATION_CALL_PROMPT_RULE"),
+            "style 回补提问没复用通用口径常量"
+        );
+        let prompts: [(&str, &str); 5] = [
+            ("cast/relations.rs", include_str!("cast/relations.rs")),
+            ("cast/refine.rs", include_str!("cast/refine.rs")),
+            ("cast/prompt_graph.rs", include_str!("cast/prompt_graph.rs")),
+            ("cast/scan_core.rs", include_str!("cast/scan_core.rs")),
+            ("cast/update.rs", include_str!("cast/update.rs")),
+        ];
+        for (name, src) in &prompts {
+            assert!(
+                src.contains("narration_call_rule!()"),
+                "{name} 没注入叙述身份词通用口径句"
+            );
+        }
+        use relations::NARRATION_CALL_PROMPT_RULE as R;
+        assert!(relations::CALL_FILL_Q.contains(R), "CALL_FILL_Q 缺通用口径");
+        assert!(refine::CALL_INFER_Q.contains(R), "CALL_INFER_Q 缺通用口径");
+        assert!(
+            prompt_graph::RECONCILE_Q.contains(R),
+            "RECONCILE_Q 缺通用口径"
+        );
+        assert!(scan_core::SCAN_PROMPT.contains(R), "SCAN_PROMPT 缺通用口径");
+        assert!(
+            update::CAST_UPDATE_PROMPT.contains(R),
+            "CAST_UPDATE_PROMPT 缺通用口径"
+        );
+        assert!(
+            !refine::CALL_INFER_Q.contains("不要填“父亲/母亲"),
+            "CALL_INFER_Q 旧特例句应已改写为通用口径"
+        );
+        assert!(NARRATION_CALL_WORDS.contains(&"妻子") && NARRATION_CALL_WORDS.contains(&"丈夫"));
+        assert!(!NARRATION_CALL_WORDS.contains(&"哥哥") && !NARRATION_CALL_WORDS.contains(&"姐姐"));
+        assert!(!NARRATION_CALL_WORDS.contains(&"太太") && !NARRATION_CALL_WORDS.contains(&"夫人"));
+    }
+
+    #[test]
+    fn qck296词表不含旧无条件拦截点破坏项() {
+        // 守卫词表是旧 is_narration_role_word 的子集（剔除当面可喊的排行/平辈词），
+        // 既有两处无条件拦截（calls.rs 解析、refine.rs 解析）行为不变
+        for w in NARRATION_CALL_WORDS {
+            assert!(is_narration_role_word(w), "守卫词 {w} 应在旧 24 词基线内");
+        }
+        for w in ["哥哥", "姐姐", "弟弟", "妹妹", "兄弟", "姐妹"] {
+            assert!(
+                is_narration_role_word(w) && !is_narration_call_word(w),
+                "{w} 只该被旧严拦截点拦，守卫表不含"
+            );
+        }
     }
 }

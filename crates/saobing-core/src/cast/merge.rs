@@ -201,7 +201,10 @@ pub fn union(base: &Value, extra: &Value) -> Value {
         sus.truncate(60);
         out.insert("未核".into(), Value::Array(sus));
     }
-    sanitize_relation_gender(&Value::Object(out)).1
+    // QCK-296：并表出口整表守卫——carry/push 带进来的无背书叙述身份词在此摘掉（存量脏值合并自清）
+    let mut cleaned = sanitize_relation_gender(&Value::Object(out)).1;
+    let _ = guard_cast_role_calls(&mut cleaned);
+    cleaned
 }
 
 fn flip_edge(e: &mut Value) {
