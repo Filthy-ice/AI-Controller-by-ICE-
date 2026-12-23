@@ -135,3 +135,24 @@ Spec-Hash: 0b86f4de02359720fb64740dda1a6f9b533d0a5f19aaeda2fb563531630a2bb4
 
 - 2026-12-23T14:26:24+00:00 V-007 **passed** VERIFIED_CODE/local
   argv=["cargo", "test", "--offline", "-p", "saobing-core", "book_requirements"] exit=0；附件：evidence/0044-V-007.txt；Spec：0b86f4de02359720fb64740dda1a6f9b533d0a5f19aaeda2fb563531630a2bb4
+
+- 2026-12-23T15:00:41+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline", "-p", "saobing-core", "book_requirements"] exit=0；附件：evidence/0045-V-001.txt；Spec：0b86f4de02359720fb64740dda1a6f9b533d0a5f19aaeda2fb563531630a2bb4
+
+- 2026-12-23T15:00:44+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline", "--workspace"] exit=0；附件：evidence/0046-V-002.txt；Spec：0b86f4de02359720fb64740dda1a6f9b533d0a5f19aaeda2fb563531630a2bb4
+
+- 2026-12-23T15:00:44+00:00 V-003 **passed** VERIFIED_CODE/static
+  tree_hash 漂移按原锚点重录（内容＝原锚点文件，QCK-290 批量刷新，业务契约不变）；附件：evidence/0047-V-003.txt；Spec：0b86f4de02359720fb64740dda1a6f9b533d0a5f19aaeda2fb563531630a2bb4
+
+- 2026-12-23T15:00:44+00:00 V-004 **passed** VERIFIED_CODE/static
+  tree_hash 漂移按原锚点重录（内容＝原锚点文件，QCK-290 批量刷新，业务契约不变）；附件：evidence/0048-V-004.txt；Spec：0b86f4de02359720fb64740dda1a6f9b533d0a5f19aaeda2fb563531630a2bb4
+
+- 2026-12-23T15:00:44+00:00 V-005 **passed** VERIFIED_CODE/static
+  tree_hash 漂移按原锚点重录（内容＝原锚点文件，QCK-290 批量刷新，业务契约不变）；附件：evidence/0049-V-005.txt；Spec：0b86f4de02359720fb64740dda1a6f9b533d0a5f19aaeda2fb563531630a2bb4
+
+- 2026-12-23T15:00:44+00:00 V-006 **passed** VERIFIED_CODE/local
+  argv=["node", "--check", "crates/saobing-app/app/app.js"] exit=0；附件：evidence/0050-V-006.txt；Spec：0b86f4de02359720fb64740dda1a6f9b533d0a5f19aaeda2fb563531630a2bb4
+
+- 2026-12-23T15:00:44+00:00 V-007 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline", "-p", "saobing-core", "book_requirements"] exit=0；附件：evidence/0051-V-007.txt；Spec：0b86f4de02359720fb64740dda1a6f9b533d0a5f19aaeda2fb563531630a2bb4

@@ -123,3 +123,18 @@ Spec-Hash: b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea
 
 - 2026-12-23T14:26:04+00:00 V-005 **passed** VERIFIED_CODE/local
   tree_hash 漂移按原锚点重录（证据内容＝原锚点文件）；附件：evidence/0040-V-005.txt；Spec：b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea
+
+- 2026-12-23T15:00:14+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline", "-p", "saobing-core", "cast::"] exit=0；附件：evidence/0041-V-001.txt；Spec：b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea
+
+- 2026-12-23T15:00:14+00:00 V-002 **passed** VERIFIED_CODE/static
+  tree_hash 漂移按原锚点重录（内容＝原锚点文件，QCK-290 批量刷新，业务契约不变）；附件：evidence/0042-V-002.txt；Spec：b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea
+
+- 2026-12-23T15:00:14+00:00 V-003 **passed** VERIFIED_CODE/static
+  tree_hash 漂移按原锚点重录（内容＝原锚点文件，QCK-290 批量刷新，业务契约不变）；附件：evidence/0043-V-003.txt；Spec：b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea
+
+- 2026-12-23T15:00:14+00:00 V-004 **passed** VERIFIED_CODE/static
+  tree_hash 漂移按原锚点重录（内容＝原锚点文件，QCK-290 批量刷新，业务契约不变）；附件：evidence/0044-V-004.txt；Spec：b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea
+
+- 2026-12-23T15:00:14+00:00 V-005 **passed** VERIFIED_CODE/local
+  tree_hash 漂移按原锚点重录（内容＝原锚点文件，QCK-290 批量刷新，业务契约不变）；附件：evidence/0045-V-005.txt；Spec：b9459e746d2644a28ba891690a97bf96950587ba29aa3778f77594da1e4df3ea

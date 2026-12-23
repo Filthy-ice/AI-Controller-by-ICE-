@@ -255,3 +255,21 @@ Spec-Hash: bc1021ed0b79d3b7c72b55d970d9cf0f905d01e0bd49d1fd29207a57da621e03
 
 - 2026-12-23T14:20:12+00:00 V-006 **passed** VERIFIED_CODE/local
   argv=["bash", "-c", "cargo test -p saobing-app cast_save 2>&1 | tail -3; cargo test -p saobing-app cast_save >/dev/null 2>&1"] exit=0；附件：evidence/0084-V-006.txt；Spec：bc1021ed0b79d3b7c72b55d970d9cf0f905d01e0bd49d1fd29207a57da621e03
+
+- 2026-12-23T14:58:58+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["bash", "-c", "cargo test -p saobing-core --lib 2>&1 | tail -3; cargo test -p saobing-core --lib >/dev/null 2>&1"] exit=0；附件：evidence/0085-V-001.txt；Spec：bc1021ed0b79d3b7c72b55d970d9cf0f905d01e0bd49d1fd29207a57da621e03
+
+- 2026-12-23T14:59:01+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["bash", "-c", "cargo test -p saobing-app 2>&1 | grep 'test result'; cargo test -p saobing-app >/dev/null 2>&1"] exit=0；附件：evidence/0086-V-002.txt；Spec：bc1021ed0b79d3b7c72b55d970d9cf0f905d01e0bd49d1fd29207a57da621e03
+
+- 2026-12-23T14:59:01+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["bash", "-c", "cargo build --workspace 2>&1 | tail -2; cargo build --workspace >/dev/null 2>&1; node --check crates/saobing-app/app/app.js && echo NODE_CHECK_OK"] exit=0；附件：evidence/0087-V-003.txt；Spec：bc1021ed0b79d3b7c72b55d970d9cf0f905d01e0bd49d1fd29207a57da621e03
+
+- 2026-12-23T14:59:01+00:00 V-004 **passed** VERIFIED_CODE/local
+  argv=["bash", "-c", "! grep -rq '不得用现实常识、伦理或亲属逻辑去否定原文明写的关系层' crates/saobing-core/src && echo OLD_WORDING_CLEARED"] exit=0；附件：evidence/0088-V-004.txt；Spec：bc1021ed0b79d3b7c72b55d970d9cf0f905d01e0bd49d1fd29207a57da621e03
+
+- 2026-12-23T14:59:02+00:00 V-005 **passed** VERIFIED_CODE/local
+  argv=["bash", "-c", "cargo test -p saobing-core --lib 第一关系优先口径注入与旧并存字面清零 2>&1 | tail -3; cargo test -p saobing-core --lib sanitizer_is_mechanical 2>&1 | tail -3; cargo test -p saobing-core --lib 第一关系优先口径注入与旧并存字面清零 >/dev/null 2>&1 && cargo test -p saobing-core --lib sanitizer_is_mechanical >/dev/null 2>&1"] exit=0；附件：evidence/0089-V-005.txt；Spec：bc1021ed0b79d3b7c72b55d970d9cf0f905d01e0bd49d1fd29207a57da621e03
+
+- 2026-12-23T14:59:02+00:00 V-006 **passed** VERIFIED_CODE/local
+  argv=["bash", "-c", "cargo test -p saobing-app cast_save 2>&1 | tail -3; cargo test -p saobing-app cast_save >/dev/null 2>&1"] exit=0；附件：evidence/0090-V-006.txt；Spec：bc1021ed0b79d3b7c72b55d970d9cf0f905d01e0bd49d1fd29207a57da621e03

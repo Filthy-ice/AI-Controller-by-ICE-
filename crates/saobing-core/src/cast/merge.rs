@@ -1152,6 +1152,34 @@ mod relation_gender_tests {
                 "REL_PRIMARY_RULES 缺 QCK-289 新字句「{lit}」"
             );
         }
+        // QCK-290：第一层只报一条（S1）＋种类互斥坐实豁免（S2）进常量本体与内联口
+        let s1 = "同一对人物第一层只报一条：按原文最基础、最坐实的那条血亲/明面关系；另一种第一层种类关系与之常理互斥、按原文又坐实不了同时存在的，不建、已建的判删；按原文能坐实两者都真实存在的，照旧并存保留。";
+        let s2 = "按原文能坐实两者都真实存在的照旧并存保留，不受本句种类限制。";
+        assert!(
+            REL_PRIMARY_RULES.contains(s1),
+            "REL_PRIMARY_RULES 缺 QCK-290 第一层只报一条句"
+        );
+        assert!(
+            REL_PRIMARY_RULES.contains(s2),
+            "REL_PRIMARY_RULES 缺 QCK-290 种类互斥坐实豁免句"
+        );
+        assert!(
+            crate::cast::calls::REL_CLOSURE_Q.contains(s1)
+                && crate::cast::calls::REL_CLOSURE_Q.contains(s2),
+            "calls.rs REL_CLOSURE_Q 缺 QCK-290 同步句（S1＋S2）"
+        );
+        assert!(
+            crate::cast::calls::REL_VERIFY_Q.contains(s1),
+            "calls.rs REL_VERIFY_Q 缺 QCK-290 第一层只报一条句"
+        );
+        assert!(
+            crate::cast::card_relations::CARD_REL_Q.contains(s1),
+            "card_relations.rs CARD_REL_Q 缺 QCK-290 第一层只报一条句"
+        );
+        assert!(
+            crate::cast::card_relations::REL_FILL_Q.contains(s1),
+            "card_relations.rs REL_FILL_Q 缺 QCK-290 第一层只报一条句"
+        );
         // 新规则句本体不含具体关系组合字面与旧「明写」判据（只查从起始句到常量末尾的切片）
         let idx = REL_PRIMARY_RULES
             .find("同一对人物已有第一层血亲/明面关系时")

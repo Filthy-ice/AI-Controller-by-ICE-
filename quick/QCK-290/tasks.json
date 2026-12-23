@@ -1,0 +1,58 @@
+{
+  "baseline": {
+    "change": "QCK-290",
+    "version": "v0.1",
+    "spec_hash": "3052607c7b06e3423dffa52e6cf4fac0c1b70471af79072f9744a0af28dc4b49"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "cast.rs REL_PRIMARY_RULES 追加 S2（种类句末）与 S1（常理互斥句前），其余逐字不动",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "四内联口同步：REL_CLOSURE_Q 插 S2＋S1，REL_VERIFY_Q/CARD_REL_Q/REL_FILL_Q 各插 S1",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/calls.rs",
+        "crates/saobing-core/src/cast/card_relations.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "merge.rs QCK-289 守卫扩展 S1/S2 在位断言；QCK-279 守卫不动",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/merge.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "回归：cargo fmt --all、cargo test --workspace 0 失败、cargo build，日志落 /tmp",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/merge.rs"
+      ]
+    }
+  ]
+}

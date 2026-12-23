@@ -1,0 +1,7 @@
+crates/saobing-core/src/novel/n06/blueprint_stage.rs:1
+crates/saobing-core/src/novel/n06/blueprint_regex.rs:1
+crates/saobing-core/src/novel/n04.rs:6
+crates/saobing-core/src/novel/n05/plan_clean.rs:1
+crates/saobing-core/src/novel/n05/plan_rows.rs:1
+crates/saobing-core/src/novel/n06/plan_volume.rs:1
+
