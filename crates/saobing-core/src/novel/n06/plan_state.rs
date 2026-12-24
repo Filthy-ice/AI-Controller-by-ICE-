@@ -10,6 +10,8 @@ pub struct PlanTempCards {
     pub other: String,
     /// QCK-274：人物表临时副本（只存内存，绝不写盘；None＝这本书没建人物表）。
     pub cast: Option<Value>,
+    /// CHG-012 REQ-005：物品账临时副本（只存内存，绝不写盘，收口随结构体释放；None＝没建物品账）。
+    pub items: Option<Value>,
 }
 
 impl PlanTempCards {
@@ -21,6 +23,7 @@ impl PlanTempCards {
             plot: _read(&d.join("故事线.md")),
             other: _read(&d.join("其他.md")),
             cast: crate::novel::novel_cast_temp_copy(name),
+            items: crate::novel::novel_items_temp_copy(name),
         }
     }
 }

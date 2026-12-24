@@ -240,6 +240,9 @@ pub fn novel_cast_update(
     let cast_fn = cast_file(style_root, &a);
     let mut facs = faction_load(&cast_fn).0;
     let mut facs_changed = false;
+    // CHG-012 T-002：物品账读一份随循环携带（章间新建的物品后一章可见），势力表同处落盘。
+    let mut items = items_load(&cast_fn).0;
+    let mut items_changed = false;
     let no_i = no.unwrap_or(0) as i64;
     // day 口径照写章后年龄收口：时间线里本章节点的最大故事日，取不到（无时钟）给 0。
     let fac_day = cast_story_clock(novel_root, name)
@@ -258,13 +261,18 @@ pub fn novel_cast_update(
                 &format!("正在把{why}读进人物表（{}/{}）…", i + 1, texts.len()),
                 0.05 + 0.30 * (i as f64) / texts.len().max(1) as f64,
             );
-            let (ok1, msg1, c1, f1) =
-                cast_update_from_text(name, &merged, t, pt, model, why, &facs, no_i, fac_day);
+            let (ok1, msg1, c1, f1, i1) = cast_update_from_text(
+                name, &merged, t, pt, model, why, &facs, no_i, fac_day, &items,
+            );
             if ok1 {
                 merged = c1;
                 if let Some(f2) = f1 {
                     facs = f2;
                     facs_changed = true;
+                }
+                if let Some(i2) = i1 {
+                    items = i2;
+                    items_changed = true;
                 }
                 done += 1;
             } else {
@@ -430,6 +438,10 @@ pub fn novel_cast_update(
         // CHG-008 T-003：势力表在人物表落盘同处落盘；本轮补丁没碰过且没建过表→不落（无势力书不生空文件）。
         if facs_changed || faction_built(&facs) {
             let _ = faction_save(&cast_fn, &facs);
+        }
+        // CHG-012 T-002：物品账同处落盘；本轮补丁没碰过且没建过账→不落（无物品书不生空文件）。
+        if items_changed || items_built(&items) {
+            let _ = items_save(&cast_fn, &items);
         }
         if let Some(pt) = port {
             // 年龄推进之后补一道复核：卡/蓝图/原书定位句里逐字明写的精确年龄把推断值升明写。

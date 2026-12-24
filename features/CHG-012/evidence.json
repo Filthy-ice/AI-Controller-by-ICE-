@@ -1,3 +1,120 @@
 {
-  "events": []
+  "events": [
+    {
+      "at": "2026-12-24T19:10:50+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "68d91b1eacdad25c2ba0c4d0d5ed79cea26608a4",
+        "tree_hash": "ecda3e8504b1dbe9dd50f7e2c6325b33c03b8e6ef3a5c9674556fce9d078f439",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/cast/items.rs": "92848ae873fccaca7253d9b02673dc2f209d2ee53eee45a86ed044eb6317edd2",
+          "crates/saobing-core/src/cast/snapshots.rs": "0cb77b01423559493e2725719b8010727d549d9b85ddfbccc2e21773e2ade644",
+          "crates/saobing-core/src/cast.rs": "25928c505776e9f1434eeca11b690f3c1f7a281729e897a32b53dc1fa479395c",
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "61540b6566231a5b2598433a24dd337c605dc3218916a569d683cdaba69d17f5",
+          "crates/saobing-core/src/cast/reconcile.rs": "1e109c2c46fe9dd09c13b0ebe555079fd95d19a3a4732d1e83994df2a15986a0",
+          "crates/saobing-core/src/cast/update.rs": "64b9ffe344ece686b5f90bd7e0c047e8b4fde5b9cee32a847b6ad07995826e23",
+          "crates/saobing-core/src/novel/n06/plan_state.rs": "b96ce3a9c6b91d748a16014ded14efc17e769ea94e7063dd664979512ebd63dc",
+          "crates/saobing-core/src/novel/rt.rs": "9945823a374b2402e82ccfa435b6fa4f5ebc4c4a9afe3fe8da8c9448305079a4",
+          "crates/saobing-core/src/cast/prompt_graph.rs": "2c8a081cb2a4da4f8f16177188242e7fd99a4a56ca3345b5e1a1dcf5ea2c6724",
+          "crates/saobing-core/src/novel/n06/novel_memory_prompt.rs": "93b7841430dc48233601f788bcad71ca4d5d467d8d568cc04c8ed0c21ebac079"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-012",
+        "version": "v0.1",
+        "spec_hash": "a9f987a0825ae880affef9ba6b7f93a7d732032838c05409fd6f5916e1ec7732"
+      },
+      "plan_hash": "7b39ab301bdb564c69cde2cf12520c198a7ea8e7d1e95feabe9426a5223c6bc5",
+      "result": "passed",
+      "summary": "物品账存储层脱敏单测 18 项（建账往返/kind拒读/词表四类落回/折叠消耗补充/负数夹取/借还不动归属/身体部位推导/owner校验/建表补序/无结构留空/补丁不覆盖历史/守卫静态/保存点kind分流）全过；cargo test --workspace 542 passed / 0 failed",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "e1b4000c10c55ebda152e5863b648b0664b73d4f21e88e2b2f8f26e9575c34af"
+    },
+    {
+      "at": "2026-12-24T19:10:50+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "68d91b1eacdad25c2ba0c4d0d5ed79cea26608a4",
+        "tree_hash": "ecda3e8504b1dbe9dd50f7e2c6325b33c03b8e6ef3a5c9674556fce9d078f439",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/cast/items.rs": "92848ae873fccaca7253d9b02673dc2f209d2ee53eee45a86ed044eb6317edd2",
+          "crates/saobing-core/src/cast/snapshots.rs": "0cb77b01423559493e2725719b8010727d549d9b85ddfbccc2e21773e2ade644",
+          "crates/saobing-core/src/cast.rs": "25928c505776e9f1434eeca11b690f3c1f7a281729e897a32b53dc1fa479395c",
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "61540b6566231a5b2598433a24dd337c605dc3218916a569d683cdaba69d17f5",
+          "crates/saobing-core/src/cast/reconcile.rs": "1e109c2c46fe9dd09c13b0ebe555079fd95d19a3a4732d1e83994df2a15986a0",
+          "crates/saobing-core/src/cast/update.rs": "64b9ffe344ece686b5f90bd7e0c047e8b4fde5b9cee32a847b6ad07995826e23",
+          "crates/saobing-core/src/novel/n06/plan_state.rs": "b96ce3a9c6b91d748a16014ded14efc17e769ea94e7063dd664979512ebd63dc",
+          "crates/saobing-core/src/novel/rt.rs": "9945823a374b2402e82ccfa435b6fa4f5ebc4c4a9afe3fe8da8c9448305079a4",
+          "crates/saobing-core/src/cast/prompt_graph.rs": "2c8a081cb2a4da4f8f16177188242e7fd99a4a56ca3345b5e1a1dcf5ea2c6724",
+          "crates/saobing-core/src/novel/n06/novel_memory_prompt.rs": "93b7841430dc48233601f788bcad71ca4d5d467d8d568cc04c8ed0c21ebac079"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-012",
+        "version": "v0.1",
+        "spec_hash": "a9f987a0825ae880affef9ba6b7f93a7d732032838c05409fd6f5916e1ec7732"
+      },
+      "plan_hash": "7b39ab301bdb564c69cde2cf12520c198a7ea8e7d1e95feabe9426a5223c6bc5",
+      "result": "passed",
+      "summary": "导入 item_scan_run 逐批累积＋写章后物品受控补丁＋plan_state 物品临时副本（只读不写盘）单测过；守卫静态断言 extract_items 入口数＝extract_factions 入口数（5 处落闸全挂）",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "e1b4000c10c55ebda152e5863b648b0664b73d4f21e88e2b2f8f26e9575c34af"
+    },
+    {
+      "at": "2026-12-24T19:10:50+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-007",
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "68d91b1eacdad25c2ba0c4d0d5ed79cea26608a4",
+        "tree_hash": "ecda3e8504b1dbe9dd50f7e2c6325b33c03b8e6ef3a5c9674556fce9d078f439",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/cast/items.rs": "92848ae873fccaca7253d9b02673dc2f209d2ee53eee45a86ed044eb6317edd2",
+          "crates/saobing-core/src/cast/snapshots.rs": "0cb77b01423559493e2725719b8010727d549d9b85ddfbccc2e21773e2ade644",
+          "crates/saobing-core/src/cast.rs": "25928c505776e9f1434eeca11b690f3c1f7a281729e897a32b53dc1fa479395c",
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "61540b6566231a5b2598433a24dd337c605dc3218916a569d683cdaba69d17f5",
+          "crates/saobing-core/src/cast/reconcile.rs": "1e109c2c46fe9dd09c13b0ebe555079fd95d19a3a4732d1e83994df2a15986a0",
+          "crates/saobing-core/src/cast/update.rs": "64b9ffe344ece686b5f90bd7e0c047e8b4fde5b9cee32a847b6ad07995826e23",
+          "crates/saobing-core/src/novel/n06/plan_state.rs": "b96ce3a9c6b91d748a16014ded14efc17e769ea94e7063dd664979512ebd63dc",
+          "crates/saobing-core/src/novel/rt.rs": "9945823a374b2402e82ccfa435b6fa4f5ebc4c4a9afe3fe8da8c9448305079a4",
+          "crates/saobing-core/src/cast/prompt_graph.rs": "2c8a081cb2a4da4f8f16177188242e7fd99a4a56ca3345b5e1a1dcf5ea2c6724",
+          "crates/saobing-core/src/novel/n06/novel_memory_prompt.rs": "93b7841430dc48233601f788bcad71ca4d5d467d8d568cc04c8ed0c21ebac079"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-012",
+        "version": "v0.1",
+        "spec_hash": "a9f987a0825ae880affef9ba6b7f93a7d732032838c05409fd6f5916e1ec7732"
+      },
+      "plan_hash": "7b39ab301bdb564c69cde2cf12520c198a7ea8e7d1e95feabe9426a5223c6bc5",
+      "result": "passed",
+      "summary": "写章注入物品段定位加权三路（贯穿/重要整行按排名升序、普通短行、可有可无不注入、空账整段省略）＋不覆盖人物/势力既有段；n06 卡再生提示词含物品名引用瘦身口径（现存卡不批量改）",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "e1b4000c10c55ebda152e5863b648b0664b73d4f21e88e2b2f8f26e9575c34af"
+    }
+  ]
 }

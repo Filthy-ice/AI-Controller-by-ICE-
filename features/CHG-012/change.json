@@ -3,7 +3,7 @@
   "id": "CHG-012",
   "title": "实体账（物品/装备/名册/身体部位）",
   "version": "v0.1",
-  "status": "APPROVED",
+  "status": "IMPLEMENTING",
   "kind": "feature",
   "repos": [
     "controller"
@@ -41,6 +41,64 @@
           "controller": "main"
         }
       }
+    },
+    {
+      "at": "2026-12-24T18:57:27+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-012",
+        "version": "v0.1",
+        "spec_hash": "a9f987a0825ae880affef9ba6b7f93a7d732032838c05409fd6f5916e1ec7732"
+      }
+    },
+    {
+      "at": "2026-12-24T18:57:42+00:00",
+      "action": "seal-plan",
+      "detail": "7b39ab301bdb564c69cde2cf12520c198a7ea8e7d1e95feabe9426a5223c6bc5"
+    },
+    {
+      "at": "2026-12-24T18:57:42+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-24T19:10:44+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-24T19:10:44+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-24T19:10:44+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-24T19:10:50+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T19:10:50+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T19:10:50+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
     }
   ],
   "approval": {
@@ -56,5 +114,5 @@
       "controller": "main"
     }
   },
-  "plan_hash": null
+  "plan_hash": "7b39ab301bdb564c69cde2cf12520c198a7ea8e7d1e95feabe9426a5223c6bc5"
 }

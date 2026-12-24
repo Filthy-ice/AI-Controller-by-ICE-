@@ -415,6 +415,208 @@ fn extract_factions(
     msg
 }
 
+/// CHG-012 T-002：段1 收口（所有 gate_cast 落闸入口）物品提取。绝不阻断落闸：
+/// 无服务/扫描失败只出说明文案（进活动日志），▶ 续跑可重试；物品账已建过（items 或 note
+/// 非空）→ 跳过不重扫（first-version-wins 同势力表），删文件或重新提取才重扫。
+/// 挂在势力扫描之后、落人物闸之前；闸名不新增（并进人物闸）。
+fn extract_items(
+    name: &str,
+    path: &str,
+    progress: &mut dyn FnMut(&str, f64),
+    stop: &dyn Fn() -> bool,
+) -> String {
+    let Some((store, anchor)) = novel_cast_store_local(name) else {
+        return "没有人物表目录，物品提取跳过".to_string();
+    };
+    let cast_fn = crate::cast::cast_file(&store, &anchor);
+    if crate::cast::items_file(&cast_fn).is_file() {
+        let (its, iwarns) = crate::cast::items_load(&cast_fn);
+        if crate::cast::items_built(&its) {
+            return "物品账已建过，没再整本扫".to_string();
+        }
+        if !iwarns.is_empty() {
+            // 文件形状不对（比如 kind 串了）：按没建过处理，警告进日志后重扫覆盖。
+            act_log(
+                "小说工坊",
+                &format!("《{name}》物品账读取：{}", iwarns.join("；")),
+            );
+        }
+    }
+    let port = cur_port();
+    if port == 0 {
+        return "没起模型服务，物品提取没做（▶ 续跑会再试）".to_string();
+    }
+    let (_, msg) = guarded_cast_step("物品提取", || {
+        item_scan_run(path, &store, &anchor, port, progress, stop)
+    });
+    msg
+}
+
+/// 物品提取分批提示词：只写通用判定规则（名册/身体部位也算物品交模型按原文判、
+/// 有没有成账的结构交模型判、没有就报无），绝不出现任何具体书名/人名/物品名/剧情例子。
+fn item_scan_prompt(
+    book_base: &str,
+    people_block: &str,
+    faction_block: &str,
+    piece: &str,
+    off: usize,
+    end: usize,
+    total: usize,
+) -> String {
+    format!(
+        "任务：判断这本书有没有值得单独记的物品账（器物、装备、消耗品、多人组合名册、身体部位\
+都算物品；是否有值得建账的结构由你按原文判，确实没有就报「无」，绝不硬造）。\n\
+已知人物表（人名（别称）身份）：\n{people_block}\n\
+已知势力表（势力名）：\n{faction_block}\n\
+下面是《{book_base}》原文第 {off}～{end} 字（全书共 {total} 字）。只根据这段原文和已知表提取；\
+名称、类目、状态、所在一律优先用原文用词（词表对不上也没关系，软件会机械落回）；\
+「持有者」是现在拿着/使用/佩戴这个物品的人物（可多个，照人物表标准名或别称填）；\
+「归属人」是这件东西最终归谁（人物或势力），暂时持有（如借用、代管）不算归属人，填法：\
+「归属人」填名字、「归属人类型」填「人物」或「势力」，判不出就留空；\
+「定位」按对全书剧情的重要性填：贯穿／重要／普通／可有可无；「排名」只给贯穿级的重点器物填，\
+其余留 0；「章号」按这段里出现的章节标记填，不在这段就填 0；「原文」必须是这段里逐字出现的\
+引句，没有就留空。\n\
+{piece}\n\
+只输出一个 JSON 对象：\n\
+{{\"有物品结构\":\"有或无\",\"物品清单\":[{{\"名称\":\"\",\"类目\":\"\",\"品级\":\"\",\"数量\":0,\"状态\":\"\",\"所在\":\"\",\"持有者\":\"\",\"归属人\":\"\",\"归属人类型\":\"\",\"描述\":\"\",\"定位\":\"\",\"排名\":0,\"原文\":\"\"}}],\"说明\":\"\"}}\n\
+本段没检出物品账结构时「有物品结构」填「无」，并在「说明」写一句依据。"
+    )
+}
+
+/// 物品提取整本跑（guarded_cast_step 内部体）：照 faction_scan_run 分批口径读原书 txt，
+/// 逐批喂模型累积，收齐后走 items.rs 纯函数建表并落盘。失败返回说明不落盘（▶ 可重试）。
+fn item_scan_run(
+    path: &str,
+    store: &std::path::Path,
+    anchor: &std::path::Path,
+    port: u16,
+    progress: &mut dyn FnMut(&str, f64),
+    stop: &dyn Fn() -> bool,
+) -> (bool, String) {
+    let cast_fn = crate::cast::cast_file(store, anchor);
+    let Some(cur) = crate::cast::load_file(&cast_fn) else {
+        return (false, "人物表还没落成文件，物品提取跳过".to_string());
+    };
+    let people = fac_arr(&cur, "people").to_vec();
+    if people.is_empty() {
+        return (true, "人物表没人物，物品提取没做".to_string());
+    }
+    let (facs, _) = crate::cast::faction_load(&cast_fn);
+    let abspath_src = abspath(path);
+    let src = Path::new(&abspath_src);
+    let (text, _enc, _trunc) = match crate::novel::read_text_file(src, 40_000_000) {
+        Ok(x) => x,
+        Err(e) => return (false, format!("原书 txt 读不到：{e}")),
+    };
+    let chars: Vec<char> = text.chars().collect();
+    let total = chars.len();
+    if total == 0 {
+        return (false, "原书 txt 是空的，物品提取跳过".to_string());
+    }
+    let ctx = env().ctx;
+    let step = crate::style::chunk_chars(ctx).max(1);
+    let base = src
+        .file_name()
+        .map(|x| x.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let people_block = faction_people_block(&people);
+    let faction_names: Vec<String> = fac_arr(&facs, "factions")
+        .iter()
+        .map(|f| fac_str(f, "name"))
+        .filter(|x| !x.is_empty())
+        .collect();
+    let faction_block = if faction_names.is_empty() {
+        "（空）".to_string()
+    } else {
+        faction_names.join("、")
+    };
+    let mut acc = json!({"有物品结构":"无","物品清单":[],"说明":""});
+    let mut notes: Vec<String> = Vec::new();
+    let mut off = 0usize;
+    while off < total {
+        if stop() {
+            return (false, "已取消，物品账没落盘（▶ 续跑可重试）".to_string());
+        }
+        let mut end = total.min(off + step);
+        if end < total {
+            let start = off + step / 2;
+            'outer: for p in ['。', '！', '？', '…', '\n'] {
+                if start < end {
+                    if let Some(rel) = chars[start..end].iter().rposition(|c| *c == p) {
+                        let i = start + rel;
+                        if i > off {
+                            end = i + 1;
+                            break 'outer;
+                        }
+                    }
+                }
+            }
+        }
+        let pstart = off.saturating_sub(300);
+        let piece: String = chars[pstart..end].iter().collect();
+        let prompt =
+            item_scan_prompt(&base, &people_block, &faction_block, &piece, off, end, total);
+        progress(
+            &format!(
+                "物品提取：{off}～{end} 字 / 共 {total} 字，已记 {} 件物品…",
+                fac_arr(&acc, "物品清单").len()
+            ),
+            0.11 + 0.05 * ((end as f64 / total as f64).clamp(0.0, 1.0)),
+        );
+        let mt_raw = ctx as i64 - (step as f64 * 1.5) as i64 - 512;
+        let max_tokens = 1024i64.max(mt_raw).min(16384) as u64;
+        let r = match crate::novel::chat_opt(
+            port,
+            &prompt,
+            FACTION_SYS,
+            max_tokens,
+            0.1,
+            &cur_model(),
+            crate::novel::ChatOpts {
+                think: None,
+                remote_think: None,
+                top_p: None,
+                top_k: None,
+                presence_penalty: None,
+            },
+        ) {
+            Ok(r) => r,
+            Err(e) => {
+                return (
+                    false,
+                    format!("第 {off} 字这块物品扫不动（{e}），账没落盘，▶ 续跑可重试"),
+                );
+            }
+        };
+        match crate::cast::item_model_json(&r.text) {
+            Some(got) => crate::cast::items_merge_chunk(&mut acc, &got),
+            None => notes.push(format!("第 {off} 字这块模型输出不是能认的 JSON，跳过这块")),
+        }
+        off = end;
+    }
+    // 累积 JSON → 物品账（纯函数，词表落回/owner 校验/排名补序全在 items.rs）
+    let (its, mut warns) = crate::cast::build_items_table(&acc, &cur, &facs, &text);
+    warns.extend(notes);
+    if let Err(e) = crate::cast::items_save(&cast_fn, &its) {
+        return (false, format!("物品账落盘失败：{e}"));
+    }
+    let note = fac_str(&its, "note");
+    let say = if !note.trim().is_empty() {
+        note
+    } else {
+        format!("建了 {} 件物品", fac_arr(&its, "items").len())
+    };
+    let mut msg = say;
+    if !warns.is_empty() {
+        msg.push_str(&format!(
+            "；核对说明 {} 条（前 3 条：{}）",
+            warns.len(),
+            warns.iter().take(3).cloned().collect::<Vec<_>>().join("；")
+        ));
+    }
+    (true, msg)
+}
+
 /// CHG-008 T-002：导入收口（打年龄锚同处）——affil 事件缺 day 的按章号从时间线补 day
 /// （`cast_chapter_story_day` 同款机械口径）；没时间线/没章号 → day 继续缺省（推导按章序兜底）。
 fn anchor_affil_days(name: &str) -> String {
@@ -550,6 +752,12 @@ pub(super) fn _with_cast_in_import(
                 "小说工坊",
                 &format!("《{name}》导入分段：段1 势力提取——{fnote}"),
             );
+            // CHG-012 T-002：势力扫描后、落闸前物品提取（失败/无服务只记说明，不阻断落闸）。
+            let inote = extract_items(name, path, progress, stop);
+            act_log(
+                "小说工坊",
+                &format!("《{name}》导入分段：段1 物品提取——{inote}"),
+            );
             return pause_at_gate(name, "gate_cast", path, false, gate_ctx, progress);
         }
         return msg;
@@ -563,6 +771,12 @@ pub(super) fn _with_cast_in_import(
             act_log(
                 "小说工坊",
                 &format!("《{name}》导入分段：势力提取——{fnote}"),
+            );
+            // CHG-012 T-002：守卫同样挂这个落闸入口（没目录时 extract 自落说明）。
+            let inote = extract_items(name, path, progress, stop);
+            act_log(
+                "小说工坊",
+                &format!("《{name}》导入分段：物品提取——{inote}"),
             );
             return pause_at_gate(name, "gate_cast", path, false, gate_ctx, progress);
         }
@@ -620,10 +834,12 @@ pub(super) fn _with_cast_in_import(
             let cn = supplement_cast_calls(name, progress);
             // CHG-008 T-002：落闸前势力提取（失败/无服务只记说明，不阻断落闸）。
             let fnote = extract_factions(name, path, progress, stop);
+            // CHG-012 T-002：势力扫描后、落闸前物品提取（失败/无服务只记说明，不阻断落闸）。
+            let inote = extract_items(name, path, progress, stop);
             act_log(
                 "小说工坊",
                 &format!(
-                    "《{name}》导入分段：人物表沿用并机械清洗＋补称呼完成，停在人物闸{}{}",
+                    "《{name}》导入分段：人物表沿用并机械清洗＋补称呼完成，停在人物闸{}{}{}",
                     if cn.is_empty() {
                         String::new()
                     } else {
@@ -633,6 +849,11 @@ pub(super) fn _with_cast_in_import(
                         String::new()
                     } else {
                         format!("；势力提取：{fnote}")
+                    },
+                    if inote.is_empty() {
+                        String::new()
+                    } else {
+                        format!("；物品提取：{inote}")
                     }
                 ),
             );
@@ -844,10 +1065,12 @@ pub(super) fn _with_cast_in_import(
             let cn = supplement_cast_calls(name, progress);
             // CHG-008 T-002：落闸前势力提取（失败/无服务只记说明，不阻断落闸）。
             let fnote = extract_factions(name, path, progress, stop);
+            // CHG-012 T-002：势力扫描后、落闸前物品提取（失败/无服务只记说明，不阻断落闸）。
+            let inote = extract_items(name, path, progress, stop);
             act_log(
                 "小说工坊",
                 &format!(
-                    "《{name}》导入分段：人物关系表扫描与机械清洗＋补称呼完成，停在人物闸（{cmsg}{}{}）",
+                    "《{name}》导入分段：人物关系表扫描与机械清洗＋补称呼完成，停在人物闸（{cmsg}{}{}{}）",
                     if cn.is_empty() {
                         String::new()
                     } else {
@@ -857,6 +1080,11 @@ pub(super) fn _with_cast_in_import(
                         String::new()
                     } else {
                         format!("；势力提取：{fnote}")
+                    },
+                    if inote.is_empty() {
+                        String::new()
+                    } else {
+                        format!("；物品提取：{inote}")
                     }
                 ),
             );
@@ -1409,10 +1637,12 @@ pub fn novel_import(
             let cn = supplement_cast_calls(&name, progress);
             // CHG-008 T-002：落闸前势力提取（失败/无服务只记说明，不阻断落闸）。
             let fnote = extract_factions(&name, path, progress, stop);
+            // CHG-012 T-002：势力扫描后、落闸前物品提取（失败/无服务只记说明，不阻断落闸）。
+            let inote = extract_items(&name, path, progress, stop);
             act_log(
                 "小说工坊",
                 &format!(
-                    "《{name}》导入分段：人物表已建并补称呼，停在人物闸{}{}",
+                    "《{name}》导入分段：人物表已建并补称呼，停在人物闸{}{}{}",
                     if cn.is_empty() {
                         String::new()
                     } else {
@@ -1422,6 +1652,11 @@ pub fn novel_import(
                         String::new()
                     } else {
                         format!("；势力提取：{fnote}")
+                    },
+                    if inote.is_empty() {
+                        String::new()
+                    } else {
+                        format!("；物品提取：{inote}")
                     }
                 ),
             );

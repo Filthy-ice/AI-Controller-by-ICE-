@@ -1,20 +1,105 @@
 {
-  "baseline": null,
+  "baseline": {
+    "change": "CHG-012",
+    "version": "v0.1",
+    "spec_hash": "a9f987a0825ae880affef9ba6b7f93a7d732032838c05409fd6f5916e1ec7732"
+  },
   "design": [
     {
       "requirement": "REQ-001",
-      "section": "## REQ-001 实现与验证"
+      "section": "## 存储（core）"
+    },
+    {
+      "requirement": "REQ-002",
+      "section": "## 存储（core）"
+    },
+    {
+      "requirement": "REQ-003",
+      "section": "## 存储（core）"
+    },
+    {
+      "requirement": "REQ-004",
+      "section": "## 存储（core）"
+    },
+    {
+      "requirement": "REQ-005",
+      "section": "## 导入与写章后（core）"
+    },
+    {
+      "requirement": "REQ-006",
+      "section": "## 导入与写章后（core）"
+    },
+    {
+      "requirement": "REQ-007",
+      "section": "## 注入与卡瘦身（core）"
+    },
+    {
+      "requirement": "REQ-008",
+      "section": "## 注入与卡瘦身（core）"
+    },
+    {
+      "requirement": "REQ-009",
+      "section": "## UI（app）"
+    },
+    {
+      "requirement": "REQ-010",
+      "section": "## 守卫"
     }
   ],
   "verifications": [
     {
       "id": "V-001",
       "requirements": [
-        "REQ-001"
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
       ],
       "repo": "controller",
       "kind": "VERIFIED_CODE",
-      "environment": "static",
+      "environment": "local",
+      "required": true
+    },
+    {
+      "id": "V-002",
+      "requirements": [
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true
+    },
+    {
+      "id": "V-003",
+      "requirements": [
+        "REQ-007",
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true
+    },
+    {
+      "id": "V-004",
+      "requirements": [
+        "REQ-009"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true
+    },
+    {
+      "id": "V-005",
+      "requirements": [
+        "REQ-010"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
       "required": true
     }
   ]

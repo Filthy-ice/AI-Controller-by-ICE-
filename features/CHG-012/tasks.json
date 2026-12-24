@@ -1,42 +1,77 @@
 {
-  "baseline": null,
+  "baseline": {
+    "change": "CHG-012",
+    "version": "v0.1",
+    "spec_hash": "a9f987a0825ae880affef9ba6b7f93a7d732032838c05409fd6f5916e1ec7732"
+  },
   "tasks": [
     {
       "id": "T-001",
       "title": "core 存储与折叠：items.rs（词表/落回/owner 校验/fold_item_current/build_items_table）＋cast_view/cast_save/snapshots 接入＋脱敏单测",
-      "requirements": ["REQ-001", "REQ-002", "REQ-003", "REQ-004"],
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
       "repo": "controller",
-      "status": "todo",
-      "code_refs": ["crates/saobing-core/src/novel/n08/faction.rs", "crates/saobing-core/src/novel/cast/snapshots.rs"]
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/items.rs",
+        "crates/saobing-core/src/cast/snapshots.rs",
+        "crates/saobing-core/src/cast.rs"
+      ]
     },
     {
       "id": "T-002",
       "title": "导入逐批累积 item_scan_run＋写章后物品受控补丁＋导入临时副本",
-      "requirements": ["REQ-005", "REQ-006"],
+      "requirements": [
+        "REQ-005",
+        "REQ-006"
+      ],
       "repo": "controller",
-      "status": "todo",
-      "code_refs": ["crates/saobing-core/src/novel/n08/with_cast_in_import.rs:243", "crates/saobing-core/src/novel/cast/reconcile.rs", "crates/saobing-core/src/novel/n06/plan_state.rs"]
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs",
+        "crates/saobing-core/src/cast/reconcile.rs",
+        "crates/saobing-core/src/cast/update.rs",
+        "crates/saobing-core/src/novel/n06/plan_state.rs",
+        "crates/saobing-core/src/novel/rt.rs"
+      ]
     },
     {
       "id": "T-003",
       "title": "写章注入物品段按定位加权＋状态卡再生瘦身",
-      "requirements": ["REQ-007", "REQ-008"],
+      "requirements": [
+        "REQ-007",
+        "REQ-008"
+      ],
       "repo": "controller",
-      "status": "todo",
-      "code_refs": ["crates/saobing-core/src/novel/prompt_graph.rs", "crates/saobing-core/src/novel/n06/"]
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/prompt_graph.rs",
+        "crates/saobing-core/src/novel/n06/novel_memory_prompt.rs"
+      ]
     },
     {
       "id": "T-004",
       "title": "UI 物品子标签双表＋明弹框＋背包按钮过滤＋itemsDirty 保存按钮",
-      "requirements": ["REQ-009"],
+      "requirements": [
+        "REQ-009"
+      ],
       "repo": "controller",
       "status": "todo",
-      "code_refs": ["crates/saobing-app/app/index.html:184", "crates/saobing-app/app/app.js:4232"]
+      "code_refs": [
+        "crates/saobing-app/app/index.html:184",
+        "crates/saobing-app/app/app.js:4232"
+      ]
     },
     {
       "id": "T-005",
       "title": "守卫级联（删人/删势力/删物/重提/归名/保存点）＋grep 脱敏守卫＋全量回归",
-      "requirements": ["REQ-010"],
+      "requirements": [
+        "REQ-010"
+      ],
       "repo": "controller",
       "status": "todo",
       "code_refs": []
@@ -44,7 +79,18 @@
     {
       "id": "T-006",
       "title": "提交并推送（trailer：CHANGE-ID CHG-012@版本＋Spec-SHA256）",
-      "requirements": ["REQ-001", "REQ-002", "REQ-003", "REQ-004", "REQ-005", "REQ-006", "REQ-007", "REQ-008", "REQ-009", "REQ-010"],
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007",
+        "REQ-008",
+        "REQ-009",
+        "REQ-010"
+      ],
       "repo": "controller",
       "status": "todo",
       "code_refs": []
@@ -52,7 +98,10 @@
     {
       "id": "T-007",
       "title": "真机冒烟（有物品/无物品/无服务三路＋背包过滤目检），另按会话授权",
-      "requirements": ["REQ-005", "REQ-009"],
+      "requirements": [
+        "REQ-005",
+        "REQ-009"
+      ],
       "repo": "controller",
       "status": "todo",
       "code_refs": []

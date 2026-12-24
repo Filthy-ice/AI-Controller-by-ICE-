@@ -706,6 +706,15 @@ pub fn novel_cast_temp_copy(name: &str) -> Option<Value> {
     cast::novel_cast_temp_copy(&e.novel_root, &store, name)
 }
 
+/// CHG-012 REQ-005：导入/排程用的物品账内存临时副本（只 clone 不写盘；没建账给 None）。
+pub fn novel_items_temp_copy(name: &str) -> Option<Value> {
+    let e = env();
+    let Some((store, _)) = novel_cast_store(name) else {
+        return None;
+    };
+    cast::novel_items_temp_copy(&e.novel_root, &store, name)
+}
+
 /// QCK-274：用人物表临时副本渲染提示词块（书目录找不到时与 novel_cast_block 同样给空块＋why）。
 #[allow(clippy::too_many_arguments)]
 pub fn novel_cast_block_temp(
@@ -734,6 +743,7 @@ pub fn novel_cast_block_temp(
         prev,
         old,
         false,
+        None,
         None,
     )
 }

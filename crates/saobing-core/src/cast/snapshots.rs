@@ -44,8 +44,15 @@ pub fn snap_save(fn_path: &Path, title: &str) -> (bool, String, String) {
         .unwrap_or_default();
     let sc = cast.get("scan").cloned().unwrap_or_else(|| json!({}));
     // CHG-008 T-005：势力表文件（kind==factions）走同一棵独立保存点树，清单计数按 kind 分流
-    let is_fac = s(&cast, "kind") == "factions";
-    let (p_n, e_n) = if is_fac {
+    // CHG-012 T-001：物品账（kind==items）同机制，计数＝物品行数/事件总数
+    let kind = s(&cast, "kind");
+    let is_fac = kind == "factions";
+    let is_items = kind == "items";
+    let (p_n, e_n) = if is_items {
+        let ev_n: usize =
+            arr(&cast, "items").iter().map(|r| arr(r, "events").len()).sum();
+        (arr(&cast, "items").len(), ev_n)
+    } else if is_fac {
         (arr(&cast, "factions").len(), arr(&cast, "fedges").len())
     } else {
         (arr(&cast, "people").len(), arr(&cast, "edges").len())
@@ -54,7 +61,7 @@ pub fn snap_save(fn_path: &Path, title: &str) -> (bool, String, String) {
         "ts": ts,
         "title": title.trim(),
         "at": stamp_human(),
-        "kind": if is_fac { "factions" } else { "people" },
+        "kind": if is_items { "items" } else if is_fac { "factions" } else { "people" },
         "people": p_n,
         "edges": e_n,
         "chars": sc.get("chars").and_then(Value::as_u64).unwrap_or(0),
@@ -75,7 +82,12 @@ pub fn snap_save(fn_path: &Path, title: &str) -> (bool, String, String) {
     } else {
         format!("「{t}」")
     };
-    let msg = if is_fac {
+    let msg = if is_items {
+        format!(
+            "物品账保存点 {ts}{label}：{} 件物品 / {} 条事件",
+            man["people"], man["edges"]
+        )
+    } else if is_fac {
         format!(
             "势力表保存点 {ts}{label}：{} 个势力 / {} 条势力关系",
             man["people"], man["edges"]
@@ -133,15 +145,26 @@ pub fn snap_list(fn_path: &Path) -> Vec<SnapRow> {
             .unwrap_or_else(|| json!({}));
         let cast = load_file(&tf).unwrap_or_else(|| json!({}));
         let size = std::fs::metadata(&tf).map(|m| m.len()).unwrap_or(0);
-        let is_fac = s(&cast, "kind") == "factions";
-        let ppl = man
-            .get("people")
-            .and_then(Value::as_i64)
-            .unwrap_or(arr(&cast, if is_fac { "factions" } else { "people" }).len() as i64);
-        let edg = man
-            .get("edges")
-            .and_then(Value::as_i64)
-            .unwrap_or(arr(&cast, if is_fac { "fedges" } else { "edges" }).len() as i64);
+        let kind = s(&cast, "kind");
+        let is_fac = kind == "factions";
+        let is_items = kind == "items";
+        let ppl = man.get("people").and_then(Value::as_i64).unwrap_or_else(|| {
+            if is_items {
+                arr(&cast, "items").len() as i64
+            } else {
+                arr(&cast, if is_fac { "factions" } else { "people" }).len() as i64
+            }
+        });
+        let edg = man.get("edges").and_then(Value::as_i64).unwrap_or_else(|| {
+            if is_items {
+                arr(&cast, "items")
+                    .iter()
+                    .map(|r| arr(r, "events").len() as i64)
+                    .sum()
+            } else {
+                arr(&cast, if is_fac { "fedges" } else { "edges" }).len() as i64
+            }
+        });
         out.push(SnapRow {
             ts: ts.clone(),
             dir: d.display().to_string(),
@@ -208,19 +231,36 @@ pub fn snap_restore_in(fn_path: &Path, ts: &str, trash_root: &Path) -> (bool, St
         };
         return (false, format!("回退中途出错（{e}）{tail}"));
     }
-    let is_fac = s(&cast, "kind") == "factions";
-    let (pn, en) = if is_fac {
+    let kind = s(&cast, "kind");
+    let is_fac = kind == "factions";
+    let is_items = kind == "items";
+    let (pn, en) = if is_items {
+        let ev_n: usize = arr(&cast, "items").iter().map(|r| arr(r, "events").len()).sum();
+        (arr(&cast, "items").len(), ev_n)
+    } else if is_fac {
         (arr(&cast, "factions").len(), arr(&cast, "fedges").len())
     } else {
         (arr(&cast, "people").len(), arr(&cast, "edges").len())
     };
+    let tab = if is_items {
+        "物品账"
+    } else if is_fac {
+        "势力表"
+    } else {
+        "人物表"
+    };
     rep.push(format!(
-        "{}换回 {} {} / {} {}",
-        if is_fac { "势力表" } else { "人物表" },
-        pn,
-        if is_fac { "个势力" } else { "人" },
-        en,
-        if is_fac {
+        "{tab}换回 {pn} {} / {en} {}",
+        if is_items {
+            "件物品"
+        } else if is_fac {
+            "个势力"
+        } else {
+            "人"
+        },
+        if is_items {
+            "条事件"
+        } else if is_fac {
             "条势力关系"
         } else {
             "条关系"
@@ -228,11 +268,7 @@ pub fn snap_restore_in(fn_path: &Path, ts: &str, trash_root: &Path) -> (bool, St
     ));
     (
         true,
-        format!(
-            "{}已回到保存点 {ts}。{}",
-            if is_fac { "势力表" } else { "人物表" },
-            rep.join("；")
-        ),
+        format!("{tab}已回到保存点 {ts}。{}", rep.join("；")),
     )
 }
 
