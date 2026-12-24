@@ -850,6 +850,7 @@ function applySub(key, val) {
   if (key === 'nv' && val === 'cast') loadNovelCastTab();
   if (key === 'nv' && val === 'fac') { if (castFile) renderFactionEditors(); else loadNovelCastTab(); }
   if (key === 'nv' && val === 'timeline') { if (!nvTimeline) loadNovelDetail(); else renderTimelineTab(); }
+  if (key === 'st' && val === 'tech') loadTechCards();
   setTimeout(ensureTableResize, 30);
 }
 
@@ -3449,6 +3450,8 @@ async function loadStyleTab() {
   $('st-resume').dataset.tip = `继续没跑完的队列${v.queue_pending ? '（' + v.queue_pending + ' 个文件）' : ''}\n\n接着跑上次没跑完的提取任务（进度存在 文笔库/.队列.json）`;
   recentBooks = v.books || [];
   loadStyleList();
+  const techPane = document.querySelector('[data-pane="st"][data-val="tech"]');
+  if (techPane && !techPane.classList.contains('hidden')) loadTechCards();
 }
 
 // 小说工坊详情页的「人物表」子标签：只显示当前这本书的人表与关系表
@@ -3596,6 +3599,72 @@ async function viewStyleEntry(eid) {
   await modal(`条目 · ${row.id || eid}`, `<div class="muted small" style="white-space:pre-wrap;line-height:1.7">${esc(meta)}</div><pre class="logbox tall" style="max-height:360px">${esc(r.text || '（空）')}</pre>`, [{ label: '关闭', value: 1, cls: 'btn-ghost' }]);
 }
 
+// ---------- 全书文笔 · 技法卡（CHG-009） ----------
+let sttSets = [];
+let sttKey = '';
+async function loadTechCards() {
+  const r = await call('style_tech_list', {});
+  if (!r.ok) { $('stt-status').textContent = r.msg || '技法卡读失败'; return; }
+  sttSets = r.sets || [];
+  if (!sttSets.some((s) => s.key === sttKey)) sttKey = sttSets.length ? sttSets[0].key : '';
+  const sel = $('stt-book');
+  sel.innerHTML = sttSets.length
+    ? sttSets.map((s) => `<option value="${esc(s.key)}" ${s.key === sttKey ? 'selected' : ''}>${esc(s.title || s.key)}（${(s.cards || []).length} 张）</option>`).join('')
+    : '<option value="">（还没有技法卡）</option>';
+  sel.disabled = !sttSets.length;
+  $('stt-rescan').disabled = !sttSets.length;
+  $('stt-rescan').dataset.tip = sttSets.length
+    ? '重新提取技法\n\n把当前这本书的旧技法卡集先留底进回收站（可还原），再按全书条目重新归纳一轮（需要文本模型服务在跑）。'
+    : '还没有技法卡集：整本「从 txt 提取」读完后会自动归纳，先去「细节文笔」把书提完。';
+  renderTechCards();
+}
+function renderTechCards() {
+  const set = sttSets.find((s) => s.key === sttKey);
+  const tb = $('stt-table').querySelector('tbody');
+  const cards = (set && set.cards) || [];
+  $('stt-status').textContent = set
+    ? `${cards.length} 张技法卡 · 归纳于 ${set.ts ? new Date(set.ts * 1000).toLocaleString('zh-CN', { hour12: false }) : '—'}`
+    : '';
+  if (!sttSets.length) {
+    tb.innerHTML = '<tr><td colspan="6" class="empty">还没有技法卡：技法在整本「从 txt 提取」读完时自动归纳——先把一本书提完再回这页浏览；提完还没卡，多半是条目没带手法标签，可在重提前先补标。</td></tr>';
+    return;
+  }
+  if (!cards.length) {
+    tb.innerHTML = '<tr><td colspan="6" class="empty">这本书的技法卡集是空的，可点上方「重新提取技法」重跑一轮。</td></tr>';
+    return;
+  }
+  tb.innerHTML = cards
+    .map((c) => {
+      const ev = c.evidence || [];
+      const evTip = ev.map((e) => `第 ${e.no} 章：${e.note || '（没写说明）'}`).join('\n');
+      return `<tr>
+        <td>${esc(c.kind || '—')}</td>
+        <td class="clip">${esc(c.scene || '—')}</td>
+        <td class="clip" ${c.desc ? `data-tip="${esc(c.desc)}"` : ''}>${esc(c.desc || '—')}</td>
+        <td class="num">${ev.length}</td>
+        <td class="clip" ${evTip ? `data-tip="${esc(evTip)}"` : ''}>${esc(ev.map((e) => e.no).join('、') || '—')}</td>
+        <td class="ctr"><button type="button" class="btn-ghost small" data-ttdel="${esc(c.id)}">删</button></td></tr>`;
+    })
+    .join('');
+  tb.querySelectorAll('button[data-ttdel]').forEach((b) =>
+    b.addEventListener('click', async (ev) => {
+      ev.stopPropagation();
+      const id = b.dataset.ttdel;
+      const cur = sttSets.find((s) => s.key === sttKey) || {};
+      const card = (cur.cards || []).find((c) => c.id === id) || {};
+      if (!(await confirmBox('删这张技法卡', `删掉「${card.kind || id}」这张技法卡？单卡删除不进回收站（整本留底只在「重新提取技法」时做）。`))) return;
+      const r = await call('style_tech_del', { key: sttKey, id });
+      toast(r.msg, r.ok);
+      if (r.ok) await loadTechCards();
+    })
+  );
+  setTimeout(ensureTableResize, 0);
+}
+$('stt-book').addEventListener('change', () => {
+  sttKey = $('stt-book').value;
+  renderTechCards();
+});
+
 async function onStyleAct(act) {
   if (act === 'list') {
     stSearchInfo = '';
@@ -3699,6 +3768,13 @@ async function onStyleAct(act) {
   } else if (act === 'cancel') {
     const r = await call('style_job_cancel', {});
     toast(r.msg, r.ok);
+  } else if (act === 'techrescan') {
+    if (!sttKey) return toast('还没有技法卡集可重提', false);
+    const cur = sttSets.find((s) => s.key === sttKey) || {};
+    if (!(await confirmBox('重新提取技法', `留底《${cur.title || sttKey}》现有的 ${(cur.cards || []).length} 张技法卡（挪进回收站，可还原），再按全书条目重新归纳一轮。需要文本模型服务在跑。继续？`))) return;
+    const r = await call('style_tech_rescan', { key: sttKey });
+    toast(r.msg, r.ok);
+    checkStyleJob();
   }
 }
 
@@ -3716,6 +3792,15 @@ async function checkStyleJob() {
     return;
   }
   $('st-cancel').disabled = !js.busy;
+  // 全书文笔子页的重提任务条（复用同一条 job 状态）
+  const lastKind = (js.last && js.last.kind) || '';
+  const techJob = (js.kind || '').startsWith('style:tech') || lastKind.startsWith('style:tech');
+  $('stt-rescan').disabled = js.busy || !sttSets.length;
+  $('stt-job-fill').style.width = techJob ? Math.round((js.pct || 0) * 100) + '%' : '0%';
+  $('stt-job-fill').classList.toggle('fail', techJob && !js.busy && js.last && js.last.ok === false);
+  $('stt-job-stage').textContent = js.busy
+    ? (techJob ? `${js.stage}  ${Math.round((js.pct || 0) * 100)}%` : '别的任务在跑，稍后再重提')
+    : (techJob ? (js.last.ok == null ? '空闲' : (js.last.ok ? '上次重提完成' : '上次重提失败')) : '空闲');
   $('st-job-fill').style.width = Math.round((js.pct || 0) * 100) + '%';
   $('st-job-fill').classList.toggle('fail', !js.busy && js.last && js.last.ok === false);
   $('st-job-stage').textContent = js.busy ? `${js.stage}  ${Math.round((js.pct || 0) * 100)}%` : (js.last.ok == null ? '空闲' : (js.last.ok ? '上次完成' : '上次失败'));

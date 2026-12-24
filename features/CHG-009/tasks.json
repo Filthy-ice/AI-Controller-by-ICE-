@@ -41,10 +41,12 @@
         "REQ-001"
       ],
       "repo": "controller",
-      "status": "todo",
+      "status": "done",
       "code_refs": [
-        "crates/saobing-app/app/index.html:375",
-        "crates/saobing-app/src/lib.rs"
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-app/src/style_ui.rs",
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/app.js"
       ]
     },
     {
@@ -59,8 +61,13 @@
         "REQ-006"
       ],
       "repo": "controller",
-      "status": "todo",
-      "code_refs": []
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-app/src/style_ui.rs",
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/app.js"
+      ]
     },
     {
       "id": "T-005",

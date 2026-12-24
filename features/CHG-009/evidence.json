@@ -94,6 +94,40 @@
       "summary": "脱敏 grep 守卫＋全量回归 498+11 绿：生产段无书名/人名/手法白名单，夹具词仅在测试模块",
       "artifact": "evidence/0003-V-003.txt",
       "artifact_hash": "ce99de719e8224788529dbd585b113780844d058b3cdc0100f2f043ed41b7663"
+    },
+    {
+      "at": "2026-12-24T18:31:25+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "cf63598bd36d4bb28abb38a18e1d96b33906f474",
+        "tree_hash": "c943684cde41db8361a90a932d8ac8f8662d8ab90d3ff6acc9fddea36accd7c7",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/style/base.rs": "f5e6b7dfb93ba41f5c78fda58d36bec104f71e8cf846740e36902aac9b2e9c7b",
+          "crates/saobing-core/src/style/entries.rs": "f451ce29094e6ece47dcfc40f9ef971f905f57872da9c1ad292899d90fb7db33",
+          "crates/saobing-core/src/style/harvest.rs": "170726b2667356d0815307078bddb9f2c6b4354666fd86db6066389480cd7324",
+          "crates/saobing-app/src/lib.rs": "4f82da6859c63d9f819ce11412271e567da1954146d5944156f1073f9b215a48",
+          "crates/saobing-app/src/style_ui.rs": "84f03c9af64099ddc9a6730fadf71d19a0832a656b315ec8cd1a49e41d8be528",
+          "crates/saobing-app/app/index.html": "a050aab0fd4e17e2270d183e495dd05fc1807d9e1e373bfc343647aef081ec05",
+          "crates/saobing-app/app/app.js": "2e9cece8140785dc2c2e9ce2ae345c92922583733022ebe3744685cb8bc09f40"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "CHG-009",
+        "version": "v0.1",
+        "spec_hash": "87718b2628cc67da7e9fc6db23a29a2df3615755c73f86609ed2288ce5863950"
+      },
+      "plan_hash": "730b241033cb90fa524ed27c29ba8d8606269bfeda77ecd786b947c1971bbf1e",
+      "result": "passed",
+      "summary": "文笔库两子标签＋技法卡列表/删除/重提全链静态验证＋509/0 回归＋隔离夹具 RPC 冒烟（无服务零副作用）",
+      "artifact": "evidence/0004-V-004.txt",
+      "artifact_hash": "d5d41c1215996e0196cad8579ade5227e59e9a595efdacd10122e4e3c44a74a8"
     }
   ]
 }

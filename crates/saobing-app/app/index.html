@@ -372,6 +372,11 @@
 
     <!-- 3. 文笔库 -->
     <section id="page-style" class="page hidden">
+      <div class="subtabs" data-subs="st">
+        <button class="subtab on" data-sub="items">细节文笔</button>
+        <button class="subtab" data-sub="tech">全书文笔</button>
+      </div>
+      <div class="tabpane" data-pane="st" data-val="items">
       <div id="stab-items">
         <div class="panel">
           <div class="panel-head"><h2>文笔库</h2><span id="st-status" class="hint"></span>
@@ -410,6 +415,22 @@
             <tbody></tbody>
           </table></div>
           <div id="st-job" class="jobbar"><div class="bar"><i id="st-job-fill"></i></div><div class="line"><span id="st-job-stage" class="hint">空闲</span></div><pre id="st-job-last" class="mono small joblast"></pre></div>
+        </div>
+      </div>
+      </div>
+      <div class="tabpane hidden" data-pane="st" data-val="tech">
+        <div class="panel">
+          <div class="panel-head"><h2>全书文笔 · 技法卡</h2><span id="stt-status" class="hint"></span></div>
+          <div class="btn-row wrap">
+            <label class="inline">书 <select id="stt-book"></select></label>
+            <button type="button" class="ibtn ibtn-sm" id="stt-rescan" data-st="techrescan" title="重新提取技法"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6"/><path d="M20 5v6h-6"/></svg></button>
+            <span class="hint">「重新提取技法」：旧卡集先留底进回收站，再按全书条目重新归纳。</span>
+          </div>
+          <div class="table-wrap tall"><table id="stt-table">
+            <thead><tr><th style="width:14%">手法类型</th><th style="width:26%">适用场景</th><th>描述</th><th class="num" style="width:8%">证据条数</th><th style="width:22%">证据章号</th><th class="ctr" style="width:64px">操作</th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+          <div id="stt-job" class="jobbar"><div class="bar"><i id="stt-job-fill"></i></div><div class="line"><span id="stt-job-stage" class="hint">空闲</span></div></div>
         </div>
       </div>
 

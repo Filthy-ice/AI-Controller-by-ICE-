@@ -514,3 +514,130 @@ pub(super) fn style_job(p: &Value) -> Value {
     });
     ok("已开始")
 }
+
+// ---------------------------------------------------------------- CHG-009 T-003：技法卡 RPC
+
+/// 读本库已有的技法卡集合（一书一套）；传 key 时只回那一本。坏档/缺目录一律当空集（REQ-004）。
+pub(super) fn style_tech_list(p: &Value) -> Value {
+    let paths = Paths::detect();
+    let root = style_root_of(&paths);
+    let only = p["key"].as_str().filter(|s| !s.is_empty()).map(|s| s.to_string());
+    let mut sets: Vec<Value> = Vec::new();
+    if let Ok(rd) = std::fs::read_dir(style::tech_dir(&root)) {
+        let mut keys: Vec<String> = rd
+            .flatten()
+            .filter_map(|e| {
+                let n = e.file_name().to_string_lossy().into_owned();
+                n.strip_suffix(".json").map(|s| s.to_string())
+            })
+            .collect();
+        keys.sort();
+        for key in keys {
+            if let Some(o) = &only {
+                if o != &key {
+                    continue;
+                }
+            }
+            if let Some(set) = style::load_tech(&root, &key) {
+                sets.push(serde_json::to_value(&set).unwrap_or_else(|_| json!({})));
+            }
+        }
+    }
+    json!({"ok": true, "sets": sets})
+}
+
+/// 删一张技法卡（按卡 id），改完 save_tech 落盘；条目/向量/index 一律不动（REQ-004）。
+pub(super) fn style_tech_del(p: &Value) -> Value {
+    let paths = Paths::detect();
+    let root = style_root_of(&paths);
+    let key = p["key"].as_str().unwrap_or("");
+    let id = p["id"].as_str().unwrap_or("");
+    let mut set = match style::load_tech(&root, key) {
+        Some(s) => s,
+        None => return fail("没有找到这本书的技法卡集"),
+    };
+    let before = set.cards.len();
+    set.cards.retain(|c| c.id != id);
+    if set.cards.len() == before {
+        return fail("这张卡不在当前卡集里（可能已经删过了）");
+    }
+    match style::save_tech(&root, &set) {
+        Ok(()) => ok(format!("已删 1 张技法卡，剩 {} 张", set.cards.len())),
+        Err(e) => fail(e),
+    }
+}
+
+/// 手动重提整书技法：先把旧卡集留底进回收站，再后台跑 tech_pass 重建。
+/// 失败口径（design.md REQ-005）：不落半套脏数据；旧卡集尽量从留底原样放回，放回失败则指路回收站。
+pub(super) fn style_tech_rescan(p: &Value) -> Value {
+    let paths = Paths::detect();
+    let root = style_root_of(&paths);
+    let key = p["key"].as_str().unwrap_or("");
+    let set = match style::load_tech(&root, key) {
+        Some(s) => s,
+        None => {
+            return fail(
+                "这本书还没有技法卡集：技法在整本提取读完时自动归纳，先去「细节文笔」把整本书提完。",
+            );
+        }
+    };
+    let book_path = PathBuf::from(&set.book);
+    let key2 = set.key.clone();
+    let title = if set.title.is_empty() { key2.clone() } else { set.title.clone() };
+    let pref_port = p["port"].as_u64().map(|x| x as u16);
+    if let Err(e) = job_begin("style:tech_rescan", &title) {
+        return fail(e);
+    }
+    std::thread::spawn(move || {
+        let run =
+            std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || -> (bool, String) {
+                let root = style_root_of(&paths);
+                let (port, model, ctx) = match pick_text_server(&paths, pref_port) {
+                    Some((0, _, _)) | None => {
+                        return (false, "没有可用的文本模型服务：先在模型服务页起一个".into());
+                    }
+                    Some(x) => x,
+                };
+                set_env(&paths, port, &model, ctx);
+                job_progress("旧技法卡留底…", 0.05);
+                let trash = match style::trash_tech(&root, &key2) {
+                    Ok(t) => t,
+                    Err(e) => return (false, e),
+                };
+                let note = match &trash {
+                    Some(d) => format!("旧卡集已留底：{}", d.display()),
+                    None => "此前没有技法卡，直接新建".to_string(),
+                };
+                job_progress("整书技法归纳中…", 0.35);
+                match style::tech_pass(&root, &book_path, port, &model) {
+                    Ok((new_set, warns)) => {
+                        let mut msg =
+                            format!("归纳出 {} 张技法卡。{}。", new_set.cards.len(), note);
+                        for w in warns {
+                            msg.push_str(&format!("\n警告：{w}"));
+                        }
+                        (true, msg)
+                    }
+                    Err(e) => {
+                        let mut msg = format!("重扫失败：{e}。{note}");
+                        if let Some(dir) = &trash {
+                            let bak = dir.join(format!("{key2}.json"));
+                            match std::fs::copy(&bak, style::tech_path(&root, &key2)) {
+                                Ok(_) => msg.push_str("；旧卡集已从留底原样放回，可继续浏览。"),
+                                Err(er) => msg.push_str(&format!(
+                                    "；旧卡集放回失败（{er}），需要时手动从回收站挪回 技法/ 目录。"
+                                )),
+                            }
+                        }
+                        (false, msg)
+                    }
+                }
+            }));
+        let res = match run {
+            Ok(r) => r,
+            Err(e) => (false, format!("任务内部出错，已中断：{}", panic_text(e))),
+        };
+        job_finish(res.0, res.1, "style:tech_rescan");
+    });
+    ok("已开始重新提取技法（旧卡集先留底进回收站）")
+}
