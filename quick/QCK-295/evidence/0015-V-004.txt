@@ -1,0 +1,4 @@
+# QCK-295 V-004 重启冒烟（2026-12-25 03:44 收口单Z装载重启窗口，HEAD b96fe64）
+基线：controller MainPID 503016 / GUI(qck298-gui) 540996 / 8083=python3 187700 / 8089=llama-server 11766，两健康检查 ok+loaded
+动作：cargo build --offline Finished（bin mtime 03:41:08）→ systemctl --user restart saobing-controller（新 MainPID 802952）→ stop qck298-gui（旧 540996 一秒退净）→ systemd-run --user --unit=z-close-gui --property=KillMode=process target/debug/saobing-app（新 MainPID 803204，lstart 03:44:22＞bin mtime＞源 mtime）
+验证：__ping__=pong；novel_job_status busy=false；8083/8089 监听 PID 前后完全一致（187700/11766）；8083 health status=ok loaded=true；GUI 窗口 xwininfo Map State: IsViewable（0x40002b "Ai Controller BY ICE"）；journal 无 panic；全量 cargo test --offline --workspace 561 passed 0 failed（/tmp/z-final-test.log）

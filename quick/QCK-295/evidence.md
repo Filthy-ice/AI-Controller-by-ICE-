@@ -45,3 +45,6 @@ Spec-Hash: 45988023acfd61c026d7cac5e935717c2735253380b13732e542f2a82a5a3171
 
 - 2026-12-24T19:43:09+00:00 V-003 **passed** VERIFIED_CODE/local
   argv=["./sdd", "validate"] exit=0；附件：evidence/0014-V-003.txt；Spec：45988023acfd61c026d7cac5e935717c2735253380b13732e542f2a82a5a3171
+
+- 2026-12-24T19:44:45+00:00 V-004 **passed** VERIFIED_CODE/local
+  收口单Z重启冒烟：controller 503016→802952、GUI 540996→803204（stop→退净→systemd-run z-close-gui）；__ping__=pong、busy=false、8083/8089 PID 187700/11766 不变、health ok+loaded、窗口 IsViewable、无 panic；附件：evidence/0015-V-004.txt；Spec：45988023acfd61c026d7cac5e935717c2735253380b13732e542f2a82a5a3171
