@@ -7,4 +7,5 @@ Spec-Hash: 20a88ea38330579c0bf95d288909a5e893710257a1cb81a88c7856e4831dde65
   Code/Test: crates/saobing-app/app/index.html, crates/saobing-app/app/app.js, crates/saobing-app/app/style.css
 - [x] T-002 回归验证：node --check＋cargo test --offline --workspace，登记 V-001 证据 | controller | REQ-001, REQ-002
   Code/Test: crates/saobing-app/app/app.js
-- [ ] T-003 提交并推送（trailer：CHANGE-ID QCK-300@版本＋Spec-SHA256） | controller | REQ-001, REQ-002
+- [x] T-003 提交并推送（trailer：CHANGE-ID QCK-300@版本＋Spec-SHA256） | controller | REQ-001, REQ-002
+  Code/Test: quick/QCK-300/evidence/0003-V-001.txt, quick/QCK-300/evidence/0004-V-002.txt

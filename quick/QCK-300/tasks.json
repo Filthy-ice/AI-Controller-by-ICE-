@@ -41,8 +41,11 @@
         "REQ-002"
       ],
       "repo": "controller",
-      "status": "todo",
-      "code_refs": []
+      "status": "done",
+      "code_refs": [
+        "quick/QCK-300/evidence/0003-V-001.txt",
+        "quick/QCK-300/evidence/0004-V-002.txt"
+      ]
     }
   ]
 }
