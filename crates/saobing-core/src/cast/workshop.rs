@@ -146,6 +146,27 @@ pub fn stash_for_rebuild(store: &Path, anchor: &Path, name: &str) -> Option<Stri
             Err(e) => snap_warn = format!("；保存点没挪动（{e}），还在 {}", snap_src.display()),
         }
     }
+    // CHG-008 T-005：势力子目录（`势力/`）整树随主表挪历史，重扫同轮由建表逻辑重建
+    let fac_dir = faction_file(&fp)
+        .parent()
+        .map(|p| p.to_path_buf())
+        .unwrap_or_default();
+    let mut moved_fac: Option<PathBuf> = None;
+    let mut fac_warn = String::new();
+    if fac_dir.is_dir() {
+        let mut dst = hr.join(format!("势力.{ts}"));
+        let mut k = 2usize;
+        while dst.exists() {
+            dst = hr.join(format!("势力.{ts}-{k}"));
+            k += 1;
+        }
+        match move_path(&fac_dir, &dst) {
+            Ok(()) => moved_fac = Some(dst),
+            Err(e) => {
+                fac_warn = format!("；势力子树没挪动（{e}），还在 {}", fac_dir.display());
+            }
+        }
+    }
     let book = {
         let b = s(&cast, "book");
         if b.is_empty() {
@@ -163,12 +184,22 @@ pub fn stash_for_rebuild(store: &Path, anchor: &Path, name: &str) -> Option<Stri
         ),
         None => "（这本书没有保存点目录）".to_string(),
     };
+    let fac_line = match &moved_fac {
+        Some(d) => format!(
+            "势力子树也在：{}\n    mv \"{}\" \"{}\"",
+            d.display(),
+            d.display(),
+            fac_dir.display()
+        ),
+        None if fac_dir.is_dir() => "（势力子树没挪动）".to_string(),
+        None => "（这本书没有势力子树）".to_string(),
+    };
     stash_note(
         &hr,
         &format!(
             "这是《{name}》勾「忽略缓存，重新提取」时被挪开的旧人物表（{}）。\n\n\
 原位置：{}\n原书：{}\n表里有 {} 个人、{} 条关系。\n\n\
-要还原就把它搬回原位置（界面里点「刷新书目」就能看到）：\n    mv \"{}\" \"{}\"\n{}\n\n",
+要还原就把它搬回原位置（界面里点「刷新书目」就能看到）：\n    mv \"{}\" \"{}\"\n{}\n{}\n\n",
             stamp_human(),
             fp.display(),
             book,
@@ -176,16 +207,18 @@ pub fn stash_for_rebuild(store: &Path, anchor: &Path, name: &str) -> Option<Stri
             edges_n,
             json_dst.display(),
             fp.display(),
-            snap_line
+            snap_line,
+            fac_line
         ),
     );
     Some(format!(
-        "旧表 {people_n} 人 / {edges_n} 条关系已挪进历史（{}，可还原）{}",
+        "旧表 {people_n} 人 / {edges_n} 条关系已挪进历史（{}，可还原）{}{}",
         json_dst
             .file_name()
             .map(|x| x.to_string_lossy().into_owned())
             .unwrap_or_default(),
-        snap_warn
+        snap_warn,
+        fac_warn
     ))
 }
 
@@ -967,5 +1000,125 @@ mod workshop_tests {
         let (store, anchor) = ensure(&nr, &sr, "测试书甲").unwrap();
         assert!(stash_for_rebuild(&store, &anchor, "测试书甲").is_none());
         assert!(!d.join(SUB_CAST).exists(), "没表就不该造出 `.人物/`");
+    }
+
+    /// CHG-008 T-005：重扫时 `势力/` 子目录整树（含势力保存点）随主表挪历史，还原说明追加势力行。
+    #[test]
+    fn 重扫把势力子树整棵挪进历史并追加还原说明() {
+        let (nr, sr) = fresh("stash-faction");
+        let _d = book_dir_of(&nr, "测试书甲");
+        let src = sr.join("导入原书卯二.txt");
+        std::fs::write(&src, "正文").unwrap();
+        meta_with_src(&nr, "测试书甲", &src);
+        let (store, anchor) = ensure(&nr, &sr, "测试书甲").unwrap();
+        let wf = save(&store, &anchor, &cast_of(&["人物甲"])).unwrap();
+        let mut facs = json!({
+            "kind": "factions",
+            "factions": [{"name": "势力甲", "aliases": [], "type": "门派", "parent": "", "desc": ""}],
+            "fedges": [],
+            "note": "",
+        });
+        let ffp = faction_save(&wf, &mut facs).unwrap();
+        let (ok, m, _ts) = snap_save(&ffp, "势力改前");
+        assert!(ok, "{m}");
+        let fac_dir = ffp.parent().unwrap().to_path_buf();
+        let note = stash_for_rebuild(&store, &anchor, "测试书甲").expect("有表就该给出说明");
+        assert!(note.contains("挪进历史"), "{note}");
+        assert!(
+            !fac_dir.exists(),
+            "势力子目录该整棵挪走：{}",
+            fac_dir.display()
+        );
+        let hr = hist_root(&store, &anchor);
+        let kept: Vec<String> = std::fs::read_dir(&hr)
+            .unwrap()
+            .flatten()
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .collect();
+        let fac_name = kept
+            .iter()
+            .find(|n| n.starts_with("势力."))
+            .expect("势力子树要进历史目录");
+        let fac_moved = hr.join(fac_name);
+        assert!(
+            fac_moved.join(wf.file_name().unwrap()).is_file(),
+            "势力表文件同名随树挪：{fac_moved:?}"
+        );
+        let txt = std::fs::read_to_string(hr.join("还原说明.txt")).unwrap();
+        assert!(txt.contains("势力子树也在"), "还原说明要追加势力行：{txt}");
+        assert!(
+            txt.contains(&fac_dir.display().to_string()),
+            "势力行要给原位置：{txt}"
+        );
+    }
+
+    /// CHG-008 T-005：逐文件挪的删表路径必须带上势力表与它的独立保存点树；hard 一并清账。
+    #[test]
+    fn 删工坊表时势力子树随挪_hard连势力一起清() {
+        let (nr, sr) = fresh("del-faction-soft");
+        let _d = book_dir_of(&nr, "测试书甲");
+        let src = sr.join("导入原书卯三.txt");
+        std::fs::write(&src, "正文").unwrap();
+        meta_with_src(&nr, "测试书甲", &src);
+        let (store, anchor) = ensure(&nr, &sr, "测试书甲").unwrap();
+        let wf = save(&store, &anchor, &cast_of(&["人物甲"])).unwrap();
+        let mut facs = json!({"kind": "factions", "factions": [], "fedges": [], "note": ""});
+        let ffp = faction_save(&wf, &mut facs).unwrap();
+        let (ok, m, _ts) = snap_save(&ffp, "势力改前");
+        assert!(ok, "{m}");
+        let (dst, msg) = delete_file_in(&store, &wf, false, &nr);
+        let dst = PathBuf::from(dst.expect(&msg));
+        assert!(!wf.is_file(), "主表已挪：{msg}");
+        assert!(!ffp.is_file(), "势力表该随主表一起挪走");
+        assert!(
+            dst.join("势力").join(ffp.file_name().unwrap()).is_file(),
+            "势力表落回收站势力子目录：{dst:?}"
+        );
+        assert!(
+            !snap_root(&ffp).exists(),
+            "势力保存点树要挪走：{}",
+            snap_root(&ffp).display()
+        );
+        assert!(
+            std::fs::read_dir(dst.join("势力保存点")).is_ok(),
+            "势力保存点整树随挪（内含 ts 目录）：{dst:?}"
+        );
+        let txt = std::fs::read_to_string(dst.join("还原说明.txt")).unwrap();
+        assert!(txt.contains("势力表也在"), "还原说明要带势力行：{txt}");
+        // hard：势力表与其保存点树一并清账
+        let (nr2, sr2) = fresh("del-faction-hard");
+        let _d2 = book_dir_of(&nr2, "测试书乙");
+        let src2 = sr2.join("导入原书卯四.txt");
+        std::fs::write(&src2, "正文").unwrap();
+        meta_with_src(&nr2, "测试书乙", &src2);
+        let (store2, anchor2) = ensure(&nr2, &sr2, "测试书乙").unwrap();
+        let wf2 = save(&store2, &anchor2, &cast_of(&["人物甲"])).unwrap();
+        let ffp2 = faction_save(&wf2, &mut facs.clone()).unwrap();
+        assert!(snap_save(&ffp2, "留底").0, "势力保存点先备好");
+        let (dst2, msg2) = delete_file_in(&store2, &wf2, true, &nr2);
+        assert!(dst2.is_some(), "hard 应成功：{msg2}");
+        assert!(!ffp2.is_file(), "hard 连势力表一起真删");
+        assert!(!snap_root(&ffp2).exists(), "hard 连势力保存点树一起真删");
+    }
+
+    /// CHG-008 T-005：`scan_book_field` 只扫顶层 `*.json`，势力子目录与其内文件一律不误认。
+    #[test]
+    fn 扫钥匙不误认势力子目录() {
+        let (nr, sr) = fresh("scan-not-faction");
+        let store = book_dir_of(&nr, "测试书甲");
+        let cd = cast_dir(&store);
+        std::fs::create_dir_all(cd.join("势力")).unwrap();
+        let src = sr.join("导入原书卯五.txt");
+        let base = src.file_name().unwrap().to_string_lossy().to_string();
+        std::fs::write(
+            cd.join("势力").join("甲.json"),
+            json!({"kind": "factions", "book": src.display().to_string(), "factions": [], "fedges": [], "note": "x"}).to_string(),
+        )
+        .unwrap();
+        assert_eq!(
+            scan_book_field(&cd, &base),
+            None,
+            "势力子目录里的 book 对上也不许认（钥匙只认顶层人物表）"
+        );
     }
 }

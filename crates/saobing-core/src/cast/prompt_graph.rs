@@ -1788,7 +1788,23 @@ pub fn novel_cast_block(
             json!({"people": [], "edges": 0, "why": format!("《{name}》还没建人物表（文笔库 → 人物表 → 给这本书建）")}),
         );
     };
-    cast_block_from_value(novel_root, name, &cast, note, plan, state, prev, old, true)
+    // CHG-008 T-004：正式渲染路径按人物表文件推导势力表路径加载；加载警告只进日志不炸。
+    let (facs, fwarns) = faction_load(&cast_file(style_root, &src));
+    for w in fwarns {
+        eprintln!("势力表加载警告：{w}");
+    }
+    cast_block_from_value(
+        novel_root,
+        name,
+        &cast,
+        note,
+        plan,
+        state,
+        prev,
+        old,
+        true,
+        Some(&facs),
+    )
 }
 
 /// `novel_cast_block` 的「load 之后」部分：把一份已在内存里的人物表渲染成提示词块。
@@ -1805,10 +1821,12 @@ pub fn cast_block_from_value(
     prev: &str,
     old: &str,
     advance: bool,
+    facs: Option<&Value>,
 ) -> (String, Value) {
     let mut cast = cast.clone();
     fill_sex(&mut cast, state);
     cast = sanitize_relation_gender(&cast).1;
+    let mut ch_at: Option<(i64, i64)> = None;
     if advance {
         // 时间线有节点时机械推算年龄（只改内存里的派生字段，不写盘）。
         // 年龄按「本章」的故事日渲染：顺序写作时本章＝时间线末章＋1；时间线没有该章节点退回当前故事日。
@@ -1820,9 +1838,138 @@ pub fn cast_block_from_value(
             let ch_no = cno + 1;
             let ch_day = cast_chapter_story_day(&tl, ch_no, day);
             cast_age_advance(&mut cast, ch_day, ch_no);
+            ch_at = Some((ch_day, ch_no));
         }
     }
-    cast_prompt_block(&cast, note, plan, state, prev, old, 14, 14)
+    let (mut text, info) = cast_prompt_block(&cast, note, plan, state, prev, old, 14, 14);
+    // CHG-008 T-004：势力上下文注入（纯内存渲染，不落盘）。facs=None / 空表 / 拿不到本章时点
+    // 一律整段省略，其余注入一字不变。
+    if let (Some(facs), Some((day, no))) = (facs, ch_at) {
+        if !text.is_empty() && !arr(facs, "factions").is_empty() {
+            let picked: Vec<String> = info
+                .get("people")
+                .and_then(Value::as_array)
+                .map(|a| {
+                    a.iter()
+                        .filter_map(Value::as_str)
+                        .map(str::to_string)
+                        .collect()
+                })
+                .unwrap_or_default();
+            text = inject_faction_context(&text, &cast, facs, day, no, &picked);
+        }
+    }
+    (text, info)
+}
+
+/// CHG-008 T-004：把势力归属折进提示词块——出场人物行尾加「｜归属：…」（按本章故事日/章号
+/// 折叠 affil 事件），块尾按出场人物归属并集收 fedges 出「【势力关系】」段。
+/// 上级链自顶向下「顶→…→标准名」；类型空省略类型段；链只剩自身只写标准名；多属顿号隔开。
+/// parent_chain 悬空/成环→只写标准名（注入是展示，绝不因数据瑕疵炸写章）。
+fn inject_faction_context(
+    text: &str,
+    cast: &Value,
+    facs: &Value,
+    day: i64,
+    no: i64,
+    picked: &[String],
+) -> String {
+    let canon = faction_canon(facs);
+    let frows = arr(facs, "factions");
+    let disp_of = |name: &str| -> String {
+        let std = canon.get(name).cloned().unwrap_or_else(|| name.to_string());
+        let ftype = frows
+            .iter()
+            .find(|f| s(f, "name") == std)
+            .map(|f| s(f, "type").trim().to_string())
+            .unwrap_or_default();
+        let chain = parent_chain(facs, &std).unwrap_or_else(|_| vec![std.clone()]);
+        let chain_txt = if chain.len() > 1 {
+            Some(
+                chain
+                    .iter()
+                    .rev()
+                    .map(|x| x.as_str())
+                    .collect::<Vec<_>>()
+                    .join("→"),
+            )
+        } else {
+            None
+        };
+        match (ftype.is_empty(), chain_txt) {
+            (true, None) => std,
+            (false, None) => format!("{std}（{ftype}）"),
+            (true, Some(c)) => format!("{std}（{c}）"),
+            (false, Some(c)) => format!("{std}（{ftype}·{c}）"),
+        }
+    };
+    let byname: HashMap<String, &Value> = arr(cast, "people")
+        .iter()
+        .map(|p| (s(p, "name"), p))
+        .collect();
+    let mut affils: Vec<(String, Vec<String>)> = Vec::new();
+    let mut union: Vec<String> = Vec::new();
+    for nm in picked {
+        let Some(rec) = byname.get(nm) else { continue };
+        let affs: Vec<String> = affil_current(rec, day, no)
+            .into_iter()
+            .map(|f| canon.get(&f).cloned().unwrap_or(f))
+            .collect();
+        for f in &affs {
+            if !union.contains(f) {
+                union.push(f.clone());
+            }
+        }
+        affils.push((nm.clone(), affs));
+    }
+    if union.is_empty() {
+        return text.to_string();
+    }
+    let mut lines: Vec<String> = text.lines().map(str::to_string).collect();
+    for (nm, affs) in &affils {
+        if affs.is_empty() {
+            continue;
+        }
+        let prefix = format!("- {nm}");
+        if let Some(l) = lines.iter_mut().find(|l| {
+            l.strip_prefix(&prefix)
+                .is_some_and(|rest| rest.is_empty() || rest.starts_with('｜'))
+        }) {
+            let disp: Vec<String> = affs.iter().map(|f| disp_of(f)).collect();
+            *l = format!("{l}｜归属：{}", disp.join("、"));
+        }
+    }
+    let mut rel_lines: Vec<String> = Vec::new();
+    for e in arr(facs, "fedges") {
+        let a = canon.get(&s(e, "a")).cloned().unwrap_or_else(|| s(e, "a"));
+        let b = canon.get(&s(e, "b")).cloned().unwrap_or_else(|| s(e, "b"));
+        let rel = s(e, "rel");
+        if !rel.is_empty() && union.contains(&a) && union.contains(&b) {
+            rel_lines.push(format!("- {a}—{rel}—{b}"));
+        }
+    }
+    let mut out = lines.join(
+        "
+",
+    );
+    if !rel_lines.is_empty() {
+        out.push_str(
+            "
+
+【势力关系】
+",
+        );
+        out.push_str(&rel_lines.join(
+            "
+",
+        ));
+    }
+    out.push_str(
+        "
+
+",
+    );
+    out
 }
 
 /// QCK-274：用人物表临时副本渲染提示词块（不做正式时钟推算，年龄以副本上的推进值为准）。
@@ -1837,7 +1984,9 @@ pub fn novel_cast_block_temp(
     prev: &str,
     old: &str,
 ) -> (String, Value) {
-    cast_block_from_value(novel_root, name, cast, note, plan, state, prev, old, false)
+    cast_block_from_value(
+        novel_root, name, cast, note, plan, state, prev, old, false, None,
+    )
 }
 
 /// QCK-274：初始化人物表临时副本：载入正式表后按当前故事时钟机械推进一次年龄，
@@ -2111,4 +2260,192 @@ pub fn kin_dangling(state_txt: &str, cast: &Value) -> Vec<String> {
         }
     }
     out
+}
+
+// ---------------------------------------------------------------- CHG-008 T-004 势力注入单测
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn tmp_root(tag: &str) -> PathBuf {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let d =
+            std::env::temp_dir().join(format!("chg008-inj-{tag}-{}-{nanos}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    const BOOK: &str = "测试书甲";
+
+    /// 时间线：已发生 ch1（故事日2）/ch2（故事日5）；渲染时本章＝ch3，
+    /// 时间线无 ch3 节点 → 退回 current.day。cur_day 由夹具参数定。
+    fn write_timeline(root: &Path, cur_day: i64) {
+        let dir = novel::book_dir(root, BOOK);
+        std::fs::create_dir_all(&dir).unwrap();
+        let tl = json!({
+            "current": {"day": cur_day, "time": "", "place": ""},
+            "events": [
+                {"chapter": 1, "day": 2, "event": "起事"},
+                {"chapter": 2, "day": 5, "event": "对峙"}
+            ]
+        });
+        std::fs::write(
+            dir.join(novel::TIMELINE_FILE),
+            serde_json::to_string_pretty(&tl).unwrap(),
+        )
+        .unwrap();
+    }
+
+    fn fac_fixture() -> Value {
+        json!({
+            "kind": "factions", "book": "", "key": "", "title": "", "ts": 0, "schema": 1,
+            "factions": [
+                {"name":"势力甲","aliases":[],"type":"门派","parent":"","desc":"","n":0,"cues":[],"src":"明写"},
+                {"name":"势力乙","aliases":[],"type":"宗门","parent":"势力甲","desc":"","n":0,"cues":[],"src":"明写"},
+                {"name":"势力丙","aliases":[],"type":"分舵","parent":"势力乙","desc":"","n":0,"cues":[],"src":"明写"},
+                {"name":"势力丁","aliases":[],"type":"","parent":"","desc":"","n":0,"cues":[],"src":"明写"}
+            ],
+            "fedges": [
+                {"a":"势力甲","b":"势力乙","rel":"统属","n":0,"cues":[],"src":"明写"},
+                {"a":"势力乙","b":"势力丙","rel":"合作","n":0,"cues":[],"src":"明写"},
+                {"a":"势力丙","b":"势力丁","rel":"敌对","n":0,"cues":[],"src":"明写"}
+            ],
+            "note": ""
+        })
+    }
+
+    fn cast_fixture() -> Value {
+        json!({
+            "people": [
+                {"name":"人物甲","sex":"男","affil":[{"f":"势力丙","act":"加入","day":4,"no":2}]},
+                {"name":"人物乙","sex":"女","affil":[{"f":"势力乙","act":"加入","day":4,"no":2}]}
+            ],
+            "edges": []
+        })
+    }
+
+    #[test]
+    fn 注入_有表有事件_人物行尾归属加势力关系段() {
+        let root = tmp_root("hit");
+        write_timeline(&root, 5);
+        let (text, _info) = cast_block_from_value(
+            &root,
+            BOOK,
+            &cast_fixture(),
+            "本章要求：写人物甲与人物乙的对峙",
+            "",
+            "",
+            "",
+            "",
+            true,
+            Some(&fac_fixture()),
+        );
+        // 归属折进人物行尾；链自顶向下、类型进括号
+        assert!(
+            text.contains("- 人物甲｜性别：男｜归属：势力丙（分舵·势力甲→势力乙→势力丙）"),
+            "甲行尾归属不符：\n{text}"
+        );
+        assert!(
+            text.contains("- 人物乙｜性别：女｜归属：势力乙（宗门·势力甲→势力乙）"),
+            "乙行尾归属不符：\n{text}"
+        );
+        // 势力关系段只收两端都在归属并集（丙、乙）里的边
+        assert!(text.contains("【势力关系】"), "缺势力关系段：\n{text}");
+        assert!(
+            text.contains("- 势力乙—合作—势力丙"),
+            "命中边未渲染：\n{text}"
+        );
+        assert!(
+            !text.contains("- 势力甲—统属—势力乙"),
+            "未命中边混入：\n{text}"
+        );
+        assert!(
+            !text.contains("- 势力丙—敌对—势力丁"),
+            "未命中边混入：\n{text}"
+        );
+        // 既有段落不被动：用法口径行仍在
+        assert!(
+            text.contains("【本书人物关系（文笔库·人物表"),
+            "原有人物块头丢失"
+        );
+        assert!(text.contains("用法：写到上面这些人时"), "既有用法段被覆盖");
+    }
+
+    #[test]
+    fn 注入_空表或None整段省略其余不变() {
+        let root = tmp_root("nil");
+        write_timeline(&root, 5);
+        let args = |facs: Option<&Value>| {
+            cast_block_from_value(
+                &root,
+                BOOK,
+                &cast_fixture(),
+                "本章要求：写人物甲与人物乙的对峙",
+                "",
+                "",
+                "",
+                "",
+                true,
+                facs,
+            )
+            .0
+        };
+        let none = args(None);
+        let empty = args(Some(&faction_empty()));
+        assert_eq!(none, empty, "None 与空表渲染必须一致");
+        assert!(
+            !none.contains("势力") && !none.contains("归属"),
+            "势力字样漏出：\n{none}"
+        );
+        // 空表骨架的 factions 为空：即便传 Some 也不出任何势力内容
+        let hit = args(Some(&fac_fixture()));
+        assert!(hit.contains("归属："), "对照组应注入——夹具失效？");
+        assert_ne!(none, hit);
+        // 人物/用法等既有内容本身没被顺手改动
+        assert!(none.contains("- 人物甲｜性别：男") && none.contains("- 人物乙｜性别：女"));
+    }
+
+    #[test]
+    fn 注入_时间线缺该章节点退回当前故事日仍渲染归属() {
+        let root = tmp_root("fb");
+        // 时间线只到 ch2（故事日5），current.day=9：本章 ch3 无节点 → ch_day 兜底 9。
+        write_timeline(&root, 9);
+        let mut cast = cast_fixture();
+        // 甲在故事日6（>5 且 ≤9）新入势力丁：只有兜底口径取到 9 才会折进这条
+        cast["people"][0]["affil"] = json!([
+            {"f":"势力丙","act":"加入","day":4,"no":2},
+            {"f":"势力丁","act":"加入","day":6,"no":3},
+            {"f":"势力甲","act":"加入","day":11,"no":4}
+        ]);
+        let (text, _info) = cast_block_from_value(
+            &root,
+            BOOK,
+            &cast,
+            "本章要求：写人物甲与人物乙的对峙",
+            "",
+            "",
+            "",
+            "",
+            true,
+            Some(&fac_fixture()),
+        );
+        assert!(
+            text.contains("归属：势力丙（分舵·势力甲→势力乙→势力丙）、势力丁"),
+            "兜底故事日下归属未按序渲染：\n{text}"
+        );
+        // 势力丁无类型无上级：只写标准名（顿号多属并排）
+        assert!(
+            !text.contains("势力丁（"),
+            "无类型无上级不应带括号：\n{text}"
+        );
+        // day=11 的未来事件不进本章折叠
+        assert!(
+            !text.contains("势力甲（门派）"),
+            "晚于本章时点的加入事件被提前折入：\n{text}"
+        );
+    }
 }

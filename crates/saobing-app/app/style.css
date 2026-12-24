@@ -1273,3 +1273,11 @@ html[data-theme="light"] .pi-tab:has(input:checked) { color: #0f172a; }
 html[data-theme="light"] .pi-vol-label { color: #0f172a; }
 
 .plan-text-view { font-size: 13px; line-height: 1.7; word-break: break-word; }
+
+/* CHG-008 T-005：势力面板＋归属列 */
+#nv-detail td.cast-affil { white-space: normal; word-break: break-all; vertical-align: top; }
+#nv-detail td.cast-affil .cast-affil-btn { margin-left: 4px; }
+#nv-detail .cast-fac-note-row { display: flex; align-items: center; gap: 8px; padding: 4px 8px 8px; }
+#nv-detail .cast-fac-note-row label { flex: 0 0 auto; white-space: nowrap; }
+#nv-detail .cast-fac-note-row input { flex: 1 1 auto; min-width: 0; }
+.affil-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin-top: 10px; }

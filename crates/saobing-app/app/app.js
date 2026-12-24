@@ -225,6 +225,11 @@ const BTN_META = {
   'castrow:graph': ['graph', '看关系图', '生成 Mermaid / Graphviz 关系图源码'],
   'castrow:recheck': ['review', '按蓝图核对年龄', '让本地模型按【人物状态卡】和【续写蓝图】复核人物表里的推断年龄：只改「非明写或约数」的行，新值必须是精确值且依据能在资料里逐字命中、依据里的年龄数字与新值相等；已标原文明写的精确值一律不动。也会顺带补齐空着的性别/年龄。'],
   'castrow:reextract': ['reextract', '重新提取人物表', '把当前人物表挪进回收站（可还原），再用原书 txt 整本从零重扫人物与关系，接着复核关系、复核年龄。原书 txt 不在了会拒绝执行且不动旧表。表里反复导入仍不自愈的错年龄用这个修。'],
+  'castrow:fadd': ['padd', '加一个势力', '在势力表末尾加一行（手填标准名/别称/类型/上级势力/描述/依据）'],
+  'castrow:fdel': ['del', '删选中势力', '删掉选中的势力行（Ctrl 点选多行）。保存后程序连带清理：指向该势力的人物归属事件、以它为端点的势力关系、别的势力对它的上级指向'],
+  'castrow:feadd': ['eadd', '加一条势力关系', '在势力关系表末尾加一行（甲/乙取势力标准名）'],
+  'castrow:fedel': ['edel', '删选中势力关系', '删掉选中的势力关系行'],
+  'castrow:fsnap': ['snap', '势力表保存点…', '列出势力表的保存点：存新的、回导、删除（回导/删除前程序自动留底）'],
   'st:search': ['check', '搜索', '按标签搜（开着「按在场人物筛」时同时按人物表筛）；回车也行'],
   'st:list': ['list', '全部', '清掉搜索条件，列出库里的全部条目'],
   'st:cancel': ['xcircle', '取消任务', '取消正在跑的提取/复核/回填任务（当前这一步做完就停）'],
@@ -531,6 +536,19 @@ let castSelE = new Set();
 let castRelPerson = ''; // 关系表当前筛选人物
 let castRelRole = 'a'; // 当前人物固定为甲(a)还是乙(b)
 let castExpandedPairs = new Set(); // 关系表已展开的多层关系对（键＝无序对字符串）
+// CHG-008 T-005：势力面板状态（cast_view 势力扩展块镜像 + 编辑态）
+let castFactions = []; // [{orig, name, aliases, type, parent, desc, cues}]（cues 用｜隔开的编辑串）
+let castFedges = []; // [{orig, a, b, rel, cues}]
+let castFacDirty = false;
+let castFacNote = '';
+let castFacNoteDirty = false;
+let castFacExists = false;
+let castFacWarnings = [];
+let castFacDerived = {}; // 人物标准名 -> [势力标准名…]（core 按当前故事日折叠好）
+let castFacEvents = {}; // 人物标准名 -> [归属事件…]（{f,act,no,day,cue,src}）
+let castFacClock = { day: 0, no: 0 }; // cast_view 回传的折叠时点，本地重折用同一口径
+let castSelF = new Set();
+let castSelFE = new Set();
 // layer：1=第一关系 2=第二 3=第三；缺省/非法值按 1，前端只夹取显示，不做判层语义。
 const castLayerClamp = (v) => Math.min(3, Math.max(1, Number(v) || 1));
 
@@ -4140,12 +4158,34 @@ async function loadCastFile(f) {
     kinds: (p.kinds && p.kinds.length ? p.kinds : p.kind ? [p.kind] : []).join('、'),
     aliases: (p.aliases || []).join('、'),
     generic: !!p.generic,
+    affil: Array.isArray(p.affil) ? p.affil.map((x) => x) : [],
   }));
   castEdges = (castObj.edges || []).map((e) => ({
     orig: e,
     a: e.a || '', ar: e.ar || '', b: e.b || '', br: e.br || '', rel: e.rel || '', aa: (e.aa || []).join('、'), ba: (e.ba || []).join('、'),
     layer: castLayerClamp(e.layer),
   }));
+  // CHG-008 T-005：cast_view 势力扩展块入内存（行对象留 orig 兜底未被前端承载的键）
+  castFactions = (r.factions || []).map((f) => ({
+    orig: f,
+    name: f.name || '',
+    aliases: (f.aliases || []).join('、'),
+    type: f.type || '',
+    parent: f.parent || '',
+    desc: f.desc || '',
+    cues: (f.cues || []).join('｜'),
+  }));
+  castFedges = (r.fedges || []).map((e) => ({ orig: e, a: e.a || '', b: e.b || '', rel: e.rel || '', cues: (e.cues || []).join('｜') }));
+  castFacDerived = r.affil_derived || {};
+  castFacEvents = r.affil_events || {};
+  castFacExists = !!r.faction_exists;
+  castFacWarnings = r.faction_warnings || [];
+  castFacNote = r.faction_note || '';
+  castFacNoteDirty = false;
+  castFacDirty = false;
+  castSelF = new Set();
+  castSelFE = new Set();
+  castFacClock = { day: Number(r.fac_day) || 0, no: Number(r.fac_no) || 0 };
   castExpandedPairs = new Set();
   castRelPerson = (castPeople[0] && (castPeople[0].name || '').trim()) || '';
   castRelRole = 'a';
@@ -4180,6 +4220,7 @@ function renderCastEditors() {
       <td><input data-pf="age" data-i="${i}" value="${esc(p.age)}" title="${esc(ageHint(p))}"></td>
       <td><input data-pf="kinds" data-i="${i}" value="${esc(p.kinds)}"></td>
       <td><input data-pf="aliases" data-i="${i}" value="${esc(p.aliases)}"></td>
+      <td class="cast-affil" data-affil-row="${i}" title="双击看归属事件明细；这一列由程序按当前故事日推导，不能直接改">${esc(facAffilText((p.name || '').trim())) || '<span class=\"muted\">—</span>'}<button type="button" class="cast-rel-btn cast-affil-btn" data-affil-btn="${i}" title="查看/补记归属事件">明</button></td>
       <td class="rel-pick"><div class="cast-rel-btns">
         <button type="button" class="cast-rel-btn${castRelPerson === (p.name || '').trim() && castRelRole === 'a' ? ' on' : ''}" data-rel-pick="a" data-i="${i}" title="以 ${esc((p.name || '').trim() || 'TA')} 为甲查看关系">为甲</button>
         <button type="button" class="cast-rel-btn${castRelPerson === (p.name || '').trim() && castRelRole === 'b' ? ' on' : ''}" data-rel-pick="b" data-i="${i}" title="以 ${esc((p.name || '').trim() || 'TA')} 为乙查看关系">为乙</button>
@@ -4195,6 +4236,18 @@ function renderCastEditors() {
       castPeople[i][f] = f === 'generic' ? inp.checked : inp.value;
       if (f === 'name' && castRelPerson === oldVal) castRelPerson = inp.value.trim();
       castDirty = true;
+    })
+  );
+  ptb.querySelectorAll('[data-affil-btn]').forEach((btn) =>
+    btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      openAffilModal(Number(btn.dataset.affilBtn));
+    })
+  );
+  ptb.querySelectorAll('[data-affil-row]').forEach((td) =>
+    td.addEventListener('dblclick', (ev) => {
+      ev.stopPropagation();
+      openAffilModal(Number(td.dataset.affilRow));
     })
   );
   ptb.querySelectorAll('[data-rel-pick]').forEach((btn) =>
@@ -4383,6 +4436,212 @@ function renderCastEditors() {
     `${castRelPerson ? '当前：' + castRelPerson + (castRelRole === 'b' ? ' 为乙' : ' 为甲') : '全部'} · 显示 ${visEdges.length}/${castEdges.length} 条关系` +
     (castSelE.size ? ` · 选中 ${castSelE.size}` : '') +
     ' · 人物表点「为甲／为乙」切换';
+  renderFactionEditors();
+}
+
+// ---------------------------------------------------------------- CHG-008 T-005：势力面板
+
+// 势力名归一表：标准名＋别称 -> 标准名（口径同 core faction_canon，机械匹配不做语义）。
+function facCanonMap() {
+  const m = {};
+  for (const f of castFactions) {
+    const std = (f.name || '').trim();
+    if (!std || m[std]) continue;
+    m[std] = std;
+    for (const al of splitList(f.aliases)) if (!m[al]) m[al] = std;
+  }
+  return m;
+}
+
+// 上级链（自顶向下、防环）：直接上级在前一行的基础上向上溯。
+function facParentChain(std, canon) {
+  const chain = [];
+  const seen = new Set([std]);
+  let cur = std;
+  for (let hop = 0; hop < 16; hop++) {
+    const row = castFactions.find((f) => (f.name || '').trim() === cur);
+    const p = ((row && row.parent) || '').trim();
+    const stdp = p ? canon[p] || p : '';
+    if (!stdp || seen.has(stdp)) break;
+    chain.unshift(stdp);
+    seen.add(stdp);
+    cur = stdp;
+  }
+  return chain;
+}
+
+// 归属一行式：标准名（类型·上级链）；类型与上级链都空时只给标准名。
+function facAffilText(name) {
+  const list = Array.isArray(castFacDerived[name]) ? castFacDerived[name] : [];
+  if (!list.length) return '';
+  const canon = facCanonMap();
+  return list
+    .map((std) => {
+      const row = castFactions.find((f) => (f.name || '').trim() === std);
+      const type = ((row && row.type) || '').trim();
+      const chain = facParentChain(std, canon);
+      const bits = [type, ...chain].filter(Boolean);
+      return bits.length ? `${std}（${bits.join('·')}）` : std;
+    })
+    .join('、');
+}
+
+// 本地折叠归属事件（口径同 core affil_current：day>0 按(日,章)；缺日有章按章；全缺垫底）。
+function affilSortKey(ev, idx) {
+  const day = Number(ev && ev.day) || 0;
+  const no = Number(ev && ev.no) || 0;
+  if (day > 0) return [0, day, no, idx];
+  if (no > 0) return [1, no, 0, idx];
+  return [2, 0, 0, idx];
+}
+function foldAffilLocal(evs) {
+  const t = affilSortKey({ day: castFacClock.day, no: castFacClock.no }, 0);
+  const cmp = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2] || a[3] - b[3];
+  const cmp3 = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+  const sorted = (evs || []).map((e, i) => ({ e, k: affilSortKey(e, i) })).sort((x, y) => cmp(x.k, y.k));
+  const member = [];
+  for (const { e, k } of sorted) {
+    if (cmp3(k, t) > 0) break;
+    const f = String((e && e.f) || '').trim();
+    if (!f) continue;
+    const act = String((e && e.act) || '').trim();
+    if (act === '加入') {
+      if (!member.includes(f)) member.push(f);
+    } else if (act === '退出') {
+      const pos = member.indexOf(f);
+      if (pos >= 0) member.splice(pos, 1);
+    }
+  }
+  return member;
+}
+
+const splitCues = (s) => String(s || '').split(/[｜|\n]+/).map((x) => x.trim()).filter(Boolean);
+
+function renderFactionEditors() {
+  const ftb = $('cast-factions').querySelector('tbody');
+  ftb.innerHTML = castFactions.length
+    ? castFactions
+        .map(
+          (f, i) => `<tr data-fi="${i}" class="${castSelF.has(i) ? 'sel' : ''}">
+      <td><input data-ff="name" data-i="${i}" value="${esc(f.name)}" placeholder="势力名"></td>
+      <td><input data-ff="aliases" data-i="${i}" value="${esc(f.aliases || '')}" placeholder="别称、隔开"></td>
+      <td><input data-ff="type" data-i="${i}" value="${esc(f.type || '')}" placeholder="类型"></td>
+      <td><input data-ff="parent" data-i="${i}" value="${esc(f.parent || '')}" placeholder="上级势力（可空）"></td>
+      <td><input data-ff="desc" data-i="${i}" value="${esc(f.desc || '')}" placeholder="描述"></td>
+      <td><input data-ff="cues" data-i="${i}" value="${esc(f.cues || '')}" placeholder="依据原文（多条用｜隔开）"></td></tr>`
+        )
+        .join('')
+    : `<tr><td colspan="6" class="empty">${castFacExists ? '势力表还是空的；点「加一个势力」建第一行' : '还没建势力表：点「加一个势力」加行，保存后即建表'}</td></tr>`;
+  ftb.querySelectorAll('input').forEach((inp) =>
+    inp.addEventListener('change', () => {
+      castFactions[Number(inp.dataset.i)][inp.dataset.ff] = inp.value;
+      castFacDirty = castDirty = true;
+      // 改标准名/别称会牵动归属列展示与上级链，轻量重刷两表
+      renderCastEditors();
+    })
+  );
+  ftb.querySelectorAll('tr[data-fi]').forEach((tr) =>
+    tr.addEventListener('click', (ev) => {
+      if (['INPUT', 'SELECT', 'BUTTON', 'OPTION'].includes(ev.target.tagName)) return;
+      const i = Number(tr.dataset.fi);
+      if (ev.ctrlKey || ev.metaKey) {
+        if (castSelF.has(i)) castSelF.delete(i);
+        else castSelF.add(i);
+      } else castSelF = new Set([i]);
+      renderCastEditors();
+    })
+  );
+  const etb = $('cast-fedges').querySelector('tbody');
+  etb.innerHTML = castFedges.length
+    ? castFedges
+        .map(
+          (e, i) => `<tr data-fei="${i}" class="${castSelFE.has(i) ? 'sel' : ''}">
+      <td><input data-fef="a" data-i="${i}" value="${esc(e.a)}" placeholder="势力甲"></td>
+      <td><input data-fef="b" data-i="${i}" value="${esc(e.b)}" placeholder="势力乙"></td>
+      <td><input data-fef="rel" data-i="${i}" value="${esc(e.rel)}" placeholder="关系词"></td>
+      <td><input data-fef="cues" data-i="${i}" value="${esc(e.cues || '')}" placeholder="依据原文（多条用｜隔开）"></td></tr>`
+        )
+        .join('')
+    : '<tr><td colspan="4" class="empty">还没有势力关系；点「加一条势力关系」建第一行</td></tr>';
+  etb.querySelectorAll('input').forEach((inp) =>
+    inp.addEventListener('change', () => {
+      castFedges[Number(inp.dataset.i)][inp.dataset.fef] = inp.value;
+      castFacDirty = castDirty = true;
+    })
+  );
+  etb.querySelectorAll('tr[data-fei]').forEach((tr) =>
+    tr.addEventListener('click', (ev) => {
+      if (['INPUT', 'SELECT', 'BUTTON', 'OPTION'].includes(ev.target.tagName)) return;
+      const i = Number(tr.dataset.fei);
+      if (ev.ctrlKey || ev.metaKey) {
+        if (castSelFE.has(i)) castSelFE.delete(i);
+        else castSelFE.add(i);
+      } else castSelFE = new Set([i]);
+      renderCastEditors();
+    })
+  );
+  const noteInp = $('cast-fac-desc');
+  if (noteInp && document.activeElement !== noteInp) noteInp.value = castFacNote;
+  if (noteInp && !noteInp.dataset.wired) {
+    noteInp.dataset.wired = '1';
+    noteInp.addEventListener('change', () => {
+      castFacNote = noteInp.value;
+      castFacNoteDirty = castFacDirty = castDirty = true;
+    });
+  }
+  const facN = castFactions.filter((f) => (f.name || '').trim()).length;
+  $('cast-fac-note').textContent =
+    `${facN} 个势力 / ${castFedges.length} 条势力关系` +
+    (castFacExists ? '' : ' · 还没建势力表（加行保存即建）') +
+    (castSelF.size ? ` · 选中 ${castSelF.size}` : '') +
+    (castFacWarnings.length ? ` · 提示 ${castFacWarnings.length} 条` : '');
+  $('cast-fac-note').title = castFacWarnings.join('\\n') || '势力表随人物表一起保存；改前程序自动双留底';
+}
+
+// 归属事件明细弹框：只读事件列表＋手动记一笔（事件写进前端内存，随整表保存交 core 校验）。
+async function openAffilModal(i) {
+  const p = castPeople[i];
+  if (!p) return;
+  const name = (p.name || '').trim();
+  if (!name) return toast('这个人物还没有名字：先填名字再记归属', false);
+  const facNames = castFactions.map((f) => (f.name || '').trim()).filter(Boolean);
+  const evs = p.affil || [];
+  const listHtml = evs.length
+    ? `<div class="table-wrap"><table><thead><tr><th>势力</th><th>动作</th><th>章</th><th>故事日</th><th>依据</th><th>来源</th></tr></thead><tbody>` +
+      evs
+        .map(
+          (e) => `<tr><td>${esc(e.f || '')}</td><td>${esc(e.act || '')}</td><td class="mono">${Number(e.no) || ''}</td><td class="mono">${Number(e.day) || ''}</td><td>${esc(e.cue || '')}</td><td>${esc(e.src || '')}</td></tr>`
+        )
+        .join('') +
+      '</tbody></table></div>'
+    : '<p class="muted">还没有归属事件。有事件时程序按故事日先后折叠出当前归属。</p>';
+  const formHtml = facNames.length
+    ? `<div class="affil-form">
+        <label class="mf"><span>动作</span><select id="mf_act"><option value="加入">加入</option><option value="退出">退出</option></select></label>
+        <label class="mf"><span>势力</span><select id="mf_fac">${facNames.map((x) => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select></label>
+        <label class="mf"><span>章号（可空）</span><input id="mf_no" type="number" min="1" placeholder="第几章（可空）"></label>
+        <label class="mf"><span>依据（可空）</span><input id="mf_cue" placeholder="原文依据（可空）"></label>
+      </div>`
+    : '<p class="muted">势力表里还没有势力：先在势力面板加势力，保存后才能在这儿记归属。</p>';
+  const res = await modal(
+    `归属事件 · ${name}`,
+    listHtml + formHtml,
+    [
+      { label: '关闭', value: null, cls: 'btn-ghost' },
+      { label: '记一笔', cls: 'btn-primary', collectKind: 'mf' },
+    ],
+    { width: 720, height: 520 }
+  );
+  if (!res || !res.fac) return;
+  const f = String(res.fac || '').trim();
+  if (!f) return;
+  const noNum = Number(res.no) || 0;
+  p.affil.push({ f, act: res.act === '退出' ? '退出' : '加入', no: noNum > 0 ? noNum : 0, day: 0, cue: String(res.cue || '').trim(), src: '手填' });
+  castFacDirty = castDirty = true;
+  castFacDerived[name] = foldAffilLocal(p.affil);
+  castFacEvents[name] = p.affil.map((x) => x);
+  renderCastEditors();
+  toast('已记一笔归属事件（未保存，点「保存」后生效）', true);
 }
 
 // 机械补关系词：ar/br 是明确父母子女角色（甲长辈、乙晚辈）且 rel 空时，按方向规则补关系词。
@@ -4415,6 +4674,8 @@ function buildCastOut() {
     o.aliases = splitList(p.aliases);
     if (p.generic) o.generic = true;
     else delete o.generic;
+    if (p.affil && p.affil.length) o.affil = p.affil.map((x) => x);
+    else delete o.affil;
     return o;
   }).filter((p) => p.name);
   const problems = [];
@@ -4445,8 +4706,49 @@ function buildCastOut() {
   return out;
 }
 
+// 势力面板 -> cast_save 的 fac 载荷（整对象 {factions,fedges,note}；note 只在改过或有内容时带，避免误清）。
+function buildFacOut() {
+  const factions = castFactions
+    .filter((f) => (f.name || '').trim())
+    .map((f) => {
+      const o = Object.assign({}, f.orig || {});
+      o.name = f.name.trim();
+      o.aliases = splitList(f.aliases);
+      o.type = (f.type || '').trim();
+      o.parent = (f.parent || '').trim();
+      o.desc = (f.desc || '').trim();
+      const cues = splitCues(f.cues);
+      if (cues.length) o.cues = cues;
+      else delete o.cues;
+      o.n = Number(f.orig && f.orig.n) || cues.length || 0;
+      if (!o.src) o.src = '手填';
+      return o;
+    });
+  const fedges = castFedges
+    .map((e) => {
+      const a = (e.a || '').trim();
+      const b = (e.b || '').trim();
+      const rel = (e.rel || '').trim();
+      const cues = splitCues(e.cues);
+      if (!a && !b && !rel && !cues.length) return null;
+      const o = Object.assign({}, e.orig || {});
+      o.a = a;
+      o.b = b;
+      o.rel = rel;
+      if (cues.length) o.cues = cues;
+      else delete o.cues;
+      o.n = Number(e.orig && e.orig.n) || cues.length || 0;
+      if (!o.src) o.src = '手填';
+      return o;
+    })
+    .filter(Boolean);
+  const out = { factions, fedges };
+  if (castFacNoteDirty || (castFacNote || '').trim()) out.note = castFacNote;
+  return out;
+}
+
 async function saveCast() {
-  if (!castFile || !castDirty) return true;
+  if (!castFile || (!castDirty && !castFacDirty)) return true;
   const cast = buildCastOut();
   const problems = cast.__edgeProblems || [];
   if (problems.length) {
@@ -4454,9 +4756,13 @@ async function saveCast() {
     return false;
   }
   delete cast.__edgeProblems;
-  const r = await call('cast_save', { file: castFile, cast });
+  const args = { file: castFile, cast };
+  if (castFacDirty) args.fac = buildFacOut();
+  const r = await call('cast_save', args);
   if (r.ok) {
     castDirty = false;
+    castFacDirty = false;
+    castFacNoteDirty = false;
     castObj = cast;
     toast(r.msg, true);
   } else toast(r.msg, false);
@@ -4897,6 +5203,88 @@ async function onCastRowAct(act) {
     castSelE = new Set();
     castDirty = true;
     renderCastEditors();
+  } else if (act === 'fadd') {
+    castFactions.push({ orig: {}, name: '', aliases: '', type: '', parent: '', desc: '', cues: '' });
+    castFacDirty = castDirty = true;
+    renderCastEditors();
+  } else if (act === 'fdel') {
+    if (!castSelF.size) return toast('先在势力表里点选要删的行', false);
+    const gone = castFactions.filter((_, i) => castSelF.has(i)).map((f) => (f.name || '').trim()).filter(Boolean);
+    if (!gone.length) return toast('选中的势力行没有标准名，本来就不会存盘；直接取消勾选即可', false);
+    const removed = new Set(gone);
+    // 连带数预告，口径同 core faction_prune_cascade（归一后指向被删标准名）；真级联在 core 保存时执行。
+    const canon = facCanonMap();
+    const stdOf = (x) => { const t = String(x || '').trim(); return canon[t] || t; };
+    let evN = 0;
+    let feN = 0;
+    let parN = 0;
+    for (const p0 of castPeople) for (const e0 of p0.affil || []) if (removed.has(stdOf(e0.f))) evN++;
+    for (const e0 of castFedges) if (removed.has(stdOf(e0.a)) || removed.has(stdOf(e0.b))) feN++;
+    for (const f0 of castFactions) {
+      if (removed.has((f0.name || '').trim())) continue;
+      if (removed.has(stdOf(f0.parent))) parN++;
+    }
+    if (!(await confirmBox('删除势力', `将删除 ${gone.length} 个势力（${gone.join('、')}）。\n\n保存后程序会连带清理：人物归属事件 ${evN} 条、势力关系 ${feN} 行、上级势力指向 ${parN} 处。\n保存前自动给势力表留底，可在「势力表保存点」里恢复。继续？`))) return;
+    castFactions = castFactions.filter((_, i) => !castSelF.has(i));
+    for (const nm of Object.keys(castFacDerived)) castFacDerived[nm] = (castFacDerived[nm] || []).filter((x) => !removed.has(x));
+    castSelF = new Set();
+    castFacDirty = castDirty = true;
+    renderCastEditors();
+    toast(`已删 ${gone.length} 个势力（连带预告：归属 ${evN} / 关系 ${feN} / 上级 ${parN}），点「保存」落盘生效`, true);
+  } else if (act === 'feadd') {
+    castFedges.push({ orig: {}, a: '', b: '', rel: '', cues: '' });
+    castFacDirty = castDirty = true;
+    renderCastEditors();
+  } else if (act === 'fedel') {
+    if (!castSelFE.size) return toast('先在势力关系表里点选要删的行', false);
+    castFedges = castFedges.filter((_, i) => !castSelFE.has(i));
+    castSelFE = new Set();
+    castFacDirty = castDirty = true;
+    renderCastEditors();
+  } else if (act === 'fsnap') {
+    if (castFacDirty && !(await confirmBox('有未保存的势力改动', '点确定放弃当前未保存的势力改动并列出保存点。'))) return;
+    castFacDirty = false;
+    while (true) {
+      const r = await call('cast_snap', { op: 'list', file: castFile, fac: true });
+      const rows = r.rows || [];
+      const html =
+        `<div class="btn-row"><button type="button" class="btn-ghost small" data-cfnew>给势力表存保存点</button></div>` +
+        (rows.length
+          ? `<div class="table-wrap"><table><thead><tr><th>时间</th><th>标题</th><th>势力/关系</th><th>操作</th></tr></thead><tbody>` +
+            rows
+              .map(
+                (x) => `<tr><td class="mono">${esc(x.ts)}</td><td>${esc(x.title || '')}</td><td class="mono">${x.people}/${x.edges}</td>
+              <td><button type="button" class="ibtn ibtn-sm" data-cfsback="${esc(x.ts)}" title="把势力表回导到这一份">${ICONS.snapback}</button> <button type="button" class="ibtn ibtn-sm ibtn-danger" data-cfsdel="${esc(x.ts)}" title="删保存点">${ICONS.del}</button></td></tr>`
+              )
+              .join('') +
+            '</tbody></table></div>'
+          : '<p class="muted">还没有势力表保存点（势力表文件不在时先加行保存一次）</p>');
+      const res = await modal('势力表保存点', html, [{ label: '关闭', value: { act: 'close' }, cls: 'btn-ghost' }], { width: 780, height: 540, script: 'cast_fsnap' });
+      if (!res || res.act === 'close' || !res.act) return;
+      if (res.act === 'new') {
+        const f = await formBox('存势力表保存点', [{ key: 'title', label: '名字（可空）' }]);
+        if (f) {
+          const rr = await call('cast_snap', { op: 'save', file: castFile, fac: true, title: f.title || '' });
+          toast(rr.msg, rr.ok);
+        }
+        continue;
+      }
+      if (res.act === 'back') {
+        if (!(await confirmBox('回导势力表', `把势力表回到 ${res.ts}？回导前的当前表会自动留底进回收站。`))) continue;
+        const rr = await call('cast_snap', { op: 'restore', file: castFile, fac: true, ts: res.ts });
+        toast(rr.msg, rr.ok);
+        loadCastFile(castFile);
+        return;
+      }
+      if (res.act === 'del') {
+        const dcs = await confirmDeleteBox('删势力表保存点', `把 ${res.ts} 挪进回收站？`);
+        if (!dcs) continue;
+        const rr = await call('cast_snap', { op: 'delete', file: castFile, fac: true, ts: res.ts, hard: dcs.hard });
+        toast(rr.msg, rr.ok);
+        continue;
+      }
+      return;
+    }
   } else if (act === 'ecall') {
     if (castDirty && !(await saveCast())) return;
     if (!(await confirmBox('补全空称呼', '让本地模型根据完整人物表（含年龄/辈分、性别、身份、别称）、现有关系和本书原文，推理关系表里空着的称呼并补上？\n\n只补空位，不覆盖已有称呼，不增删关系。'))) return;

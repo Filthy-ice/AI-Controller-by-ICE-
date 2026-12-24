@@ -1276,6 +1276,11 @@ pub fn cast_merge(
         out_p["n"] = json!(n_sum);
         out_p["cues"] = json!(cues);
         out_p["merged"] = json!(merged_names);
+        // CHG-008 T-005：两人合并→affil 归属事件拼接去重（f+act+day+no 全等）并按 (day,no) 归序
+        let affil = affil_union(&group_rows);
+        if !affil.is_empty() {
+            out_p["affil"] = json!(affil);
+        }
         merged.push(out_p);
     }
     let mut out: Vec<Value> = merged.clone();

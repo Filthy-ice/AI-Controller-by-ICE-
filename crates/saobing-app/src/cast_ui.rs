@@ -22,6 +22,19 @@ pub(super) fn cast_roots(novel_root: &Path, style_root: &Path, file: &Path) -> (
     (book.to_path_buf(), novel_root.to_path_buf())
 }
 
+/// CHG-008 T-005：这张工坊书侧表对应哪本书（`<小说根>/<书名>/.人物/*.json`）；文笔库表返回 None。
+fn book_side_name(novel_root: &Path, fp: &Path) -> Option<String> {
+    let dir = fp.parent()?;
+    if dir.file_name().and_then(|x| x.to_str())? != cast::SUB_CAST {
+        return None;
+    }
+    let book = dir.parent()?;
+    if book == novel_root || !book.starts_with(novel_root) {
+        return None;
+    }
+    Some(book.file_name()?.to_str()?.to_string())
+}
+
 pub(super) fn cast_view(p: &Value) -> Value {
     let fp = PathBuf::from(p["file"].as_str().unwrap_or(""));
     match cast::load_file(&fp) {
@@ -30,11 +43,25 @@ pub(super) fn cast_view(p: &Value) -> Value {
             // mermaid/dot：只画第一关系层；mermaid_all/dot_all：全层（第二/三层虚线＋后缀）。
             let (mm, dot, note) = cast::graph_render(&c);
             let (mm_all, dot_all, _note_all, has_secondary) = cast::graph_render_all(&c);
+            // CHG-008 T-005：势力扩展——按当前故事日折叠归属；取不到故事日给 (0,0) 全量折叠。
+            let paths = Paths::detect();
+            let nr = novel_root_of(&paths);
+            let (day, no) = book_side_name(&nr, &fp)
+                .and_then(|n| cast::cast_story_clock(&nr, &n))
+                .unwrap_or((0, 0));
+            let fac = cast::faction_view_block(&fp, &c, day, no);
             json!({
                 "ok": true, "cast": c,
                 "mermaid": mm, "dot": dot, "graph_note": note,
                 "mermaid_all": mm_all, "dot_all": dot_all,
-                "has_secondary": has_secondary
+                "has_secondary": has_secondary,
+                "factions": fac["factions"], "fedges": fac["fedges"],
+                "affil_derived": fac["affil_derived"], "affil_events": fac["affil_events"],
+                "faction_exists": fac["faction_exists"],
+                "faction_note": fac["faction_note"],
+                "faction_warnings": fac["faction_warnings"],
+                // CHG-008 T-005：把折叠用的故事钟原样回传，前端手动记归属后可按同一时点本地重折。
+                "fac_day": day, "fac_no": no
             })
         }
         None => fail("读不到这张人物表"),
@@ -52,8 +79,18 @@ pub(super) fn cast_delete(p: &Value) -> Value {
 
 pub(super) fn cast_snap(p: &Value) -> Value {
     let paths = Paths::detect();
-    let fp = PathBuf::from(p["file"].as_str().unwrap_or(""));
-    let (_store, trash) = cast_roots(&novel_root_of(&paths), &style_root_of(&paths), &fp);
+    let fp0 = PathBuf::from(p["file"].as_str().unwrap_or(""));
+    let (_store, trash) = cast_roots(&novel_root_of(&paths), &style_root_of(&paths), &fp0);
+    // CHG-008 T-005：fac=true → 对这张人物表配对的势力表文件走同一套保存点动作（快照树按文件独立配对）。
+    let fp = if p["fac"].as_bool().unwrap_or(false) {
+        cast::faction_file(&fp0)
+    } else {
+        fp0
+    };
+    cast_snap_at(p, &fp, &trash)
+}
+
+fn cast_snap_at(p: &Value, fp: &Path, trash: &Path) -> Value {
     match p["op"].as_str().unwrap_or("") {
         "save" => {
             let (o, m, ts) = cast::snap_save(&fp, p["title"].as_str().unwrap_or(""));
@@ -102,6 +139,60 @@ mod cast_ui_tests {
         let (store, trash) = cast_roots(&nr, &sr, &f);
         assert_eq!(store, sr);
         assert_eq!(trash, sr, "沿用文笔库原口径");
+    }
+
+    #[test]
+    fn 势力保存点动作落在势力文件上() {
+        // CHG-008 T-005：fac 路径解析＋save/list/restore 全链走势力文件，不碰人物文件。
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let dir =
+            std::env::temp_dir().join(format!("chg008-snap-fac-{}-{nanos}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let fp = dir.join("表甲.json");
+        std::fs::write(
+            &fp,
+            serde_json::to_vec(&json!({"people": [], "edges": []})).unwrap(),
+        )
+        .unwrap();
+        let facs = json!({ "factions": [{ "name": "势力甲", "aliases": [], "type": "", "parent": "", "desc": "", "n": 0, "cues": [], "src": "手填" }], "fedges": [] });
+        cast::faction_save(&fp, &facs).unwrap();
+        let ffp = cast::faction_file(&fp);
+        assert!(ffp.is_file(), "势力文件应落在同名 势力/ 子目录");
+        let trash = dir.join("回收根");
+        let r = cast_snap_at(&json!({"op": "save", "title": "手动留底"}), &ffp, &trash);
+        assert_eq!(r["ok"], json!(true), "势力表存保存点应成功：{}", r);
+        let ts = r["ts"].as_str().unwrap_or_default().to_string();
+        let l = cast_snap_at(&json!({"op": "list"}), &ffp, &trash);
+        assert_eq!(
+            l["rows"].as_array().map(Vec::len),
+            Some(1),
+            "列表应见保存点：{}",
+            l
+        );
+        let mut facs2 = facs.clone();
+        facs2["factions"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({ "name": "势力乙", "aliases": [], "type": "", "parent": "", "desc": "", "n": 0, "cues": [], "src": "手填" }));
+        cast::faction_save(&fp, &facs2).unwrap();
+        let b = cast_snap_at(&json!({"op": "restore", "ts": ts}), &ffp, &trash);
+        assert_eq!(b["ok"], json!(true), "回导应成功：{}", b);
+        let (back, _) = cast::faction_load(&fp);
+        assert_eq!(
+            back["factions"].as_array().map(Vec::len),
+            Some(1),
+            "回导后只剩旧行：{}",
+            back
+        );
+        assert_eq!(
+            cast_snap_at(&json!({"op": "没这个动作"}), &ffp, &trash)["ok"],
+            json!(false),
+            "未知动作应失败"
+        );
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

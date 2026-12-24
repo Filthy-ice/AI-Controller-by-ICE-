@@ -179,6 +179,15 @@ pub fn delete_file_in(
         if snap.is_dir() {
             let _ = std::fs::remove_dir_all(&snap);
         }
+        // CHG-008 T-005：势力表与它的保存点树随人物表一起彻底清账
+        let fac_fp = faction_file(fn_path);
+        if fac_fp.is_file() {
+            let _ = std::fs::remove_file(&fac_fp);
+        }
+        let fac_snap = snap_root(&fac_fp);
+        if fac_snap.is_dir() {
+            let _ = std::fs::remove_dir_all(&fac_snap);
+        }
         let anchor = s(&cast, "book");
         if !anchor.trim().is_empty() {
             let hr = hist_root(store_root, Path::new(anchor.trim()));
@@ -230,7 +239,37 @@ pub fn delete_file_in(
         moved.display(),
         fn_path.display()
     );
-    let _ = std::fs::write(dst.join("还原说明.txt"), note);
+    // CHG-008 T-005：势力表按逐文件挪，势力子树必须随行（含其保存点树），任何删表入口都级联走
+    let fac_fp = faction_file(fn_path);
+    let mut fac_note = String::new();
+    if fac_fp.is_file() {
+        let fac_dst = dst.join("势力").join(fac_fp.file_name().unwrap());
+        match move_path(&fac_fp, &fac_dst) {
+            Ok(()) => {
+                fac_note = format!(
+                    "\n势力表也在：{}\n要一并还原就搬回去：\n    mv \"{}\" \"{}\"\n",
+                    fac_dst.display(),
+                    fac_dst.display(),
+                    fac_fp.display()
+                );
+            }
+            Err(e) => fac_note = format!("\n⚠ 势力表没挪动（{e}），还在 {}", fac_fp.display()),
+        }
+    }
+    let fac_snap = snap_root(&fac_fp);
+    if fac_snap.is_dir() {
+        let fs_dst = dst.join("势力保存点");
+        match move_path(&fac_snap, &fs_dst) {
+            Ok(()) => fac_note.push_str(&format!(
+                "势力保存点整树也在：{}\n要还原就搬回：\n    mv \"{}\" \"{}\"\n",
+                fs_dst.display(),
+                fs_dst.display(),
+                fac_snap.display()
+            )),
+            Err(e) => fac_note.push_str(&format!("；势力保存点没挪动（{e}）")),
+        }
+    }
+    let _ = std::fs::write(dst.join("还原说明.txt"), format!("{note}{fac_note}"));
     let consequence = if is_book_store(store_root) {
         "写新章时不再按这张表锁人名和辈分；要恢复就把它搬回这本书的 .人物/，或者在工坊里重新提取。"
     } else {

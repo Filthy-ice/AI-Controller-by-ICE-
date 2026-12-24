@@ -43,12 +43,20 @@ pub fn snap_save(fn_path: &Path, title: &str) -> (bool, String, String) {
         .map(|x| x.to_string_lossy().into_owned())
         .unwrap_or_default();
     let sc = cast.get("scan").cloned().unwrap_or_else(|| json!({}));
+    // CHG-008 T-005：势力表文件（kind==factions）走同一棵独立保存点树，清单计数按 kind 分流
+    let is_fac = s(&cast, "kind") == "factions";
+    let (p_n, e_n) = if is_fac {
+        (arr(&cast, "factions").len(), arr(&cast, "fedges").len())
+    } else {
+        (arr(&cast, "people").len(), arr(&cast, "edges").len())
+    };
     let man = json!({
         "ts": ts,
         "title": title.trim(),
         "at": stamp_human(),
-        "people": arr(&cast, "people").len(),
-        "edges": arr(&cast, "edges").len(),
+        "kind": if is_fac { "factions" } else { "people" },
+        "people": p_n,
+        "edges": e_n,
         "chars": sc.get("chars").and_then(Value::as_u64).unwrap_or(0),
         "offset": sc.get("offset").and_then(Value::as_u64).unwrap_or(0),
         "done": sc.get("done").and_then(Value::as_bool).unwrap_or(false),
@@ -67,14 +75,18 @@ pub fn snap_save(fn_path: &Path, title: &str) -> (bool, String, String) {
     } else {
         format!("「{t}」")
     };
-    (
-        true,
+    let msg = if is_fac {
+        format!(
+            "势力表保存点 {ts}{label}：{} 个势力 / {} 条势力关系",
+            man["people"], man["edges"]
+        )
+    } else {
         format!(
             "人物表保存点 {ts}{label}：{} 人 / {} 条关系",
             man["people"], man["edges"]
-        ),
-        ts,
-    )
+        )
+    };
+    (true, msg, ts)
 }
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
@@ -121,14 +133,15 @@ pub fn snap_list(fn_path: &Path) -> Vec<SnapRow> {
             .unwrap_or_else(|| json!({}));
         let cast = load_file(&tf).unwrap_or_else(|| json!({}));
         let size = std::fs::metadata(&tf).map(|m| m.len()).unwrap_or(0);
+        let is_fac = s(&cast, "kind") == "factions";
         let ppl = man
             .get("people")
             .and_then(Value::as_i64)
-            .unwrap_or(arr(&cast, "people").len() as i64);
+            .unwrap_or(arr(&cast, if is_fac { "factions" } else { "people" }).len() as i64);
         let edg = man
             .get("edges")
             .and_then(Value::as_i64)
-            .unwrap_or(arr(&cast, "edges").len() as i64);
+            .unwrap_or(arr(&cast, if is_fac { "fedges" } else { "edges" }).len() as i64);
         out.push(SnapRow {
             ts: ts.clone(),
             dir: d.display().to_string(),
@@ -195,12 +208,32 @@ pub fn snap_restore_in(fn_path: &Path, ts: &str, trash_root: &Path) -> (bool, St
         };
         return (false, format!("回退中途出错（{e}）{tail}"));
     }
+    let is_fac = s(&cast, "kind") == "factions";
+    let (pn, en) = if is_fac {
+        (arr(&cast, "factions").len(), arr(&cast, "fedges").len())
+    } else {
+        (arr(&cast, "people").len(), arr(&cast, "edges").len())
+    };
     rep.push(format!(
-        "人物表换回 {} 人 / {} 条关系",
-        arr(&cast, "people").len(),
-        arr(&cast, "edges").len()
+        "{}换回 {} {} / {} {}",
+        if is_fac { "势力表" } else { "人物表" },
+        pn,
+        if is_fac { "个势力" } else { "人" },
+        en,
+        if is_fac {
+            "条势力关系"
+        } else {
+            "条关系"
+        }
     ));
-    (true, format!("人物表已回到保存点 {ts}。{}", rep.join("；")))
+    (
+        true,
+        format!(
+            "{}已回到保存点 {ts}。{}",
+            if is_fac { "势力表" } else { "人物表" },
+            rep.join("；")
+        ),
+    )
 }
 
 /// 旧版 `cast_snap_delete`：默认挪进 `root/回收站/人物表保存点/` ＋还原说明；hard 真删。

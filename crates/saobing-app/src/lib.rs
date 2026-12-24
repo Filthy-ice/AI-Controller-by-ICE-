@@ -1616,16 +1616,48 @@ fn cast_save(p: &Value) -> Value {
     if !fp.is_file() {
         return fail("表文件已经不在");
     }
+    // CHG-008 T-005：可选势力表载荷——`fac` 整对象，或 `factions`/`fedges` 分键；
+    // 无载荷＝行为与旧前端完全一致（单文件照旧落盘，不碰势力表）。
+    let facs_payload = match p.get("fac") {
+        Some(v) if v.is_object() => Some(v.clone()),
+        _ => p.get("factions").and_then(Value::as_array).map(|a| {
+            let mut m = json!({ "factions": a.clone() });
+            if let Some(fe) = p.get("fedges").and_then(Value::as_array) {
+                m["fedges"] = json!(fe.clone());
+            }
+            if let Some(n) = p.get("note").and_then(Value::as_str) {
+                m["note"] = json!(n);
+            }
+            m
+        }),
+    };
     let (notes, _) = cast::sanitize_relation_gender(&cast);
+    let mut extra: Vec<String> = Vec::new();
+    if !notes.is_empty() {
+        extra.push(format!(
+            "机械修正：{}",
+            notes.iter().take(6).cloned().collect::<Vec<_>>().join("；")
+        ));
+    }
+    if let Some(facs) = facs_payload {
+        let (saved, fnotes) = cast::cast_save_faction_payload(&fp, &cast, &facs);
+        if !saved {
+            return fail(fnotes.join("；"));
+        }
+        extra.extend(fnotes);
+        let msg = if extra.is_empty() {
+            "人物表与势力表已保存".to_string()
+        } else {
+            format!("人物表与势力表已保存（{}）", extra.join("；"))
+        };
+        return ok(msg);
+    }
     match cast::save_file(&fp, &cast) {
         Ok(_) => {
-            let msg = if notes.is_empty() {
+            let msg = if extra.is_empty() {
                 "人物表已保存".to_string()
             } else {
-                format!(
-                    "人物表已保存（机械修正：{}）",
-                    notes.iter().take(6).cloned().collect::<Vec<_>>().join("；")
-                )
+                format!("人物表已保存（{}）", extra.join("；"))
             };
             ok(msg)
         }
@@ -1724,6 +1756,85 @@ mod tests {
         assert_eq!(r["ok"], true, "保存应成功：{r}");
         let msg = r["msg"].as_str().unwrap_or_default().to_string();
         assert!(msg.contains("机械修正"), "msg 应带 sanitize 提示：{msg}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// CHG-008 T-005：cast_save 带势力载荷双落盘＋双保存点；cast_view 透出势力三块；无载荷＝旧行为。
+    #[test]
+    fn cast_save带势力载荷双落盘且cast_view透出势力块() {
+        let dir = std::env::temp_dir().join("chg008-cast-faction-app");
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let fp = dir.join("测试书甲.json");
+        let cast = json!({
+            "book":"/tmp/测试书甲.txt","key":"测试书甲","title":"测试书甲",
+            "people":[
+                {"name":"人物甲","aliases":[],"affil":[{"f":"势力甲","act":"加入","day":3,"no":1}]},
+                {"name":"人物乙","aliases":[],"affil":[{"f":"势力乙","act":"加入","day":1,"no":1}]}
+            ],
+            "edges":[]
+        });
+        std::fs::write(&fp, cast.to_string()).unwrap();
+        let facs = json!({
+            "kind":"factions",
+            "factions":[
+                {"name":"势力甲","aliases":["甲门"],"type":"门派","parent":"","desc":"","n":1,"cues":[],"src":"明写"},
+                {"name":"势力乙","aliases":[],"type":"","parent":"甲门","desc":"","n":0,"cues":[],"src":"推断"}
+            ],
+            "fedges":[{"a":"势力甲","b":"势力乙","rel":"统属","n":0,"cues":[],"src":"推断"}],
+            "note":""
+        });
+        let r = dispatch(
+            "cast_save",
+            json!({"file": fp.to_string_lossy(), "cast": cast, "fac": facs}),
+        );
+        assert_eq!(r["ok"], true, "带势力载荷应保存成功：{r}");
+        let fac_fp = dir.join("势力").join("测试书甲.json");
+        assert!(fac_fp.is_file(), "势力表要落在势力子目录");
+        assert!(!cast::snap_list(&fp).is_empty(), "人物表有改前保存点");
+        assert!(
+            cast::snap_list(&fac_fp).is_empty(),
+            "首次建势力表没有改前版本，跳过后补保存点（不报错）"
+        );
+        // 二次带载荷保存：势力表已存在，双保存点各归各树
+        let r11 = dispatch(
+            "cast_save",
+            json!({"file": fp.to_string_lossy(), "cast": cast, "fac": facs}),
+        );
+        assert_eq!(r11["ok"], true, "二次保存应成功：{r11}");
+        assert!(
+            !cast::snap_list(&fac_fp).is_empty(),
+            "势力表要有自己的改前保存点"
+        );
+        assert_ne!(
+            cast::snap_list(&fp).len(),
+            cast::snap_list(&fac_fp).len(),
+            "两棵保存点树互不串（人物 2 个 / 势力 1 个）"
+        );
+        let v = dispatch("cast_view", json!({"file": fp.to_string_lossy()}));
+        assert_eq!(v["ok"], true);
+        assert_eq!(v["factions"].as_array().map(|a| a.len()), Some(2));
+        assert_eq!(v["fedges"].as_array().map(|a| a.len()), Some(1));
+        assert_eq!(v["faction_exists"], json!(true));
+        // 故事日取不到＝(0,0) 全量折叠
+        assert_eq!(v["affil_derived"]["人物甲"], json!(["势力甲"]));
+        assert_eq!(v["affil_derived"]["人物乙"], json!(["势力乙"]));
+        assert!(
+            v["affil_events"]["人物甲"].as_array().is_some(),
+            "明细弹框要拿到原事件数组"
+        );
+        // 无载荷兼容：只落人物表，势力表一个字节不动
+        let before = std::fs::read_to_string(&fac_fp).unwrap();
+        let r2 = dispatch(
+            "cast_save",
+            json!({"file": fp.to_string_lossy(), "cast": cast}),
+        );
+        assert_eq!(r2["ok"], true, "无载荷要照旧成功：{r2}");
+        assert_eq!(
+            std::fs::read_to_string(&fac_fp).unwrap(),
+            before,
+            "无载荷不许碰势力表（含 ts）"
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

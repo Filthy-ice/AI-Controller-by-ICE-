@@ -25,11 +25,12 @@ pub(super) const CAST_UPDATE_PROMPT: &str = concat!(
     "旁白叙述里出现的身份词不算有人这么喊。「甲叫乙」栏同守这条。\n\
 6. 性别：新增人物的性别优先照原文；原文没直说时按称呼/代词/身份/关系等上下文推断，必须尽量填「男」或「女」，完全无法判断才留空；不要只凭名字常见就猜。已有人的性别不要改，表里空着的可按本次上下文补。\n\
 7. 关系：先看【现有关系】，对白里提到的亲属称谓先按说话人、听话人、被谈论的第三人解析指向：转述第三人的称谓不能当作说话人与听话人之间的关系，也不能把第三人身份安到说话人或听话人头上；每一层关系只要有原文/人物状态卡的依据就报，只删除原文无依据或原文明确否定的关系；原文后续揭示新身份/亲缘关系时可以更新或补齐；同一对人物最终保留哪几层按末尾的统一口径执行；已经有的关系一律不要重复输出（不管换什么说法）；只输出本章新出现、现有关系里没有的关系。关系词按「甲在左、乙在右」读（父女＝甲父亲男、乙女儿女；母子＝甲母亲女、乙儿子男；兄妹＝甲兄男、乙妹女；姐弟＝甲姐女、乙弟男），甲是/乙是和两端性别必须与关系词方向一致；对不上就不写这条关系，不能把同性写成父女/父子，也不能把女儿写前面、父亲写后面。同一对人物若有多层关系，给每条边标 layer：第一层＝血亲/明面关系（这一对最基础的亲缘或明面上的关系；没有血亲/明面关系时别的关系如情人等就作为第一层）=1，第二层＝别的关系（情人等，不限于配偶/情人，按原文能坐实才建）=2，第三层=3；玩笑昵称不算关系成立、不建第二层；只有一层写 1。\n\
-8. 每条都要在「原文」里逐字抄【本次正文】里的一句依据；抄不出来就不要报。\n\
+8. 势力：只报本章新出现的势力变化。已有势力一律用【现有势力】里的标准名；正文里用别称/代称指代已有势力时，认作同一个势力（对照括号里的别称），绝不新建势力行；只有表里完全没有、本章第一次出现的势力，才放「新增势力」，其「上级」只能写【现有势力】里的标准名或本次「新增势力」里给出的名称。人物加入或退出某势力放「归属变更」，势力一律写标准名，「加入或退出」只写「加入」或「退出」，「章号」可省略（省略按本章算）。势力关系的「关系」用原文用词，甲乙两侧都用势力标准名；【现有势力关系】里同一对势力已有的同种关系一律不要重复输出。本章没有任何势力相关变化就不给这三类字段。\n\
+9. 每条都要在「原文」里逐字抄【本次正文】里的一句依据；抄不出来就不要报。\n\
 只输出 JSON，第一个字符就得是 {：\n\
-{\"新增人物\":[{\"姓名\":\"\",\"性别\":\"\",\"年龄\":\"\",\"身份\":[\"\"],\"别称\":[\"\"],\"原文\":\"\"}],\"更新人物\":[{\"姓名\":\"标准名\",\"性别\":\"\",\"年龄\":\"\",\"身份新增\":[\"\"],\"身份删掉\":[\"\"],\"称呼新增\":[\"\"],\"称呼删掉\":[\"\"],\"原文\":\"\"}],\"新增关系\":[{\"甲\":\"\",\"甲是\":\"\",\"乙\":\"\",\"乙是\":\"\",\"关系\":\"\",\"layer\":1,\"甲叫乙\":[\"\"],\"原文\":\"\"}]}\n\
-没有变化就三项都给空数组 []。不要解释，不要输出 JSON 以外的字。\n\n\
-【现有人物】\n__PEOPLE__\n\n【现有关系】\n__EDGES__\n\n【本次正文】\n__TEXT__"
+{\"新增人物\":[{\"姓名\":\"\",\"性别\":\"\",\"年龄\":\"\",\"身份\":[\"\"],\"别称\":[\"\"],\"原文\":\"\"}],\"更新人物\":[{\"姓名\":\"标准名\",\"性别\":\"\",\"年龄\":\"\",\"身份新增\":[\"\"],\"身份删掉\":[\"\"],\"称呼新增\":[\"\"],\"称呼删掉\":[\"\"],\"原文\":\"\"}],\"新增关系\":[{\"甲\":\"\",\"甲是\":\"\",\"乙\":\"\",\"乙是\":\"\",\"关系\":\"\",\"layer\":1,\"甲叫乙\":[\"\"],\"原文\":\"\"}],\"归属变更\":[{\"姓名\":\"\",\"势力\":\"\",\"加入或退出\":\"\",\"章号\":\"\",\"原文\":\"\"}],\"新增势力\":[{\"名称\":\"\",\"类型\":\"\",\"上级\":\"\",\"别称\":[\"\"],\"原文\":\"\"}],\"新增势力关系\":[{\"甲\":\"\",\"乙\":\"\",\"关系\":\"\",\"原文\":\"\"}]}\n\
+没有变化就每一类都给空数组 []。不要解释，不要输出 JSON 以外的字。\n\n\
+【现有人物】\n__PEOPLE__\n\n【现有关系】\n__EDGES__\n\n__FACTIONS_BLOCK__【本次正文】\n__TEXT__"
 );
 
 pub(super) fn _patch_list(v: &Value) -> Vec<String> {
@@ -440,7 +441,59 @@ pub(super) fn _cast_edges_ctx(base: &Value) -> String {
     }
 }
 
+/// CHG-008 T-003：势力表 → 提示词【现有势力】/【现有势力关系】两段（照 `_cast_edges_ctx` 口径）。
+/// 势力行为空（没建表/空表）→ 整段返回空串，调用方据此省略这两段，提示词其余一字不变。
+pub fn _faction_ctx(facs: &Value) -> String {
+    let frows = arr(facs, "factions");
+    if frows.is_empty() {
+        return String::new();
+    }
+    let mut fl = Vec::new();
+    for f in frows {
+        let als = str_arr(f, "aliases");
+        let ty = s(f, "type");
+        let pa = s(f, "parent");
+        fl.push(format!(
+            "- {}｜{}｜{}｜{}",
+            s(f, "name"),
+            if ty.trim().is_empty() {
+                "类型未标"
+            } else {
+                ty.trim()
+            },
+            if pa.trim().is_empty() {
+                "无上级"
+            } else {
+                pa.trim()
+            },
+            if als.is_empty() {
+                "无别称".to_string()
+            } else {
+                als.join("、")
+            }
+        ));
+    }
+    let mut el = Vec::new();
+    for e in arr(facs, "fedges") {
+        el.push(format!("- {}—{}—{}", s(e, "a"), s(e, "rel"), s(e, "b")));
+    }
+    let el = if el.is_empty() {
+        "（空）".to_string()
+    } else {
+        el.join("\n")
+    };
+    format!(
+        "【现有势力】\n{}\n\n【现有势力关系】\n{}\n\n",
+        fl.join("\n"),
+        el
+    )
+}
+
 /// 单章增量更新：把现有表+本章正文给模型出受控补丁再合并。
+/// CHG-008 T-003：附势力表（`facs`）与本章章号/故事日，模型补丁里的三类势力数据
+/// 走 `apply_faction_patch` 同步并进人物表归属事件与势力表；本函数不落盘，
+/// 势力表若被本补丁改过则以第四项 Some 回传（调用方决定何时 faction_save）。
+#[allow(clippy::too_many_arguments)]
 pub fn cast_update_from_text(
     name: &str,
     base: &Value,
@@ -448,15 +501,20 @@ pub fn cast_update_from_text(
     port: u16,
     model: &str,
     why: &str,
-) -> (bool, String, Value) {
+    facs: &Value,
+    no: i64,
+    day: i64,
+) -> (bool, String, Value, Option<Value>) {
     let people_txt = _cast_people_ctx(base);
     let edges_txt = _cast_edges_ctx(base);
+    let faction_block = _faction_ctx(facs);
     let body: String = text.chars().take(16000).collect();
     let mut prompt = CAST_UPDATE_PROMPT
         .replace("__FNAME__", name)
         .replace("__WHY__", why)
         .replace("__PEOPLE__", &people_txt)
         .replace("__EDGES__", &edges_txt)
+        .replace("__FACTIONS_BLOCK__", &faction_block)
         .replace("__TEXT__", &body);
     prompt.push_str(&format!("\n{REL_PRIMARY_RULES}"));
     let r = match novel::chat_opt(
@@ -469,7 +527,14 @@ pub fn cast_update_from_text(
         semantic_opts_think(),
     ) {
         Ok(r) => r,
-        Err(e) => return (false, format!("人物表更新模型调用失败：{e}"), base.clone()),
+        Err(e) => {
+            return (
+                false,
+                format!("人物表更新模型调用失败：{e}"),
+                base.clone(),
+                None,
+            );
+        }
     };
     let t = r.text.trim();
     let Some(patch) = _first_json_obj(t) else {
@@ -480,15 +545,32 @@ pub fn cast_update_from_text(
                 t.chars().take(60).collect::<String>()
             ),
             base.clone(),
+            None,
         );
     };
-    let (out, notes) = apply_cast_patch(base, &patch, text);
+    let (mut out, mut notes) = apply_cast_patch(base, &patch, text);
+    let mut facs_out = facs.clone();
+    let touched = patch
+        .get("归属变更")
+        .or_else(|| patch.get("新增势力"))
+        .or_else(|| patch.get("新增势力关系"))
+        .is_some();
+    let mut fpatched: Option<Value> = None;
+    if touched {
+        let fw = apply_faction_patch(&mut out, &mut facs_out, &patch, text, no, day);
+        notes.extend(fw);
+        // CHG-008 T-004 遗留小修：键存在≠表被改——模型按提示词原样回传空数组时
+        // 势力表纹丝未动，绝不回传 Some（否则无势力书每写一章都落一个空势力表文件）。
+        if facs_out != *facs {
+            fpatched = Some(facs_out);
+        }
+    }
     let msg = if notes.is_empty() {
         "人物表：本章没有需要更新的内容".to_string()
     } else {
         format!("人物表补丁：{}", notes.join("；"))
     };
-    (true, msg, out)
+    (true, msg, out, fpatched)
 }
 
 /// 用人物状态卡把人物表里空着的性别补齐（只补空，不覆盖）。
