@@ -12,10 +12,9 @@
         "REQ-001"
       ],
       "repo": "controller",
-      "status": "todo",
+      "status": "done",
       "code_refs": [
-        "crates/saobing-core/src/style/pick.rs:6",
-        "crates/saobing-core/src/style/pick.rs:143"
+        "crates/saobing-core/src/style/pick.rs"
       ]
     },
     {
@@ -26,11 +25,9 @@
         "REQ-003"
       ],
       "repo": "controller",
-      "status": "todo",
+      "status": "done",
       "code_refs": [
-        "crates/saobing-core/src/style/pick.rs:249",
-        "crates/saobing-core/src/style/search.rs:16",
-        "crates/saobing-core/src/style/vector.rs:123"
+        "crates/saobing-core/src/style/pick.rs"
       ]
     },
     {
@@ -40,9 +37,9 @@
         "REQ-004"
       ],
       "repo": "controller",
-      "status": "todo",
+      "status": "done",
       "code_refs": [
-        "crates/saobing-core/src/style/pick.rs:143"
+        "crates/saobing-core/src/style/pick.rs"
       ]
     },
     {
@@ -56,8 +53,10 @@
         "REQ-005"
       ],
       "repo": "controller",
-      "status": "todo",
-      "code_refs": []
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/style/pick.rs"
+      ]
     }
   ]
 }

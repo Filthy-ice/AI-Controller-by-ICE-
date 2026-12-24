@@ -3,7 +3,7 @@
   "id": "CHG-010",
   "title": "写作查询单轮增强：模型选类目＋相关度检索＋手法标签联查",
   "version": "v0.1",
-  "status": "DESIGNED",
+  "status": "IMPLEMENTING",
   "kind": "feature",
   "repos": [
     "controller"
@@ -68,6 +68,79 @@
       "at": "2026-12-24T18:15:16+00:00",
       "action": "seal-plan",
       "detail": "50c3c3ad3b03bc4c27a831aa542073a4558b794e422e767fc947b93fd49a65f2"
+    },
+    {
+      "at": "2026-12-24T18:33:06+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-24T18:40:41+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-24T18:40:41+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-24T18:40:41+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-24T18:40:46+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-24T18:40:47+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T18:40:47+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T18:40:47+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T18:43:45+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T18:43:45+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T18:43:45+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
     }
   ],
   "approval": {

@@ -1,3 +1,176 @@
 {
-  "events": []
+  "events": [
+    {
+      "at": "2026-12-24T18:40:47+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "13d3b3ce98703383d180ff92f8fa5d310b7d0fea",
+        "tree_hash": "2bb453cf4faa20fdf94190556c656db468746850778945564e45f682a4aa1aa3",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/style/pick.rs": "ebf56df3d5987931fffb90f3eb8ce7c33a13a75796d7216d855635c2717efd05"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-010",
+        "version": "v0.1",
+        "spec_hash": "60ad208ac9140dfeeb56f2fe5fb01072814f3702e96186559be3137ee8a509bb"
+      },
+      "plan_hash": "50c3c3ad3b03bc4c27a831aa542073a4558b794e422e767fc947b93fd49a65f2",
+      "result": "passed",
+      "summary": "意图解析/夹取/回退、硬匹配入围（含手法标签）、cosine排序与无向量回退、平局稳定、技法cap与无卡跳过：单测14项全绿（/tmp/chg010-test.log 512 passed）",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "ebf56df3d5987931fffb90f3eb8ce7c33a13a75796d7216d855635c2717efd05"
+    },
+    {
+      "at": "2026-12-24T18:40:47+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "13d3b3ce98703383d180ff92f8fa5d310b7d0fea",
+        "tree_hash": "2bb453cf4faa20fdf94190556c656db468746850778945564e45f682a4aa1aa3",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/style/pick.rs": "ebf56df3d5987931fffb90f3eb8ce7c33a13a75796d7216d855635c2717efd05"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-010",
+        "version": "v0.1",
+        "spec_hash": "60ad208ac9140dfeeb56f2fe5fb01072814f3702e96186559be3137ee8a509bb"
+      },
+      "plan_hash": "50c3c3ad3b03bc4c27a831aa542073a4558b794e422e767fc947b93fd49a65f2",
+      "result": "passed",
+      "summary": "查空两源皆空改写重试一次（规则改写，至多一次）→仍空安静放弃+eprintln日志；重试命中/池空卡不空照常注入：单测覆盖通过",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "ebf56df3d5987931fffb90f3eb8ce7c33a13a75796d7216d855635c2717efd05"
+    },
+    {
+      "at": "2026-12-24T18:40:47+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "13d3b3ce98703383d180ff92f8fa5d310b7d0fea",
+        "tree_hash": "2bb453cf4faa20fdf94190556c656db468746850778945564e45f682a4aa1aa3",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/style/pick.rs": "ebf56df3d5987931fffb90f3eb8ce7c33a13a75796d7216d855635c2717efd05"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "CHG-010",
+        "version": "v0.1",
+        "spec_hash": "60ad208ac9140dfeeb56f2fe5fb01072814f3702e96186559be3137ee8a509bb"
+      },
+      "plan_hash": "50c3c3ad3b03bc4c27a831aa542073a4558b794e422e767fc947b93fd49a65f2",
+      "result": "passed",
+      "summary": "三路不回退（空库/无卡/无模型早退分支保留）；提示词与代码无书名/人名/情节/类目白名单硬编码；真库对照取样5组 随机vs混合 交集2/40（/tmp/chg010-sample.log）",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "ebf56df3d5987931fffb90f3eb8ce7c33a13a75796d7216d855635c2717efd05"
+    },
+    {
+      "at": "2026-12-24T18:43:45+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "13d3b3ce98703383d180ff92f8fa5d310b7d0fea",
+        "tree_hash": "85f3df2e5527d652e31b3bb0fc7e1ae9d3e7e935d78cbe262bc155d459db2613",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/style/pick.rs": "b32b1000777d91f28ef38827cc12c0a6d9bff14d1f6cae5c01a3d11871a96507"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-010",
+        "version": "v0.1",
+        "spec_hash": "60ad208ac9140dfeeb56f2fe5fb01072814f3702e96186559be3137ee8a509bb"
+      },
+      "plan_hash": "50c3c3ad3b03bc4c27a831aa542073a4558b794e422e767fc947b93fd49a65f2",
+      "result": "passed",
+      "summary": "意图解析/夹取0..=60/坏包回退、类目+手法标签硬匹配入围、cosine排序与无向量退标签重合度、平局seed稳定、技法cap=ceil(N/2)与无卡跳过：style::pick 14 单测全绿（/tmp/chg010-test.log：512+11 passed 0 failed）",
+      "artifact": "evidence/0004-V-001.txt",
+      "artifact_hash": "b32b1000777d91f28ef38827cc12c0a6d9bff14d1f6cae5c01a3d11871a96507"
+    },
+    {
+      "at": "2026-12-24T18:43:45+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "13d3b3ce98703383d180ff92f8fa5d310b7d0fea",
+        "tree_hash": "85f3df2e5527d652e31b3bb0fc7e1ae9d3e7e935d78cbe262bc155d459db2613",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/style/pick.rs": "b32b1000777d91f28ef38827cc12c0a6d9bff14d1f6cae5c01a3d11871a96507"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-010",
+        "version": "v0.1",
+        "spec_hash": "60ad208ac9140dfeeb56f2fe5fb01072814f3702e96186559be3137ee8a509bb"
+      },
+      "plan_hash": "50c3c3ad3b03bc4c27a831aa542073a4558b794e422e767fc947b93fd49a65f2",
+      "result": "passed",
+      "summary": "查空（候选池与技法卡皆空）→改写查询重试一次→仍空安静放弃+eprintln日志；零意图不注入；重试命中/池空卡不空照常注入：单测覆盖通过（全量回归绿）",
+      "artifact": "evidence/0005-V-002.txt",
+      "artifact_hash": "b32b1000777d91f28ef38827cc12c0a6d9bff14d1f6cae5c01a3d11871a96507"
+    },
+    {
+      "at": "2026-12-24T18:43:45+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "13d3b3ce98703383d180ff92f8fa5d310b7d0fea",
+        "tree_hash": "85f3df2e5527d652e31b3bb0fc7e1ae9d3e7e935d78cbe262bc155d459db2613",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/style/pick.rs": "b32b1000777d91f28ef38827cc12c0a6d9bff14d1f6cae5c01a3d11871a96507"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "CHG-010",
+        "version": "v0.1",
+        "spec_hash": "60ad208ac9140dfeeb56f2fe5fb01072814f3702e96186559be3137ee8a509bb"
+      },
+      "plan_hash": "50c3c3ad3b03bc4c27a831aa542073a4558b794e422e767fc947b93fd49a65f2",
+      "result": "passed",
+      "summary": "三路不回退（空库/无模型早退分支原样保留，无卡走纯摘录）；提示词与代码无书名/人名/情节/类目白名单硬编码；真库对照取样5组同池：随机vs混合选条交集1/40（重合度0.03），混合top条cos均值0.780（/tmp/chg010-sample.log，只读结构与标签/向量元数据，未读正文）",
+      "artifact": "evidence/0006-V-003.txt",
+      "artifact_hash": "b32b1000777d91f28ef38827cc12c0a6d9bff14d1f6cae5c01a3d11871a96507"
+    }
+  ]
 }
