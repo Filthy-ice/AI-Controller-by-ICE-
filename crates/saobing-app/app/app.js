@@ -106,6 +106,7 @@ const ICONS = {
   edel: '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>',
   ecall: '<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
   graph: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.4 11l9.2-4M7.4 13l9.2 4"/></svg>',
+  sort: '<svg viewBox="0 0 24 24"><path d="M7 4v13"/><path d="M4 14l3 3 3-3"/><path d="M14 6h7M14 11h5M14 16h3"/></svg>',
   play_: '<svg viewBox="0 0 24 20"><path d="M6 3v18l15-9z"/></svg>',
   stop: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
   stop_all: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
@@ -230,6 +231,8 @@ const BTN_META = {
   'castrow:feadd': ['eadd', '加一条势力关系', '在势力关系表末尾加一行（甲/乙取势力标准名）'],
   'castrow:fedel': ['edel', '删选中势力关系', '删掉选中的势力关系行'],
   'castrow:fsnap': ['snap', '势力表保存点…', '列出势力表的保存点：存新的、回导、删除（回导/删除前程序自动留底）'],
+  'castrow:fgraph': ['graph', '看势力图', '把势力表画成关系图：节点＝势力标准名，实线＝势力关系（边标关系词），虚线＝上级链；双击图中势力节点跳到「人物」页并按该势力过滤成员'],
+  'castrow:psort': ['sort', '按身份排序（主角前置）', '重排人物行：身份含主角/男主/女主/领衔的行按词表序前置，其余按出场次数降序（次数缺失按0）。只改行序并置脏旗，点「保存」才落盘，可经保存点还原'],
   'st:search': ['check', '搜索', '按标签搜（开着「按在场人物筛」时同时按人物表筛）；回车也行'],
   'st:list': ['list', '全部', '清掉搜索条件，列出库里的全部条目'],
   'st:cancel': ['xcircle', '取消任务', '取消正在跑的提取/复核/回填任务（当前这一步做完就停）'],
@@ -566,6 +569,8 @@ let castFacEvents = {}; // 人物标准名 -> [归属事件…]（{f,act,no,day,
 let castFacClock = { day: 0, no: 0 }; // cast_view 回传的折叠时点，本地重折用同一口径
 let castSelF = new Set();
 let castSelFE = new Set();
+// CHG-013 T-002：双击势力行/图节点钻取——人物表按「当前故事日推导归属含该势力」过滤（势力标准名，空＝不过滤）
+let castAffilFilter = '';
 // CHG-012 T-004：物品面板状态（cast_view 物品扩展块镜像 + 编辑态）
 let castItems = []; // [{orig, name, cat, grade, qty, state, where, holders, ownerType, ownerName, desc, pos, rank, note, events:[…]}]（holders 用、隔开编辑串）
 let castItemsRaw = []; // 盘上原行引用（与 castItemsCurrent 同序，供「明」弹框定位折叠行）
@@ -3524,6 +3529,7 @@ async function loadNovelCastTab() {
     castItemsWarnings = [];
     itemsDirty = false;
     itemsBagFilter = '';
+    castAffilFilter = '';
     castSelI = new Set();
     renderCastEditors();
     renderItemsEditors();
@@ -4287,6 +4293,7 @@ async function onNvTimelineAct(act) {
 async function loadCastFile(f) {
   const r = await call('cast_view', { file: f });
   if (!r.ok) return toast(r.msg, false);
+  if (castFile && castFile !== f) castAffilFilter = ''; // 换表即清钻取过滤
   castFile = f;
   castObj = r.cast || {};
   castDirty = false;
@@ -4363,11 +4370,126 @@ function ageHint(p) {
   return bits.join(' ｜ ');
 }
 
+// BEGIN-CHG013-LOGIC —— 纯逻辑（不碰 DOM），供 app/tests/chg013-logic.test.mjs 提取脱敏单测
+const LEAD_ROLE_WORDS = ['主角', '男主', '女主', '领衔'];
+// 人物行是否命中归属过滤：derived[人物标准名] 列表含势力标准名（fac 为空＝不过滤）
+function peopleAffilMatch(derived, name, fac) {
+  const f = String(fac || '').trim();
+  if (!f) return true;
+  const t = String(name || '').trim();
+  if (!t) return false;
+  const list = Array.isArray(derived && derived[t]) ? derived[t] : [];
+  return list.some((x) => String(x || '').trim() === f);
+}
+// 身份排序主角前置：块1＝kinds 含领衔词表的行按词表序前置（同词内保持原相对序）；
+// 块2＝其余行按出场次数 n 降序（n 缺失=0）；两块的块内与原序均用索引兜底保证稳定。
+function sortPeopleByRole(people, words) {
+  const w = Array.isArray(words) && words.length ? words : LEAD_ROLE_WORDS;
+  const nOf = (p) => Number(p && p.orig && p.orig.n) || 0;
+  const lead = [];
+  const rest = [];
+  (people || []).forEach((p, i) => {
+    const kinds = String((p && p.kinds) || '');
+    const hit = w.findIndex((x) => x && kinds.includes(x));
+    if (hit >= 0) lead.push({ p, i, hit });
+    else rest.push({ p, i });
+  });
+  lead.sort((a, b) => a.hit - b.hit || a.i - b.i);
+  rest.sort((a, b) => nOf(b.p) - nOf(a.p) || a.i - b.i);
+  return [...lead, ...rest].map((x) => x.p);
+}
+// 势力图 mermaid 源（castGraphSvg 可解析子集）：节点 id=f序号，标签=标准名（次行 类型·上级）；
+// 上级链 -.-> |"上级"|，势力关系 --> |"关系词"|。factions 需先按标准名归一（parent 已折算标准名）。
+function facGraphMermaid(factions, fedges) {
+  const named = (factions || []).filter((f) => String((f && f.name) || '').trim());
+  const id = new Map();
+  named.forEach((f, i) => id.set(String(f.name).trim(), 'f' + i));
+  const clean = (x) => String(x == null ? '' : x).replace(/["'[\]<>|&]/g, ' ').replace(/\s+/g, ' ').trim();
+  const lines = ['flowchart TD'];
+  for (const f of named) {
+    const fid = id.get(String(f.name).trim());
+    const sub = clean([f.type, f.parent ? '上级·' + f.parent : ''].filter(Boolean).join(' · '));
+    lines.push(`${fid}["${clean(f.name)}${sub ? '<br/>' + sub : ''}"]`);
+  }
+  for (const f of named) {
+    const self = String(f.name).trim();
+    const par = String(f.parent || '').trim();
+    if (par && par !== self && id.has(par)) lines.push(`${id.get(self)} -.-> |"上级"| ${id.get(par)}`);
+  }
+  for (const e of fedges || []) {
+    const a = String((e && e.a) || '').trim();
+    const b = String((e && e.b) || '').trim();
+    if (a && b && a !== b && id.has(a) && id.has(b)) lines.push(`${id.get(a)} --> |"${clean(e.rel) || '关系'}"| ${id.get(b)}`);
+  }
+  return lines.join('\n');
+}
+// END-CHG013-LOGIC
+
+// CHG-013 T-002：钻取——设归属过滤并跳人物子标签（cast↔fac 互切走既有不提示口径）
+function drillToFactionMembers(name) {
+  const t = String(name || '').trim();
+  if (!t) return toast('这一行还没有势力标准名：先填名字再钻取', false);
+  castAffilFilter = t;
+  showSub('nv', 'cast');
+}
+
+// CHG-013 T-001：0 势力＝「看势力图」暗态（同款 QCK-300 按钮状态同步口径）
+function syncFacGraphBtn() {
+  const b = document.querySelector('[data-castrow="fgraph"]');
+  if (!b) return;
+  const has = castFactions.some((f) => (f.name || '').trim());
+  b.disabled = !has;
+  b.title = has ? '' : '势力表还没有带标准名的行：先加势力再看图';
+}
+
+async function openFactionGraph() {
+  const named = castFactions.filter((f) => (f.name || '').trim());
+  if (!named.length) return toast('势力表还没有带标准名的行：先加势力', false);
+  const canon = facCanonMap();
+  const std = (x) => { const t = String(x || '').trim(); return canon[t] || t; };
+  const facs = named.map((f) => ({ name: (f.name || '').trim(), type: f.type || '', parent: std(f.parent) }));
+  const fedges = castFedges.map((e) => ({ a: std(e.a), b: std(e.b), rel: e.rel }));
+  const src = facGraphMermaid(facs, fedges);
+  const nameById = facs.map((f, i) => ['f' + i, f.name]);
+  const svg = castGraphSvg(src, facs[0].name);
+  const m = svg.match(/width="(\d+)" height="(\d+)"/);
+  const gw = m ? Number(m[1]) : 640, gh = m ? Number(m[2]) : 480;
+  const dw = Math.max(720, Math.min(1200, gw + 120));
+  const dh = Math.max(480, Math.min(860, gh + 180));
+  const html = `<div class="graph-viewer" data-facdrill="1" data-facmap="${esc(JSON.stringify(nameById))}">
+      <div class="graph-tools">
+        <button type="button" class="btn-ghost small" data-gzoom="out" title="缩小">－</button>
+        <span id="gzoom_val" class="hint mono">100%</span>
+        <button type="button" class="btn-ghost small" data-gzoom="in" title="放大">＋</button>
+        <button type="button" class="btn-ghost small" data-gzoom="fit" title="缩放到适应窗口">适应窗口</button>
+        <button type="button" class="btn-ghost small" data-gzoom="100" title="恢复 100%">100%</button>
+        <span class="hint small">实线＝势力关系（边标关系词）· 虚线＝上级链 · 双击势力节点跳到「人物」页按该势力过滤成员 · Ctrl+滚轮缩放 · 按住拖动平移 · 单击势力节点只看其关系边，双击空白恢复</span>
+      </div>
+      <div class="g-src hidden" data-gsrc="mermaid">${svg}</div>
+      <div class="cast-graph graph-stage" id="g_stage">${svg}</div>
+    </div>`;
+  let drilled = '';
+  await modal(`势力图 · ${curBook || castObj.title || ''}`, html, [
+    { label: '关闭', value: 1, cls: 'btn-primary' },
+  ], { width: dw, height: dh, script: 'graph_view', onEvent: (action, payload) => {
+    if (action === 'facdrill') drilled = String((payload && payload.name) || '').trim();
+  } });
+  if (drilled) {
+    castAffilFilter = drilled;
+    showSub('nv', 'cast');
+  }
+}
+
 function renderCastEditors() {
   const ptb = $('cast-people').querySelector('tbody');
-  ptb.innerHTML = castPeople
+  // CHG-013 T-002：钻取过滤——仅保留「当前故事日推导归属含该势力」的行；data-i 仍是 castPeople 全局下标
+  const visP = castPeople
+    .map((p, i) => ({ p, i }))
+    .filter(({ p }) => peopleAffilMatch(castFacDerived, (p.name || '').trim(), castAffilFilter));
+  ptb.innerHTML = visP.length
+    ? visP
     .map(
-      (p, i) => {
+      ({ p, i }) => {
         const affilTxt = facAffilText((p.name || '').trim());
         const hasEv = Array.isArray(p.affil) && p.affil.length > 0;
         const facExist = castFactions.length > 0;
@@ -4385,7 +4507,8 @@ function renderCastEditors() {
       <td class="ck"><input type="checkbox" data-pf="generic" data-i="${i}" ${p.generic ? 'checked' : ''}></td></tr>`;
       }
     )
-    .join('');
+    .join('')
+    : `<tr><td colspan="8" class="empty">归属＝${esc(castAffilFilter)}：当前故事日下没有成员属于这个势力；清除过滤可看全表</td></tr>`;
   ptb.querySelectorAll('input').forEach((inp) =>
     inp.addEventListener('change', () => {
       const i = Number(inp.dataset.i);
@@ -4451,7 +4574,27 @@ function renderCastEditors() {
       renderCastEditors();
     });
   });
-  $('cast-people-note').textContent = `${castPeople.length} 人` + (castSelP.size ? ` · 选中 ${castSelP.size}` : '');
+  $('cast-people-note').textContent =
+    (castAffilFilter ? `${visP.length}/${castPeople.length} 人 · 归属＝${castAffilFilter} 过滤中` : `${castPeople.length} 人`) +
+    (castSelP.size ? ` · 选中 ${castSelP.size}` : '');
+  // CHG-013 T-002：过滤条显示与清除；过滤中人物行增删禁用（口径同物品背包过滤）
+  const afbar = $('cast-affil-filter');
+  if (afbar) {
+    afbar.classList.toggle('hidden', !castAffilFilter);
+    if (castAffilFilter) $('cast-affil-filter-name').textContent = castAffilFilter;
+  }
+  const afClear = $('cast-affil-filter-clear');
+  if (afClear && !afClear.dataset.wired) {
+    afClear.dataset.wired = '1';
+    afClear.addEventListener('click', () => {
+      castAffilFilter = '';
+      renderCastEditors();
+    });
+  }
+  document.querySelectorAll('[data-castrow="padd"],[data-castrow="pdel"]').forEach((b) => {
+    b.disabled = !!castAffilFilter;
+    b.title = castAffilFilter ? '先清除归属过滤再操作行' : '';
+  });
   if (castRelPerson && !castPeople.some((p) => (p.name || '').trim() === castRelPerson)) {
     castRelPerson = (castPeople[0] && (castPeople[0].name || '').trim()) || '';
     castRelRole = 'a';
@@ -4736,6 +4879,13 @@ function renderFactionEditors() {
       renderCastEditors();
     })
   );
+  // CHG-013 T-002：双击势力行钻取成员
+  ftb.querySelectorAll('tr[data-fi]').forEach((tr) =>
+    tr.addEventListener('dblclick', (ev) => {
+      if (['INPUT', 'SELECT', 'BUTTON', 'OPTION'].includes(ev.target.tagName)) return;
+      drillToFactionMembers(castFactions[Number(tr.dataset.fi)] && castFactions[Number(tr.dataset.fi)].name);
+    })
+  );
   const etb = $('cast-fedges').querySelector('tbody');
   etb.innerHTML = castFedges.length
     ? castFedges
@@ -4765,6 +4915,17 @@ function renderFactionEditors() {
       renderCastEditors();
     })
   );
+  // CHG-013 T-002：双击势力关系行按甲方势力钻取成员（标准名归一口径同删势力预告）
+  etb.querySelectorAll('tr[data-fei]').forEach((tr) =>
+    tr.addEventListener('dblclick', (ev) => {
+      if (['INPUT', 'SELECT', 'BUTTON', 'OPTION'].includes(ev.target.tagName)) return;
+      const e = castFedges[Number(tr.dataset.fei)];
+      if (!e) return;
+      const canon = facCanonMap();
+      const t = String(e.a || '').trim();
+      drillToFactionMembers(canon[t] || t);
+    })
+  );
   const noteInp = $('cast-fac-desc');
   if (noteInp && document.activeElement !== noteInp) noteInp.value = castFacNote;
   if (noteInp && !noteInp.dataset.wired) {
@@ -4785,6 +4946,7 @@ function renderFactionEditors() {
   // QCK-299：空态提示——还没建势力表文件时在「势力」页顶部提示，建表后隐藏
   const emptyHint = $('cast-fac-empty-hint');
   if (emptyHint) emptyHint.classList.toggle('hidden', !!castFacExists);
+  syncFacGraphBtn();
   syncCastSaveBtns();
 }
 
@@ -5180,6 +5342,7 @@ function syncCastSaveBtns() {
   });
 }
 function syncCastScanBtn() {
+  syncFacGraphBtn(); // CHG-013 T-001：势力图按钮空态暗态
   const b = document.querySelector('[data-cast="scan"]');
   if (!b) return;
   const has = !!(castFile && castObj);
@@ -5338,6 +5501,7 @@ async function onCastAct(act) {
     itemsDirty = false;
     castItemsNoteDirty = false;
     itemsBagFilter = '';
+    castAffilFilter = '';
     castSelI = new Set();
     syncCastSaveBtns();
     syncCastScanBtn();
@@ -5678,6 +5842,14 @@ async function onCastRowAct(act) {
     castSelE = new Set();
     setEdgesDirty();
     renderCastEditors();
+  } else if (act === 'fgraph') {
+    await openFactionGraph();
+  } else if (act === 'psort') {
+    castPeople = sortPeopleByRole(castPeople, LEAD_ROLE_WORDS);
+    castSelP = new Set(); // 行序已变，旧下标选择作废
+    setPeopleDirty();
+    renderCastEditors();
+    toast(`已按身份重排 ${castPeople.length} 行（主角前置，其余按出场次数降序）：未落盘，点「保存」生效`, true);
   } else if (act === 'fadd') {
     castFactions.push({ orig: {}, name: '', aliases: '', type: '', parent: '', desc: '', cues: '' });
     setFacDirty();

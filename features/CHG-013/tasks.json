@@ -1,37 +1,67 @@
 {
-  "baseline": null,
+  "baseline": {
+    "change": "CHG-013",
+    "version": "v0.1",
+    "spec_hash": "825f375a3a78e0a61e541696afa854bf940cd3ebf22d7491dbd3e82b296d32dc"
+  },
   "tasks": [
     {
       "id": "T-001",
       "title": "势力关系图入口与渲染（节点/关系边/上级链边型＋空表暗态）",
-      "requirements": ["REQ-001"],
+      "requirements": [
+        "REQ-001"
+      ],
       "repo": "controller",
-      "status": "todo",
-      "code_refs": ["crates/saobing-app/app/index.html:357", "crates/saobing-app/app/app.js graph handler"]
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/dialog.js"
+      ]
     },
     {
       "id": "T-002",
       "title": "双击钻取：归属过滤＋过滤条清除＋过滤态行操作禁用＋脱敏单测",
-      "requirements": ["REQ-002"],
+      "requirements": [
+        "REQ-002"
+      ],
       "repo": "controller",
-      "status": "todo",
-      "code_refs": ["crates/saobing-app/app/app.js:4193", "crates/saobing-app/app/app.js:4227"]
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/dialog.js",
+        "crates/saobing-app/app/tests/chg013-logic.test.mjs"
+      ]
     },
     {
       "id": "T-003",
       "title": "身份排序主角前置（词表块＋n 降序稳定排序＋置脏不自动落盘）＋脱敏单测",
-      "requirements": ["REQ-003"],
+      "requirements": [
+        "REQ-003"
+      ],
       "repo": "controller",
-      "status": "todo",
-      "code_refs": ["crates/saobing-app/app/app.js:4227"]
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/tests/chg013-logic.test.mjs"
+      ]
     },
     {
       "id": "T-004",
       "title": "回归（node --check＋cargo test）＋提交推送（trailer：CHANGE-ID CHG-013@版本＋Spec-SHA256）",
-      "requirements": ["REQ-001", "REQ-002", "REQ-003"],
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
       "repo": "controller",
-      "status": "todo",
-      "code_refs": []
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/dialog.js"
+      ]
     }
   ]
 }

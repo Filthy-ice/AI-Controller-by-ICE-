@@ -484,6 +484,18 @@ function runBuiltin(key, ctx) {
       if (!node) return;
       ev.preventDefault();
       ev.stopPropagation();
+      // CHG-013 T-002：势力图模式（data-facdrill）下双击节点＝向宿主发钻取事件并关窗；人物图行为不变
+      const viewer = body.querySelector('.graph-viewer[data-facdrill]');
+      if (viewer) {
+        let nm = '';
+        try {
+          const pairs = JSON.parse(viewer.dataset.facmap || '[]');
+          nm = (pairs.find((pr) => pr[0] === node.dataset.id) || [])[1] || '';
+        } catch (e) {}
+        emit('facdrill', { name: nm });
+        answer(1);
+        return;
+      }
       applyFocus(node.dataset.id || '');
     });
     if (focusBtn) focusBtn.addEventListener('click', (ev) => {

@@ -3,7 +3,7 @@
   "id": "CHG-013",
   "title": "势力后续：关系图＋双击钻取＋身份排序主角前置",
   "version": "v0.1",
-  "status": "APPROVED",
+  "status": "IMPLEMENTING",
   "kind": "feature",
   "repos": [
     "controller"
@@ -41,6 +41,69 @@
           "controller": "main"
         }
       }
+    },
+    {
+      "at": "2026-12-24T19:28:01+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-013",
+        "version": "v0.1",
+        "spec_hash": "825f375a3a78e0a61e541696afa854bf940cd3ebf22d7491dbd3e82b296d32dc"
+      }
+    },
+    {
+      "at": "2026-12-24T19:28:06+00:00",
+      "action": "seal-plan",
+      "detail": "017b2170e82768c6c06d32ca03951d5609e5d6013d2588dbc0772e85649e27e8"
+    },
+    {
+      "at": "2026-12-24T19:28:06+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-24T19:34:22+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-24T19:34:22+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-24T19:34:22+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-24T19:34:22+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-24T19:34:46+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T19:34:46+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T19:34:46+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
     }
   ],
   "approval": {
@@ -56,5 +119,5 @@
       "controller": "main"
     }
   },
-  "plan_hash": null
+  "plan_hash": "017b2170e82768c6c06d32ca03951d5609e5d6013d2588dbc0772e85649e27e8"
 }

@@ -1,9 +1,21 @@
 {
-  "baseline": null,
+  "baseline": {
+    "change": "CHG-013",
+    "version": "v0.1",
+    "spec_hash": "825f375a3a78e0a61e541696afa854bf940cd3ebf22d7491dbd3e82b296d32dc"
+  },
   "design": [
     {
       "requirement": "REQ-001",
-      "section": "## REQ-001 实现与验证"
+      "section": "## 势力关系图"
+    },
+    {
+      "requirement": "REQ-002",
+      "section": "## 双击钻取成员"
+    },
+    {
+      "requirement": "REQ-003",
+      "section": "## 身份排序主角前置"
     }
   ],
   "verifications": [
@@ -14,7 +26,27 @@
       ],
       "repo": "controller",
       "kind": "VERIFIED_CODE",
-      "environment": "static",
+      "environment": "local",
+      "required": true
+    },
+    {
+      "id": "V-002",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true
+    },
+    {
+      "id": "V-003",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
       "required": true
     }
   ]
