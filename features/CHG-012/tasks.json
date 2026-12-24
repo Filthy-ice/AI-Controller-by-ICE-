@@ -60,10 +60,14 @@
         "REQ-009"
       ],
       "repo": "controller",
-      "status": "todo",
+      "status": "done",
       "code_refs": [
-        "crates/saobing-app/app/index.html:184",
-        "crates/saobing-app/app/app.js:4232"
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/style.css",
+        "crates/saobing-app/app/dialog.js",
+        "crates/saobing-app/src/cast_ui.rs",
+        "crates/saobing-app/src/lib.rs"
       ]
     },
     {
@@ -73,8 +77,13 @@
         "REQ-010"
       ],
       "repo": "controller",
-      "status": "todo",
-      "code_refs": []
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/items_guard.rs",
+        "crates/saobing-core/src/cast/store.rs",
+        "crates/saobing-core/src/cast/workshop.rs",
+        "crates/saobing-core/src/cast.rs"
+      ]
     },
     {
       "id": "T-006",
@@ -92,8 +101,10 @@
         "REQ-010"
       ],
       "repo": "controller",
-      "status": "todo",
-      "code_refs": []
+      "status": "done",
+      "code_refs": [
+        "features/CHG-012/tasks.json"
+      ]
     },
     {
       "id": "T-007",

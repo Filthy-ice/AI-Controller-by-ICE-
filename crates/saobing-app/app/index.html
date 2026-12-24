@@ -182,6 +182,7 @@
             <button class="subtab" data-sub="cards">记忆卡</button>
             <button class="subtab" data-sub="cast">人物表</button>
             <button class="subtab" data-sub="fac">势力</button>
+            <button class="subtab" data-sub="items">物品</button>
             <button class="subtab" data-sub="timeline">时间线</button>
             <button class="subtab" data-sub="plan">章节计划</button>
             <button class="subtab on" data-sub="write">写作台</button>
@@ -366,6 +367,28 @@
                   <div class="cast-fac-note-row"><label class="hint" for="cast-fac-desc">势力表说明</label><input id="cast-fac-desc" placeholder="这本书势力结构的整体说明（可空）"></div>
                 </div>
               </div>
+          </div>
+        </div>
+
+        <div class="tabpane hidden" data-pane="nv" data-val="items">
+          <div class="panel">
+            <div id="cast-items-empty-hint" class="cast-state-row hidden"><span class="hint">还没建物品账：加行保存即建；导入带模型时会从原书自动提取（▶ 续跑可重试）</span></div>
+            <div class="cast-state-row"><span id="items-filter" class="hint hidden">持有者＝<b id="items-filter-name"></b><button type="button" id="items-filter-clear" class="ibtn ibtn-sm" title="清除持有者过滤，恢复全表">✕</button></span></div>
+            <div class="col-stack">
+                <div class="panel inner">
+                  <div class="panel-head cast-ph"><h2>重点器物</h2><button class="btn-ghost small" data-castsave="items" disabled>保存</button><span id="cast-items-note" class="hint"></span><span class="ph-actions">
+                    <button class="btn-ghost small" data-castrow="iadd">加一件物品</button>
+                    <button class="btn-danger small" data-castrow="idel">删选中</button>
+                    <button class="btn-ghost small" data-castrow="isnap">物品账保存点…</button>
+                  </span></div>
+                  <div class="table-wrap tall cast-tbl"><table id="cast-items-key" class="edit-tbl"><thead><tr><th data-min="52">排名</th><th data-min="120">名字</th><th data-min="84">类目</th><th>品级</th><th data-min="52">数量</th><th data-min="64">所在</th><th data-min="76">状态</th><th data-min="130">持有者（、隔开）</th><th data-min="150">归属人</th><th data-min="120">描述</th><th data-min="84">定位</th><th data-min="120">备注</th></tr></thead><tbody></tbody></table></div>
+                </div>
+                <div class="panel inner">
+                  <div class="panel-head cast-ph"><h2>物品</h2><button class="btn-ghost small" data-castsave="items" disabled>保存</button><span id="cast-items-note2" class="hint"></span></div>
+                  <div class="table-wrap tall cast-tbl"><table id="cast-items" class="edit-tbl"><thead><tr><th data-min="120">名字</th><th data-min="84">类目</th><th>品级</th><th data-min="52">数量</th><th data-min="64">所在</th><th data-min="76">状态</th><th data-min="130">持有者（、隔开）</th><th data-min="150">归属人</th><th data-min="120">描述</th><th data-min="84">定位</th><th data-min="120">备注</th></tr></thead><tbody></tbody></table></div>
+                </div>
+              </div>
+            <div class="cast-fac-note-row"><label class="hint" for="cast-items-desc">物品账说明</label><input id="cast-items-desc" placeholder="这本书物品结构的整体说明（可空）"></div>
           </div>
         </div>
       </div>

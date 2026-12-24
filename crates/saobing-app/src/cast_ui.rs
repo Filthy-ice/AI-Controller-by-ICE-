@@ -50,6 +50,8 @@ pub(super) fn cast_view(p: &Value) -> Value {
                 .and_then(|n| cast::cast_story_clock(&nr, &n))
                 .unwrap_or((0, 0));
             let fac = cast::faction_view_block(&fp, &c, day, no);
+            // CHG-012 T-004：物品账扩展块——盘上原表＋按当前故事日折叠的展示行（口径同 affil_derived）。
+            let it = cast::items_view_block(&fp, day, no);
             json!({
                 "ok": true, "cast": c,
                 "mermaid": mm, "dot": dot, "graph_note": note,
@@ -60,6 +62,9 @@ pub(super) fn cast_view(p: &Value) -> Value {
                 "faction_exists": fac["faction_exists"],
                 "faction_note": fac["faction_note"],
                 "faction_warnings": fac["faction_warnings"],
+                "items": it["items"], "items_current": it["items_current"],
+                "items_exists": it["items_exists"], "items_note": it["items_note"],
+                "items_warnings": it["items_warnings"],
                 // CHG-008 T-005：把折叠用的故事钟原样回传，前端手动记归属后可按同一时点本地重折。
                 "fac_day": day, "fac_no": no
             })
@@ -82,8 +87,11 @@ pub(super) fn cast_snap(p: &Value) -> Value {
     let fp0 = PathBuf::from(p["file"].as_str().unwrap_or(""));
     let (_store, trash) = cast_roots(&novel_root_of(&paths), &style_root_of(&paths), &fp0);
     // CHG-008 T-005：fac=true → 对这张人物表配对的势力表文件走同一套保存点动作（快照树按文件独立配对）。
+    // CHG-012 T-004：it=true → 同机制走配对的物品账文件。
     let fp = if p["fac"].as_bool().unwrap_or(false) {
         cast::faction_file(&fp0)
+    } else if p["it"].as_bool().unwrap_or(false) {
+        cast::items_file(&fp0)
     } else {
         fp0
     };

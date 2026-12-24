@@ -1283,3 +1283,12 @@ html[data-theme="light"] .pi-vol-label { color: #0f172a; }
 #nv-detail .cast-fac-note-row label { flex: 0 0 auto; white-space: nowrap; }
 #nv-detail .cast-fac-note-row input { flex: 1 1 auto; min-width: 0; }
 .affil-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin-top: 10px; }
+/* CHG-012 T-004：物品面板——名字格背包按钮、明按钮、归属人双控件、过滤条 */
+#cast-people td .cast-itembag-btn { margin-left: 4px; flex: none; }
+#cast-items-key td input[data-if="name"], #cast-items td input[data-if="name"] { width: calc(100% - 34px); }
+#cast-items-key td .cast-item-modal-btn, #cast-items td .cast-item-modal-btn { margin-left: 4px; }
+#cast-items-key td.cast-item-owner, #cast-items td.cast-item-owner { white-space: nowrap; }
+#cast-items-key td.cast-item-owner select, #cast-items td.cast-item-owner select { width: 62px; flex: none; }
+#cast-items-key td.cast-item-owner input, #cast-items td.cast-item-owner input { width: calc(100% - 70px); }
+#items-filter b { color: var(--cyan-2); }
+#items-filter #items-filter-clear { margin-left: 6px; }

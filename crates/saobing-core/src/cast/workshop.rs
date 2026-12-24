@@ -167,6 +167,27 @@ pub fn stash_for_rebuild(store: &Path, anchor: &Path, name: &str) -> Option<Stri
             }
         }
     }
+    // CHG-012 T-005：物品子目录（`物品/`）整树随主表挪历史，重扫同轮由物品提取重建
+    let it_dir = items_file(&fp)
+        .parent()
+        .map(|p| p.to_path_buf())
+        .unwrap_or_default();
+    let mut moved_it: Option<PathBuf> = None;
+    let mut it_warn = String::new();
+    if it_dir.is_dir() {
+        let mut dst = hr.join(format!("物品.{ts}"));
+        let mut k = 2usize;
+        while dst.exists() {
+            dst = hr.join(format!("物品.{ts}-{k}"));
+            k += 1;
+        }
+        match move_path(&it_dir, &dst) {
+            Ok(()) => moved_it = Some(dst),
+            Err(e) => {
+                it_warn = format!("；物品子树没挪动（{e}），还在 {}", it_dir.display());
+            }
+        }
+    }
     let book = {
         let b = s(&cast, "book");
         if b.is_empty() {
@@ -194,12 +215,22 @@ pub fn stash_for_rebuild(store: &Path, anchor: &Path, name: &str) -> Option<Stri
         None if fac_dir.is_dir() => "（势力子树没挪动）".to_string(),
         None => "（这本书没有势力子树）".to_string(),
     };
+    let it_line = match &moved_it {
+        Some(d) => format!(
+            "物品子树也在：{}\n    mv \"{}\" \"{}\"",
+            d.display(),
+            d.display(),
+            it_dir.display()
+        ),
+        None if it_dir.is_dir() => "（物品子树没挪动）".to_string(),
+        None => "（这本书没有物品子树）".to_string(),
+    };
     stash_note(
         &hr,
         &format!(
             "这是《{name}》勾「忽略缓存，重新提取」时被挪开的旧人物表（{}）。\n\n\
 原位置：{}\n原书：{}\n表里有 {} 个人、{} 条关系。\n\n\
-要还原就把它搬回原位置（界面里点「刷新书目」就能看到）：\n    mv \"{}\" \"{}\"\n{}\n{}\n\n",
+要还原就把它搬回原位置（界面里点「刷新书目」就能看到）：\n    mv \"{}\" \"{}\"\n{}\n{}\n{}\n\n",
             stamp_human(),
             fp.display(),
             book,
@@ -208,17 +239,19 @@ pub fn stash_for_rebuild(store: &Path, anchor: &Path, name: &str) -> Option<Stri
             json_dst.display(),
             fp.display(),
             snap_line,
-            fac_line
+            fac_line,
+            it_line
         ),
     );
     Some(format!(
-        "旧表 {people_n} 人 / {edges_n} 条关系已挪进历史（{}，可还原）{}{}",
+        "旧表 {people_n} 人 / {edges_n} 条关系已挪进历史（{}，可还原）{}{}{}",
         json_dst
             .file_name()
             .map(|x| x.to_string_lossy().into_owned())
             .unwrap_or_default(),
         snap_warn,
-        fac_warn
+        fac_warn,
+        it_warn
     ))
 }
 
@@ -1099,6 +1132,50 @@ mod workshop_tests {
         assert!(dst2.is_some(), "hard 应成功：{msg2}");
         assert!(!ffp2.is_file(), "hard 连势力表一起真删");
         assert!(!snap_root(&ffp2).exists(), "hard 连势力保存点树一起真删");
+    }
+
+    /// CHG-012 T-005：删表入口物品账同进退——软删随挪＋还原说明，hard 连账带保存点树清账。
+    #[test]
+    fn 删工坊表时物品子树随挪_hard连物品账一起清() {
+        let (nr, sr) = fresh("del-items-soft");
+        let _d = book_dir_of(&nr, "测试书甲");
+        let src = sr.join("导入原书卯三.txt");
+        std::fs::write(&src, "正文").unwrap();
+        meta_with_src(&nr, "测试书甲", &src);
+        let (store, anchor) = ensure(&nr, &sr, "测试书甲").unwrap();
+        let wf = save(&store, &anchor, &cast_of(&["人物甲"])).unwrap();
+        let its = json!({"kind": "items", "items": [{"name": "物品甲", "cat": "器物", "qty0": 1, "holders": ["人物甲"], "pos": "贯穿", "rank": 1, "events": []}]});
+        let ifp = items_save(&wf, &its).unwrap();
+        let (ok, m, _ts) = snap_save(&ifp, "物品改前");
+        assert!(ok, "{m}");
+        let (dst, msg) = delete_file_in(&store, &wf, false, &nr);
+        let dst = PathBuf::from(dst.expect(&msg));
+        assert!(!ifp.is_file(), "物品账该随主表一起挪走：{msg}");
+        assert!(
+            dst.join("物品").join(ifp.file_name().unwrap()).is_file(),
+            "物品账落回收站物品子目录：{dst:?}"
+        );
+        assert!(!snap_root(&ifp).exists(), "物品保存点树要挪走");
+        assert!(
+            std::fs::read_dir(dst.join("物品保存点")).is_ok(),
+            "物品保存点整树随挪：{dst:?}"
+        );
+        let txt = std::fs::read_to_string(dst.join("还原说明.txt")).unwrap();
+        assert!(txt.contains("物品账也在"), "还原说明要带物品行：{txt}");
+        // hard：物品账与其保存点树一并清账
+        let (nr2, sr2) = fresh("del-items-hard");
+        let _d2 = book_dir_of(&nr2, "测试书乙");
+        let src2 = sr2.join("导入原书卯四.txt");
+        std::fs::write(&src2, "正文").unwrap();
+        meta_with_src(&nr2, "测试书乙", &src2);
+        let (store2, anchor2) = ensure(&nr2, &sr2, "测试书乙").unwrap();
+        let wf2 = save(&store2, &anchor2, &cast_of(&["人物甲"])).unwrap();
+        let ifp2 = items_save(&wf2, &its).unwrap();
+        assert!(snap_save(&ifp2, "留底").0, "物品保存点先备好");
+        let (dst2, msg2) = delete_file_in(&store2, &wf2, true, &nr2);
+        assert!(dst2.is_some(), "hard 应成功：{msg2}");
+        assert!(!ifp2.is_file(), "hard 连物品账一起真删");
+        assert!(!snap_root(&ifp2).exists(), "hard 连物品保存点树一起真删");
     }
 
     /// CHG-008 T-005：`scan_book_field` 只扫顶层 `*.json`，势力子目录与其内文件一律不误认。

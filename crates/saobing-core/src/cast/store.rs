@@ -188,6 +188,15 @@ pub fn delete_file_in(
         if fac_snap.is_dir() {
             let _ = std::fs::remove_dir_all(&fac_snap);
         }
+        // CHG-012 T-005：物品账与它的保存点树随人物表一起彻底清账
+        let it_fp = items_file(fn_path);
+        if it_fp.is_file() {
+            let _ = std::fs::remove_file(&it_fp);
+        }
+        let it_snap = snap_root(&it_fp);
+        if it_snap.is_dir() {
+            let _ = std::fs::remove_dir_all(&it_snap);
+        }
         let anchor = s(&cast, "book");
         if !anchor.trim().is_empty() {
             let hr = hist_root(store_root, Path::new(anchor.trim()));
@@ -269,7 +278,37 @@ pub fn delete_file_in(
             Err(e) => fac_note.push_str(&format!("；势力保存点没挪动（{e}）")),
         }
     }
-    let _ = std::fs::write(dst.join("还原说明.txt"), format!("{note}{fac_note}"));
+    // CHG-012 T-005：物品账（`物品/` 子目录那份）同口径随行挪回收站（含保存点树），任何删表入口都级联走
+    let it_fp = items_file(fn_path);
+    let mut it_note = String::new();
+    if it_fp.is_file() {
+        let it_dst = dst.join("物品").join(it_fp.file_name().unwrap());
+        match move_path(&it_fp, &it_dst) {
+            Ok(()) => {
+                it_note = format!(
+                    "\n物品账也在：{}\n要一并还原就搬回去：\n    mv \"{}\" \"{}\"\n",
+                    it_dst.display(),
+                    it_dst.display(),
+                    it_fp.display()
+                );
+            }
+            Err(e) => it_note = format!("\n⚠ 物品账没挪动（{e}），还在 {}", it_fp.display()),
+        }
+    }
+    let it_snap = snap_root(&it_fp);
+    if it_snap.is_dir() {
+        let is_dst = dst.join("物品保存点");
+        match move_path(&it_snap, &is_dst) {
+            Ok(()) => it_note.push_str(&format!(
+                "物品账保存点整树也在：{}\n要还原就搬回：\n    mv \"{}\" \"{}\"\n",
+                is_dst.display(),
+                is_dst.display(),
+                it_snap.display()
+            )),
+            Err(e) => it_note.push_str(&format!("；物品账保存点没挪动（{e}）")),
+        }
+    }
+    let _ = std::fs::write(dst.join("还原说明.txt"), format!("{note}{fac_note}{it_note}"));
     let consequence = if is_book_store(store_root) {
         "写新章时不再按这张表锁人名和辈分；要恢复就把它搬回这本书的 .人物/，或者在工坊里重新提取。"
     } else {

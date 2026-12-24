@@ -1659,21 +1659,60 @@ fn cast_save(p: &Value) -> Value {
             notes.iter().take(6).cloned().collect::<Vec<_>>().join("；")
         ));
     }
+    // CHG-012 T-004：可选物品账载荷——`items` 整对象 {items,note?}；带载荷＝与人物/势力同一次保存落盘＋改前留底。
+    let items_payload = p.get("items").filter(|v| v.is_object()).cloned();
+    // 级联守卫基准：保存前先抓盘上旧人物表/旧势力表（无文件＝空表），供物品账悬空引用清理对照。
+    let old_cast = cast::load_file(&fp).unwrap_or_else(|| json!({"people": [], "edges": []}));
+    let old_facs = cast::faction_load(&fp).0;
+    let mut new_facs = old_facs.clone();
+    let mut saved_msg = String::new();
     if let Some(facs) = facs_payload {
-        let (saved, fnotes) = cast::cast_save_faction_payload(&fp, &cast, &facs);
-        if !saved {
-            return fail(fnotes.join("；"));
-        }
-        extra.extend(fnotes);
-        let msg = if extra.is_empty() {
-            "人物表与势力表已保存".to_string()
+        new_facs = facs.clone();
+        if let Some(items) = items_payload {
+            // 三文件同存：人物＋势力先走势力口径（含删势力级联与 affil 归一），物品账再单独落盘
+            let (saved, fnotes) = cast::cast_save_faction_payload(&fp, &cast, &facs);
+            if !saved {
+                return fail(fnotes.join("；"));
+            }
+            extra.extend(fnotes);
+            let (isaved, inotes) = cast::items_payload_save_only(&fp, &items);
+            if !isaved {
+                return fail(inotes.join("；"));
+            }
+            extra.extend(inotes);
+            saved_msg = "人物表、势力表与物品账已保存".to_string();
         } else {
-            format!("人物表与势力表已保存（{}）", extra.join("；"))
+            let (saved, fnotes) = cast::cast_save_faction_payload(&fp, &cast, &facs);
+            if !saved {
+                return fail(fnotes.join("；"));
+            }
+            extra.extend(fnotes);
+            saved_msg = "人物表与势力表已保存".to_string();
+        }
+    } else if let Some(items) = items_payload {
+        let (saved, inotes) = cast::cast_save_item_payload(&fp, &cast, &items);
+        if !saved {
+            return fail(inotes.join("；"));
+        }
+        extra.extend(inotes);
+        saved_msg = "人物表与物品账已保存".to_string();
+    }
+    if !saved_msg.is_empty() {
+        // CHG-012 T-005：删人/删势力/别称归名的物品账级联，挂在每一次带载荷的保存之后
+        let cn = cast::items_prune_dangling(&fp, &old_cast, &cast, &old_facs, &new_facs);
+        extra.extend(cn);
+        let msg = if extra.is_empty() {
+            saved_msg
+        } else {
+            format!("{saved_msg}（{}）", extra.join("；"))
         };
         return ok(msg);
     }
+    // 无物品载荷的旧路径：删人/删势力同样要级联物品账（盘上没账则空转）
     match cast::save_file(&fp, &cast) {
         Ok(_) => {
+            let cn = cast::items_prune_dangling(&fp, &old_cast, &cast, &old_facs, &old_facs);
+            extra.extend(cn);
             let msg = if extra.is_empty() {
                 "人物表已保存".to_string()
             } else {
@@ -1855,6 +1894,82 @@ mod tests {
             before,
             "无载荷不许碰势力表（含 ts）"
         );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// CHG-012 T-004/T-005：cast_save 带物品载荷三文件落盘＋cast_view 透出物品块；
+    /// 保存里删人触发物品账级联（holders 引用清理＋改前留底）。
+    #[test]
+    fn cast_save带物品载荷落盘且删人级联物品账() {
+        let dir = std::env::temp_dir().join(format!(
+            "chg012-rpc-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_nanos())
+                .unwrap_or(0)
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let fp = dir.join("测试书甲.json");
+        let cast = json!({
+            "book":"/tmp/测试书甲.txt","key":"测试书甲","title":"测试书甲",
+            "people":[{"name":"人物甲","aliases":[]},{"name":"人物乙","aliases":[]}],
+            "edges":[]
+        });
+        std::fs::write(&fp, cast.to_string()).unwrap();
+        let items = json!({
+            "kind": "items",
+            "note": "物品账说明甲",
+            "items": [{
+                "name": "物品甲", "cat": "器物", "grade": "", "qty0": 2, "state0": "完好", "where0": "背包",
+                "holders": ["人物甲", "人物乙"],
+                "owner": {"type": "faction", "name": "势力甲"},
+                "desc": "", "pos": "贯穿", "rank": 1, "note": "",
+                "events": [{"day": 1, "no": 1, "act": "获得", "people_delta": [{"op": "+", "name": "人物乙"}], "cue": "第1章"}]
+            }]
+        });
+        let r = dispatch(
+            "cast_save",
+            json!({"file": fp.to_string_lossy(), "cast": cast, "items": items}),
+        );
+        assert_eq!(r["ok"], true, "带物品载荷应保存成功：{r}");
+        let ifp = dir.join("物品").join("测试书甲.json");
+        assert!(ifp.is_file(), "物品账要落在物品子目录");
+        let v = dispatch("cast_view", json!({"file": fp.to_string_lossy()}));
+        assert_eq!(v["ok"], true);
+        assert_eq!(v["items_exists"], json!(true));
+        assert_eq!(v["items"].as_array().map(|a| a.len()), Some(1));
+        let cur = v["items_current"].as_array().cloned().unwrap_or_default();
+        assert_eq!(cur.len(), 1, "折叠行应随行给出：{v}");
+        assert_eq!(cur[0]["qty"], json!(2), "无故事日＝全量折叠，qty 由基值推");
+        assert_eq!(v["items_note"], json!("物品账说明甲"));
+        // 删掉人物乙再存（只带物品载荷之外的改动）：holders 与事件引用应级联清掉
+        let cast2 = json!({
+            "book":"/tmp/测试书甲.txt","key":"测试书甲","title":"测试书甲",
+            "people":[{"name":"人物甲","aliases":[]}],
+            "edges":[]
+        });
+        let r2 = dispatch(
+            "cast_save",
+            json!({"file": fp.to_string_lossy(), "cast": cast2}),
+        );
+        assert_eq!(r2["ok"], true, "删人保存应成功：{r2}");
+        assert!(
+            r2["msg"].as_str().unwrap_or("").contains("物品账级联"),
+            "删人级联应在保存回执里可见：{r2}"
+        );
+        let back: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&ifp).unwrap()).unwrap();
+        let row = &back["items"][0];
+        assert_eq!(row["holders"], json!(["人物甲"]), "holders 应清掉已删人物：{row}");
+        let ev0 = &row["events"][0];
+        assert_eq!(ev0["people_delta"], json!([]), "事件人物引用应清掉：{ev0}");
+        assert!(!cast::snap_list(&ifp).is_empty(), "级联改动前应自动留底");
+        // 人物表文件在级联后仍是删人后的形状（级联不回头盖人物表）
+        let on_disk: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&fp).unwrap()).unwrap();
+        assert_eq!(on_disk["people"].as_array().map(|a| a.len()), Some(1));
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

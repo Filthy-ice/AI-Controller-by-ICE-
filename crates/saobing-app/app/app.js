@@ -566,6 +566,23 @@ let castFacEvents = {}; // 人物标准名 -> [归属事件…]（{f,act,no,day,
 let castFacClock = { day: 0, no: 0 }; // cast_view 回传的折叠时点，本地重折用同一口径
 let castSelF = new Set();
 let castSelFE = new Set();
+// CHG-012 T-004：物品面板状态（cast_view 物品扩展块镜像 + 编辑态）
+let castItems = []; // [{orig, name, cat, grade, qty, state, where, holders, ownerType, ownerName, desc, pos, rank, note, events:[…]}]（holders 用、隔开编辑串）
+let castItemsRaw = []; // 盘上原行引用（与 castItemsCurrent 同序，供「明」弹框定位折叠行）
+let castItemsCurrent = []; // core 按当前故事日折叠的展示行（盘上口径，只读）
+let itemsDirty = false;
+let castItemsNote = '';
+let castItemsNoteDirty = false;
+let castItemsExists = false;
+let castItemsWarnings = [];
+let itemsBagFilter = ''; // 人物「包」按钮带来的持有者过滤（空＝不过滤）
+let castSelI = new Set();
+// CHG-012：物品受控词表（与 core ITEM_* 同款，词表外由 core 落回）
+const ITEM_CATS_UI = ['器物', '装备', '消耗品', '名册', '身体部位', '其他'];
+const ITEM_WHERES_UI = ['背包', '装备', '存放', '在外'];
+const ITEM_STATES_UI = ['完好', '使用中', '磨损', '损坏', '耗尽', '封存', '遗失'];
+const ITEM_POS_UI = ['贯穿', '重要', '普通', '可有可无'];
+const ITEM_ACTS_UI = ['获得', '消耗', '补充', '使用', '停用', '装备', '卸下', '磨损', '修复', '转移', '封存', '遗失', '借取', '归还', '入册', '除册', '受损', '痊愈'];
 // layer：1=第一关系 2=第二 3=第三；缺省/非法值按 1，前端只夹取显示，不做判层语义。
 const castLayerClamp = (v) => Math.min(3, Math.max(1, Number(v) || 1));
 
@@ -864,6 +881,7 @@ function applySub(key, val) {
   if (ca) ca.classList.toggle('hidden', !(key === 'nv' && val === 'cast'));
   if (key === 'nv' && val === 'cast') loadNovelCastTab();
   if (key === 'nv' && val === 'fac') { if (castFile) renderFactionEditors(); else loadNovelCastTab(); }
+  if (key === 'nv' && val === 'items') { if (castFile) renderItemsEditors(); else loadNovelCastTab(); }
   if (key === 'nv' && val === 'timeline') { if (!nvTimeline) loadNovelDetail(); else renderTimelineTab(); }
   if (key === 'st' && val === 'tech') loadTechCards();
   setTimeout(ensureTableResize, 30);
@@ -875,7 +893,7 @@ async function showSub(key, val) {
     const bar = document.querySelector('.subtabs[data-subs="nv"]');
     const on = bar && bar.querySelector('.subtab.on');
     const cur = on ? on.dataset.sub : '';
-    if (['cast', 'fac'].includes(cur) && !['cast', 'fac'].includes(val) && (castDirty || castFacDirty || castFacNoteDirty)) {
+    if (['cast', 'fac', 'items'].includes(cur) && !['cast', 'fac', 'items'].includes(val) && (castDirty || castFacDirty || castFacNoteDirty)) {
       if (!(await confirmBox('有未保存的人物/势力改动', '切走不会丢，但保存前别关软件。确定切走？'))) return;
     }
   }
@@ -2977,7 +2995,8 @@ async function checkNovelJob() {
     toast(`任务${last.ok ? '完成' : '失败'}：${(last.msg || '').slice(0, 120)}`, !!last.ok);
     await loadNovel();
     await checkImportGate(curBook, false); // QCK-293：本轮停没停闸以断点文件为准（重启不丢）
-    if (current === 'novel' && !castDirty && document.querySelector('[data-pane="nv"][data-val="cast"]:not(.hidden)')) {
+    // CHG-012 T-005：导入/写章任务落定后，人物/势力/物品任一子标签可见时都重取（物品账是任务产物之一）
+    if (current === 'novel' && !castDirty && document.querySelector('[data-pane="nv"][data-val="cast"]:not(.hidden),[data-pane="nv"][data-val="fac"]:not(.hidden),[data-pane="nv"][data-val="items"]:not(.hidden)')) {
       await loadNovelCastTab();
     }
     if (nvPendingPlanAlign) {
@@ -3498,7 +3517,16 @@ async function loadNovelCastTab() {
     castSelE = new Set();
     castPeople = [];
     castEdges = [];
+    castItems = [];
+    castItemsRaw = [];
+    castItemsCurrent = [];
+    castItemsExists = false;
+    castItemsWarnings = [];
+    itemsDirty = false;
+    itemsBagFilter = '';
+    castSelI = new Set();
     renderCastEditors();
+    renderItemsEditors();
     $('cast-state').textContent = cg || `《${bk}》工坊还没有自己的人物表：点『给这本书建人物表…』（原书 txt 不在会明确报错，不拿文笔库旧表顶替）`;
     $('cast-detail').textContent = '';
     syncCastScanBtn();
@@ -4307,10 +4335,13 @@ async function loadCastFile(f) {
   castSelF = new Set();
   castSelFE = new Set();
   castFacClock = { day: Number(r.fac_day) || 0, no: Number(r.fac_no) || 0 };
+  // CHG-012 T-004：cast_view 物品扩展块入内存
+  applyItemsBlock(r, true);
   castExpandedPairs = new Set();
   castRelPerson = (castPeople[0] && (castPeople[0].name || '').trim()) || '';
   castRelRole = 'a';
   renderCastEditors();
+  renderItemsEditors();
   $('cast-state').textContent =
     `《${castObj.title || ''}》 ${castObj.people ? (castObj.people || []).length : ''} 人 / ${(castObj.edges || []).length} 条关系` +
     ` · 扫到 ${(castObj.scan && castObj.scan.offset) || 0} 字 · 原书：${castObj.book || '—'}`;
@@ -4341,7 +4372,7 @@ function renderCastEditors() {
         const hasEv = Array.isArray(p.affil) && p.affil.length > 0;
         const facExist = castFactions.length > 0;
         return `<tr data-pi="${i}" class="${castSelP.has(i) ? 'sel' : ''}">
-      <td><input data-pf="name" data-i="${i}" value="${esc(p.name)}"></td>
+      <td><input data-pf="name" data-i="${i}" value="${esc(p.name)}"><button type="button" class="cast-rel-btn cast-itembag-btn" data-itembag="${i}" title="跳到「物品」页并按持有者＝${esc((p.name || '').trim() || 'TA')} 过滤">包</button></td>
       <td><input data-pf="sex" data-i="${i}" value="${esc(p.sex || '')}" placeholder="男/女"></td>
       <td><input data-pf="age" data-i="${i}" value="${esc(p.age)}" title="${esc(ageHint(p))}"></td>
       <td class="cast-affil" data-affil-row="${i}" title="双击跳到「势力」页并定位归属；点「明」看归属事件明细；这一列由程序按当前故事日推导，不能直接改">${esc(affilTxt) || '<span class=\"muted\">—</span>'}${(affilTxt || hasEv || facExist) ? `<button type="button" class="cast-rel-btn cast-affil-btn" data-affil-btn="${i}" title="查看/补记归属事件">明</button>` : ''}</td>
@@ -4369,6 +4400,17 @@ function renderCastEditors() {
     btn.addEventListener('click', (ev) => {
       ev.stopPropagation();
       openAffilModal(Number(btn.dataset.affilBtn));
+    })
+  );
+  // CHG-012 T-004：名字格「包」按钮＝跳物品子标签并按持有者过滤
+  ptb.querySelectorAll('[data-itembag]').forEach((btn) =>
+    btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const p = castPeople[Number(btn.dataset.itembag)];
+      const nm = ((p && p.name) || '').trim();
+      if (!nm) return toast('这个人物还没有名字：先填名字再背包过滤', false);
+      itemsBagFilter = nm;
+      showSub('nv', 'items');
     })
   );
   ptb.querySelectorAll('[data-affil-row]').forEach((td) =>
@@ -4746,6 +4788,238 @@ function renderFactionEditors() {
   syncCastSaveBtns();
 }
 
+// CHG-012 T-004：cast_view 物品扩展块入内存（行对象留 orig 兜底未被前端承载的键）。
+// reset=true（整表重载）清空脏旗与背包过滤；保存后回填（reset=false）只刷新盘上口径，保留过滤。
+function applyItemsBlock(r, reset) {
+  castItemsRaw = r.items || [];
+  castItems = castItemsRaw.map((it) => ({
+    orig: it,
+    name: it.name || '',
+    cat: it.cat || '',
+    grade: it.grade || '',
+    qty: Number(it.qty0) || 0,
+    state: it.state0 || '',
+    where: it.where0 || '',
+    holders: (it.holders || []).join('、'),
+    ownerType: (it.owner && it.owner.type) || '',
+    ownerName: (it.owner && it.owner.name) || '',
+    desc: it.desc || '',
+    pos: it.pos || '普通',
+    rank: Number(it.rank) || 0,
+    note: it.note || '',
+    events: Array.isArray(it.events) ? it.events.map((e) => e) : [],
+  }));
+  castItemsCurrent = r.items_current || [];
+  castItemsExists = !!r.items_exists;
+  castItemsNote = r.items_note || '';
+  castItemsWarnings = r.items_warnings || [];
+  if (reset) {
+    castItemsNoteDirty = false;
+    itemsDirty = false;
+    itemsBagFilter = '';
+    castSelI = new Set();
+  } else {
+    castItemsNoteDirty = false;
+    itemsDirty = false;
+  }
+}
+
+// 背包过滤命中判定：盘上持有者∪编辑串持有者含过滤名（编辑未保存也能过滤到）。
+function itemMatchesBag(it, i) {
+  if (!itemsBagFilter) return true;
+  const raw = castItemsCurrent[i] && Array.isArray(castItemsCurrent[i].holders) ? castItemsCurrent[i].holders : [];
+  const hs = splitList(it.holders);
+  return hs.includes(itemsBagFilter) || raw.includes(itemsBagFilter);
+}
+
+// 词表下拉：词表外现值也保显（保存时由 core 落回并记备注）。
+function itemSel(field, i, val, list, hint) {
+  const opts = list.includes(val) ? list : [val, ...list];
+  return `<select data-if="${field}" data-i="${i}" title="${hint}">${opts
+    .map((x) => `<option value="${esc(x)}"${x === val ? ' selected' : ''}>${esc(x || '（空）')}</option>`)
+    .join('')}</select>`;
+}
+
+function renderItemRow(it, i, withRank) {
+  const sel = withRank ? `<td><input data-if="rank" data-i="${i}" type="number" min="1" value="${it.rank || ''}" title="贯穿器物排名（数字，重复由程序补序）"></td>` : '';
+  return `<tr data-ii="${i}" class="${castSelI.has(i) ? 'sel' : ''}">
+      ${sel}<td><input data-if="name" data-i="${i}" value="${esc(it.name)}" placeholder="物品名"><button type="button" class="cast-rel-btn cast-item-modal-btn" data-itemmodal="${i}" title="查看事件明细／记一笔">明</button></td>
+      <td>${itemSel('cat', i, it.cat, ITEM_CATS_UI, '类目（词表外的词保存时落回「其他」并记备注）')}</td>
+      <td><input data-if="grade" data-i="${i}" value="${esc(it.grade || '')}" placeholder="品级（自由文本）"></td>
+      <td><input data-if="qty" data-i="${i}" type="number" min="0" value="${it.qty}" title="数量基值；当前数量＝基值＋事件折叠（点「明」看）"></td>
+      <td>${itemSel('where', i, it.where, ITEM_WHERES_UI, '所在基值（词表外落回「在外」并记备注）；当前所在由事件折叠') }</td>
+      <td>${itemSel('state', i, it.state, ITEM_STATES_UI, '状态基值；词表外原词照记（状态允许书内自造词）；当前状态由事件折叠') }</td>
+      <td><input data-if="holders" data-i="${i}" value="${esc(it.holders || '')}" placeholder="人物标准名，、隔开"></td>
+      <td class="cast-item-owner"><select data-if="ownerType" data-i="${i}" title="归属人类型：持有者的配偶/主人方为归属人；暂时持有不改归属"><option value=""${!it.ownerType ? ' selected' : ''}>无</option><option value="person"${it.ownerType === 'person' ? ' selected' : ''}>人物</option><option value="faction"${it.ownerType === 'faction' ? ' selected' : ''}>势力</option></select><input data-if="ownerName" data-i="${i}" value="${esc(it.ownerName || '')}" placeholder="归属名（按类型对照表校验）"></td>
+      <td><input data-if="desc" data-i="${i}" value="${esc(it.desc || '')}" placeholder="描述"></td>
+      <td>${itemSel('pos', i, it.pos || '普通', ITEM_POS_UI, '书中定位：贯穿/重要＝整行注入，普通＝短行，可有可无＝不注入（词表外落回「普通」）')}</td>
+      <td><input data-if="note" data-i="${i}" value="${esc(it.note || '')}" placeholder="备注"></td></tr>`;
+}
+
+// 双表渲染：上表＝定位「贯穿」按排名升序（可编辑）；下表＝其余。过滤态下行操作按钮禁用。
+function renderItemsEditors() {
+  const ktb = $('cast-items-key') && $('cast-items-key').querySelector('tbody');
+  const tb = $('cast-items') && $('cast-items').querySelector('tbody');
+  if (!ktb || !tb) return;
+  const idxKey = [];
+  const idxRest = [];
+  castItems.forEach((it, i) => {
+    if (!itemMatchesBag(it, i)) return;
+    (it.pos === '贯穿' ? idxKey : idxRest).push(i);
+  });
+  idxKey.sort((a, b) => (Number(castItems[a].rank) || 1e9) - (Number(castItems[b].rank) || 1e9) || a - b);
+  const emptyKey = `<tr><td colspan="12" class="empty">${itemsBagFilter ? `持有者＝${esc(itemsBagFilter)} 的物品里没有定位「贯穿」的` : '没有定位=贯穿的重点器物：在「定位」列选「贯穿」即升入此表（排名可编辑）'}</td></tr>`;
+  const emptyRest = `<tr><td colspan="11" class="empty">${castItems.length ? (itemsBagFilter ? `持有者＝${esc(itemsBagFilter)} 的物品里没有其余档；点上方过滤条 ✕ 看全表` : '其余物品都升入「重点器物」表了') : (castItemsExists ? '物品账还是空的；点「加一件物品」建第一行' : '还没建物品账：点「加一件物品」加行，保存后即建账（导入带模型时会自动提取）')}</td></tr>`;
+  ktb.innerHTML = idxKey.length ? idxKey.map((i) => renderItemRow(castItems[i], i, true)).join('') : emptyKey;
+  tb.innerHTML = idxRest.length ? idxRest.map((i) => renderItemRow(castItems[i], i, false)).join('') : emptyRest;
+  [ktb, tb].forEach((b) => {
+    b.querySelectorAll('[data-if]').forEach((inp) =>
+      inp.addEventListener('change', () => {
+        const i = Number(inp.dataset.i);
+        const f = inp.dataset.if;
+        castItems[i][f] = f === 'qty' || f === 'rank' ? Number(inp.value) || 0 : inp.value;
+        setItemsDirty();
+        // 定位改动会换表；改名牵动过滤条与背包命中，轻量重刷
+        if (f === 'pos' || f === 'name') renderItemsEditors();
+      })
+    );
+    b.querySelectorAll('[data-itemmodal]').forEach((btn) =>
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        openItemModal(Number(btn.dataset.itemmodal));
+      })
+    );
+    b.querySelectorAll('tr[data-ii]').forEach((tr) =>
+      tr.addEventListener('click', (ev) => {
+        if (['INPUT', 'SELECT', 'BUTTON', 'OPTION'].includes(ev.target.tagName)) return;
+        const i = Number(tr.dataset.ii);
+        if (ev.ctrlKey || ev.metaKey) {
+          if (castSelI.has(i)) castSelI.delete(i);
+          else castSelI.add(i);
+        } else castSelI = new Set([i]);
+        renderItemsEditors();
+      })
+    );
+  });
+  const nKey = castItems.filter((it) => it.pos === '贯穿').length;
+  $('cast-items-note').textContent =
+    `${castItems.length} 件 · 重点 ${nKey} 件` +
+    (castItemsExists ? '' : ' · 还没建物品账（加行保存即建）') +
+    (castSelI.size ? ` · 选中 ${castSelI.size}` : '') +
+    (castItemsWarnings.length ? ` · 提示 ${castItemsWarnings.length} 条` : '');
+  $('cast-items-note').title = castItemsWarnings.join('\n') || '物品账随人物表一起保存；改前程序自动留底';
+  $('cast-items-note2').textContent = itemsBagFilter ? `过滤中：只显示持有者＝${itemsBagFilter} 的行` : `下表 ${castItems.length - nKey} 件`;
+  // 过滤条
+  const fbar = $('items-filter');
+  if (fbar) {
+    fbar.classList.toggle('hidden', !itemsBagFilter);
+    if (itemsBagFilter) $('items-filter-name').textContent = itemsBagFilter;
+  }
+  // CHG-013 同款口径：过滤态下行增删禁用（悬停提示先清除过滤）
+  document.querySelectorAll('[data-castrow="iadd"],[data-castrow="idel"]').forEach((b) => {
+    b.disabled = !!itemsBagFilter;
+    b.title = itemsBagFilter ? '先清除持有者过滤再操作行' : '';
+  });
+  const noteInp = $('cast-items-desc');
+  if (noteInp && document.activeElement !== noteInp) noteInp.value = castItemsNote;
+  if (noteInp && !noteInp.dataset.wired) {
+    noteInp.dataset.wired = '1';
+    noteInp.addEventListener('change', () => {
+      castItemsNote = noteInp.value;
+      castItemsNoteDirty = true;
+      setItemsDirty();
+    });
+  }
+  syncCastSaveBtns();
+}
+
+// 物品账明弹框：当前值（盘上折叠口径）＋事件列表＋记一笔（事件写进前端内存，随整表保存交 core 校验折叠）。
+async function openItemModal(i) {
+  const it = castItems[i];
+  if (!it) return;
+  const nm = (it.name || '').trim();
+  if (!nm) return toast('这件物品还没有名字：先填名字再记事件', false);
+  const cur = it.orig && castItemsRaw[i] === it.orig && castItemsCurrent[i] ? castItemsCurrent[i] : null;
+  const curLine = cur
+    ? `<p class="hint" title="盘上已保存口径的折叠当前值；未保存改动保存后刷新">当前（按故事日折叠）：数量 ${Number(cur.qty) || 0} · 状态 ${esc(cur.state || '—')} · 所在 ${esc(cur.where || '—')} · 持有者 ${esc((cur.holders || []).join('、') || '—')}</p>`
+    : '<p class="hint">当前值：新行未落账，保存后由程序按事件折叠</p>';
+  const evs = it.events || [];
+  const listHtml = evs.length
+    ? `<div class="table-wrap"><table><thead><tr><th>故事日</th><th>章</th><th>动作</th><th>Δ数量</th><th>状态至</th><th>所在至</th><th>人物变化</th><th>依据</th></tr></thead><tbody>` +
+      evs
+        .map(
+          (e) => `<tr><td class="mono">${Number(e.day) || ''}</td><td class="mono">${Number(e.no) || ''}</td><td>${esc(e.act || '')}</td><td class="mono">${Number(e.dq) || ''}</td><td>${esc(e.state_to || '')}</td><td>${esc(e.where_to || '')}</td><td>${esc((e.people_delta || []).map((d) => `${d.op === '-' ? '−' : '+'}${d.name || ''}`).join('、'))}</td><td>${esc(e.cue || '')}</td></tr>`
+        )
+        .join('') +
+      '</tbody></table></div>'
+    : '<p class="muted">还没有事件。数量/状态/所在/持有者的变化一律记事件，由程序按（故事日,章）折叠出当前值；不覆盖历史。</p>';
+  const names = castPeople.map((p) => (p.name || '').trim()).filter(Boolean);
+  const formHtml = `<div class="affil-form">
+        <label class="mf"><span>动作</span><select id="mf_act">${ITEM_ACTS_UI.map((x) => `<option value="${x}">${x}</option>`).join('')}</select></label>
+        <label class="mf"><span>数量变化（可空）</span><input id="mf_dq" type="number" placeholder="±，可空"></label>
+        <label class="mf"><span>状态至（可空）</span><input id="mf_state" placeholder="词表外原词照记"></label>
+        <label class="mf"><span>所在至（可空）</span><input id="mf_where" placeholder="背包/装备/存放/在外"></label>
+        <label class="mf"><span>人物变化</span><select id="mf_op"><option value="">不改</option><option value="+">+持有者</option><option value="-">−持有者</option></select></label>
+        <label class="mf"><span>人物名（配上面下拉）</span><input id="mf_pname" list="item-modal-people" placeholder="人物标准名"><datalist id="item-modal-people">${names.map((x) => `<option value="${esc(x)}"></option>`).join('')}</datalist></label>
+        <label class="mf"><span>章号（可空）</span><input id="mf_no" type="number" min="1" placeholder="第几章"></label>
+        <label class="mf"><span>故事日（可空）</span><input id="mf_day" type="number" min="0" placeholder="第几天"></label>
+        <label class="mf"><span>依据（可空）</span><input id="mf_cue" placeholder="原文依据（缺依据会记警告）"></label>
+      </div>`;
+  const res = await modal(
+    `物品事件 · ${nm}`,
+    curLine + listHtml + formHtml,
+    [
+      { label: '关闭', value: null, cls: 'btn-ghost' },
+      { label: '记一笔', cls: 'btn-primary', collectKind: 'mf' },
+    ],
+    { width: 760, height: 560 }
+  );
+  if (!res || !res.act) return;
+  const op = String(res.op || '');
+  const pn = String(res.pname || '').trim();
+  if (op && !pn) return toast('选了人物变化但没填人物名', false);
+  const ev = {
+    day: Number(res.day) || 0,
+    no: Number(res.no) || 0,
+    act: String(res.act),
+    dq: Number(res.dq) || 0,
+    state_to: String(res.state || '').trim(),
+    where_to: String(res.where || '').trim(),
+    people_delta: op && pn ? [{ op, name: pn }] : [],
+    cue: String(res.cue || '').trim(),
+  };
+  it.events.push(ev);
+  setItemsDirty();
+  renderItemsEditors();
+  toast('已记一笔物品事件（未保存，点「保存」后生效）', true);
+}
+
+// 物品面板 -> cast_save 的 items 载荷（整对象 {items,note?}；note 只在改过或有内容时带，避免误清）。
+function buildItemsOut() {
+  const items = castItems
+    .filter((it) => (it.name || '').trim())
+    .map((it) => {
+      const o = Object.assign({}, it.orig || {});
+      o.name = it.name.trim();
+      o.cat = (it.cat || '').trim();
+      o.grade = (it.grade || '').trim();
+      o.qty0 = Number(it.qty) || 0;
+      o.state0 = (it.state || '').trim();
+      o.where0 = (it.where || '').trim();
+      o.holders = splitList(it.holders);
+      o.owner = it.ownerType && (it.ownerName || '').trim() ? { type: it.ownerType, name: it.ownerName.trim() } : null;
+      o.desc = (it.desc || '').trim();
+      o.pos = (it.pos || '').trim();
+      o.rank = Number(it.rank) || 0;
+      o.note = (it.note || '').trim();
+      o.events = (it.events || []).map((e) => e);
+      return o;
+    });
+  const out = { items };
+  if (castItemsNoteDirty || (castItemsNote || '').trim()) out.note = castItemsNote;
+  return out;
+}
+
 // 归属事件明细弹框：只读事件列表＋手动记一笔（事件写进前端内存，随整表保存交 core 校验）。
 async function openAffilModal(i) {
   const p = castPeople[i];
@@ -4899,10 +5173,10 @@ function buildFacOut() {
 function syncCastSaveBtns() {
   document.querySelectorAll('[data-castsave]').forEach((b) => {
     const k = b.dataset.castsave;
-    const on = k === 'people' ? castPeopleDirty : k === 'edges' ? castEdgesDirty : (castFacDirty || castFacNoteDirty);
+    const on = k === 'people' ? castPeopleDirty : k === 'edges' ? castEdgesDirty : k === 'items' ? itemsDirty || castItemsNoteDirty : (castFacDirty || castFacNoteDirty);
     b.className = on ? 'btn-primary small' : 'btn-ghost small';
     b.disabled = !on;
-    b.title = '三表同存、改前自动留底（人物＋关系＋势力一次落盘）';
+    b.title = '四表同存、改前自动留底（人物＋关系＋势力＋物品一次落盘）';
   });
 }
 function syncCastScanBtn() {
@@ -4917,6 +5191,7 @@ function syncCastScanBtn() {
 function setPeopleDirty() { castPeopleDirty = true; castDirty = true; syncCastSaveBtns(); }
 function setEdgesDirty() { castEdgesDirty = true; castDirty = true; syncCastSaveBtns(); }
 function setFacDirty() { castFacDirty = true; castDirty = true; syncCastSaveBtns(); }
+function setItemsDirty() { itemsDirty = true; castDirty = true; syncCastSaveBtns(); }
 
 async function saveCast() {
   if (!castFile || (!castDirty && !castFacDirty)) return true;
@@ -4929,6 +5204,7 @@ async function saveCast() {
   delete cast.__edgeProblems;
   const args = { file: castFile, cast };
   if (castFacDirty) args.fac = buildFacOut();
+  if (itemsDirty || castItemsNoteDirty) args.items = buildItemsOut();
   const r = await call('cast_save', args);
   if (r.ok) {
     castDirty = false;
@@ -4936,7 +5212,15 @@ async function saveCast() {
     castEdgesDirty = false;
     castFacDirty = false;
     castFacNoteDirty = false;
+    itemsDirty = false;
+    castItemsNoteDirty = false;
     castObj = cast;
+    // CHG-012 T-004/T-005：保存后重取折叠当前值与级联结果回填（保留背包过滤）
+    const keepFilter = itemsBagFilter;
+    const vr = await call('cast_view', { file: castFile });
+    if (vr.ok) applyItemsBlock(vr, false);
+    itemsBagFilter = keepFilter;
+    renderItemsEditors();
     syncCastSaveBtns();
     toast(r.msg, true);
   } else toast(r.msg, false);
@@ -5046,6 +5330,15 @@ async function onCastAct(act) {
     castDirty = false;
     castPeopleDirty = false;
     castEdgesDirty = false;
+    castItems = [];
+    castItemsRaw = [];
+    castItemsCurrent = [];
+    castItemsExists = false;
+    castItemsWarnings = [];
+    itemsDirty = false;
+    castItemsNoteDirty = false;
+    itemsBagFilter = '';
+    castSelI = new Set();
     syncCastSaveBtns();
     syncCastScanBtn();
     return loadNovelCastTab();
@@ -5463,6 +5756,66 @@ async function onCastRowAct(act) {
         const dcs = await confirmDeleteBox('删势力表保存点', `把 ${res.ts} 挪进回收站？`);
         if (!dcs) continue;
         const rr = await call('cast_snap', { op: 'delete', file: castFile, fac: true, ts: res.ts, hard: dcs.hard });
+        toast(rr.msg, rr.ok);
+        continue;
+      }
+      return;
+    }
+  } else if (act === 'iadd') {
+    castItems.push({ orig: {}, name: '', cat: '器物', grade: '', qty: 1, state: '完好', where: '背包', holders: '', ownerType: '', ownerName: '', desc: '', pos: '普通', rank: 0, note: '', events: [] });
+    setItemsDirty();
+    renderItemsEditors();
+  } else if (act === 'idel') {
+    if (itemsBagFilter) return toast('先清除持有者过滤再删行', false);
+    if (!castSelI.size) return toast('先在物品表里点选要删的行', false);
+    const gone = castItems.filter((_, i) => castSelI.has(i)).map((it) => (it.name || '').trim()).filter(Boolean);
+    const evN = castItems.filter((_, i) => castSelI.has(i)).reduce((a, it) => a + (it.events || []).length, 0);
+    if (!(await confirmBox('删除物品', `将删除 ${gone.length} 件物品（${gone.slice(0, 6).join('、')}${gone.length > 6 ? ' 等' : ''}）。\n\n事件随行连带删除（${evN} 条）。保存前自动给物品账留底，可在「物品账保存点」里恢复。继续？`))) return;
+    castItems = castItems.filter((_, i) => !castSelI.has(i));
+    castSelI = new Set();
+    setItemsDirty();
+    renderItemsEditors();
+    toast(`已删 ${gone.length} 件物品（事件随行），点「保存」落盘生效`, true);
+  } else if (act === 'isnap') {
+    if (itemsDirty && !(await confirmBox('有未保存的物品改动', '点确定放弃当前未保存的物品改动并列出保存点。'))) return;
+    itemsDirty = false;
+    syncCastSaveBtns();
+    while (true) {
+      const r = await call('cast_snap', { op: 'list', file: castFile, it: true });
+      const rows = r.rows || [];
+      const html =
+        `<div class="btn-row"><button type="button" class="btn-ghost small" data-cinew>给物品账存保存点</button></div>` +
+        (rows.length
+          ? `<div class="table-wrap"><table><thead><tr><th>时间</th><th>标题</th><th>物品/事件</th><th>操作</th></tr></thead><tbody>` +
+            rows
+              .map(
+                (x) => `<tr><td class="mono">${esc(x.ts)}</td><td>${esc(x.title || '')}</td><td class="mono">${x.people}/${x.edges}</td>
+              <td><button type="button" class="ibtn ibtn-sm" data-cisback="${esc(x.ts)}" title="把物品账回导到这一份">${ICONS.snapback}</button> <button type="button" class="ibtn ibtn-sm ibtn-danger" data-cidel="${esc(x.ts)}" title="删保存点">${ICONS.del}</button></td></tr>`
+              )
+              .join('') +
+            '</tbody></table></div>'
+          : '<p class="muted">还没有物品账保存点（物品账文件不在时先加行保存一次）</p>');
+      const res = await modal('物品账保存点', html, [{ label: '关闭', value: { act: 'close' }, cls: 'btn-ghost' }], { width: 780, height: 540, script: 'cast_isnap' });
+      if (!res || res.act === 'close' || !res.act) return;
+      if (res.act === 'new') {
+        const f = await formBox('存物品账保存点', [{ key: 'title', label: '名字（可空）' }]);
+        if (f) {
+          const rr = await call('cast_snap', { op: 'save', file: castFile, it: true, title: f.title || '' });
+          toast(rr.msg, rr.ok);
+        }
+        continue;
+      }
+      if (res.act === 'back') {
+        if (!(await confirmBox('回导物品账', `把物品账回到 ${res.ts}？回导前的当前账会自动留底进回收站。`))) continue;
+        const rr = await call('cast_snap', { op: 'restore', file: castFile, it: true, ts: res.ts });
+        toast(rr.msg, rr.ok);
+        loadCastFile(castFile);
+        return;
+      }
+      if (res.act === 'del') {
+        const dcs = await confirmDeleteBox('删物品账保存点', `把 ${res.ts} 挪进回收站？`);
+        if (!dcs) continue;
+        const rr = await call('cast_snap', { op: 'delete', file: castFile, it: true, ts: res.ts, hard: dcs.hard });
         toast(rr.msg, rr.ok);
         continue;
       }
@@ -5926,6 +6279,11 @@ document.querySelectorAll('[data-st]').forEach((b) => b.addEventListener('click'
 document.querySelectorAll('[data-cast]').forEach((b) => b.addEventListener('click', () => onCastAct(b.dataset.cast)));
 document.querySelectorAll('[data-castrow]').forEach((b) => b.addEventListener('click', () => onCastRowAct(b.dataset.castrow)));
 document.querySelectorAll('[data-castsave]').forEach((b) => b.addEventListener('click', () => saveCast()));
+// CHG-012 T-004：物品过滤条清除按钮
+(() => {
+  const b = document.getElementById('items-filter-clear');
+  if (b) b.addEventListener('click', () => { itemsBagFilter = ''; renderItemsEditors(); });
+})();
 document.querySelectorAll('[data-nvtl]').forEach((b) => b.addEventListener('click', () => onNvTimelineAct(b.dataset.nvtl)));
 document.querySelectorAll('[data-cm]').forEach((b) => b.addEventListener('click', () => onComfyAct(b.dataset.cm)));
 document.querySelectorAll('[data-oc]').forEach((b) => b.addEventListener('click', () => onOpencodeAct(b.dataset.oc)));

@@ -12,3 +12,9 @@ Spec-Hash: a9f987a0825ae880affef9ba6b7f93a7d732032838c05409fd6f5916e1ec7732
 
 - 2026-12-24T19:10:50+00:00 V-003 **passed** VERIFIED_CODE/local
   写章注入物品段定位加权三路（贯穿/重要整行按排名升序、普通短行、可有可无不注入、空账整段省略）＋不覆盖人物/势力既有段；n06 卡再生提示词含物品名引用瘦身口径（现存卡不批量改）；附件：evidence/0003-V-003.txt；Spec：a9f987a0825ae880affef9ba6b7f93a7d732032838c05409fd6f5916e1ec7732
+
+- 2026-12-24T19:25:52+00:00 V-004 **passed** VERIFIED_CODE/local
+  node --check app.js/dialog.js 过；cast 子标签物品面板（双表/过滤条/保存按钮 data-castsave=items）、行内编辑受控词下拉、明弹框记一笔、包按钮跳转过滤、保存走 cast_save 整套原子＋保存后折叠回填（级联 RPC 单测过）；附件：evidence/0004-V-004.txt；Spec：a9f987a0825ae880affef9ba6b7f93a7d732032838c05409fd6f5916e1ec7732
+
+- 2026-12-24T19:25:56+00:00 V-005 **passed** VERIFIED_CODE/local
+  守卫级联每入口单测过：cast_save 删人/删势力/归名物品账级联（RPC 级）、delete_file_in 软删随挪＋hard 清账（含保存点树）、载荷单存不碰人物表、没账空转不建表、硬编码脱敏 grep 守卫扩物品六源文件；cargo test --offline --workspace 561 passed / 0 failed；附件：evidence/0005-V-005.txt；Spec：a9f987a0825ae880affef9ba6b7f93a7d732032838c05409fd6f5916e1ec7732

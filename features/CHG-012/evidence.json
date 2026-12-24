@@ -115,6 +115,98 @@
       "summary": "写章注入物品段定位加权三路（贯穿/重要整行按排名升序、普通短行、可有可无不注入、空账整段省略）＋不覆盖人物/势力既有段；n06 卡再生提示词含物品名引用瘦身口径（现存卡不批量改）",
       "artifact": "evidence/0003-V-003.txt",
       "artifact_hash": "e1b4000c10c55ebda152e5863b648b0664b73d4f21e88e2b2f8f26e9575c34af"
+    },
+    {
+      "at": "2026-12-24T19:25:52+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-009"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "093267f12609a49ba458c6a43dec1a146cd40adc",
+        "tree_hash": "dc96fc12034d7410480f34ce1c4253e599b730cec0247955f2c6cafba785f366",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/cast/items.rs": "92848ae873fccaca7253d9b02673dc2f209d2ee53eee45a86ed044eb6317edd2",
+          "crates/saobing-core/src/cast/snapshots.rs": "0cb77b01423559493e2725719b8010727d549d9b85ddfbccc2e21773e2ade644",
+          "crates/saobing-core/src/cast.rs": "e7084148c70441476869849f4ca32a0afaf9c612de4962672ed6894ee957dca2",
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "61540b6566231a5b2598433a24dd337c605dc3218916a569d683cdaba69d17f5",
+          "crates/saobing-core/src/cast/reconcile.rs": "1e109c2c46fe9dd09c13b0ebe555079fd95d19a3a4732d1e83994df2a15986a0",
+          "crates/saobing-core/src/cast/update.rs": "64b9ffe344ece686b5f90bd7e0c047e8b4fde5b9cee32a847b6ad07995826e23",
+          "crates/saobing-core/src/novel/n06/plan_state.rs": "b96ce3a9c6b91d748a16014ded14efc17e769ea94e7063dd664979512ebd63dc",
+          "crates/saobing-core/src/novel/rt.rs": "9945823a374b2402e82ccfa435b6fa4f5ebc4c4a9afe3fe8da8c9448305079a4",
+          "crates/saobing-core/src/cast/prompt_graph.rs": "2c8a081cb2a4da4f8f16177188242e7fd99a4a56ca3345b5e1a1dcf5ea2c6724",
+          "crates/saobing-core/src/novel/n06/novel_memory_prompt.rs": "93b7841430dc48233601f788bcad71ca4d5d467d8d568cc04c8ed0c21ebac079",
+          "crates/saobing-app/app/index.html": "1c73154556688d0d5647ce9680120c33a21ae4e101107a3951a3def7057f1d08",
+          "crates/saobing-app/app/app.js": "4d4e46ca6bde8398b75a2837165a3dc4773132030e5f64155857af3458a8a711",
+          "crates/saobing-app/app/style.css": "f739c5a172934aab9a09498e8c00ea7762d8a6510bf75d4d155a8df6992258f7",
+          "crates/saobing-app/app/dialog.js": "271d988004e94dc31656eb063722a0185ce8145e31e23f88cb232da49967b888",
+          "crates/saobing-app/src/cast_ui.rs": "ed8bc432daf441bdcefad3875b6e89a33536cb2598072d75a235df8df925d42f",
+          "crates/saobing-app/src/lib.rs": "f4301193a2399491cd5c36c74b0149369f47032b6016c4660545877c8b0d1095",
+          "crates/saobing-core/src/cast/items_guard.rs": "fe0f02ea65039579b72e8453c62baaf765ceaef1bf341cfd93d9ae3f456a380f",
+          "crates/saobing-core/src/cast/store.rs": "6ec60313810d7a513a262f33ee8da5878e605d5ce934cd7f702b6756aeefa08c",
+          "crates/saobing-core/src/cast/workshop.rs": "6eda6460e41a6382445f3f5d0669ea82c60798d4a2c16400c954b5853c3acceb"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-012",
+        "version": "v0.1",
+        "spec_hash": "a9f987a0825ae880affef9ba6b7f93a7d732032838c05409fd6f5916e1ec7732"
+      },
+      "plan_hash": "7b39ab301bdb564c69cde2cf12520c198a7ea8e7d1e95feabe9426a5223c6bc5",
+      "result": "passed",
+      "summary": "node --check app.js/dialog.js 过；cast 子标签物品面板（双表/过滤条/保存按钮 data-castsave=items）、行内编辑受控词下拉、明弹框记一笔、包按钮跳转过滤、保存走 cast_save 整套原子＋保存后折叠回填（级联 RPC 单测过）",
+      "artifact": "evidence/0004-V-004.txt",
+      "artifact_hash": "1fbc08be363acac77c624f1414c27b7786ed2ae1693a7dc130c2f0f991e67373"
+    },
+    {
+      "at": "2026-12-24T19:25:56+00:00",
+      "verification": "V-005",
+      "requirements": [
+        "REQ-010"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "093267f12609a49ba458c6a43dec1a146cd40adc",
+        "tree_hash": "dc96fc12034d7410480f34ce1c4253e599b730cec0247955f2c6cafba785f366",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/cast/items.rs": "92848ae873fccaca7253d9b02673dc2f209d2ee53eee45a86ed044eb6317edd2",
+          "crates/saobing-core/src/cast/snapshots.rs": "0cb77b01423559493e2725719b8010727d549d9b85ddfbccc2e21773e2ade644",
+          "crates/saobing-core/src/cast.rs": "e7084148c70441476869849f4ca32a0afaf9c612de4962672ed6894ee957dca2",
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "61540b6566231a5b2598433a24dd337c605dc3218916a569d683cdaba69d17f5",
+          "crates/saobing-core/src/cast/reconcile.rs": "1e109c2c46fe9dd09c13b0ebe555079fd95d19a3a4732d1e83994df2a15986a0",
+          "crates/saobing-core/src/cast/update.rs": "64b9ffe344ece686b5f90bd7e0c047e8b4fde5b9cee32a847b6ad07995826e23",
+          "crates/saobing-core/src/novel/n06/plan_state.rs": "b96ce3a9c6b91d748a16014ded14efc17e769ea94e7063dd664979512ebd63dc",
+          "crates/saobing-core/src/novel/rt.rs": "9945823a374b2402e82ccfa435b6fa4f5ebc4c4a9afe3fe8da8c9448305079a4",
+          "crates/saobing-core/src/cast/prompt_graph.rs": "2c8a081cb2a4da4f8f16177188242e7fd99a4a56ca3345b5e1a1dcf5ea2c6724",
+          "crates/saobing-core/src/novel/n06/novel_memory_prompt.rs": "93b7841430dc48233601f788bcad71ca4d5d467d8d568cc04c8ed0c21ebac079",
+          "crates/saobing-app/app/index.html": "1c73154556688d0d5647ce9680120c33a21ae4e101107a3951a3def7057f1d08",
+          "crates/saobing-app/app/app.js": "4d4e46ca6bde8398b75a2837165a3dc4773132030e5f64155857af3458a8a711",
+          "crates/saobing-app/app/style.css": "f739c5a172934aab9a09498e8c00ea7762d8a6510bf75d4d155a8df6992258f7",
+          "crates/saobing-app/app/dialog.js": "271d988004e94dc31656eb063722a0185ce8145e31e23f88cb232da49967b888",
+          "crates/saobing-app/src/cast_ui.rs": "ed8bc432daf441bdcefad3875b6e89a33536cb2598072d75a235df8df925d42f",
+          "crates/saobing-app/src/lib.rs": "f4301193a2399491cd5c36c74b0149369f47032b6016c4660545877c8b0d1095",
+          "crates/saobing-core/src/cast/items_guard.rs": "fe0f02ea65039579b72e8453c62baaf765ceaef1bf341cfd93d9ae3f456a380f",
+          "crates/saobing-core/src/cast/store.rs": "6ec60313810d7a513a262f33ee8da5878e605d5ce934cd7f702b6756aeefa08c",
+          "crates/saobing-core/src/cast/workshop.rs": "6eda6460e41a6382445f3f5d0669ea82c60798d4a2c16400c954b5853c3acceb"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-012",
+        "version": "v0.1",
+        "spec_hash": "a9f987a0825ae880affef9ba6b7f93a7d732032838c05409fd6f5916e1ec7732"
+      },
+      "plan_hash": "7b39ab301bdb564c69cde2cf12520c198a7ea8e7d1e95feabe9426a5223c6bc5",
+      "result": "passed",
+      "summary": "守卫级联每入口单测过：cast_save 删人/删势力/归名物品账级联（RPC 级）、delete_file_in 软删随挪＋hard 清账（含保存点树）、载荷单存不碰人物表、没账空转不建表、硬编码脱敏 grep 守卫扩物品六源文件；cargo test --offline --workspace 561 passed / 0 failed",
+      "artifact": "evidence/0005-V-005.txt",
+      "artifact_hash": "2344b0dca5e039eb570d82dbec062a08ca895cee27bb9d73418f26f4d35f24f9"
     }
   ]
 }

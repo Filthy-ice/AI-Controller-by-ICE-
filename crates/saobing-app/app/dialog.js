@@ -627,6 +627,11 @@ function runBuiltin(key, ctx) {
     if (nb) nb.addEventListener('click', () => ctx.answer({ act: 'new' }));
     body.querySelectorAll('[data-cfsback]').forEach((b) => b.addEventListener('click', () => ctx.answer({ act: 'back', ts: b.dataset.cfsback })));
     body.querySelectorAll('[data-cfsdel]').forEach((b) => b.addEventListener('click', () => ctx.answer({ act: 'del', ts: b.dataset.cfsdel })));
+  } else if (key === 'cast_isnap') {
+    const nb = body.querySelector('[data-cinew]');
+    if (nb) nb.addEventListener('click', () => ctx.answer({ act: 'new' }));
+    body.querySelectorAll('[data-cisback]').forEach((b) => b.addEventListener('click', () => ctx.answer({ act: 'back', ts: b.dataset.cisback })));
+    body.querySelectorAll('[data-cidel]').forEach((b) => b.addEventListener('click', () => ctx.answer({ act: 'del', ts: b.dataset.cidel })));
   } else if (key === 'novel_archives') {
     body.querySelectorAll('[data-arcrestore]').forEach((b) => b.addEventListener('click', () => ctx.answer({ act: 'restore', id: b.dataset.arcrestore, name: b.dataset.arcname || '' })));
   } else if (key === 'remote_model') {
