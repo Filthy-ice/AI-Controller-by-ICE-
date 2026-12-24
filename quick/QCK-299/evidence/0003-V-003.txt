@@ -1,0 +1,3 @@
+目检验证（手工登记，record 因 V-003 未列入已封存 traceability 而被拒）
+用户 2026-12-25 会话截图确认新列序与归属列宽已装载、目检通过。
+截图文件：/home/zhanghaobing/.qoder-cn/tmp/-home-zhanghaobing-------rs/images/8fc38edf-b03e-42d6-aa40-3b54832e89fd/a410bdd3-35cc-4760-9e5b-4639e3a7a31a--0c0677cb-9c74-44d5-8f12-9f90ea6f440e.png（PNG 1122x602）

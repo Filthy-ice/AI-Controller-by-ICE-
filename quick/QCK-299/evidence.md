@@ -9,3 +9,9 @@ Spec-Hash: 62ade61e48b88352892862afbcd7ceea3e80a54ee8cb2119eea5f411e74b18cd
 
 - 2026-12-24T16:53:22+00:00 V-002 **passed** VERIFIED_CODE/local
   argv=["cargo", "test", "--offline", "--workspace"] exit=0；附件：evidence/0002-V-002.txt；Spec：62ade61e48b88352892862afbcd7ceea3e80a54ee8cb2119eea5f411e74b18cd
+
+- 2026-12-24T17:39:52+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline", "--workspace"] exit=0；附件：evidence/0003-V-002.txt；Spec：62ade61e48b88352892862afbcd7ceea3e80a54ee8cb2119eea5f411e74b18cd
+
+- 2026-12-24T17:40:37+00:00 V-003 **passed** BUSINESS_CONFIRMED/business
+  用户截图确认新列序与归属列宽已装载、目检通过（截图 a410bdd3-35cc-4760-9e5b-4639e3a7a31a--0c0677cb-9c74-44d5-8f12-9f90ea6f440e.png）；附件：evidence/0003-V-003.txt；Spec：62ade61e48b88352892862afbcd7ceea3e80a54ee8cb2119eea5f411e74b18cd

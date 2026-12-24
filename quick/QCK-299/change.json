@@ -3,7 +3,7 @@
   "id": "QCK-299",
   "title": "势力面板升级为顶栏独立标签页（与人物表同级）",
   "version": "v0.1",
-  "status": "IMPLEMENTING",
+  "status": "VERIFIED",
   "kind": "quick",
   "repos": [
     "controller"
@@ -86,6 +86,27 @@
       "at": "2026-12-24T16:53:33+00:00",
       "action": "task-done",
       "detail": "T-002"
+    },
+    {
+      "at": "2026-12-24T17:39:52+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T17:40:37+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T17:40:45+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {
