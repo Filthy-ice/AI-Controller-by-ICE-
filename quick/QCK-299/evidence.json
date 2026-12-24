@@ -1,0 +1,61 @@
+{
+  "events": [
+    {
+      "at": "2026-12-24T16:53:17+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "94757d3c8e74d2735268a2ebabee08fd70438625",
+        "tree_hash": "dbccca4b892114bd9e0296d28a16fb7ebce991dcb4cfe9ba91c5e9d30691c1f8",
+        "dirty": true,
+        "files": {}
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "QCK-299",
+        "version": "v0.1",
+        "spec_hash": "62ade61e48b88352892862afbcd7ceea3e80a54ee8cb2119eea5f411e74b18cd"
+      },
+      "plan_hash": "676881242c94ac474a59646cfe620f7288febcbab6b21209cf7305ee6a94358d",
+      "result": "passed",
+      "summary": "静态核验：node --check app.js/dialog.js 通过；index.html 新增 data-sub=fac 页签(:184)与 data-val=fac pane(:352)，势力表移入新 pane(:364)；app.js 有 applySub(:840)/showSub 包装(:864)/jumpFactionTab(:4535)/归属td双击(:4264)",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "810df48dcf46e0f20f0931bc7f38c6873b02a42713be3e0586861b33dc1e27fd"
+    },
+    {
+      "at": "2026-12-24T16:53:22+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "94757d3c8e74d2735268a2ebabee08fd70438625",
+        "tree_hash": "dbccca4b892114bd9e0296d28a16fb7ebce991dcb4cfe9ba91c5e9d30691c1f8",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/index.html": "da04a296c4e3c5ac60fd7ab393a1011d59b620bbb0e1c45384c06751bf817795",
+          "crates/saobing-app/app/app.js": "99b853b7fb661484d8a564c5a0570e8fc258c52cadec9d8ea54601f1dc33b72f"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-299",
+        "version": "v0.1",
+        "spec_hash": "62ade61e48b88352892862afbcd7ceea3e80a54ee8cb2119eea5f411e74b18cd"
+      },
+      "plan_hash": "676881242c94ac474a59646cfe620f7288febcbab6b21209cf7305ee6a94358d",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "c6c55a81af5182b0f4d8cae142cbd6fde7003e3b546fb4cc865fe3aaf33a0259"
+    }
+  ]
+}

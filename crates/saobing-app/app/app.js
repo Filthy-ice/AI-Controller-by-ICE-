@@ -837,7 +837,7 @@ async function refreshSideStats() {
   } catch (e) { /* 忽略本轮，下一轮再试 */ }
 }
 
-function showSub(key, val) {
+function applySub(key, val) {
   const bar = document.querySelector(`.subtabs[data-subs="${key}"]`);
   if (!bar) return;
   bar.querySelectorAll('.subtab').forEach((b) => b.classList.toggle('on', b.dataset.sub === val));
@@ -846,8 +846,22 @@ function showSub(key, val) {
   const ca = document.getElementById('nv-sub-actions');
   if (ca) ca.classList.toggle('hidden', !(key === 'nv' && val === 'cast'));
   if (key === 'nv' && val === 'cast') loadNovelCastTab();
+  if (key === 'nv' && val === 'fac') { if (castFile) renderFactionEditors(); else loadNovelCastTab(); }
   if (key === 'nv' && val === 'timeline') { if (!nvTimeline) loadNovelDetail(); else renderTimelineTab(); }
   setTimeout(ensureTableResize, 30);
+}
+
+// QCK-299：切换子页签的异步包装——离开人物表/势力页且有不保存改动时先确认；cast↔fac 互切不提示（同一保存入口）。
+async function showSub(key, val) {
+  if (key === 'nv') {
+    const bar = document.querySelector('.subtabs[data-subs="nv"]');
+    const on = bar && bar.querySelector('.subtab.on');
+    const cur = on ? on.dataset.sub : '';
+    if (['cast', 'fac'].includes(cur) && !['cast', 'fac'].includes(val) && (castDirty || castFacDirty || castFacNoteDirty)) {
+      if (!(await confirmBox('有未保存的人物/势力改动', '切走不会丢，但保存前别关软件。确定切走？'))) return;
+    }
+  }
+  applySub(key, val);
 }
 
 function initSubtabs() {
@@ -4220,7 +4234,7 @@ function renderCastEditors() {
       <td><input data-pf="age" data-i="${i}" value="${esc(p.age)}" title="${esc(ageHint(p))}"></td>
       <td><input data-pf="kinds" data-i="${i}" value="${esc(p.kinds)}"></td>
       <td><input data-pf="aliases" data-i="${i}" value="${esc(p.aliases)}"></td>
-      <td class="cast-affil" data-affil-row="${i}" title="双击看归属事件明细；这一列由程序按当前故事日推导，不能直接改">${esc(facAffilText((p.name || '').trim())) || '<span class=\"muted\">—</span>'}<button type="button" class="cast-rel-btn cast-affil-btn" data-affil-btn="${i}" title="查看/补记归属事件">明</button></td>
+      <td class="cast-affil" data-affil-row="${i}" title="双击跳到「势力」页并定位归属；点「明」看归属事件明细；这一列由程序按当前故事日推导，不能直接改">${esc(facAffilText((p.name || '').trim())) || '<span class=\"muted\">—</span>'}<button type="button" class="cast-rel-btn cast-affil-btn" data-affil-btn="${i}" title="查看/补记归属事件">明</button></td>
       <td class="rel-pick"><div class="cast-rel-btns">
         <button type="button" class="cast-rel-btn${castRelPerson === (p.name || '').trim() && castRelRole === 'a' ? ' on' : ''}" data-rel-pick="a" data-i="${i}" title="以 ${esc((p.name || '').trim() || 'TA')} 为甲查看关系">为甲</button>
         <button type="button" class="cast-rel-btn${castRelPerson === (p.name || '').trim() && castRelRole === 'b' ? ' on' : ''}" data-rel-pick="b" data-i="${i}" title="以 ${esc((p.name || '').trim() || 'TA')} 为乙查看关系">为乙</button>
@@ -4247,7 +4261,7 @@ function renderCastEditors() {
   ptb.querySelectorAll('[data-affil-row]').forEach((td) =>
     td.addEventListener('dblclick', (ev) => {
       ev.stopPropagation();
-      openAffilModal(Number(td.dataset.affilRow));
+      jumpFactionTab(Number(td.dataset.affilRow));
     })
   );
   ptb.querySelectorAll('[data-rel-pick]').forEach((btn) =>
@@ -4517,6 +4531,21 @@ function foldAffilLocal(evs) {
 
 const splitCues = (s) => String(s || '').split(/[｜|\n]+/).map((x) => x.trim()).filter(Boolean);
 
+// QCK-299：双击人表归属格 → 跳「势力」页签、选中并滚动到该人物第一个归属所在行；无归属不跳不报错。
+function jumpFactionTab(i) {
+  const p = castPeople[i];
+  const name = p ? (p.name || '').trim() : '';
+  const list = name && Array.isArray(castFacDerived[name]) ? castFacDerived[name] : [];
+  if (!list.length) return;
+  showSub('nv', 'fac');
+  const idx = castFactions.findIndex((f) => (f.name || '').trim() === list[0]);
+  if (idx < 0) return;
+  castSelF = new Set([idx]);
+  renderFactionEditors();
+  const row = document.querySelector(`#cast-factions tbody tr[data-fi="${idx}"]`);
+  if (row) row.scrollIntoView({ block: 'center' });
+}
+
 function renderFactionEditors() {
   const ftb = $('cast-factions').querySelector('tbody');
   ftb.innerHTML = castFactions.length
@@ -4596,6 +4625,9 @@ function renderFactionEditors() {
     (castSelF.size ? ` · 选中 ${castSelF.size}` : '') +
     (castFacWarnings.length ? ` · 提示 ${castFacWarnings.length} 条` : '');
   $('cast-fac-note').title = castFacWarnings.join('\\n') || '势力表随人物表一起保存；改前程序自动双留底';
+  // QCK-299：空态提示——还没建势力表文件时在「势力」页顶部提示，建表后隐藏
+  const emptyHint = $('cast-fac-empty-hint');
+  if (emptyHint) emptyHint.classList.toggle('hidden', !!castFacExists);
 }
 
 // 归属事件明细弹框：只读事件列表＋手动记一笔（事件写进前端内存，随整表保存交 core 校验）。

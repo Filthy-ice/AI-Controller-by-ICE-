@@ -3,3 +3,4 @@ target
 crates/saobing-app/gen/schemas/
 
 .sdd/
+.qwen-progress/

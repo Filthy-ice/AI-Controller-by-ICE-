@@ -1,0 +1,37 @@
+{
+  "baseline": {
+    "change": "QCK-299",
+    "version": "v0.1",
+    "spec_hash": "62ade61e48b88352892862afbcd7ceea3e80a54ee8cb2119eea5f411e74b18cd"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "势力面板搬为同级页签：index.html 子页签＋pane 剪切搬家，app.js showSub 挂钩/脏守卫/双击跳转拆分",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "回归收口与证据：node --check、全量 cargo test、sdd 证据入账、提交推送（trailer 带 QCK-299@v0.1 与 Spec-SHA256）",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "quick/QCK-299/evidence/0001-V-001.txt",
+        "quick/QCK-299/evidence/0002-V-002.txt"
+      ]
+    }
+  ]
+}

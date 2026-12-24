@@ -1,0 +1,16 @@
+# QCK-299 V-001 静态核验（2026-12-25，主会话工作区未提交改动）
+$ node --check crates/saobing-app/app/app.js && echo app.js OK
+app.js OK
+$ node --check crates/saobing-app/app/dialog.js && echo dialog.js OK
+dialog.js OK
+$ grep -n "data-sub=\"fac\"" crates/saobing-app/app/index.html
+184:            <button class="subtab" data-sub="fac">势力</button>
+$ grep -n "data-val=\"fac\"" crates/saobing-app/app/index.html
+352:        <div class="tabpane hidden" data-pane="nv" data-val="fac">
+$ grep -n "jumpFactionTab\|applySub\|castFacDirty||" crates/saobing-app/app/app.js | head
+840:function applySub(key, val) {
+864:  applySub(key, val);
+4264:      jumpFactionTab(Number(td.dataset.affilRow));
+4535:function jumpFactionTab(i) {
+$ grep -c 势力面板残留(cast pane 内)
+364:                  <div class="table-wrap tall cast-tbl"><table id="cast-factions" class="edit-tbl"><thead><tr><th>标准名</th><th>别称（、隔开）</th><th>类型</th><th>上级势力</th><th>描述</th><th>依据（｜隔开）</th></tr></thead><tbody></tbody></table></div>
