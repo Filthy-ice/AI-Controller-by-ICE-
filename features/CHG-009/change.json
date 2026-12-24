@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "CHG-009",
+  "title": "文笔库两标签页与全书文笔技法卡自动提取",
+  "version": "v0.1",
+  "status": "INTAKE",
+  "kind": "feature",
+  "repos": [
+    "controller"
+  ],
+  "questions": [
+    {
+      "id": "Q-001",
+      "blocking": true,
+      "resolution": "默认口径（提案，待批准时确认）：第一版按书一套，按卷另票。",
+      "source": "用户 2026-12-24 排单批准（原话：可以排单了）；默认口径为主会话提案，批准时确认"
+    },
+    {
+      "id": "Q-002",
+      "blocking": true,
+      "resolution": "默认口径（提案，待批准时确认）：新书章级提取完成后自动跑一次；已有文库的书在文笔库页加手动「提取技法」按钮，不做全库静默重扫。",
+      "source": "用户 2026-12-24 排单批准（原话：可以排单了）；默认口径为主会话提案，批准时确认"
+    }
+  ],
+  "history": [
+    {
+      "at": "2026-12-24T15:58:44+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    }
+  ],
+  "approval": null,
+  "plan_hash": null
+}

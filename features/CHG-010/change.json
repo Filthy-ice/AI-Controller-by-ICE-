@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "CHG-010",
+  "title": "写作查询单轮增强：模型选类目＋相关度检索＋手法标签联查",
+  "version": "v0.1",
+  "status": "INTAKE",
+  "kind": "feature",
+  "repos": [
+    "controller"
+  ],
+  "questions": [
+    {
+      "id": "Q-001",
+      "blocking": true,
+      "resolution": "默认口径（提案，待批准时确认）：混合（标签硬匹配入围＋向量排序），设计时用真实库数据对比后定，对比结论记入 design.md。",
+      "source": "用户 2026-12-24 排单批准（原话：可以排单了）；默认口径为主会话提案，批准时确认"
+    },
+    {
+      "id": "Q-002",
+      "blocking": false,
+      "resolution": "默认口径（提案，待批准时确认）：规则先行（扩类目/去限定词），效果不足再上模型。",
+      "source": "用户 2026-12-24 排单批准（原话：可以排单了）；默认口径为主会话提案，批准时确认"
+    }
+  ],
+  "history": [
+    {
+      "at": "2026-12-24T15:58:44+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    }
+  ],
+  "approval": null,
+  "plan_hash": null
+}
