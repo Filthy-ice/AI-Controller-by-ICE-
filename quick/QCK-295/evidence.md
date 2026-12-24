@@ -27,3 +27,12 @@ Spec-Hash: 45988023acfd61c026d7cac5e935717c2735253380b13732e542f2a82a5a3171
 
 - 2026-12-24T13:33:16+00:00 V-004 **passed** VERIFIED_CODE/local
   重启窗口真机冒烟：服务新 MainPID 107722 装载 QCK-297/298 构建；__ping__=pong；novel_job_status busy=false；novel_import_gate 不存在书名 ok+paused:false；8089 llama-server pid 11766 重启前后一致；8083 basalt 新起 pid 107854 health ok loaded；GUI qck298-gui pid 108361 窗口 0xe0002b IsViewable；附件：evidence/0008-V-004.txt；Spec：45988023acfd61c026d7cac5e935717c2735253380b13732e542f2a82a5a3171
+
+- 2026-12-24T18:16:52+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline"] exit=0；附件：evidence/0009-V-001.txt；Spec：45988023acfd61c026d7cac5e935717c2735253380b13732e542f2a82a5a3171
+
+- 2026-12-24T18:16:53+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["cargo", "fmt", "--check"] exit=0；附件：evidence/0010-V-002.txt；Spec：45988023acfd61c026d7cac5e935717c2735253380b13732e542f2a82a5a3171
+
+- 2026-12-24T18:16:56+00:00 V-003 **failed** VERIFIED_CODE/local
+  argv=["./sdd", "validate"] exit=2；附件：evidence/0011-V-003.txt；Spec：45988023acfd61c026d7cac5e935717c2735253380b13732e542f2a82a5a3171

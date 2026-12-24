@@ -1,0 +1,11 @@
+node --check app.js: OK
+node --check dialog.js: OK
+index.html:
+184:            <button class="subtab" data-sub="fac">势力</button>
+351:        <div class="tabpane hidden" data-pane="nv" data-val="fac">
+356:                  <div class="panel-head cast-ph"><h2>势力</h2><button class="btn-ghost small" data-castsave="fac" disabled>保存</button><span id="cast-fac-note" class="hint"></span><span class="ph-actions">
+app.js:
+842:function applySub(key, val) {
+857:async function showSub(key, val) {
+4549:function jumpFactionTab(i) {
+4277:      jumpFactionTab(Number(td.dataset.affilRow));

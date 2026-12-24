@@ -3,7 +3,7 @@
   "id": "QCK-295",
   "title": "整本导入暂停点改位＋人物表扫描后补称呼＋续跑重注入＋暂停时取消键原位变播放键",
   "version": "v0.1",
-  "status": "VERIFIED",
+  "status": "IMPLEMENTING",
   "kind": "quick",
   "repos": [
     "controller"
@@ -174,6 +174,45 @@
       "at": "2026-12-24T13:33:26+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-24T18:16:45+00:00",
+      "action": "replan",
+      "detail": "QCK-297/300/301 合法改动本票引用文件 with_cast_in_import.rs/index.html 致 V-001 证据过期，按本票 12-24 重绑先例，不改代码"
+    },
+    {
+      "at": "2026-12-24T18:16:49+00:00",
+      "action": "seal-plan",
+      "detail": "230a53a75fe86534ebc89d76a6c85d165d5e4bbf4b07cc2d08a976ee82d859a2"
+    },
+    {
+      "at": "2026-12-24T18:16:49+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-24T18:16:52+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T18:16:53+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T18:16:56+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "failed"
+      }
     }
   ],
   "approval": {

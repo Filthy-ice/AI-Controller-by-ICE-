@@ -107,6 +107,42 @@
       "at": "2026-12-24T17:40:45+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-24T18:13:12+00:00",
+      "action": "replan",
+      "detail": "QCK-300/301 合法改动本票引用文件 index.html/app.js 致 V-002 证据过期，按 QCK-295/300 先例重绑，不改代码"
+    },
+    {
+      "at": "2026-12-24T18:13:17+00:00",
+      "action": "seal-plan",
+      "detail": "676881242c94ac474a59646cfe620f7288febcbab6b21209cf7305ee6a94358d"
+    },
+    {
+      "at": "2026-12-24T18:13:17+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-24T18:14:41+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T18:15:33+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T18:15:41+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

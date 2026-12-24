@@ -185,6 +185,58 @@
       "at": "2026-12-24T12:55:15+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-24T18:15:44+00:00",
+      "action": "replan",
+      "detail": "QCK-300/301 合法改动本票引用文件 app.js/with_cast_in_import.rs 致 V-001 证据过期，按 QCK-295/300 先例重绑，不改代码"
+    },
+    {
+      "at": "2026-12-24T18:15:49+00:00",
+      "action": "seal-plan",
+      "detail": "05aaea11aaef57b679560017a6c7186202183afa8a04f7146ae5d91f5068c1b4"
+    },
+    {
+      "at": "2026-12-24T18:15:49+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-24T18:15:51+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T18:15:57+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T18:16:02+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T18:16:16+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T18:16:20+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

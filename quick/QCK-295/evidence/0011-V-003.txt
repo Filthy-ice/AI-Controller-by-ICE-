@@ -1,0 +1,2 @@
+
+SDD BLOCKED: V-001 检查后本票引用文件已改变（crates/saobing-core/src/cast.rs, crates/saobing-core/src/cast/update.rs, crates/saobing-core/src/cast/scan_core.rs, crates/saobing-core/src/cast/prompt_graph.rs），证据过期

@@ -33,3 +33,15 @@ Spec-Hash: 7be068aaa64ecc0d94815fa79e5c46f6bcc1294e5996fa36ebd328b39c50b9e5
 
 - 2026-12-24T12:55:10+00:00 V-004 **passed** VERIFIED_CODE/local
   账目回刷重录（非旧证据复用）：当前树 HEAD 26cfc55 上 cargo build --offline Finished dev、cargo test --offline 全绿 core 439/app 9（较本票原录 438/9 多 1 例，来自 QCK-298 新增用例）；本票口径不含运行时冒烟，服务未重启（用户硬约束），运行时生效仍待用户下次开机实测；附件：evidence/0010-V-004.txt；Spec：7be068aaa64ecc0d94815fa79e5c46f6bcc1294e5996fa36ebd328b39c50b9e5
+
+- 2026-12-24T18:15:51+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline"] exit=0；附件：evidence/0011-V-001.txt；Spec：7be068aaa64ecc0d94815fa79e5c46f6bcc1294e5996fa36ebd328b39c50b9e5
+
+- 2026-12-24T18:15:57+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["cargo", "fmt", "--check"] exit=0；附件：evidence/0012-V-002.txt；Spec：7be068aaa64ecc0d94815fa79e5c46f6bcc1294e5996fa36ebd328b39c50b9e5
+
+- 2026-12-24T18:16:02+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["./sdd", "validate", "--offline"] exit=0；附件：evidence/0013-V-003.txt；Spec：7be068aaa64ecc0d94815fa79e5c46f6bcc1294e5996fa36ebd328b39c50b9e5
+
+- 2026-12-24T18:16:16+00:00 V-004 **passed** VERIFIED_CODE/local
+  账目回刷重录（非旧证据复用）：HEAD ebb7451 上 cargo build --offline --workspace Finished、cargo test --offline 全绿 core 486/app 11（较本票原录 439/9 增长，来自后续票新增用例）；本票口径不含运行时冒烟，服务未重启（用户硬约束），运行时生效仍待用户下次开机实测；附件：evidence/0014-V-004.txt；Spec：7be068aaa64ecc0d94815fa79e5c46f6bcc1294e5996fa36ebd328b39c50b9e5
