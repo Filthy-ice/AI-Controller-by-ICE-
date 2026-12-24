@@ -1159,6 +1159,7 @@ pub(super) fn novel_job(p: &Value) -> Value {
                         &mut prog,
                         &stop,
                         a["only_stale"].as_bool().unwrap_or(true),
+                        false, // QCK-298：手动重算分镜入口维持 only_stale 指纹重拆语义
                         None,
                     ),
                     "styleprofile" => {

@@ -185,7 +185,8 @@ pub fn _novel_model_reread(
     if cur_port() != 0 && !stop() {
         let mut adapt =
             |t: &str, f: f64| progress(&format!("拆解场景：{}", t), 0.54f64.min(0.42 + 0.12 * f));
-        let (_sb_ok, m) = novel_storyboard_decompose_book(name, &mut adapt, stop, true, None);
+        // QCK-298：重读尾段补漏遍，只拆从没拆过的章。
+        let (_sb_ok, m) = novel_storyboard_decompose_book(name, &mut adapt, stop, true, true, None);
         sb_msg = m;
     }
     progress("场景表好了，接下来建人物关系表…", 0.54);

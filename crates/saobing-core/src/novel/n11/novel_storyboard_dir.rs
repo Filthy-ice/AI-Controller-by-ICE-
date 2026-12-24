@@ -1246,11 +1246,14 @@ pub fn novel_storyboard_from_text(name: &str, no: i64, text: &str) -> (bool, Str
 }
 
 /// 旧版 `novel_storyboard_decompose_book`：把已写章节拆成场景表。
+/// QCK-298：`skip_existing=true` 为导入内补漏遍——已有分镜（kind=="text"/"task"）的章一律跳过、
+/// 不看指纹，只拆从没拆过的章（两参同 true 时 skip_existing 优先）；false 时 only_stale 指纹语义逐字不变。
 pub fn novel_storyboard_decompose_book(
     name: &str,
     progress: &mut dyn FnMut(&str, f64),
     stop: &dyn Fn() -> bool,
     only_stale: bool,
+    skip_existing: bool,
     chapters: Option<&[i64]>,
 ) -> (bool, String) {
     let chs = novel_chapters(name);
@@ -1271,12 +1274,16 @@ pub fn novel_storyboard_decompose_book(
                 continue;
             }
         }
-        if want.is_none() && only_stale {
+        if want.is_none() && (only_stale || skip_existing) {
             let (_body, fp, kind) = _novel_storyboard_load(name, cn);
-            if kind == "task" {
+            if skip_existing {
+                // QCK-298 补漏遍：拆过的（text/task）一律跳过，不看指纹；skip_existing 优先于 only_stale。
+                if kind == "task" || kind == "text" {
+                    continue;
+                }
+            } else if kind == "task" {
                 continue;
-            }
-            if kind == "text" && fp == _novel_storyboard_text_fp(name, &_read(p)) {
+            } else if kind == "text" && fp == _novel_storyboard_text_fp(name, &_read(p)) {
                 continue;
             }
         }
@@ -1301,10 +1308,17 @@ pub fn novel_storyboard_decompose_book(
         }
         return (
             true,
-            format!(
-                "场景表都是新的：{} 章核对过，缺的没有、旧的没变，一章都不用拆",
-                chs.len()
-            ),
+            if skip_existing {
+                format!(
+                    "没有没拆过的章：{} 章都有场景表，补漏一章都不用拆",
+                    chs.len()
+                )
+            } else {
+                format!(
+                    "场景表都是新的：{} 章核对过，缺的没有、旧的没变，一章都不用拆",
+                    chs.len()
+                )
+            },
         );
     }
     let mut done: Vec<String> = Vec::new();
@@ -1317,7 +1331,16 @@ pub fn novel_storyboard_decompose_book(
             break;
         }
         progress(
-            &format!("拆解场景 {}/{} 章…", i, n),
+            &format!(
+                "{} {}/{} 章…",
+                if skip_existing {
+                    "补拆未拆章"
+                } else {
+                    "拆解场景"
+                },
+                i,
+                n
+            ),
             (i - 1) as f64 / n as f64,
         );
         let (ok, why) = novel_storyboard_from_text(name, *cn, &_read(p));
@@ -1327,7 +1350,15 @@ pub fn novel_storyboard_decompose_book(
             failed.push(why);
         }
     }
-    let mut parts: Vec<String> = vec![format!("场景表拆了 {} 章", done.len())];
+    let mut parts: Vec<String> = vec![format!(
+        "{} {} 章",
+        if skip_existing {
+            "补拆未拆章"
+        } else {
+            "场景表拆了"
+        },
+        done.len()
+    )];
     if !failed.is_empty() {
         let head = failed
             .iter()
@@ -1737,5 +1768,65 @@ mod book_req_tests {
             fp3,
             "正文不同指纹仍要不同"
         );
+    }
+
+    /// QCK-298：导入内补漏遍（skip_existing=true）不重拆已拆章——
+    /// 已有 text 分镜的章即使人物状态改了、指纹过期也一律跳过，只拆从没拆过的章；
+    /// 对照：skip_existing=false（手动态）同盘状态下指纹过期照旧重拆，手动语义不变。
+    #[test]
+    fn 导入补漏遍不重拆已拆章() {
+        let root = std::env::temp_dir().join(format!(
+            "sb-qck298-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        let nr = root.join("小说");
+        let sr = root.join("文笔库");
+        std::fs::create_dir_all(&nr).unwrap();
+        std::fs::create_dir_all(&sr).unwrap();
+        crate::novel::set_env(crate::novel::Env {
+            home: root.clone(),
+            novel_root: nr.clone(),
+            style_root: sr.clone(),
+            logs_dir: nr.join("日志"),
+            port: 0,
+            model: "无服务".to_string(),
+            ctx: 8192,
+        });
+        let name = "补漏书";
+        let d = nr.join(name);
+        let chd = d.join("章节");
+        std::fs::create_dir_all(&chd).unwrap();
+        let body = "人物甲在测试镇口转了一圈，又走回来。".repeat(3);
+        std::fs::write(chd.join("第001章·假题一.md"), &body).unwrap();
+        std::fs::write(chd.join("第002章·假题二.md"), &body).unwrap();
+        _novel_storyboard_save(
+            name,
+            1,
+            "12345678",
+            "1场｜测试地点｜人物甲｜假事件",
+            "text",
+            "",
+        );
+        let sbp = _novel_storyboard_find(name, 1).expect("预置分镜文件应在位");
+        let saved = _read(&sbp);
+        // 改人物状态卡 → 第 1 章现算指纹与盘上不同（QCK-295 语义下手动态会重拆）
+        std::fs::write(d.join("人物状态.md"), "# 人物状态\n\n人物甲：30岁\n").unwrap();
+        let stop = || false;
+        // 补漏遍：第 1 章拆过即跳过（不看指纹），第 2 章没拆过进入待拆（port=0 被尝试即失败）
+        let (ok1, m1) =
+            novel_storyboard_decompose_book(name, &mut |_s, _f| {}, &stop, true, true, None);
+        assert!(!ok1, "port=0 下第 2 章应拆失败：{m1}");
+        assert!(!m1.contains("第 1 章"), "补漏遍不该尝试已拆章：{m1}");
+        assert!(m1.contains("第 2 章"), "补漏遍应只拆没拆过的章：{m1}");
+        assert!(m1.contains("补拆未拆章"), "补漏遍结果必须用补拆口径：{m1}");
+        assert_eq!(_read(&sbp), saved, "已拆章盘上分镜必须一字不动");
+        // 手动态对照：同盘状态 skip_existing=false，第 1 章指纹过期被重尝试
+        let (_ok2, m2) =
+            novel_storyboard_decompose_book(name, &mut |_s, _f| {}, &stop, true, false, None);
+        assert!(m2.contains("第 1 章"), "手动态指纹过期应照旧重拆：{m2}");
+        assert!(m2.contains("场景表拆了"), "手动态结果口径不变：{m2}");
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

@@ -1,0 +1,45 @@
+{
+  "baseline": {
+    "change": "QCK-298",
+    "version": "v0.1",
+    "spec_hash": "fe0e68245d5e5d22a2be54e53541cd052a60b2142c5759bb3da31d708809d9e7"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "core：novel_storyboard_decompose_book 加 skip_existing 参数（已有分镜一律跳过不看指纹，todo 空收口文案按口径区分）",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n11/novel_storyboard_dir.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "core+app：三处导入内调用改 skip_existing=true（补拆未拆章文案），手动 storyboard_book 入口传 skip_existing=false 语义不变",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/novel_ui.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "测试：补漏不重拆已拆章＋手动态对照重拆，既有指纹测试 :1684 保持绿，全量回归/fmt/build/validate",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n11/novel_storyboard_dir.rs"
+      ]
+    }
+  ]
+}

@@ -1191,7 +1191,9 @@ pub fn novel_import(
         if !stop() {
             let mut adapt3 =
                 |t: &str, f: f64| progress(&format!("拆解场景：{}", t), 0.48 + 0.06 * f);
-            let (_sb_ok, m) = novel_storyboard_decompose_book(&name, &mut adapt3, stop, true, None);
+            // QCK-298：导入内补漏遍，只拆从没拆过的章，拆过的不看指纹不重拆。
+            let (_sb_ok, m) =
+                novel_storyboard_decompose_book(&name, &mut adapt3, stop, true, true, None);
             sb_msg = m;
         }
         let mut msg0 = format!(
@@ -1537,7 +1539,8 @@ fn finish_segmented_import(
     let mut out = out;
     if cur_port() != 0 && !stop() {
         let mut adapt = |t: &str, f: f64| progress(&format!("拆解场景：{}", t), 0.93 + 0.03 * f);
-        let (_sb_ok, m) = novel_storyboard_decompose_book(name, &mut adapt, stop, true, None);
+        // QCK-298：导入收口补漏遍，只拆从没拆过的章。
+        let (_sb_ok, m) = novel_storyboard_decompose_book(name, &mut adapt, stop, true, true, None);
         if !m.is_empty() {
             out = format!("{}\n场景表：{}", out, m);
         }
