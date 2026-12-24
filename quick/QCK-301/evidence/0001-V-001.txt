@@ -1,0 +1,18 @@
+QCK-301 V-001 回归验证证据（2026-12-25）
+
+== node --check crates/saobing-app/app/app.js ==
+通过（无输出，退出码0）
+
+== grep 复核：明按钮条件渲染 ==
+4247:      <td class="cast-affil" data-affil-row="${i}" title="双击跳到「势力」页并定位归属；点「明」看归属事件明细；这一列由程序按当前故事日推导，不能直接改">${esc(affilTxt) || '<span class=\"muted\">—</span>'}${(affilTxt || hasEv || facExist) ? `<button type="button" class="cast-rel-btn cast-affil-btn" data-affil-btn="${i}" title="查看/补记归属事件">明</button>` : ''}</td>
+
+== grep 复核：data-min ==
+333:                  <div class="table-wrap tall cast-tbl"><table id="cast-people" class="edit-tbl" data-colver="2"><thead><tr><th>名字</th><th>性别</th><th>年龄（出场）</th><th class="col-affil" data-min="160" data-tip="按当前故事日折叠出的所属势力（只读）：势力名（类型·上级链）。双击本行归属格跳到「势力」页并定位该人物第一个归属；点「明」看归属事件明细、手动记一笔。" title="所属势力（只读）">归属</th><th>身份（、隔开）</th><th>书里的别称（、隔开）</th>
+
+== cargo test --offline --workspace（完整日志 /tmp/qck301-test.log，退出码0）==
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.30s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 486 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

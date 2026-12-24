@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "id": "QCK-301",
+  "title": "归属列空态：无值藏明按钮＋列宽下限160",
+  "version": "v0.1",
+  "status": "IMPLEMENTING",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-24T18:00:39+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-24T18:05:49+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-24T18:05:49+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-24T18:06:11+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "f0b93553e0d1eca16affa053afbca5c230aeeda7b78ce8b44d0ad8a85fd1b9ed",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "用户2026-12-25会话消息「3.确认」＋截图报告「没有值的时候还是窄的/为什么里面有个明字」",
+        "at": "2026-12-24T18:06:11+00:00",
+        "snapshot": "approvals/v0.1-f0b93553e0d1eca16affa053afbca5c230aeeda7b78ce8b44d0ad8a85fd1b9ed.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-24T18:06:21+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-301",
+        "version": "v0.1",
+        "spec_hash": "f0b93553e0d1eca16affa053afbca5c230aeeda7b78ce8b44d0ad8a85fd1b9ed"
+      }
+    },
+    {
+      "at": "2026-12-24T18:06:49+00:00",
+      "action": "seal-plan",
+      "detail": "61078839450dc1c1c30cd37b9da6f7ddb8fbeaa9df7d139348ce27b72f04d76a"
+    },
+    {
+      "at": "2026-12-24T18:06:49+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-24T18:07:17+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T18:07:17+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-24T18:07:17+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    }
+  ],
+  "approval": {
+    "hash": "f0b93553e0d1eca16affa053afbca5c230aeeda7b78ce8b44d0ad8a85fd1b9ed",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "用户2026-12-25会话消息「3.确认」＋截图报告「没有值的时候还是窄的/为什么里面有个明字」",
+    "at": "2026-12-24T18:06:11+00:00",
+    "snapshot": "approvals/v0.1-f0b93553e0d1eca16affa053afbca5c230aeeda7b78ce8b44d0ad8a85fd1b9ed.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "61078839450dc1c1c30cd37b9da6f7ddb8fbeaa9df7d139348ce27b72f04d76a",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

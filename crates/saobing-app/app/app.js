@@ -4236,18 +4236,23 @@ function renderCastEditors() {
   const ptb = $('cast-people').querySelector('tbody');
   ptb.innerHTML = castPeople
     .map(
-      (p, i) => `<tr data-pi="${i}" class="${castSelP.has(i) ? 'sel' : ''}">
+      (p, i) => {
+        const affilTxt = facAffilText((p.name || '').trim());
+        const hasEv = Array.isArray(p.affil) && p.affil.length > 0;
+        const facExist = castFactions.length > 0;
+        return `<tr data-pi="${i}" class="${castSelP.has(i) ? 'sel' : ''}">
       <td><input data-pf="name" data-i="${i}" value="${esc(p.name)}"></td>
       <td><input data-pf="sex" data-i="${i}" value="${esc(p.sex || '')}" placeholder="男/女"></td>
       <td><input data-pf="age" data-i="${i}" value="${esc(p.age)}" title="${esc(ageHint(p))}"></td>
-      <td class="cast-affil" data-affil-row="${i}" title="双击跳到「势力」页并定位归属；点「明」看归属事件明细；这一列由程序按当前故事日推导，不能直接改">${esc(facAffilText((p.name || '').trim())) || '<span class=\"muted\">—</span>'}<button type="button" class="cast-rel-btn cast-affil-btn" data-affil-btn="${i}" title="查看/补记归属事件">明</button></td>
+      <td class="cast-affil" data-affil-row="${i}" title="双击跳到「势力」页并定位归属；点「明」看归属事件明细；这一列由程序按当前故事日推导，不能直接改">${esc(affilTxt) || '<span class=\"muted\">—</span>'}${(affilTxt || hasEv || facExist) ? `<button type="button" class="cast-rel-btn cast-affil-btn" data-affil-btn="${i}" title="查看/补记归属事件">明</button>` : ''}</td>
       <td><input data-pf="kinds" data-i="${i}" value="${esc(p.kinds)}"></td>
       <td><input data-pf="aliases" data-i="${i}" value="${esc(p.aliases)}"></td>
       <td class="rel-pick"><div class="cast-rel-btns">
         <button type="button" class="cast-rel-btn${castRelPerson === (p.name || '').trim() && castRelRole === 'a' ? ' on' : ''}" data-rel-pick="a" data-i="${i}" title="以 ${esc((p.name || '').trim() || 'TA')} 为甲查看关系">为甲</button>
         <button type="button" class="cast-rel-btn${castRelPerson === (p.name || '').trim() && castRelRole === 'b' ? ' on' : ''}" data-rel-pick="b" data-i="${i}" title="以 ${esc((p.name || '').trim() || 'TA')} 为乙查看关系">为乙</button>
       </div></td>
-      <td class="ck"><input type="checkbox" data-pf="generic" data-i="${i}" ${p.generic ? 'checked' : ''}></td></tr>`
+      <td class="ck"><input type="checkbox" data-pf="generic" data-i="${i}" ${p.generic ? 'checked' : ''}></td></tr>`;
+      }
     )
     .join('');
   ptb.querySelectorAll('input').forEach((inp) =>

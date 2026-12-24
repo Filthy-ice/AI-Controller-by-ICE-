@@ -1,0 +1,31 @@
+{
+  "events": [
+    {
+      "at": "2026-12-24T18:07:17+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "a156f778c2e8b2ca357b205552da7a07fcba59a5",
+        "tree_hash": "8f60651f8318291379be537b005dd9d49ac9a8af8bd41c6599b10e1a4aeff63b",
+        "dirty": true,
+        "files": {}
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "QCK-301",
+        "version": "v0.1",
+        "spec_hash": "f0b93553e0d1eca16affa053afbca5c230aeeda7b78ce8b44d0ad8a85fd1b9ed"
+      },
+      "plan_hash": "61078839450dc1c1c30cd37b9da6f7ddb8fbeaa9df7d139348ce27b72f04d76a",
+      "result": "passed",
+      "summary": "node --check app.js 通过；明按钮改为 affilTxt||hasEv||facExist 条件渲染（app.js:4247）；index.html data-min=160（:333）；势力 fadd/fdel/feadd/fedel 四 handler 末尾已有 renderCastEditors()（实测 grep，未重复加）；cargo test --offline --workspace 退出码0，497 passed 0 failed（日志 quick/QCK-301/evidence/0001-V-001.txt）",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "168d2c021f0abd54afbac93ab7dfa35b013e1cd76ed8a3de6f2e165ae1507b9b"
+    }
+  ]
+}

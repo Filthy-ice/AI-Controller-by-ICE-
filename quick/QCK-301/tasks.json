@@ -1,0 +1,47 @@
+{
+  "baseline": {
+    "change": "QCK-301",
+    "version": "v0.1",
+    "spec_hash": "f0b93553e0d1eca16affa053afbca5c230aeeda7b78ce8b44d0ad8a85fd1b9ed"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "归属格「明」按钮条件渲染＋data-min 160＋势力增删后刷新（app.js/index.html）",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/index.html"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "回归验证：node --check＋cargo test --offline --workspace，登记 V-001 证据",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "quick/QCK-301/evidence/0001-V-001.txt"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "提交并推送（trailer：CHANGE-ID QCK-301@版本＋Spec-SHA256）",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "todo",
+      "code_refs": []
+    }
+  ]
+}

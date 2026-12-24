@@ -1,0 +1,30 @@
+{
+  "baseline": {
+    "change": "QCK-301",
+    "version": "v0.1",
+    "spec_hash": "f0b93553e0d1eca16affa053afbca5c230aeeda7b78ce8b44d0ad8a85fd1b9ed"
+  },
+  "design": [
+    {
+      "requirement": "REQ-001",
+      "section": "## 改动"
+    },
+    {
+      "requirement": "REQ-002",
+      "section": "## 改动"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "required": true
+    }
+  ]
+}
