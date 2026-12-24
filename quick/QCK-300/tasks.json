@@ -1,0 +1,48 @@
+{
+  "baseline": {
+    "change": "QCK-300",
+    "version": "v0.1",
+    "spec_hash": "20a88ea38330579c0bf95d288909a5e893710257a1cb81a88c7856e4831dde65"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "保存按钮按表名后置＋按脏亮灭＋建表按钮暗态（index.html/app.js/style.css）",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "回归验证：node --check＋cargo test --offline --workspace，登记 V-001 证据",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "提交并推送（trailer：CHANGE-ID QCK-300@版本＋Spec-SHA256）",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "todo",
+      "code_refs": []
+    }
+  ]
+}

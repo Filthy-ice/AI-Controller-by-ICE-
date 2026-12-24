@@ -1,0 +1,47 @@
+{
+  "baseline": {
+    "change": "QCK-300",
+    "version": "v0.1",
+    "spec_hash": "20a88ea38330579c0bf95d288909a5e893710257a1cb81a88c7856e4831dde65"
+  },
+  "design": [
+    {
+      "requirement": "REQ-001",
+      "section": "## 改动"
+    },
+    {
+      "requirement": "REQ-002",
+      "section": "### app.js"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--workspace"
+      ]
+    },
+    {
+      "id": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "required": false
+    }
+  ]
+}

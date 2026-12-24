@@ -1,0 +1,58 @@
+{
+  "events": [
+    {
+      "at": "2026-12-24T17:58:56+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "16330f9df1338b4ced6dc3a890ac3a0925a57538",
+        "tree_hash": "3fcc0809055632d2d93ab38c899649f87ba1c206bdb9214077da99269ef43a1e",
+        "dirty": true,
+        "files": {}
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-300",
+        "version": "v0.1",
+        "spec_hash": "20a88ea38330579c0bf95d288909a5e893710257a1cb81a88c7856e4831dde65"
+      },
+      "plan_hash": "ba9782d7508259ddad9ff2898dfb85ebf75c03e79104fc112cc656a759735f2a",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "51af0c322510efd08a8579b33891f6b216199de49c167093702317cb0506507c"
+    },
+    {
+      "at": "2026-12-24T17:58:56+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "16330f9df1338b4ced6dc3a890ac3a0925a57538",
+        "tree_hash": "3fcc0809055632d2d93ab38c899649f87ba1c206bdb9214077da99269ef43a1e",
+        "dirty": true,
+        "files": {}
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "QCK-300",
+        "version": "v0.1",
+        "spec_hash": "20a88ea38330579c0bf95d288909a5e893710257a1cb81a88c7856e4831dde65"
+      },
+      "plan_hash": "ba9782d7508259ddad9ff2898dfb85ebf75c03e79104fc112cc656a759735f2a",
+      "result": "passed",
+      "summary": "静态核验：node --check app.js 通过；index.html 删除 :199 全局保存、:329/:337/:356 三 h2 后插入 data-castsave 按钮；app.js castDirty=true 直接置位全清零（仅剩 setter 内并置），castPeopleDirty/castEdgesDirty 在 4159/4795 带/4861 带/4901 带/3474 带同步清零；style.css 补 .btn-ghost:disabled 暗态",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "44657501dfbe90ff62d214d235dc3520e474cbfe7735f4ffa7aa5f300b2b0631"
+    }
+  ]
+}

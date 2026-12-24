@@ -196,7 +196,6 @@
                 <button class="btn-ghost" data-cast="review">复核认不出的…</button>
                 <button class="btn-ghost" data-cast="snap">存保存点…</button>
                 <button class="btn-ghost" data-cast="snapback">回到保存点…</button>
-                <button class="btn-primary" data-cast="save">保存改动</button>
                 <button class="btn-ghost" data-cast="revert">放弃改动</button>
                 <button class="btn-ghost" data-cast="dir">打开 .人物 文件夹</button>
                 <button class="btn-danger" data-cast="kill">删掉这张表…</button>
@@ -327,7 +326,7 @@
             </div>
             <div class="col-stack">
                 <div class="panel inner">
-                  <div class="panel-head cast-ph"><h2>人</h2><span id="cast-people-note" class="hint"></span><span class="ph-actions">
+                  <div class="panel-head cast-ph"><h2>人</h2><button class="btn-ghost small" data-castsave="people" disabled>保存</button><span id="cast-people-note" class="hint"></span><span class="ph-actions">
                     <button class="btn-ghost small" data-castrow="padd">加一个人</button>
                     <button class="btn-danger small" data-castrow="pdel">删选中</button>
                   </span></div>
@@ -335,7 +334,7 @@
                     <th class="rel-pick-col">查看关系</th><th class="col-fixed-text" data-tip="照字面 = 把通用词按字面算 TA 在场\n\n默认不勾：别称里的「这女人／她／少妇」这类通用词会被过滤。\n例：小夏别称有「这女人」，原文“这女人推开门”不算小夏在场。\n\n勾上：允许按字面认人。\n例：勾上后，原文“这女人推开门”就算小夏在场（写章时会注入小夏的状态/关系）。\n\n只有这个角色确实只靠「女人／少妇／人妻」这类泛称才能认出时才勾；正常有名字/外号的别勾，避免全书误算在场。" title="照字面怎么用？悬停看例子">照字面</th></tr></thead><tbody></tbody></table></div>
                 </div>
                 <div class="panel inner">
-                  <div class="panel-head cast-ph"><h2>关系</h2><span id="cast-edges-note" class="hint"></span><span class="ph-actions">
+                  <div class="panel-head cast-ph"><h2>关系</h2><button class="btn-ghost small" data-castsave="edges" disabled>保存</button><span id="cast-edges-note" class="hint"></span><span class="ph-actions">
                     <button class="btn-ghost small" data-castrow="eadd">加一条关系</button>
                     <button class="btn-ghost small" data-castrow="ecopy">复制选中行</button>
                     <button class="btn-ghost small" data-castrow="ecall">补全空称呼…</button>
@@ -354,7 +353,7 @@
             <div id="cast-fac-empty-hint" class="cast-state-row hidden"><span class="hint">还没建势力表（加行保存即建）</span></div>
             <div class="col-stack">
                 <div class="panel inner">
-                  <div class="panel-head cast-ph"><h2>势力</h2><span id="cast-fac-note" class="hint"></span><span class="ph-actions">
+                  <div class="panel-head cast-ph"><h2>势力</h2><button class="btn-ghost small" data-castsave="fac" disabled>保存</button><span id="cast-fac-note" class="hint"></span><span class="ph-actions">
                     <button class="btn-ghost small" data-castrow="fadd">加一个势力</button>
                     <button class="btn-danger small" data-castrow="fdel">删选中势力</button>
                     <button class="btn-ghost small" data-castrow="feadd">加一条势力关系</button>

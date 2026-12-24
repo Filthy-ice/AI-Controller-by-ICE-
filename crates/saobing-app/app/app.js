@@ -531,6 +531,8 @@ let castObj = null;
 let castPeople = []; // [{orig, name, age, kinds, aliases, generic}]
 let castEdges = [];
 let castDirty = false;
+let castPeopleDirty = false;
+let castEdgesDirty = false;
 let castSelP = new Set();
 let castSelE = new Set();
 let castRelPerson = ''; // 关系表当前筛选人物
@@ -3472,6 +3474,8 @@ async function loadNovelCastTab() {
     castFile = '';
     castObj = null;
     castDirty = false;
+    castPeopleDirty = false;
+    castEdgesDirty = false;
     castSelP = new Set();
     castSelE = new Set();
     castPeople = [];
@@ -3479,6 +3483,7 @@ async function loadNovelCastTab() {
     renderCastEditors();
     $('cast-state').textContent = cg || `《${bk}》工坊还没有自己的人物表：点『给这本书建人物表…』（原书 txt 不在会明确报错，不拿文笔库旧表顶替）`;
     $('cast-detail').textContent = '';
+    syncCastScanBtn();
   }
   setTimeout(ensureTableResize, 30);
 }
@@ -4157,6 +4162,8 @@ async function loadCastFile(f) {
   castFile = f;
   castObj = r.cast || {};
   castDirty = false;
+  castPeopleDirty = false;
+  castEdgesDirty = false;
   castSelP = new Set();
   castSelE = new Set();
   castPeople = (castObj.people || []).map((p) => ({
@@ -4209,6 +4216,7 @@ async function loadCastFile(f) {
     ` · 扫到 ${(castObj.scan && castObj.scan.offset) || 0} 字 · 原书：${castObj.book || '—'}`;
   $('cast-detail').textContent = r.graph_note ? r.graph_note : '';
   window._castGraph = { mermaid: r.mermaid, dot: r.dot, mermaid_all: r.mermaid_all || '', dot_all: r.dot_all || '', has_secondary: !!r.has_secondary, note: r.graph_note };
+  syncCastScanBtn();
   setTimeout(ensureTableResize, 0);
 }
 
@@ -4249,7 +4257,7 @@ function renderCastEditors() {
       const oldVal = (castPeople[i][f] || '').trim();
       castPeople[i][f] = f === 'generic' ? inp.checked : inp.value;
       if (f === 'name' && castRelPerson === oldVal) castRelPerson = inp.value.trim();
-      castDirty = true;
+      setPeopleDirty();
     })
   );
   ptb.querySelectorAll('[data-affil-btn]').forEach((btn) =>
@@ -4384,14 +4392,14 @@ function renderCastEditors() {
         ? f
         : f === 'a' ? 'b' : f === 'ar' ? 'br' : f === 'b' ? 'a' : f === 'br' ? 'ar' : f === 'aa' ? 'ba' : f;
       castEdges[i][dst] = inp.value;
-      castDirty = true;
+      setEdgesDirty();
     })
   );
   etb.querySelectorAll('select[data-ef="layer"]').forEach((sel) =>
     sel.addEventListener('change', () => {
       const i = Number(sel.dataset.i);
       castEdges[i].layer = castLayerClamp(sel.value);
-      castDirty = true;
+      setEdgesDirty();
       renderCastEditors(); // 改层后重新分组排序
     })
   );
@@ -4429,7 +4437,7 @@ function renderCastEditors() {
         orig: {},
       });
       castExpandedPairs.add(k);
-      castDirty = true;
+      setEdgesDirty();
       renderCastEditors();
       const inp = etb.querySelector(`tr[data-ei="${castEdges.length - 1}"] input[data-ef="rel"]`);
       if (inp) inp.focus();
@@ -4451,6 +4459,7 @@ function renderCastEditors() {
     (castSelE.size ? ` · 选中 ${castSelE.size}` : '') +
     ' · 人物表点「为甲／为乙」切换';
   renderFactionEditors();
+  syncCastSaveBtns();
 }
 
 // ---------------------------------------------------------------- CHG-008 T-005：势力面板
@@ -4564,7 +4573,7 @@ function renderFactionEditors() {
   ftb.querySelectorAll('input').forEach((inp) =>
     inp.addEventListener('change', () => {
       castFactions[Number(inp.dataset.i)][inp.dataset.ff] = inp.value;
-      castFacDirty = castDirty = true;
+      setFacDirty();
       // 改标准名/别称会牵动归属列展示与上级链，轻量重刷两表
       renderCastEditors();
     })
@@ -4595,7 +4604,7 @@ function renderFactionEditors() {
   etb.querySelectorAll('input').forEach((inp) =>
     inp.addEventListener('change', () => {
       castFedges[Number(inp.dataset.i)][inp.dataset.fef] = inp.value;
-      castFacDirty = castDirty = true;
+      setFacDirty();
     })
   );
   etb.querySelectorAll('tr[data-fei]').forEach((tr) =>
@@ -4615,7 +4624,8 @@ function renderFactionEditors() {
     noteInp.dataset.wired = '1';
     noteInp.addEventListener('change', () => {
       castFacNote = noteInp.value;
-      castFacNoteDirty = castFacDirty = castDirty = true;
+      castFacNoteDirty = true;
+      setFacDirty();
     });
   }
   const facN = castFactions.filter((f) => (f.name || '').trim()).length;
@@ -4628,6 +4638,7 @@ function renderFactionEditors() {
   // QCK-299：空态提示——还没建势力表文件时在「势力」页顶部提示，建表后隐藏
   const emptyHint = $('cast-fac-empty-hint');
   if (emptyHint) emptyHint.classList.toggle('hidden', !!castFacExists);
+  syncCastSaveBtns();
 }
 
 // 归属事件明细弹框：只读事件列表＋手动记一笔（事件写进前端内存，随整表保存交 core 校验）。
@@ -4669,7 +4680,7 @@ async function openAffilModal(i) {
   if (!f) return;
   const noNum = Number(res.no) || 0;
   p.affil.push({ f, act: res.act === '退出' ? '退出' : '加入', no: noNum > 0 ? noNum : 0, day: 0, cue: String(res.cue || '').trim(), src: '手填' });
-  castFacDirty = castDirty = true;
+  setFacDirty();
   castFacDerived[name] = foldAffilLocal(p.affil);
   castFacEvents[name] = p.affil.map((x) => x);
   renderCastEditors();
@@ -4779,6 +4790,29 @@ function buildFacOut() {
   return out;
 }
 
+// QCK-300：三表脏旗拆分与保存按钮亮灭同步
+function syncCastSaveBtns() {
+  document.querySelectorAll('[data-castsave]').forEach((b) => {
+    const k = b.dataset.castsave;
+    const on = k === 'people' ? castPeopleDirty : k === 'edges' ? castEdgesDirty : (castFacDirty || castFacNoteDirty);
+    b.className = on ? 'btn-primary small' : 'btn-ghost small';
+    b.disabled = !on;
+    b.title = '三表同存、改前自动留底（人物＋关系＋势力一次落盘）';
+  });
+}
+function syncCastScanBtn() {
+  const b = document.querySelector('[data-cast="scan"]');
+  if (!b) return;
+  const has = !!(castFile && castObj);
+  b.className = has ? 'btn-ghost' : 'btn-primary';
+  b.disabled = has;
+  if (has) b.title = '已有的人物表：用表内操作或重新提取';
+  else b.removeAttribute('title');
+}
+function setPeopleDirty() { castPeopleDirty = true; castDirty = true; syncCastSaveBtns(); }
+function setEdgesDirty() { castEdgesDirty = true; castDirty = true; syncCastSaveBtns(); }
+function setFacDirty() { castFacDirty = true; castDirty = true; syncCastSaveBtns(); }
+
 async function saveCast() {
   if (!castFile || (!castDirty && !castFacDirty)) return true;
   const cast = buildCastOut();
@@ -4793,9 +4827,12 @@ async function saveCast() {
   const r = await call('cast_save', args);
   if (r.ok) {
     castDirty = false;
+    castPeopleDirty = false;
+    castEdgesDirty = false;
     castFacDirty = false;
     castFacNoteDirty = false;
     castObj = cast;
+    syncCastSaveBtns();
     toast(r.msg, true);
   } else toast(r.msg, false);
   return r.ok;
@@ -4859,6 +4896,9 @@ async function onCastAct(act) {
   if (act === 'snapback') {
     if (castDirty && !(await confirmBox('有未保存改动', '点确定放弃当前未保存的改动并列出保存点。'))) return;
     castDirty = false;
+    castPeopleDirty = false;
+    castEdgesDirty = false;
+    syncCastSaveBtns();
     while (true) {
       const r = await call('cast_snap', { op: 'list', file: castFile });
       const rows = r.rows || [];
@@ -4899,6 +4939,10 @@ async function onCastAct(act) {
     castFile = '';
     castObj = null;
     castDirty = false;
+    castPeopleDirty = false;
+    castEdgesDirty = false;
+    syncCastSaveBtns();
+    syncCastScanBtn();
     return loadNovelCastTab();
   }
 }
@@ -5194,7 +5238,7 @@ async function onCastRowAct(act) {
   if (!castFile || !castObj) return toast('这本书还没建人物表：先点「给这本书建人物表…」', false);
   if (act === 'padd') {
     castPeople.push({ orig: {}, name: '', sex: '', age: '', kinds: '', aliases: '', generic: false });
-    castDirty = true;
+    setPeopleDirty();
     renderCastEditors();
   } else if (act === 'pdel') {
     if (!castSelP.size) return toast('先在人物表里点选要删的行', false);
@@ -5217,27 +5261,28 @@ async function onCastRowAct(act) {
     if (names.has(castRelPerson)) castRelPerson = (castPeople[0] && (castPeople[0].name || '').trim()) || '';
     castSelP = new Set();
     castSelE = new Set();
-    castDirty = true;
+    setPeopleDirty();
+    setEdgesDirty();
     renderCastEditors();
     toast(`已删 ${gone.length} 个人物、连带 ${hit} 条关系，点「保存」落盘`, true);
   } else if (act === 'eadd') {
     castEdges.push({ orig: {}, a: castRelPerson || '', ar: '', b: '', br: '', rel: '', aa: '', ba: '', layer: 1 });
-    castDirty = true;
+    setEdgesDirty();
     renderCastEditors();
   } else if (act === 'ecopy') {
     if (!castSelE.size) return toast('先在关系表里点选要复制的行', false);
     [...castSelE].sort().forEach((i) => castEdges.push(Object.assign({}, castEdges[i], { orig: {} })));
-    castDirty = true;
+    setEdgesDirty();
     renderCastEditors();
   } else if (act === 'edel') {
     if (!castSelE.size) return toast('先在关系表里点选要删的行', false);
     castEdges = castEdges.filter((_, i) => !castSelE.has(i));
     castSelE = new Set();
-    castDirty = true;
+    setEdgesDirty();
     renderCastEditors();
   } else if (act === 'fadd') {
     castFactions.push({ orig: {}, name: '', aliases: '', type: '', parent: '', desc: '', cues: '' });
-    castFacDirty = castDirty = true;
+    setFacDirty();
     renderCastEditors();
   } else if (act === 'fdel') {
     if (!castSelF.size) return toast('先在势力表里点选要删的行', false);
@@ -5260,22 +5305,23 @@ async function onCastRowAct(act) {
     castFactions = castFactions.filter((_, i) => !castSelF.has(i));
     for (const nm of Object.keys(castFacDerived)) castFacDerived[nm] = (castFacDerived[nm] || []).filter((x) => !removed.has(x));
     castSelF = new Set();
-    castFacDirty = castDirty = true;
+    setFacDirty();
     renderCastEditors();
     toast(`已删 ${gone.length} 个势力（连带预告：归属 ${evN} / 关系 ${feN} / 上级 ${parN}），点「保存」落盘生效`, true);
   } else if (act === 'feadd') {
     castFedges.push({ orig: {}, a: '', b: '', rel: '', cues: '' });
-    castFacDirty = castDirty = true;
+    setFacDirty();
     renderCastEditors();
   } else if (act === 'fedel') {
     if (!castSelFE.size) return toast('先在势力关系表里点选要删的行', false);
     castFedges = castFedges.filter((_, i) => !castSelFE.has(i));
     castSelFE = new Set();
-    castFacDirty = castDirty = true;
+    setFacDirty();
     renderCastEditors();
   } else if (act === 'fsnap') {
     if (castFacDirty && !(await confirmBox('有未保存的势力改动', '点确定放弃当前未保存的势力改动并列出保存点。'))) return;
     castFacDirty = false;
+    syncCastSaveBtns();
     while (true) {
       const r = await call('cast_snap', { op: 'list', file: castFile, fac: true });
       const rows = r.rows || [];
@@ -5774,6 +5820,7 @@ document.querySelectorAll('[data-nvplan]').forEach((b) => b.addEventListener('cl
 document.querySelectorAll('[data-st]').forEach((b) => b.addEventListener('click', () => onStyleAct(b.dataset.st)));
 document.querySelectorAll('[data-cast]').forEach((b) => b.addEventListener('click', () => onCastAct(b.dataset.cast)));
 document.querySelectorAll('[data-castrow]').forEach((b) => b.addEventListener('click', () => onCastRowAct(b.dataset.castrow)));
+document.querySelectorAll('[data-castsave]').forEach((b) => b.addEventListener('click', () => saveCast()));
 document.querySelectorAll('[data-nvtl]').forEach((b) => b.addEventListener('click', () => onNvTimelineAct(b.dataset.nvtl)));
 document.querySelectorAll('[data-cm]').forEach((b) => b.addEventListener('click', () => onComfyAct(b.dataset.cm)));
 document.querySelectorAll('[data-oc]').forEach((b) => b.addEventListener('click', () => onOpencodeAct(b.dataset.oc)));

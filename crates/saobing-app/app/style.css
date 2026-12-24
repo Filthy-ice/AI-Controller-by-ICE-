@@ -236,6 +236,8 @@ tbody tr:last-child td { border-bottom: none; }
 }
 .btn-primary:hover { filter: brightness(1.12); box-shadow: 0 0 22px rgba(34, 211, 238, 0.4); }
 .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
+/* QCK-300：面板标题后保存按钮暗态 */
+.btn-ghost:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn-danger {
   padding: 7px 14px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 12.5px;
   color: #fecaca; background: rgba(248, 113, 113, 0.08); border: 1px solid rgba(248, 113, 113, 0.35); transition: all 0.15s ease;
