@@ -3,7 +3,7 @@
   "id": "QCK-295",
   "title": "整本导入暂停点改位＋人物表扫描后补称呼＋续跑重注入＋暂停时取消键原位变播放键",
   "version": "v0.1",
-  "status": "IMPLEMENTING",
+  "status": "VERIFIED",
   "kind": "quick",
   "repos": [
     "controller"
@@ -161,6 +161,19 @@
         "verification": "V-003",
         "result": "passed"
       }
+    },
+    {
+      "at": "2026-12-24T13:33:16+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T13:33:26+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

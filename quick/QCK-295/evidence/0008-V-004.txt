@@ -1,0 +1,13 @@
+== QCK-295 V-004 真机冒烟（重启窗口，装载 QCK-297/298 构建）==
+[2026-12-24 21:32:55] HEAD: a979f8f
+[2026-12-24 21:32:55] service MainPID: 107722
+[2026-12-24 21:32:55] __ping__: {"ok": true, "msg": "pong"}
+[2026-12-24 21:32:55] novel_job_status: {"busy": false, "kind": "", "name": "", "stage": "空闲", "pct": 0.0, "cancel": false, "last": {"ok": null, "msg": "", "kind": ""}}
+[2026-12-24 21:32:55] novel_import_gate(不存在的书名): {"ok": true, "paused": false, "stage": ""}
+[2026-12-24 21:32:55] 8089 listener: LISTEN 0      512        127.0.0.1:8089       0.0.0.0:*    users:(("llama-server",pid=11766,fd=16))
+[2026-12-24 21:32:55] 8083 listener: LISTEN 0      256        127.0.0.1:8083       0.0.0.0:*    users:(("python3",pid=107854,fd=4))
+[2026-12-24 21:32:55] 8083 health: {"status": "ok", "max_context": 200000, "model": "Qwen4-35B-A3B", "images": true, "api_key": false, "loaded": true, "loading": false, "service": "basalt", "percent": null, "swap": null}
+[2026-12-24 21:32:55] GUI unit: active/108361
+[2026-12-24 21:32:55] snapshot.services: [{"model_id": "Qwen4-35B-A3B", "engine": "basalt", "port": 8083, "pid": 107854, "ready": true}, {"model_id": null, "engine": "llama", "port": 8089, "pid": 11766, "ready": true}]
+[2026-12-24 21:32:57] 8089 listener(after): LISTEN 0      512        127.0.0.1:8089       0.0.0.0:*    users:(("llama-server",pid=11766,fd=16))
+[2026-12-24 21:32:57] GUI 0xe0002b: Map State: IsViewable
