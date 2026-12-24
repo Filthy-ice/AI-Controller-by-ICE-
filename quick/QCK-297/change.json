@@ -125,6 +125,66 @@
       "at": "2026-12-23T18:22:28+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-24T12:54:13+00:00",
+      "action": "replan",
+      "detail": "QCK-298 改动本票引用的 with_cast_in_import.rs/novel_model_reread_2.rs/novel_ui.rs，按 QCK-294 逐文件哈希语义本票 VERIFIED 证据过期；仅回刷证据，行为与验收口径不变"
+    },
+    {
+      "at": "2026-12-24T12:54:17+00:00",
+      "action": "seal-plan",
+      "detail": "05aaea11aaef57b679560017a6c7186202183afa8a04f7146ae5d91f5068c1b4"
+    },
+    {
+      "at": "2026-12-24T12:54:17+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-24T12:54:18+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T12:54:34+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T12:54:34+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "failed"
+      }
+    },
+    {
+      "at": "2026-12-24T12:54:58+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T12:55:10+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T12:55:15+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {
@@ -140,7 +200,7 @@
       "controller": "main"
     }
   },
-  "plan_hash": "7caf8b02c8e194e8bf278bc36712f255ab76256009b602a1a35e55984fc9d72b",
+  "plan_hash": "05aaea11aaef57b679560017a6c7186202183afa8a04f7146ae5d91f5068c1b4",
   "risk_assessment": {
     "message": false,
     "rpc": false,

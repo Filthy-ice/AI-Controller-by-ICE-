@@ -3,7 +3,7 @@
   "id": "QCK-295",
   "title": "整本导入暂停点改位＋人物表扫描后补称呼＋续跑重注入＋暂停时取消键原位变播放键",
   "version": "v0.1",
-  "status": "VERIFIED",
+  "status": "IMPLEMENTING",
   "kind": "quick",
   "repos": [
     "controller"
@@ -122,6 +122,45 @@
       "at": "2026-12-23T17:40:50+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-24T12:54:48+00:00",
+      "action": "replan",
+      "detail": "QCK-297/QCK-298 改动本票引用的 with_cast_in_import.rs/novel_storyboard_dir.rs/novel_ui.rs，按 QCK-294 逐文件哈希语义本票 VERIFIED 证据过期；仅回刷证据，真机冒烟 V-004 前提不成立留 pending"
+    },
+    {
+      "at": "2026-12-24T12:54:53+00:00",
+      "action": "seal-plan",
+      "detail": "230a53a75fe86534ebc89d76a6c85d165d5e4bbf4b07cc2d08a976ee82d859a2"
+    },
+    {
+      "at": "2026-12-24T12:54:53+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-24T12:55:20+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T12:55:23+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T12:55:28+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
     }
   ],
   "approval": {
@@ -137,7 +176,7 @@
       "controller": "main"
     }
   },
-  "plan_hash": "47476203878a69ad4d99a3257bb37a117a13f7f677b5463e3166c4d0f06b428b",
+  "plan_hash": "230a53a75fe86534ebc89d76a6c85d165d5e4bbf4b07cc2d08a976ee82d859a2",
   "risk_assessment": {
     "message": false,
     "rpc": false,

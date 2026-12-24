@@ -288,6 +288,7 @@
 | [QCK-292](../quick/QCK-292/spec.md) | v0.1 | VERIFIED | 人物关系流水线开思考模型口补思考token额度防截断 |
 | [QCK-293](../quick/QCK-293/spec.md) | v0.1 | VERIFIED | 整本导入分段＋人物闸/关系闸暂停续跑 |
 | [QCK-294](../quick/QCK-294/spec.md) | v0.1 | VERIFIED | 证据过期判定改为按票内引用文件逐文件哈希（历史旧证据豁免） |
-| [QCK-295](../quick/QCK-295/spec.md) | v0.1 | VERIFIED | 整本导入暂停点改位＋人物表扫描后补称呼＋续跑重注入＋暂停时取消键原位变播放键 |
+| [QCK-295](../quick/QCK-295/spec.md) | v0.1 | IMPLEMENTING | 整本导入暂停点改位＋人物表扫描后补称呼＋续跑重注入＋暂停时取消键原位变播放键 |
 | [QCK-296](../quick/QCK-296/spec.md) | v0.1 | VERIFIED | 关系表称呼栏叙述身份词守卫挂满写盘入口＋存量脏值合并自清 |
 | [QCK-297](../quick/QCK-297/spec.md) | v0.1 | VERIFIED | 分段导入暂停文案残留＋记忆闸提前到记忆卡落盘即停 |
+| [QCK-298](../quick/QCK-298/spec.md) | v0.1 | VERIFIED | 导入过程分镜补漏不重拆已拆章 |

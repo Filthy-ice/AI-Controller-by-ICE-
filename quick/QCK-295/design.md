@@ -38,3 +38,7 @@ app.js checkNovelJob：resume 显隐判定不变（busy=false 且闸在/last_kin
 
 ## 验证层次
 本地单测（V-001 覆盖 port=0/port=1 分支的闸位、resume、兼容、指纹）、静态 fmt（V-002）、全量 validate（V-003）、服务重启＋socket/GUI 冒烟人工记录（V-004）。不做真书导入冒烟（用户自验）；不碰 8083/8089。
+
+## 账目回刷（2026-12-30，无行为变更）
+QCK-297（029914e）与 QCK-298（26cfc55）改动了本票引用的 with_cast_in_import.rs / novel_storyboard_dir.rs / novel_ui.rs，按 QCK-294 逐文件哈希语义本票 VERIFIED 证据过期。本次仅 replan→seal-plan→transition IMPLEMENTING，再按原验证定义在当前树重录 V-001（cargo test --offline）、V-002（cargo fmt --check）、V-003（./sdd validate 全量）；实现范围与验收口径不改。
+V-004 是真机冒烟记录（重启 saobing-controller.service 后 ping=pong、busy=false、novel_import_gate paused:false、8083/8089 模型 pid 前后一致、DISPLAY=:0 窗口 IsViewable）：当前服务 MainPID 2563 跑的是含 QCK-297 不含 QCK-298 的旧构建，且 8083 模型重启后未监听，冒烟前提对本树不成立。本票不伪造、不拿旧冒烟产物重录，V-004 留 pending，票保持 IMPLEMENTING，待下次用户授权重启窗口补冒烟后重录 V-004 再收 VERIFIED。验证定义未改。

@@ -41,3 +41,6 @@ cargo test --offline 全绿（基线 core 436/app 9，报新数字，全量落 /
 
 ## 验证层次
 V-001 cargo test --offline（全量单测＋新闸位用例）、V-002 cargo fmt --check＋build、V-003 ./sdd validate。不做运行时冒烟/重启/真书目录。
+
+## 账目回刷（2026-12-30，无行为变更）
+QCK-298（26cfc55）改动了本票引用的 with_cast_in_import.rs / novel_model_reread_2.rs / novel_ui.rs，按 QCK-294 逐文件哈希语义本票 VERIFIED 证据过期。本次仅 replan→seal-plan→transition IMPLEMENTING，再按原验证定义在当前树重录 V-001/V-002/V-003 与 V-004（V-004 为 build＋test 回归记录，非运行时冒烟）；实现范围与验收口径不改。运行时生效仍留用户下次开机实测（本票未 ACCEPTED）。

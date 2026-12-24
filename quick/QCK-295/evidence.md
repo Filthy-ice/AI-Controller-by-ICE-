@@ -15,3 +15,12 @@ Spec-Hash: 45988023acfd61c026d7cac5e935717c2735253380b13732e542f2a82a5a3171
 
 - 2026-12-23T17:40:45+00:00 V-004 **passed** VERIFIED_CODE/local
   真机冒烟：重启后 __ping__=pong、busy=false、novel_import_gate(不存在的书) 返回 ok+paused:false、8083/8089 模型 PID 前后一致(14324/9792)、GUI 窗口 0xe0002b IsViewable；附件：evidence/0004-V-004.txt；Spec：45988023acfd61c026d7cac5e935717c2735253380b13732e542f2a82a5a3171
+
+- 2026-12-24T12:55:20+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["cargo", "fmt", "--check"] exit=0；附件：evidence/0005-V-002.txt；Spec：45988023acfd61c026d7cac5e935717c2735253380b13732e542f2a82a5a3171
+
+- 2026-12-24T12:55:23+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline"] exit=0；附件：evidence/0006-V-001.txt；Spec：45988023acfd61c026d7cac5e935717c2735253380b13732e542f2a82a5a3171
+
+- 2026-12-24T12:55:28+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["./sdd", "validate"] exit=0；附件：evidence/0007-V-003.txt；Spec：45988023acfd61c026d7cac5e935717c2735253380b13732e542f2a82a5a3171
