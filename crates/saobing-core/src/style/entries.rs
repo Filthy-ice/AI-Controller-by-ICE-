@@ -672,3 +672,240 @@ pub(super) fn delete_mode(root: &Path, eid: &str, hard: bool) -> Result<String, 
     save_index(root, &keep)?;
     Ok(format!("已删除 {eid}（条目已挪进 {}）", trash.display()))
 }
+
+// ---------------------------------------------------------------- 技法卡存储（CHG-009 T-001）
+// 与 条目/向量 完全隔离：只读写 技法/<ckpt_key>.json，index.json 一行不动（REQ-004）。
+
+/// 技法卡的一条章号证据（REQ-003）。
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct TechEvidence {
+    pub no: u64,
+    #[serde(default)]
+    pub note: String,
+}
+
+/// 一张技法卡：手法类型 / 适用场景 / 埋设回收章号证据 / 描述（REQ-003）。
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct TechCard {
+    pub id: String,
+    #[serde(default)]
+    pub kind: String,
+    #[serde(default)]
+    pub scene: String,
+    #[serde(default)]
+    pub evidence: Vec<TechEvidence>,
+    #[serde(default)]
+    pub desc: String,
+}
+
+/// 一本书的技法卡集合，文件头带 `kind:"技法卡"` 类型标识（REQ-004）。
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TechSet {
+    #[serde(default)]
+    pub book: String,
+    #[serde(default)]
+    pub key: String,
+    #[serde(default)]
+    pub title: String,
+    #[serde(default)]
+    pub ts: u64,
+    #[serde(default = "tech_set_kind")]
+    pub kind: String,
+    #[serde(default)]
+    pub cards: Vec<TechCard>,
+}
+
+fn tech_set_kind() -> String {
+    "技法卡".to_string()
+}
+
+impl Default for TechSet {
+    fn default() -> Self {
+        TechSet {
+            book: String::new(),
+            key: String::new(),
+            title: String::new(),
+            ts: 0,
+            kind: tech_set_kind(),
+            cards: Vec::new(),
+        }
+    }
+}
+
+/// 旧版 `json.dumps(v, ensure_ascii=False, indent=1)` 的同款缩进（照 novel/n18.rs:151 口径）：
+/// serde 先 pretty（2 空格），再把每行行首缩进减半，中文不转义。
+fn tech_json_indent1(v: &Value) -> String {
+    let s = serde_json::to_string_pretty(v).unwrap_or_else(|_| "{}".to_string());
+    s.lines()
+        .map(|ln| {
+            let n = ln.len() - ln.trim_start_matches(' ').len();
+            if n >= 2 {
+                format!("{}{}", " ".repeat(n / 2), &ln[n..])
+            } else {
+                ln.to_string()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+/// 读一本书的技法卡集合；缺文件或坏 JSON 一律当空集合（老库零迁移，REQ-004）。
+pub fn load_tech(root: &Path, key: &str) -> Option<TechSet> {
+    let txt = std::fs::read_to_string(tech_path(root, key)).ok()?;
+    serde_json::from_str::<TechSet>(&txt).ok()
+}
+
+/// 只要卡片列表的便捷口径：缺文件＝空集合。
+pub fn tech_cards(root: &Path, key: &str) -> Vec<TechCard> {
+    load_tech(root, key).map(|s| s.cards).unwrap_or_default()
+}
+
+/// 写技法卡集合（缩进 1、保留中文，口径同 save_index :49 的落盘面）。
+pub fn save_tech(root: &Path, set: &TechSet) -> Result<(), String> {
+    std::fs::create_dir_all(tech_dir(root))
+        .map_err(|e| format!("建 {} 失败：{e}", tech_dir(root).display()))?;
+    let v = serde_json::to_value(set).map_err(|e| format!("技法卡序列化失败：{e}"))?;
+    novel::write(&tech_path(root, &set.key), &tech_json_indent1(&v))
+}
+
+/// 「重新提取技法」的留底：把旧技法文件挪进 `回收站/<时间戳>-<key>/` 并写还原说明
+/// （口径同 delete_mode :626-673），返回回收站目录；原本没有文件则不动、返回 None。
+pub fn trash_tech(root: &Path, key: &str) -> Result<Option<PathBuf>, String> {
+    let src = tech_path(root, key);
+    if !src.is_file() {
+        return Ok(None);
+    }
+    let base = format!("{}-技法-{}", stamp(), key);
+    let mut trash = root.join(SUB_TRASH).join(&base);
+    let mut k = 2usize;
+    while trash.exists() {
+        trash = root.join(SUB_TRASH).join(format!("{base}-{k}"));
+        k += 1;
+    }
+    std::fs::create_dir_all(&trash).map_err(|e| format!("建回收站失败：{e}"))?;
+    let dst = trash.join(src.file_name().unwrap_or(std::ffi::OsStr::new("技法卡.json")));
+    std::fs::rename(&src, &dst).map_err(|e| format!("挪技法卡进回收站失败：{e}"))?;
+    let note = format!(
+        "这是文笔库技法卡 {key} 的回收站留底。\n\n原本的位置：\n{}\n\n\
+        要恢复：把上面这个文件挪回 {}/技法/ 即可（技法卡不在 index.json 里，不用改索引）。\n",
+        dst.display(),
+        root.display()
+    );
+    novel::write(&trash.join("还原说明.txt"), &note)?;
+    Ok(Some(trash))
+}
+
+#[cfg(test)]
+mod tech_io_tests {
+    use super::*;
+
+    fn tmpdir(tag: &str) -> PathBuf {
+        use std::sync::atomic::{AtomicU64, Ordering};
+        static N: AtomicU64 = AtomicU64::new(0);
+        let p = std::env::temp_dir().join(format!(
+            "sb-tech-{tag}-{}-{}",
+            std::process::id(),
+            N.fetch_add(1, Ordering::SeqCst)
+        ));
+        let _ = std::fs::remove_dir_all(&p);
+        std::fs::create_dir_all(&p).unwrap();
+        p
+    }
+
+    fn sample(key: &str) -> TechSet {
+        TechSet {
+            book: "/tmp/测试书甲.txt".into(),
+            key: key.into(),
+            title: "测试书甲.txt".into(),
+            ts: 1,
+            kind: "技法卡".into(),
+            cards: vec![TechCard {
+                id: "tc1-1".into(),
+                kind: "感官递进".into(),
+                scene: "情绪铺垫".into(),
+                evidence: vec![
+                    TechEvidence { no: 1, note: "开场用听觉堆氛围".into() },
+                    TechEvidence { no: 3, note: "高潮处回收同一声响".into() },
+                ],
+                desc: "从远到近叠感官，收在最短的一句上".into(),
+            }],
+        }
+    }
+
+    #[test]
+    fn 技法卡落盘取盘保留中文且缩进一() {
+        let root = tmpdir("roundtrip");
+        let set = sample("abc123def456");
+        save_tech(&root, &set).unwrap();
+        let raw = std::fs::read_to_string(tech_path(&root, "abc123def456")).unwrap();
+        assert!(raw.contains("技法卡"), "类型标识没落盘：{raw}");
+        assert!(raw.contains("感官递进"), "中文被转义：{raw}");
+        assert!(raw.contains("\n \"book\":"), "缩进不是 1 格：{raw}");
+        let back = load_tech(&root, "abc123def456").unwrap();
+        assert_eq!(back.kind, "技法卡");
+        assert_eq!(back.cards.len(), 1);
+        assert_eq!(back.cards[0].evidence[1].no, 3);
+        assert_eq!(back.cards[0].desc, set.cards[0].desc);
+        assert_eq!(tech_cards(&root, "abc123def456").len(), 1);
+    }
+
+    #[test]
+    fn 缺文件和坏json都是空集合() {
+        let root = tmpdir("missing");
+        assert!(load_tech(&root, "nokey0000000").is_none());
+        assert!(tech_cards(&root, "nokey0000000").is_empty());
+        std::fs::create_dir_all(tech_dir(&root)).unwrap();
+        std::fs::write(tech_path(&root, "badkey0000000"), "{坏档").unwrap();
+        assert!(load_tech(&root, "badkey0000000").is_none());
+        assert!(matches!(trash_tech(&root, "nokey0000000"), Ok(None)));
+    }
+
+    #[test]
+    fn 重提留底进回收站并写还原说明() {
+        let root = tmpdir("trash");
+        save_tech(&root, &sample("k1k2k3k4k5k6")).unwrap();
+        let dir = trash_tech(&root, "k1k2k3k4k5k6").unwrap().unwrap();
+        assert!(!tech_path(&root, "k1k2k3k4k5k6").exists());
+        assert!(dir.join("k1k2k3k4k5k6.json").is_file(), "{}", dir.display());
+        let note = std::fs::read_to_string(dir.join("还原说明.txt")).unwrap();
+        assert!(note.contains("技法卡 k1k2k3k4k5k6"), "{note}");
+        assert!(note.contains("不用改索引"), "还原说明口径不对：{note}");
+        // 再存再挪：同秒撞名要另开目录，不许覆盖留底
+        save_tech(&root, &sample("k1k2k3k4k5k6")).unwrap();
+        let dir2 = trash_tech(&root, "k1k2k3k4k5k6").unwrap().unwrap();
+        assert_ne!(dir, dir2);
+        assert!(dir2.join("k1k2k3k4k5k6.json").is_file());
+        assert!(dir.join("k1k2k3k4k5k6.json").is_file(), "老留底被覆盖");
+    }
+
+    #[test]
+    fn 技法目录不污染索引与条目读写() {
+        let root = tmpdir("isolate");
+        let r1 = Row {
+            id: "e001".into(),
+            file: "e001.md".into(),
+            tags: vec!["测试类目".into(), "占位手法词".into()],
+            why: "好".into(),
+            source: "/tmp/测试书甲.txt 第 1～40 字".into(),
+            book: "/tmp/测试书甲.txt".into(),
+            chars: 40,
+            ts: 1,
+            ..Default::default()
+        };
+        save_index(&root, &[r1.clone()]).unwrap();
+        let before = std::fs::read(index_path(&root)).unwrap();
+        save_tech(&root, &sample("iso123456789")).unwrap();
+        assert_eq!(std::fs::read(index_path(&root)).unwrap(), before, "index.json 被动过");
+        let rows = index(&root);
+        assert_eq!(rows.len(), 1);
+        assert_eq!(
+            serde_json::to_string(&rows[0]).unwrap(),
+            serde_json::to_string(&r1).unwrap(),
+            "老库条目读行为变了"
+        );
+        // 条目侧删除照常，回收站留底不碰技法文件
+        delete(&root, "e001").unwrap();
+        assert!(index(&root).is_empty());
+        assert!(tech_path(&root, "iso123456789").is_file(), "删条目不该动技法卡");
+    }
+}

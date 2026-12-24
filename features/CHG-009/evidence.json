@@ -1,3 +1,99 @@
 {
-  "events": []
+  "events": [
+    {
+      "at": "2026-12-24T18:23:14+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "2dee7f723d19139c66df5d2be0b7719b52dff06e",
+        "tree_hash": "661138c11783123689cb8d86f553c9638593abb48e3cbe65849cb5a64e79dcf9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/style/base.rs": "f5e6b7dfb93ba41f5c78fda58d36bec104f71e8cf846740e36902aac9b2e9c7b",
+          "crates/saobing-core/src/style/entries.rs": "f451ce29094e6ece47dcfc40f9ef971f905f57872da9c1ad292899d90fb7db33",
+          "crates/saobing-core/src/style/harvest.rs": "170726b2667356d0815307078bddb9f2c6b4354666fd86db6066389480cd7324",
+          "crates/saobing-app/src/lib.rs": "847688865a416eb2a5e205adff8e17626e447afbdfec37819e96b9ad9ec1635a"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-009",
+        "version": "v0.1",
+        "spec_hash": "87718b2628cc67da7e9fc6db23a29a2df3615755c73f86609ed2288ce5863950"
+      },
+      "plan_hash": "730b241033cb90fa524ed27c29ba8d8606269bfeda77ecd786b947c1971bbf1e",
+      "result": "passed",
+      "summary": "技法卡存储层单测 4/4：落盘缩进1保留中文、缺档坏档空集合、重提回收站留底、index.json 零污染",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "0e4b9651184ac4cbed29f2f3537af5b4c074f26596934917d577599e0fd2f5bc"
+    },
+    {
+      "at": "2026-12-24T18:23:14+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-002",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "2dee7f723d19139c66df5d2be0b7719b52dff06e",
+        "tree_hash": "661138c11783123689cb8d86f553c9638593abb48e3cbe65849cb5a64e79dcf9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/style/base.rs": "f5e6b7dfb93ba41f5c78fda58d36bec104f71e8cf846740e36902aac9b2e9c7b",
+          "crates/saobing-core/src/style/entries.rs": "f451ce29094e6ece47dcfc40f9ef971f905f57872da9c1ad292899d90fb7db33",
+          "crates/saobing-core/src/style/harvest.rs": "170726b2667356d0815307078bddb9f2c6b4354666fd86db6066389480cd7324",
+          "crates/saobing-app/src/lib.rs": "847688865a416eb2a5e205adff8e17626e447afbdfec37819e96b9ad9ec1635a"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-009",
+        "version": "v0.1",
+        "spec_hash": "87718b2628cc67da7e9fc6db23a29a2df3615755c73f86609ed2288ce5863950"
+      },
+      "plan_hash": "730b241033cb90fa524ed27c29ba8d8606269bfeda77ecd786b947c1971bbf1e",
+      "result": "passed",
+      "summary": "tech_pass 单测 8/8：有标签归纳落盘＋越界证据丢弃、无标签/解析失败/无服务不落盘、>60章分批＋合并、合并失败留分批记警告、harvest 收口自动触发、已有卡不重扫",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "79a3f4a7465c0f043d8ebf8f27ca6e5c9b1d69b95fa68b407ae66c007e2d47b4"
+    },
+    {
+      "at": "2026-12-24T18:23:14+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "2dee7f723d19139c66df5d2be0b7719b52dff06e",
+        "tree_hash": "661138c11783123689cb8d86f553c9638593abb48e3cbe65849cb5a64e79dcf9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/style/base.rs": "f5e6b7dfb93ba41f5c78fda58d36bec104f71e8cf846740e36902aac9b2e9c7b",
+          "crates/saobing-core/src/style/entries.rs": "f451ce29094e6ece47dcfc40f9ef971f905f57872da9c1ad292899d90fb7db33",
+          "crates/saobing-core/src/style/harvest.rs": "170726b2667356d0815307078bddb9f2c6b4354666fd86db6066389480cd7324",
+          "crates/saobing-app/src/lib.rs": "847688865a416eb2a5e205adff8e17626e447afbdfec37819e96b9ad9ec1635a"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "CHG-009",
+        "version": "v0.1",
+        "spec_hash": "87718b2628cc67da7e9fc6db23a29a2df3615755c73f86609ed2288ce5863950"
+      },
+      "plan_hash": "730b241033cb90fa524ed27c29ba8d8606269bfeda77ecd786b947c1971bbf1e",
+      "result": "passed",
+      "summary": "脱敏 grep 守卫＋全量回归 498+11 绿：生产段无书名/人名/手法白名单，夹具词仅在测试模块",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "ce99de719e8224788529dbd585b113780844d058b3cdc0100f2f043ed41b7663"
+    }
+  ]
 }

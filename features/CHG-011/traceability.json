@@ -1,16 +1,58 @@
 {
-  "baseline": null,
+  "baseline": {
+    "change": "CHG-011",
+    "version": "v0.1",
+    "spec_hash": "ed49a79ce03cf70442b92ab561090e995a979295624a628e52b94baaa03071a4"
+  },
   "design": [
     {
       "requirement": "REQ-001",
-      "section": "## REQ-001 实现与验证"
+      "section": "## 场景边界挂接"
+    },
+    {
+      "requirement": "REQ-002",
+      "section": "## 场景边界挂接"
+    },
+    {
+      "requirement": "REQ-003",
+      "section": "## 场景边界挂接"
+    },
+    {
+      "requirement": "REQ-004",
+      "section": "## Q-001 决议"
+    },
+    {
+      "requirement": "REQ-005",
+      "section": "## 提示词与通用化"
     }
   ],
   "verifications": [
     {
       "id": "V-001",
       "requirements": [
-        "REQ-001"
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true
+    },
+    {
+      "id": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true
+    },
+    {
+      "id": "V-003",
+      "requirements": [
+        "REQ-005"
       ],
       "repo": "controller",
       "kind": "VERIFIED_CODE",

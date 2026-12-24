@@ -1,11 +1,54 @@
 {
-  "baseline": null,
+  "baseline": {
+    "change": "CHG-011",
+    "version": "v0.1",
+    "spec_hash": "ed49a79ce03cf70442b92ab561090e995a979295624a628e52b94baaa03071a4"
+  },
   "tasks": [
     {
       "id": "T-001",
-      "title": "待填写：可独立完成和验证的任务",
+      "title": "设置开关「写中补查文笔」（默认开）＋关闭态字节等同单测",
       "requirements": [
-        "REQ-001"
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "todo",
+      "code_refs": [
+        "crates/saobing-app/app/index.html 写作台设置区",
+        "crates/saobing-core/src/novel/n14.rs:718"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "one_scene 场景边界挂接：独立小请求意图＋复用 CHG-010 检索＋本场补充文笔块注入",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "todo",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n14.rs:736",
+        "crates/saobing-core/src/style/pick.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "失败安静路径单测（解析失败/空/无服务/单场不阻断）＋全量回归＋提交推送（trailer：CHANGE-ID CHG-011@版本＋Spec-SHA256）",
+      "requirements": [
+        "REQ-003",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "todo",
+      "code_refs": []
+    },
+    {
+      "id": "T-004",
+      "title": "实机一章观测补查命中与时延，另按会话授权",
+      "requirements": [
+        "REQ-001",
+        "REQ-003"
       ],
       "repo": "controller",
       "status": "todo",

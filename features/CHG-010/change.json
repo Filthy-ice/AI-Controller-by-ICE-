@@ -3,7 +3,7 @@
   "id": "CHG-010",
   "title": "写作查询单轮增强：模型选类目＋相关度检索＋手法标签联查",
   "version": "v0.1",
-  "status": "INTAKE",
+  "status": "DESIGNED",
   "kind": "feature",
   "repos": [
     "controller"
@@ -27,8 +27,61 @@
       "at": "2026-12-24T15:58:44+00:00",
       "action": "new",
       "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-24T18:00:54+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-24T18:00:54+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-24T18:01:08+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "60ad208ac9140dfeeb56f2fe5fb01072814f3702e96186559be3137ee8a509bb",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "用户 2026-12-25 会话消息：13.批准（文笔库三票 spec）",
+        "at": "2026-12-24T18:01:08+00:00",
+        "snapshot": "approvals/v0.1-60ad208ac9140dfeeb56f2fe5fb01072814f3702e96186559be3137ee8a509bb.md",
+        "scope": "local-delivery",
+        "context_hash": "a16509b2e3dd7fab2cd14f7bb4b6752aae2ac2399fe6df2d0b34c5a78cf0759f",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-24T18:13:57+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-010",
+        "version": "v0.1",
+        "spec_hash": "60ad208ac9140dfeeb56f2fe5fb01072814f3702e96186559be3137ee8a509bb"
+      }
+    },
+    {
+      "at": "2026-12-24T18:15:16+00:00",
+      "action": "seal-plan",
+      "detail": "50c3c3ad3b03bc4c27a831aa542073a4558b794e422e767fc947b93fd49a65f2"
     }
   ],
-  "approval": null,
-  "plan_hash": null
+  "approval": {
+    "hash": "60ad208ac9140dfeeb56f2fe5fb01072814f3702e96186559be3137ee8a509bb",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "用户 2026-12-25 会话消息：13.批准（文笔库三票 spec）",
+    "at": "2026-12-24T18:01:08+00:00",
+    "snapshot": "approvals/v0.1-60ad208ac9140dfeeb56f2fe5fb01072814f3702e96186559be3137ee8a509bb.md",
+    "scope": "local-delivery",
+    "context_hash": "a16509b2e3dd7fab2cd14f7bb4b6752aae2ac2399fe6df2d0b34c5a78cf0759f",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "50c3c3ad3b03bc4c27a831aa542073a4558b794e422e767fc947b93fd49a65f2"
 }

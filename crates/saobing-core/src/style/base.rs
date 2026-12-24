@@ -11,6 +11,8 @@ pub const SUB_BUSY: &str = ".编号占用.json";
 pub const SUB_VEC: &str = "向量";
 pub const SUB_CAST: &str = ".人物";
 pub const SUB_TRASH: &str = "回收站";
+/// CHG-009：整书技法卡子目录（与 条目/向量 完全隔离）
+pub const SUB_TECH: &str = "技法";
 pub const LOCK_FILE: &str = ".编号.lock";
 /// `llama-console.py:6902`：连着 12 个汉字一样才算"像抄的"
 pub const GRAM: usize = 12;
@@ -34,6 +36,15 @@ pub fn default_root(p: &Paths) -> PathBuf {
 
 pub fn entries_dir(root: &Path) -> PathBuf {
     root.join(SUB_ENTRIES)
+}
+
+pub fn tech_dir(root: &Path) -> PathBuf {
+    root.join(SUB_TECH)
+}
+
+/// 技法卡文件：`文笔库/技法/<ckpt_key>.json`（键口径同 harvest 进度档）
+pub fn tech_path(root: &Path, key: &str) -> PathBuf {
+    tech_dir(root).join(format!("{key}.json"))
 }
 
 pub fn index_path(root: &Path) -> PathBuf {

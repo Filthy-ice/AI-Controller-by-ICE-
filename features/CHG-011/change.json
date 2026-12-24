@@ -3,7 +3,7 @@
   "id": "CHG-011",
   "title": "写中补查环：分场边界按模型意图补查文笔卡",
   "version": "v0.1",
-  "status": "INTAKE",
+  "status": "DESIGNED",
   "kind": "feature",
   "repos": [
     "controller"
@@ -27,8 +27,61 @@
       "at": "2026-12-24T15:58:44+00:00",
       "action": "new",
       "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-24T18:00:54+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-24T18:00:54+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-24T18:01:13+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "ed49a79ce03cf70442b92ab561090e995a979295624a628e52b94baaa03071a4",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "用户 2026-12-25 会话消息：13.批准（文笔库三票 spec）",
+        "at": "2026-12-24T18:01:13+00:00",
+        "snapshot": "approvals/v0.1-ed49a79ce03cf70442b92ab561090e995a979295624a628e52b94baaa03071a4.md",
+        "scope": "local-delivery",
+        "context_hash": "ab7587530af8ccf20f2d6d7af7c224b02e56c7a739d0b09c5f6eb399794d553b",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-24T18:13:57+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-011",
+        "version": "v0.1",
+        "spec_hash": "ed49a79ce03cf70442b92ab561090e995a979295624a628e52b94baaa03071a4"
+      }
+    },
+    {
+      "at": "2026-12-24T18:15:20+00:00",
+      "action": "seal-plan",
+      "detail": "e1ae41418871e4ac7afd631df0a4b0f9e795a5c8f5a6a5ed1a3de404464c1184"
     }
   ],
-  "approval": null,
-  "plan_hash": null
+  "approval": {
+    "hash": "ed49a79ce03cf70442b92ab561090e995a979295624a628e52b94baaa03071a4",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "用户 2026-12-25 会话消息：13.批准（文笔库三票 spec）",
+    "at": "2026-12-24T18:01:13+00:00",
+    "snapshot": "approvals/v0.1-ed49a79ce03cf70442b92ab561090e995a979295624a628e52b94baaa03071a4.md",
+    "scope": "local-delivery",
+    "context_hash": "ab7587530af8ccf20f2d6d7af7c224b02e56c7a739d0b09c5f6eb399794d553b",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "e1ae41418871e4ac7afd631df0a4b0f9e795a5c8f5a6a5ed1a3de404464c1184"
 }
