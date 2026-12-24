@@ -617,6 +617,10 @@ fn settings_get() -> Value {
         .get("topbar_monitor")
         .and_then(|v| v.as_bool())
         .unwrap_or(true);
+    let novel_mid_pick = o
+        .get("novel_mid_pick")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(true);
     let cfg = Paths::detect();
     json!({
         "ok": true,
@@ -625,6 +629,7 @@ fn settings_get() -> Value {
         "autostart_file": autostart_file().display().to_string(),
         "close_to_tray": close_to_tray,
         "topbar_monitor": topbar_monitor,
+        "novel_mid_pick": novel_mid_pick,
         "config_dir": cfg.config_dir.display().to_string(),
         "data_dir": cfg.data_dir.display().to_string(),
         "download_dir": cfg.download_dir.display().to_string(),
@@ -712,6 +717,18 @@ fn settings_set(p: &Value) -> Value {
                 "标题栏已显示系统监控"
             } else {
                 "标题栏已隐藏系统监控"
+            })
+        }
+        "novel_mid_pick" => {
+            let on = p["value"].as_bool().unwrap_or(true);
+            obj.insert("novel_mid_pick".into(), json!(on));
+            if let Err(e) = store::write_json(&path, &Value::Object(obj)) {
+                return fail(e);
+            }
+            ok(if on {
+                "已开启写中补查文笔：按场写作时每场开头按模型意图补查一次文笔库"
+            } else {
+                "已关闭写中补查文笔：只在写章前查一次，行为与旧版等同"
             })
         }
         _ => fail("不认识的设置项"),

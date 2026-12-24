@@ -324,6 +324,21 @@ async function initSettings() {
     if (currentTheme === 'system' && document.documentElement.dataset.theme !== eff) applyTheme('system');
   }, 2000);
 }
+// CHG-011：写作台开关「写中补查文笔」——持久化走 settings 链路（settings.json novel_mid_pick，默认开）
+async function initMidPick() {
+  const el = $('nv-midpick');
+  if (!el) return;
+  try {
+    const s = await call('settings_get', {});
+    if (s && typeof s.novel_mid_pick === 'boolean') el.checked = s.novel_mid_pick;
+  } catch (e) {}
+  el.addEventListener('change', async () => {
+    try {
+      const r = await call('settings_set', { key: 'novel_mid_pick', value: el.checked });
+      toast((r && r.msg) || (el.checked ? '已开启写中补查文笔' : '已关闭写中补查文笔'), !!(r && r.ok));
+    } catch (e) {}
+  });
+}
 async function openSettings() {
   const s = await call('settings_get', {});
   const curTheme = s.theme || 'system';
@@ -5963,6 +5978,7 @@ initModalKeys();
 initSubtabs();
 initSidebar();
 initSettings();
+initMidPick();
 initButtonDrag();
 setInterval(checkNovelJob, 1000);
 setInterval(checkStyleJob, 1000);

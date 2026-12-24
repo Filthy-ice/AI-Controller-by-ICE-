@@ -12,10 +12,9 @@
         "REQ-004"
       ],
       "repo": "controller",
-      "status": "todo",
+      "status": "done",
       "code_refs": [
-        "crates/saobing-app/app/index.html 写作台设置区",
-        "crates/saobing-core/src/novel/n14.rs:718"
+        "crates/saobing-core/src/novel/n14.rs"
       ]
     },
     {
@@ -26,10 +25,9 @@
         "REQ-002"
       ],
       "repo": "controller",
-      "status": "todo",
+      "status": "done",
       "code_refs": [
-        "crates/saobing-core/src/novel/n14.rs:736",
-        "crates/saobing-core/src/style/pick.rs"
+        "crates/saobing-core/src/novel/rt.rs"
       ]
     },
     {
@@ -40,8 +38,10 @@
         "REQ-005"
       ],
       "repo": "controller",
-      "status": "todo",
-      "code_refs": []
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n14.rs"
+      ]
     },
     {
       "id": "T-004",

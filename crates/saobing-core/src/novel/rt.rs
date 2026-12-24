@@ -360,8 +360,34 @@ pub fn style_pick_for_chapter(
     )
 }
 
-// ---------------------------------------------------------------- 人物表 shim（工坊那份存在书目录里）
+/// CHG-011 shim：场景边界的写中补查（与 style_pick_for_chapter 同款 env 取 port/model）。
+/// 无服务＝直接返回空块（该场照常写，REQ-003）。
+pub fn style_pick_for_scene(
+    has_srv: bool,
+    scene_text: &str,
+    prev_text: &str,
+    max_chars: usize,
+    book: Option<&str>,
+    genre: &str,
+) -> Value {
+    if !has_srv {
+        return json!({"cats": [], "cat_src": "none", "pool": 0, "picked": [], "block": "",
+                      "report": "写中补查：没接文本模型，本场不补", "miss": []});
+    }
+    let e = env();
+    style::pick_for_scene(
+        &e.style_root,
+        e.port,
+        &e.model,
+        scene_text,
+        prev_text,
+        max_chars,
+        book,
+        genre,
+    )
+}
 
+// ---------------------------------------------------------------- 人物表 shim（工坊那份存在书目录里）
 /// 工坊这本书的 (存储根＝书目录, 表钥匙)：工坊界面侧的解析入口。
 /// **任何时候都不读、不复制文笔库那份**（QCK-253 砍掉开册迁移）：工坊没表就只给路径，表位仍空。
 pub fn novel_cast_store(name: &str) -> Option<(PathBuf, PathBuf)> {

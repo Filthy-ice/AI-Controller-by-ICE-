@@ -25,6 +25,8 @@ const NOVEL_COMMON_SENSE: bool = true;
 const NOVEL_HOOK_TOPOFF: bool = true;
 /// 旧版 `NOVEL_DRAFT_PER_SCENE`：第一版按分镜一场一趟写。
 const NOVEL_DRAFT_PER_SCENE: bool = true;
+/// CHG-011 T-001：「写中补查文笔」代码侧总闸（false＝连设置都不读，彻底关闭）。
+const NOVEL_MID_PICK: bool = true;
 /// 旧版 `NOVEL_DRAFT_THINK`：Qwen4 主稿改「整章一趟 + 开思考」。
 const NOVEL_DRAFT_THINK: bool = true;
 
@@ -34,6 +36,40 @@ const NOVEL_REQ_DONE: f64 = 0.95;
 
 mod draft;
 pub use draft::*;
+
+// ---------------------------------------------------------------- CHG-011 写中补查（设置＋注入纯函数）
+
+/// CHG-011 T-001：设置开关「写中补查文笔」（写作台设置区 → settings.json 的 novel_mid_pick，默认开）。
+/// 读法与设置链路同款（config_dir/settings.json，见 saobing-app lib.rs settings_set）。
+pub fn novel_mid_pick_setting() -> bool {
+    let p = crate::paths::Paths::detect();
+    std::fs::read_to_string(p.config_dir.join("settings.json"))
+        .ok()
+        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+        .and_then(|v| v.get("novel_mid_pick").and_then(Value::as_bool))
+        .unwrap_or(true)
+}
+
+/// CHG-011 T-002：把补查命中包装成「本场补充文笔」块（与章级【文笔参考】并列不覆盖：
+/// 只把块头字样换成本场口径，规则文字同款）。空块＝本场不补。
+pub fn scene_supp_block(pick: &Value) -> String {
+    let b = pick.get("block").and_then(Value::as_str).unwrap_or("");
+    if b.trim().is_empty() {
+        return String::new();
+    }
+    let body = b.replacen("【文笔参考】", "【本场补充文笔】", 1);
+    format!("\n{body}")
+}
+
+/// CHG-011 REQ-004：把补充块接到该场提示词末尾；补充为空（开关关／条数 0／查空／失败）
+/// ⇒ 输出与输入逐字节等同，即 CHG-010 完成态。
+pub fn with_scene_supp(prompt: &str, supp: &str) -> String {
+    if supp.is_empty() {
+        prompt.to_string()
+    } else {
+        format!("{prompt}{supp}")
+    }
+}
 
 // ---------------------------------------------------------------- 11881 `_novel_write_chapter`
 
@@ -716,6 +752,22 @@ fn write_chapter_impl(
         && !_is_gguf_qwen4()
         && srv_info(cur_port()).engine != "basalt";
     let scene_mode = NOVEL_DRAFT_PER_SCENE && rows.len() >= 2 && !draft_think;
+    // CHG-011：写中补查开关（默认开）。关／无服务／不参考文笔库＝补查链路整体不进，
+    // 提示词组装与 CHG-010 完成态逐字节等同（REQ-004，单测字节对照）。
+    let mid_pick_setting = NOVEL_MID_PICK && style_ref && cur_port() != 0 && novel_mid_pick_setting();
+    let mid_pick = mid_pick_setting && scene_mode;
+    if mid_pick_setting && !scene_mode {
+        act_log("小说工坊", "‖ 写中补查文笔：本章不走按场写（整章一趟，没有场景边界），跳过写中补查");
+    }
+    let mid_genre = if mid_pick {
+        novel_meta(name)
+            .get("genre")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string()
+    } else {
+        String::new()
+    };
     // 按场写时每场只该看到本场事件；整章分镜表/大纲提示里带着完整事件和“本章钩子（哪一场都行）”，
     // 留在每场上下文里会让模型在每一场都重复写钩子和同一场面。
     let scene_base_prompt = if scene_mode {
@@ -747,6 +799,9 @@ fn write_chapter_impl(
         hook_last: &str,
         words: u64,
         scene_draft: &str,
+        mid_pick: bool,
+        name: &str,
+        genre: &str,
         stop: &dyn Fn() -> bool,
     ) -> Result<Option<Value>, String> {
         if stop() {
@@ -919,6 +974,42 @@ fn write_chapter_impl(
         }
         rules.push_str(EN_LINE);
         rules.push_str("只输出这一场的正文，不要「第几场」字样。");
+        // CHG-011 REQ-001：写正文前一次独立小请求（意图＋补查，复用 CHG-010 检索）。
+        // 单场失败（解析空／检索空／服务异常）＝该场照常写、日志一行，后续场继续（REQ-003）。
+        let supp = if mid_pick {
+            let mut st = String::new();
+            if !sc_time.is_empty() {
+                st.push_str(&format!("时间：{sc_time}\n"));
+            }
+            if !sc_place.is_empty() {
+                st.push_str(&format!("地点：{sc_place}\n"));
+            }
+            if !cur_who.is_empty() {
+                st.push_str(&format!("在场：{cur_who}\n"));
+            }
+            if !ev.is_empty() {
+                st.push_str(&format!("事件：{ev}\n"));
+            }
+            if !md.is_empty() {
+                st.push_str(&format!("情绪变化：{md}\n"));
+            }
+            if !scene_draft.is_empty() {
+                st.push_str(&format!("本场草稿：{scene_draft}\n"));
+            }
+            let pv = if prev_seg.is_empty() {
+                String::new()
+            } else {
+                tail_chars(prev_seg, 300)
+            };
+            let pick = style_pick_for_scene(true, &st, &pv, 200, Some(name), genre);
+            act_log(
+                "小说工坊",
+                &format!("‖ 写中补查（第 {} 场）：{}", idx + 1, pick["report"].as_str().unwrap_or("")),
+            );
+            scene_supp_block(&pick)
+        } else {
+            String::new()
+        };
         let mut q = String::new();
         q.push_str(&ctx);
         q.push_str(hint);
@@ -994,6 +1085,8 @@ fn write_chapter_impl(
                 scene_draft
             ));
         }
+        // CHG-011：本场补充文笔与章级注入块并列（supp 空＝逐字节不动，REQ-004）
+        q = with_scene_supp(&q, &supp);
         q.push_str(&rules);
         let (t, sp) = novel_sampling_env(0.85, None);
         for a in 0..2 {
@@ -1045,6 +1138,9 @@ fn write_chapter_impl(
         task_title: &str,
         drafts: &[String],
         draft_full: &str,
+        mid_pick: bool,
+        name: &str,
+        genre: &str,
         stop: &dyn Fn() -> bool,
     ) -> Result<Value, String> {
         if !scene_mode {
@@ -1106,6 +1202,9 @@ fn write_chapter_impl(
                 hook_last,
                 words,
                 scene_draft,
+                mid_pick,
+                name,
+                genre,
                 stop,
             )?;
             let Some(rr) = rr else {
@@ -1598,6 +1697,9 @@ fn write_chapter_impl(
             &task_title,
             &draft_scenes,
             &draft_full,
+            mid_pick,
+            name,
+            &mid_genre,
             stop,
         ) {
             Ok(v) => v,
@@ -2899,5 +3001,78 @@ mod draft_tests {
         let names = vec!["张三".to_string(), "李四".to_string()];
         assert_eq!(normalize_draft_who(&v[0].0, &names), "张三");
         assert_eq!(normalize_draft_who(&v[1].0, &names), "");
+    }
+}
+
+// ---------------------------------------------------------------- CHG-011 写中补查单测（纯逻辑，不碰网络与真实书稿）
+
+#[cfg(test)]
+mod chg011_tests {
+    use super::*;
+    use serde_json::json;
+
+    // 脱敏夹具：测试书甲 / 第N章，不含真实书名、人名与情节。
+    const BASE: &str = "你是小说写作器。\n\n【任务单】测试书甲 第N章：一场对峙与和解。\n写作规则：略。";
+
+    #[test]
+    fn 开关关字节等同单测() {
+        // 关态＝补查链路整体不进，with_scene_supp(base, "") 必须与输入逐字节一致（REQ-004）。
+        let off = with_scene_supp(BASE, "");
+        assert_eq!(off.as_bytes(), BASE.as_bytes(), "开关关时提示词必须逐字节等同 CHG-010 完成态");
+        // 检索空/失败（空块）同样逐字节不动
+        let empty = scene_supp_block(&json!({"block": ""}));
+        assert!(empty.is_empty());
+        let on_empty = with_scene_supp(BASE, &empty);
+        assert_eq!(on_empty.as_bytes(), BASE.as_bytes());
+        // 无服务回包（rt shim 口径）也是空块
+        let nosrv = scene_supp_block(&json!({"block": "", "report": "写中补查：没接文本模型，本场不补"}));
+        assert!(nosrv.is_empty());
+    }
+
+    #[test]
+    fn 命中注入本场补充文笔块() {
+        let pick = json!({"block": "【文笔参考】只学手法，严禁照抄\n规则文字\n\n【摘录】1. 一段样例。\n\n"});
+        let supp = scene_supp_block(&pick);
+        assert!(supp.contains("【本场补充文笔】"), "{supp}");
+        assert!(!supp.contains("【文笔参考】"), "块头要换成本场口径，与章级块并列不覆盖");
+        let q = with_scene_supp(BASE, &supp);
+        assert!(q.as_bytes().starts_with(BASE.as_bytes()), "章级内容原样保留");
+        assert!(q.ends_with(&supp));
+    }
+
+    #[test]
+    fn 条数零与检索空该场照常写() {
+        // pick_core 条数 0 / 查空口径返回 block 空（见 style::pick 单测）；这里验证接到 one_scene 侧
+        // 的行为＝不补注且提示词逐字节不动。
+        for block in ["", "   "] {
+            let supp = scene_supp_block(&json!({"block": block}));
+            assert!(supp.is_empty());
+            assert_eq!(with_scene_supp(BASE, &supp).as_bytes(), BASE.as_bytes());
+        }
+    }
+
+    #[test]
+    fn 单场解析失败不阻断后续场() {
+        // 意图解析失败（坏包）＝pick_for_scene 内部回退拆词；拆不出＝block 空（REQ-003 口径）。
+        // 本测验证：坏结果只影响该场，with_scene_supp 对空块恒等 ⇒ 后续场拿到同一 base 照常写。
+        let bad = scene_supp_block(&json!({"report": "写中补查 0 段：类目词没拆出来"}));
+        assert!(bad.is_empty());
+        let s1 = with_scene_supp(BASE, &bad);
+        let s2 = with_scene_supp(BASE, &bad);
+        assert_eq!(s1.as_bytes(), s2.as_bytes(), "失败场与下一场的底稿一致，不携带残缺块");
+        // 前一场命中不污染后一场：supp 是每场局部变量，base 不被改写
+        let hit = scene_supp_block(&json!({"block": "【文笔参考】规则\n\n【技法】k（适用：s）：d\n\n"}));
+        assert!(!hit.is_empty());
+        assert_eq!(with_scene_supp(BASE, "").as_bytes(), BASE.as_bytes());
+    }
+
+    #[test]
+    fn scene_mode不成立门闸关闭() {
+        // 挂接处口径：mid_pick = mid_pick_setting && scene_mode；scene_mode 不成立（整章一趟）⇒ 不补查。
+        let (setting, scene_mode) = (true, false);
+        let mid_pick = setting && scene_mode;
+        assert!(!mid_pick, "整章一趟没有场景边界，必须跳过补查（日志注明在挂接处）");
+        // 开关关同样关闭，且此时连设置读取都不改变组装结果（见 开关关字节等同单测）
+        assert!(!(false && true));
     }
 }

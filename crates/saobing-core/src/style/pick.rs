@@ -339,6 +339,7 @@ pub(super) fn pick_core(
     rel: Option<&str>,
     book: Option<&str>,
     probe: bool,
+    card_type: Option<&str>,
 ) -> Value {
     // REQ-001：意图条数（模型给了用模型的，夹取 0..=60；没给回退调用方默认）
     let want = clamp_count(model_count, n);
@@ -346,11 +347,23 @@ pub(super) fn pick_core(
         return json!({"cats": cats, "cat_src": cat_src, "pool": 0, "picked": [], "block": "",
                       "report": "文笔参考 0 段：模型判断本章不需要参考（意图条数 0），不注入", "miss": []});
     }
+    // CHG-011 REQ-002：卡类型取舍（"摘录"＝只查摘录，"技法"＝只联查技法卡；None/"两者"＝章级同款两路都要）。
+    // None 时两门都开，除下述 cap 分配外与 CHG-010 行为逐字节一致。
+    let want_ex = !matches!(card_type, Some(s) if s == "技法");
+    let want_tech = !matches!(card_type, Some(s) if s == "摘录");
     let mut hit_by: serde_json::Map<String, Value> = serde_json::Map::new();
-    let mut pool = build_pool(rows, &cats, probe, &mut hit_by);
-    // REQ-003：技法卡联查与摘录同轮决策（cap＝意图条数的一半向上取整）
-    let tech_cap = want.div_ceil(2);
-    let mut techs = pick_tech(root, book, &cats, tech_cap);
+    let mut pool = if want_ex {
+        build_pool(rows, &cats, probe, &mut hit_by)
+    } else {
+        Vec::new()
+    };
+    // REQ-003：技法卡联查与摘录同轮决策（cap＝意图条数的一半向上取整；只要技法时全额给卡）
+    let tech_cap = if want_ex { want.div_ceil(2) } else { want };
+    let mut techs = if want_tech {
+        pick_tech(root, book, &cats, tech_cap)
+    } else {
+        Vec::new()
+    };
     let mut cats_hit: HashSet<String> =
         hit_by.values().filter_map(|v| v.as_str().map(str::to_string)).collect();
     let mut miss: Vec<String> =
@@ -362,8 +375,16 @@ pub(super) fn pick_core(
         if !rc.is_empty() && rc != cats {
             retried = true;
             let mut hb2 = serde_json::Map::new();
-            let p2 = build_pool(rows, &rc, probe, &mut hb2);
-            let t2 = pick_tech(root, book, &rc, tech_cap);
+            let p2 = if want_ex {
+                build_pool(rows, &rc, probe, &mut hb2)
+            } else {
+                Vec::new()
+            };
+            let t2 = if want_tech {
+                pick_tech(root, book, &rc, tech_cap)
+            } else {
+                Vec::new()
+            };
             if !p2.is_empty() || !t2.is_empty() {
                 cats = rc;
                 pool = p2;
@@ -505,7 +526,95 @@ pub fn pick_for_chapter(
         return json!({"cats": [], "cat_src": "none", "pool": 0, "picked": [], "block": "",
                       "report": "文笔参考 0 段：类目词没拆出来，也没命中任何首标签（任务单和作者要求可能都是空的）", "miss": []});
     }
-    pick_core(root, &rows, cats, cat_src, model_count, n, max_chars, seed, kinds, rel, book, true)
+    pick_core(root, &rows, cats, cat_src, model_count, n, max_chars, seed, kinds, rel, book, true, None)
+}
+
+// ---------------------------------------------------------------- 写中补查（CHG-011，场景边界入口）
+
+/// CHG-011：分场补查的意图缺省条数（模型没给条数时用；比章级 30 保守，单场体量小）。
+pub(super) const SCENE_PICK_DEFAULT: usize = 10;
+
+/// CHG-011 REQ-001：解析场景意图回包 `{类目词,条数,卡类型}`。
+/// 类目词/条数走 CHG-010 同款 parse_intent_text（坏包＝空回退）；卡类型只认
+/// "摘录"/"技法"/"两者"，缺字段或坏值＝None（两路都要，与章级同款）。
+pub(super) fn parse_scene_intent(t: &str) -> (Vec<String>, Option<usize>, Option<String>) {
+    let (cats, count) = parse_intent_text(t);
+    if cats.is_empty() {
+        return (cats, count, None);
+    }
+    let strip = Regex::new(r"(?s)```(?:json)?|```").unwrap().replace_all(t, "");
+    let card = first_json_object(strip.trim())
+        .and_then(|o| {
+            o.get("卡类型")
+                .and_then(Value::as_str)
+                .map(|s| s.trim().to_string())
+        })
+        .filter(|s| matches!(s.as_str(), "摘录" | "技法" | "两者"));
+    (cats, count, card)
+}
+
+/// CHG-011：场景边界的一次意图小请求（max_tokens 小、失败隔离：服务挂了返回空＝回退拆词）。
+/// 提示词只给规则与格式，不含书名/人名/情节/类目白名单（REQ-005）。
+fn scene_cats_model(
+    port: u16,
+    model: &str,
+    scene_text: &str,
+    prev_text: &str,
+    genre: &str,
+) -> (Vec<String>, Option<usize>, Option<String>) {
+    let mut prompt = String::new();
+    if !genre.is_empty() {
+        prompt += &format!("这本书的类型：「{genre}」。拆类目词时按这个类型该有的口径来。\n");
+    }
+    prompt += &format!(
+        "一部小说正按场景逐场写作。根据下面这一场的内容与上文，判断这一场需要从文笔库补查什么样的文笔。\n\
+先拆出 2～5 个**描写类目词**（描写对象＋内容类型，4～10 个字，例如：雨夜氛围／对峙时的心理拉扯／久别重逢／少女的神态）。\n\
+再判断这一场要取几段参考（0～{MAX_INTENT_COUNT} 的整数；过场戏可以少要甚至 0，重头戏多要；拿不准给 {SCENE_PICK_DEFAULT}）。\n\
+再选卡类型：这一场想学现成段落的写法选\"摘录\"，想按技法条目自查选\"技法\"，两种都要选\"两者\"。\n\
+只输出一个 JSON 对象，例如 {{\"类目词\":[\"雨夜氛围\",\"久别重逢\"],\"条数\":6,\"卡类型\":\"摘录\"}}。\n\n\
+【本场内容】\n{}\n\n【上文】\n{}",
+        scene_text.chars().take(1500).collect::<String>(),
+        prev_text.chars().take(800).collect::<String>()
+    );
+    let Ok(r) = novel::chat(port, &prompt, "你是分类员。只输出一个 JSON 对象，不解释。", 384, 0.2, model)
+    else {
+        return (Vec::new(), None, None);
+    };
+    parse_scene_intent(&r.text)
+}
+
+/// CHG-011 REQ-001/REQ-002：场景边界补查的对外入口（含意图小请求）。
+/// 守卫与章级同口径：夹取 0..=60、解析失败回退标签拆词、查空改写重试一次后安静放弃；
+/// 检索主体复用 pick_core，不另写第二套排序。返回块由调用方加「本场补充文笔」标题注入。
+pub fn pick_for_scene(
+    root: &Path,
+    port: u16,
+    model: &str,
+    scene_text: &str,
+    prev_text: &str,
+    max_chars: usize,
+    book: Option<&str>,
+    genre: &str,
+) -> Value {
+    let rows = index(root);
+    if rows.is_empty() {
+        return json!({"cats": [], "cat_src": "none", "pool": 0, "picked": [], "block": "",
+                      "report": "写中补查：文笔库是空的", "miss": []});
+    }
+    let (mut cats, model_count, card) = scene_cats_model(port, model, scene_text, prev_text, genre);
+    let mut cat_src = "model";
+    if cats.is_empty() {
+        cats = cats_tags(root, scene_text, prev_text);
+        cat_src = "tags";
+    }
+    if cats.is_empty() {
+        return json!({"cats": [], "cat_src": "none", "pool": 0, "picked": [], "block": "",
+                      "report": "写中补查 0 段：类目词没拆出来（意图解析失败且标签兜底也没命中），本场不补注", "miss": []});
+    }
+    pick_core(
+        root, &rows, cats, cat_src, model_count, SCENE_PICK_DEFAULT, max_chars,
+        None, None, None, book, true, card.as_deref(),
+    )
 }
 
 pub(super) fn crc32_simple(data: &[u8]) -> u64 {
@@ -704,6 +813,7 @@ mod tests {
             None,
             Some("对照书"),
             false,
+            None,
         )
     }
 
@@ -885,5 +995,113 @@ mod tests {
             if total_rand + total_mix > 0 { 2.0 * total_inter as f64 / (total_rand + total_mix) as f64 } else { 0.0 },
         );
         assert!(tried > 0, "取样 0 组：库结构异常");
+    }
+
+    // ---- CHG-011 写中补查（场景边界，纯逻辑脱网）----
+
+    fn core_card(
+        root: &Path,
+        rows: &[Row],
+        cats: &[&str],
+        count: Option<usize>,
+        card: Option<&str>,
+    ) -> Value {
+        pick_core(
+            root,
+            rows,
+            cats.iter().map(|s| s.to_string()).collect(),
+            "model",
+            count,
+            SCENE_PICK_DEFAULT,
+            200,
+            Some(7),
+            None,
+            None,
+            Some("对照书"),
+            false,
+            card,
+        )
+    }
+
+    fn tech_root(tag: &str) -> PathBuf {
+        let root = tmpdir(tag);
+        save_tech(
+            &root,
+            &TechSet {
+                book: "对照书".into(),
+                key: "k".into(),
+                title: "对照书".into(),
+                ts: 0,
+                kind: "技法卡".into(),
+                cards: vec![TechCard {
+                    id: "tc1".into(),
+                    kind: "雨夜氛围".into(),
+                    scene: "开场".into(),
+                    desc: "雨夜氛围用声光收束".into(),
+                    evidence: vec![],
+                }],
+            },
+        )
+        .unwrap();
+        root
+    }
+
+    #[test]
+    fn 场景意图三字段解析() {
+        let (cats, count, card) =
+            parse_scene_intent("```json\n{\"类目词\":[\"雨夜氛围\",\"对峙的心理拉扯\"],\"条数\":6,\"卡类型\":\"技法\"}\n```");
+        assert_eq!(cats, vec!["雨夜氛围", "对峙的心理拉扯"]);
+        assert_eq!(count, Some(6));
+        assert_eq!(card.as_deref(), Some("技法"));
+        // 缺卡类型字段／坏值＝None（两路都要，同款回退口径）
+        let (_, _, c2) = parse_scene_intent("{\"类目词\":[\"久别重逢\"],\"条数\":3}");
+        assert_eq!(c2, None);
+        let (_, _, c3) = parse_scene_intent("{\"类目词\":[\"久别重逢\"],\"条数\":3,\"卡类型\":\"随便\"}");
+        assert_eq!(c3, None);
+        let (cs, cn, cc) = parse_scene_intent("这不是 JSON");
+        assert!(cs.is_empty() && cn.is_none() && cc.is_none());
+    }
+
+    #[test]
+    fn 场景条数零则不补注() {
+        let root = tech_root("sc-zero");
+        let out = core_card(&root, &[row("a0001", &["雨夜氛围"])], &["雨夜氛围"], Some(0), Some("摘录"));
+        assert_eq!(out["block"], json!(""));
+        std::fs::remove_dir_all(&root).ok();
+    }
+
+    #[test]
+    fn 场景卡类型技法只要技法摘录只要摘录() {
+        let root = tech_root("sc-card");
+        let rows = [row("a0001", &["雨夜氛围", "感官递进"])];
+        let only_tech = core_card(&root, &rows, &["雨夜氛围"], Some(4), Some("技法"));
+        let bt = only_tech["block"].as_str().unwrap();
+        assert!(bt.contains("【技法】") && !bt.contains("【摘录】"), "{bt}");
+        // 只要技法时 cap＝全额，摘录路径不查
+        assert_eq!(only_tech["picked"].as_array().unwrap().len(), 0);
+        let only_ex = core_card(&root, &rows, &["雨夜氛围"], Some(4), Some("摘录"));
+        let be = only_ex["block"].as_str().unwrap();
+        assert!(be.contains("【摘录】") && !be.contains("【技法】"), "{be}");
+        assert_eq!(only_ex["tech"].as_array().unwrap().len(), 0);
+        // "两者"/None＝章级同款两路都要
+        let both = core_card(&root, &rows, &["雨夜氛围"], Some(4), Some("两者"));
+        let bb = both["block"].as_str().unwrap();
+        assert!(bb.contains("【技法】") && bb.contains("【摘录】"), "{bb}");
+        let none = core_card(&root, &rows, &["雨夜氛围"], Some(4), None);
+        assert_eq!(
+            both["block"].as_str().unwrap().as_bytes(),
+            none["block"].as_str().unwrap().as_bytes(),
+            "\"两者\" 与 None 必须逐字节一致"
+        );
+        std::fs::remove_dir_all(&root).ok();
+    }
+
+    #[test]
+    fn 场景检索空重试后仍空安静放弃() {
+        let root = tmpdir("sc-empty");
+        let out = core_card(&root, &[row("a0001", &["校园日常"])], &["星际战争"], Some(5), Some("摘录"));
+        assert_eq!(out["block"], json!(""));
+        assert!(out["report"].as_str().unwrap().contains("不注入"));
+        std::fs::remove_dir_all(&root).ok();
     }
 }

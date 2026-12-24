@@ -3,7 +3,7 @@
   "id": "CHG-011",
   "title": "写中补查环：分场边界按模型意图补查文笔卡",
   "version": "v0.1",
-  "status": "DESIGNED",
+  "status": "IMPLEMENTING",
   "kind": "feature",
   "repos": [
     "controller"
@@ -68,6 +68,50 @@
       "at": "2026-12-24T18:15:20+00:00",
       "action": "seal-plan",
       "detail": "e1ae41418871e4ac7afd631df0a4b0f9e795a5c8f5a6a5ed1a3de404464c1184"
+    },
+    {
+      "at": "2026-12-24T18:47:04+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-24T18:51:54+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-24T18:51:54+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-24T18:51:54+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-24T18:51:59+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T18:51:59+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T18:51:59+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
     }
   ],
   "approval": {

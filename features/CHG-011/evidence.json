@@ -1,3 +1,93 @@
 {
-  "events": []
+  "events": [
+    {
+      "at": "2026-12-24T18:51:59+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "32527b6d484ca49f1e541e4f786c15bf00b138ec",
+        "tree_hash": "70482f36de6683bb39aaf61e65997b7473a12f076a1a145cd1654c2abc5e540d",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n14.rs": "2dee4c11b0daa786931df91a66cc59179bcbd8ac25efe88b2649642bfba764af",
+          "crates/saobing-core/src/novel/rt.rs": "b2e1e1a4472bbb438a11c1e44fd83851c850a144a3bb7681901c26ec88579d71"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-011",
+        "version": "v0.1",
+        "spec_hash": "ed49a79ce03cf70442b92ab561090e995a979295624a628e52b94baaa03071a4"
+      },
+      "plan_hash": "e1ae41418871e4ac7afd631df0a4b0f9e795a5c8f5a6a5ed1a3de404464c1184",
+      "result": "passed",
+      "summary": "cargo test --offline --workspace 全绿（521+11 passed, 0 failed）；开关关字节等同单测 novel::n14::chg011_tests::开关关字节等同单测 通过：with_scene_supp(base,\"\") 与 CHG-010 完成态逐字节一致，style::pick 场景用例 4 条全过",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "cc20d5c1a0395d752670068fc6ce082c038961cac2075b018df08df45f324ff6"
+    },
+    {
+      "at": "2026-12-24T18:51:59+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "32527b6d484ca49f1e541e4f786c15bf00b138ec",
+        "tree_hash": "70482f36de6683bb39aaf61e65997b7473a12f076a1a145cd1654c2abc5e540d",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n14.rs": "2dee4c11b0daa786931df91a66cc59179bcbd8ac25efe88b2649642bfba764af",
+          "crates/saobing-core/src/novel/rt.rs": "b2e1e1a4472bbb438a11c1e44fd83851c850a144a3bb7681901c26ec88579d71"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-011",
+        "version": "v0.1",
+        "spec_hash": "ed49a79ce03cf70442b92ab561090e995a979295624a628e52b94baaa03071a4"
+      },
+      "plan_hash": "e1ae41418871e4ac7afd631df0a4b0f9e795a5c8f5a6a5ed1a3de404464c1184",
+      "result": "passed",
+      "summary": "场景边界挂接单测通过：命中注入本场补充文笔块/条数零与检索空照常写/单场解析失败不阻断/scene_mode不成立门闸（n14 chg011_tests 5 条）＋pick 场景意图三字段与卡类型取舍（style::pick 4 条），全部脱敏夹具（测试书甲/第N章）",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "cc20d5c1a0395d752670068fc6ce082c038961cac2075b018df08df45f324ff6"
+    },
+    {
+      "at": "2026-12-24T18:51:59+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "32527b6d484ca49f1e541e4f786c15bf00b138ec",
+        "tree_hash": "70482f36de6683bb39aaf61e65997b7473a12f076a1a145cd1654c2abc5e540d",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n14.rs": "2dee4c11b0daa786931df91a66cc59179bcbd8ac25efe88b2649642bfba764af",
+          "crates/saobing-core/src/novel/rt.rs": "b2e1e1a4472bbb438a11c1e44fd83851c850a144a3bb7681901c26ec88579d71"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "CHG-011",
+        "version": "v0.1",
+        "spec_hash": "ed49a79ce03cf70442b92ab561090e995a979295624a628e52b94baaa03071a4"
+      },
+      "plan_hash": "e1ae41418871e4ac7afd631df0a4b0f9e795a5c8f5a6a5ed1a3de404464c1184",
+      "result": "passed",
+      "summary": "静态核对：scene_cats_model 意图提示词只含规则与格式（通用类目词示例，无书名/人名/情节/类目白名单）；注入块仅程序字符串组装；grep 无书名硬编码",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "cc20d5c1a0395d752670068fc6ce082c038961cac2075b018df08df45f324ff6"
+    }
+  ]
 }
