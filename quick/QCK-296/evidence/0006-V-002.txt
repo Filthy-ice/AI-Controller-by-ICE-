@@ -1,0 +1,1945 @@
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-app/src/lib.rs:1962:
+         let back: serde_json::Value =
+             serde_json::from_str(&std::fs::read_to_string(&ifp).unwrap()).unwrap();
+         let row = &back["items"][0];
+[31m-        assert_eq!(row["holders"], json!(["人物甲"]), "holders 应清掉已删人物：{row}");
+(B[m[32m+        assert_eq!(
+(B[m[32m+            row["holders"],
+(B[m[32m+            json!(["人物甲"]),
+(B[m[32m+            "holders 应清掉已删人物：{row}"
+(B[m[32m+        );
+(B[m         let ev0 = &row["events"][0];
+         assert_eq!(ev0["people_delta"], json!([]), "事件人物引用应清掉：{ev0}");
+         assert!(!cast::snap_list(&ifp).is_empty(), "级联改动前应自动留底");
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-app/src/style_ui.rs:521:
+ pub(super) fn style_tech_list(p: &Value) -> Value {
+     let paths = Paths::detect();
+     let root = style_root_of(&paths);
+[31m-    let only = p["key"].as_str().filter(|s| !s.is_empty()).map(|s| s.to_string());
+(B[m[32m+    let only = p["key"]
+(B[m[32m+        .as_str()
+(B[m[32m+        .filter(|s| !s.is_empty())
+(B[m[32m+        .map(|s| s.to_string());
+(B[m     let mut sets: Vec<Value> = Vec::new();
+     if let Ok(rd) = std::fs::read_dir(style::tech_dir(&root)) {
+         let mut keys: Vec<String> = rd
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-app/src/style_ui.rs:583:
+     };
+     let book_path = PathBuf::from(&set.book);
+     let key2 = set.key.clone();
+[31m-    let title = if set.title.is_empty() { key2.clone() } else { set.title.clone() };
+(B[m[32m+    let title = if set.title.is_empty() {
+(B[m[32m+        key2.clone()
+(B[m[32m+    } else {
+(B[m[32m+        set.title.clone()
+(B[m[32m+    };
+(B[m     let pref_port = p["port"].as_u64().map(|x| x as u16);
+     if let Err(e) = job_begin("style:tech_rescan", &title) {
+         return fail(e);
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items.rs:310:
+                 }
+                 other => {
+                     if !other.is_empty() {
+[31m-                        warnings.push(format!(
+(B[m[31m-                            "持有者变化操作「{other}」不是 +/-，已忽略"
+(B[m[31m-                        ));
+(B[m[32m+                        warnings.push(format!("持有者变化操作「{other}」不是 +/-，已忽略"));
+(B[m                     }
+                 }
+             }
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items.rs:415:
+     match std {
+         Some(std) => (Some(json!({"type": t, "name": std})), warnings),
+         None => {
+[31m-            let tab = if t == "person" { "人物表" } else { "势力表" };
+(B[m[32m+            let tab = if t == "person" {
+(B[m[32m+                "人物表"
+(B[m[32m+            } else {
+(B[m[32m+                "势力表"
+(B[m[32m+            };
+(B[m             warnings.push(format!("归属人「{nm}」不在{tab}，已拒收该归属（行保留）"));
+             (None, warnings)
+         }
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items.rs:439:
+         if a == std || b == std {
+             let other = if a == std { &b } else { &a };
+             // 配偶：关系词 夫妻/夫妇，或两端角色词都是配偶称谓
+[31m-            let spousish = rel == "夫妻" || rel == "夫妇"
+(B[m[31m-                || (sp_word(&ar) && sp_word(&br));
+(B[m[32m+            let spousish = rel == "夫妻" || rel == "夫妇" || (sp_word(&ar) && sp_word(&br));
+(B[m             if spousish && spouse.is_none() {
+                 spouse = Some(other.clone());
+             }
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items.rs:617:
+     };
+     let cue = s(r, "原文").trim().to_string();
+     if cue.is_empty() {
+[31m-        warnings.push(format!("物品「{item_name}」事件「{act}」缺原文依据（照口径记警告）"));
+(B[m[32m+        warnings.push(format!(
+(B[m[32m+            "物品「{item_name}」事件「{act}」缺原文依据（照口径记警告）"
+(B[m[32m+        ));
+(B[m     } else if !text.is_empty() && !_cast_cue_ok(text, &cue) {
+         warnings.push(format!(
+             "物品「{item_name}」事件「{act}」的原文依据逐字对不上，已保留并记警告"
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items.rs:829:
+         warnings.extend(ew);
+         let Some(ev) = ev else { continue };
+         let (en, eno, eact) = (i64_of(&ev, "day"), i64_of(&ev, "no"), s(&ev, "act"));
+[31m-        if arr(&list[idx], "events").iter().any(|x| {
+(B[m[31m-            i64_of(x, "day") == en && i64_of(x, "no") == eno && s(x, "act") == eact
+(B[m[31m-        }) {
+(B[m[32m+        if arr(&list[idx], "events")
+(B[m[32m+            .iter()
+(B[m[32m+            .any(|x| i64_of(x, "day") == en && i64_of(x, "no") == eno && s(x, "act") == eact)
+(B[m[32m+        {
+(B[m             continue;
+         }
+         if let Some(evs) = list[idx]["events"].as_array_mut() {
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items.rs:887:
+                 note_bits.push(f);
+             }
+         }
+[31m-        let old_note = r.get("note").and_then(Value::as_str).unwrap_or("").trim().to_string();
+(B[m[32m+        let old_note = r
+(B[m[32m+            .get("note")
+(B[m[32m+            .and_then(Value::as_str)
+(B[m[32m+            .unwrap_or("")
+(B[m[32m+            .trim()
+(B[m[32m+            .to_string();
+(B[m         let joined_fb = note_bits.join("；");
+         let note = match (old_note.is_empty(), joined_fb.is_empty()) {
+             (true, true) => String::new(),
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items.rs:906:
+         r.insert("state0".into(), json!(state0));
+         r.insert("pos".into(), json!(pos));
+         r.insert("note".into(), json!(note));
+[31m-        let qty0 = r
+(B[m[31m-            .get("qty0")
+(B[m[31m-            .and_then(Value::as_i64)
+(B[m[31m-            .unwrap_or(0);
+(B[m[32m+        let qty0 = r.get("qty0").and_then(Value::as_i64).unwrap_or(0);
+(B[m         if qty0 < 0 {
+             warnings.push(format!("物品「{nm}」数量基值为负，已夹到 0"));
+         }
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items.rs:957:
+             None => None,
+         };
+         r.insert("owner".into(), owner.map_or(Value::Null, |v| v));
+[31m-        r.insert("rank".into(), json!(item_qty_of(&Value::Object(r.clone()), &["rank", "排名"]).max(0)));
+(B[m[32m+        r.insert(
+(B[m[32m+            "rank".into(),
+(B[m[32m+            json!(item_qty_of(&Value::Object(r.clone()), &["rank", "排名"]).max(0)),
+(B[m[32m+        );
+(B[m         // events 形状归一
+         let evs: Vec<Value> = match r.get("events") {
+             Some(Value::Array(a)) => a.clone(),
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items.rs:975:
+             }
+             let mut e: serde_json::Map<String, Value> = ev.as_object().cloned().unwrap_or_default();
+             e.insert("act".into(), json!(act));
+[31m-            e.insert("day".into(), json!(i64_of(&Value::Object(e.clone()), "day")));
+(B[m[32m+            e.insert(
+(B[m[32m+                "day".into(),
+(B[m[32m+                json!(i64_of(&Value::Object(e.clone()), "day")),
+(B[m[32m+            );
+(B[m             e.insert("no".into(), json!(i64_of(&Value::Object(e.clone()), "no")));
+             e.insert(
+                 "dq".into(),
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items.rs:1050:
+     let mut notes: Vec<String> = Vec::new();
+     let ifp = items_file(fp);
+     let had_items = ifp.is_file();
+[31m-    let old_items = if had_items { items_load(fp).0 } else { items_empty() };
+(B[m[32m+    let old_items = if had_items {
+(B[m[32m+        items_load(fp).0
+(B[m[32m+    } else {
+(B[m[32m+        items_empty()
+(B[m[32m+    };
+(B[m     let mut payload = items_in.as_object().cloned().unwrap_or_default();
+     if !payload.contains_key("note") {
+         let old_note = s(&old_items, "note");
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items.rs:1244:
+         let (cur, w) = fold_item_current(&row, 4, 41);
+         assert_eq!(s(&cur, "state"), "完好", "末个 state_to 生效：{cur}");
+         assert_eq!(s(&cur, "where"), "存放");
+[31m-        let hs: Vec<String> = cur["holders"].as_array().unwrap().iter().map(|x| x.as_str().unwrap().to_string()).collect();
+(B[m[32m+        let hs: Vec<String> = cur["holders"]
+(B[m[32m+            .as_array()
+(B[m[32m+            .unwrap()
+(B[m[32m+            .iter()
+(B[m[32m+            .map(|x| x.as_str().unwrap().to_string())
+(B[m[32m+            .collect();
+(B[m         assert_eq!(hs, vec!["人物乙"]);
+         assert!(w.is_empty(), "不该有警告：{w:?}");
+         // 中途时点：故事日3 还是磨损
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items.rs:1263:
+             ]
+         });
+         let (cur, _) = fold_item_current(&row, 2, 20);
+[31m-        let hs: Vec<String> = cur["holders"].as_array().unwrap().iter().map(|x| x.as_str().unwrap().to_string()).collect();
+(B[m[32m+        let hs: Vec<String> = cur["holders"]
+(B[m[32m+            .as_array()
+(B[m[32m+            .unwrap()
+(B[m[32m+            .iter()
+(B[m[32m+            .map(|x| x.as_str().unwrap().to_string())
+(B[m[32m+            .collect();
+(B[m         assert_eq!(hs, vec!["人物甲", "人物乙"]);
+         let (cur3, _) = fold_item_current(&row, 3, 30);
+[31m-        let hs3: Vec<String> = cur3["holders"].as_array().unwrap().iter().map(|x| x.as_str().unwrap().to_string()).collect();
+(B[m[32m+        let hs3: Vec<String> = cur3["holders"]
+(B[m[32m+            .as_array()
+(B[m[32m+            .unwrap()
+(B[m[32m+            .iter()
+(B[m[32m+            .map(|x| x.as_str().unwrap().to_string())
+(B[m[32m+            .collect();
+(B[m         assert_eq!(hs3, vec!["人物甲"]);
+         // 折叠不碰 owner：原行 owner 原样
+         assert_eq!(s(&row["owner"], "name"), "势力甲");
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items.rs:1316:
+             ],
+             "说明": ""
+         });
+[31m-        let (its, warns) = build_items_table(&model, &cast, &facs, "人物甲持着物品甲。人物乙拾起物品乙。");
+(B[m[32m+        let (its, warns) =
+(B[m[32m+            build_items_table(&model, &cast, &facs, "人物甲持着物品甲。人物乙拾起物品乙。");
+(B[m         let rows = arr(&its, "items");
+         assert_eq!(rows.len(), 3, "一条不丢：{rows:?}");
+         let a = &rows[0];
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items.rs:1325:
+         assert_eq!(s(&a["owner"], "name"), "人物甲");
+         let b = &rows[1];
+         assert_eq!(s(b, "cat"), "其他");
+[31m-        assert!(s(b, "note").contains("自造类目"), "落回原词进备注：{}", s(b, "note"));
+(B[m[32m+        assert!(
+(B[m[32m+            s(b, "note").contains("自造类目"),
+(B[m[32m+            "落回原词进备注：{}",
+(B[m[32m+            s(b, "note")
+(B[m[32m+        );
+(B[m         assert_eq!(s(b, "where0"), "在外");
+         assert_eq!(s(b, "state0"), "自造状态", "状态保原词");
+         assert_eq!(s(b, "pos"), "普通");
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items.rs:1333:
+         // 排名补序：甲=1 占了，丙重复→补 2，乙缺失→补序
+         let ranks: Vec<i64> = rows.iter().map(|r| i64_of(r, "rank")).collect();
+         assert!(ranks.iter().all(|x| *x > 0), "排名全落正整数：{ranks:?}");
+[31m-        assert_eq!(ranks.len(), ranks.iter().collect::<HashSet<_>>().len(), "排名不得重复：{ranks:?}");
+(B[m[31m-        assert!(warns.iter().any(|w| w.contains("排名")), "应有补序警告：{warns:?}");
+(B[m[32m+        assert_eq!(
+(B[m[32m+            ranks.len(),
+(B[m[32m+            ranks.iter().collect::<HashSet<_>>().len(),
+(B[m[32m+            "排名不得重复：{ranks:?}"
+(B[m[32m+        );
+(B[m[32m+        assert!(
+(B[m[32m+            warns.iter().any(|w| w.contains("排名")),
+(B[m[32m+            "应有补序警告：{warns:?}"
+(B[m[32m+        );
+(B[m     }
+ 
+     #[test]
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items.rs:1366:
+                 {"物品名称":"不存在物品","动作":"消耗","数量变化":-1,"原文":""}
+             ]
+         });
+[31m-        let warns = apply_items_patch(&mut its, &cast, &items_empty(), &patch, "人物甲用掉一份物品乙。人物丙翻开物品丙。", 60, 6);
+(B[m[32m+        let warns = apply_items_patch(
+(B[m[32m+            &mut its,
+(B[m[32m+            &cast,
+(B[m[32m+            &items_empty(),
+(B[m[32m+            &patch,
+(B[m[32m+            "人物甲用掉一份物品乙。人物丙翻开物品丙。",
+(B[m[32m+            60,
+(B[m[32m+            6,
+(B[m[32m+        );
+(B[m         let rows = arr(&its, "items");
+         assert_eq!(rows.len(), 4, "新物并入：{rows:?}");
+         let b = rows.iter().find(|r| s(r, "name") == "物品乙").unwrap();
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items.rs:1385:
+         assert!(warns.iter().any(|w| w.contains("缺原文依据")));
+         // 再喂同一补丁：事件不重收
+         let before = arr(&its["items"][1], "events").len();
+[31m-        let _ = apply_items_patch(&mut its, &cast, &items_empty(), &patch, "人物甲用掉一份物品乙。", 60, 6);
+(B[m[31m-        assert_eq!(arr(&its["items"][1], "events").len(), before, "重复事件不重收");
+(B[m[32m+        let _ = apply_items_patch(
+(B[m[32m+            &mut its,
+(B[m[32m+            &cast,
+(B[m[32m+            &items_empty(),
+(B[m[32m+            &patch,
+(B[m[32m+            "人物甲用掉一份物品乙。",
+(B[m[32m+            60,
+(B[m[32m+            6,
+(B[m[32m+        );
+(B[m[32m+        assert_eq!(
+(B[m[32m+            arr(&its["items"][1], "events").len(),
+(B[m[32m+            before,
+(B[m[32m+            "重复事件不重收"
+(B[m[32m+        );
+(B[m     }
+ 
+     #[test]
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items.rs:1410:
+         assert_eq!(s(r, "pos"), "普通");
+         assert_eq!(s(r, "state0"), "自造状态");
+         assert!(i64_of(r, "qty0") == 0, "负 qty 夹 0");
+[31m-        assert!(r.get("owner").map(|o| o.is_null()).unwrap_or(false), "非法 owner 置空");
+(B[m[32m+        assert!(
+(B[m[32m+            r.get("owner").map(|o| o.is_null()).unwrap_or(false),
+(B[m[32m+            "非法 owner 置空"
+(B[m[32m+        );
+(B[m         assert!(i64_of(r, "rank") > 0, "排名补序");
+         let ev = &arr(r, "events")[0];
+         assert_eq!(s(ev, "act"), "自造动作", "动作保原词");
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items.rs:1453:
+         assert_eq!(s(&acc, "有物品结构"), "有", "「有」必须粘住不回落");
+         assert_eq!(arr(&acc, "物品清单").len(), 2, "非对象条目丢弃不炸：{acc}");
+         // 口径同 faction_merge_chunk：任一段已存在即整段不重复拼
+[31m-        assert_eq!(s(&acc, "说明"), "依据一", "撞段说明不重复拼：{}", s(&acc, "说明"));
+(B[m[31m-        items_merge_chunk(&mut acc, &json!({"有物品结构":"有","物品清单":[],"说明":"依据二"}));
+(B[m[31m-        assert_eq!(s(&acc, "说明"), "依据一；依据二", "新段应拼接：{}", s(&acc, "说明"));
+(B[m[32m+        assert_eq!(
+(B[m[32m+            s(&acc, "说明"),
+(B[m[32m+            "依据一",
+(B[m[32m+            "撞段说明不重复拼：{}",
+(B[m[32m+            s(&acc, "说明")
+(B[m[32m+        );
+(B[m[32m+        items_merge_chunk(
+(B[m[32m+            &mut acc,
+(B[m[32m+            &json!({"有物品结构":"有","物品清单":[],"说明":"依据二"}),
+(B[m[32m+        );
+(B[m[32m+        assert_eq!(
+(B[m[32m+            s(&acc, "说明"),
+(B[m[32m+            "依据一；依据二",
+(B[m[32m+            "新段应拼接：{}",
+(B[m[32m+            s(&acc, "说明")
+(B[m[32m+        );
+(B[m         items_merge_chunk(&mut acc, &json!("不是对象"));
+         assert_eq!(s(&acc, "有物品结构"), "有");
+     }
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items.rs:1462:
+ 
+     #[test]
+     fn 模型文本提JSON容错() {
+[31m-        let got = item_model_json("前缀废话 {\"有物品结构\":\"有\",\"物品清单\":[]} 后缀废话").unwrap();
+(B[m[32m+        let got =
+(B[m[32m+            item_model_json("前缀废话 {\"有物品结构\":\"有\",\"物品清单\":[]} 后缀废话").unwrap();
+(B[m         assert_eq!(s(&got, "有物品结构"), "有");
+         assert!(item_model_json("根本没有大括号").is_none());
+     }
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items.rs:1476:
+         pretty_write(&ifp, &fixture_items()).unwrap();
+         let (ok, msg, ts) = snap_save(&ifp, "测试留底");
+         assert!(ok, "物品账保存点应成功：{msg}");
+[31m-        assert!(msg.contains("物品账保存点") && msg.contains("件物品"), "计数文案不符：{msg}");
+(B[m[32m+        assert!(
+(B[m[32m+            msg.contains("物品账保存点") && msg.contains("件物品"),
+(B[m[32m+            "计数文案不符：{msg}"
+(B[m[32m+        );
+(B[m         let rows = snap_list(&ifp);
+         assert_eq!(rows.len(), 1);
+         assert_eq!(rows[0].people, 3, "行数计数：{rows:?}");
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items.rs:1498:
+         let imp = include_str!("../novel/n08/with_cast_in_import.rs");
+         let f_n = imp.matches("extract_factions(").count();
+         let i_n = imp.matches("extract_items(").count();
+[31m-        assert!(f_n >= 2 && i_n == f_n, "物品提取入口数 {i_n} 应＝势力提取入口数 {f_n}");
+(B[m[32m+        assert!(
+(B[m[32m+            f_n >= 2 && i_n == f_n,
+(B[m[32m+            "物品提取入口数 {i_n} 应＝势力提取入口数 {f_n}"
+(B[m[32m+        );
+(B[m         // 写章后对账链：补丁提示词必须含物品两类键与注入占位
+         let upd = include_str!("update.rs");
+         for needle in ["新增物品", "物品事件", "__ITEMS_BLOCK__", "【现有物品】"] {
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items_guard.rs:26:
+ }
+ 
+ /// 解析引用名：标准名直配 → 别称归一 → 配不上返回 None（视为已删/悬空）。
+[31m-fn resolve_ref(x: &str, std_names: &[String], alias: &std::collections::BTreeMap<String, String>) -> Option<String> {
+(B[m[32m+fn resolve_ref(
+(B[m[32m+    x: &str,
+(B[m[32m+    std_names: &[String],
+(B[m[32m+    alias: &std::collections::BTreeMap<String, String>,
+(B[m[32m+) -> Option<String> {
+(B[m     let t = x.trim();
+     if t.is_empty() {
+         return None;
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items_guard.rs:111:
+         let nm = s(&Value::Object(r.clone()), "name");
+         // holders：解析＋去重
+         let hs: Vec<String> = match r.get("holders") {
+[31m-            Some(Value::Array(a)) => a.iter().filter_map(Value::as_str).map(str::to_string).collect(),
+(B[m[32m+            Some(Value::Array(a)) => a
+(B[m[32m+                .iter()
+(B[m[32m+                .filter_map(Value::as_str)
+(B[m[32m+                .map(str::to_string)
+(B[m[32m+                .collect(),
+(B[m             _ => Vec::new(),
+         };
+         let mut new_hs: Vec<String> = Vec::new();
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items_guard.rs:195:
+                             Some(std) => {
+                                 if std != on {
+                                     hit_canon += 1;
+[31m-                                    r.insert("owner".into(), json!({"type": "person", "name": std}));
+(B[m[32m+                                    r.insert(
+(B[m[32m+                                        "owner".into(),
+(B[m[32m+                                        json!({"type": "person", "name": std}),
+(B[m[32m+                                    );
+(B[m                                 }
+                             }
+                             None => {
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items_guard.rs:205:
+                                     let mut note = s(&Value::Object(r.clone()), "note");
+                                     let bit = format!("归属人「{on}」已从人物表删除，归属人置空");
+                                     if !note.split('；').any(|p| p.trim() == bit.as_str()) {
+[31m-                                        note = if note.is_empty() { bit } else { format!("{note}；{bit}") };
+(B[m[32m+                                        note = if note.is_empty() {
+(B[m[32m+                                            bit
+(B[m[32m+                                        } else {
+(B[m[32m+                                            format!("{note}；{bit}")
+(B[m[32m+                                        };
+(B[m                                         r.insert("note".into(), json!(note));
+                                     }
+                                 }
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items_guard.rs:216:
+                             Some(std) => {
+                                 if std != on {
+                                     hit_canon += 1;
+[31m-                                    r.insert("owner".into(), json!({"type": "faction", "name": std}));
+(B[m[32m+                                    r.insert(
+(B[m[32m+                                        "owner".into(),
+(B[m[32m+                                        json!({"type": "faction", "name": std}),
+(B[m[32m+                                    );
+(B[m                                 }
+                             }
+                             None => {
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items_guard.rs:226:
+                                     let mut note = s(&Value::Object(r.clone()), "note");
+                                     let bit = format!("归属势力「{on}」已从势力表删除，归属人置空");
+                                     if !note.split('；').any(|p| p.trim() == bit.as_str()) {
+[31m-                                        note = if note.is_empty() { bit } else { format!("{note}；{bit}") };
+(B[m[32m+                                        note = if note.is_empty() {
+(B[m[32m+                                            bit
+(B[m[32m+                                        } else {
+(B[m[32m+                                            format!("{note}；{bit}")
+(B[m[32m+                                        };
+(B[m                                         r.insert("note".into(), json!(note));
+                                     }
+                                 }
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items_guard.rs:243:
+     if changed == 0 {
+         return Vec::new();
+     }
+[31m-    its
+(B[m[31m-        .as_object_mut()
+(B[m[32m+    its.as_object_mut()
+(B[m         .map(|o| o.insert("items".into(), json!(out_rows)));
+     let (ok, m, _) = snap_save(&ifp, "物品账级联改动前自动留底");
+     if !ok {
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items_guard.rs:268:
+         bits.push(format!("别称归名 {hit_canon} 处"));
+     }
+     if !bits.is_empty() {
+[31m-        notes.push(format!("物品账级联：{} 已清理（改前自动留底）", bits.join("、")));
+(B[m[32m+        notes.push(format!(
+(B[m[32m+            "物品账级联：{} 已清理（改前自动留底）",
+(B[m[32m+            bits.join("、")
+(B[m[32m+        ));
+(B[m     }
+     notes
+ }
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items_guard.rs:280:
+     let mut notes: Vec<String> = Vec::new();
+     let ifp = items_file(cast_fn);
+     let had_items = ifp.is_file();
+[31m-    let old_items = if had_items { items_load(cast_fn).0 } else { items_empty() };
+(B[m[32m+    let old_items = if had_items {
+(B[m[32m+        items_load(cast_fn).0
+(B[m[32m+    } else {
+(B[m[32m+        items_empty()
+(B[m[32m+    };
+(B[m     let mut payload = items_in.as_object().cloned().unwrap_or_default();
+     if !payload.contains_key("note") {
+         let old_note = s(&old_items, "note");
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items_guard.rs:316:
+             .duration_since(std::time::UNIX_EPOCH)
+             .map(|d| d.as_nanos())
+             .unwrap_or(0);
+[31m-        let d = std::env::temp_dir().join(format!("chg012-guard-{tag}-{}-{nanos}", std::process::id()));
+(B[m[32m+        let d =
+(B[m[32m+            std::env::temp_dir().join(format!("chg012-guard-{tag}-{}-{nanos}", std::process::id()));
+(B[m         std::fs::create_dir_all(&d).unwrap();
+         d
+     }
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items_guard.rs:349:
+     fn 删人级联清持有者与事件引用并置空归属人() {
+         let d = tmpdir("delpeople");
+         let cast_fn = d.join("表甲.json");
+[31m-        std::fs::write(&cast_fn, serde_json::to_vec(&cast_with(&[("人物甲", &[]), ("人物乙", &[])])).unwrap()).unwrap();
+(B[m[32m+        std::fs::write(
+(B[m[32m+            &cast_fn,
+(B[m[32m+            serde_json::to_vec(&cast_with(&[("人物甲", &[]), ("人物乙", &[])])).unwrap(),
+(B[m[32m+        )
+(B[m[32m+        .unwrap();
+(B[m         seed_items(&cast_fn);
+         // 删掉人物乙：物品甲 holders 与事件 people_delta 里的引用都应清掉
+         let notes = items_prune_dangling(
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items_guard.rs:362:
+         assert!(!notes.is_empty(), "应有级联提示：{notes:?}");
+         let (back, _) = items_load(&cast_fn);
+         let rows = arr(&back, "items");
+[31m-        assert_eq!(str_arr(&rows[0], "holders"), vec!["人物甲".to_string()], "holders 应清掉人物乙");
+(B[m[32m+        assert_eq!(
+(B[m[32m+            str_arr(&rows[0], "holders"),
+(B[m[32m+            vec!["人物甲".to_string()],
+(B[m[32m+            "holders 应清掉人物乙"
+(B[m[32m+        );
+(B[m         let evs = arr(&rows[0], "events");
+[31m-        assert!(arr(&evs[1], "people_delta").is_empty(), "事件人物变化应清空：{evs:?}");
+(B[m[31m-        assert_eq!(rows[0]["owner"]["name"], json!("人物甲"), "没删的人归属人不动");
+(B[m[32m+        assert!(
+(B[m[32m+            arr(&evs[1], "people_delta").is_empty(),
+(B[m[32m+            "事件人物变化应清空：{evs:?}"
+(B[m[32m+        );
+(B[m[32m+        assert_eq!(
+(B[m[32m+            rows[0]["owner"]["name"],
+(B[m[32m+            json!("人物甲"),
+(B[m[32m+            "没删的人归属人不动"
+(B[m[32m+        );
+(B[m         std::fs::remove_dir_all(&d).ok();
+     }
+ 
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items_guard.rs:373:
+     fn 删势力级联置空势力归属人并记备注() {
+         let d = tmpdir("delfac");
+         let cast_fn = d.join("表甲.json");
+[31m-        std::fs::write(&cast_fn, serde_json::to_vec(&cast_with(&[("人物甲", &[]), ("人物乙", &[])])).unwrap()).unwrap();
+(B[m[32m+        std::fs::write(
+(B[m[32m+            &cast_fn,
+(B[m[32m+            serde_json::to_vec(&cast_with(&[("人物甲", &[]), ("人物乙", &[])])).unwrap(),
+(B[m[32m+        )
+(B[m[32m+        .unwrap();
+(B[m         seed_items(&cast_fn);
+         let notes = items_prune_dangling(
+             &cast_fn,
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items_guard.rs:382:
+             &json!({"factions": [{"name": "势力甲", "aliases": []}]}),
+             &json!({"factions": []}),
+         );
+[31m-        assert!(notes.iter().any(|n| n.contains("归属人")), "应报归属人清理：{notes:?}");
+(B[m[32m+        assert!(
+(B[m[32m+            notes.iter().any(|n| n.contains("归属人")),
+(B[m[32m+            "应报归属人清理：{notes:?}"
+(B[m[32m+        );
+(B[m         let (back, _) = items_load(&cast_fn);
+         let rows = arr(&back, "items");
+         assert!(rows[1]["owner"].is_null(), "势力归属应置空：{}", rows[1]);
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items_guard.rs:389:
+[31m-        assert!(s(&rows[1], "note").contains("势力甲"), "备注应记被删势力名：{}", rows[1]);
+(B[m[32m+        assert!(
+(B[m[32m+            s(&rows[1], "note").contains("势力甲"),
+(B[m[32m+            "备注应记被删势力名：{}",
+(B[m[32m+            rows[1]
+(B[m[32m+        );
+(B[m         std::fs::remove_dir_all(&d).ok();
+     }
+ 
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items_guard.rs:394:
+     fn 别称归名holders归一并去重() {
+         let d = tmpdir("canon");
+         let cast_fn = d.join("表甲.json");
+[31m-        std::fs::write(&cast_fn, serde_json::to_vec(&cast_with(&[("人物甲", &[]), ("人物乙", &[])])).unwrap()).unwrap();
+(B[m[32m+        std::fs::write(
+(B[m[32m+            &cast_fn,
+(B[m[32m+            serde_json::to_vec(&cast_with(&[("人物甲", &[]), ("人物乙", &[])])).unwrap(),
+(B[m[32m+        )
+(B[m[32m+        .unwrap();
+(B[m         // 物品甲 holders 同时有旧名「旧名甲」与别称兜住的行
+         let its = json!({
+             "kind": "items",
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items_guard.rs:413:
+             &json!({"factions": []}),
+             &json!({"factions": []}),
+         );
+[31m-        assert!(notes.iter().any(|n| n.contains("归名")), "应报归名：{notes:?}");
+(B[m[32m+        assert!(
+(B[m[32m+            notes.iter().any(|n| n.contains("归名")),
+(B[m[32m+            "应报归名：{notes:?}"
+(B[m[32m+        );
+(B[m         let (back, _) = items_load(&cast_fn);
+         let row = &arr(&back, "items")[0];
+[31m-        assert_eq!(str_arr(row, "holders"), vec!["人物甲".to_string(), "人物乙".to_string()], "归名后去重：{row}");
+(B[m[32m+        assert_eq!(
+(B[m[32m+            str_arr(row, "holders"),
+(B[m[32m+            vec!["人物甲".to_string(), "人物乙".to_string()],
+(B[m[32m+            "归名后去重：{row}"
+(B[m[32m+        );
+(B[m         assert_eq!(row["owner"]["name"], json!("人物甲"), "归属人归名：{row}");
+         let ev0 = &arr(row, "events")[0];
+[31m-        assert_eq!(arr(ev0, "people_delta")[0]["name"], json!("人物甲"), "事件人物归名：{ev0}");
+(B[m[32m+        assert_eq!(
+(B[m[32m+            arr(ev0, "people_delta")[0]["name"],
+(B[m[32m+            json!("人物甲"),
+(B[m[32m+            "事件人物归名：{ev0}"
+(B[m[32m+        );
+(B[m         std::fs::remove_dir_all(&d).ok();
+     }
+ 
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items_guard.rs:427:
+     fn 没建账空转且不建表() {
+         let d = tmpdir("none");
+         let cast_fn = d.join("表甲.json");
+[31m-        std::fs::write(&cast_fn, serde_json::to_vec(&cast_with(&[("人物甲", &[])])).unwrap()).unwrap();
+(B[m[32m+        std::fs::write(
+(B[m[32m+            &cast_fn,
+(B[m[32m+            serde_json::to_vec(&cast_with(&[("人物甲", &[])])).unwrap(),
+(B[m[32m+        )
+(B[m[32m+        .unwrap();
+(B[m         let notes = items_prune_dangling(
+             &cast_fn,
+             &cast_with(&[("人物甲", &[])]),
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items_guard.rs:444:
+     fn 载荷单存不碰人物表且沿用旧note() {
+         let d = tmpdir("payloadonly");
+         let cast_fn = d.join("表甲.json");
+[31m-        std::fs::write(&cast_fn, serde_json::to_vec(&cast_with(&[("人物甲", &[])])).unwrap()).unwrap();
+(B[m[32m+        std::fs::write(
+(B[m[32m+            &cast_fn,
+(B[m[32m+            serde_json::to_vec(&cast_with(&[("人物甲", &[])])).unwrap(),
+(B[m[32m+        )
+(B[m[32m+        .unwrap();
+(B[m         let old = json!({"kind": "items", "note": "旧的物品说明", "items": []});
+         items_save(&cast_fn, &old).unwrap();
+         let cast_before = std::fs::read_to_string(&cast_fn).unwrap();
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items_guard.rs:451:
+         let payload = json!({"items": [{"name": "物品甲", "cat": "词表外甲类", "qty0": 2, "holders": ["人物甲"], "pos": "贯穿"}]});
+         let (ok, notes) = items_payload_save_only(&cast_fn, &payload);
+         assert!(ok, "单存应成功：{notes:?}");
+[31m-        assert_eq!(std::fs::read_to_string(&cast_fn).unwrap(), cast_before, "人物表文件一个字节都不该动");
+(B[m[32m+        assert_eq!(
+(B[m[32m+            std::fs::read_to_string(&cast_fn).unwrap(),
+(B[m[32m+            cast_before,
+(B[m[32m+            "人物表文件一个字节都不该动"
+(B[m[32m+        );
+(B[m         let (back, _) = items_load(&cast_fn);
+[31m-        assert_eq!(s(&back, "note"), "旧的物品说明", "载荷没带 note＝沿用旧说明");
+(B[m[32m+        assert_eq!(
+(B[m[32m+            s(&back, "note"),
+(B[m[32m+            "旧的物品说明",
+(B[m[32m+            "载荷没带 note＝沿用旧说明"
+(B[m[32m+        );
+(B[m         let row = &arr(&back, "items")[0];
+         assert_eq!(s(row, "cat"), "其他", "词表外类目落回");
+         assert!(s(row, "note").contains("词表外甲类"), "原词进备注：{row}");
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/items_guard.rs:489:
+             }
+         }
+         // 物品提示词常量确实存在（由上面的整文件断言推得不含禁用专名）
+[31m-        assert!(sources[5].1.contains("ITEM") || sources[0].1.contains("ITEM_SYS") || sources[5].1.contains("item_scan_prompt"), "物品提取提示词常量应在导入源");
+(B[m[31m-        assert!(sources[0].1.contains("pub const ITEM_ACTS"), "事件动作受控词表应在物品模块");
+(B[m[32m+        assert!(
+(B[m[32m+            sources[5].1.contains("ITEM")
+(B[m[32m+                || sources[0].1.contains("ITEM_SYS")
+(B[m[32m+                || sources[5].1.contains("item_scan_prompt"),
+(B[m[32m+            "物品提取提示词常量应在导入源"
+(B[m[32m+        );
+(B[m[32m+        assert!(
+(B[m[32m+            sources[0].1.contains("pub const ITEM_ACTS"),
+(B[m[32m+            "事件动作受控词表应在物品模块"
+(B[m[32m+        );
+(B[m     }
+ }
+ 
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/prompt_graph.rs:2038:
+                 seg.push(wh);
+             }
+             let hs = str_arr(&cur, "holders");
+[31m-            seg.push(format!("持有：{}", if hs.is_empty() { "无人".to_string() } else { hs.join("、") }));
+(B[m[32m+            seg.push(format!(
+(B[m[32m+                "持有：{}",
+(B[m[32m+                if hs.is_empty() {
+(B[m[32m+                    "无人".to_string()
+(B[m[32m+                } else {
+(B[m[32m+                    hs.join("、")
+(B[m[32m+                }
+(B[m[32m+            ));
+(B[m             if let Some(o) = row.get("owner").filter(|o| o.is_object()) {
+                 seg.push(format!(
+                     "归属：{}({})",
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/prompt_graph.rs:2045:
+                     s(o, "name"),
+[31m-                    if s(o, "type") == "faction" { "势力" } else { "人物" }
+(B[m[32m+                    if s(o, "type") == "faction" {
+(B[m[32m+                        "势力"
+(B[m[32m+                    } else {
+(B[m[32m+                        "人物"
+(B[m[32m+                    }
+(B[m                 ));
+             }
+             let d = s(row, "desc");
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/prompt_graph.rs:2567:
+         assert!(jia_line.contains("数量1"), "折叠数量不符：{jia_line}");
+         assert!(jia_line.contains("磨损"), "状态折叠不符：{jia_line}");
+         assert!(jia_line.contains("持有：人物甲"), "持有者不符：{jia_line}");
+[31m-        assert!(jia_line.contains("归属：人物甲(人物)"), "归属不符：{jia_line}");
+(B[m         assert!(
+[31m-            jia_line.contains("品级一") && jia_line.contains("描述甲") && jia_line.contains("贯穿·第3名"),
+(B[m[32m+            jia_line.contains("归属：人物甲(人物)"),
+(B[m[32m+            "归属不符：{jia_line}"
+(B[m[32m+        );
+(B[m[32m+        assert!(
+(B[m[32m+            jia_line.contains("品级一")
+(B[m[32m+                && jia_line.contains("描述甲")
+(B[m[32m+                && jia_line.contains("贯穿·第3名"),
+(B[m             "整行字段缺项：{jia_line}"
+         );
+         let yi_line = out[yi..].lines().next().unwrap();
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/prompt_graph.rs:2576:
+[31m-        assert!(yi_line.contains("归属：势力甲(势力)"), "势力归属口径不符：{yi_line}");
+(B[m[32m+        assert!(
+(B[m[32m+            yi_line.contains("归属：势力甲(势力)"),
+(B[m[32m+            "势力归属口径不符：{yi_line}"
+(B[m[32m+        );
+(B[m         assert!(out.contains("- 物品丙｜完好"), "普通短行不符：\n{out}");
+         assert!(!out.contains("物品丁"), "可有可无不应注入：\n{out}");
+     }
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/prompt_graph.rs:2581:
+     #[test]
+     fn 物品注入_空账与全无注入路整段省略() {
+         let t = "既有块内容".to_string();
+[31m-        assert_eq!(inject_items_context(&t, &items_empty(), 5, 3), t, "空账必须整段省略");
+(B[m[32m+        assert_eq!(
+(B[m[32m+            inject_items_context(&t, &items_empty(), 5, 3),
+(B[m[32m+            t,
+(B[m[32m+            "空账必须整段省略"
+(B[m[32m+        );
+(B[m         let only_disp = json!({"items":[{"name":"物品丁","pos":"可有可无","qty0":1,"state0":"完好","where0":"背包","holders":[],"events":[]}]});
+[31m-        assert_eq!(inject_items_context(&t, &only_disp, 5, 3), t, "全是可有可无也应省略");
+(B[m[32m+        assert_eq!(
+(B[m[32m+            inject_items_context(&t, &only_disp, 5, 3),
+(B[m[32m+            t,
+(B[m[32m+            "全是可有可无也应省略"
+(B[m[32m+        );
+(B[m     }
+ 
+     #[test]
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/snapshots.rs:49:
+     let is_fac = kind == "factions";
+     let is_items = kind == "items";
+     let (p_n, e_n) = if is_items {
+[31m-        let ev_n: usize =
+(B[m[31m-            arr(&cast, "items").iter().map(|r| arr(r, "events").len()).sum();
+(B[m[32m+        let ev_n: usize = arr(&cast, "items")
+(B[m[32m+            .iter()
+(B[m[32m+            .map(|r| arr(r, "events").len())
+(B[m[32m+            .sum();
+(B[m         (arr(&cast, "items").len(), ev_n)
+     } else if is_fac {
+         (arr(&cast, "factions").len(), arr(&cast, "fedges").len())
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/snapshots.rs:148:
+         let kind = s(&cast, "kind");
+         let is_fac = kind == "factions";
+         let is_items = kind == "items";
+[31m-        let ppl = man.get("people").and_then(Value::as_i64).unwrap_or_else(|| {
+(B[m[31m-            if is_items {
+(B[m[31m-                arr(&cast, "items").len() as i64
+(B[m[31m-            } else {
+(B[m[31m-                arr(&cast, if is_fac { "factions" } else { "people" }).len() as i64
+(B[m[31m-            }
+(B[m[31m-        });
+(B[m[32m+        let ppl = man
+(B[m[32m+            .get("people")
+(B[m[32m+            .and_then(Value::as_i64)
+(B[m[32m+            .unwrap_or_else(|| {
+(B[m[32m+                if is_items {
+(B[m[32m+                    arr(&cast, "items").len() as i64
+(B[m[32m+                } else {
+(B[m[32m+                    arr(&cast, if is_fac { "factions" } else { "people" }).len() as i64
+(B[m[32m+                }
+(B[m[32m+            });
+(B[m         let edg = man.get("edges").and_then(Value::as_i64).unwrap_or_else(|| {
+             if is_items {
+                 arr(&cast, "items")
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/snapshots.rs:235:
+     let is_fac = kind == "factions";
+     let is_items = kind == "items";
+     let (pn, en) = if is_items {
+[31m-        let ev_n: usize = arr(&cast, "items").iter().map(|r| arr(r, "events").len()).sum();
+(B[m[32m+        let ev_n: usize = arr(&cast, "items")
+(B[m[32m+            .iter()
+(B[m[32m+            .map(|r| arr(r, "events").len())
+(B[m[32m+            .sum();
+(B[m         (arr(&cast, "items").len(), ev_n)
+     } else if is_fac {
+         (arr(&cast, "factions").len(), arr(&cast, "fedges").len())
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/snapshots.rs:266:
+             "条关系"
+         }
+     ));
+[31m-    (
+(B[m[31m-        true,
+(B[m[31m-        format!("{tab}已回到保存点 {ts}。{}", rep.join("；")),
+(B[m[31m-    )
+(B[m[32m+    (true, format!("{tab}已回到保存点 {ts}。{}", rep.join("；")))
+(B[m }
+ 
+ /// 旧版 `cast_snap_delete`：默认挪进 `root/回收站/人物表保存点/` ＋还原说明；hard 真删。
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/store.rs:308:
+             Err(e) => it_note.push_str(&format!("；物品账保存点没挪动（{e}）")),
+         }
+     }
+[31m-    let _ = std::fs::write(dst.join("还原说明.txt"), format!("{note}{fac_note}{it_note}"));
+(B[m[32m+    let _ = std::fs::write(
+(B[m[32m+        dst.join("还原说明.txt"),
+(B[m[32m+        format!("{note}{fac_note}{it_note}"),
+(B[m[32m+    );
+(B[m     let consequence = if is_book_store(store_root) {
+         "写新章时不再按这张表锁人名和辈分；要恢复就把它搬回这本书的 .人物/，或者在工坊里重新提取。"
+     } else {
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/update.rs:505:
+             Some(o) if o.is_object() => format!(
+                 "归属：{}({})",
+                 s(o, "name"),
+[31m-                if s(o, "type") == "faction" { "势力" } else { "人物" }
+(B[m[32m+                if s(o, "type") == "faction" {
+(B[m[32m+                    "势力"
+(B[m[32m+                } else {
+(B[m[32m+                    "人物"
+(B[m[32m+                }
+(B[m             ),
+             _ => "归属未定".to_string(),
+         };
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/cast/update.rs:609:
+     }
+     // CHG-012 T-002：物品受控补丁（新增物品整行＋入册事件、已有物品事件追加）；
+     // 键存在≠账被改——空数组回传时账纹丝不动，绝不回传 Some（无物品书每写一章都落空账文件）。
+[31m-    let ipatched = patch.get("新增物品").or_else(|| patch.get("物品事件")).is_some();
+(B[m[32m+    let ipatched = patch
+(B[m[32m+        .get("新增物品")
+(B[m[32m+        .or_else(|| patch.get("物品事件"))
+(B[m[32m+        .is_some();
+(B[m     let mut ipatched_out: Option<Value> = None;
+     if ipatched {
+         let iw = apply_items_patch(&mut items_out, base, &facs_out, &patch, text, no, day);
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/novel/n08/with_cast_in_import.rs:554:
+         }
+         let pstart = off.saturating_sub(300);
+         let piece: String = chars[pstart..end].iter().collect();
+[31m-        let prompt =
+(B[m[31m-            item_scan_prompt(&base, &people_block, &faction_block, &piece, off, end, total);
+(B[m[32m+        let prompt = item_scan_prompt(
+(B[m[32m+            &base,
+(B[m[32m+            &people_block,
+(B[m[32m+            &faction_block,
+(B[m[32m+            &piece,
+(B[m[32m+            off,
+(B[m[32m+            end,
+(B[m[32m+            total,
+(B[m[32m+        );
+(B[m         progress(
+             &format!(
+                 "物品提取：{off}～{end} 字 / 共 {total} 字，已记 {} 件物品…",
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/novel/n14.rs:754:
+     let scene_mode = NOVEL_DRAFT_PER_SCENE && rows.len() >= 2 && !draft_think;
+     // CHG-011：写中补查开关（默认开）。关／无服务／不参考文笔库＝补查链路整体不进，
+     // 提示词组装与 CHG-010 完成态逐字节等同（REQ-004，单测字节对照）。
+[31m-    let mid_pick_setting = NOVEL_MID_PICK && style_ref && cur_port() != 0 && novel_mid_pick_setting();
+(B[m[32m+    let mid_pick_setting =
+(B[m[32m+        NOVEL_MID_PICK && style_ref && cur_port() != 0 && novel_mid_pick_setting();
+(B[m     let mid_pick = mid_pick_setting && scene_mode;
+     if mid_pick_setting && !scene_mode {
+[31m-        act_log("小说工坊", "‖ 写中补查文笔：本章不走按场写（整章一趟，没有场景边界），跳过写中补查");
+(B[m[32m+        act_log(
+(B[m[32m+            "小说工坊",
+(B[m[32m+            "‖ 写中补查文笔：本章不走按场写（整章一趟，没有场景边界），跳过写中补查",
+(B[m[32m+        );
+(B[m     }
+     let mid_genre = if mid_pick {
+         novel_meta(name)
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/novel/n14.rs:1004:
+             let pick = style_pick_for_scene(true, &st, &pv, 200, Some(name), genre);
+             act_log(
+                 "小说工坊",
+[31m-                &format!("‖ 写中补查（第 {} 场）：{}", idx + 1, pick["report"].as_str().unwrap_or("")),
+(B[m[32m+                &format!(
+(B[m[32m+                    "‖ 写中补查（第 {} 场）：{}",
+(B[m[32m+                    idx + 1,
+(B[m[32m+                    pick["report"].as_str().unwrap_or("")
+(B[m[32m+                ),
+(B[m             );
+             scene_supp_block(&pick)
+         } else {
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/novel/n14.rs:3012:
+     use serde_json::json;
+ 
+     // 脱敏夹具：测试书甲 / 第N章，不含真实书名、人名与情节。
+[31m-    const BASE: &str = "你是小说写作器。\n\n【任务单】测试书甲 第N章：一场对峙与和解。\n写作规则：略。";
+(B[m[32m+    const BASE: &str =
+(B[m[32m+        "你是小说写作器。\n\n【任务单】测试书甲 第N章：一场对峙与和解。\n写作规则：略。";
+(B[m 
+     #[test]
+     fn 开关关字节等同单测() {
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/novel/n14.rs:3019:
+         // 关态＝补查链路整体不进，with_scene_supp(base, "") 必须与输入逐字节一致（REQ-004）。
+         let off = with_scene_supp(BASE, "");
+[31m-        assert_eq!(off.as_bytes(), BASE.as_bytes(), "开关关时提示词必须逐字节等同 CHG-010 完成态");
+(B[m[32m+        assert_eq!(
+(B[m[32m+            off.as_bytes(),
+(B[m[32m+            BASE.as_bytes(),
+(B[m[32m+            "开关关时提示词必须逐字节等同 CHG-010 完成态"
+(B[m[32m+        );
+(B[m         // 检索空/失败（空块）同样逐字节不动
+         let empty = scene_supp_block(&json!({"block": ""}));
+         assert!(empty.is_empty());
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/novel/n14.rs:3025:
+         let on_empty = with_scene_supp(BASE, &empty);
+         assert_eq!(on_empty.as_bytes(), BASE.as_bytes());
+         // 无服务回包（rt shim 口径）也是空块
+[31m-        let nosrv = scene_supp_block(&json!({"block": "", "report": "写中补查：没接文本模型，本场不补"}));
+(B[m[32m+        let nosrv =
+(B[m[32m+            scene_supp_block(&json!({"block": "", "report": "写中补查：没接文本模型，本场不补"}));
+(B[m         assert!(nosrv.is_empty());
+     }
+ 
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/novel/n14.rs:3034:
+         let pick = json!({"block": "【文笔参考】只学手法，严禁照抄\n规则文字\n\n【摘录】1. 一段样例。\n\n"});
+         let supp = scene_supp_block(&pick);
+         assert!(supp.contains("【本场补充文笔】"), "{supp}");
+[31m-        assert!(!supp.contains("【文笔参考】"), "块头要换成本场口径，与章级块并列不覆盖");
+(B[m[32m+        assert!(
+(B[m[32m+            !supp.contains("【文笔参考】"),
+(B[m[32m+            "块头要换成本场口径，与章级块并列不覆盖"
+(B[m[32m+        );
+(B[m         let q = with_scene_supp(BASE, &supp);
+[31m-        assert!(q.as_bytes().starts_with(BASE.as_bytes()), "章级内容原样保留");
+(B[m[32m+        assert!(
+(B[m[32m+            q.as_bytes().starts_with(BASE.as_bytes()),
+(B[m[32m+            "章级内容原样保留"
+(B[m[32m+        );
+(B[m         assert!(q.ends_with(&supp));
+     }
+ 
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/novel/n14.rs:3059:
+         assert!(bad.is_empty());
+         let s1 = with_scene_supp(BASE, &bad);
+         let s2 = with_scene_supp(BASE, &bad);
+[31m-        assert_eq!(s1.as_bytes(), s2.as_bytes(), "失败场与下一场的底稿一致，不携带残缺块");
+(B[m[32m+        assert_eq!(
+(B[m[32m+            s1.as_bytes(),
+(B[m[32m+            s2.as_bytes(),
+(B[m[32m+            "失败场与下一场的底稿一致，不携带残缺块"
+(B[m[32m+        );
+(B[m         // 前一场命中不污染后一场：supp 是每场局部变量，base 不被改写
+[31m-        let hit = scene_supp_block(&json!({"block": "【文笔参考】规则\n\n【技法】k（适用：s）：d\n\n"}));
+(B[m[32m+        let hit =
+(B[m[32m+            scene_supp_block(&json!({"block": "【文笔参考】规则\n\n【技法】k（适用：s）：d\n\n"}));
+(B[m         assert!(!hit.is_empty());
+         assert_eq!(with_scene_supp(BASE, "").as_bytes(), BASE.as_bytes());
+     }
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/novel/n14.rs:3071:
+         // 挂接处口径：mid_pick = mid_pick_setting && scene_mode；scene_mode 不成立（整章一趟）⇒ 不补查。
+         let (setting, scene_mode) = (true, false);
+         let mid_pick = setting && scene_mode;
+[31m-        assert!(!mid_pick, "整章一趟没有场景边界，必须跳过补查（日志注明在挂接处）");
+(B[m[32m+        assert!(
+(B[m[32m+            !mid_pick,
+(B[m[32m+            "整章一趟没有场景边界，必须跳过补查（日志注明在挂接处）"
+(B[m[32m+        );
+(B[m         // 开关关同样关闭，且此时连设置读取都不改变组装结果（见 开关关字节等同单测）
+         assert!(!(false && true));
+     }
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/entries.rs:783:
+         k += 1;
+     }
+     std::fs::create_dir_all(&trash).map_err(|e| format!("建回收站失败：{e}"))?;
+[31m-    let dst = trash.join(src.file_name().unwrap_or(std::ffi::OsStr::new("技法卡.json")));
+(B[m[32m+    let dst = trash.join(
+(B[m[32m+        src.file_name()
+(B[m[32m+            .unwrap_or(std::ffi::OsStr::new("技法卡.json")),
+(B[m[32m+    );
+(B[m     std::fs::rename(&src, &dst).map_err(|e| format!("挪技法卡进回收站失败：{e}"))?;
+     let note = format!(
+         "这是文笔库技法卡 {key} 的回收站留底。\n\n原本的位置：\n{}\n\n\
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/entries.rs:824:
+                 kind: "感官递进".into(),
+                 scene: "情绪铺垫".into(),
+                 evidence: vec![
+[31m-                    TechEvidence { no: 1, note: "开场用听觉堆氛围".into() },
+(B[m[31m-                    TechEvidence { no: 3, note: "高潮处回收同一声响".into() },
+(B[m[32m+                    TechEvidence {
+(B[m[32m+                        no: 1,
+(B[m[32m+                        note: "开场用听觉堆氛围".into(),
+(B[m[32m+                    },
+(B[m[32m+                    TechEvidence {
+(B[m[32m+                        no: 3,
+(B[m[32m+                        note: "高潮处回收同一声响".into(),
+(B[m[32m+                    },
+(B[m                 ],
+                 desc: "从远到近叠感官，收在最短的一句上".into(),
+             }],
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/entries.rs:895:
+         save_index(&root, &[r1.clone()]).unwrap();
+         let before = std::fs::read(index_path(&root)).unwrap();
+         save_tech(&root, &sample("iso123456789")).unwrap();
+[31m-        assert_eq!(std::fs::read(index_path(&root)).unwrap(), before, "index.json 被动过");
+(B[m[32m+        assert_eq!(
+(B[m[32m+            std::fs::read(index_path(&root)).unwrap(),
+(B[m[32m+            before,
+(B[m[32m+            "index.json 被动过"
+(B[m[32m+        );
+(B[m         let rows = index(&root);
+         assert_eq!(rows.len(), 1);
+         assert_eq!(
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/entries.rs:906:
+         // 条目侧删除照常，回收站留底不碰技法文件
+         delete(&root, "e001").unwrap();
+         assert!(index(&root).is_empty());
+[31m-        assert!(tech_path(&root, "iso123456789").is_file(), "删条目不该动技法卡");
+(B[m[32m+        assert!(
+(B[m[32m+            tech_path(&root, "iso123456789").is_file(),
+(B[m[32m+            "删条目不该动技法卡"
+(B[m[32m+        );
+(B[m     }
+ }
+ 
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/harvest.rs:1138:
+                         tech_note.push_str(&format!("（{w}）"));
+                     }
+                 }
+[31m-                Err(e) => tech_note = format!(
+(B[m[31m-                    "\n整书技法：这次没归纳成（{e}），不影响上面的提取结果；之后可在文笔库页手动重提。"
+(B[m[31m-                ),
+(B[m[32m+                Err(e) => {
+(B[m[32m+                    tech_note = format!(
+(B[m[32m+                        "\n整书技法：这次没归纳成（{e}），不影响上面的提取结果；之后可在文笔库页手动重提。"
+(B[m[32m+                    )
+(B[m[32m+                }
+(B[m             },
+         }
+     }
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/harvest.rs:1646:
+ }
+ 
+ fn take_chars(s: &str, n: usize) -> String {
+[31m-    s.trim().chars().take(n).collect::<String>().trim().to_string()
+(B[m[32m+    s.trim()
+(B[m[32m+        .chars()
+(B[m[32m+        .take(n)
+(B[m[32m+        .collect::<String>()
+(B[m[32m+        .trim()
+(B[m[32m+        .to_string()
+(B[m }
+ 
+ /// 一章一段统计：「第3章（存了 N 条）：标签×4、标签×3…」，每章最多列 10 个标签。
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/harvest.rs:1661:
+         if m.is_empty() {
+             continue;
+         }
+[31m-        let mut ranked: Vec<(String, usize)> =
+(B[m[31m-            m.iter().map(|(k, v)| (k.clone(), *v)).collect();
+(B[m[32m+        let mut ranked: Vec<(String, usize)> = m.iter().map(|(k, v)| (k.clone(), *v)).collect();
+(B[m         ranked.sort_by_key(|x| std::cmp::Reverse(x.1));
+         let tags = ranked
+             .iter()
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/harvest.rs:1670:
+             .map(|(t, n)| format!("{t}×{n}"))
+             .collect::<Vec<_>>()
+             .join("、");
+[31m-        s.push_str(&format!("第{}章｜{title}｜存了 {} 条｜手法标签：{tags}\n", i + 1, cnt[i]));
+(B[m[32m+        s.push_str(&format!(
+(B[m[32m+            "第{}章｜{title}｜存了 {} 条｜手法标签：{tags}\n",
+(B[m[32m+            i + 1,
+(B[m[32m+            cnt[i]
+(B[m[32m+        ));
+(B[m     }
+     s
+ }
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/harvest.rs:1742:
+ fn parse_tech_cards(raw: &str, total_ch: usize) -> Vec<TechCard> {
+     let t = raw.replace("```json", "").replace("```", "");
+     let t = t.trim();
+[31m-    let Some(i) = t.find('[') else { return Vec::new() };
+(B[m[31m-    let Some(j) = t.rfind(']') else { return Vec::new() };
+(B[m[32m+    let Some(i) = t.find('[') else {
+(B[m[32m+        return Vec::new();
+(B[m[32m+    };
+(B[m[32m+    let Some(j) = t.rfind(']') else {
+(B[m[32m+        return Vec::new();
+(B[m[32m+    };
+(B[m     if j <= i {
+         return Vec::new();
+     }
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/harvest.rs:1784:
+     };
+     let mut out = Vec::new();
+     for obj in arr {
+[31m-        let kind = obj.get("kind").and_then(Value::as_str).map(|s| take_chars(s, 24)).unwrap_or_default();
+(B[m[31m-        let desc = obj.get("desc").and_then(Value::as_str).map(|s| take_chars(s, 200)).unwrap_or_default();
+(B[m[32m+        let kind = obj
+(B[m[32m+            .get("kind")
+(B[m[32m+            .and_then(Value::as_str)
+(B[m[32m+            .map(|s| take_chars(s, 24))
+(B[m[32m+            .unwrap_or_default();
+(B[m[32m+        let desc = obj
+(B[m[32m+            .get("desc")
+(B[m[32m+            .and_then(Value::as_str)
+(B[m[32m+            .map(|s| take_chars(s, 200))
+(B[m[32m+            .unwrap_or_default();
+(B[m         if kind.is_empty() || desc.is_empty() {
+             continue;
+         }
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/harvest.rs:1792:
+[31m-        let scene = obj.get("scene").and_then(Value::as_str).map(|s| take_chars(s, 120)).unwrap_or_default();
+(B[m[32m+        let scene = obj
+(B[m[32m+            .get("scene")
+(B[m[32m+            .and_then(Value::as_str)
+(B[m[32m+            .map(|s| take_chars(s, 120))
+(B[m[32m+            .unwrap_or_default();
+(B[m         let mut ev: Vec<TechEvidence> = obj
+             .get("evidence")
+             .and_then(Value::as_array)
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/harvest.rs:1797:
+                 a.iter()
+                     .filter_map(|e| {
+                         let no = e.get("no").and_then(|n| {
+[31m-                            n.as_u64().or_else(|| n.as_str().and_then(|s| s.trim().parse().ok()))
+(B[m[32m+                            n.as_u64()
+(B[m[32m+                                .or_else(|| n.as_str().and_then(|s| s.trim().parse().ok()))
+(B[m                         })?;
+                         if no == 0 || no > total_ch as u64 {
+                             return None;
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/harvest.rs:1804:
+                         }
+[31m-                        let note = e.get("note").and_then(Value::as_str).map(|s| take_chars(s, 60)).unwrap_or_default();
+(B[m[32m+                        let note = e
+(B[m[32m+                            .get("note")
+(B[m[32m+                            .and_then(Value::as_str)
+(B[m[32m+                            .map(|s| take_chars(s, 60))
+(B[m[32m+                            .unwrap_or_default();
+(B[m                         Some(TechEvidence { no, note })
+                     })
+                     .collect()
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/harvest.rs:1811:
+         if ev.len() > 8 {
+             ev.truncate(8);
+         }
+[31m-        out.push(TechCard { id: String::new(), kind, scene, evidence: ev, desc });
+(B[m[32m+        out.push(TechCard {
+(B[m[32m+            id: String::new(),
+(B[m[32m+            kind,
+(B[m[32m+            scene,
+(B[m[32m+            evidence: ev,
+(B[m[32m+            desc,
+(B[m[32m+        });
+(B[m     }
+     out
+ }
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/harvest.rs:1827:
+ ) -> Result<(TechSet, Vec<String>), String> {
+     let key = ckpt_key(path);
+     let book = abspath(path).to_string_lossy().into_owned();
+[31m-    let title = path.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+(B[m[31m-    let rows: Vec<Row> = index(root).into_iter().filter(|r| row_book(r) == book).collect();
+(B[m[32m+    let title = path
+(B[m[32m+        .file_name()
+(B[m[32m+        .map(|s| s.to_string_lossy().into_owned())
+(B[m[32m+        .unwrap_or_default();
+(B[m[32m+    let rows: Vec<Row> = index(root)
+(B[m[32m+        .into_iter()
+(B[m[32m+        .filter(|r| row_book(r) == book)
+(B[m[32m+        .collect();
+(B[m     if rows.is_empty() {
+         return Err("这本书在文笔库还没有条目，技法 pass 没东西可归纳".into());
+     }
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/harvest.rs:1835:
+[31m-    let (text, _enc, _tr) = novel::read_text_file(path, 40_000_000)
+(B[m[31m-        .map_err(|e| format!("读原书失败：{e}"))?;
+(B[m[32m+    let (text, _enc, _tr) =
+(B[m[32m+        novel::read_text_file(path, 40_000_000).map_err(|e| format!("读原书失败：{e}"))?;
+(B[m     let chars: Vec<char> = text.chars().collect();
+     let mut marks = chapter_marks(&chars);
+     if marks.is_empty() {
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/harvest.rs:1924:
+             .map(|(i, (_, t))| format!("{}. {t}", base + i + 1))
+             .collect::<Vec<_>>()
+             .join("\n"),
+[31m-        per
+(B[m[31m-            .iter()
+(B[m[32m+        per.iter()
+(B[m             .enumerate()
+             .filter(|(_, m)| !m.is_empty())
+             .map(|(i, m)| {
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/harvest.rs:1932:
+[31m-                let mut ranked: Vec<(String, usize)> = m.iter().map(|(k, v)| (k.clone(), *v)).collect();
+(B[m[32m+                let mut ranked: Vec<(String, usize)> =
+(B[m[32m+                    m.iter().map(|(k, v)| (k.clone(), *v)).collect();
+(B[m                 ranked.sort_by_key(|x| std::cmp::Reverse(x.1));
+                 format!(
+                     "第{}章｜存了 {} 条｜手法标签：{}",
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/harvest.rs:1936:
+                     base + i + 1,
+                     cnt[i],
+[31m-                    ranked.iter().take(10).map(|(t, c)| format!("{t}×{c}")).collect::<Vec<_>>().join("、")
+(B[m[32m+                    ranked
+(B[m[32m+                        .iter()
+(B[m[32m+                        .take(10)
+(B[m[32m+                        .map(|(t, c)| format!("{t}×{c}"))
+(B[m[32m+                        .collect::<Vec<_>>()
+(B[m[32m+                        .join("、")
+(B[m                 )
+             })
+             .collect::<Vec<_>>()
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/harvest.rs:1949:
+ mod tech_pass_tests {
+     use super::*;
+     use std::net::TcpListener;
+[31m-    use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+(B[m     use std::sync::Arc;
+[32m+    use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+(B[m 
+     fn tmpdir(tag: &str) -> PathBuf {
+         static N: AtomicU64 = AtomicU64::new(0);
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/harvest.rs:2021:
+ 
+     const P1: &str = "风把窗纸吹得鼓起又贴回去，她盯着那盏灯，听见自己的呼吸一下比一下重。";
+     const P3: &str = "灯芯爆了一下，屋里静得能听见雪压在瓦上的声音，他半天没动，手一直搭在门闩上。";
+[31m-    const P2: &str = "测试书甲占位段落，雨点顺着瓦缝排成串往下坠，他数到第七声才想起伞还搁在门槛外没拿。";
+(B[m[32m+    const P2: &str =
+(B[m[32m+        "测试书甲占位段落，雨点顺着瓦缝排成串往下坠，他数到第七声才想起伞还搁在门槛外没拿。";
+(B[m 
+     fn two_chapter_book(dir: &Path) -> PathBuf {
+         let p = dir.join("测试书甲.txt");
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/harvest.rs:2028:
+         std::fs::write(
+             &p,
+[31m-            format!(
+(B[m[31m-                "第一章 起风\n{P1}{P1}\n第二章 落雨\n{P2}{P2}\n第三章 点灯\n{P1}\n"
+(B[m[31m-            ),
+(B[m[32m+            format!("第一章 起风\n{P1}{P1}\n第二章 落雨\n{P2}{P2}\n第三章 点灯\n{P1}\n"),
+(B[m         )
+         .unwrap();
+         p
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/harvest.rs:2039:
+         let b = abspath(book).to_string_lossy().into_owned();
+         for (i, (tags, src)) in [
+             (vec!["测试类目", "占位手法词甲"], "第 5～60 字"),
+[31m-            (vec!["测试类目", "占位手法词甲", "占位手法词乙"], "第 200～260 字"),
+(B[m[32m+            (
+(B[m[32m+                vec!["测试类目", "占位手法词甲", "占位手法词乙"],
+(B[m[32m+                "第 200～260 字",
+(B[m[32m+            ),
+(B[m             (vec!["测试类目"], "第 400～430 字"),
+         ]
+         .iter()
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/harvest.rs:2078:
+         assert_eq!(set.cards.len(), 1, "空描述卡没被丢");
+         let c = &set.cards[0];
+         assert!(c.id.starts_with("tc"), "{}", c.id);
+[31m-        assert_eq!(c.evidence.iter().map(|e| e.no).collect::<Vec<_>>(), vec![1, 2]);
+(B[m[32m+        assert_eq!(
+(B[m[32m+            c.evidence.iter().map(|e| e.no).collect::<Vec<_>>(),
+(B[m[32m+            vec![1, 2]
+(B[m[32m+        );
+(B[m         let key = ckpt_key(&book);
+         assert!(tech_path(&root, &key).is_file());
+         assert_eq!(std::fs::read(index_path(&root)).unwrap(), idx_before);
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/harvest.rs:2092:
+         std::fs::create_dir_all(&root).unwrap();
+         let book = two_chapter_book(&dir);
+         let b = abspath(&book).to_string_lossy().into_owned();
+[31m-        entries::add(&root, P1, &["测试类目".into()], "占位", &format!("{} 第 5～60 字", book.display()), &[], &b).unwrap();
+(B[m[32m+        entries::add(
+(B[m[32m+            &root,
+(B[m[32m+            P1,
+(B[m[32m+            &["测试类目".into()],
+(B[m[32m+            "占位",
+(B[m[32m+            &format!("{} 第 5～60 字", book.display()),
+(B[m[32m+            &[],
+(B[m[32m+            &b,
+(B[m[32m+        )
+(B[m[32m+        .unwrap();
+(B[m         let (port, _nq) = fake_servers(vec![wrap(CARDS_JSON)]);
+         let e = tech_pass(&root, &book, port, "m").unwrap_err();
+         assert!(e.contains("手法标签"), "{e}");
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/harvest.rs:2157:
+         };
+         let stop = || false;
+         let r = harvest(
+[31m-            &root, &book, &mut opts, port, "m", 16384,
+(B[m[31m-            &mut no_progress, &stop,
+(B[m[32m+            &root,
+(B[m[32m+            &book,
+(B[m[32m+            &mut opts,
+(B[m[32m+            port,
+(B[m[32m+            "m",
+(B[m[32m+            16384,
+(B[m[32m+            &mut no_progress,
+(B[m[32m+            &stop,
+(B[m         );
+         assert_eq!(r.outcome, HarvestOutcome::Added, "{}", r.message);
+         assert!(r.message.contains("本次归纳出 1 张技法卡"), "{}", r.message);
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/harvest.rs:2183:
+         std::fs::create_dir_all(&root).unwrap();
+         let book = many_chapter_book(&dir, 65);
+         let b = abspath(&book).to_string_lossy().into_owned();
+[31m-        entries::add(&root, P1, &["测试类目".to_string(), "占位手法词甲".to_string()], "占位", &format!("{} 第 5～60 字", book.display()), &[], &b).unwrap();
+(B[m[31m-        let c1 = wrap(r#"[{"kind":"占位手法词甲","scene":"前批","evidence":[{"no":1,"note":"批一"}],"desc":"批一卡"}]"#);
+(B[m[31m-        let c2 = wrap(r#"[{"kind":"占位手法词乙","scene":"后批","evidence":[{"no":65,"note":"批二"}],"desc":"批二卡"}]"#);
+(B[m[31m-        let merged = wrap(r#"[{"kind":"占位合并卡","scene":"全书","evidence":[{"no":1,"note":"埋"},{"no":65,"note":"收"}],"desc":"合并后描述"}]"#);
+(B[m[32m+        entries::add(
+(B[m[32m+            &root,
+(B[m[32m+            P1,
+(B[m[32m+            &["测试类目".to_string(), "占位手法词甲".to_string()],
+(B[m[32m+            "占位",
+(B[m[32m+            &format!("{} 第 5～60 字", book.display()),
+(B[m[32m+            &[],
+(B[m[32m+            &b,
+(B[m[32m+        )
+(B[m[32m+        .unwrap();
+(B[m[32m+        let c1 = wrap(
+(B[m[32m+            r#"[{"kind":"占位手法词甲","scene":"前批","evidence":[{"no":1,"note":"批一"}],"desc":"批一卡"}]"#,
+(B[m[32m+        );
+(B[m[32m+        let c2 = wrap(
+(B[m[32m+            r#"[{"kind":"占位手法词乙","scene":"后批","evidence":[{"no":65,"note":"批二"}],"desc":"批二卡"}]"#,
+(B[m[32m+        );
+(B[m[32m+        let merged = wrap(
+(B[m[32m+            r#"[{"kind":"占位合并卡","scene":"全书","evidence":[{"no":1,"note":"埋"},{"no":65,"note":"收"}],"desc":"合并后描述"}]"#,
+(B[m[32m+        );
+(B[m         let (port, nq) = fake_servers(vec![c1, c2, merged]);
+         let (set, warns) = tech_pass(&root, &book, port, "m").unwrap();
+         assert_eq!(warns.len(), 0);
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/harvest.rs:2202:
+         std::fs::create_dir_all(&root).unwrap();
+         let book = many_chapter_book(&dir, 65);
+         let b = abspath(&book).to_string_lossy().into_owned();
+[31m-        entries::add(&root, P1, &["测试类目".to_string(), "占位手法词甲".to_string()], "占位", &format!("{} 第 5～60 字", book.display()), &[], &b).unwrap();
+(B[m[31m-        let c1 = wrap(r#"[{"kind":"占位手法词甲","scene":"前批","evidence":[{"no":1,"note":"批一"}],"desc":"批一卡"}]"#);
+(B[m[31m-        let c2 = wrap(r#"[{"kind":"占位手法词乙","scene":"后批","evidence":[{"no":65,"note":"批二"}],"desc":"批二卡"}]"#);
+(B[m[32m+        entries::add(
+(B[m[32m+            &root,
+(B[m[32m+            P1,
+(B[m[32m+            &["测试类目".to_string(), "占位手法词甲".to_string()],
+(B[m[32m+            "占位",
+(B[m[32m+            &format!("{} 第 5～60 字", book.display()),
+(B[m[32m+            &[],
+(B[m[32m+            &b,
+(B[m[32m+        )
+(B[m[32m+        .unwrap();
+(B[m[32m+        let c1 = wrap(
+(B[m[32m+            r#"[{"kind":"占位手法词甲","scene":"前批","evidence":[{"no":1,"note":"批一"}],"desc":"批一卡"}]"#,
+(B[m[32m+        );
+(B[m[32m+        let c2 = wrap(
+(B[m[32m+            r#"[{"kind":"占位手法词乙","scene":"后批","evidence":[{"no":65,"note":"批二"}],"desc":"批二卡"}]"#,
+(B[m[32m+        );
+(B[m         let (port, nq) = fake_servers(vec![c1, c2, wrap("合并不了，抱歉。")]);
+         let (set, warns) = tech_pass(&root, &book, port, "m").unwrap();
+         assert_eq!(set.cards.len(), 2, "该保留分批归纳的结果");
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/harvest.rs:2217:
+     fn 已有技法卡时收口不重扫() {
+         let (_dir, root, book) = harvest_env("skip");
+         let key = ckpt_key(&book);
+[31m-        save_tech(&root, &TechSet {
+(B[m[31m-            book: abspath(&book).to_string_lossy().into_owned(),
+(B[m[31m-            key: key.clone(),
+(B[m[31m-            title: "测试书甲.txt".into(),
+(B[m[31m-            ts: 1,
+(B[m[31m-            kind: "技法卡".into(),
+(B[m[31m-            cards: vec![TechCard { id: "tc0-1".into(), kind: "占位手法词甲".into(), scene: String::new(), evidence: vec![], desc: "旧卡".into() }],
+(B[m[31m-        })
+(B[m[32m+        save_tech(
+(B[m[32m+            &root,
+(B[m[32m+            &TechSet {
+(B[m[32m+                book: abspath(&book).to_string_lossy().into_owned(),
+(B[m[32m+                key: key.clone(),
+(B[m[32m+                title: "测试书甲.txt".into(),
+(B[m[32m+                ts: 1,
+(B[m[32m+                kind: "技法卡".into(),
+(B[m[32m+                cards: vec![TechCard {
+(B[m[32m+                    id: "tc0-1".into(),
+(B[m[32m+                    kind: "占位手法词甲".into(),
+(B[m[32m+                    scene: String::new(),
+(B[m[32m+                    evidence: vec![],
+(B[m[32m+                    desc: "旧卡".into(),
+(B[m[32m+                }],
+(B[m[32m+            },
+(B[m[32m+        )
+(B[m         .unwrap();
+         let extract = wrap(&format!(
+             "[{{\"text\":\"{P2}\",\"tags\":[\"少女紧张\",\"占位手法词乙\"],\"why\":\"好\"}}]"
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/harvest.rs:2239:
+             vec: false,
+         };
+         let r = harvest(
+[31m-            &root, &book, &mut opts, port, "m", 16384,
+(B[m[31m-            &mut no_progress, &|| false,
+(B[m[32m+            &root,
+(B[m[32m+            &book,
+(B[m[32m+            &mut opts,
+(B[m[32m+            port,
+(B[m[32m+            "m",
+(B[m[32m+            16384,
+(B[m[32m+            &mut no_progress,
+(B[m[32m+            &|| false,
+(B[m         );
+         assert!(r.message.contains("不自动重扫"), "{}", r.message);
+         assert_eq!(nq.load(Ordering::SeqCst), 1, "不该再发技法请求");
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:8:
+ 
+ /// 解析模型回包 `{"类目词":[...],"条数":N}`；坏包返回空（调用方回退现行为）。
+ pub(super) fn parse_intent_text(t: &str) -> (Vec<String>, Option<usize>) {
+[31m-    let strip = Regex::new(r"(?s)```(?:json)?|```").unwrap().replace_all(t, "");
+(B[m[32m+    let strip = Regex::new(r"(?s)```(?:json)?|```")
+(B[m[32m+        .unwrap()
+(B[m[32m+        .replace_all(t, "");
+(B[m     let Some(obj) = first_json_object(strip.trim()) else {
+         return (Vec::new(), None);
+     };
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:150:
+     if !embed_alive() {
+         return false;
+     }
+[31m-    let Some(va) = cached_vec(cat) else { return false };
+(B[m[31m-    let Some(vb) = cached_vec(c0) else { return false };
+(B[m[32m+    let Some(va) = cached_vec(cat) else {
+(B[m[32m+        return false;
+(B[m[32m+    };
+(B[m[32m+    let Some(vb) = cached_vec(c0) else {
+(B[m[32m+        return false;
+(B[m[32m+    };
+(B[m     cos_opt(&va, &vb).map(|c| c >= COS_MIN).unwrap_or(false)
+ }
+ 
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:158:
+ /// 查空改写（REQ-004，Q-002 规则先行）：去「X的Y」的限定前缀、砍通用描写后缀——纯字符串规则，
+ /// 不叫模型、不掺任何书名/类目白名单。
+ pub(super) fn rewrite_cats(cats: &[String]) -> Vec<String> {
+[31m-    const SUFFIXES: [&str; 8] =
+(B[m[31m-        ["氛围", "场面", "场景", "描写", "片段", "时刻", "桥段", "对话"];
+(B[m[32m+    const SUFFIXES: [&str; 8] = [
+(B[m[32m+        "氛围", "场面", "场景", "描写", "片段", "时刻", "桥段", "对话",
+(B[m[32m+    ];
+(B[m     let mut out: Vec<String> = Vec::new();
+     for c in cats {
+         let mut w = c.as_str();
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:207:
+         let mut w = cats.iter().find(|x| cat_match(x, &lead)).cloned();
+         if w.is_none() {
+             // CHG-010 REQ-003：首标签对不上时，「手法」标签（第 2 条起）也算硬匹配入围
+[31m-            w = r.tags[1..].iter().find_map(|t| {
+(B[m[31m-                cats.iter().find(|x| cat_match(x, t)).cloned()
+(B[m[31m-            });
+(B[m[32m+            w = r.tags[1..]
+(B[m[32m+                .iter()
+(B[m[32m+                .find_map(|t| cats.iter().find(|x| cat_match(x, t)).cloned());
+(B[m         }
+         if w.is_none() && probe {
+             for x in cats {
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:238:
+ 
+ /// 排序（REQ-002）：入围后按相关度——条目向量×意图词向量的 cosine（vector.rs 同款口径）；
+ /// 拿不到向量的条目退标签重合度，排在有 cosine 的之后；同分用 seed 打乱平局（稳定、可复现）。
+[31m-pub(super) fn rank_pool(root: &Path, pool: &[Row], hit_by: &serde_json::Map<String, Value>, seed: u64) -> Vec<Row> {
+(B[m[32m+pub(super) fn rank_pool(
+(B[m[32m+    root: &Path,
+(B[m[32m+    pool: &[Row],
+(B[m[32m+    hit_by: &serde_json::Map<String, Value>,
+(B[m[32m+    seed: u64,
+(B[m[32m+) -> Vec<Row> {
+(B[m     let mats = vec_matrix(root);
+     let mut scored: Vec<(u8, f64, u64, usize, Row)> = pool
+         .iter()
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:282:
+ 
+ /// 技法卡联查（REQ-003）：kind/scene 与意图类目词硬匹配入围，desc 重合度排序，上限 cap。
+ /// 没有本书卡文件＝返回空，调用方按纯摘录走，不报错。
+[31m-pub(super) fn pick_tech(root: &Path, book: Option<&str>, cats: &[String], cap: usize) -> Vec<TechCard> {
+(B[m[32m+pub(super) fn pick_tech(
+(B[m[32m+    root: &Path,
+(B[m[32m+    book: Option<&str>,
+(B[m[32m+    cats: &[String],
+(B[m[32m+    cap: usize,
+(B[m[32m+) -> Vec<TechCard> {
+(B[m     let b = book.map(str::trim).unwrap_or("");
+     if b.is_empty() || cap == 0 || cats.is_empty() {
+         return Vec::new();
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:300:
+     keys.sort();
+     let mut cand: Vec<(f64, String, TechCard)> = Vec::new();
+     for key in keys {
+[31m-        let Some(set) = load_tech(root, &key) else { continue };
+(B[m[32m+        let Some(set) = load_tech(root, &key) else {
+(B[m[32m+            continue;
+(B[m[32m+        };
+(B[m         if !tech_book_hit(b, &set) {
+             continue;
+         }
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:307:
+         for c in set.cards {
+[31m-            let Some(hit) = cats.iter().find(|x| cat_match(x, &c.kind) || cat_match(x, &c.scene))
+(B[m[32m+            let Some(hit) = cats
+(B[m[32m+                .iter()
+(B[m[32m+                .find(|x| cat_match(x, &c.kind) || cat_match(x, &c.scene))
+(B[m             else {
+                 continue;
+             };
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:364:
+     } else {
+         Vec::new()
+     };
+[31m-    let mut cats_hit: HashSet<String> =
+(B[m[31m-        hit_by.values().filter_map(|v| v.as_str().map(str::to_string)).collect();
+(B[m[31m-    let mut miss: Vec<String> =
+(B[m[31m-        cats.iter().filter(|x| !cats_hit.contains(*x)).cloned().collect();
+(B[m[32m+    let mut cats_hit: HashSet<String> = hit_by
+(B[m[32m+        .values()
+(B[m[32m+        .filter_map(|v| v.as_str().map(str::to_string))
+(B[m[32m+        .collect();
+(B[m[32m+    let mut miss: Vec<String> = cats
+(B[m[32m+        .iter()
+(B[m[32m+        .filter(|x| !cats_hit.contains(*x))
+(B[m[32m+        .cloned()
+(B[m[32m+        .collect();
+(B[m     let mut retried = false;
+     // REQ-004：查空（候选池与技法卡都空）→规则改写重试一次；仍空安静放弃（至多一次，不循环）
+     if pool.is_empty() && techs.is_empty() {
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:390:
+                 pool = p2;
+                 techs = t2;
+                 hit_by = hb2;
+[31m-                cats_hit = hit_by.values().filter_map(|v| v.as_str().map(str::to_string)).collect();
+(B[m[31m-                miss = cats.iter().filter(|x| !cats_hit.contains(*x)).cloned().collect();
+(B[m[32m+                cats_hit = hit_by
+(B[m[32m+                    .values()
+(B[m[32m+                    .filter_map(|v| v.as_str().map(str::to_string))
+(B[m[32m+                    .collect();
+(B[m[32m+                miss = cats
+(B[m[32m+                    .iter()
+(B[m[32m+                    .filter(|x| !cats_hit.contains(*x))
+(B[m[32m+                    .cloned()
+(B[m[32m+                    .collect();
+(B[m             }
+         }
+         if pool.is_empty() && techs.is_empty() {
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:444:
+             format!(
+                 "【技法】{}（适用：{}）：{}",
+                 c.kind,
+[31m-                if c.scene.is_empty() { "通用" } else { &c.scene },
+(B[m[32m+                if c.scene.is_empty() {
+(B[m[32m+                    "通用"
+(B[m[32m+                } else {
+(B[m[32m+                    &c.scene
+(B[m[32m+                },
+(B[m                 snip(&c.desc, max_chars)
+             )
+         })
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:470:
+             ""
+         },
+         pool.len(),
+[31m-        if retried { "（改写重试一次后）" } else { "" },
+(B[m[32m+        if retried {
+(B[m[32m+            "（改写重试一次后）"
+(B[m[32m+        } else {
+(B[m[32m+            ""
+(B[m[32m+        },
+(B[m         picked.len(),
+         want,
+         max_chars.max(60),
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:516:
+         return json!({"cats": [], "cat_src": "none", "pool": 0, "picked": [], "block": "",
+                       "report": "文笔库是空的，这次没参考（存几段进去，越写越不一样）", "miss": []});
+     }
+[31m-    let (mut cats, model_count) = cats_model(port, model, plan_text, require_text, state_text, genre);
+(B[m[32m+    let (mut cats, model_count) =
+(B[m[32m+        cats_model(port, model, plan_text, require_text, state_text, genre);
+(B[m     let mut cat_src = "model";
+     if cats.is_empty() {
+         cats = cats_tags(root, plan_text, require_text);
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:526:
+         return json!({"cats": [], "cat_src": "none", "pool": 0, "picked": [], "block": "",
+                       "report": "文笔参考 0 段：类目词没拆出来，也没命中任何首标签（任务单和作者要求可能都是空的）", "miss": []});
+     }
+[31m-    pick_core(root, &rows, cats, cat_src, model_count, n, max_chars, seed, kinds, rel, book, true, None)
+(B[m[32m+    pick_core(
+(B[m[32m+        root,
+(B[m[32m+        &rows,
+(B[m[32m+        cats,
+(B[m[32m+        cat_src,
+(B[m[32m+        model_count,
+(B[m[32m+        n,
+(B[m[32m+        max_chars,
+(B[m[32m+        seed,
+(B[m[32m+        kinds,
+(B[m[32m+        rel,
+(B[m[32m+        book,
+(B[m[32m+        true,
+(B[m[32m+        None,
+(B[m[32m+    )
+(B[m }
+ 
+ // ---------------------------------------------------------------- 写中补查（CHG-011，场景边界入口）
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:542:
+     if cats.is_empty() {
+         return (cats, count, None);
+     }
+[31m-    let strip = Regex::new(r"(?s)```(?:json)?|```").unwrap().replace_all(t, "");
+(B[m[32m+    let strip = Regex::new(r"(?s)```(?:json)?|```")
+(B[m[32m+        .unwrap()
+(B[m[32m+        .replace_all(t, "");
+(B[m     let card = first_json_object(strip.trim())
+         .and_then(|o| {
+             o.get("卡类型")
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:576:
+         scene_text.chars().take(1500).collect::<String>(),
+         prev_text.chars().take(800).collect::<String>()
+     );
+[31m-    let Ok(r) = novel::chat(port, &prompt, "你是分类员。只输出一个 JSON 对象，不解释。", 384, 0.2, model)
+(B[m[31m-    else {
+(B[m[32m+    let Ok(r) = novel::chat(
+(B[m[32m+        port,
+(B[m[32m+        &prompt,
+(B[m[32m+        "你是分类员。只输出一个 JSON 对象，不解释。",
+(B[m[32m+        384,
+(B[m[32m+        0.2,
+(B[m[32m+        model,
+(B[m[32m+    ) else {
+(B[m         return (Vec::new(), None, None);
+     };
+     parse_scene_intent(&r.text)
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:612:
+                       "report": "写中补查 0 段：类目词没拆出来（意图解析失败且标签兜底也没命中），本场不补注", "miss": []});
+     }
+     pick_core(
+[31m-        root, &rows, cats, cat_src, model_count, SCENE_PICK_DEFAULT, max_chars,
+(B[m[31m-        None, None, None, book, true, card.as_deref(),
+(B[m[32m+        root,
+(B[m[32m+        &rows,
+(B[m[32m+        cats,
+(B[m[32m+        cat_src,
+(B[m[32m+        model_count,
+(B[m[32m+        SCENE_PICK_DEFAULT,
+(B[m[32m+        max_chars,
+(B[m[32m+        None,
+(B[m[32m+        None,
+(B[m[32m+        None,
+(B[m[32m+        book,
+(B[m[32m+        true,
+(B[m[32m+        card.as_deref(),
+(B[m     )
+ }
+ 
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:661:
+ 
+     #[test]
+     fn 意图解析正常() {
+[31m-        let (cats, count) =
+(B[m[31m-            parse_intent_text("```json\n{\"类目词\":[\"雨夜氛围\",\" 父女和解 \",\"雨夜氛围\"],\"条数\":12}\n```");
+(B[m[32m+        let (cats, count) = parse_intent_text(
+(B[m[32m+            "```json\n{\"类目词\":[\"雨夜氛围\",\" 父女和解 \",\"雨夜氛围\"],\"条数\":12}\n```",
+(B[m[32m+        );
+(B[m         assert_eq!(cats, vec!["雨夜氛围", "父女和解"]);
+         assert_eq!(count, Some(12));
+     }
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:738:
+     fn 技法卡按kind_scene入围并受cap限制() {
+         let root = tmpdir("tech");
+         let cards = vec![
+[31m-            TechCard { id: "tc1".into(), kind: "感官递进".into(), scene: "雨夜氛围".into(), desc: "雨夜氛围里用声音压节奏".into(), evidence: vec![] },
+(B[m[31m-            TechCard { id: "tc2".into(), kind: "雨夜氛围".into(), scene: "".into(), desc: "雨夜氛围的贴合".into(), evidence: vec![] },
+(B[m[31m-            TechCard { id: "tc3".into(), kind: "打斗场面".into(), scene: "追逐".into(), desc: "打斗场面切短句".into(), evidence: vec![] },
+(B[m[31m-            TechCard { id: "tc4".into(), kind: "".into(), scene: "".into(), desc: "空卡不该入围".into(), evidence: vec![] },
+(B[m[32m+            TechCard {
+(B[m[32m+                id: "tc1".into(),
+(B[m[32m+                kind: "感官递进".into(),
+(B[m[32m+                scene: "雨夜氛围".into(),
+(B[m[32m+                desc: "雨夜氛围里用声音压节奏".into(),
+(B[m[32m+                evidence: vec![],
+(B[m[32m+            },
+(B[m[32m+            TechCard {
+(B[m[32m+                id: "tc2".into(),
+(B[m[32m+                kind: "雨夜氛围".into(),
+(B[m[32m+                scene: "".into(),
+(B[m[32m+                desc: "雨夜氛围的贴合".into(),
+(B[m[32m+                evidence: vec![],
+(B[m[32m+            },
+(B[m[32m+            TechCard {
+(B[m[32m+                id: "tc3".into(),
+(B[m[32m+                kind: "打斗场面".into(),
+(B[m[32m+                scene: "追逐".into(),
+(B[m[32m+                desc: "打斗场面切短句".into(),
+(B[m[32m+                evidence: vec![],
+(B[m[32m+            },
+(B[m[32m+            TechCard {
+(B[m[32m+                id: "tc4".into(),
+(B[m[32m+                kind: "".into(),
+(B[m[32m+                scene: "".into(),
+(B[m[32m+                desc: "空卡不该入围".into(),
+(B[m[32m+                evidence: vec![],
+(B[m[32m+            },
+(B[m         ];
+[31m-        save_tech(&root, &TechSet { book: "对照书.txt".into(), key: "k".into(), title: "对照书".into(), ts: 0, kind: "技法卡".into(), cards }).unwrap();
+(B[m[32m+        save_tech(
+(B[m[32m+            &root,
+(B[m[32m+            &TechSet {
+(B[m[32m+                book: "对照书.txt".into(),
+(B[m[32m+                key: "k".into(),
+(B[m[32m+                title: "对照书".into(),
+(B[m[32m+                ts: 0,
+(B[m[32m+                kind: "技法卡".into(),
+(B[m[32m+                cards,
+(B[m[32m+            },
+(B[m[32m+        )
+(B[m[32m+        .unwrap();
+(B[m         let cats = vec!["雨夜氛围".to_string()];
+         let got = pick_tech(&root, Some("对照书"), &cats, 2);
+         assert_eq!(
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:771:
+ 
+     #[test]
+     fn 改写规则去限定砍后缀() {
+[31m-        let out = rewrite_cats(&["少女的神态".into(), "雨夜氛围".into(), "调教时的心理挣扎".into()]);
+(B[m[32m+        let out = rewrite_cats(&[
+(B[m[32m+            "少女的神态".into(),
+(B[m[32m+            "雨夜氛围".into(),
+(B[m[32m+            "调教时的心理挣扎".into(),
+(B[m[32m+        ]);
+(B[m         assert_eq!(out, vec!["神态", "雨夜", "心理挣扎"]);
+         // 全被改没了的短词保持原样兜底
+         let out2 = rewrite_cats(&["父女和解".into()]);
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:780:
+ 
+     #[test]
+     fn 查空改写重试一次命中与仍空() {
+[31m-        let rows = vec![row("a0001", &["神态分析", "微表情"]), row("a0002", &["打斗场面"])];
+(B[m[32m+        let rows = vec![
+(B[m[32m+            row("a0001", &["神态分析", "微表情"]),
+(B[m[32m+            row("a0002", &["打斗场面"]),
+(B[m[32m+        ];
+(B[m         let mut hb = serde_json::Map::new();
+         // 首轮：「少女的神态」与「神态分析」字面互不包含、去"的"也不等 → 不中；改写「神态」后被标签包含 → 命中
+         let first = build_pool(&rows, &["少女的神态".to_string()], false, &mut hb);
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:787:
+[31m-        assert!(first.is_empty(), "原词不该入围：{}", hb.keys().cloned().collect::<Vec<_>>().join(","));
+(B[m[32m+        assert!(
+(B[m[32m+            first.is_empty(),
+(B[m[32m+            "原词不该入围：{}",
+(B[m[32m+            hb.keys().cloned().collect::<Vec<_>>().join(",")
+(B[m[32m+        );
+(B[m         let rc = rewrite_cats(&["少女的神态".to_string()]);
+         let mut hb2 = serde_json::Map::new();
+         let second = build_pool(&rows, &rc, false, &mut hb2);
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:820:
+     #[test]
+     fn 条数零则本章不注入() {
+         let root = tmpdir("zero");
+[31m-        let out = core(&root, &[row("a0001", &["雨夜氛围"])], &["雨夜氛围"], Some(0));
+(B[m[32m+        let out = core(
+(B[m[32m+            &root,
+(B[m[32m+            &[row("a0001", &["雨夜氛围"])],
+(B[m[32m+            &["雨夜氛围"],
+(B[m[32m+            Some(0),
+(B[m[32m+        );
+(B[m         assert_eq!(out["block"], json!(""));
+         assert_eq!(out["picked"].as_array().unwrap().len(), 0);
+         assert!(out["report"].as_str().unwrap().contains("意图条数 0"));
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:830:
+     #[test]
+     fn 两源皆空重试后仍空安静放弃() {
+         let root = tmpdir("giveup");
+[31m-        let out = core(&root, &[row("a0001", &["校园日常"])], &["星际战争"], Some(10));
+(B[m[32m+        let out = core(
+(B[m[32m+            &root,
+(B[m[32m+            &[row("a0001", &["校园日常"])],
+(B[m[32m+            &["星际战争"],
+(B[m[32m+            Some(10),
+(B[m[32m+        );
+(B[m         assert_eq!(out["block"], json!(""));
+         assert!(out["report"].as_str().unwrap().contains("本章不注入"));
+         assert_eq!(out["pool"], json!(0));
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:841:
+     fn 查空改写重试一次可命中() {
+         let root = tmpdir("retryhit");
+         // 「雨夜的氛围描写」对首标签「雨夜氛围」字面不中，规则改写砍前后缀后命中
+[31m-        let out = core(&root, &[row("a0001", &["雨夜氛围", "短句节奏"])], &["雨夜的氛围描写"], Some(5));
+(B[m[31m-        assert_eq!(out["picked"].as_array().unwrap().len(), 1, "改写重试应命中：{}", out["report"]);
+(B[m[32m+        let out = core(
+(B[m[32m+            &root,
+(B[m[32m+            &[row("a0001", &["雨夜氛围", "短句节奏"])],
+(B[m[32m+            &["雨夜的氛围描写"],
+(B[m[32m+            Some(5),
+(B[m[32m+        );
+(B[m[32m+        assert_eq!(
+(B[m[32m+            out["picked"].as_array().unwrap().len(),
+(B[m[32m+            1,
+(B[m[32m+            "改写重试应命中：{}",
+(B[m[32m+            out["report"]
+(B[m[32m+        );
+(B[m         assert!(out["report"].as_str().unwrap().contains("改写重试一次"));
+         assert_eq!(out["cats"].as_array().unwrap()[0], json!("氛围"));
+         std::fs::remove_dir_all(&root).ok();
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:859:
+                 title: "对照书".into(),
+                 ts: 0,
+                 kind: "技法卡".into(),
+[31m-                cards: vec![TechCard { id: "tc1".into(), kind: "感官递进".into(), scene: "雨夜氛围".into(), desc: "雨夜用声音与体温双线压节奏".into(), evidence: vec![] }],
+(B[m[32m+                cards: vec![TechCard {
+(B[m[32m+                    id: "tc1".into(),
+(B[m[32m+                    kind: "感官递进".into(),
+(B[m[32m+                    scene: "雨夜氛围".into(),
+(B[m[32m+                    desc: "雨夜用声音与体温双线压节奏".into(),
+(B[m[32m+                    evidence: vec![],
+(B[m[32m+                }],
+(B[m             },
+         )
+         .unwrap();
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:866:
+[31m-        let out = core(&root, &[row("a0001", &["校园日常"])], &["雨夜氛围"], Some(4));
+(B[m[32m+        let out = core(
+(B[m[32m+            &root,
+(B[m[32m+            &[row("a0001", &["校园日常"])],
+(B[m[32m+            &["雨夜氛围"],
+(B[m[32m+            Some(4),
+(B[m[32m+        );
+(B[m         let block = out["block"].as_str().unwrap();
+         assert!(block.contains("【技法】"), "卡不该被空池拖累：{block}");
+         assert!(!block.contains("【摘录】"));
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:881:
+                 title: "对照书".into(),
+                 ts: 0,
+                 kind: "技法卡".into(),
+[31m-                cards: vec![TechCard { id: "tc1".into(), kind: "雨夜氛围".into(), scene: "开场".into(), desc: "雨夜氛围用声光收束".into(), evidence: vec![] }],
+(B[m[32m+                cards: vec![TechCard {
+(B[m[32m+                    id: "tc1".into(),
+(B[m[32m+                    kind: "雨夜氛围".into(),
+(B[m[32m+                    scene: "开场".into(),
+(B[m[32m+                    desc: "雨夜氛围用声光收束".into(),
+(B[m[32m+                    evidence: vec![],
+(B[m[32m+                }],
+(B[m             },
+         )
+         .unwrap();
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:888:
+[31m-        let out = core(&root, &[row("a0001", &["雨夜氛围", "感官递进"])], &["雨夜氛围"], Some(2));
+(B[m[32m+        let out = core(
+(B[m[32m+            &root,
+(B[m[32m+            &[row("a0001", &["雨夜氛围", "感官递进"])],
+(B[m[32m+            &["雨夜氛围"],
+(B[m[32m+            Some(2),
+(B[m[32m+        );
+(B[m         let block = out["block"].as_str().unwrap();
+[31m-        assert!(block.contains("【技法】") && block.contains("【摘录】"), "{block}");
+(B[m[32m+        assert!(
+(B[m[32m+            block.contains("【技法】") && block.contains("【摘录】"),
+(B[m[32m+            "{block}"
+(B[m[32m+        );
+(B[m         // cap＝意图条数一半向上取整：want=2 → 至多 1 张
+         assert_eq!(out["tech"].as_array().unwrap().len(), 1);
+         std::fs::remove_dir_all(&root).ok();
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:918:
+         // 取样类目＝库里随机条目的首标签（标签元数据；文本不外泄，只进打分函数）
+         let mut rng = 2026_1225u64;
+         let mut next = move || {
+[31m-            rng = rng.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+(B[m[32m+            rng = rng
+(B[m[32m+                .wrapping_mul(6364136223846793005)
+(B[m[32m+                .wrapping_add(1442695040888963407);
+(B[m             rng >> 33
+         };
+         let (mut total_pool, mut total_rand, mut total_mix, mut total_inter, mut tried) =
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:926:
+         let mut cos_all: Vec<f64> = Vec::new();
+         for round in 0..5 {
+             let r = &rows[next() as usize % rows.len()];
+[31m-            let Some(lead0) = r.tags.first() else { continue };
+(B[m[32m+            let Some(lead0) = r.tags.first() else {
+(B[m[32m+                continue;
+(B[m[32m+            };
+(B[m             let cat = lead0.split('·').next().unwrap_or("").trim().to_string();
+             if cat.chars().count() < 2 {
+                 continue;
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:940:
+             let mut idxs: Vec<usize> = (0..pool.len()).collect();
+             let mut s = next();
+             for i in (1..idxs.len()).rev() {
+[31m-                s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+(B[m[32m+                s = s
+(B[m[32m+                    .wrapping_mul(6364136223846793005)
+(B[m[32m+                    .wrapping_add(1442695040888963407);
+(B[m                 let j = (s >> 33) as usize % (i + 1);
+                 idxs.swap(i, j);
+             }
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:947:
+[31m-            let rand_ids: Vec<String> = idxs.into_iter().take(want).map(|i| pool[i].id.clone()).collect();
+(B[m[32m+            let rand_ids: Vec<String> = idxs
+(B[m[32m+                .into_iter()
+(B[m[32m+                .take(want)
+(B[m[32m+                .map(|i| pool[i].id.clone())
+(B[m[32m+                .collect();
+(B[m             // 混合＝本票生产排序 rank_pool（硬匹配入围＋cosine，缺向量退标签重合度），非另写口径
+             let ranked = rank_pool(&root, &pool, &hb, next());
+             let mix_ids: Vec<String> = ranked.iter().take(want).map(|x| x.id.clone()).collect();
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:992:
+             total_rand,
+             total_mix,
+             total_inter,
+[31m-            if total_rand + total_mix > 0 { 2.0 * total_inter as f64 / (total_rand + total_mix) as f64 } else { 0.0 },
+(B[m[32m+            if total_rand + total_mix > 0 {
+(B[m[32m+                2.0 * total_inter as f64 / (total_rand + total_mix) as f64
+(B[m[32m+            } else {
+(B[m[32m+                0.0
+(B[m[32m+            },
+(B[m         );
+         assert!(tried > 0, "取样 0 组：库结构异常");
+     }
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:1048:
+ 
+     #[test]
+     fn 场景意图三字段解析() {
+[31m-        let (cats, count, card) =
+(B[m[31m-            parse_scene_intent("```json\n{\"类目词\":[\"雨夜氛围\",\"对峙的心理拉扯\"],\"条数\":6,\"卡类型\":\"技法\"}\n```");
+(B[m[32m+        let (cats, count, card) = parse_scene_intent(
+(B[m[32m+            "```json\n{\"类目词\":[\"雨夜氛围\",\"对峙的心理拉扯\"],\"条数\":6,\"卡类型\":\"技法\"}\n```",
+(B[m[32m+        );
+(B[m         assert_eq!(cats, vec!["雨夜氛围", "对峙的心理拉扯"]);
+         assert_eq!(count, Some(6));
+         assert_eq!(card.as_deref(), Some("技法"));
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:1056:
+         // 缺卡类型字段／坏值＝None（两路都要，同款回退口径）
+         let (_, _, c2) = parse_scene_intent("{\"类目词\":[\"久别重逢\"],\"条数\":3}");
+         assert_eq!(c2, None);
+[31m-        let (_, _, c3) = parse_scene_intent("{\"类目词\":[\"久别重逢\"],\"条数\":3,\"卡类型\":\"随便\"}");
+(B[m[32m+        let (_, _, c3) =
+(B[m[32m+            parse_scene_intent("{\"类目词\":[\"久别重逢\"],\"条数\":3,\"卡类型\":\"随便\"}");
+(B[m         assert_eq!(c3, None);
+         let (cs, cn, cc) = parse_scene_intent("这不是 JSON");
+         assert!(cs.is_empty() && cn.is_none() && cc.is_none());
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:1065:
+     #[test]
+     fn 场景条数零则不补注() {
+         let root = tech_root("sc-zero");
+[31m-        let out = core_card(&root, &[row("a0001", &["雨夜氛围"])], &["雨夜氛围"], Some(0), Some("摘录"));
+(B[m[32m+        let out = core_card(
+(B[m[32m+            &root,
+(B[m[32m+            &[row("a0001", &["雨夜氛围"])],
+(B[m[32m+            &["雨夜氛围"],
+(B[m[32m+            Some(0),
+(B[m[32m+            Some("摘录"),
+(B[m[32m+        );
+(B[m         assert_eq!(out["block"], json!(""));
+         std::fs::remove_dir_all(&root).ok();
+     }
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/style/pick.rs:1099:
+     #[test]
+     fn 场景检索空重试后仍空安静放弃() {
+         let root = tmpdir("sc-empty");
+[31m-        let out = core_card(&root, &[row("a0001", &["校园日常"])], &["星际战争"], Some(5), Some("摘录"));
+(B[m[32m+        let out = core_card(
+(B[m[32m+            &root,
+(B[m[32m+            &[row("a0001", &["校园日常"])],
+(B[m[32m+            &["星际战争"],
+(B[m[32m+            Some(5),
+(B[m[32m+            Some("摘录"),
+(B[m[32m+        );
+(B[m         assert_eq!(out["block"], json!(""));
+         assert!(out["report"].as_str().unwrap().contains("不注入"));
+         std::fs::remove_dir_all(&root).ok();
+

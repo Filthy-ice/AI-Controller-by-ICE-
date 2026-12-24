@@ -49,8 +49,10 @@ pub fn snap_save(fn_path: &Path, title: &str) -> (bool, String, String) {
     let is_fac = kind == "factions";
     let is_items = kind == "items";
     let (p_n, e_n) = if is_items {
-        let ev_n: usize =
-            arr(&cast, "items").iter().map(|r| arr(r, "events").len()).sum();
+        let ev_n: usize = arr(&cast, "items")
+            .iter()
+            .map(|r| arr(r, "events").len())
+            .sum();
         (arr(&cast, "items").len(), ev_n)
     } else if is_fac {
         (arr(&cast, "factions").len(), arr(&cast, "fedges").len())
@@ -148,13 +150,16 @@ pub fn snap_list(fn_path: &Path) -> Vec<SnapRow> {
         let kind = s(&cast, "kind");
         let is_fac = kind == "factions";
         let is_items = kind == "items";
-        let ppl = man.get("people").and_then(Value::as_i64).unwrap_or_else(|| {
-            if is_items {
-                arr(&cast, "items").len() as i64
-            } else {
-                arr(&cast, if is_fac { "factions" } else { "people" }).len() as i64
-            }
-        });
+        let ppl = man
+            .get("people")
+            .and_then(Value::as_i64)
+            .unwrap_or_else(|| {
+                if is_items {
+                    arr(&cast, "items").len() as i64
+                } else {
+                    arr(&cast, if is_fac { "factions" } else { "people" }).len() as i64
+                }
+            });
         let edg = man.get("edges").and_then(Value::as_i64).unwrap_or_else(|| {
             if is_items {
                 arr(&cast, "items")
@@ -235,7 +240,10 @@ pub fn snap_restore_in(fn_path: &Path, ts: &str, trash_root: &Path) -> (bool, St
     let is_fac = kind == "factions";
     let is_items = kind == "items";
     let (pn, en) = if is_items {
-        let ev_n: usize = arr(&cast, "items").iter().map(|r| arr(r, "events").len()).sum();
+        let ev_n: usize = arr(&cast, "items")
+            .iter()
+            .map(|r| arr(r, "events").len())
+            .sum();
         (arr(&cast, "items").len(), ev_n)
     } else if is_fac {
         (arr(&cast, "factions").len(), arr(&cast, "fedges").len())
@@ -266,10 +274,7 @@ pub fn snap_restore_in(fn_path: &Path, ts: &str, trash_root: &Path) -> (bool, St
             "条关系"
         }
     ));
-    (
-        true,
-        format!("{tab}已回到保存点 {ts}。{}", rep.join("；")),
-    )
+    (true, format!("{tab}已回到保存点 {ts}。{}", rep.join("；")))
 }
 
 /// 旧版 `cast_snap_delete`：默认挪进 `root/回收站/人物表保存点/` ＋还原说明；hard 真删。

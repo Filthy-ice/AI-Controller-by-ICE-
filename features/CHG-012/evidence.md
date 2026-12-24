@@ -18,3 +18,18 @@ Spec-Hash: a9f987a0825ae880affef9ba6b7f93a7d732032838c05409fd6f5916e1ec7732
 
 - 2026-12-24T19:25:56+00:00 V-005 **passed** VERIFIED_CODE/local
   守卫级联每入口单测过：cast_save 删人/删势力/归名物品账级联（RPC 级）、delete_file_in 软删随挪＋hard 清账（含保存点树）、载荷单存不碰人物表、没账空转不建表、硬编码脱敏 grep 守卫扩物品六源文件；cargo test --offline --workspace 561 passed / 0 failed；附件：evidence/0005-V-005.txt；Spec：a9f987a0825ae880affef9ba6b7f93a7d732032838c05409fd6f5916e1ec7732
+
+- 2026-12-24T19:42:55+00:00 V-001 **passed** VERIFIED_CODE/local
+  收口重绑：现树（4bdf4cd＋cargo fmt 零行为收口）无业务改动，本票证据内容为 12-24 原录、按现树文件哈希重绑；收口全量 cargo test --offline --workspace 全绿 core 549/app 12/cli 0，0 failed；附件：evidence/0006-V-001.txt；Spec：a9f987a0825ae880affef9ba6b7f93a7d732032838c05409fd6f5916e1ec7732
+
+- 2026-12-24T19:42:55+00:00 V-002 **passed** VERIFIED_CODE/local
+  收口重绑：现树（4bdf4cd＋cargo fmt 零行为收口）无业务改动，本票证据内容为 12-24 原录、按现树文件哈希重绑；收口全量 cargo test --offline --workspace 全绿 core 549/app 12/cli 0，0 failed；附件：evidence/0007-V-002.txt；Spec：a9f987a0825ae880affef9ba6b7f93a7d732032838c05409fd6f5916e1ec7732
+
+- 2026-12-24T19:42:55+00:00 V-003 **passed** VERIFIED_CODE/local
+  收口重绑：现树（4bdf4cd＋cargo fmt 零行为收口）无业务改动，本票证据内容为 12-24 原录、按现树文件哈希重绑；收口全量 cargo test --offline --workspace 全绿 core 549/app 12/cli 0，0 failed；附件：evidence/0008-V-003.txt；Spec：a9f987a0825ae880affef9ba6b7f93a7d732032838c05409fd6f5916e1ec7732
+
+- 2026-12-24T19:42:55+00:00 V-004 **passed** VERIFIED_CODE/local
+  收口重绑：现树（4bdf4cd＋cargo fmt 零行为收口）无业务改动，本票证据内容为 12-24 原录、按现树文件哈希重绑；收口全量 cargo test --offline --workspace 全绿 core 549/app 12/cli 0，0 failed；附件：evidence/0009-V-004.txt；Spec：a9f987a0825ae880affef9ba6b7f93a7d732032838c05409fd6f5916e1ec7732
+
+- 2026-12-24T19:42:55+00:00 V-005 **passed** VERIFIED_CODE/local
+  收口重绑：现树（4bdf4cd＋cargo fmt 零行为收口）无业务改动，本票证据内容为 12-24 原录、按现树文件哈希重绑；收口全量 cargo test --offline --workspace 全绿 core 549/app 12/cli 0，0 failed；附件：evidence/0010-V-005.txt；Spec：a9f987a0825ae880affef9ba6b7f93a7d732032838c05409fd6f5916e1ec7732

@@ -8,7 +8,9 @@ pub(super) const MAX_INTENT_COUNT: usize = 60;
 
 /// 解析模型回包 `{"类目词":[...],"条数":N}`；坏包返回空（调用方回退现行为）。
 pub(super) fn parse_intent_text(t: &str) -> (Vec<String>, Option<usize>) {
-    let strip = Regex::new(r"(?s)```(?:json)?|```").unwrap().replace_all(t, "");
+    let strip = Regex::new(r"(?s)```(?:json)?|```")
+        .unwrap()
+        .replace_all(t, "");
     let Some(obj) = first_json_object(strip.trim()) else {
         return (Vec::new(), None);
     };
@@ -150,16 +152,21 @@ pub(super) fn cat_vec_hit(cat: &str, c0: &str) -> bool {
     if !embed_alive() {
         return false;
     }
-    let Some(va) = cached_vec(cat) else { return false };
-    let Some(vb) = cached_vec(c0) else { return false };
+    let Some(va) = cached_vec(cat) else {
+        return false;
+    };
+    let Some(vb) = cached_vec(c0) else {
+        return false;
+    };
     cos_opt(&va, &vb).map(|c| c >= COS_MIN).unwrap_or(false)
 }
 
 /// 查空改写（REQ-004，Q-002 规则先行）：去「X的Y」的限定前缀、砍通用描写后缀——纯字符串规则，
 /// 不叫模型、不掺任何书名/类目白名单。
 pub(super) fn rewrite_cats(cats: &[String]) -> Vec<String> {
-    const SUFFIXES: [&str; 8] =
-        ["氛围", "场面", "场景", "描写", "片段", "时刻", "桥段", "对话"];
+    const SUFFIXES: [&str; 8] = [
+        "氛围", "场面", "场景", "描写", "片段", "时刻", "桥段", "对话",
+    ];
     let mut out: Vec<String> = Vec::new();
     for c in cats {
         let mut w = c.as_str();
@@ -207,9 +214,9 @@ pub(super) fn build_pool(
         let mut w = cats.iter().find(|x| cat_match(x, &lead)).cloned();
         if w.is_none() {
             // CHG-010 REQ-003：首标签对不上时，「手法」标签（第 2 条起）也算硬匹配入围
-            w = r.tags[1..].iter().find_map(|t| {
-                cats.iter().find(|x| cat_match(x, t)).cloned()
-            });
+            w = r.tags[1..]
+                .iter()
+                .find_map(|t| cats.iter().find(|x| cat_match(x, t)).cloned());
         }
         if w.is_none() && probe {
             for x in cats {
@@ -238,7 +245,12 @@ fn tag_overlap(cat: &str, r: &Row) -> f64 {
 
 /// 排序（REQ-002）：入围后按相关度——条目向量×意图词向量的 cosine（vector.rs 同款口径）；
 /// 拿不到向量的条目退标签重合度，排在有 cosine 的之后；同分用 seed 打乱平局（稳定、可复现）。
-pub(super) fn rank_pool(root: &Path, pool: &[Row], hit_by: &serde_json::Map<String, Value>, seed: u64) -> Vec<Row> {
+pub(super) fn rank_pool(
+    root: &Path,
+    pool: &[Row],
+    hit_by: &serde_json::Map<String, Value>,
+    seed: u64,
+) -> Vec<Row> {
     let mats = vec_matrix(root);
     let mut scored: Vec<(u8, f64, u64, usize, Row)> = pool
         .iter()
@@ -282,7 +294,12 @@ fn tech_book_hit(b: &str, s: &TechSet) -> bool {
 
 /// 技法卡联查（REQ-003）：kind/scene 与意图类目词硬匹配入围，desc 重合度排序，上限 cap。
 /// 没有本书卡文件＝返回空，调用方按纯摘录走，不报错。
-pub(super) fn pick_tech(root: &Path, book: Option<&str>, cats: &[String], cap: usize) -> Vec<TechCard> {
+pub(super) fn pick_tech(
+    root: &Path,
+    book: Option<&str>,
+    cats: &[String],
+    cap: usize,
+) -> Vec<TechCard> {
     let b = book.map(str::trim).unwrap_or("");
     if b.is_empty() || cap == 0 || cats.is_empty() {
         return Vec::new();
@@ -300,12 +317,16 @@ pub(super) fn pick_tech(root: &Path, book: Option<&str>, cats: &[String], cap: u
     keys.sort();
     let mut cand: Vec<(f64, String, TechCard)> = Vec::new();
     for key in keys {
-        let Some(set) = load_tech(root, &key) else { continue };
+        let Some(set) = load_tech(root, &key) else {
+            continue;
+        };
         if !tech_book_hit(b, &set) {
             continue;
         }
         for c in set.cards {
-            let Some(hit) = cats.iter().find(|x| cat_match(x, &c.kind) || cat_match(x, &c.scene))
+            let Some(hit) = cats
+                .iter()
+                .find(|x| cat_match(x, &c.kind) || cat_match(x, &c.scene))
             else {
                 continue;
             };
@@ -364,10 +385,15 @@ pub(super) fn pick_core(
     } else {
         Vec::new()
     };
-    let mut cats_hit: HashSet<String> =
-        hit_by.values().filter_map(|v| v.as_str().map(str::to_string)).collect();
-    let mut miss: Vec<String> =
-        cats.iter().filter(|x| !cats_hit.contains(*x)).cloned().collect();
+    let mut cats_hit: HashSet<String> = hit_by
+        .values()
+        .filter_map(|v| v.as_str().map(str::to_string))
+        .collect();
+    let mut miss: Vec<String> = cats
+        .iter()
+        .filter(|x| !cats_hit.contains(*x))
+        .cloned()
+        .collect();
     let mut retried = false;
     // REQ-004：查空（候选池与技法卡都空）→规则改写重试一次；仍空安静放弃（至多一次，不循环）
     if pool.is_empty() && techs.is_empty() {
@@ -390,8 +416,15 @@ pub(super) fn pick_core(
                 pool = p2;
                 techs = t2;
                 hit_by = hb2;
-                cats_hit = hit_by.values().filter_map(|v| v.as_str().map(str::to_string)).collect();
-                miss = cats.iter().filter(|x| !cats_hit.contains(*x)).cloned().collect();
+                cats_hit = hit_by
+                    .values()
+                    .filter_map(|v| v.as_str().map(str::to_string))
+                    .collect();
+                miss = cats
+                    .iter()
+                    .filter(|x| !cats_hit.contains(*x))
+                    .cloned()
+                    .collect();
             }
         }
         if pool.is_empty() && techs.is_empty() {
@@ -444,7 +477,11 @@ pub(super) fn pick_core(
             format!(
                 "【技法】{}（适用：{}）：{}",
                 c.kind,
-                if c.scene.is_empty() { "通用" } else { &c.scene },
+                if c.scene.is_empty() {
+                    "通用"
+                } else {
+                    &c.scene
+                },
                 snip(&c.desc, max_chars)
             )
         })
@@ -470,7 +507,11 @@ pub(super) fn pick_core(
             ""
         },
         pool.len(),
-        if retried { "（改写重试一次后）" } else { "" },
+        if retried {
+            "（改写重试一次后）"
+        } else {
+            ""
+        },
         picked.len(),
         want,
         max_chars.max(60),
@@ -516,7 +557,8 @@ pub fn pick_for_chapter(
         return json!({"cats": [], "cat_src": "none", "pool": 0, "picked": [], "block": "",
                       "report": "文笔库是空的，这次没参考（存几段进去，越写越不一样）", "miss": []});
     }
-    let (mut cats, model_count) = cats_model(port, model, plan_text, require_text, state_text, genre);
+    let (mut cats, model_count) =
+        cats_model(port, model, plan_text, require_text, state_text, genre);
     let mut cat_src = "model";
     if cats.is_empty() {
         cats = cats_tags(root, plan_text, require_text);
@@ -526,7 +568,21 @@ pub fn pick_for_chapter(
         return json!({"cats": [], "cat_src": "none", "pool": 0, "picked": [], "block": "",
                       "report": "文笔参考 0 段：类目词没拆出来，也没命中任何首标签（任务单和作者要求可能都是空的）", "miss": []});
     }
-    pick_core(root, &rows, cats, cat_src, model_count, n, max_chars, seed, kinds, rel, book, true, None)
+    pick_core(
+        root,
+        &rows,
+        cats,
+        cat_src,
+        model_count,
+        n,
+        max_chars,
+        seed,
+        kinds,
+        rel,
+        book,
+        true,
+        None,
+    )
 }
 
 // ---------------------------------------------------------------- 写中补查（CHG-011，场景边界入口）
@@ -542,7 +598,9 @@ pub(super) fn parse_scene_intent(t: &str) -> (Vec<String>, Option<usize>, Option
     if cats.is_empty() {
         return (cats, count, None);
     }
-    let strip = Regex::new(r"(?s)```(?:json)?|```").unwrap().replace_all(t, "");
+    let strip = Regex::new(r"(?s)```(?:json)?|```")
+        .unwrap()
+        .replace_all(t, "");
     let card = first_json_object(strip.trim())
         .and_then(|o| {
             o.get("卡类型")
@@ -576,8 +634,14 @@ fn scene_cats_model(
         scene_text.chars().take(1500).collect::<String>(),
         prev_text.chars().take(800).collect::<String>()
     );
-    let Ok(r) = novel::chat(port, &prompt, "你是分类员。只输出一个 JSON 对象，不解释。", 384, 0.2, model)
-    else {
+    let Ok(r) = novel::chat(
+        port,
+        &prompt,
+        "你是分类员。只输出一个 JSON 对象，不解释。",
+        384,
+        0.2,
+        model,
+    ) else {
         return (Vec::new(), None, None);
     };
     parse_scene_intent(&r.text)
@@ -612,8 +676,19 @@ pub fn pick_for_scene(
                       "report": "写中补查 0 段：类目词没拆出来（意图解析失败且标签兜底也没命中），本场不补注", "miss": []});
     }
     pick_core(
-        root, &rows, cats, cat_src, model_count, SCENE_PICK_DEFAULT, max_chars,
-        None, None, None, book, true, card.as_deref(),
+        root,
+        &rows,
+        cats,
+        cat_src,
+        model_count,
+        SCENE_PICK_DEFAULT,
+        max_chars,
+        None,
+        None,
+        None,
+        book,
+        true,
+        card.as_deref(),
     )
 }
 
@@ -661,8 +736,9 @@ mod tests {
 
     #[test]
     fn 意图解析正常() {
-        let (cats, count) =
-            parse_intent_text("```json\n{\"类目词\":[\"雨夜氛围\",\" 父女和解 \",\"雨夜氛围\"],\"条数\":12}\n```");
+        let (cats, count) = parse_intent_text(
+            "```json\n{\"类目词\":[\"雨夜氛围\",\" 父女和解 \",\"雨夜氛围\"],\"条数\":12}\n```",
+        );
         assert_eq!(cats, vec!["雨夜氛围", "父女和解"]);
         assert_eq!(count, Some(12));
     }
@@ -738,12 +814,47 @@ mod tests {
     fn 技法卡按kind_scene入围并受cap限制() {
         let root = tmpdir("tech");
         let cards = vec![
-            TechCard { id: "tc1".into(), kind: "感官递进".into(), scene: "雨夜氛围".into(), desc: "雨夜氛围里用声音压节奏".into(), evidence: vec![] },
-            TechCard { id: "tc2".into(), kind: "雨夜氛围".into(), scene: "".into(), desc: "雨夜氛围的贴合".into(), evidence: vec![] },
-            TechCard { id: "tc3".into(), kind: "打斗场面".into(), scene: "追逐".into(), desc: "打斗场面切短句".into(), evidence: vec![] },
-            TechCard { id: "tc4".into(), kind: "".into(), scene: "".into(), desc: "空卡不该入围".into(), evidence: vec![] },
+            TechCard {
+                id: "tc1".into(),
+                kind: "感官递进".into(),
+                scene: "雨夜氛围".into(),
+                desc: "雨夜氛围里用声音压节奏".into(),
+                evidence: vec![],
+            },
+            TechCard {
+                id: "tc2".into(),
+                kind: "雨夜氛围".into(),
+                scene: "".into(),
+                desc: "雨夜氛围的贴合".into(),
+                evidence: vec![],
+            },
+            TechCard {
+                id: "tc3".into(),
+                kind: "打斗场面".into(),
+                scene: "追逐".into(),
+                desc: "打斗场面切短句".into(),
+                evidence: vec![],
+            },
+            TechCard {
+                id: "tc4".into(),
+                kind: "".into(),
+                scene: "".into(),
+                desc: "空卡不该入围".into(),
+                evidence: vec![],
+            },
         ];
-        save_tech(&root, &TechSet { book: "对照书.txt".into(), key: "k".into(), title: "对照书".into(), ts: 0, kind: "技法卡".into(), cards }).unwrap();
+        save_tech(
+            &root,
+            &TechSet {
+                book: "对照书.txt".into(),
+                key: "k".into(),
+                title: "对照书".into(),
+                ts: 0,
+                kind: "技法卡".into(),
+                cards,
+            },
+        )
+        .unwrap();
         let cats = vec!["雨夜氛围".to_string()];
         let got = pick_tech(&root, Some("对照书"), &cats, 2);
         assert_eq!(
@@ -771,7 +882,11 @@ mod tests {
 
     #[test]
     fn 改写规则去限定砍后缀() {
-        let out = rewrite_cats(&["少女的神态".into(), "雨夜氛围".into(), "调教时的心理挣扎".into()]);
+        let out = rewrite_cats(&[
+            "少女的神态".into(),
+            "雨夜氛围".into(),
+            "调教时的心理挣扎".into(),
+        ]);
         assert_eq!(out, vec!["神态", "雨夜", "心理挣扎"]);
         // 全被改没了的短词保持原样兜底
         let out2 = rewrite_cats(&["父女和解".into()]);
@@ -780,11 +895,18 @@ mod tests {
 
     #[test]
     fn 查空改写重试一次命中与仍空() {
-        let rows = vec![row("a0001", &["神态分析", "微表情"]), row("a0002", &["打斗场面"])];
+        let rows = vec![
+            row("a0001", &["神态分析", "微表情"]),
+            row("a0002", &["打斗场面"]),
+        ];
         let mut hb = serde_json::Map::new();
         // 首轮：「少女的神态」与「神态分析」字面互不包含、去"的"也不等 → 不中；改写「神态」后被标签包含 → 命中
         let first = build_pool(&rows, &["少女的神态".to_string()], false, &mut hb);
-        assert!(first.is_empty(), "原词不该入围：{}", hb.keys().cloned().collect::<Vec<_>>().join(","));
+        assert!(
+            first.is_empty(),
+            "原词不该入围：{}",
+            hb.keys().cloned().collect::<Vec<_>>().join(",")
+        );
         let rc = rewrite_cats(&["少女的神态".to_string()]);
         let mut hb2 = serde_json::Map::new();
         let second = build_pool(&rows, &rc, false, &mut hb2);
@@ -820,7 +942,12 @@ mod tests {
     #[test]
     fn 条数零则本章不注入() {
         let root = tmpdir("zero");
-        let out = core(&root, &[row("a0001", &["雨夜氛围"])], &["雨夜氛围"], Some(0));
+        let out = core(
+            &root,
+            &[row("a0001", &["雨夜氛围"])],
+            &["雨夜氛围"],
+            Some(0),
+        );
         assert_eq!(out["block"], json!(""));
         assert_eq!(out["picked"].as_array().unwrap().len(), 0);
         assert!(out["report"].as_str().unwrap().contains("意图条数 0"));
@@ -830,7 +957,12 @@ mod tests {
     #[test]
     fn 两源皆空重试后仍空安静放弃() {
         let root = tmpdir("giveup");
-        let out = core(&root, &[row("a0001", &["校园日常"])], &["星际战争"], Some(10));
+        let out = core(
+            &root,
+            &[row("a0001", &["校园日常"])],
+            &["星际战争"],
+            Some(10),
+        );
         assert_eq!(out["block"], json!(""));
         assert!(out["report"].as_str().unwrap().contains("本章不注入"));
         assert_eq!(out["pool"], json!(0));
@@ -841,8 +973,18 @@ mod tests {
     fn 查空改写重试一次可命中() {
         let root = tmpdir("retryhit");
         // 「雨夜的氛围描写」对首标签「雨夜氛围」字面不中，规则改写砍前后缀后命中
-        let out = core(&root, &[row("a0001", &["雨夜氛围", "短句节奏"])], &["雨夜的氛围描写"], Some(5));
-        assert_eq!(out["picked"].as_array().unwrap().len(), 1, "改写重试应命中：{}", out["report"]);
+        let out = core(
+            &root,
+            &[row("a0001", &["雨夜氛围", "短句节奏"])],
+            &["雨夜的氛围描写"],
+            Some(5),
+        );
+        assert_eq!(
+            out["picked"].as_array().unwrap().len(),
+            1,
+            "改写重试应命中：{}",
+            out["report"]
+        );
         assert!(out["report"].as_str().unwrap().contains("改写重试一次"));
         assert_eq!(out["cats"].as_array().unwrap()[0], json!("氛围"));
         std::fs::remove_dir_all(&root).ok();
@@ -859,11 +1001,22 @@ mod tests {
                 title: "对照书".into(),
                 ts: 0,
                 kind: "技法卡".into(),
-                cards: vec![TechCard { id: "tc1".into(), kind: "感官递进".into(), scene: "雨夜氛围".into(), desc: "雨夜用声音与体温双线压节奏".into(), evidence: vec![] }],
+                cards: vec![TechCard {
+                    id: "tc1".into(),
+                    kind: "感官递进".into(),
+                    scene: "雨夜氛围".into(),
+                    desc: "雨夜用声音与体温双线压节奏".into(),
+                    evidence: vec![],
+                }],
             },
         )
         .unwrap();
-        let out = core(&root, &[row("a0001", &["校园日常"])], &["雨夜氛围"], Some(4));
+        let out = core(
+            &root,
+            &[row("a0001", &["校园日常"])],
+            &["雨夜氛围"],
+            Some(4),
+        );
         let block = out["block"].as_str().unwrap();
         assert!(block.contains("【技法】"), "卡不该被空池拖累：{block}");
         assert!(!block.contains("【摘录】"));
@@ -881,13 +1034,27 @@ mod tests {
                 title: "对照书".into(),
                 ts: 0,
                 kind: "技法卡".into(),
-                cards: vec![TechCard { id: "tc1".into(), kind: "雨夜氛围".into(), scene: "开场".into(), desc: "雨夜氛围用声光收束".into(), evidence: vec![] }],
+                cards: vec![TechCard {
+                    id: "tc1".into(),
+                    kind: "雨夜氛围".into(),
+                    scene: "开场".into(),
+                    desc: "雨夜氛围用声光收束".into(),
+                    evidence: vec![],
+                }],
             },
         )
         .unwrap();
-        let out = core(&root, &[row("a0001", &["雨夜氛围", "感官递进"])], &["雨夜氛围"], Some(2));
+        let out = core(
+            &root,
+            &[row("a0001", &["雨夜氛围", "感官递进"])],
+            &["雨夜氛围"],
+            Some(2),
+        );
         let block = out["block"].as_str().unwrap();
-        assert!(block.contains("【技法】") && block.contains("【摘录】"), "{block}");
+        assert!(
+            block.contains("【技法】") && block.contains("【摘录】"),
+            "{block}"
+        );
         // cap＝意图条数一半向上取整：want=2 → 至多 1 张
         assert_eq!(out["tech"].as_array().unwrap().len(), 1);
         std::fs::remove_dir_all(&root).ok();
@@ -918,7 +1085,9 @@ mod tests {
         // 取样类目＝库里随机条目的首标签（标签元数据；文本不外泄，只进打分函数）
         let mut rng = 2026_1225u64;
         let mut next = move || {
-            rng = rng.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            rng = rng
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
             rng >> 33
         };
         let (mut total_pool, mut total_rand, mut total_mix, mut total_inter, mut tried) =
@@ -926,7 +1095,9 @@ mod tests {
         let mut cos_all: Vec<f64> = Vec::new();
         for round in 0..5 {
             let r = &rows[next() as usize % rows.len()];
-            let Some(lead0) = r.tags.first() else { continue };
+            let Some(lead0) = r.tags.first() else {
+                continue;
+            };
             let cat = lead0.split('·').next().unwrap_or("").trim().to_string();
             if cat.chars().count() < 2 {
                 continue;
@@ -940,11 +1111,17 @@ mod tests {
             let mut idxs: Vec<usize> = (0..pool.len()).collect();
             let mut s = next();
             for i in (1..idxs.len()).rev() {
-                s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                s = s
+                    .wrapping_mul(6364136223846793005)
+                    .wrapping_add(1442695040888963407);
                 let j = (s >> 33) as usize % (i + 1);
                 idxs.swap(i, j);
             }
-            let rand_ids: Vec<String> = idxs.into_iter().take(want).map(|i| pool[i].id.clone()).collect();
+            let rand_ids: Vec<String> = idxs
+                .into_iter()
+                .take(want)
+                .map(|i| pool[i].id.clone())
+                .collect();
             // 混合＝本票生产排序 rank_pool（硬匹配入围＋cosine，缺向量退标签重合度），非另写口径
             let ranked = rank_pool(&root, &pool, &hb, next());
             let mix_ids: Vec<String> = ranked.iter().take(want).map(|x| x.id.clone()).collect();
@@ -992,7 +1169,11 @@ mod tests {
             total_rand,
             total_mix,
             total_inter,
-            if total_rand + total_mix > 0 { 2.0 * total_inter as f64 / (total_rand + total_mix) as f64 } else { 0.0 },
+            if total_rand + total_mix > 0 {
+                2.0 * total_inter as f64 / (total_rand + total_mix) as f64
+            } else {
+                0.0
+            },
         );
         assert!(tried > 0, "取样 0 组：库结构异常");
     }
@@ -1048,15 +1229,17 @@ mod tests {
 
     #[test]
     fn 场景意图三字段解析() {
-        let (cats, count, card) =
-            parse_scene_intent("```json\n{\"类目词\":[\"雨夜氛围\",\"对峙的心理拉扯\"],\"条数\":6,\"卡类型\":\"技法\"}\n```");
+        let (cats, count, card) = parse_scene_intent(
+            "```json\n{\"类目词\":[\"雨夜氛围\",\"对峙的心理拉扯\"],\"条数\":6,\"卡类型\":\"技法\"}\n```",
+        );
         assert_eq!(cats, vec!["雨夜氛围", "对峙的心理拉扯"]);
         assert_eq!(count, Some(6));
         assert_eq!(card.as_deref(), Some("技法"));
         // 缺卡类型字段／坏值＝None（两路都要，同款回退口径）
         let (_, _, c2) = parse_scene_intent("{\"类目词\":[\"久别重逢\"],\"条数\":3}");
         assert_eq!(c2, None);
-        let (_, _, c3) = parse_scene_intent("{\"类目词\":[\"久别重逢\"],\"条数\":3,\"卡类型\":\"随便\"}");
+        let (_, _, c3) =
+            parse_scene_intent("{\"类目词\":[\"久别重逢\"],\"条数\":3,\"卡类型\":\"随便\"}");
         assert_eq!(c3, None);
         let (cs, cn, cc) = parse_scene_intent("这不是 JSON");
         assert!(cs.is_empty() && cn.is_none() && cc.is_none());
@@ -1065,7 +1248,13 @@ mod tests {
     #[test]
     fn 场景条数零则不补注() {
         let root = tech_root("sc-zero");
-        let out = core_card(&root, &[row("a0001", &["雨夜氛围"])], &["雨夜氛围"], Some(0), Some("摘录"));
+        let out = core_card(
+            &root,
+            &[row("a0001", &["雨夜氛围"])],
+            &["雨夜氛围"],
+            Some(0),
+            Some("摘录"),
+        );
         assert_eq!(out["block"], json!(""));
         std::fs::remove_dir_all(&root).ok();
     }
@@ -1099,7 +1288,13 @@ mod tests {
     #[test]
     fn 场景检索空重试后仍空安静放弃() {
         let root = tmpdir("sc-empty");
-        let out = core_card(&root, &[row("a0001", &["校园日常"])], &["星际战争"], Some(5), Some("摘录"));
+        let out = core_card(
+            &root,
+            &[row("a0001", &["校园日常"])],
+            &["星际战争"],
+            Some(5),
+            Some("摘录"),
+        );
         assert_eq!(out["block"], json!(""));
         assert!(out["report"].as_str().unwrap().contains("不注入"));
         std::fs::remove_dir_all(&root).ok();

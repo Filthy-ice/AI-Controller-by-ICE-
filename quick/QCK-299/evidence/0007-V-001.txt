@@ -1,0 +1,24 @@
+# QCK-299 V-001 静态核验（2026-12-25 收口重录，HEAD=4bdf4cd+fmt收口，按现树行号）
+$ node --check crates/saobing-app/app/app.js && echo app.js OK
+app.js OK
+$ node --check crates/saobing-app/app/dialog.js && echo dialog.js OK
+dialog.js OK
+$ grep -n data-sub="fac" index.html
+184:            <button class="subtab" data-sub="fac">势力</button>
+$ grep -n data-val="fac" index.html
+355:        <div class="tabpane hidden" data-pane="nv" data-val="fac">
+$ grep -n cast-factions index.html
+368:                  <div class="table-wrap tall cast-tbl"><table id="cast-factions" class="edit-tbl"><thead><tr><th>标准名</th><th>别称（、隔开）</th><th>类型</th><th>上级势力</th><th>描述</th><th>依据（｜隔开）</th></tr></thead><tbody></tbody></table></div>
+$ grep -n jumpFactionTab app.js
+4542:      jumpFactionTab(Number(td.dataset.affilRow));
+4834:function jumpFactionTab(i) {
+$ grep -n applySub app.js
+879:function applySub(key, val) {
+$ 势力面板不在人物表页（cast pane 内无 cast-factions）
+OK cast pane 无势力表残留
+$ grep -n castFacDirty app.js | head -5
+562:let castFacDirty = false;
+901:    if (['cast', 'fac', 'items'].includes(cur) && !['cast', 'fac', 'items'].includes(val) && (castDirty || castFacDirty || castFacNoteDirty)) {
+4341:  castFacDirty = false;
+5338:    const on = k === 'people' ? castPeopleDirty : k === 'edges' ? castEdgesDirty : k === 'items' ? itemsDirty || castItemsNoteDirty : (castFacDirty || castFacNoteDirty);
+5356:function setFacDirty() { castFacDirty = true; castDirty = true; syncCastSaveBtns(); }

@@ -12,3 +12,12 @@ Spec-Hash: ed49a79ce03cf70442b92ab561090e995a979295624a628e52b94baaa03071a4
 
 - 2026-12-24T18:51:59+00:00 V-003 **passed** VERIFIED_CODE/static
   静态核对：scene_cats_model 意图提示词只含规则与格式（通用类目词示例，无书名/人名/情节/类目白名单）；注入块仅程序字符串组装；grep 无书名硬编码；附件：evidence/0003-V-003.txt；Spec：ed49a79ce03cf70442b92ab561090e995a979295624a628e52b94baaa03071a4
+
+- 2026-12-24T19:42:55+00:00 V-001 **passed** VERIFIED_CODE/local
+  收口重绑：现树（4bdf4cd＋cargo fmt 零行为收口）无业务改动，本票证据内容为 12-24 原录、按现树文件哈希重绑；收口全量 cargo test --offline --workspace 全绿 core 549/app 12/cli 0，0 failed；附件：evidence/0004-V-001.txt；Spec：ed49a79ce03cf70442b92ab561090e995a979295624a628e52b94baaa03071a4
+
+- 2026-12-24T19:42:55+00:00 V-002 **passed** VERIFIED_CODE/local
+  收口重绑：现树（4bdf4cd＋cargo fmt 零行为收口）无业务改动，本票证据内容为 12-24 原录、按现树文件哈希重绑；收口全量 cargo test --offline --workspace 全绿 core 549/app 12/cli 0，0 failed；附件：evidence/0005-V-002.txt；Spec：ed49a79ce03cf70442b92ab561090e995a979295624a628e52b94baaa03071a4
+
+- 2026-12-24T19:42:55+00:00 V-003 **passed** VERIFIED_CODE/static
+  收口重绑：现树（4bdf4cd＋cargo fmt 零行为收口）无业务改动，本票证据内容为 12-24 原录、按现树文件哈希重绑；收口全量 cargo test --offline --workspace 全绿 core 549/app 12/cli 0，0 failed；附件：evidence/0006-V-003.txt；Spec：ed49a79ce03cf70442b92ab561090e995a979295624a628e52b94baaa03071a4

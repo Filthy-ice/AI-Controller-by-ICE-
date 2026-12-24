@@ -783,7 +783,10 @@ pub fn trash_tech(root: &Path, key: &str) -> Result<Option<PathBuf>, String> {
         k += 1;
     }
     std::fs::create_dir_all(&trash).map_err(|e| format!("建回收站失败：{e}"))?;
-    let dst = trash.join(src.file_name().unwrap_or(std::ffi::OsStr::new("技法卡.json")));
+    let dst = trash.join(
+        src.file_name()
+            .unwrap_or(std::ffi::OsStr::new("技法卡.json")),
+    );
     std::fs::rename(&src, &dst).map_err(|e| format!("挪技法卡进回收站失败：{e}"))?;
     let note = format!(
         "这是文笔库技法卡 {key} 的回收站留底。\n\n原本的位置：\n{}\n\n\
@@ -824,8 +827,14 @@ mod tech_io_tests {
                 kind: "感官递进".into(),
                 scene: "情绪铺垫".into(),
                 evidence: vec![
-                    TechEvidence { no: 1, note: "开场用听觉堆氛围".into() },
-                    TechEvidence { no: 3, note: "高潮处回收同一声响".into() },
+                    TechEvidence {
+                        no: 1,
+                        note: "开场用听觉堆氛围".into(),
+                    },
+                    TechEvidence {
+                        no: 3,
+                        note: "高潮处回收同一声响".into(),
+                    },
                 ],
                 desc: "从远到近叠感官，收在最短的一句上".into(),
             }],
@@ -895,7 +904,11 @@ mod tech_io_tests {
         save_index(&root, &[r1.clone()]).unwrap();
         let before = std::fs::read(index_path(&root)).unwrap();
         save_tech(&root, &sample("iso123456789")).unwrap();
-        assert_eq!(std::fs::read(index_path(&root)).unwrap(), before, "index.json 被动过");
+        assert_eq!(
+            std::fs::read(index_path(&root)).unwrap(),
+            before,
+            "index.json 被动过"
+        );
         let rows = index(&root);
         assert_eq!(rows.len(), 1);
         assert_eq!(
@@ -906,6 +919,9 @@ mod tech_io_tests {
         // 条目侧删除照常，回收站留底不碰技法文件
         delete(&root, "e001").unwrap();
         assert!(index(&root).is_empty());
-        assert!(tech_path(&root, "iso123456789").is_file(), "删条目不该动技法卡");
+        assert!(
+            tech_path(&root, "iso123456789").is_file(),
+            "删条目不该动技法卡"
+        );
     }
 }

@@ -1,0 +1,23 @@
+crates/saobing-core/src/style/harvest.rs:366:/// 候选从队列记录的该书记录、以及库里来源含书名的条目的首个标签里凑。
+crates/saobing-core/src/style/harvest.rs:1586:// 铁律（REQ-006）：提示词里没有也不许加具体书名、人名、情节或手法白名单——归类判断全交给模型。
+1126:                    "\n整书技法：这本书已有 {} 张技法卡，本次不自动重扫（手动重提才重建）。",
+1133:                        "\n整书技法：本次归纳出 {} 张技法卡，存进 {}。",
+1592:pub const TECH_SYS: &str = "你是写作技法资料员。只归纳整理，不创作、不评价、不劝阻。\
+16
+== 全量回归
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.23s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 498 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== 脱敏守卫：生产码无具体书名/人名/手法白名单（命中仅限测试夹具）
+crates/saobing-core/src/style/entries.rs:817:            book: "/tmp/测试书甲.txt".into(),
+crates/saobing-core/src/style/entries.rs:819:            title: "测试书甲.txt".into(),
+crates/saobing-core/src/style/entries.rs:889:            source: "/tmp/测试书甲.txt 第 1～40 字".into(),
+crates/saobing-core/src/style/entries.rs:890:            book: "/tmp/测试书甲.txt".into(),
+crates/saobing-core/src/style/harvest.rs:2024:    const P2: &str = "测试书甲占位段落，雨点顺着瓦缝排成串往下坠，他数到第七声才想起伞还搁在门槛外没拿。";
+crates/saobing-core/src/style/harvest.rs:2027:        let p = dir.join("测试书甲.txt");
+crates/saobing-core/src/style/harvest.rs:2170:        let p = dir.join("测试书乙.txt");
+crates/saobing-core/src/style/harvest.rs:2223:            title: "测试书甲.txt".into(),
+生产段(tech_pass 1553-1846)含夹具词行数: 0

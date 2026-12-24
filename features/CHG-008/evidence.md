@@ -24,3 +24,15 @@ Spec-Hash: b17260d81a8cf2c3d7769a23bb8cc9b297f6719fb87f29d6d583594f112e94fd
 
 - 2026-12-24T16:51:39+00:00 V-001 **passed** VERIFIED_CODE/local
   argv=["cargo", "test", "--offline", "--workspace"] exit=0；附件：evidence/0007-V-001.txt；Spec：95f4743c16b5a48ec97b8aa27b1469d6ca8bc930bb1138a5ea3fae896aa1fedc
+
+- 2026-12-24T19:42:34+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline", "--workspace"] exit=0；附件：evidence/0008-V-001.txt；Spec：b17260d81a8cf2c3d7769a23bb8cc9b297f6719fb87f29d6d583594f112e94fd
+
+- 2026-12-24T19:42:34+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["node", "--check", "crates/saobing-app/app/app.js"] exit=0；附件：evidence/0009-V-002.txt；Spec：b17260d81a8cf2c3d7769a23bb8cc9b297f6719fb87f29d6d583594f112e94fd
+
+- 2026-12-24T19:42:35+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["cargo", "fmt", "--all", "--check"] exit=0；附件：evidence/0010-V-003.txt；Spec：b17260d81a8cf2c3d7769a23bb8cc9b297f6719fb87f29d6d583594f112e94fd
+
+- 2026-12-24T19:42:35+00:00 V-004 **passed** VERIFIED_CODE/local
+  收口重录（含日期笔误修正 2026-12-5→2026-12-25）：v0.2 定位列/加权注入行为已由 CHG-012/013 落地并随本批回归全绿；原真机冒烟四段（重启保活/D段RPC/B段导入/C段写章）结论按现树重绑；附件：evidence/0011-V-004.txt；Spec：b17260d81a8cf2c3d7769a23bb8cc9b297f6719fb87f29d6d583594f112e94fd

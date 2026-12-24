@@ -3,7 +3,7 @@
   "id": "CHG-008",
   "title": "人物势力归属与势力关系：独立势力表＋时变归属事件＋关系建模",
   "version": "v0.2",
-  "status": "APPROVED",
+  "status": "VERIFIED",
   "kind": "feature",
   "repos": [
     "controller"
@@ -207,6 +207,62 @@
           "controller": "main"
         }
       }
+    },
+    {
+      "at": "2026-12-24T19:42:27+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-008",
+        "version": "v0.2",
+        "spec_hash": "b17260d81a8cf2c3d7769a23bb8cc9b297f6719fb87f29d6d583594f112e94fd"
+      }
+    },
+    {
+      "at": "2026-12-24T19:42:32+00:00",
+      "action": "seal-plan",
+      "detail": "a9739006d690c57e12a47db3864ede37466cfd7411c376ffa28556be3708c2bb"
+    },
+    {
+      "at": "2026-12-24T19:42:32+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-24T19:42:34+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T19:42:34+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T19:42:35+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T19:42:35+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T19:42:40+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {
@@ -222,5 +278,5 @@
       "controller": "main"
     }
   },
-  "plan_hash": null
+  "plan_hash": "a9739006d690c57e12a47db3864ede37466cfd7411c376ffa28556be3708c2bb"
 }

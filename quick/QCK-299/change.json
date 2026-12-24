@@ -143,6 +143,42 @@
       "at": "2026-12-24T18:15:41+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-24T19:42:09+00:00",
+      "action": "replan",
+      "detail": "收口单：CHG-012/013 后续提交改动 app.js/index.html 致 V-001~V-002 证据过期，按账目回刷先例仅重绑不改代码"
+    },
+    {
+      "at": "2026-12-24T19:42:13+00:00",
+      "action": "seal-plan",
+      "detail": "676881242c94ac474a59646cfe620f7288febcbab6b21209cf7305ee6a94358d"
+    },
+    {
+      "at": "2026-12-24T19:42:13+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-24T19:42:13+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T19:42:16+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T19:42:21+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

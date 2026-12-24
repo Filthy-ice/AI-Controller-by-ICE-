@@ -21,3 +21,9 @@ Spec-Hash: 62ade61e48b88352892862afbcd7ceea3e80a54ee8cb2119eea5f411e74b18cd
 
 - 2026-12-24T18:15:33+00:00 V-002 **passed** VERIFIED_CODE/local
   argv=["cargo", "test", "--offline", "--workspace"] exit=0；附件：evidence/0006-V-002.txt；Spec：62ade61e48b88352892862afbcd7ceea3e80a54ee8cb2119eea5f411e74b18cd
+
+- 2026-12-24T19:42:13+00:00 V-001 **passed** VERIFIED_CODE/static
+  收口重录：按现树（HEAD 4bdf4cd+fmt）重跑 node --check 与 fac 页签/pane/表/入口静态核验，行号已更新，REQ-001~003 结构齐；附件：evidence/0007-V-001.txt；Spec：62ade61e48b88352892862afbcd7ceea3e80a54ee8cb2119eea5f411e74b18cd
+
+- 2026-12-24T19:42:16+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline", "--workspace"] exit=0；附件：evidence/0008-V-002.txt；Spec：62ade61e48b88352892862afbcd7ceea3e80a54ee8cb2119eea5f411e74b18cd

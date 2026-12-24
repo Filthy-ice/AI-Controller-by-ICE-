@@ -1,0 +1,8 @@
+CHG-009 T-003/T-004 验证记录（静态＋回归）
+日期: 2026-12-25
+
+1) node --check crates/saobing-app/app/app.js -> JS_OK
+2) cargo build --offline -p saobing-app -> Finished dev profile
+3) cargo test --offline --workspace -> 509 passed, 0 failed（全量输出 /tmp/chg009-ui-test.log）
+4) 技法 RPC 冒烟（隔离 HOME＋空夹具，跑完已删测试文件）：style_tech_list 全量/按 key 过滤、style_tech_del（缺失卡集/坏 id/真删/重复删）四口径、style_tech_rescan 无服务受理→任务失败→零副作用（旧卡未挪、无回收站留底）（/tmp/chg009-ui-smoke.log）
+5) index.html page-style 段 div/section 配平 19/19＋1/1；子标签 data-subs=st（items 默认/tech），全书文笔面板含书选择器、技法卡表格（百分比列宽复用 ensureTableResize，无横向滚动）、重提图标按钮（data-tip 悬停提示）、独立 jobbar；app.js 完成刷新挂在 checkStyleJob 收口块（loadStyleTab 可见 tech 面板时带出 loadTechCards）。

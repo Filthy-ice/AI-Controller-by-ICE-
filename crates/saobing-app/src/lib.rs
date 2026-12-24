@@ -1962,7 +1962,11 @@ mod tests {
         let back: serde_json::Value =
             serde_json::from_str(&std::fs::read_to_string(&ifp).unwrap()).unwrap();
         let row = &back["items"][0];
-        assert_eq!(row["holders"], json!(["人物甲"]), "holders 应清掉已删人物：{row}");
+        assert_eq!(
+            row["holders"],
+            json!(["人物甲"]),
+            "holders 应清掉已删人物：{row}"
+        );
         let ev0 = &row["events"][0];
         assert_eq!(ev0["people_delta"], json!([]), "事件人物引用应清掉：{ev0}");
         assert!(!cast::snap_list(&ifp).is_empty(), "级联改动前应自动留底");

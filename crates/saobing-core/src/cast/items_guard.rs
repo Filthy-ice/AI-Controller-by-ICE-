@@ -26,7 +26,11 @@ fn cast_name_index(cast: &Value) -> (Vec<String>, std::collections::BTreeMap<Str
 }
 
 /// 解析引用名：标准名直配 → 别称归一 → 配不上返回 None（视为已删/悬空）。
-fn resolve_ref(x: &str, std_names: &[String], alias: &std::collections::BTreeMap<String, String>) -> Option<String> {
+fn resolve_ref(
+    x: &str,
+    std_names: &[String],
+    alias: &std::collections::BTreeMap<String, String>,
+) -> Option<String> {
     let t = x.trim();
     if t.is_empty() {
         return None;
@@ -111,7 +115,11 @@ pub fn items_prune_dangling(
         let nm = s(&Value::Object(r.clone()), "name");
         // holders：解析＋去重
         let hs: Vec<String> = match r.get("holders") {
-            Some(Value::Array(a)) => a.iter().filter_map(Value::as_str).map(str::to_string).collect(),
+            Some(Value::Array(a)) => a
+                .iter()
+                .filter_map(Value::as_str)
+                .map(str::to_string)
+                .collect(),
             _ => Vec::new(),
         };
         let mut new_hs: Vec<String> = Vec::new();
@@ -195,7 +203,10 @@ pub fn items_prune_dangling(
                             Some(std) => {
                                 if std != on {
                                     hit_canon += 1;
-                                    r.insert("owner".into(), json!({"type": "person", "name": std}));
+                                    r.insert(
+                                        "owner".into(),
+                                        json!({"type": "person", "name": std}),
+                                    );
                                 }
                             }
                             None => {
@@ -205,7 +216,11 @@ pub fn items_prune_dangling(
                                     let mut note = s(&Value::Object(r.clone()), "note");
                                     let bit = format!("归属人「{on}」已从人物表删除，归属人置空");
                                     if !note.split('；').any(|p| p.trim() == bit.as_str()) {
-                                        note = if note.is_empty() { bit } else { format!("{note}；{bit}") };
+                                        note = if note.is_empty() {
+                                            bit
+                                        } else {
+                                            format!("{note}；{bit}")
+                                        };
                                         r.insert("note".into(), json!(note));
                                     }
                                 }
@@ -216,7 +231,10 @@ pub fn items_prune_dangling(
                             Some(std) => {
                                 if std != on {
                                     hit_canon += 1;
-                                    r.insert("owner".into(), json!({"type": "faction", "name": std}));
+                                    r.insert(
+                                        "owner".into(),
+                                        json!({"type": "faction", "name": std}),
+                                    );
                                 }
                             }
                             None => {
@@ -226,7 +244,11 @@ pub fn items_prune_dangling(
                                     let mut note = s(&Value::Object(r.clone()), "note");
                                     let bit = format!("归属势力「{on}」已从势力表删除，归属人置空");
                                     if !note.split('；').any(|p| p.trim() == bit.as_str()) {
-                                        note = if note.is_empty() { bit } else { format!("{note}；{bit}") };
+                                        note = if note.is_empty() {
+                                            bit
+                                        } else {
+                                            format!("{note}；{bit}")
+                                        };
                                         r.insert("note".into(), json!(note));
                                     }
                                 }
@@ -243,8 +265,7 @@ pub fn items_prune_dangling(
     if changed == 0 {
         return Vec::new();
     }
-    its
-        .as_object_mut()
+    its.as_object_mut()
         .map(|o| o.insert("items".into(), json!(out_rows)));
     let (ok, m, _) = snap_save(&ifp, "物品账级联改动前自动留底");
     if !ok {
@@ -268,7 +289,10 @@ pub fn items_prune_dangling(
         bits.push(format!("别称归名 {hit_canon} 处"));
     }
     if !bits.is_empty() {
-        notes.push(format!("物品账级联：{} 已清理（改前自动留底）", bits.join("、")));
+        notes.push(format!(
+            "物品账级联：{} 已清理（改前自动留底）",
+            bits.join("、")
+        ));
     }
     notes
 }
@@ -280,7 +304,11 @@ pub fn items_payload_save_only(cast_fn: &Path, items_in: &Value) -> (bool, Vec<S
     let mut notes: Vec<String> = Vec::new();
     let ifp = items_file(cast_fn);
     let had_items = ifp.is_file();
-    let old_items = if had_items { items_load(cast_fn).0 } else { items_empty() };
+    let old_items = if had_items {
+        items_load(cast_fn).0
+    } else {
+        items_empty()
+    };
     let mut payload = items_in.as_object().cloned().unwrap_or_default();
     if !payload.contains_key("note") {
         let old_note = s(&old_items, "note");
@@ -316,7 +344,8 @@ mod items_guard_tests {
             .duration_since(std::time::UNIX_EPOCH)
             .map(|d| d.as_nanos())
             .unwrap_or(0);
-        let d = std::env::temp_dir().join(format!("chg012-guard-{tag}-{}-{nanos}", std::process::id()));
+        let d =
+            std::env::temp_dir().join(format!("chg012-guard-{tag}-{}-{nanos}", std::process::id()));
         std::fs::create_dir_all(&d).unwrap();
         d
     }
@@ -349,7 +378,11 @@ mod items_guard_tests {
     fn 删人级联清持有者与事件引用并置空归属人() {
         let d = tmpdir("delpeople");
         let cast_fn = d.join("表甲.json");
-        std::fs::write(&cast_fn, serde_json::to_vec(&cast_with(&[("人物甲", &[]), ("人物乙", &[])])).unwrap()).unwrap();
+        std::fs::write(
+            &cast_fn,
+            serde_json::to_vec(&cast_with(&[("人物甲", &[]), ("人物乙", &[])])).unwrap(),
+        )
+        .unwrap();
         seed_items(&cast_fn);
         // 删掉人物乙：物品甲 holders 与事件 people_delta 里的引用都应清掉
         let notes = items_prune_dangling(
@@ -362,10 +395,21 @@ mod items_guard_tests {
         assert!(!notes.is_empty(), "应有级联提示：{notes:?}");
         let (back, _) = items_load(&cast_fn);
         let rows = arr(&back, "items");
-        assert_eq!(str_arr(&rows[0], "holders"), vec!["人物甲".to_string()], "holders 应清掉人物乙");
+        assert_eq!(
+            str_arr(&rows[0], "holders"),
+            vec!["人物甲".to_string()],
+            "holders 应清掉人物乙"
+        );
         let evs = arr(&rows[0], "events");
-        assert!(arr(&evs[1], "people_delta").is_empty(), "事件人物变化应清空：{evs:?}");
-        assert_eq!(rows[0]["owner"]["name"], json!("人物甲"), "没删的人归属人不动");
+        assert!(
+            arr(&evs[1], "people_delta").is_empty(),
+            "事件人物变化应清空：{evs:?}"
+        );
+        assert_eq!(
+            rows[0]["owner"]["name"],
+            json!("人物甲"),
+            "没删的人归属人不动"
+        );
         std::fs::remove_dir_all(&d).ok();
     }
 
@@ -373,7 +417,11 @@ mod items_guard_tests {
     fn 删势力级联置空势力归属人并记备注() {
         let d = tmpdir("delfac");
         let cast_fn = d.join("表甲.json");
-        std::fs::write(&cast_fn, serde_json::to_vec(&cast_with(&[("人物甲", &[]), ("人物乙", &[])])).unwrap()).unwrap();
+        std::fs::write(
+            &cast_fn,
+            serde_json::to_vec(&cast_with(&[("人物甲", &[]), ("人物乙", &[])])).unwrap(),
+        )
+        .unwrap();
         seed_items(&cast_fn);
         let notes = items_prune_dangling(
             &cast_fn,
@@ -382,11 +430,18 @@ mod items_guard_tests {
             &json!({"factions": [{"name": "势力甲", "aliases": []}]}),
             &json!({"factions": []}),
         );
-        assert!(notes.iter().any(|n| n.contains("归属人")), "应报归属人清理：{notes:?}");
+        assert!(
+            notes.iter().any(|n| n.contains("归属人")),
+            "应报归属人清理：{notes:?}"
+        );
         let (back, _) = items_load(&cast_fn);
         let rows = arr(&back, "items");
         assert!(rows[1]["owner"].is_null(), "势力归属应置空：{}", rows[1]);
-        assert!(s(&rows[1], "note").contains("势力甲"), "备注应记被删势力名：{}", rows[1]);
+        assert!(
+            s(&rows[1], "note").contains("势力甲"),
+            "备注应记被删势力名：{}",
+            rows[1]
+        );
         std::fs::remove_dir_all(&d).ok();
     }
 
@@ -394,7 +449,11 @@ mod items_guard_tests {
     fn 别称归名holders归一并去重() {
         let d = tmpdir("canon");
         let cast_fn = d.join("表甲.json");
-        std::fs::write(&cast_fn, serde_json::to_vec(&cast_with(&[("人物甲", &[]), ("人物乙", &[])])).unwrap()).unwrap();
+        std::fs::write(
+            &cast_fn,
+            serde_json::to_vec(&cast_with(&[("人物甲", &[]), ("人物乙", &[])])).unwrap(),
+        )
+        .unwrap();
         // 物品甲 holders 同时有旧名「旧名甲」与别称兜住的行
         let its = json!({
             "kind": "items",
@@ -413,13 +472,24 @@ mod items_guard_tests {
             &json!({"factions": []}),
             &json!({"factions": []}),
         );
-        assert!(notes.iter().any(|n| n.contains("归名")), "应报归名：{notes:?}");
+        assert!(
+            notes.iter().any(|n| n.contains("归名")),
+            "应报归名：{notes:?}"
+        );
         let (back, _) = items_load(&cast_fn);
         let row = &arr(&back, "items")[0];
-        assert_eq!(str_arr(row, "holders"), vec!["人物甲".to_string(), "人物乙".to_string()], "归名后去重：{row}");
+        assert_eq!(
+            str_arr(row, "holders"),
+            vec!["人物甲".to_string(), "人物乙".to_string()],
+            "归名后去重：{row}"
+        );
         assert_eq!(row["owner"]["name"], json!("人物甲"), "归属人归名：{row}");
         let ev0 = &arr(row, "events")[0];
-        assert_eq!(arr(ev0, "people_delta")[0]["name"], json!("人物甲"), "事件人物归名：{ev0}");
+        assert_eq!(
+            arr(ev0, "people_delta")[0]["name"],
+            json!("人物甲"),
+            "事件人物归名：{ev0}"
+        );
         std::fs::remove_dir_all(&d).ok();
     }
 
@@ -427,7 +497,11 @@ mod items_guard_tests {
     fn 没建账空转且不建表() {
         let d = tmpdir("none");
         let cast_fn = d.join("表甲.json");
-        std::fs::write(&cast_fn, serde_json::to_vec(&cast_with(&[("人物甲", &[])])).unwrap()).unwrap();
+        std::fs::write(
+            &cast_fn,
+            serde_json::to_vec(&cast_with(&[("人物甲", &[])])).unwrap(),
+        )
+        .unwrap();
         let notes = items_prune_dangling(
             &cast_fn,
             &cast_with(&[("人物甲", &[])]),
@@ -444,16 +518,28 @@ mod items_guard_tests {
     fn 载荷单存不碰人物表且沿用旧note() {
         let d = tmpdir("payloadonly");
         let cast_fn = d.join("表甲.json");
-        std::fs::write(&cast_fn, serde_json::to_vec(&cast_with(&[("人物甲", &[])])).unwrap()).unwrap();
+        std::fs::write(
+            &cast_fn,
+            serde_json::to_vec(&cast_with(&[("人物甲", &[])])).unwrap(),
+        )
+        .unwrap();
         let old = json!({"kind": "items", "note": "旧的物品说明", "items": []});
         items_save(&cast_fn, &old).unwrap();
         let cast_before = std::fs::read_to_string(&cast_fn).unwrap();
         let payload = json!({"items": [{"name": "物品甲", "cat": "词表外甲类", "qty0": 2, "holders": ["人物甲"], "pos": "贯穿"}]});
         let (ok, notes) = items_payload_save_only(&cast_fn, &payload);
         assert!(ok, "单存应成功：{notes:?}");
-        assert_eq!(std::fs::read_to_string(&cast_fn).unwrap(), cast_before, "人物表文件一个字节都不该动");
+        assert_eq!(
+            std::fs::read_to_string(&cast_fn).unwrap(),
+            cast_before,
+            "人物表文件一个字节都不该动"
+        );
         let (back, _) = items_load(&cast_fn);
-        assert_eq!(s(&back, "note"), "旧的物品说明", "载荷没带 note＝沿用旧说明");
+        assert_eq!(
+            s(&back, "note"),
+            "旧的物品说明",
+            "载荷没带 note＝沿用旧说明"
+        );
         let row = &arr(&back, "items")[0];
         assert_eq!(s(row, "cat"), "其他", "词表外类目落回");
         assert!(s(row, "note").contains("词表外甲类"), "原词进备注：{row}");
@@ -489,7 +575,15 @@ mod items_guard_tests {
             }
         }
         // 物品提示词常量确实存在（由上面的整文件断言推得不含禁用专名）
-        assert!(sources[5].1.contains("ITEM") || sources[0].1.contains("ITEM_SYS") || sources[5].1.contains("item_scan_prompt"), "物品提取提示词常量应在导入源");
-        assert!(sources[0].1.contains("pub const ITEM_ACTS"), "事件动作受控词表应在物品模块");
+        assert!(
+            sources[5].1.contains("ITEM")
+                || sources[0].1.contains("ITEM_SYS")
+                || sources[5].1.contains("item_scan_prompt"),
+            "物品提取提示词常量应在导入源"
+        );
+        assert!(
+            sources[0].1.contains("pub const ITEM_ACTS"),
+            "事件动作受控词表应在物品模块"
+        );
     }
 }

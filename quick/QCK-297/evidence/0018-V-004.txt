@@ -1,0 +1,4 @@
+# QCK-297 V-004 收口重录（2026-12-25，fmt收口后现树，非旧证据复用）
+cargo build --offline Finished dev（/tmp/z-build1.log）
+cargo test --offline --workspace 全绿：saobing-core 549 passed / saobing-app 12 passed / cli 0，0 failed（较本票原录 486/11 增长，来自 CHG-011/012/013 后续票新增用例）
+本票口径不含运行时冒烟；运行时生效并入收口单 Z 装载重启窗口

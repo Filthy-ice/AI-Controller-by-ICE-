@@ -1138,9 +1138,11 @@ pub fn harvest(
                         tech_note.push_str(&format!("（{w}）"));
                     }
                 }
-                Err(e) => tech_note = format!(
-                    "\n整书技法：这次没归纳成（{e}），不影响上面的提取结果；之后可在文笔库页手动重提。"
-                ),
+                Err(e) => {
+                    tech_note = format!(
+                        "\n整书技法：这次没归纳成（{e}），不影响上面的提取结果；之后可在文笔库页手动重提。"
+                    )
+                }
             },
         }
     }
@@ -1646,7 +1648,12 @@ pub(super) fn chapter_index_of(marks: &[(usize, String)], start: usize) -> usize
 }
 
 fn take_chars(s: &str, n: usize) -> String {
-    s.trim().chars().take(n).collect::<String>().trim().to_string()
+    s.trim()
+        .chars()
+        .take(n)
+        .collect::<String>()
+        .trim()
+        .to_string()
 }
 
 /// 一章一段统计：「第3章（存了 N 条）：标签×4、标签×3…」，每章最多列 10 个标签。
@@ -1661,8 +1668,7 @@ fn tech_chapter_stats(
         if m.is_empty() {
             continue;
         }
-        let mut ranked: Vec<(String, usize)> =
-            m.iter().map(|(k, v)| (k.clone(), *v)).collect();
+        let mut ranked: Vec<(String, usize)> = m.iter().map(|(k, v)| (k.clone(), *v)).collect();
         ranked.sort_by_key(|x| std::cmp::Reverse(x.1));
         let tags = ranked
             .iter()
@@ -1670,7 +1676,11 @@ fn tech_chapter_stats(
             .map(|(t, n)| format!("{t}×{n}"))
             .collect::<Vec<_>>()
             .join("、");
-        s.push_str(&format!("第{}章｜{title}｜存了 {} 条｜手法标签：{tags}\n", i + 1, cnt[i]));
+        s.push_str(&format!(
+            "第{}章｜{title}｜存了 {} 条｜手法标签：{tags}\n",
+            i + 1,
+            cnt[i]
+        ));
     }
     s
 }
@@ -1742,8 +1752,12 @@ kind/scene/desc 合成一份更完整的说法，不许新增统计里没有的�
 fn parse_tech_cards(raw: &str, total_ch: usize) -> Vec<TechCard> {
     let t = raw.replace("```json", "").replace("```", "");
     let t = t.trim();
-    let Some(i) = t.find('[') else { return Vec::new() };
-    let Some(j) = t.rfind(']') else { return Vec::new() };
+    let Some(i) = t.find('[') else {
+        return Vec::new();
+    };
+    let Some(j) = t.rfind(']') else {
+        return Vec::new();
+    };
     if j <= i {
         return Vec::new();
     }
@@ -1784,12 +1798,24 @@ fn parse_tech_cards(raw: &str, total_ch: usize) -> Vec<TechCard> {
     };
     let mut out = Vec::new();
     for obj in arr {
-        let kind = obj.get("kind").and_then(Value::as_str).map(|s| take_chars(s, 24)).unwrap_or_default();
-        let desc = obj.get("desc").and_then(Value::as_str).map(|s| take_chars(s, 200)).unwrap_or_default();
+        let kind = obj
+            .get("kind")
+            .and_then(Value::as_str)
+            .map(|s| take_chars(s, 24))
+            .unwrap_or_default();
+        let desc = obj
+            .get("desc")
+            .and_then(Value::as_str)
+            .map(|s| take_chars(s, 200))
+            .unwrap_or_default();
         if kind.is_empty() || desc.is_empty() {
             continue;
         }
-        let scene = obj.get("scene").and_then(Value::as_str).map(|s| take_chars(s, 120)).unwrap_or_default();
+        let scene = obj
+            .get("scene")
+            .and_then(Value::as_str)
+            .map(|s| take_chars(s, 120))
+            .unwrap_or_default();
         let mut ev: Vec<TechEvidence> = obj
             .get("evidence")
             .and_then(Value::as_array)
@@ -1797,12 +1823,17 @@ fn parse_tech_cards(raw: &str, total_ch: usize) -> Vec<TechCard> {
                 a.iter()
                     .filter_map(|e| {
                         let no = e.get("no").and_then(|n| {
-                            n.as_u64().or_else(|| n.as_str().and_then(|s| s.trim().parse().ok()))
+                            n.as_u64()
+                                .or_else(|| n.as_str().and_then(|s| s.trim().parse().ok()))
                         })?;
                         if no == 0 || no > total_ch as u64 {
                             return None;
                         }
-                        let note = e.get("note").and_then(Value::as_str).map(|s| take_chars(s, 60)).unwrap_or_default();
+                        let note = e
+                            .get("note")
+                            .and_then(Value::as_str)
+                            .map(|s| take_chars(s, 60))
+                            .unwrap_or_default();
                         Some(TechEvidence { no, note })
                     })
                     .collect()
@@ -1811,7 +1842,13 @@ fn parse_tech_cards(raw: &str, total_ch: usize) -> Vec<TechCard> {
         if ev.len() > 8 {
             ev.truncate(8);
         }
-        out.push(TechCard { id: String::new(), kind, scene, evidence: ev, desc });
+        out.push(TechCard {
+            id: String::new(),
+            kind,
+            scene,
+            evidence: ev,
+            desc,
+        });
     }
     out
 }
@@ -1827,13 +1864,19 @@ pub fn tech_pass(
 ) -> Result<(TechSet, Vec<String>), String> {
     let key = ckpt_key(path);
     let book = abspath(path).to_string_lossy().into_owned();
-    let title = path.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
-    let rows: Vec<Row> = index(root).into_iter().filter(|r| row_book(r) == book).collect();
+    let title = path
+        .file_name()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let rows: Vec<Row> = index(root)
+        .into_iter()
+        .filter(|r| row_book(r) == book)
+        .collect();
     if rows.is_empty() {
         return Err("这本书在文笔库还没有条目，技法 pass 没东西可归纳".into());
     }
-    let (text, _enc, _tr) = novel::read_text_file(path, 40_000_000)
-        .map_err(|e| format!("读原书失败：{e}"))?;
+    let (text, _enc, _tr) =
+        novel::read_text_file(path, 40_000_000).map_err(|e| format!("读原书失败：{e}"))?;
     let chars: Vec<char> = text.chars().collect();
     let mut marks = chapter_marks(&chars);
     if marks.is_empty() {
@@ -1924,18 +1967,23 @@ fn tech_ask_batch(
             .map(|(i, (_, t))| format!("{}. {t}", base + i + 1))
             .collect::<Vec<_>>()
             .join("\n"),
-        per
-            .iter()
+        per.iter()
             .enumerate()
             .filter(|(_, m)| !m.is_empty())
             .map(|(i, m)| {
-                let mut ranked: Vec<(String, usize)> = m.iter().map(|(k, v)| (k.clone(), *v)).collect();
+                let mut ranked: Vec<(String, usize)> =
+                    m.iter().map(|(k, v)| (k.clone(), *v)).collect();
                 ranked.sort_by_key(|x| std::cmp::Reverse(x.1));
                 format!(
                     "第{}章｜存了 {} 条｜手法标签：{}",
                     base + i + 1,
                     cnt[i],
-                    ranked.iter().take(10).map(|(t, c)| format!("{t}×{c}")).collect::<Vec<_>>().join("、")
+                    ranked
+                        .iter()
+                        .take(10)
+                        .map(|(t, c)| format!("{t}×{c}"))
+                        .collect::<Vec<_>>()
+                        .join("、")
                 )
             })
             .collect::<Vec<_>>()
@@ -1949,8 +1997,8 @@ fn tech_ask_batch(
 mod tech_pass_tests {
     use super::*;
     use std::net::TcpListener;
-    use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
     use std::sync::Arc;
+    use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 
     fn tmpdir(tag: &str) -> PathBuf {
         static N: AtomicU64 = AtomicU64::new(0);
@@ -2021,15 +2069,14 @@ mod tech_pass_tests {
 
     const P1: &str = "风把窗纸吹得鼓起又贴回去，她盯着那盏灯，听见自己的呼吸一下比一下重。";
     const P3: &str = "灯芯爆了一下，屋里静得能听见雪压在瓦上的声音，他半天没动，手一直搭在门闩上。";
-    const P2: &str = "测试书甲占位段落，雨点顺着瓦缝排成串往下坠，他数到第七声才想起伞还搁在门槛外没拿。";
+    const P2: &str =
+        "测试书甲占位段落，雨点顺着瓦缝排成串往下坠，他数到第七声才想起伞还搁在门槛外没拿。";
 
     fn two_chapter_book(dir: &Path) -> PathBuf {
         let p = dir.join("测试书甲.txt");
         std::fs::write(
             &p,
-            format!(
-                "第一章 起风\n{P1}{P1}\n第二章 落雨\n{P2}{P2}\n第三章 点灯\n{P1}\n"
-            ),
+            format!("第一章 起风\n{P1}{P1}\n第二章 落雨\n{P2}{P2}\n第三章 点灯\n{P1}\n"),
         )
         .unwrap();
         p
@@ -2039,7 +2086,10 @@ mod tech_pass_tests {
         let b = abspath(book).to_string_lossy().into_owned();
         for (i, (tags, src)) in [
             (vec!["测试类目", "占位手法词甲"], "第 5～60 字"),
-            (vec!["测试类目", "占位手法词甲", "占位手法词乙"], "第 200～260 字"),
+            (
+                vec!["测试类目", "占位手法词甲", "占位手法词乙"],
+                "第 200～260 字",
+            ),
             (vec!["测试类目"], "第 400～430 字"),
         ]
         .iter()
@@ -2078,7 +2128,10 @@ mod tech_pass_tests {
         assert_eq!(set.cards.len(), 1, "空描述卡没被丢");
         let c = &set.cards[0];
         assert!(c.id.starts_with("tc"), "{}", c.id);
-        assert_eq!(c.evidence.iter().map(|e| e.no).collect::<Vec<_>>(), vec![1, 2]);
+        assert_eq!(
+            c.evidence.iter().map(|e| e.no).collect::<Vec<_>>(),
+            vec![1, 2]
+        );
         let key = ckpt_key(&book);
         assert!(tech_path(&root, &key).is_file());
         assert_eq!(std::fs::read(index_path(&root)).unwrap(), idx_before);
@@ -2092,7 +2145,16 @@ mod tech_pass_tests {
         std::fs::create_dir_all(&root).unwrap();
         let book = two_chapter_book(&dir);
         let b = abspath(&book).to_string_lossy().into_owned();
-        entries::add(&root, P1, &["测试类目".into()], "占位", &format!("{} 第 5～60 字", book.display()), &[], &b).unwrap();
+        entries::add(
+            &root,
+            P1,
+            &["测试类目".into()],
+            "占位",
+            &format!("{} 第 5～60 字", book.display()),
+            &[],
+            &b,
+        )
+        .unwrap();
         let (port, _nq) = fake_servers(vec![wrap(CARDS_JSON)]);
         let e = tech_pass(&root, &book, port, "m").unwrap_err();
         assert!(e.contains("手法标签"), "{e}");
@@ -2157,8 +2219,14 @@ mod tech_pass_tests {
         };
         let stop = || false;
         let r = harvest(
-            &root, &book, &mut opts, port, "m", 16384,
-            &mut no_progress, &stop,
+            &root,
+            &book,
+            &mut opts,
+            port,
+            "m",
+            16384,
+            &mut no_progress,
+            &stop,
         );
         assert_eq!(r.outcome, HarvestOutcome::Added, "{}", r.message);
         assert!(r.message.contains("本次归纳出 1 张技法卡"), "{}", r.message);
@@ -2183,10 +2251,25 @@ mod tech_pass_tests {
         std::fs::create_dir_all(&root).unwrap();
         let book = many_chapter_book(&dir, 65);
         let b = abspath(&book).to_string_lossy().into_owned();
-        entries::add(&root, P1, &["测试类目".to_string(), "占位手法词甲".to_string()], "占位", &format!("{} 第 5～60 字", book.display()), &[], &b).unwrap();
-        let c1 = wrap(r#"[{"kind":"占位手法词甲","scene":"前批","evidence":[{"no":1,"note":"批一"}],"desc":"批一卡"}]"#);
-        let c2 = wrap(r#"[{"kind":"占位手法词乙","scene":"后批","evidence":[{"no":65,"note":"批二"}],"desc":"批二卡"}]"#);
-        let merged = wrap(r#"[{"kind":"占位合并卡","scene":"全书","evidence":[{"no":1,"note":"埋"},{"no":65,"note":"收"}],"desc":"合并后描述"}]"#);
+        entries::add(
+            &root,
+            P1,
+            &["测试类目".to_string(), "占位手法词甲".to_string()],
+            "占位",
+            &format!("{} 第 5～60 字", book.display()),
+            &[],
+            &b,
+        )
+        .unwrap();
+        let c1 = wrap(
+            r#"[{"kind":"占位手法词甲","scene":"前批","evidence":[{"no":1,"note":"批一"}],"desc":"批一卡"}]"#,
+        );
+        let c2 = wrap(
+            r#"[{"kind":"占位手法词乙","scene":"后批","evidence":[{"no":65,"note":"批二"}],"desc":"批二卡"}]"#,
+        );
+        let merged = wrap(
+            r#"[{"kind":"占位合并卡","scene":"全书","evidence":[{"no":1,"note":"埋"},{"no":65,"note":"收"}],"desc":"合并后描述"}]"#,
+        );
         let (port, nq) = fake_servers(vec![c1, c2, merged]);
         let (set, warns) = tech_pass(&root, &book, port, "m").unwrap();
         assert_eq!(warns.len(), 0);
@@ -2202,9 +2285,22 @@ mod tech_pass_tests {
         std::fs::create_dir_all(&root).unwrap();
         let book = many_chapter_book(&dir, 65);
         let b = abspath(&book).to_string_lossy().into_owned();
-        entries::add(&root, P1, &["测试类目".to_string(), "占位手法词甲".to_string()], "占位", &format!("{} 第 5～60 字", book.display()), &[], &b).unwrap();
-        let c1 = wrap(r#"[{"kind":"占位手法词甲","scene":"前批","evidence":[{"no":1,"note":"批一"}],"desc":"批一卡"}]"#);
-        let c2 = wrap(r#"[{"kind":"占位手法词乙","scene":"后批","evidence":[{"no":65,"note":"批二"}],"desc":"批二卡"}]"#);
+        entries::add(
+            &root,
+            P1,
+            &["测试类目".to_string(), "占位手法词甲".to_string()],
+            "占位",
+            &format!("{} 第 5～60 字", book.display()),
+            &[],
+            &b,
+        )
+        .unwrap();
+        let c1 = wrap(
+            r#"[{"kind":"占位手法词甲","scene":"前批","evidence":[{"no":1,"note":"批一"}],"desc":"批一卡"}]"#,
+        );
+        let c2 = wrap(
+            r#"[{"kind":"占位手法词乙","scene":"后批","evidence":[{"no":65,"note":"批二"}],"desc":"批二卡"}]"#,
+        );
         let (port, nq) = fake_servers(vec![c1, c2, wrap("合并不了，抱歉。")]);
         let (set, warns) = tech_pass(&root, &book, port, "m").unwrap();
         assert_eq!(set.cards.len(), 2, "该保留分批归纳的结果");
@@ -2217,14 +2313,23 @@ mod tech_pass_tests {
     fn 已有技法卡时收口不重扫() {
         let (_dir, root, book) = harvest_env("skip");
         let key = ckpt_key(&book);
-        save_tech(&root, &TechSet {
-            book: abspath(&book).to_string_lossy().into_owned(),
-            key: key.clone(),
-            title: "测试书甲.txt".into(),
-            ts: 1,
-            kind: "技法卡".into(),
-            cards: vec![TechCard { id: "tc0-1".into(), kind: "占位手法词甲".into(), scene: String::new(), evidence: vec![], desc: "旧卡".into() }],
-        })
+        save_tech(
+            &root,
+            &TechSet {
+                book: abspath(&book).to_string_lossy().into_owned(),
+                key: key.clone(),
+                title: "测试书甲.txt".into(),
+                ts: 1,
+                kind: "技法卡".into(),
+                cards: vec![TechCard {
+                    id: "tc0-1".into(),
+                    kind: "占位手法词甲".into(),
+                    scene: String::new(),
+                    evidence: vec![],
+                    desc: "旧卡".into(),
+                }],
+            },
+        )
         .unwrap();
         let extract = wrap(&format!(
             "[{{\"text\":\"{P2}\",\"tags\":[\"少女紧张\",\"占位手法词乙\"],\"why\":\"好\"}}]"
@@ -2239,8 +2344,14 @@ mod tech_pass_tests {
             vec: false,
         };
         let r = harvest(
-            &root, &book, &mut opts, port, "m", 16384,
-            &mut no_progress, &|| false,
+            &root,
+            &book,
+            &mut opts,
+            port,
+            "m",
+            16384,
+            &mut no_progress,
+            &|| false,
         );
         assert!(r.message.contains("不自动重扫"), "{}", r.message);
         assert_eq!(nq.load(Ordering::SeqCst), 1, "不该再发技法请求");

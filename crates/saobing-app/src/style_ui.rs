@@ -521,7 +521,10 @@ pub(super) fn style_job(p: &Value) -> Value {
 pub(super) fn style_tech_list(p: &Value) -> Value {
     let paths = Paths::detect();
     let root = style_root_of(&paths);
-    let only = p["key"].as_str().filter(|s| !s.is_empty()).map(|s| s.to_string());
+    let only = p["key"]
+        .as_str()
+        .filter(|s| !s.is_empty())
+        .map(|s| s.to_string());
     let mut sets: Vec<Value> = Vec::new();
     if let Ok(rd) = std::fs::read_dir(style::tech_dir(&root)) {
         let mut keys: Vec<String> = rd
@@ -583,7 +586,11 @@ pub(super) fn style_tech_rescan(p: &Value) -> Value {
     };
     let book_path = PathBuf::from(&set.book);
     let key2 = set.key.clone();
-    let title = if set.title.is_empty() { key2.clone() } else { set.title.clone() };
+    let title = if set.title.is_empty() {
+        key2.clone()
+    } else {
+        set.title.clone()
+    };
     let pref_port = p["port"].as_u64().map(|x| x as u16);
     if let Err(e) = job_begin("style:tech_rescan", &title) {
         return fail(e);

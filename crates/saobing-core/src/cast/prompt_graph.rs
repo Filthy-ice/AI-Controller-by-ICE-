@@ -2038,12 +2038,23 @@ pub fn inject_items_context(text: &str, items: &Value, day: i64, no: i64) -> Str
                 seg.push(wh);
             }
             let hs = str_arr(&cur, "holders");
-            seg.push(format!("持有：{}", if hs.is_empty() { "无人".to_string() } else { hs.join("、") }));
+            seg.push(format!(
+                "持有：{}",
+                if hs.is_empty() {
+                    "无人".to_string()
+                } else {
+                    hs.join("、")
+                }
+            ));
             if let Some(o) = row.get("owner").filter(|o| o.is_object()) {
                 seg.push(format!(
                     "归属：{}({})",
                     s(o, "name"),
-                    if s(o, "type") == "faction" { "势力" } else { "人物" }
+                    if s(o, "type") == "faction" {
+                        "势力"
+                    } else {
+                        "人物"
+                    }
                 ));
             }
             let d = s(row, "desc");
@@ -2567,13 +2578,21 @@ mod tests {
         assert!(jia_line.contains("数量1"), "折叠数量不符：{jia_line}");
         assert!(jia_line.contains("磨损"), "状态折叠不符：{jia_line}");
         assert!(jia_line.contains("持有：人物甲"), "持有者不符：{jia_line}");
-        assert!(jia_line.contains("归属：人物甲(人物)"), "归属不符：{jia_line}");
         assert!(
-            jia_line.contains("品级一") && jia_line.contains("描述甲") && jia_line.contains("贯穿·第3名"),
+            jia_line.contains("归属：人物甲(人物)"),
+            "归属不符：{jia_line}"
+        );
+        assert!(
+            jia_line.contains("品级一")
+                && jia_line.contains("描述甲")
+                && jia_line.contains("贯穿·第3名"),
             "整行字段缺项：{jia_line}"
         );
         let yi_line = out[yi..].lines().next().unwrap();
-        assert!(yi_line.contains("归属：势力甲(势力)"), "势力归属口径不符：{yi_line}");
+        assert!(
+            yi_line.contains("归属：势力甲(势力)"),
+            "势力归属口径不符：{yi_line}"
+        );
         assert!(out.contains("- 物品丙｜完好"), "普通短行不符：\n{out}");
         assert!(!out.contains("物品丁"), "可有可无不应注入：\n{out}");
     }
@@ -2581,9 +2600,17 @@ mod tests {
     #[test]
     fn 物品注入_空账与全无注入路整段省略() {
         let t = "既有块内容".to_string();
-        assert_eq!(inject_items_context(&t, &items_empty(), 5, 3), t, "空账必须整段省略");
+        assert_eq!(
+            inject_items_context(&t, &items_empty(), 5, 3),
+            t,
+            "空账必须整段省略"
+        );
         let only_disp = json!({"items":[{"name":"物品丁","pos":"可有可无","qty0":1,"state0":"完好","where0":"背包","holders":[],"events":[]}]});
-        assert_eq!(inject_items_context(&t, &only_disp, 5, 3), t, "全是可有可无也应省略");
+        assert_eq!(
+            inject_items_context(&t, &only_disp, 5, 3),
+            t,
+            "全是可有可无也应省略"
+        );
     }
 
     #[test]

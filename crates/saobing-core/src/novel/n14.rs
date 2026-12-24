@@ -754,10 +754,14 @@ fn write_chapter_impl(
     let scene_mode = NOVEL_DRAFT_PER_SCENE && rows.len() >= 2 && !draft_think;
     // CHG-011：写中补查开关（默认开）。关／无服务／不参考文笔库＝补查链路整体不进，
     // 提示词组装与 CHG-010 完成态逐字节等同（REQ-004，单测字节对照）。
-    let mid_pick_setting = NOVEL_MID_PICK && style_ref && cur_port() != 0 && novel_mid_pick_setting();
+    let mid_pick_setting =
+        NOVEL_MID_PICK && style_ref && cur_port() != 0 && novel_mid_pick_setting();
     let mid_pick = mid_pick_setting && scene_mode;
     if mid_pick_setting && !scene_mode {
-        act_log("小说工坊", "‖ 写中补查文笔：本章不走按场写（整章一趟，没有场景边界），跳过写中补查");
+        act_log(
+            "小说工坊",
+            "‖ 写中补查文笔：本章不走按场写（整章一趟，没有场景边界），跳过写中补查",
+        );
     }
     let mid_genre = if mid_pick {
         novel_meta(name)
@@ -1004,7 +1008,11 @@ fn write_chapter_impl(
             let pick = style_pick_for_scene(true, &st, &pv, 200, Some(name), genre);
             act_log(
                 "小说工坊",
-                &format!("‖ 写中补查（第 {} 场）：{}", idx + 1, pick["report"].as_str().unwrap_or("")),
+                &format!(
+                    "‖ 写中补查（第 {} 场）：{}",
+                    idx + 1,
+                    pick["report"].as_str().unwrap_or("")
+                ),
             );
             scene_supp_block(&pick)
         } else {
@@ -3012,20 +3020,26 @@ mod chg011_tests {
     use serde_json::json;
 
     // 脱敏夹具：测试书甲 / 第N章，不含真实书名、人名与情节。
-    const BASE: &str = "你是小说写作器。\n\n【任务单】测试书甲 第N章：一场对峙与和解。\n写作规则：略。";
+    const BASE: &str =
+        "你是小说写作器。\n\n【任务单】测试书甲 第N章：一场对峙与和解。\n写作规则：略。";
 
     #[test]
     fn 开关关字节等同单测() {
         // 关态＝补查链路整体不进，with_scene_supp(base, "") 必须与输入逐字节一致（REQ-004）。
         let off = with_scene_supp(BASE, "");
-        assert_eq!(off.as_bytes(), BASE.as_bytes(), "开关关时提示词必须逐字节等同 CHG-010 完成态");
+        assert_eq!(
+            off.as_bytes(),
+            BASE.as_bytes(),
+            "开关关时提示词必须逐字节等同 CHG-010 完成态"
+        );
         // 检索空/失败（空块）同样逐字节不动
         let empty = scene_supp_block(&json!({"block": ""}));
         assert!(empty.is_empty());
         let on_empty = with_scene_supp(BASE, &empty);
         assert_eq!(on_empty.as_bytes(), BASE.as_bytes());
         // 无服务回包（rt shim 口径）也是空块
-        let nosrv = scene_supp_block(&json!({"block": "", "report": "写中补查：没接文本模型，本场不补"}));
+        let nosrv =
+            scene_supp_block(&json!({"block": "", "report": "写中补查：没接文本模型，本场不补"}));
         assert!(nosrv.is_empty());
     }
 
@@ -3034,9 +3048,15 @@ mod chg011_tests {
         let pick = json!({"block": "【文笔参考】只学手法，严禁照抄\n规则文字\n\n【摘录】1. 一段样例。\n\n"});
         let supp = scene_supp_block(&pick);
         assert!(supp.contains("【本场补充文笔】"), "{supp}");
-        assert!(!supp.contains("【文笔参考】"), "块头要换成本场口径，与章级块并列不覆盖");
+        assert!(
+            !supp.contains("【文笔参考】"),
+            "块头要换成本场口径，与章级块并列不覆盖"
+        );
         let q = with_scene_supp(BASE, &supp);
-        assert!(q.as_bytes().starts_with(BASE.as_bytes()), "章级内容原样保留");
+        assert!(
+            q.as_bytes().starts_with(BASE.as_bytes()),
+            "章级内容原样保留"
+        );
         assert!(q.ends_with(&supp));
     }
 
@@ -3059,9 +3079,14 @@ mod chg011_tests {
         assert!(bad.is_empty());
         let s1 = with_scene_supp(BASE, &bad);
         let s2 = with_scene_supp(BASE, &bad);
-        assert_eq!(s1.as_bytes(), s2.as_bytes(), "失败场与下一场的底稿一致，不携带残缺块");
+        assert_eq!(
+            s1.as_bytes(),
+            s2.as_bytes(),
+            "失败场与下一场的底稿一致，不携带残缺块"
+        );
         // 前一场命中不污染后一场：supp 是每场局部变量，base 不被改写
-        let hit = scene_supp_block(&json!({"block": "【文笔参考】规则\n\n【技法】k（适用：s）：d\n\n"}));
+        let hit =
+            scene_supp_block(&json!({"block": "【文笔参考】规则\n\n【技法】k（适用：s）：d\n\n"}));
         assert!(!hit.is_empty());
         assert_eq!(with_scene_supp(BASE, "").as_bytes(), BASE.as_bytes());
     }
@@ -3071,7 +3096,10 @@ mod chg011_tests {
         // 挂接处口径：mid_pick = mid_pick_setting && scene_mode；scene_mode 不成立（整章一趟）⇒ 不补查。
         let (setting, scene_mode) = (true, false);
         let mid_pick = setting && scene_mode;
-        assert!(!mid_pick, "整章一趟没有场景边界，必须跳过补查（日志注明在挂接处）");
+        assert!(
+            !mid_pick,
+            "整章一趟没有场景边界，必须跳过补查（日志注明在挂接处）"
+        );
         // 开关关同样关闭，且此时连设置读取都不改变组装结果（见 开关关字节等同单测）
         assert!(!(false && true));
     }

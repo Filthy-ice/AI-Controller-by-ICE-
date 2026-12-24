@@ -308,7 +308,10 @@ pub fn delete_file_in(
             Err(e) => it_note.push_str(&format!("；物品账保存点没挪动（{e}）")),
         }
     }
-    let _ = std::fs::write(dst.join("还原说明.txt"), format!("{note}{fac_note}{it_note}"));
+    let _ = std::fs::write(
+        dst.join("还原说明.txt"),
+        format!("{note}{fac_note}{it_note}"),
+    );
     let consequence = if is_book_store(store_root) {
         "写新章时不再按这张表锁人名和辈分；要恢复就把它搬回这本书的 .人物/，或者在工坊里重新提取。"
     } else {

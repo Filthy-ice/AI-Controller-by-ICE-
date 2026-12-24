@@ -88,6 +88,95 @@
       "summary": "静态核对：scene_cats_model 意图提示词只含规则与格式（通用类目词示例，无书名/人名/情节/类目白名单）；注入块仅程序字符串组装；grep 无书名硬编码",
       "artifact": "evidence/0003-V-003.txt",
       "artifact_hash": "cc20d5c1a0395d752670068fc6ce082c038961cac2075b018df08df45f324ff6"
+    },
+    {
+      "at": "2026-12-24T19:42:55+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "4bdf4cd3a0124f6478f609c6f2d3afca3d71388b",
+        "tree_hash": "32b25cff61a2cad524e95201bdf9319892b8d47d7647ded319ab2558e3b973e9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n14.rs": "a165128748a20983dc5ba50432d0c944a63eff156ce9499bd6eb671391ad6323",
+          "crates/saobing-core/src/novel/rt.rs": "9945823a374b2402e82ccfa435b6fa4f5ebc4c4a9afe3fe8da8c9448305079a4"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-011",
+        "version": "v0.1",
+        "spec_hash": "ed49a79ce03cf70442b92ab561090e995a979295624a628e52b94baaa03071a4"
+      },
+      "plan_hash": "e1ae41418871e4ac7afd631df0a4b0f9e795a5c8f5a6a5ed1a3de404464c1184",
+      "result": "passed",
+      "summary": "收口重绑：现树（4bdf4cd＋cargo fmt 零行为收口）无业务改动，本票证据内容为 12-24 原录、按现树文件哈希重绑；收口全量 cargo test --offline --workspace 全绿 core 549/app 12/cli 0，0 failed",
+      "artifact": "evidence/0004-V-001.txt",
+      "artifact_hash": "cc20d5c1a0395d752670068fc6ce082c038961cac2075b018df08df45f324ff6"
+    },
+    {
+      "at": "2026-12-24T19:42:55+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "4bdf4cd3a0124f6478f609c6f2d3afca3d71388b",
+        "tree_hash": "32b25cff61a2cad524e95201bdf9319892b8d47d7647ded319ab2558e3b973e9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n14.rs": "a165128748a20983dc5ba50432d0c944a63eff156ce9499bd6eb671391ad6323",
+          "crates/saobing-core/src/novel/rt.rs": "9945823a374b2402e82ccfa435b6fa4f5ebc4c4a9afe3fe8da8c9448305079a4"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-011",
+        "version": "v0.1",
+        "spec_hash": "ed49a79ce03cf70442b92ab561090e995a979295624a628e52b94baaa03071a4"
+      },
+      "plan_hash": "e1ae41418871e4ac7afd631df0a4b0f9e795a5c8f5a6a5ed1a3de404464c1184",
+      "result": "passed",
+      "summary": "收口重绑：现树（4bdf4cd＋cargo fmt 零行为收口）无业务改动，本票证据内容为 12-24 原录、按现树文件哈希重绑；收口全量 cargo test --offline --workspace 全绿 core 549/app 12/cli 0，0 failed",
+      "artifact": "evidence/0005-V-002.txt",
+      "artifact_hash": "cc20d5c1a0395d752670068fc6ce082c038961cac2075b018df08df45f324ff6"
+    },
+    {
+      "at": "2026-12-24T19:42:55+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "4bdf4cd3a0124f6478f609c6f2d3afca3d71388b",
+        "tree_hash": "32b25cff61a2cad524e95201bdf9319892b8d47d7647ded319ab2558e3b973e9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n14.rs": "a165128748a20983dc5ba50432d0c944a63eff156ce9499bd6eb671391ad6323",
+          "crates/saobing-core/src/novel/rt.rs": "9945823a374b2402e82ccfa435b6fa4f5ebc4c4a9afe3fe8da8c9448305079a4"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "CHG-011",
+        "version": "v0.1",
+        "spec_hash": "ed49a79ce03cf70442b92ab561090e995a979295624a628e52b94baaa03071a4"
+      },
+      "plan_hash": "e1ae41418871e4ac7afd631df0a4b0f9e795a5c8f5a6a5ed1a3de404464c1184",
+      "result": "passed",
+      "summary": "收口重绑：现树（4bdf4cd＋cargo fmt 零行为收口）无业务改动，本票证据内容为 12-24 原录、按现树文件哈希重绑；收口全量 cargo test --offline --workspace 全绿 core 549/app 12/cli 0，0 failed",
+      "artifact": "evidence/0006-V-003.txt",
+      "artifact_hash": "cc20d5c1a0395d752670068fc6ce082c038961cac2075b018df08df45f324ff6"
     }
   ]
 }

@@ -7,7 +7,7 @@
 [2026-12-25 00:19:30] D-a cast_view 键齐全=true factions数=0 fedges数=0 faction_exists=false warnings数=0 fac_day=2736 fac_no=30
 [2026-12-25 00:19:30] D-b cast_save 手填势力2条+关系1条+affil事件1条 ok=true；重读 factions数=2 fedges数=1 faction_exists=true；势力文件生成 kind=factions；cast自动留底快照生成
 [2026-12-25 00:19:30] D-c cast_snap fac:true save/list/restore/delete 全 ok=true；cast文件 sha 前后一致（fac 动作不碰人物文件）
-[2026-12-5 00:19:30] D-d cast_save 删势力甲 ok=true msg含级联；重读 fedges数=0 甲相关affil事件数=0 parent指向甲数=0 factions名仅剩1个
+[2026-12-25 00:19:30] D-d cast_save 删势力甲 ok=true msg含级联；重读 fedges数=0 甲相关affil事件数=0 parent指向甲数=0 factions名仅剩1个
 [2026-12-25 00:19:30] 清理 restore回冒烟前保存点 ok=true；势力/目录与冒烟保存点及回收站残留删净；cast文件sha=4e1048e9d161 与基线一致 factions数=0 fedges数=0
 [2026-12-25 00:19:30] D-SMOKE ok=true
 [2026-12-25 00:12:05] 基线: cast文件sha=4e1048e9d161 势力文件存在=False 历史目录条目数=1

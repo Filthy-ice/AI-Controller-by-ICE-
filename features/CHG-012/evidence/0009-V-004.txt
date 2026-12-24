@@ -1,0 +1,9 @@
+$ node --check crates/saobing-app/app/app.js && node --check crates/saobing-app/app/dialog.js
+JS-OK
+
+$ cargo test --offline -p saobing-app cast_save（RPC 通道与级联单测）
+     Running unittests src/lib.rs (target/debug/deps/saobing_app-030efab150c1bcf8)
+
+running 12 tests
+test cast_ui::cast_ui_tests::文笔库表路径的暂存根是文笔库根 ... ok
+test tests::cast_save带物品载荷落盘且删人级联物品账 ... ok

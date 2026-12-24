@@ -554,8 +554,15 @@ fn item_scan_run(
         }
         let pstart = off.saturating_sub(300);
         let piece: String = chars[pstart..end].iter().collect();
-        let prompt =
-            item_scan_prompt(&base, &people_block, &faction_block, &piece, off, end, total);
+        let prompt = item_scan_prompt(
+            &base,
+            &people_block,
+            &faction_block,
+            &piece,
+            off,
+            end,
+            total,
+        );
         progress(
             &format!(
                 "物品提取：{off}～{end} 字 / 共 {total} 字，已记 {} 件物品…",

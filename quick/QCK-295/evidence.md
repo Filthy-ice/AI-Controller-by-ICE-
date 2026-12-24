@@ -36,3 +36,12 @@ Spec-Hash: 45988023acfd61c026d7cac5e935717c2735253380b13732e542f2a82a5a3171
 
 - 2026-12-24T18:16:56+00:00 V-003 **failed** VERIFIED_CODE/local
   argv=["./sdd", "validate"] exit=2；附件：evidence/0011-V-003.txt；Spec：45988023acfd61c026d7cac5e935717c2735253380b13732e542f2a82a5a3171
+
+- 2026-12-24T19:43:03+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline"] exit=0；附件：evidence/0012-V-001.txt；Spec：45988023acfd61c026d7cac5e935717c2735253380b13732e542f2a82a5a3171
+
+- 2026-12-24T19:43:04+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["cargo", "fmt", "--check"] exit=0；附件：evidence/0013-V-002.txt；Spec：45988023acfd61c026d7cac5e935717c2735253380b13732e542f2a82a5a3171
+
+- 2026-12-24T19:43:09+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["./sdd", "validate"] exit=0；附件：evidence/0014-V-003.txt；Spec：45988023acfd61c026d7cac5e935717c2735253380b13732e542f2a82a5a3171

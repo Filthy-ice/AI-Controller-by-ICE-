@@ -505,7 +505,11 @@ pub fn _items_ctx(items: &Value, no: i64, day: i64) -> String {
             Some(o) if o.is_object() => format!(
                 "归属：{}({})",
                 s(o, "name"),
-                if s(o, "type") == "faction" { "势力" } else { "人物" }
+                if s(o, "type") == "faction" {
+                    "势力"
+                } else {
+                    "人物"
+                }
             ),
             _ => "归属未定".to_string(),
         };
@@ -609,7 +613,10 @@ pub fn cast_update_from_text(
     }
     // CHG-012 T-002：物品受控补丁（新增物品整行＋入册事件、已有物品事件追加）；
     // 键存在≠账被改——空数组回传时账纹丝不动，绝不回传 Some（无物品书每写一章都落空账文件）。
-    let ipatched = patch.get("新增物品").or_else(|| patch.get("物品事件")).is_some();
+    let ipatched = patch
+        .get("新增物品")
+        .or_else(|| patch.get("物品事件"))
+        .is_some();
     let mut ipatched_out: Option<Value> = None;
     if ipatched {
         let iw = apply_items_patch(&mut items_out, base, &facs_out, &patch, text, no, day);

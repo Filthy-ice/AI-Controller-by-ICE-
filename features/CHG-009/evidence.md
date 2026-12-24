@@ -15,3 +15,15 @@ Spec-Hash: 87718b2628cc67da7e9fc6db23a29a2df3615755c73f86609ed2288ce5863950
 
 - 2026-12-24T18:31:25+00:00 V-004 **passed** VERIFIED_CODE/static
   文笔库两子标签＋技法卡列表/删除/重提全链静态验证＋509/0 回归＋隔离夹具 RPC 冒烟（无服务零副作用）；附件：evidence/0004-V-004.txt；Spec：87718b2628cc67da7e9fc6db23a29a2df3615755c73f86609ed2288ce5863950
+
+- 2026-12-24T19:42:54+00:00 V-001 **passed** VERIFIED_CODE/local
+  收口重绑：现树（4bdf4cd＋cargo fmt 零行为收口）无业务改动，本票证据内容为 12-24 原录、按现树文件哈希重绑；收口全量 cargo test --offline --workspace 全绿 core 549/app 12/cli 0，0 failed；附件：evidence/0005-V-001.txt；Spec：87718b2628cc67da7e9fc6db23a29a2df3615755c73f86609ed2288ce5863950
+
+- 2026-12-24T19:42:54+00:00 V-002 **passed** VERIFIED_CODE/local
+  收口重绑：现树（4bdf4cd＋cargo fmt 零行为收口）无业务改动，本票证据内容为 12-24 原录、按现树文件哈希重绑；收口全量 cargo test --offline --workspace 全绿 core 549/app 12/cli 0，0 failed；附件：evidence/0006-V-002.txt；Spec：87718b2628cc67da7e9fc6db23a29a2df3615755c73f86609ed2288ce5863950
+
+- 2026-12-24T19:42:55+00:00 V-003 **passed** VERIFIED_CODE/static
+  收口重绑：现树（4bdf4cd＋cargo fmt 零行为收口）无业务改动，本票证据内容为 12-24 原录、按现树文件哈希重绑；收口全量 cargo test --offline --workspace 全绿 core 549/app 12/cli 0，0 failed；附件：evidence/0007-V-003.txt；Spec：87718b2628cc67da7e9fc6db23a29a2df3615755c73f86609ed2288ce5863950
+
+- 2026-12-24T19:42:55+00:00 V-004 **passed** VERIFIED_CODE/static
+  收口重绑：现树（4bdf4cd＋cargo fmt 零行为收口）无业务改动，本票证据内容为 12-24 原录、按现树文件哈希重绑；收口全量 cargo test --offline --workspace 全绿 core 549/app 12/cli 0，0 failed；附件：evidence/0008-V-004.txt；Spec：87718b2628cc67da7e9fc6db23a29a2df3615755c73f86609ed2288ce5863950

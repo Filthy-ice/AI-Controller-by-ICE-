@@ -128,6 +128,144 @@
       "summary": "文笔库两子标签＋技法卡列表/删除/重提全链静态验证＋509/0 回归＋隔离夹具 RPC 冒烟（无服务零副作用）",
       "artifact": "evidence/0004-V-004.txt",
       "artifact_hash": "d5d41c1215996e0196cad8579ade5227e59e9a595efdacd10122e4e3c44a74a8"
+    },
+    {
+      "at": "2026-12-24T19:42:54+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "4bdf4cd3a0124f6478f609c6f2d3afca3d71388b",
+        "tree_hash": "32b25cff61a2cad524e95201bdf9319892b8d47d7647ded319ab2558e3b973e9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/style/base.rs": "f5e6b7dfb93ba41f5c78fda58d36bec104f71e8cf846740e36902aac9b2e9c7b",
+          "crates/saobing-core/src/style/entries.rs": "4ce849f16103c05fa950c8b1cbef9c51166d199ac5fd3d0d8bac9a51df4d2a15",
+          "crates/saobing-core/src/style/harvest.rs": "bb1a90a383e770dc12cb2c4a3b55f7a5f6db869c3a53f77ebdd808de6d196c49",
+          "crates/saobing-app/src/lib.rs": "099ad678290122657e34ec3ccf47a00517e0f8af3df97700be11667122c1c149",
+          "crates/saobing-app/src/style_ui.rs": "ca6f2220a318216f0a6f98d9eaf525e0721294d95418b904cd1f6a1567e0ef14",
+          "crates/saobing-app/app/index.html": "183f2c49a4817cdfb9d676a3c930d2a12d447056f704054530b0155c456d016c",
+          "crates/saobing-app/app/app.js": "c7ed0f505fe0fd4a38cb8eb8f4a0befb3773eb20f2a635e0153107e17e4269d4"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-009",
+        "version": "v0.1",
+        "spec_hash": "87718b2628cc67da7e9fc6db23a29a2df3615755c73f86609ed2288ce5863950"
+      },
+      "plan_hash": "730b241033cb90fa524ed27c29ba8d8606269bfeda77ecd786b947c1971bbf1e",
+      "result": "passed",
+      "summary": "收口重绑：现树（4bdf4cd＋cargo fmt 零行为收口）无业务改动，本票证据内容为 12-24 原录、按现树文件哈希重绑；收口全量 cargo test --offline --workspace 全绿 core 549/app 12/cli 0，0 failed",
+      "artifact": "evidence/0005-V-001.txt",
+      "artifact_hash": "0e4b9651184ac4cbed29f2f3537af5b4c074f26596934917d577599e0fd2f5bc"
+    },
+    {
+      "at": "2026-12-24T19:42:54+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-002",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "4bdf4cd3a0124f6478f609c6f2d3afca3d71388b",
+        "tree_hash": "32b25cff61a2cad524e95201bdf9319892b8d47d7647ded319ab2558e3b973e9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/style/base.rs": "f5e6b7dfb93ba41f5c78fda58d36bec104f71e8cf846740e36902aac9b2e9c7b",
+          "crates/saobing-core/src/style/entries.rs": "4ce849f16103c05fa950c8b1cbef9c51166d199ac5fd3d0d8bac9a51df4d2a15",
+          "crates/saobing-core/src/style/harvest.rs": "bb1a90a383e770dc12cb2c4a3b55f7a5f6db869c3a53f77ebdd808de6d196c49",
+          "crates/saobing-app/src/lib.rs": "099ad678290122657e34ec3ccf47a00517e0f8af3df97700be11667122c1c149",
+          "crates/saobing-app/src/style_ui.rs": "ca6f2220a318216f0a6f98d9eaf525e0721294d95418b904cd1f6a1567e0ef14",
+          "crates/saobing-app/app/index.html": "183f2c49a4817cdfb9d676a3c930d2a12d447056f704054530b0155c456d016c",
+          "crates/saobing-app/app/app.js": "c7ed0f505fe0fd4a38cb8eb8f4a0befb3773eb20f2a635e0153107e17e4269d4"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-009",
+        "version": "v0.1",
+        "spec_hash": "87718b2628cc67da7e9fc6db23a29a2df3615755c73f86609ed2288ce5863950"
+      },
+      "plan_hash": "730b241033cb90fa524ed27c29ba8d8606269bfeda77ecd786b947c1971bbf1e",
+      "result": "passed",
+      "summary": "收口重绑：现树（4bdf4cd＋cargo fmt 零行为收口）无业务改动，本票证据内容为 12-24 原录、按现树文件哈希重绑；收口全量 cargo test --offline --workspace 全绿 core 549/app 12/cli 0，0 failed",
+      "artifact": "evidence/0006-V-002.txt",
+      "artifact_hash": "79a3f4a7465c0f043d8ebf8f27ca6e5c9b1d69b95fa68b407ae66c007e2d47b4"
+    },
+    {
+      "at": "2026-12-24T19:42:55+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "4bdf4cd3a0124f6478f609c6f2d3afca3d71388b",
+        "tree_hash": "32b25cff61a2cad524e95201bdf9319892b8d47d7647ded319ab2558e3b973e9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/style/base.rs": "f5e6b7dfb93ba41f5c78fda58d36bec104f71e8cf846740e36902aac9b2e9c7b",
+          "crates/saobing-core/src/style/entries.rs": "4ce849f16103c05fa950c8b1cbef9c51166d199ac5fd3d0d8bac9a51df4d2a15",
+          "crates/saobing-core/src/style/harvest.rs": "bb1a90a383e770dc12cb2c4a3b55f7a5f6db869c3a53f77ebdd808de6d196c49",
+          "crates/saobing-app/src/lib.rs": "099ad678290122657e34ec3ccf47a00517e0f8af3df97700be11667122c1c149",
+          "crates/saobing-app/src/style_ui.rs": "ca6f2220a318216f0a6f98d9eaf525e0721294d95418b904cd1f6a1567e0ef14",
+          "crates/saobing-app/app/index.html": "183f2c49a4817cdfb9d676a3c930d2a12d447056f704054530b0155c456d016c",
+          "crates/saobing-app/app/app.js": "c7ed0f505fe0fd4a38cb8eb8f4a0befb3773eb20f2a635e0153107e17e4269d4"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "CHG-009",
+        "version": "v0.1",
+        "spec_hash": "87718b2628cc67da7e9fc6db23a29a2df3615755c73f86609ed2288ce5863950"
+      },
+      "plan_hash": "730b241033cb90fa524ed27c29ba8d8606269bfeda77ecd786b947c1971bbf1e",
+      "result": "passed",
+      "summary": "收口重绑：现树（4bdf4cd＋cargo fmt 零行为收口）无业务改动，本票证据内容为 12-24 原录、按现树文件哈希重绑；收口全量 cargo test --offline --workspace 全绿 core 549/app 12/cli 0，0 failed",
+      "artifact": "evidence/0007-V-003.txt",
+      "artifact_hash": "ce99de719e8224788529dbd585b113780844d058b3cdc0100f2f043ed41b7663"
+    },
+    {
+      "at": "2026-12-24T19:42:55+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "4bdf4cd3a0124f6478f609c6f2d3afca3d71388b",
+        "tree_hash": "32b25cff61a2cad524e95201bdf9319892b8d47d7647ded319ab2558e3b973e9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/style/base.rs": "f5e6b7dfb93ba41f5c78fda58d36bec104f71e8cf846740e36902aac9b2e9c7b",
+          "crates/saobing-core/src/style/entries.rs": "4ce849f16103c05fa950c8b1cbef9c51166d199ac5fd3d0d8bac9a51df4d2a15",
+          "crates/saobing-core/src/style/harvest.rs": "bb1a90a383e770dc12cb2c4a3b55f7a5f6db869c3a53f77ebdd808de6d196c49",
+          "crates/saobing-app/src/lib.rs": "099ad678290122657e34ec3ccf47a00517e0f8af3df97700be11667122c1c149",
+          "crates/saobing-app/src/style_ui.rs": "ca6f2220a318216f0a6f98d9eaf525e0721294d95418b904cd1f6a1567e0ef14",
+          "crates/saobing-app/app/index.html": "183f2c49a4817cdfb9d676a3c930d2a12d447056f704054530b0155c456d016c",
+          "crates/saobing-app/app/app.js": "c7ed0f505fe0fd4a38cb8eb8f4a0befb3773eb20f2a635e0153107e17e4269d4"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "CHG-009",
+        "version": "v0.1",
+        "spec_hash": "87718b2628cc67da7e9fc6db23a29a2df3615755c73f86609ed2288ce5863950"
+      },
+      "plan_hash": "730b241033cb90fa524ed27c29ba8d8606269bfeda77ecd786b947c1971bbf1e",
+      "result": "passed",
+      "summary": "收口重绑：现树（4bdf4cd＋cargo fmt 零行为收口）无业务改动，本票证据内容为 12-24 原录、按现树文件哈希重绑；收口全量 cargo test --offline --workspace 全绿 core 549/app 12/cli 0，0 failed",
+      "artifact": "evidence/0008-V-004.txt",
+      "artifact_hash": "d5d41c1215996e0196cad8579ade5227e59e9a595efdacd10122e4e3c44a74a8"
     }
   ]
 }

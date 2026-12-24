@@ -146,6 +146,82 @@
       "at": "2026-12-23T18:05:18+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-24T19:39:33+00:00",
+      "action": "replan",
+      "detail": "收口单：CHG-012/013 后续提交改动本票引用 cast.rs/update.rs/scan_core.rs/prompt_graph.rs 致 V-001~V-004 证据过期，按 QCK-295 重绑先例不改代码仅重刷入账"
+    },
+    {
+      "at": "2026-12-24T19:39:38+00:00",
+      "action": "seal-plan",
+      "detail": "c67b47e67cd8f0c0abe9a6132baa8f9a3132f49704e9fc9492a31ac868e2a154"
+    },
+    {
+      "at": "2026-12-24T19:39:38+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-24T19:39:44+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T19:39:45+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "failed"
+      }
+    },
+    {
+      "at": "2026-12-24T19:39:50+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T19:41:10+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T19:41:11+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T19:41:16+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T19:41:16+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-24T19:41:21+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

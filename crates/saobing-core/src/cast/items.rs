@@ -310,9 +310,7 @@ pub fn fold_item_current(row: &Value, day: i64, no: i64) -> (Value, Vec<String>)
                 }
                 other => {
                     if !other.is_empty() {
-                        warnings.push(format!(
-                            "持有者变化操作「{other}」不是 +/-，已忽略"
-                        ));
+                        warnings.push(format!("持有者变化操作「{other}」不是 +/-，已忽略"));
                     }
                 }
             }
@@ -415,7 +413,11 @@ pub fn item_owner_validate(
     match std {
         Some(std) => (Some(json!({"type": t, "name": std})), warnings),
         None => {
-            let tab = if t == "person" { "人物表" } else { "势力表" };
+            let tab = if t == "person" {
+                "人物表"
+            } else {
+                "势力表"
+            };
             warnings.push(format!("归属人「{nm}」不在{tab}，已拒收该归属（行保留）"));
             (None, warnings)
         }
@@ -439,8 +441,7 @@ pub fn derive_body_part_owner(cast: &Value, holder: &str) -> Option<Value> {
         if a == std || b == std {
             let other = if a == std { &b } else { &a };
             // 配偶：关系词 夫妻/夫妇，或两端角色词都是配偶称谓
-            let spousish = rel == "夫妻" || rel == "夫妇"
-                || (sp_word(&ar) && sp_word(&br));
+            let spousish = rel == "夫妻" || rel == "夫妇" || (sp_word(&ar) && sp_word(&br));
             if spousish && spouse.is_none() {
                 spouse = Some(other.clone());
             }
@@ -617,7 +618,9 @@ fn item_event_from_model(
     };
     let cue = s(r, "原文").trim().to_string();
     if cue.is_empty() {
-        warnings.push(format!("物品「{item_name}」事件「{act}」缺原文依据（照口径记警告）"));
+        warnings.push(format!(
+            "物品「{item_name}」事件「{act}」缺原文依据（照口径记警告）"
+        ));
     } else if !text.is_empty() && !_cast_cue_ok(text, &cue) {
         warnings.push(format!(
             "物品「{item_name}」事件「{act}」的原文依据逐字对不上，已保留并记警告"
@@ -829,9 +832,10 @@ pub fn apply_items_patch(
         warnings.extend(ew);
         let Some(ev) = ev else { continue };
         let (en, eno, eact) = (i64_of(&ev, "day"), i64_of(&ev, "no"), s(&ev, "act"));
-        if arr(&list[idx], "events").iter().any(|x| {
-            i64_of(x, "day") == en && i64_of(x, "no") == eno && s(x, "act") == eact
-        }) {
+        if arr(&list[idx], "events")
+            .iter()
+            .any(|x| i64_of(x, "day") == en && i64_of(x, "no") == eno && s(x, "act") == eact)
+        {
             continue;
         }
         if let Some(evs) = list[idx]["events"].as_array_mut() {
@@ -887,7 +891,12 @@ pub fn item_validate(raw: &Value) -> (Value, Vec<String>) {
                 note_bits.push(f);
             }
         }
-        let old_note = r.get("note").and_then(Value::as_str).unwrap_or("").trim().to_string();
+        let old_note = r
+            .get("note")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .trim()
+            .to_string();
         let joined_fb = note_bits.join("；");
         let note = match (old_note.is_empty(), joined_fb.is_empty()) {
             (true, true) => String::new(),
@@ -906,10 +915,7 @@ pub fn item_validate(raw: &Value) -> (Value, Vec<String>) {
         r.insert("state0".into(), json!(state0));
         r.insert("pos".into(), json!(pos));
         r.insert("note".into(), json!(note));
-        let qty0 = r
-            .get("qty0")
-            .and_then(Value::as_i64)
-            .unwrap_or(0);
+        let qty0 = r.get("qty0").and_then(Value::as_i64).unwrap_or(0);
         if qty0 < 0 {
             warnings.push(format!("物品「{nm}」数量基值为负，已夹到 0"));
         }
@@ -957,7 +963,10 @@ pub fn item_validate(raw: &Value) -> (Value, Vec<String>) {
             None => None,
         };
         r.insert("owner".into(), owner.map_or(Value::Null, |v| v));
-        r.insert("rank".into(), json!(item_qty_of(&Value::Object(r.clone()), &["rank", "排名"]).max(0)));
+        r.insert(
+            "rank".into(),
+            json!(item_qty_of(&Value::Object(r.clone()), &["rank", "排名"]).max(0)),
+        );
         // events 形状归一
         let evs: Vec<Value> = match r.get("events") {
             Some(Value::Array(a)) => a.clone(),
@@ -975,7 +984,10 @@ pub fn item_validate(raw: &Value) -> (Value, Vec<String>) {
             }
             let mut e: serde_json::Map<String, Value> = ev.as_object().cloned().unwrap_or_default();
             e.insert("act".into(), json!(act));
-            e.insert("day".into(), json!(i64_of(&Value::Object(e.clone()), "day")));
+            e.insert(
+                "day".into(),
+                json!(i64_of(&Value::Object(e.clone()), "day")),
+            );
             e.insert("no".into(), json!(i64_of(&Value::Object(e.clone()), "no")));
             e.insert(
                 "dq".into(),
@@ -1050,7 +1062,11 @@ pub fn cast_save_item_payload(fp: &Path, cast: &Value, items_in: &Value) -> (boo
     let mut notes: Vec<String> = Vec::new();
     let ifp = items_file(fp);
     let had_items = ifp.is_file();
-    let old_items = if had_items { items_load(fp).0 } else { items_empty() };
+    let old_items = if had_items {
+        items_load(fp).0
+    } else {
+        items_empty()
+    };
     let mut payload = items_in.as_object().cloned().unwrap_or_default();
     if !payload.contains_key("note") {
         let old_note = s(&old_items, "note");
@@ -1244,7 +1260,12 @@ mod tests {
         let (cur, w) = fold_item_current(&row, 4, 41);
         assert_eq!(s(&cur, "state"), "完好", "末个 state_to 生效：{cur}");
         assert_eq!(s(&cur, "where"), "存放");
-        let hs: Vec<String> = cur["holders"].as_array().unwrap().iter().map(|x| x.as_str().unwrap().to_string()).collect();
+        let hs: Vec<String> = cur["holders"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|x| x.as_str().unwrap().to_string())
+            .collect();
         assert_eq!(hs, vec!["人物乙"]);
         assert!(w.is_empty(), "不该有警告：{w:?}");
         // 中途时点：故事日3 还是磨损
@@ -1263,10 +1284,20 @@ mod tests {
             ]
         });
         let (cur, _) = fold_item_current(&row, 2, 20);
-        let hs: Vec<String> = cur["holders"].as_array().unwrap().iter().map(|x| x.as_str().unwrap().to_string()).collect();
+        let hs: Vec<String> = cur["holders"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|x| x.as_str().unwrap().to_string())
+            .collect();
         assert_eq!(hs, vec!["人物甲", "人物乙"]);
         let (cur3, _) = fold_item_current(&row, 3, 30);
-        let hs3: Vec<String> = cur3["holders"].as_array().unwrap().iter().map(|x| x.as_str().unwrap().to_string()).collect();
+        let hs3: Vec<String> = cur3["holders"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|x| x.as_str().unwrap().to_string())
+            .collect();
         assert_eq!(hs3, vec!["人物甲"]);
         // 折叠不碰 owner：原行 owner 原样
         assert_eq!(s(&row["owner"], "name"), "势力甲");
@@ -1316,7 +1347,8 @@ mod tests {
             ],
             "说明": ""
         });
-        let (its, warns) = build_items_table(&model, &cast, &facs, "人物甲持着物品甲。人物乙拾起物品乙。");
+        let (its, warns) =
+            build_items_table(&model, &cast, &facs, "人物甲持着物品甲。人物乙拾起物品乙。");
         let rows = arr(&its, "items");
         assert_eq!(rows.len(), 3, "一条不丢：{rows:?}");
         let a = &rows[0];
@@ -1325,7 +1357,11 @@ mod tests {
         assert_eq!(s(&a["owner"], "name"), "人物甲");
         let b = &rows[1];
         assert_eq!(s(b, "cat"), "其他");
-        assert!(s(b, "note").contains("自造类目"), "落回原词进备注：{}", s(b, "note"));
+        assert!(
+            s(b, "note").contains("自造类目"),
+            "落回原词进备注：{}",
+            s(b, "note")
+        );
         assert_eq!(s(b, "where0"), "在外");
         assert_eq!(s(b, "state0"), "自造状态", "状态保原词");
         assert_eq!(s(b, "pos"), "普通");
@@ -1333,8 +1369,15 @@ mod tests {
         // 排名补序：甲=1 占了，丙重复→补 2，乙缺失→补序
         let ranks: Vec<i64> = rows.iter().map(|r| i64_of(r, "rank")).collect();
         assert!(ranks.iter().all(|x| *x > 0), "排名全落正整数：{ranks:?}");
-        assert_eq!(ranks.len(), ranks.iter().collect::<HashSet<_>>().len(), "排名不得重复：{ranks:?}");
-        assert!(warns.iter().any(|w| w.contains("排名")), "应有补序警告：{warns:?}");
+        assert_eq!(
+            ranks.len(),
+            ranks.iter().collect::<HashSet<_>>().len(),
+            "排名不得重复：{ranks:?}"
+        );
+        assert!(
+            warns.iter().any(|w| w.contains("排名")),
+            "应有补序警告：{warns:?}"
+        );
     }
 
     #[test]
@@ -1366,7 +1409,15 @@ mod tests {
                 {"物品名称":"不存在物品","动作":"消耗","数量变化":-1,"原文":""}
             ]
         });
-        let warns = apply_items_patch(&mut its, &cast, &items_empty(), &patch, "人物甲用掉一份物品乙。人物丙翻开物品丙。", 60, 6);
+        let warns = apply_items_patch(
+            &mut its,
+            &cast,
+            &items_empty(),
+            &patch,
+            "人物甲用掉一份物品乙。人物丙翻开物品丙。",
+            60,
+            6,
+        );
         let rows = arr(&its, "items");
         assert_eq!(rows.len(), 4, "新物并入：{rows:?}");
         let b = rows.iter().find(|r| s(r, "name") == "物品乙").unwrap();
@@ -1385,8 +1436,20 @@ mod tests {
         assert!(warns.iter().any(|w| w.contains("缺原文依据")));
         // 再喂同一补丁：事件不重收
         let before = arr(&its["items"][1], "events").len();
-        let _ = apply_items_patch(&mut its, &cast, &items_empty(), &patch, "人物甲用掉一份物品乙。", 60, 6);
-        assert_eq!(arr(&its["items"][1], "events").len(), before, "重复事件不重收");
+        let _ = apply_items_patch(
+            &mut its,
+            &cast,
+            &items_empty(),
+            &patch,
+            "人物甲用掉一份物品乙。",
+            60,
+            6,
+        );
+        assert_eq!(
+            arr(&its["items"][1], "events").len(),
+            before,
+            "重复事件不重收"
+        );
     }
 
     #[test]
@@ -1410,7 +1473,10 @@ mod tests {
         assert_eq!(s(r, "pos"), "普通");
         assert_eq!(s(r, "state0"), "自造状态");
         assert!(i64_of(r, "qty0") == 0, "负 qty 夹 0");
-        assert!(r.get("owner").map(|o| o.is_null()).unwrap_or(false), "非法 owner 置空");
+        assert!(
+            r.get("owner").map(|o| o.is_null()).unwrap_or(false),
+            "非法 owner 置空"
+        );
         assert!(i64_of(r, "rank") > 0, "排名补序");
         let ev = &arr(r, "events")[0];
         assert_eq!(s(ev, "act"), "自造动作", "动作保原词");
@@ -1453,16 +1519,30 @@ mod tests {
         assert_eq!(s(&acc, "有物品结构"), "有", "「有」必须粘住不回落");
         assert_eq!(arr(&acc, "物品清单").len(), 2, "非对象条目丢弃不炸：{acc}");
         // 口径同 faction_merge_chunk：任一段已存在即整段不重复拼
-        assert_eq!(s(&acc, "说明"), "依据一", "撞段说明不重复拼：{}", s(&acc, "说明"));
-        items_merge_chunk(&mut acc, &json!({"有物品结构":"有","物品清单":[],"说明":"依据二"}));
-        assert_eq!(s(&acc, "说明"), "依据一；依据二", "新段应拼接：{}", s(&acc, "说明"));
+        assert_eq!(
+            s(&acc, "说明"),
+            "依据一",
+            "撞段说明不重复拼：{}",
+            s(&acc, "说明")
+        );
+        items_merge_chunk(
+            &mut acc,
+            &json!({"有物品结构":"有","物品清单":[],"说明":"依据二"}),
+        );
+        assert_eq!(
+            s(&acc, "说明"),
+            "依据一；依据二",
+            "新段应拼接：{}",
+            s(&acc, "说明")
+        );
         items_merge_chunk(&mut acc, &json!("不是对象"));
         assert_eq!(s(&acc, "有物品结构"), "有");
     }
 
     #[test]
     fn 模型文本提JSON容错() {
-        let got = item_model_json("前缀废话 {\"有物品结构\":\"有\",\"物品清单\":[]} 后缀废话").unwrap();
+        let got =
+            item_model_json("前缀废话 {\"有物品结构\":\"有\",\"物品清单\":[]} 后缀废话").unwrap();
         assert_eq!(s(&got, "有物品结构"), "有");
         assert!(item_model_json("根本没有大括号").is_none());
     }
@@ -1476,7 +1556,10 @@ mod tests {
         pretty_write(&ifp, &fixture_items()).unwrap();
         let (ok, msg, ts) = snap_save(&ifp, "测试留底");
         assert!(ok, "物品账保存点应成功：{msg}");
-        assert!(msg.contains("物品账保存点") && msg.contains("件物品"), "计数文案不符：{msg}");
+        assert!(
+            msg.contains("物品账保存点") && msg.contains("件物品"),
+            "计数文案不符：{msg}"
+        );
         let rows = snap_list(&ifp);
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0].people, 3, "行数计数：{rows:?}");
@@ -1498,7 +1581,10 @@ mod tests {
         let imp = include_str!("../novel/n08/with_cast_in_import.rs");
         let f_n = imp.matches("extract_factions(").count();
         let i_n = imp.matches("extract_items(").count();
-        assert!(f_n >= 2 && i_n == f_n, "物品提取入口数 {i_n} 应＝势力提取入口数 {f_n}");
+        assert!(
+            f_n >= 2 && i_n == f_n,
+            "物品提取入口数 {i_n} 应＝势力提取入口数 {f_n}"
+        );
         // 写章后对账链：补丁提示词必须含物品两类键与注入占位
         let upd = include_str!("update.rs");
         for needle in ["新增物品", "物品事件", "__ITEMS_BLOCK__", "【现有物品】"] {
