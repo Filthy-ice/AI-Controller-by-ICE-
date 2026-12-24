@@ -1136,7 +1136,7 @@ function setupTableResize(table) {
   // 初始比例：优先上次保存的比例；旧版 px 记录折算成比例；否则按当前渲染宽度归一化到 100%
   let pcts = null;
   try {
-    const raw = JSON.parse(localStorage.getItem('sb_colw_' + table.id) || 'null');
+    const raw = JSON.parse(localStorage.getItem('sb_colw_' + table.id + (table.dataset.colver ? '_' + table.dataset.colver : '')) || 'null');
     if (Array.isArray(raw) && raw.length === n && raw.every((x) => Number(x) > 0)) {
       const sum = raw.reduce((a, b) => a + Number(b), 0) || 1;
       pcts = raw.map((x) => Number(x) / sum * 100);
@@ -1248,7 +1248,7 @@ function setupTableResize(table) {
         document.removeEventListener('mousemove', move);
         document.removeEventListener('mouseup', up);
         rz.classList.remove('drag');
-        try { localStorage.setItem('sb_colw_' + table.id, JSON.stringify(cols.map((c) => Number(c.pct.toFixed(3))))); } catch (e) {}
+        try { localStorage.setItem('sb_colw_' + table.id + (table.dataset.colver ? '_' + table.dataset.colver : ''), JSON.stringify(cols.map((c) => Number(c.pct.toFixed(3))))); } catch (e) {}
       };
       document.addEventListener('mousemove', move);
       document.addEventListener('mouseup', up);
@@ -1256,7 +1256,7 @@ function setupTableResize(table) {
     rz.addEventListener('dblclick', (ev) => {
       ev.preventDefault();
       ev.stopPropagation();
-      try { localStorage.removeItem('sb_colw_' + table.id); } catch (e) {}
+      try { localStorage.removeItem('sb_colw_' + table.id + (table.dataset.colver ? '_' + table.dataset.colver : '')); } catch (e) {}
       table.querySelectorAll('.col-resizer').forEach((x) => x.remove());
       const oldCg = table.querySelector('colgroup');
       if (oldCg) oldCg.remove();
@@ -4232,9 +4232,9 @@ function renderCastEditors() {
       <td><input data-pf="name" data-i="${i}" value="${esc(p.name)}"></td>
       <td><input data-pf="sex" data-i="${i}" value="${esc(p.sex || '')}" placeholder="男/女"></td>
       <td><input data-pf="age" data-i="${i}" value="${esc(p.age)}" title="${esc(ageHint(p))}"></td>
+      <td class="cast-affil" data-affil-row="${i}" title="双击跳到「势力」页并定位归属；点「明」看归属事件明细；这一列由程序按当前故事日推导，不能直接改">${esc(facAffilText((p.name || '').trim())) || '<span class=\"muted\">—</span>'}<button type="button" class="cast-rel-btn cast-affil-btn" data-affil-btn="${i}" title="查看/补记归属事件">明</button></td>
       <td><input data-pf="kinds" data-i="${i}" value="${esc(p.kinds)}"></td>
       <td><input data-pf="aliases" data-i="${i}" value="${esc(p.aliases)}"></td>
-      <td class="cast-affil" data-affil-row="${i}" title="双击跳到「势力」页并定位归属；点「明」看归属事件明细；这一列由程序按当前故事日推导，不能直接改">${esc(facAffilText((p.name || '').trim())) || '<span class=\"muted\">—</span>'}<button type="button" class="cast-rel-btn cast-affil-btn" data-affil-btn="${i}" title="查看/补记归属事件">明</button></td>
       <td class="rel-pick"><div class="cast-rel-btns">
         <button type="button" class="cast-rel-btn${castRelPerson === (p.name || '').trim() && castRelRole === 'a' ? ' on' : ''}" data-rel-pick="a" data-i="${i}" title="以 ${esc((p.name || '').trim() || 'TA')} 为甲查看关系">为甲</button>
         <button type="button" class="cast-rel-btn${castRelPerson === (p.name || '').trim() && castRelRole === 'b' ? ' on' : ''}" data-rel-pick="b" data-i="${i}" title="以 ${esc((p.name || '').trim() || 'TA')} 为乙查看关系">为乙</button>
