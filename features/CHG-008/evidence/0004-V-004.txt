@@ -1,0 +1,68 @@
+[2026-12-25 00:19:30] === CHG-008 V-004 真机冒烟·重启窗口+D段（脱敏） ===
+[2026-12-25 00:19:30] 基线 HEAD=94757d3；saobing-controller.service MainPID=107722 KillMode=process；qck298-gui.service MainPID=108361；8083 listener pid=187700(python3/basalt)；8089 listener pid=11766(llama-server)；8083 health ok/loaded
+[2026-12-25 00:19:30] 空闲门禁 novel_job_status: {"busy": false, "stage": "空闲"}
+[2026-12-25 00:19:30] 构建 cargo build --offline Finished dev（unit 实跑 target/debug/saobing-app，故建 debug 非 release）
+[2026-12-25 00:19:30] __ping__: {"ok": true, "msg": "pong"}
+[2026-12-25 00:19:30] 重启后 controller MainPID=399026 GUI MainPID=399050 两 unit active；GUI 窗口 1280x880 viewable；8083 pid=187700 不变；8089 pid=11766 不变；8083 health ok/loaded 不变
+[2026-12-25 00:19:30] D-a cast_view 键齐全=true factions数=0 fedges数=0 faction_exists=false warnings数=0 fac_day=2736 fac_no=30
+[2026-12-25 00:19:30] D-b cast_save 手填势力2条+关系1条+affil事件1条 ok=true；重读 factions数=2 fedges数=1 faction_exists=true；势力文件生成 kind=factions；cast自动留底快照生成
+[2026-12-25 00:19:30] D-c cast_snap fac:true save/list/restore/delete 全 ok=true；cast文件 sha 前后一致（fac 动作不碰人物文件）
+[2026-12-5 00:19:30] D-d cast_save 删势力甲 ok=true msg含级联；重读 fedges数=0 甲相关affil事件数=0 parent指向甲数=0 factions名仅剩1个
+[2026-12-25 00:19:30] 清理 restore回冒烟前保存点 ok=true；势力/目录与冒烟保存点及回收站残留删净；cast文件sha=4e1048e9d161 与基线一致 factions数=0 fedges数=0
+[2026-12-25 00:19:30] D-SMOKE ok=true
+[2026-12-25 00:12:05] 基线: cast文件sha=4e1048e9d161 势力文件存在=False 历史目录条目数=1
+[2026-12-25 00:12:05] D-a cast_view 键齐全=True 缺失=[] factions数=0 fedges数=0 faction_exists=False warnings数=0 fac_day=2736 fac_no=30
+[2026-12-25 00:12:05] D-a cast people数=12
+[2026-12-25 00:12:05] 冒烟前保存点 ts=20261225-001205
+[2026-12-25 00:12:05] D-b cast_save ok msg含势力保存=True
+[2026-12-25 00:12:05] D-b 重读 factions数=2 名=['势力甲', '势力乙'] fedges数=1 faction_exists=True affil_events数=12
+[2026-12-25 00:12:05] D-b 势力文件存在=True sha=4f58b6e54b5a
+[2026-12-25 00:12:05] D-b 势力快照树目录存在=False
+[2026-12-25 00:12:05] D-c save ok=True ts=20261225-001205
+[2026-12-25 00:12:05] D-c list ok=True rows数=1
+[2026-12-25 00:12:05] D-c restore ok=True
+[2026-12-25 00:12:05] D-c delete ok=True
+[2026-12-25 00:12:05] D-c cast文件前后sha一致=True (01b323ea4b92->01b323ea4b92)
+[2026-12-25 00:12:05] D-d 删势力甲 msg含级联=True
+[2026-12-25 00:12:05] D-d 重读 factions名=['势力乙'] fedges数=0 甲相关affil事件数=0 parent指向甲数=0
+[2026-12-25 00:12:05] 清理 restore人物表 ok=True
+[2026-12-25 00:12:05] 清理 删除冒烟前留底快照 ok=True
+[2026-12-25 00:12:05] 清理 历史目录新增条目=[]
+[2026-12-25 00:12:05] 清理 已删除 势力/ 目录（冒烟前不存在）
+[2026-12-25 00:12:05] 清理完成 cast文件sha=4e1048e9d161 与基线一致=True factions数=0 fedges数=0
+[2026-12-25 00:12:05] D-SMOKE ok=true
+# CHG-008 V-004 冒烟 B(导入势力提取)+C(写一章，note应答修正后重跑) 脱敏证据
+# B 段摘自 /tmp/chg008-smoke/bc.log（unit chg008-smoke-bc2），C 段由 /tmp/chg008-smoke/c2.py（unit chg008-smoke-c2）追加
+[2026-12-25 00:17:59] B 初始闸态 paused=False stage=
+[2026-12-25 00:18:29] B 首跑后闸态 paused=True stage=gate_cast
+[2026-12-25 00:18:29] B 势力产物 {"exists": true, "files": 1, "kind": "factions", "factions": 0, "fedges": 0, "note非空": true, "mtime": 1798129097}（两态其一：0势力+非空说明态）
+[2026-12-25 00:18:59] B resume#1 后 paused=True stage=gate_memory 势力mtime不变=True factions数=0
+[2026-12-25 00:26:29] B resume#2 后 paused=False stage= 势力mtime不变=True factions数=0
+[2026-12-25 00:26:29] B 收口 势力表终态 {"exists": true, "files": 1, "kind": "factions", "factions": 0, "fedges": 0, "note非空": true, "mtime": 1798129097} 闸残留=False
+[2026-12-25 00:30:09] 前置: 8083 ready=true, novel_job_status busy=false
+[2026-12-25 00:30:09] C 写前 cast_view factions数=0 affil_events数=0
+[2026-12-25 00:30:09] C write 提交 ok=True 写前章数=5
+[2026-12-25 00:30:24] C 应答 ask kind=note -> ok=True
+[2026-12-25 00:31:09] C 应答 ask kind=draft -> ok=True
+[2026-12-25 00:31:24] C-write 结束 用时=75s last.ok=False last.kind=novel:write last.msg长度=47
+[2026-12-25 00:31:24] C 章数 5->5 write.last.ok=False
+[2026-12-25 00:31:24] C 写后 cast_view factions数=0 affil_events数=0 faction_exists=None
+[2026-12-25 00:31:24] C 势力表变化 factions 0->0 fedges 0->0 mtime变=False
+[2026-12-25 00:31:24] C 活动日志势力相关报错痕迹=False 注入段日志=无落盘口径(记录N/A)
+[2026-12-25 00:31:24] C2 SMOKE-DONE ok=false C: write last.ok=false 见上文
+[问询自答清单 c3] 历史出现kind: blueprint(1) note(2) draft(1)（bc.log/c2.log统计）；c2时刻无pending ask（novel_job_status ask=null）
+[应答口径] blueprint->{"text":""}; note->{"note":"<通用章要求>"}; draft->{"action":"use"}; confirm->{"ok":true,"body":""}; revise/ask->{"answers":[]}; 未识别kind兜底->{"ok":true,"text/note":通用句,"answers":[],"action":"use"}并打日志行 ask-auto <kind>
+[缺陷根因] c2.py对draft应答{"cancel":true}致write last.ok=false（n14.rs:1258,1264 cancel分支"已取消，本章没有保存"）；轮询15s过疏。c3.py收紧3s并全种类兜底。
+[2026-12-25 00:37:03] 前置: 8083 ready=true, novel_job_status busy=false
+[2026-12-25 00:37:03] C 写前 cast_view factions数=0 affil_events数=0
+[2026-12-25 00:37:03] C write 提交 ok=True 写前章数=5
+[2026-12-25 00:37:06] C 应答 ask kind=note -> ok=True
+[2026-12-25 00:37:33] C 应答 ask kind=draft -> ok=True
+[2026-12-25 00:39:12] C 应答 ask kind=revise -> ok=True
+[2026-12-25 00:40:39] C 应答 ask kind=revise -> ok=True
+[2026-12-25 00:47:09] C-write 结束 用时=606s last.ok=True last.kind=novel:write last.msg长度=857
+[2026-12-25 00:47:09] C 章数 5->6 write.last.ok=True
+[2026-12-25 00:47:09] C 写后 cast_view factions数=0 affil_events数=0 faction_exists=None
+[2026-12-25 00:47:09] C 势力表变化 factions 0->0 fedges 0->0 mtime变=True
+[2026-12-25 00:47:09] C 活动日志势力相关报错痕迹=False 注入段日志=无落盘口径(记录N/A)
+[2026-12-25 00:47:09] C3 SMOKE-DONE ok=true C 重跑通过

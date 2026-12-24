@@ -1,0 +1,35 @@
+# CHG-008 V-004 冒烟 B(导入势力提取)+C(写一章，note应答修正后重跑) 脱敏证据
+# B 段摘自 /tmp/chg008-smoke/bc.log（unit chg008-smoke-bc2），C 段由 /tmp/chg008-smoke/c2.py（unit chg008-smoke-c2）追加
+[2026-12-25 00:17:59] B 初始闸态 paused=False stage=
+[2026-12-25 00:18:29] B 首跑后闸态 paused=True stage=gate_cast
+[2026-12-25 00:18:29] B 势力产物 {"exists": true, "files": 1, "kind": "factions", "factions": 0, "fedges": 0, "note非空": true, "mtime": 1798129097}（两态其一：0势力+非空说明态）
+[2026-12-25 00:18:59] B resume#1 后 paused=True stage=gate_memory 势力mtime不变=True factions数=0
+[2026-12-25 00:26:29] B resume#2 后 paused=False stage= 势力mtime不变=True factions数=0
+[2026-12-25 00:26:29] B 收口 势力表终态 {"exists": true, "files": 1, "kind": "factions", "factions": 0, "fedges": 0, "note非空": true, "mtime": 1798129097} 闸残留=False
+[2026-12-25 00:30:09] 前置: 8083 ready=true, novel_job_status busy=false
+[2026-12-25 00:30:09] C 写前 cast_view factions数=0 affil_events数=0
+[2026-12-25 00:30:09] C write 提交 ok=True 写前章数=5
+[2026-12-25 00:30:24] C 应答 ask kind=note -> ok=True
+[2026-12-25 00:31:09] C 应答 ask kind=draft -> ok=True
+[2026-12-25 00:31:24] C-write 结束 用时=75s last.ok=False last.kind=novel:write last.msg长度=47
+[2026-12-25 00:31:24] C 章数 5->5 write.last.ok=False
+[2026-12-25 00:31:24] C 写后 cast_view factions数=0 affil_events数=0 faction_exists=None
+[2026-12-25 00:31:24] C 势力表变化 factions 0->0 fedges 0->0 mtime变=False
+[2026-12-25 00:31:24] C 活动日志势力相关报错痕迹=False 注入段日志=无落盘口径(记录N/A)
+[2026-12-25 00:31:24] C2 SMOKE-DONE ok=false C: write last.ok=false 见上文
+[问询自答清单 c3] 历史出现kind: blueprint(1) note(2) draft(1)（bc.log/c2.log统计）；c2时刻无pending ask（novel_job_status ask=null）
+[应答口径] blueprint->{"text":""}; note->{"note":"<通用章要求>"}; draft->{"action":"use"}; confirm->{"ok":true,"body":""}; revise/ask->{"answers":[]}; 未识别kind兜底->{"ok":true,"text/note":通用句,"answers":[],"action":"use"}并打日志行 ask-auto <kind>
+[缺陷根因] c2.py对draft应答{"cancel":true}致write last.ok=false（n14.rs:1258,1264 cancel分支"已取消，本章没有保存"）；轮询15s过疏。c3.py收紧3s并全种类兜底。
+[2026-12-25 00:37:03] 前置: 8083 ready=true, novel_job_status busy=false
+[2026-12-25 00:37:03] C 写前 cast_view factions数=0 affil_events数=0
+[2026-12-25 00:37:03] C write 提交 ok=True 写前章数=5
+[2026-12-25 00:37:06] C 应答 ask kind=note -> ok=True
+[2026-12-25 00:37:33] C 应答 ask kind=draft -> ok=True
+[2026-12-25 00:39:12] C 应答 ask kind=revise -> ok=True
+[2026-12-25 00:40:39] C 应答 ask kind=revise -> ok=True
+[2026-12-25 00:47:09] C-write 结束 用时=606s last.ok=True last.kind=novel:write last.msg长度=857
+[2026-12-25 00:47:09] C 章数 5->6 write.last.ok=True
+[2026-12-25 00:47:09] C 写后 cast_view factions数=0 affil_events数=0 faction_exists=None
+[2026-12-25 00:47:09] C 势力表变化 factions 0->0 fedges 0->0 mtime变=True
+[2026-12-25 00:47:09] C 活动日志势力相关报错痕迹=False 注入段日志=无落盘口径(记录N/A)
+[2026-12-25 00:47:09] C3 SMOKE-DONE ok=true C 重跑通过
