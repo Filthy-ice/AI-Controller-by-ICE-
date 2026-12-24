@@ -1,6 +1,6 @@
 Change: CHG-008
-Version: v0.1
-Spec-Hash: 95f4743c16b5a48ec97b8aa27b1469d6ca8bc930bb1138a5ea3fae896aa1fedc
+Version: v0.2
+Spec-Hash: b17260d81a8cf2c3d7769a23bb8cc9b297f6719fb87f29d6d583594f112e94fd
 
 # Evidence（由 evidence.json 生成，勿直接修改）
 

@@ -2,8 +2,8 @@
   "schema_version": 1,
   "id": "CHG-008",
   "title": "人物势力归属与势力关系：独立势力表＋时变归属事件＋关系建模",
-  "version": "v0.1",
-  "status": "VERIFIED",
+  "version": "v0.2",
+  "status": "APPROVED",
   "kind": "feature",
   "repos": [
     "controller"
@@ -185,20 +185,42 @@
       "at": "2026-12-24T16:51:53+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-24T18:00:43+00:00",
+      "action": "revise",
+      "detail": "势力表加定位列（贯穿·重要·普通·可有可无），用户 2026-12-25 批准第14条时含 v0.2"
+    },
+    {
+      "at": "2026-12-24T18:09:29+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "b17260d81a8cf2c3d7769a23bb8cc9b297f6719fb87f29d6d583594f112e94fd",
+        "version": "v0.2",
+        "by": "user",
+        "reference": "用户 2026-12-25 会话消息：14.批准（含 CHG-008 v0.2 势力定位列）",
+        "at": "2026-12-24T18:09:29+00:00",
+        "snapshot": "approvals/v0.2-b17260d81a8cf2c3d7769a23bb8cc9b297f6719fb87f29d6d583594f112e94fd.md",
+        "scope": "local-delivery",
+        "context_hash": "a087f5a74050808a8e92a3cc8e0e82de9eb54946a371955aaefbdc3c1179767f",
+        "branches": {
+          "controller": "main"
+        }
+      }
     }
   ],
   "approval": {
-    "hash": "95f4743c16b5a48ec97b8aa27b1469d6ca8bc930bb1138a5ea3fae896aa1fedc",
-    "version": "v0.1",
+    "hash": "b17260d81a8cf2c3d7769a23bb8cc9b297f6719fb87f29d6d583594f112e94fd",
+    "version": "v0.2",
     "by": "user",
-    "reference": "势力这块规划挺好，先做出一版。之后要有势力关系图，然后双击进入当前势力人物关系图。刚好现在人物表还有身份。身份从高到低，主要人物可以往前放。人物表就不需要根据势力图拆了，应该是可以做得到。人物表图还是纯人际关系图。",
-    "at": "2026-12-24T14:52:29+00:00",
-    "snapshot": "approvals/v0.1-95f4743c16b5a48ec97b8aa27b1469d6ca8bc930bb1138a5ea3fae896aa1fedc.md",
+    "reference": "用户 2026-12-25 会话消息：14.批准（含 CHG-008 v0.2 势力定位列）",
+    "at": "2026-12-24T18:09:29+00:00",
+    "snapshot": "approvals/v0.2-b17260d81a8cf2c3d7769a23bb8cc9b297f6719fb87f29d6d583594f112e94fd.md",
     "scope": "local-delivery",
     "context_hash": "a087f5a74050808a8e92a3cc8e0e82de9eb54946a371955aaefbdc3c1179767f",
     "branches": {
       "controller": "main"
     }
   },
-  "plan_hash": "6663cca32987101c0146db6a88ad12534ab8edf6547e335493ea39c09692fc3f"
+  "plan_hash": null
 }

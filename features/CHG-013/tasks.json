@@ -1,0 +1,37 @@
+{
+  "baseline": null,
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "势力关系图入口与渲染（节点/关系边/上级链边型＋空表暗态）",
+      "requirements": ["REQ-001"],
+      "repo": "controller",
+      "status": "todo",
+      "code_refs": ["crates/saobing-app/app/index.html:357", "crates/saobing-app/app/app.js graph handler"]
+    },
+    {
+      "id": "T-002",
+      "title": "双击钻取：归属过滤＋过滤条清除＋过滤态行操作禁用＋脱敏单测",
+      "requirements": ["REQ-002"],
+      "repo": "controller",
+      "status": "todo",
+      "code_refs": ["crates/saobing-app/app/app.js:4193", "crates/saobing-app/app/app.js:4227"]
+    },
+    {
+      "id": "T-003",
+      "title": "身份排序主角前置（词表块＋n 降序稳定排序＋置脏不自动落盘）＋脱敏单测",
+      "requirements": ["REQ-003"],
+      "repo": "controller",
+      "status": "todo",
+      "code_refs": ["crates/saobing-app/app/app.js:4227"]
+    },
+    {
+      "id": "T-004",
+      "title": "回归（node --check＋cargo test）＋提交推送（trailer：CHANGE-ID CHG-013@版本＋Spec-SHA256）",
+      "requirements": ["REQ-001", "REQ-002", "REQ-003"],
+      "repo": "controller",
+      "status": "todo",
+      "code_refs": []
+    }
+  ]
+}

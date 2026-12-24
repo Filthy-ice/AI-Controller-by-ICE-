@@ -1,6 +1,6 @@
 Change: CHG-008
-Version: v0.1
-Spec-Hash: 95f4743c16b5a48ec97b8aa27b1469d6ca8bc930bb1138a5ea3fae896aa1fedc
+Version: v0.2
+Spec-Hash: b17260d81a8cf2c3d7769a23bb8cc9b297f6719fb87f29d6d583594f112e94fd
 
 # Tasks（由 tasks.json 生成，勿直接修改）
 - [x] T-001 势力表存储与归属推导核心（cast/faction.rs：schema/存取/折叠/环检测/归一/去重/cue校验）＋脱敏单测 | controller | REQ-001, REQ-002, REQ-003

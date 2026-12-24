@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "CHG-013",
+  "title": "势力后续：关系图＋双击钻取＋身份排序主角前置",
+  "version": "v0.1",
+  "status": "APPROVED",
+  "kind": "feature",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-24T18:00:39+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-24T18:09:10+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-24T18:09:10+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-24T18:09:24+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "825f375a3a78e0a61e541696afa854bf940cd3ebf22d7491dbd3e82b296d32dc",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "用户 2026-12-25 会话消息：15.批准（势力后续 spec）",
+        "at": "2026-12-24T18:09:24+00:00",
+        "snapshot": "approvals/v0.1-825f375a3a78e0a61e541696afa854bf940cd3ebf22d7491dbd3e82b296d32dc.md",
+        "scope": "local-delivery",
+        "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    }
+  ],
+  "approval": {
+    "hash": "825f375a3a78e0a61e541696afa854bf940cd3ebf22d7491dbd3e82b296d32dc",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "用户 2026-12-25 会话消息：15.批准（势力后续 spec）",
+    "at": "2026-12-24T18:09:24+00:00",
+    "snapshot": "approvals/v0.1-825f375a3a78e0a61e541696afa854bf940cd3ebf22d7491dbd3e82b296d32dc.md",
+    "scope": "local-delivery",
+    "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": null
+}
