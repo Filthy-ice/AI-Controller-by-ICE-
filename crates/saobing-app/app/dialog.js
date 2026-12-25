@@ -526,6 +526,8 @@ function runBuiltin(key, ctx) {
         ev.stopPropagation();
         const old = body.querySelector('#g_stage');
         if (!old) return;
+        // QCK-303：整体换节点会把滚动清零视角跳回左上角，先记下切换前的视角
+        const sl = old.scrollLeft, st = old.scrollTop;
         showAll = !showAll;
         const ns = document.createElement('div');
         ns.className = old.className;
@@ -539,6 +541,8 @@ function runBuiltin(key, ctx) {
         glayerBtn.classList.toggle('on', showAll);
         glayerBtn.title = showAll ? '当前含第二/第三关系（虚线），点一下切回只显示第一关系' : '打开后同时画第二/第三关系（虚线）';
         mount();
+        ns.scrollLeft = sl; // QCK-303：新 stage 回写视角（超范围浏览器自动夹取）
+        ns.scrollTop = st;
       });
     }
   } else if (key === 'skill_pick') {

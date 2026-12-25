@@ -1,0 +1,30 @@
+{
+  "events": [
+    {
+      "at": "2026-12-25T18:02:03+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "4f5f9ec486ce0ca64866806b8006fcb43ad0adbc",
+        "tree_hash": "f3a69e6cae2c8be4f162ff2c48226c55d5309ed905dd01e15e0948aa4ddd0732",
+        "dirty": true,
+        "files": {}
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "QCK-303",
+        "version": "v0.1",
+        "spec_hash": "339650cdbf536b7004aa14e59673c3829dca21c30d2734a34aa64747235123ab"
+      },
+      "plan_hash": "b160f6e590720983aadaf131a480042ae19a170536e12902022984bf83949d19",
+      "result": "passed",
+      "summary": "node --check dialog.js/app.js 通过；cargo test --offline --workspace 全绿（主二进制 549 passed 0 failed 1 ignored，另 12 passed 0 failed 等，见日志）；实测现树：dialog.js:529-530 记录 old.scrollLeft/scrollTop，:543 mount() 后 :544-545 回写 ns.scrollLeft/scrollTop；聚焦/选中态由 mount 内 renderState 闭包变量恢复（源码核验）；人工核验点：大图滚动后点「显示第二关系/只看第一关系」视角不再跳左上角（等重启窗口）",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "5dec57a3e4b771ac5438ef79b723f421e945638da886a1afc3c3c6fe2a57d1c3"
+    }
+  ]
+}
