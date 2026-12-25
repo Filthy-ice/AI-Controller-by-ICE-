@@ -1,9 +1,21 @@
 {
-  "baseline": null,
+  "baseline": {
+    "change": "CHG-016",
+    "version": "v0.1",
+    "spec_hash": "479757260400f9e4c6a84bb6fd1d1232802899dba0e53af82bbad5b773ffe244"
+  },
   "design": [
     {
       "requirement": "REQ-001",
-      "section": "## REQ-001 实现与验证"
+      "section": "## 删势力级联（fdel 流）"
+    },
+    {
+      "requirement": "REQ-002",
+      "section": "## 删人物级联（pdel 流）"
+    },
+    {
+      "requirement": "REQ-003",
+      "section": "## formBox 扩 checkbox 字段"
     }
   ],
   "verifications": [
@@ -14,7 +26,27 @@
       ],
       "repo": "controller",
       "kind": "VERIFIED_CODE",
-      "environment": "static",
+      "environment": "local",
+      "required": true
+    },
+    {
+      "id": "V-002",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true
+    },
+    {
+      "id": "V-003",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
       "required": true
     }
   ]

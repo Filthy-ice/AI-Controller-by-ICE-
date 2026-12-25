@@ -1,15 +1,59 @@
 {
-  "baseline": null,
+  "baseline": {
+    "change": "CHG-016",
+    "version": "v0.1",
+    "spec_hash": "479757260400f9e4c6a84bb6fd1d1232802899dba0e53af82bbad5b773ffe244"
+  },
   "tasks": [
     {
       "id": "T-001",
-      "title": "待填写：可独立完成和验证的任务",
+      "title": "formBox 扩 checkbox 字段类型（mf-check 款式＋收集布尔＋向后兼容）",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "删势力级联：fdel 流改 formBox 双勾选＋机械级联纯函数＋计数回执",
       "requirements": [
         "REQ-001"
       ],
       "repo": "controller",
-      "status": "todo",
-      "code_refs": []
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "删人物级联：pdel 流改 formBox 双勾选＋机械级联纯函数＋计数回执",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "回归（node --check＋脱敏单测 chg016-logic＋cargo test --offline --workspace＋删行入口 grep）＋提交推送（trailer：CHANGE-ID CHG-016@版本＋Spec-SHA256）",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
     }
   ]
 }

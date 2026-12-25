@@ -736,10 +736,12 @@ function formBox(title, fields, boxOpts = {}) {
     .join('');
   const hasTextarea = visFields.some((f) => f.type === 'textarea');
   const rows = singleText ? Math.max(6, Number(visFields[0].rows || 16)) : 0;
+  // CHG-016：可选说明文字区（boxOpts.hint，纯文本按行转 <br>），放在字段前；无 hint＝行为不变
+  const hintHtml = boxOpts.hint ? `<p class="modal-msg">${esc(boxOpts.hint).replace(/\n/g, '<br>')}</p>` : '';
   const height = singleText
     ? Math.max(360, Math.min(800, 240 + rows * 22))
-    : Math.min(760, 260 + visFields.length * 64 + (hasTextarea ? 140 : 0));
-  return modal(title, html, [
+    : Math.min(760, 260 + visFields.length * 64 + (hasTextarea ? 140 : 0) + (hintHtml ? 96 : 0));
+  return modal(title, hintHtml + html, [
     { label: '取消', value: null, cls: 'btn-ghost' },
     { label: '确定', cls: 'btn-primary', collectKind: 'mf' },
   ], { width: 760, height, script: boxOpts.script || '' });
@@ -4466,6 +4468,114 @@ function fedgeRemoveRow(fedges, selFE, expanded, i) {
 }
 // END-CHG015-LOGIC
 
+// BEGIN-CHG016-LOGIC —— CHG-016 级联删除纯逻辑（不碰 DOM），供 tests/chg016-logic.test.mjs 提取脱敏单测
+const chg016Split = (s) => String(s == null ? '' : s).split(/[、,，;；\n]+/).map((x) => String(x).trim()).filter(Boolean);
+const chg016Std = (x) => String(x == null ? '' : x).trim();
+// 人物别名归一表：标准名＋别称 -> 标准名（机械口径同 facCanonMap，不做语义）。
+function personCanonMap(people) {
+  const m = {};
+  for (const p of people || []) {
+    const std = chg016Std(p && p.name);
+    if (!std || m[std]) continue;
+    m[std] = std;
+    for (const al of chg016Split(p && p.aliases)) if (!m[al]) m[al] = std;
+  }
+  return m;
+}
+// REQ-001 删势力级联（须在删势力行与清 derived 映射之前调用，用删除前的 derived 现值）。
+// fac={std,names:[标准名+别称…]}；opts={delPeople,delItems}；canon=势力别名->标准名表（facCanonMap 现值）。
+// 出参＝新表数组＋计数：people=删人物行数，edges=删人物关系行数，affilEv=清除的归属事件条数，items=删物品行数。
+function cascadeFacDelete(people, derived, edges, items, fac, opts, canon) {
+  const c = canon || {};
+  const stdOf = (x) => { const t = chg016Std(x); return c[t] || t; };
+  const std = chg016Std(fac && fac.std);
+  const facNames = new Set(((fac && fac.names) || []).map(chg016Std).filter(Boolean));
+  const counts = { people: 0, edges: 0, affilEv: 0, items: 0 };
+  const removedPeople = [];
+  let pOut = people || [];
+  let eOut = edges || [];
+  let iOut = items || [];
+  if (opts && opts.delPeople && std) {
+    const pcanon = personCanonMap(pOut);
+    const goneVariants = new Set();
+    const next = [];
+    for (const p of pOut) {
+      const pn = chg016Std(p && p.name);
+      const list = Array.isArray((derived || {})[pn]) ? (derived || {})[pn] : [];
+      const has = list.some((x) => stdOf(x) === std);
+      const only = list.length === 1 && stdOf(list[0]) === std;
+      if (pn && only) {
+        counts.people++;
+        removedPeople.push(pn);
+        goneVariants.add(pn);
+        for (const al of chg016Split(p && p.aliases)) goneVariants.add(al);
+        continue;
+      }
+      if (pn && has) {
+        const evs = Array.isArray(p.affil) ? p.affil : [];
+        const kept = evs.filter((e0) => stdOf(e0 && e0.f) !== std);
+        if (kept.length !== evs.length) {
+          counts.affilEv += evs.length - kept.length;
+          next.push(Object.assign({}, p, { affil: kept }));
+          continue;
+        }
+      }
+      next.push(p);
+    }
+    pOut = next;
+    if (goneVariants.size) {
+      eOut = eOut.filter((e0) => {
+        const a = chg016Std(e0 && e0.a);
+        const b = chg016Std(e0 && e0.b);
+        const hit = goneVariants.has(a) || goneVariants.has(b) || goneVariants.has(pcanon[a] || a) || goneVariants.has(pcanon[b] || b);
+        if (hit) counts.edges++;
+        return !hit;
+      });
+    }
+  }
+  if (opts && opts.delItems) {
+    iOut = iOut.filter((it) => {
+      const ot = chg016Std(it && it.ownerType);
+      const on = chg016Std(it && it.ownerName);
+      if (ot === 'faction' && on && (facNames.has(on) || stdOf(on) === std)) { counts.items++; return false; }
+      return true;
+    });
+  }
+  return { people: pOut, edges: eOut, items: iOut, removedPeople, counts };
+}
+// REQ-002 删人物级联（人物行本身由调用方删，这里算关系行与物品行）。
+// names=[被删人物标准名+别称…]；opts={delEdges,delItems}；pcanon=人物别名->标准名表（删除前构建）。
+// 物品规则：owner 类型＝人物且归一命中→删行；holders 归一后恰好＝该人物→删行；holders 含该人物且还有他人→不动（core 守卫除名）。
+function cascadePersonDelete(edges, items, names, opts, pcanon) {
+  const c = pcanon || {};
+  const stdOf = (x) => { const t = chg016Std(x); return c[t] || t; };
+  const want = new Set(((names || []).map(chg016Std)).filter(Boolean));
+  const stds = new Set([...want].map((n) => c[n] || n));
+  const counts = { edges: 0, items: 0 };
+  let eOut = edges || [];
+  let iOut = items || [];
+  if (opts && opts.delEdges && stds.size) {
+    eOut = eOut.filter((e0) => {
+      const hit = stds.has(stdOf(e0 && e0.a)) || stds.has(stdOf(e0 && e0.b));
+      if (hit) counts.edges++;
+      return !hit;
+    });
+  }
+  if (opts && opts.delItems && stds.size) {
+    iOut = iOut.filter((it) => {
+      const ot = chg016Std(it && it.ownerType);
+      const on = stdOf(it && it.ownerName);
+      if (ot === 'person' && on && stds.has(on)) { counts.items++; return false; }
+      const hs = chg016Split(it && it.holders).map((x) => c[x] || x);
+      const uniq = [...new Set(hs)];
+      if (uniq.length === 1 && stds.has(uniq[0])) { counts.items++; return false; }
+      return true;
+    });
+  }
+  return { edges: eOut, items: iOut, counts };
+}
+// END-CHG016-LOGIC
+
 // CHG-013 T-002：钻取——设归属过滤并跳人物子标签（cast↔fac 互切走既有不提示口径）
 function drillToFactionMembers(name) {
   const t = String(name || '').trim();
@@ -5989,22 +6099,34 @@ async function onCastRowAct(act) {
       if (n) names.add(n);
       for (const al of splitList(p.aliases)) names.add(al);
     }
-    const hit = castEdges.filter((e) => names.has((e.a || '').trim()) || names.has((e.b || '').trim())).length;
-    if (!(await confirmBox('删除人物', `将删除 ${gone.length} 个人物，并连带删除其中人物作为甲或乙的 ${hit} 条关系。\n删除前自动留一个保存点，可在「保存点」里恢复。继续？`))) return;
+    const pcanon = personCanonMap(castPeople);
+    const stdOfP = (x) => { const t = String(x || '').trim(); return pcanon[t] || t; };
+    const stds = new Set([...names].map(stdOfP));
+    const hit = castEdges.filter((e) => stds.has(stdOfP(e.a)) || stds.has(stdOfP(e.b))).length;
+    // CHG-016：确认框加两个默认不勾的级联勾选；关系行删除由无条件改为勾选驱动（设计稿 pdel 第 2 步）
+    const fmt = await formBox('删除人物', [
+      { key: 'del_edges', label: '同时删除该人物的人物关系行（甲/乙任一端命中标准名或别称）', type: 'check', value: false },
+      { key: 'del_items', label: '同时删除该人物为唯一持有人或归属人＝该人物的物品行（多持有人物品只除名，走既有守卫）', type: 'check', value: false },
+    ], { hint: `将删除 ${gone.length} 个人物。\n勾选关系选项将连带删除 ${hit} 条关系行；不勾选＝关系行与物品行保留，保存时由校验清理悬空引用。\n删除前自动留一个保存点，可在「保存点」里恢复。继续？` });
+    if (!fmt) return;
     if (castDirty && !(await saveCast())) return;
     if (castFile) {
       const sr = await call('cast_snap', { op: 'save', file: castFile, title: '删人物前自动保存点' });
       if (!sr || !sr.ok) toast('自动保存点没留成：' + ((sr && sr.msg) || ''), false);
     }
+    const cr = cascadePersonDelete(castEdges, castItems, [...names], { delEdges: !!fmt.del_edges, delItems: !!fmt.del_items }, pcanon);
     castPeople = castPeople.filter((_, i) => !castSelP.has(i));
-    castEdges = castEdges.filter((e) => !names.has((e.a || '').trim()) && !names.has((e.b || '').trim()));
-    if (names.has(castRelPerson)) castRelPerson = (castPeople[0] && (castPeople[0].name || '').trim()) || '';
+    if (cr.counts.edges) { castEdges = cr.edges; castSelE = new Set(); setEdgesDirty(); }
+    if (cr.counts.items) { castItems = cr.items; castSelI = new Set(); setItemsDirty(); }
+    if (names.has(castRelPerson) || stds.has(stdOfP(castRelPerson))) castRelPerson = (castPeople[0] && (castPeople[0].name || '').trim()) || '';
     castSelP = new Set();
-    castSelE = new Set();
     setPeopleDirty();
-    setEdgesDirty();
     renderCastEditors();
-    toast(`已删 ${gone.length} 个人物、连带 ${hit} 条关系，点「保存」落盘`, true);
+    const pb = [`删 ${gone.length} 个人物`];
+    if (cr.counts.edges) pb.push(`${cr.counts.edges} 关系行`);
+    if (cr.counts.items) pb.push(`${cr.counts.items} 物品行`);
+    if (!fmt.del_edges && !fmt.del_items) pb.push('引用保存时由校验清理');
+    toast(`已${pb.join('＋')}，已自动留底`, true);
   } else if (act === 'eadd') {
     castEdges.push({ orig: {}, a: castRelPerson || '', ar: '', b: '', br: '', rel: '', aa: '', ba: '', layer: 1 });
     setEdgesDirty();
@@ -6034,7 +6156,8 @@ async function onCastRowAct(act) {
     renderCastEditors();
   } else if (act === 'fdel') {
     if (!castSelF.size) return toast('先在势力表里点选要删的行', false);
-    const gone = castFactions.filter((_, i) => castSelF.has(i)).map((f) => (f.name || '').trim()).filter(Boolean);
+    const selF = castFactions.filter((_, i) => castSelF.has(i));
+    const gone = selF.map((f) => (f.name || '').trim()).filter(Boolean);
     if (!gone.length) return toast('选中的势力行没有标准名，本来就不会存盘；直接取消勾选即可', false);
     const removed = new Set(gone);
     // 连带数预告，口径同 core faction_prune_cascade（归一后指向被删标准名）；真级联在 core 保存时执行。
@@ -6049,13 +6172,56 @@ async function onCastRowAct(act) {
       if (removed.has((f0.name || '').trim())) continue;
       if (removed.has(stdOf(f0.parent))) parN++;
     }
-    if (!(await confirmBox('删除势力', `将删除 ${gone.length} 个势力（${gone.join('、')}）。\n\n保存后程序会连带清理：人物归属事件 ${evN} 条、势力关系 ${feN} 行、上级势力指向 ${parN} 处。\n保存前自动给势力表留底，可在「势力表保存点」里恢复。继续？`))) return;
+    // CHG-016：确认框加两个默认不勾的级联勾选；全不勾＝只删势力行＋core 清引用（现行为）
+    const fmt = await formBox('删除势力', [
+      { key: 'del_people', label: '同时删除仅归属该势力的人物行（多归属人物只清除对该势力的归属事件）', type: 'check', value: false },
+      { key: 'del_items', label: '同时删除归属人＝该势力的物品行', type: 'check', value: false },
+    ], { hint: `将删除 ${gone.length} 个势力（${gone.join('、')}）。\n不勾选＝只删势力行：保存后程序连带清理人物归属事件 ${evN} 条、势力关系 ${feN} 行、上级势力指向 ${parN} 处。\n勾选的级联在确认前先算；保存前自动留底，可在「势力表保存点」里恢复。` });
+    if (!fmt) return;
+    const cascadeOn = !!(fmt.del_people || fmt.del_items);
+    if (cascadeOn) {
+      if (castDirty && !(await saveCast())) return;
+      const sr = await call('cast_snap', { op: 'save', file: castFile, title: '删势力级联前自动保存点' });
+      if (!sr || !sr.ok) toast('自动保存点没留成：' + ((sr && sr.msg) || ''), false);
+    }
+    // 顺序不能反：先用人物/物品级联（要用删除前的 derived 现值），最后才删势力行与清映射
+    let peopleWork = castPeople, edgesWork = castEdges, itemsWork = castItems;
+    const cc = { people: 0, edges: 0, affilEv: 0, items: 0 };
+    const gonePeople = new Set();
+    if (cascadeOn) {
+      for (const row of selF) {
+        const std = (row.name || '').trim();
+        if (!std) continue;
+        const cr = cascadeFacDelete(peopleWork, castFacDerived, edgesWork, itemsWork,
+          { std, names: [std, ...splitList(row.aliases)] },
+          { delPeople: !!fmt.del_people, delItems: !!fmt.del_items }, canon);
+        peopleWork = cr.people; edgesWork = cr.edges; itemsWork = cr.items;
+        cc.people += cr.counts.people; cc.edges += cr.counts.edges; cc.affilEv += cr.counts.affilEv; cc.items += cr.counts.items;
+        for (const n of cr.removedPeople) gonePeople.add(n);
+      }
+    }
+    if (cc.people || cc.affilEv) {
+      castPeople = peopleWork;
+      for (const n of gonePeople) { delete castFacDerived[n]; delete castFacEvents[n]; }
+      for (const pp of castPeople) { const pn = (pp.name || '').trim(); if (pn && Object.prototype.hasOwnProperty.call(castFacEvents, pn)) castFacEvents[pn] = (pp.affil || []).slice(); }
+      if (gonePeople.has((castRelPerson || '').trim())) castRelPerson = (castPeople[0] && (castPeople[0].name || '').trim()) || '';
+      castSelP = new Set();
+      setPeopleDirty();
+    }
+    if (cc.edges) { castEdges = edgesWork; castSelE = new Set(); setEdgesDirty(); }
+    if (cc.items) { castItems = itemsWork; castSelI = new Set(); setItemsDirty(); }
     castFactions = castFactions.filter((_, i) => !castSelF.has(i));
     for (const nm of Object.keys(castFacDerived)) castFacDerived[nm] = (castFacDerived[nm] || []).filter((x) => !removed.has(x));
     castSelF = new Set();
     setFacDirty();
     renderCastEditors();
-    toast(`已删 ${gone.length} 个势力（连带预告：归属 ${evN} / 关系 ${feN} / 上级 ${parN}），点「保存」落盘生效`, true);
+    const fb = [`删 ${gone.length} 个势力`];
+    if (cc.people) fb.push(`${cc.people} 人物行`);
+    if (cc.edges) fb.push(`${cc.edges} 关系行`);
+    if (cc.affilEv) fb.push(`${cc.affilEv} 条归属事件`);
+    if (cc.items) fb.push(`${cc.items} 物品行`);
+    if (!cascadeOn) fb.push(`另有引用待保存时清理（归属 ${evN} / 势力关系 ${feN} / 上级 ${parN}）`);
+    toast(`已${fb.join('＋')}，已自动留底`, true);
   } else if (act === 'feadd') {
     castFedges.push({ orig: {}, a: '', b: '', rel: '', cues: '' });
     setFacDirty();
