@@ -1,0 +1,31 @@
+# QCK-305 验证日志 2026-12-26T02:47:08+08:00
+## node --check app.js
+OK（exit 0）
+## node --test tests/*.test.mjs（node v24.22.1）
+✔ 兜底文案四条与 core import_gate_label 逐字一致 (0.681893ms)
+✔ 闸名映射：四 stage→人物闸/势力闸/物品闸，旧名与未知→记忆闸 (0.113709ms)
+✔ checkImportGate 消费点已走纯函数（无残留硬编码三元） (0.314336ms)
+✔ index.html nv-resume 提示覆盖四闸 (0.283157ms)
+ℹ tests 30
+ℹ pass 30
+ℹ fail 0
+## cargo test --offline --workspace（全量 /tmp/qck305-test.log）
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.35s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 553 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.52s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0 全绿（saobing-app lib 12 passed 含 novel_ui::src_guard_tests::分段导入暂停态界面字段回归 已同步 gateNameLabel 断言；saobing-core 553 passed）
+## 改动摘要
+ crates/saobing-app/app/app.js      | 24 +++++++++++++++++++-----
+ crates/saobing-app/app/index.html  |  2 +-
+ crates/saobing-app/src/novel_ui.rs |  4 ++--
+ 3 files changed, 22 insertions(+), 8 deletions(-)
+ M crates/saobing-app/app/app.js
+ M crates/saobing-app/app/index.html
+ M crates/saobing-app/src/novel_ui.rs
+## 残留清查
+见 /tmp/qck305-guard.txt：app.js 旧两分支三元零残留；index.html data-tip 四闸；gates 复选框说明对齐三段链；dialog.js/editor.js/dialog.html 零命中
+## 人工核验点
+进书 toast 对新闸显示势力闸/物品闸（需重启窗口人工验）

@@ -1,0 +1,35 @@
+{
+  "baseline": {
+    "change": "QCK-305",
+    "version": "v0.1",
+    "spec_hash": "26982f5fe3a9b673b470a20b8cb3c876147b3a5c64631d4e57d24eada236b089"
+  },
+  "design": [
+    {
+      "requirement": "REQ-001",
+      "section": "## REQ-001 实现与验证"
+    },
+    {
+      "requirement": "REQ-002",
+      "section": "## REQ-002 实现与验证"
+    },
+    {
+      "requirement": "REQ-003",
+      "section": "## REQ-003 实现与验证"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "required": true
+    }
+  ]
+}

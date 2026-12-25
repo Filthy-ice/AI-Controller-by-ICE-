@@ -1597,8 +1597,8 @@ mod src_guard_tests {
             "暂停态必须原位显示播放键"
         );
         assert!(
-            js.contains("g.stage === 'gate_cast' ? '人物闸' : '记忆闸'"),
-            "闸名文案按 QCK-295 新闸位（gate_cast/gate_memory）"
+            js.contains("const gate = gateNameLabel(g.stage);"),
+            "闸名文案按 QCK-305 四闸映射（gate_cast/gate_faction/gate_items→其余记忆闸）"
         );
         // QCK-297 缺陷A：跑动期必须清 last 行；import_paused 落定不再重复写 last 行（文案在 stage 行）。
         assert!(

@@ -2945,17 +2945,31 @@ function jobKindOf(js) {
 }
 
 // QCK-293/295 查这本书有没有停在闸上的分段导入断点（.导入进度.json）；announce＝进书时主动 toast 提示。
-// QCK-295 闸位：gate_cast＝人物表已扫建并补称呼（改表闸）；gate_memory＝记忆卡已完成（核对闸）；
-// gate_relations 是旧版断点名，续跑按记忆闸接续。
+// QCK-295/CHG-017 闸位：gate_cast＝人物表已扫建并补称呼（改表闸）；gate_faction＝势力表已提取（核对闸）；
+// gate_items＝物品账已提取（核对闸）；gate_memory＝记忆卡已完成（核对闸）；
+// gate_relations 是旧版断点名，续跑按记忆闸接续。文案单源＝core import_gate_label，见下方 QCK305 标记块。
+// BEGIN-QCK305-LOGIC —— QCK-305 闸名/兜底文案映射（纯逻辑，不碰 DOM），供 tests/qck305-labels.test.mjs 提取脱敏单测。
+// 措辞与 crates/saobing-core/src/novel/n08/with_cast_in_import.rs import_gate_label 逐字一致（单源）。
+const QCK305_GATE_FALLBACK_MSGS = {
+  gate_cast: '已暂停：人物表已提取并补称呼，暂停等你修改，改完点 ▶ 继续',
+  gate_faction: '已暂停：势力表已提取，暂停等你核对，改完点 ▶ 继续',
+  gate_items: '已暂停：物品账已提取，暂停等你核对，改完点 ▶ 继续',
+};
+const QCK305_GATE_MEMORY_MSG = '已暂停：记忆卡已完成，暂停等你核对，改完点 ▶ 继续'; // gate_memory 与旧版 gate_relations 兜底
+const QCK305_GATE_NAMES = { gate_cast: '人物闸', gate_faction: '势力闸', gate_items: '物品闸' };
+const QCK305_GATE_NAME_MEMORY = '记忆闸';
+function gateFallbackMsg(stage) { return QCK305_GATE_FALLBACK_MSGS[stage] || QCK305_GATE_MEMORY_MSG; }
+function gateNameLabel(stage) { return QCK305_GATE_NAMES[stage] || QCK305_GATE_NAME_MEMORY; }
+// END-QCK305-LOGIC
 async function checkImportGate(nm, announce) {
   if (!nm) return;
   const g = await call('novel_import_gate', { name: nm }).catch(() => null);
   if (nm !== curBook) return;
   if (g && g.ok && g.paused) {
     nvGateBook = nm;
-    nvGateMsg = g.msg || (g.stage === 'gate_cast' ? '已暂停：人物表已提取并补称呼，暂停等你修改，改完点 ▶ 继续' : '已暂停：记忆卡已完成，暂停等你核对，改完点 ▶ 继续');
+    nvGateMsg = g.msg || gateFallbackMsg(g.stage);
     if (announce) {
-      const gate = g.stage === 'gate_cast' ? '人物闸' : '记忆闸';
+      const gate = gateNameLabel(g.stage);
       toast(`《${nm}》有暂停中的导入（停在${gate}），人工改完点 ▶ 继续`, true);
     }
   } else if (nvGateBook === nm) {
@@ -3285,7 +3299,7 @@ async function onNvNewImport(act) {
       { key: 'memory', label: '导入时逐章重读（推荐）', type: 'check', value: true, dep: 'cont', tip: '导入时让模型逐章读一遍，用于逐章提料与记忆重建；关掉上面的续写开关时这趟只整理已有章节，不生成蓝图与计划' },
       { key: 'allow_same_day', label: '首章计划允许同一天', type: 'check', value: false, dep: 'cont', tip: '不勾＝衔接已写内容的第一个计划章节必须从次日或更晚开始；勾选＝由模型按剧情决定，可同一天也可更晚' },
       { key: 'styleprofile', label: '提取文笔文风（推荐）', type: 'check', value: true, dep: 'cont', tip: '导入时先提取原文笔和原作者文风并生成优化版，弹窗对照编辑后选用（之后排大纲/写章都按它）' },
-      { key: 'gates', label: '分段导入（人物、关系提取后各暂停一次，人工修改完点 ▶ 继续）', type: 'check', value: true, tip: '导入拆三段：段1 切章/记忆卡/蓝图等重活跑完停人物闸，可改人物表/人物状态卡；段2 关系表扫描＋机械清洗完停关系闸，可改关系表；点进度条旁的 ▶ 续下一段。断点写在书目录，重启不丢；不勾＝照旧一口气跑完' },
+      { key: 'gates', label: '分段导入（人物、势力、物品提取后各暂停一次，人工修改完点 ▶ 继续）', type: 'check', value: true, tip: '分段暂停：段1 切章等重活跑完停人物闸，可改人物表/人物状态卡；势力表提取完停势力闸，可核对势力表；物品账提取完停物品闸，可核对物品账；勾了导入逐章重读时记忆卡完成后再停记忆闸核对。点进度条旁的 ▶ 续下一段。断点写在书目录，重启不丢；不勾＝照旧一口气跑完' },
       { key: 'nocache', label: '忽略缓存，重新提取', type: 'check', value: false, dep: 'cont', tip: '本次导入不读任何已有缓存：切章/提料/文笔文风全部重新跑，并清掉归属这本书的旧缓存；勾上会把这本书现有人物表挪进历史（可还原），重扫完成前人物表页显示无表' },
     ], { script: 'mf_deps' });
     if (!f || !f.path) return;

@@ -1,0 +1,73 @@
+{
+  "baseline": {
+    "change": "QCK-305",
+    "version": "v0.1",
+    "spec_hash": "26982f5fe3a9b673b470a20b8cb3c876147b3a5c64631d4e57d24eada236b089"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "app.js 闸名映射抽纯函数常量表（BEGIN-QCK305-LOGIC）＋checkImportGate 兜底 msg/announce 闸名改四闸",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "index.html nv-resume data-tip 覆盖四闸",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "前端其余闸名硬编码清查对齐（:3288 gates 说明＋注释），清单落 /tmp/qck305-guard.txt",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "新增 tests/qck305-labels.test.mjs（四 stage 闸名＋兜底文案与 core 逐字比对）＋node --check/node --test/cargo --offline 回归，登记 V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/tests/qck305-labels.test.mjs"
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "提交并推送（trailer：CHANGE-ID QCK-305@v0.1＋Spec-SHA256）",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

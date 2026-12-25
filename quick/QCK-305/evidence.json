@@ -1,0 +1,36 @@
+{
+  "events": [
+    {
+      "at": "2026-12-25T18:47:08+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "89f887576ec80c83c1cefcb8ebc68458a68f1d74",
+        "tree_hash": "f3787a2cae49454f207a09e087da3d108d3b13d9e1bd618daf98ca44508908b9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "eb3e505165b980127b9df317d2f8f4eaf3f758a832d36cb5bad32014e678fd11",
+          "crates/saobing-app/app/index.html": "2d88751d636bf53549d7785be26956d75c0bc491ae8722f9011c73d787bc1413",
+          "crates/saobing-app/app/tests/qck305-labels.test.mjs": "a2e939317b06c7de349a4fd6e402c9972675a010b0bdabc6f8c6e0f5fda096b1"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "QCK-305",
+        "version": "v0.1",
+        "spec_hash": "26982f5fe3a9b673b470a20b8cb3c876147b3a5c64631d4e57d24eada236b089"
+      },
+      "plan_hash": "9887c7e87241d30dbc36996194e9cc7523215583ced65fa1842ef3e4996a6a8f",
+      "result": "passed",
+      "summary": "node --check app.js 通过；node --test tests/*.test.mjs 30/30（新 qck305-labels 5 支：四 stage 兜底文案与 core import_gate_label 逐字比对、闸名四映射＋旧名/未知兜底、消费点无残留三元、index.html data-tip 四闸）；cargo test --offline --workspace 全绿（553＋12 passed 0 failed 1 ignored）；改动 app.js（QCK305 标记块＋checkImportGate＋:3288 gates 说明＋注释）/index.html（nv-resume data-tip）/novel_ui.rs src_guard 断言串同步（本票发现旧守卫锁死两分支三元，同步为 gateNameLabel 调用，属单测护栏非 core）；清单落 /tmp/qck305-guard.txt 零残留；人工核验点：进书 toast 势力闸/物品闸文案待重启窗口",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "ac97b23a54522bcee0cdf7a97cbe452e100e2c03a216dbef56d4ea999bd6f0ff"
+    }
+  ]
+}
