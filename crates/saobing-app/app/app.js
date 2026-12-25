@@ -545,6 +545,14 @@ let benchTimer = null;
 
 // ---------- 人物表编辑状态 ----------
 let castFile = '';
+let castBook = ''; // QCK-302：当前内存人物表属于哪本书（''=无）；跨书入口必须重载
+
+// BEGIN-QCK302-LOGIC —— 纯逻辑（不碰 DOM），供 app/tests/qck302-logic.test.mjs 提取脱敏单测
+// 串书守卫：fac/items 等入口能否直接用内存渲染；无表或内存归属≠当前书都必须重载。
+function needCastReload(castFile, castBook, curBook) {
+  return !castFile || castBook !== curBook;
+}
+// END-QCK302-LOGIC
 let castObj = null;
 let castPeople = []; // [{orig, name, age, kinds, aliases, generic}]
 let castEdges = [];
@@ -885,8 +893,9 @@ function applySub(key, val) {
   const ca = document.getElementById('nv-sub-actions');
   if (ca) ca.classList.toggle('hidden', !(key === 'nv' && val === 'cast'));
   if (key === 'nv' && val === 'cast') loadNovelCastTab();
-  if (key === 'nv' && val === 'fac') { if (castFile) renderFactionEditors(); else loadNovelCastTab(); }
-  if (key === 'nv' && val === 'items') { if (castFile) renderItemsEditors(); else loadNovelCastTab(); }
+  // QCK-302：切 fac/items 前核对内存归属（castBook===当前书）才可直用内存，否则重载防串书
+  if (key === 'nv' && val === 'fac') { if (castFile && !needCastReload(castFile, castBook, activeBook())) renderFactionEditors(); else loadNovelCastTab(); }
+  if (key === 'nv' && val === 'items') { if (castFile && !needCastReload(castFile, castBook, activeBook())) renderItemsEditors(); else loadNovelCastTab(); }
   if (key === 'nv' && val === 'timeline') { if (!nvTimeline) loadNovelDetail(); else renderTimelineTab(); }
   if (key === 'st' && val === 'tech') loadTechCards();
   setTimeout(ensureTableResize, 30);
@@ -2476,8 +2485,12 @@ function openBookDetail(name) {
   loadNovelDetail()
     .then(() => {
       checkImportGate(name, true); // QCK-293：进书即查暂停断点，有则亮 ▶ 并提示
-      const pane = document.querySelector('[data-pane="nv"][data-val="cast"]');
-      if (pane && !pane.classList.contains('hidden')) {
+      // QCK-302：cast/fac/items 任一子页可见都要重载，防止切书后势力/物品页拿旧书内存
+      const castVisible = ['cast', 'fac', 'items'].some((v) => {
+        const pane = document.querySelector(`[data-pane="nv"][data-val="${v}"]`);
+        return pane && !pane.classList.contains('hidden');
+      });
+      if (castVisible) {
         pendingCastBook = name;
         loadNovelCastTab();
       }
@@ -3508,11 +3521,14 @@ async function loadNovelCastTab() {
   if (cf) {
     if (castFile === cf && castObj && castDirty) {
       // 同一本书且未保存编辑：保留内存里的改动
+      castBook = bk; // QCK-302：同书保留分支同样标记归属
     } else {
       if (castDirty && castFile) await saveCast();
       await loadCastFile(cf);
+      castBook = bk; // QCK-302：装载成功，内存归属该书
     }
   } else {
+    castBook = ''; // QCK-302：无表即清空归属
     castFile = '';
     castObj = null;
     castDirty = false;
@@ -5488,6 +5504,7 @@ async function onCastAct(act) {
     if (!dct) return;
     const r = await call('cast_delete', { file: castFile, hard: dct.hard });
     toast(r.msg, r.ok);
+    castBook = ''; // QCK-302：表已删，内存归属清空
     castFile = '';
     castObj = null;
     castDirty = false;

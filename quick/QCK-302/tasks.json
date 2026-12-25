@@ -1,0 +1,67 @@
+{
+  "baseline": {
+    "change": "QCK-302",
+    "version": "v0.1",
+    "spec_hash": "bddf216262abae309a7487d6bad6561398a42660b08d646b6ac95829802d71cb"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "castBook 归属标记＋子标签守卫＋开书重载守卫（app.js）",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "needCastReload 纯逻辑标记块＋脱敏单测（app.js/tests）",
+      "requirements": [
+        "REQ-002",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/tests/qck302-logic.test.mjs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "回归验证：node --check＋node --test＋cargo test --offline，登记 V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "quick/QCK-302/evidence/0001-V-001.txt"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "提交并推送（trailer：CHANGE-ID QCK-302@v0.1＋Spec-SHA256）",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "quick/QCK-302/evidence/0001-V-001.txt"
+      ]
+    }
+  ]
+}

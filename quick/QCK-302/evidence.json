@@ -1,0 +1,33 @@
+{
+  "events": [
+    {
+      "at": "2026-12-25T18:01:08+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "8a2f772895a385c1fbc3dac79e08de0b7dd7529a",
+        "tree_hash": "3a66f244d799df96280ada4bc796400ba78b999ad7d32566ad85da5f9a8ad8fe",
+        "dirty": true,
+        "files": {}
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "QCK-302",
+        "version": "v0.1",
+        "spec_hash": "bddf216262abae309a7487d6bad6561398a42660b08d646b6ac95829802d71cb"
+      },
+      "plan_hash": "611709f14b28dfe7cf05543e679b19bf836c04fd85ec5771dac12f90d3bbda1c",
+      "result": "passed",
+      "summary": "node --check app.js/dialog.js 通过；node --test 8 passed 0 failed（含 qck302-logic.test.mjs 三断言：同书有表→false、异书→true、无表→true）；cargo test --offline --workspace 549 passed 0 failed 1 ignored；守卫挂全三入口（实测现树行号）：castBook 声明 :548、needCastReload 标记块 :550-555、fac/items 子标签守卫 :897-898、openBookDetail 三面板重载 :2489-2496、loadNovelCastTab 有表/清空分支 castBook 同步 :3524/:3528/:3531、kill 删表清空 :5507；人工核验点：装载后 A→B→A 切 fac/items 不再串书（等重启窗口）",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "777b35c8b3ffe98475d5ddbcd05edd54eff74c4cdb908387eb4cbbffe7fef966"
+    }
+  ]
+}
