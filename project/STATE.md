@@ -9,6 +9,16 @@
 | [CHG-005](../features/CHG-005/spec.md) | v0.1 | ACCEPTED | 大纲与章节计划分文件存储（新建与导入都分开） |
 | [CHG-006](../features/CHG-006/spec.md) | v0.1 | ACCEPTED | 导入可选是否续写 + 后期手动补大纲/章节计划 |
 | [CHG-007](../features/CHG-007/spec.md) | v0.1 | ACCEPTED | 人物表增量更新：受控改字段、关系去重、别称归人、加性别 |
+| [CHG-008](../features/CHG-008/spec.md) | v0.2 | VERIFIED | 人物势力归属与势力关系：独立势力表＋时变归属事件＋关系建模 |
+| [CHG-009](../features/CHG-009/spec.md) | v0.1 | IMPLEMENTING | 文笔库两标签页与全书文笔技法卡自动提取 |
+| [CHG-010](../features/CHG-010/spec.md) | v0.1 | IMPLEMENTING | 写作查询单轮增强：模型选类目＋相关度检索＋手法标签联查 |
+| [CHG-011](../features/CHG-011/spec.md) | v0.1 | IMPLEMENTING | 写中补查环：分场边界按模型意图补查文笔卡 |
+| [CHG-012](../features/CHG-012/spec.md) | v0.1 | IMPLEMENTING | 实体账（物品/装备/名册/身体部位） |
+| [CHG-013](../features/CHG-013/spec.md) | v0.1 | IMPLEMENTING | 势力后续：关系图＋双击钻取＋身份排序主角前置 |
+| [CHG-014](../features/CHG-014/spec.md) | v0.1 | INTAKE | 人物四表改自动保存＋保存点手动 |
+| [CHG-015](../features/CHG-015/spec.md) | v0.1 | INTAKE | 势力与物品面板拆分重排＋按钮全图标化＋明按钮改造 |
+| [CHG-016](../features/CHG-016/spec.md) | v0.1 | INTAKE | 删除主体级联勾选（势力/人物） |
+| [CHG-017](../features/CHG-017/spec.md) | v0.1 | INTAKE | 导入提取三段核对闸（人物→势力→物品）＋物品初始入册事件 |
 | [QCK-001](../quick/QCK-001/spec.md) | v0.1 | ACCEPTED | 模型服务状态显示空闲/繁忙 |
 | [QCK-002](../quick/QCK-002/spec.md) | v0.1 | ACCEPTED | 导入小说人物状态卡改用新版一人一块格式 |
 | [QCK-003](../quick/QCK-003/spec.md) | v0.1 | ACCEPTED | 整理状态卡生命周期判定提示词改二选一措辞 |
@@ -292,3 +302,9 @@
 | [QCK-296](../quick/QCK-296/spec.md) | v0.1 | VERIFIED | 关系表称呼栏叙述身份词守卫挂满写盘入口＋存量脏值合并自清 |
 | [QCK-297](../quick/QCK-297/spec.md) | v0.1 | VERIFIED | 分段导入暂停文案残留＋记忆闸提前到记忆卡落盘即停 |
 | [QCK-298](../quick/QCK-298/spec.md) | v0.1 | VERIFIED | 导入过程分镜补漏不重拆已拆章 |
+| [QCK-299](../quick/QCK-299/spec.md) | v0.1 | VERIFIED | 势力面板升级为顶栏独立标签页（与人物表同级） |
+| [QCK-300](../quick/QCK-300/spec.md) | v0.1 | IMPLEMENTING | 保存按钮移至对应表名后并按脏亮灭 |
+| [QCK-301](../quick/QCK-301/spec.md) | v0.1 | IMPLEMENTING | 归属列空态：无值藏明按钮＋列宽下限160 |
+| [QCK-302](../quick/QCK-302/spec.md) | v0.1 | VERIFIED | 换书后势力/物品表串书守卫 |
+| [QCK-303](../quick/QCK-303/spec.md) | v0.1 | VERIFIED | 关系图切第二关系层视角恢复 |
+| [QCK-304](../quick/QCK-304/spec.md) | v0.1 | VERIFIED | 人物五表输入格尾随空格trim防置脏 |

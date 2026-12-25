@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "id": "CHG-014",
+  "title": "人物四表改自动保存＋保存点手动",
+  "version": "v0.1",
+  "status": "INTAKE",
+  "kind": "feature",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-25T17:56:04+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    }
+  ],
+  "approval": null,
+  "plan_hash": null
+}

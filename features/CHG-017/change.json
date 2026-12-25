@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "id": "CHG-017",
+  "title": "导入提取三段核对闸（人物→势力→物品）＋物品初始入册事件",
+  "version": "v0.1",
+  "status": "INTAKE",
+  "kind": "feature",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-25T17:56:04+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    }
+  ],
+  "approval": null,
+  "plan_hash": null
+}

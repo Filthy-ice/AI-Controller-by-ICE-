@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "id": "CHG-015",
+  "title": "势力与物品面板拆分重排＋按钮全图标化＋明按钮改造",
+  "version": "v0.1",
+  "status": "INTAKE",
+  "kind": "feature",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-25T17:56:04+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    }
+  ],
+  "approval": null,
+  "plan_hash": null
+}
