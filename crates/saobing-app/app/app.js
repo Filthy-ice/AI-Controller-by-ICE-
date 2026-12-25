@@ -138,6 +138,8 @@ const ICONS = {
   sessions_clear: '<svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h8M4 18h7"/><path d="M16 14l5 5M21 14l-5 5"/></svg>',
   log_clear: '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v9H6z"/><path d="M15 3v4h4M9 12h5"/><path d="M16 16l4 4M20 16l-4 4"/></svg>',
   reextract: '<svg viewBox="0 0 24 24"><circle cx="8.5" cy="7.5" r="2.8"/><path d="M3 18.5c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5"/><path d="M22 13a4.8 4.8 0 1 1-1.6-3.6"/><path d="M22.5 6.5V10H19"/></svg>',
+  ledger: '<svg viewBox="0 0 24 24"><path d="M6 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M4 7h2M4 11h2M4 15h2M9 8h8M9 12h6"/></svg>',
+  bag: '<svg viewBox="0 0 24 24"><path d="M7 9a5 5 0 0 1 10 0v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M9 9V6a3 3 0 0 1 6 0v3M7 13h10M10 16h4"/></svg>',
 };
 const BTN_META = {
   'nv:new': ['new', '新建作品', '新建一本书：填类型和点子，模型搭设定卡和大纲'],
@@ -564,6 +566,7 @@ let castSelE = new Set();
 let castRelPerson = ''; // 关系表当前筛选人物
 let castRelRole = 'a'; // 当前人物固定为甲(a)还是乙(b)
 let castExpandedPairs = new Set(); // 关系表已展开的多层关系对（键＝无序对字符串）
+let castFedgeExpanded = new Set(); // CHG-015 T-002：势力关系表已展开依据的行号（键＝行下标）
 // CHG-008 T-005：势力面板状态（cast_view 势力扩展块镜像 + 编辑态）
 let castFactions = []; // [{orig, name, aliases, type, parent, desc, cues}]（cues 用｜隔开的编辑串）
 let castFedges = []; // [{orig, a, b, rel, cues}]
@@ -4362,6 +4365,7 @@ async function loadCastFile(f) {
   // CHG-012 T-004：cast_view 物品扩展块入内存
   applyItemsBlock(r, true);
   castExpandedPairs = new Set();
+  castFedgeExpanded = new Set();
   castRelPerson = (castPeople[0] && (castPeople[0].name || '').trim()) || '';
   castRelRole = 'a';
   renderCastEditors();
@@ -4442,6 +4446,26 @@ function facGraphMermaid(factions, fedges) {
 }
 // END-CHG013-LOGIC
 
+// BEGIN-CHG015-LOGIC —— 纯逻辑（不碰 DOM），供 app/tests/chg015-logic.test.mjs 提取脱敏单测
+// CHG-015 T-003：归属格「明细」按钮出现条件收紧——有归属文字或有归属事件才显示（facExist 不再单独触发）
+function affilBtnShown(affilTxt, hasEv, facExist) { // eslint-disable-line no-unused-vars
+  return !!((typeof affilTxt === 'string' ? affilTxt.trim() : affilTxt) || hasEv);
+}
+// CHG-015 T-002：势力关系行展开态切换（不可变，返回新 Set）
+function fedgeToggleExpanded(set, i) {
+  const n = new Set(set);
+  if (n.has(i)) n.delete(i);
+  else n.add(i);
+  return n;
+}
+// CHG-015 T-002：删除第 i 行势力关系，选中集/展开集同步：剔除该行、下标 >i 者前移
+function fedgeRemoveRow(fedges, selFE, expanded, i) {
+  const next = fedges.filter((_, j) => j !== i);
+  const remap = (st) => new Set([...st].filter((j) => j !== i).map((j) => (j > i ? j - 1 : j)));
+  return { fedges: next, selFE: remap(selFE), expanded: remap(expanded) };
+}
+// END-CHG015-LOGIC
+
 // CHG-013 T-002：钻取——设归属过滤并跳人物子标签（cast↔fac 互切走既有不提示口径）
 function drillToFactionMembers(name) {
   const t = String(name || '').trim();
@@ -4511,10 +4535,10 @@ function renderCastEditors() {
         const hasEv = Array.isArray(p.affil) && p.affil.length > 0;
         const facExist = castFactions.length > 0;
         return `<tr data-pi="${i}" class="${castSelP.has(i) ? 'sel' : ''}">
-      <td><input data-pf="name" data-i="${i}" value="${esc(p.name)}"><button type="button" class="cast-rel-btn cast-itembag-btn" data-itembag="${i}" title="跳到「物品」页并按持有者＝${esc((p.name || '').trim() || 'TA')} 过滤">包</button></td>
+      <td><span class="name-cell"><input data-pf="name" data-i="${i}" value="${esc(p.name)}"><button type="button" class="ibtn ibtn-sm cast-itembag-btn" data-itembag="${i}" title="跳到「物品」页并按持有者＝${esc((p.name || '').trim() || 'TA')} 过滤" data-tip="背包过滤&#10;&#10;跳到「物品」页并按持有者＝${esc((p.name || '').trim() || 'TA')} 过滤">${ICONS.bag}</button></span></td>
       <td><input data-pf="sex" data-i="${i}" value="${esc(p.sex || '')}" placeholder="男/女"></td>
       <td><input data-pf="age" data-i="${i}" value="${esc(p.age)}" title="${esc(ageHint(p))}"></td>
-      <td class="cast-affil" data-affil-row="${i}" title="双击跳到「势力」页并定位归属；点「明」看归属事件明细；这一列由程序按当前故事日推导，不能直接改">${esc(affilTxt) || '<span class=\"muted\">—</span>'}${(affilTxt || hasEv || facExist) ? `<button type="button" class="cast-rel-btn cast-affil-btn" data-affil-btn="${i}" title="查看/补记归属事件">明</button>` : ''}</td>
+      <td class="cast-affil" data-affil-row="${i}" title="双击跳到「势力」页并定位归属；点明细图标看归属事件明细；这一列由程序按当前故事日推导，不能直接改"><span class="affil-cell">${affilBtnShown(affilTxt, hasEv, facExist) ? `<button type="button" class="ibtn ibtn-sm cast-affil-btn" data-affil-btn="${i}" title="查看/补记归属事件" data-tip="查看/补记归属事件&#10;&#10;列出该人物的归属事件明细，并可手动记一笔">${ICONS.list}</button>` : ''}${affilTxt ? `<span class="affil-txt">${esc(affilTxt)}</span>` : '<span class=\"muted\">—</span>'}</span></td>
       <td><input data-pf="kinds" data-i="${i}" value="${esc(p.kinds)}"></td>
       <td><input data-pf="aliases" data-i="${i}" value="${esc(p.aliases)}"></td>
       <td class="rel-pick"><div class="cast-rel-btns">
@@ -4875,6 +4899,86 @@ function jumpFactionTab(i) {
   if (row) row.scrollIntoView({ block: 'center' });
 }
 
+// CHG-015 T-002：势力关系表独立渲染——行首 ▶/▼ 展开依据（只读展开区）、行尾垃圾桶删本行；选中/双击钻取保留
+function renderFedgeTable() {
+  const etb = $('cast-fedges').querySelector('tbody');
+  if (!etb) return;
+  etb.innerHTML = castFedges.length
+    ? castFedges
+        .map((e, i) => {
+          const expanded = castFedgeExpanded.has(i);
+          const cues = String(e.cues || '').split('｜').map((x) => x.trim()).filter(Boolean);
+          const cueHtml = cues.length
+            ? cues.map((c) => `<div class="cast-fcue-item">${esc(c)}</div>`).join('')
+            : '<span class="muted">没有依据</span>';
+          return `<tr data-fei="${i}" class="${castSelFE.has(i) ? 'sel' : ''}">
+      <td class="cast-flead"><button type="button" class="cast-exp-btn" data-fexp="${i}" title="${expanded ? '收起依据' : '展开查看该行依据'}">${expanded ? '▼' : '▶'}</button></td>
+      <td><input data-fef="a" data-i="${i}" value="${esc(e.a)}" placeholder="势力甲"></td>
+      <td><input data-fef="b" data-i="${i}" value="${esc(e.b)}" placeholder="势力乙"></td>
+      <td><input data-fef="rel" data-i="${i}" value="${esc(e.rel)}" placeholder="关系词"></td>
+      <td><input data-fef="cues" data-i="${i}" value="${esc(e.cues || '')}" placeholder="依据原文（多条用｜隔开）"></td>
+      <td class="cast-fops"><button type="button" class="ibtn ibtn-sm ibtn-danger cast-fedel-btn" data-fedel="${i}" title="删除本行势力关系" data-tip="删除本行势力关系&#10;&#10;等价于选中该行再点表头「删选中势力关系」；改动自动落盘">${ICONS.del}</button></td></tr>` + (expanded ? `<tr class="cast-subrow"><td colspan="6" class="cast-fcue">${cueHtml}</td></tr>` : '');
+        })
+        .join('')
+    : '<tr><td colspan="6" class="empty">还没有势力关系；点「加一条势力关系」建第一行</td></tr>';
+  etb.querySelectorAll('input').forEach((inp) =>
+    inp.addEventListener('change', () => {
+      const row = castFedges[Number(inp.dataset.i)];
+      const f = inp.dataset.fef;
+      const t = inp.value.trim();
+      if (t !== inp.value) inp.value = t; // QCK-304：尾随空格回写输入框
+      if (t === (row[f] || '')) return; // 无实质改动不置脏
+      row[f] = t;
+      setFacDirty();
+    })
+  );
+  etb.querySelectorAll('tr[data-fei]').forEach((tr) =>
+    tr.addEventListener('click', (ev) => {
+      if (['INPUT', 'SELECT', 'BUTTON', 'OPTION'].includes(ev.target.tagName)) return;
+      const i = Number(tr.dataset.fei);
+      if (ev.ctrlKey || ev.metaKey) {
+        if (castSelFE.has(i)) castSelFE.delete(i);
+        else castSelFE.add(i);
+      } else castSelFE = new Set([i]);
+      renderCastEditors();
+    })
+  );
+  // CHG-013 T-002：双击势力关系行按甲方势力钻取成员（标准名归一口径同删势力预告）
+  etb.querySelectorAll('tr[data-fei]').forEach((tr) =>
+    tr.addEventListener('dblclick', (ev) => {
+      if (['INPUT', 'SELECT', 'BUTTON', 'OPTION'].includes(ev.target.tagName)) return;
+      const e = castFedges[Number(tr.dataset.fei)];
+      if (!e) return;
+      const canon = facCanonMap();
+      const t = String(e.a || '').trim();
+      drillToFactionMembers(canon[t] || t);
+    })
+  );
+  // CHG-015 T-002：行首展开箭头——只重渲 fedges 表
+  etb.querySelectorAll('button[data-fexp]').forEach((btn) =>
+    btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      castFedgeExpanded = fedgeToggleExpanded(castFedgeExpanded, Number(btn.dataset.fexp));
+      renderFedgeTable();
+    })
+  );
+  // CHG-015 T-002：行尾垃圾桶——删本行（无需先选中），选中/展开集同步前移
+  etb.querySelectorAll('button[data-fedel]').forEach((btn) =>
+    btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const i = Number(btn.dataset.fedel);
+      if (!castFedges[i]) return;
+      // 口径＝选中该行再点表头「删选中势力关系」（无二次确认，走置脏＋自动保存）
+      const r = fedgeRemoveRow(castFedges, castSelFE, castFedgeExpanded, i);
+      castFedges = r.fedges;
+      castSelFE = r.selFE;
+      castFedgeExpanded = r.expanded;
+      setFacDirty();
+      renderFactionEditors();
+    })
+  );
+}
+
 function renderFactionEditors() {
   const ftb = $('cast-factions').querySelector('tbody');
   ftb.innerHTML = castFactions.length
@@ -4921,51 +5025,7 @@ function renderFactionEditors() {
       drillToFactionMembers(castFactions[Number(tr.dataset.fi)] && castFactions[Number(tr.dataset.fi)].name);
     })
   );
-  const etb = $('cast-fedges').querySelector('tbody');
-  etb.innerHTML = castFedges.length
-    ? castFedges
-        .map(
-          (e, i) => `<tr data-fei="${i}" class="${castSelFE.has(i) ? 'sel' : ''}">
-      <td><input data-fef="a" data-i="${i}" value="${esc(e.a)}" placeholder="势力甲"></td>
-      <td><input data-fef="b" data-i="${i}" value="${esc(e.b)}" placeholder="势力乙"></td>
-      <td><input data-fef="rel" data-i="${i}" value="${esc(e.rel)}" placeholder="关系词"></td>
-      <td><input data-fef="cues" data-i="${i}" value="${esc(e.cues || '')}" placeholder="依据原文（多条用｜隔开）"></td></tr>`
-        )
-        .join('')
-    : '<tr><td colspan="4" class="empty">还没有势力关系；点「加一条势力关系」建第一行</td></tr>';
-  etb.querySelectorAll('input').forEach((inp) =>
-    inp.addEventListener('change', () => {
-      const row = castFedges[Number(inp.dataset.i)];
-      const f = inp.dataset.fef;
-      const t = inp.value.trim();
-      if (t !== inp.value) inp.value = t; // QCK-304：尾随空格回写输入框
-      if (t === (row[f] || '')) return; // 无实质改动不置脏
-      row[f] = t;
-      setFacDirty();
-    })
-  );
-  etb.querySelectorAll('tr[data-fei]').forEach((tr) =>
-    tr.addEventListener('click', (ev) => {
-      if (['INPUT', 'SELECT', 'BUTTON', 'OPTION'].includes(ev.target.tagName)) return;
-      const i = Number(tr.dataset.fei);
-      if (ev.ctrlKey || ev.metaKey) {
-        if (castSelFE.has(i)) castSelFE.delete(i);
-        else castSelFE.add(i);
-      } else castSelFE = new Set([i]);
-      renderCastEditors();
-    })
-  );
-  // CHG-013 T-002：双击势力关系行按甲方势力钻取成员（标准名归一口径同删势力预告）
-  etb.querySelectorAll('tr[data-fei]').forEach((tr) =>
-    tr.addEventListener('dblclick', (ev) => {
-      if (['INPUT', 'SELECT', 'BUTTON', 'OPTION'].includes(ev.target.tagName)) return;
-      const e = castFedges[Number(tr.dataset.fei)];
-      if (!e) return;
-      const canon = facCanonMap();
-      const t = String(e.a || '').trim();
-      drillToFactionMembers(canon[t] || t);
-    })
-  );
+  renderFedgeTable();
   const noteInp = $('cast-fac-desc');
   if (noteInp && document.activeElement !== noteInp) noteInp.value = castFacNote;
   if (noteInp && !noteInp.dataset.wired) {
@@ -5045,7 +5105,7 @@ function itemSel(field, i, val, list, hint) {
 function renderItemRow(it, i, withRank) {
   const sel = withRank ? `<td><input data-if="rank" data-i="${i}" type="number" min="1" value="${it.rank || ''}" title="贯穿器物排名（数字，重复由程序补序）"></td>` : '';
   return `<tr data-ii="${i}" class="${castSelI.has(i) ? 'sel' : ''}">
-      ${sel}<td><input data-if="name" data-i="${i}" value="${esc(it.name)}" placeholder="物品名"><button type="button" class="cast-rel-btn cast-item-modal-btn" data-itemmodal="${i}" title="查看事件明细／记一笔">明</button></td>
+      ${sel}<td><span class="name-cell"><button type="button" class="ibtn ibtn-sm cast-item-modal-btn" data-itemmodal="${i}" title="查看事件明细／记一笔" data-tip="查看事件明细／记一笔&#10;&#10;打开该物品的账本：事件流水与手动记一笔">${ICONS.ledger}</button><input data-if="name" data-i="${i}" value="${esc(it.name)}" placeholder="物品名"></span></td>
       <td>${itemSel('cat', i, it.cat, ITEM_CATS_UI, '类目（词表外的词保存时落回「其他」并记备注）')}</td>
       <td><input data-if="grade" data-i="${i}" value="${esc(it.grade || '')}" placeholder="品级（自由文本）"></td>
       <td><input data-if="qty" data-i="${i}" type="number" min="0" value="${it.qty}" title="数量基值；当前数量＝基值＋事件折叠（点「明」看）"></td>

@@ -1,0 +1,23 @@
+== CHG-015 V-003 归属/物品/背包按钮验证 2026-12-26T02:22:23+08:00 ==
+
+-- affilBtnShown 收紧点（facExist 不再单独触发）＋调用处 --
+grep: app.js: 没有那个文件或目录
+
+-- 归属格 affil-cell 图标在前文字在后 / 物品账本图标前置 / 背包 ibtn --
+grep: app.js: 没有那个文件或目录
+
+-- style.css 对应规则 --
+grep: style.css: 没有那个文件或目录
+
+-- 弹框行为零改动：openAffilModal/openItemModal 绑定与内容未动 --
+grep: app.js: 没有那个文件或目录
+
+-- node --test 全量结果 --
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40.672515

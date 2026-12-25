@@ -1,0 +1,20 @@
+== CHG-015 V-002 fedges 行结构验证 2026-12-26T02:22:23+08:00 ==
+
+-- app.js renderFedgeTable 关键行 --
+grep: app.js: 没有那个文件或目录
+
+-- index.html fedges thead 首尾新增格 --
+grep: index.html: 没有那个文件或目录
+
+-- 空态 colspan 4→6 --
+grep: app.js: 没有那个文件或目录
+
+-- 选中/双击钻取保留（tr[data-fei] click/dblclick） --
+grep: app.js: 没有那个文件或目录
+
+-- node --test（chg015 相关） --
+✔ 归属格按钮条件真值表：只有 facExist 为真时不显示（八组合） (0.634614ms)
+✔ 归属格按钮条件：空白归属文字按假值处理 (0.110459ms)
+✔ fedge 展开切换：加入→再点收起，不可变（原集合不动） (0.473656ms)
+✔ fedge 行删除：剔除该行、下标前移，选中/展开集同步 (0.194298ms)
+✔ fedge 行删除：删末行不牵动前部下标 (0.097489ms)

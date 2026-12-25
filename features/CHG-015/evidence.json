@@ -1,3 +1,97 @@
 {
-  "events": []
+  "events": [
+    {
+      "at": "2026-12-25T18:22:29+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "5fe4725917c5ad518992a94939ab7a87bb8332bc",
+        "tree_hash": "6ee42728c730fad91e8edbe8b1a486a853808897256ca70fd24f86c210eab5f0",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/index.html": "3380b415f2c5faa1c946e4d4f296cc08c5f8f0e7f4f98f864029fe079108952f",
+          "crates/saobing-app/app/app.js": "e7a586ca6a4300e519c98597bc16a8a08a5271e090ddb6a209c8f6145d3164ad",
+          "crates/saobing-app/app/style.css": "f28fe83817710dfa5c165af2dd28e60682c606708ce5524a256733e2b61e8a66",
+          "crates/saobing-app/app/tests/chg015-logic.test.mjs": "bec133d31c3a69f6785b1bdc96f5b1f9a1abe252385dc7c66a620410f6f33cbb"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-015",
+        "version": "v0.1",
+        "spec_hash": "e13c9b3995c957486d65384e2e2606730879b693507e71a743d86afd07349244"
+      },
+      "plan_hash": "580d32bafeeb410043e5cf4bce0930219a0bd4e0661cf8965ac73be7bf2e7f48",
+      "result": "passed",
+      "summary": "五面板头（人/关系/势力表/势力关系/重点器物）btn-ghost small 文字按钮残留 0；势力 pane 拆两区块各带头、物品 pane 单头双表各带 h3 小标题；全部 ibtn ibtn-sm＋24×24 stroke SVG＋title/data-tip＋data-iconized 防覆写；暗态/禁用逻辑（fgraph disabled、过滤禁增删）沿用；node --check 通过、cargo 561 测试全绿",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "75ec162e71a376a7a0e60f453a05b87088ecf7f7c6c4b4af5671a83ab717a859"
+    },
+    {
+      "at": "2026-12-25T18:22:29+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "5fe4725917c5ad518992a94939ab7a87bb8332bc",
+        "tree_hash": "6ee42728c730fad91e8edbe8b1a486a853808897256ca70fd24f86c210eab5f0",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/index.html": "3380b415f2c5faa1c946e4d4f296cc08c5f8f0e7f4f98f864029fe079108952f",
+          "crates/saobing-app/app/app.js": "e7a586ca6a4300e519c98597bc16a8a08a5271e090ddb6a209c8f6145d3164ad",
+          "crates/saobing-app/app/style.css": "f28fe83817710dfa5c165af2dd28e60682c606708ce5524a256733e2b61e8a66",
+          "crates/saobing-app/app/tests/chg015-logic.test.mjs": "bec133d31c3a69f6785b1bdc96f5b1f9a1abe252385dc7c66a620410f6f33cbb"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-015",
+        "version": "v0.1",
+        "spec_hash": "e13c9b3995c957486d65384e2e2606730879b693507e71a743d86afd07349244"
+      },
+      "plan_hash": "580d32bafeeb410043e5cf4bce0930219a0bd4e0661cf8965ac73be7bf2e7f48",
+      "result": "passed",
+      "summary": "renderFedgeTable：行首 cast-exp-btn ▶/▼（castFedgeExpanded 新集合，换表/重载清空）、展开区 cast-subrow 逐条依据（空依据淡色「没有依据」）、行尾 ibtn 垃圾桶 data-fedel（fedgeRemoveRow 选中/展开集前移＋setFacDirty 走自动保存）；选中高亮与双击钻取绑定保留；空态 colspan=6；脱敏单测展开/删除 4 例全过",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "6e2753bacdabe34746e3407306a8b8c51157b3788eef98e48b085aea8d7f3373"
+    },
+    {
+      "at": "2026-12-25T18:22:29+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "5fe4725917c5ad518992a94939ab7a87bb8332bc",
+        "tree_hash": "6ee42728c730fad91e8edbe8b1a486a853808897256ca70fd24f86c210eab5f0",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/index.html": "3380b415f2c5faa1c946e4d4f296cc08c5f8f0e7f4f98f864029fe079108952f",
+          "crates/saobing-app/app/app.js": "e7a586ca6a4300e519c98597bc16a8a08a5271e090ddb6a209c8f6145d3164ad",
+          "crates/saobing-app/app/style.css": "f28fe83817710dfa5c165af2dd28e60682c606708ce5524a256733e2b61e8a66",
+          "crates/saobing-app/app/tests/chg015-logic.test.mjs": "bec133d31c3a69f6785b1bdc96f5b1f9a1abe252385dc7c66a620410f6f33cbb"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-015",
+        "version": "v0.1",
+        "spec_hash": "e13c9b3995c957486d65384e2e2606730879b693507e71a743d86afd07349244"
+      },
+      "plan_hash": "580d32bafeeb410043e5cf4bce0930219a0bd4e0661cf8965ac73be7bf2e7f48",
+      "result": "passed",
+      "summary": "归属格 affil-cell inline-flex 不换行、明细图标在前文字 ellipsis 在后、条件收紧 affilBtnShown=(affilTxt||hasEv)（八组合真值表单测过）；物品名字格账本图标前置常显、人物名字格「包」换背包 ibtn；openAffilModal/openItemModal 与跳转过滤零改动",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "4812515584b1d2e756cb5435b75f11f4fe20946bad008a54114b0a7ce27a2822"
+    }
+  ]
 }

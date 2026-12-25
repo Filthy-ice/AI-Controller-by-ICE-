@@ -1,9 +1,21 @@
 {
-  "baseline": null,
+  "baseline": {
+    "change": "CHG-015",
+    "version": "v0.1",
+    "spec_hash": "e13c9b3995c957486d65384e2e2606730879b693507e71a743d86afd07349244"
+  },
   "design": [
     {
       "requirement": "REQ-001",
-      "section": "## REQ-001 实现与验证"
+      "section": "## 面板拆分与头部按钮全图标化"
+    },
+    {
+      "requirement": "REQ-002",
+      "section": "## 势力关系行结构对齐"
+    },
+    {
+      "requirement": "REQ-003",
+      "section": "## 归属/物品/背包明细按钮改造"
     }
   ],
   "verifications": [
@@ -14,7 +26,27 @@
       ],
       "repo": "controller",
       "kind": "VERIFIED_CODE",
-      "environment": "static",
+      "environment": "local",
+      "required": true
+    },
+    {
+      "id": "V-002",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true
+    },
+    {
+      "id": "V-003",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
       "required": true
     }
   ]

@@ -1109,8 +1109,8 @@ html[data-theme="light"] #tl-graph { background: #f8fafc; }
 
 /* 关系表第一/第二关系：分组折叠展开按钮、子行浅色缩进、关系层下拉、展开区提示行 */
 #cast-edges td.cast-ea, #cast-edges td.cast-erel { white-space: nowrap; }
-#cast-edges .cast-exp-btn, #cast-edges .cast-submark { display: inline-block; width: 20px; height: 28px; margin-right: 3px; vertical-align: middle; text-align: center; font-size: 10px; line-height: 26px; border-radius: 6px; border: 1px solid var(--line); background: rgba(13,21,40,.68); color: var(--dim); cursor: pointer; padding: 0; }
-#cast-edges .cast-exp-btn:hover { color: var(--txt); border-color: rgba(34,211,238,.5); background: rgba(34,211,238,.1); }
+#cast-edges .cast-exp-btn, #cast-fedges .cast-exp-btn, #cast-edges .cast-submark { display: inline-block; width: 20px; height: 28px; margin-right: 3px; vertical-align: middle; text-align: center; font-size: 10px; line-height: 26px; border-radius: 6px; border: 1px solid var(--line); background: rgba(13,21,40,.68); color: var(--dim); cursor: pointer; padding: 0; }
+#cast-edges .cast-exp-btn:hover, #cast-fedges .cast-exp-btn:hover { color: var(--txt); border-color: rgba(34,211,238,.5); background: rgba(34,211,238,.1); }
 #cast-edges .cast-addlayer { font-size: 12px; }
 html[data-theme="light"] #cast-edges .cast-addlayer { background: #ffffff; border-color: rgba(14, 116, 144, 0.35); color: #0f4c5c; }
 #cast-edges .cast-submark { border: none; background: none; cursor: default; color: var(--dim); font-size: 12px; }
@@ -1120,11 +1120,11 @@ html[data-theme="light"] #cast-edges .cast-addlayer { background: #ffffff; borde
 #cast-edges td.cast-erel input { width: calc(100% - 49px); vertical-align: middle; }
 #cast-edges .layer-sel { width: 46px; height: 28px; margin-left: 3px; vertical-align: middle; padding: 0 2px; font-size: 11px; border-radius: 6px; border: 1px solid var(--line); background: rgba(13,21,40,.68); color: var(--dim); cursor: pointer; }
 #cast-edges .layer-sel:hover, #cast-edges .layer-sel:focus { color: var(--txt); border-color: rgba(34,211,238,.5); outline: none; }
-#cast-edges tr.cast-subrow { background: rgba(34,211,238,.05); }
-#cast-edges tr.cast-subrow td { border-top: 1px dashed rgba(34,211,238,.18); }
-html[data-theme="light"] #cast-edges .cast-exp-btn, html[data-theme="light"] #cast-edges .layer-sel { background: #ffffff; border-color: rgba(14, 116, 144, 0.35); color: #0f4c5c; }
-html[data-theme="light"] #cast-edges .cast-exp-btn:hover, html[data-theme="light"] #cast-edges .layer-sel:hover { background: rgba(8, 145, 178, 0.12); color: #082f49; }
-html[data-theme="light"] #cast-edges tr.cast-subrow { background: rgba(8, 145, 178, 0.06); }
+#cast-edges tr.cast-subrow, #cast-fedges tr.cast-subrow { background: rgba(34,211,238,.05); }
+#cast-edges tr.cast-subrow td, #cast-fedges tr.cast-subrow td { border-top: 1px dashed rgba(34,211,238,.18); }
+html[data-theme="light"] #cast-edges .cast-exp-btn, html[data-theme="light"] #cast-fedges .cast-exp-btn, html[data-theme="light"] #cast-edges .layer-sel { background: #ffffff; border-color: rgba(14, 116, 144, 0.35); color: #0f4c5c; }
+html[data-theme="light"] #cast-edges .cast-exp-btn:hover, html[data-theme="light"] #cast-fedges .cast-exp-btn:hover, html[data-theme="light"] #cast-edges .layer-sel:hover { background: rgba(8, 145, 178, 0.12); color: #082f49; }
+html[data-theme="light"] #cast-edges tr.cast-subrow, html[data-theme="light"] #cast-fedges tr.cast-subrow { background: rgba(8, 145, 178, 0.06); }
 
 /* 按钮拖动排序：只在同一栏内拖动，不改跨栏层级 */
 #nav .nav-btn[data-id], .subtabs > .subtab, .btn-row > button, .ph-actions > button,
@@ -1278,15 +1278,19 @@ html[data-theme="light"] .pi-vol-label { color: #0f172a; }
 
 /* CHG-008 T-005：势力面板＋归属列 */
 #nv-detail td.cast-affil { white-space: normal; word-break: break-all; vertical-align: top; }
-#nv-detail td.cast-affil .cast-affil-btn { margin-left: 4px; }
+/* CHG-015 T-003：归属格不换行 flex——明细图标在前、文字在后省略号 */
+#nv-detail td.cast-affil .affil-cell { display: inline-flex; align-items: center; gap: 4px; flex-wrap: nowrap; max-width: 100%; vertical-align: middle; }
+#nv-detail td.cast-affil .affil-cell .cast-affil-btn { flex: none; }
+#nv-detail td.cast-affil .affil-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #nv-detail .cast-fac-note-row { display: flex; align-items: center; gap: 8px; padding: 4px 8px 8px; }
 #nv-detail .cast-fac-note-row label { flex: 0 0 auto; white-space: nowrap; }
 #nv-detail .cast-fac-note-row input { flex: 1 1 auto; min-width: 0; }
 .affil-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin-top: 10px; }
 /* CHG-012 T-004：物品面板——名字格背包按钮、明按钮、归属人双控件、过滤条 */
-#cast-people td .cast-itembag-btn { margin-left: 4px; flex: none; }
-#cast-items-key td input[data-if="name"], #cast-items td input[data-if="name"] { width: calc(100% - 34px); }
-#cast-items-key td .cast-item-modal-btn, #cast-items td .cast-item-modal-btn { margin-left: 4px; }
+/* CHG-015 T-003：名字格统一 inline-flex 不换行；背包/账本图标按钮贴边 */
+#cast-people td .name-cell, #cast-items-key td .name-cell, #cast-items td .name-cell { display: inline-flex; align-items: center; gap: 4px; flex-wrap: nowrap; width: 100%; }
+#cast-people td .name-cell input, #cast-items-key td .name-cell input, #cast-items td .name-cell input { flex: 1 1 auto; min-width: 0; }
+#cast-people td .cast-itembag-btn, #cast-items-key td .cast-item-modal-btn, #cast-items td .cast-item-modal-btn { flex: none; }
 #cast-items-key td.cast-item-owner, #cast-items td.cast-item-owner { white-space: nowrap; }
 #cast-items-key td.cast-item-owner select, #cast-items td.cast-item-owner select { width: 62px; flex: none; }
 #cast-items-key td.cast-item-owner input, #cast-items td.cast-item-owner input { width: calc(100% - 70px); }
@@ -1297,3 +1301,13 @@ html[data-theme="light"] .pi-vol-label { color: #0f172a; }
 .cast-save-status { font-size: 11.5px; color: var(--faint); white-space: nowrap; flex: 0 0 auto; }
 .cast-save-status.pending { color: var(--warn); }
 .cast-save-status.fail { color: #f87171; }
+
+/* CHG-015 T-001/T-002：势力面板拆分＋fedges 行首尾操作列、物品双表小标题 */
+#cast-fedges td.cast-flead, #cast-fedges th.col-fexp { text-align: center; width: 34px; }
+#cast-fedges td.cast-fops, #cast-fedges th.col-fops { text-align: center; width: 36px; }
+#cast-fedges td.cast-fops .cast-fedel-btn { width: 22px; height: 22px; }
+#cast-fedges td.cast-fops .cast-fedel-btn svg { width: 13px; height: 13px; }
+#cast-fedges td.cast-fcue { white-space: normal; }
+.cast-fcue-item { padding: 1px 0; color: var(--dim); }
+.cast-tbl-sub { margin: 6px 8px 2px; font-size: 12.5px; font-weight: 600; color: var(--dim); display: flex; align-items: center; gap: 8px; }
+.cast-tbl-sub .hint { font-weight: 400; }

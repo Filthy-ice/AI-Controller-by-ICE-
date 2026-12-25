@@ -1,0 +1,41 @@
+== CHG-015 V-001 面板拆分＋头部图标化验证 2026-12-26T02:22:16+08:00 ==
+
+-- 残留 grep（/tmp/chg015-guard.txt 全文） --
+== CHG-015 残留检查：三面板 panel-head（cast-ph）区块内 btn-ghost/btn-danger small 文字按钮 ==
+cast-ph 面板头共 5 个
+含文字按钮残留的面板头： 0
+  面板头「人」：button 3 个，全部 ibtn：True
+  面板头「关系」：button 5 个，全部 ibtn：True
+  面板头「势力表」：button 4 个，全部 ibtn：True
+  面板头「势力关系」：button 2 个，全部 ibtn：True
+  面板头「重点器物」：button 3 个，全部 ibtn：True
+
+== 面板头以外（人物页顶部工具行）说明 ==
+325:                <button class="btn-ghost small" data-castrow="recheck">按蓝图核对年龄</button>
+326:                <button class="btn-ghost small" data-castrow="reextract">重新提取人物表</button>
+（cast-table-tools 工具行非面板头，BTN_META 已注册，运行时 applyIconButtons 自动图标化，不在本单改造范围）
+
+-- node --check --
+app.js 语法 OK
+
+-- 势力面板拆两区块（h2 序列） --
+360:                  <div class="panel-head cast-ph"><h2>势力表</h2><span class="cast-save-status" data-caststatus="fac" title="四表同存、改前自动留底：编辑停顿后自动落盘"></span><span id="cast-fac-note" class="hint"></span><span class="ph-actions">
+367:                  <div class="cast-fac-note-row"><label class="hint" for="cast-fac-desc">势力表说明</label><input id="cast-fac-desc" placeholder="这本书势力结构的整体说明（可空）"></div>
+370:                  <div class="panel-head cast-ph"><h2>势力关系</h2><span class="ph-actions">
+386:                  <div class="panel-head cast-ph"><h2>重点器物</h2><span class="cast-save-status" data-caststatus="items" title="四表同存、改前自动留底：编辑停顿后自动落盘"></span><span id="cast-items-note" class="hint"></span><span class="ph-actions">
+
+-- 物品面板单头双表：panel-head cast-ph 在 items pane 仅 1 个，第二表为 h3 小标题 --
+386:                  <div class="panel-head cast-ph"><h2>重点器物</h2><span class="cast-save-status" data-caststatus="items" title="四表同存、改前自动留底：编辑停顿后自动落盘"></span><span id="cast-items-note" class="hint"></span><span class="ph-actions">
+391:                  <h3 class="cast-tbl-sub">重点器物（定位＝贯穿）</h3>
+395:                  <h3 class="cast-tbl-sub">物品<span id="cast-items-note2" class="hint"></span></h3>
+
+-- 静态图标按钮均带 title＋data-tip＋data-iconized（防运行时覆写） --
+17
+
+-- cargo test --offline --workspace 摘要（/tmp/chg015-test.log） --
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.25s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 549 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.52s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
