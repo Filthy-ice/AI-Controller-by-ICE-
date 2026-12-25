@@ -3,7 +3,7 @@
   "id": "CHG-016",
   "title": "删除主体级联勾选（势力/人物）",
   "version": "v0.1",
-  "status": "IMPLEMENTING",
+  "status": "VERIFIED",
   "kind": "feature",
   "repos": [
     "controller"
@@ -104,6 +104,11 @@
         "verification": "V-003",
         "result": "passed"
       }
+    },
+    {
+      "at": "2026-12-25T18:32:04+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

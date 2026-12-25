@@ -3,7 +3,7 @@
   "id": "CHG-017",
   "title": "导入提取三段核对闸（人物→势力→物品）＋物品初始入册事件",
   "version": "v0.1",
-  "status": "INTAKE",
+  "status": "VERIFIED",
   "kind": "feature",
   "repos": [
     "controller"
@@ -14,8 +14,115 @@
       "at": "2026-12-25T17:56:04+00:00",
       "action": "new",
       "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-25T18:32:13+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-25T18:32:13+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-25T18:32:18+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "3c637180402fe6539937a331e9abfaf991950fb38b2ab991e2c59da397429013",
+        "version": "v0.1",
+        "by": "Filthy-ice",
+        "reference": "用户 2026-12-26 原话：开始吧，我睡觉去了。和昨天一样完成后跑回归，最后全部完成后，执行一次性关机。你设计好再派活。",
+        "at": "2026-12-25T18:32:18+00:00",
+        "snapshot": "approvals/v0.1-3c637180402fe6539937a331e9abfaf991950fb38b2ab991e2c59da397429013.md",
+        "scope": "local-delivery",
+        "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-25T18:32:24+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-017",
+        "version": "v0.1",
+        "spec_hash": "3c637180402fe6539937a331e9abfaf991950fb38b2ab991e2c59da397429013"
+      }
+    },
+    {
+      "at": "2026-12-25T18:32:29+00:00",
+      "action": "seal-plan",
+      "detail": "79ecc7f1b2d65c4dad7fdc71bc55fe29c1a5393464e7d26cff47b59ea04e00b4"
+    },
+    {
+      "at": "2026-12-25T18:32:29+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-25T18:41:30+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-25T18:41:30+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-25T18:41:30+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-25T18:41:30+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-25T18:41:36+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-25T18:41:36+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-25T18:41:36+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-25T18:41:41+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
-  "approval": null,
-  "plan_hash": null
+  "approval": {
+    "hash": "3c637180402fe6539937a331e9abfaf991950fb38b2ab991e2c59da397429013",
+    "version": "v0.1",
+    "by": "Filthy-ice",
+    "reference": "用户 2026-12-26 原话：开始吧，我睡觉去了。和昨天一样完成后跑回归，最后全部完成后，执行一次性关机。你设计好再派活。",
+    "at": "2026-12-25T18:32:18+00:00",
+    "snapshot": "approvals/v0.1-3c637180402fe6539937a331e9abfaf991950fb38b2ab991e2c59da397429013.md",
+    "scope": "local-delivery",
+    "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "79ecc7f1b2d65c4dad7fdc71bc55fe29c1a5393464e7d26cff47b59ea04e00b4"
 }

@@ -247,6 +247,35 @@ pub fn item_events(row: &Value) -> Vec<Value> {
     arr(row, "events").to_vec()
 }
 
+/// CHG-017 REQ-003：「入册」事件机械去重单点——events 里 act=="入册" 的只保留
+/// 按折叠排序键 (day,no) 最早一条（同键取先入数组者），其余入册剔除；
+/// 非入册事件一律原样保序。归并（扫描同名并行）与写章事件追加两路共用。
+pub fn dedup_enroll_events(events: &mut Vec<Value>) {
+    let mut best: Option<(usize, (u8, i64, i64, usize))> = None;
+    for (i, ev) in events.iter().enumerate() {
+        if s(ev, "act") != "入册" {
+            continue;
+        }
+        let key = item_sort_key(ev, i);
+        match best {
+            None => best = Some((i, key)),
+            Some((_, bk)) if key < bk => best = Some((i, key)),
+            _ => {}
+        }
+    }
+    if let Some(bi) = best.map(|(i, _)| i) {
+        let drop: Vec<usize> = events
+            .iter()
+            .enumerate()
+            .filter(|(i, ev)| s(*ev, "act") == "入册" && *i != bi)
+            .map(|(i, _)| i)
+            .collect();
+        for i in drop.into_iter().rev() {
+            events.remove(i);
+        }
+    }
+}
+
 /// 基值＋事件按（day,no）前缀机械折叠出指定时点的当前数量/状态/所在/持有者。
 /// qty=qty0+Σdq（将负→夹到 0＋警告）；state=末个 state_to 否则 state0；
 /// where=末个 where_to 否则 where0；holders=基值＋people_delta 序贯应用（+/−）；
@@ -548,6 +577,21 @@ fn item_row_from_model(
         };
     }
     let rank = item_qty_of(r, &["排名", "rank"]);
+    // CHG-017 REQ-003：初始提取为每件物品落一条「入册」事件——day/no＝模型判定的
+    // 首现日/首现章（缺省/负数夹 0），dq=0、不改状态与所在、不动持有者，cue＝该行原文依据。
+    // 折叠语义不变（fold_item_current 对 state_to/where_to 空与 dq=0 均为恒等）。
+    let first_no = item_qty_of(r, &["首现章", "no"]).max(0);
+    let first_day = item_qty_of(r, &["首现日", "day"]).max(0);
+    let enroll = json!({
+        "day": first_day,
+        "no": first_no,
+        "act": "入册",
+        "dq": 0,
+        "state_to": "",
+        "where_to": "",
+        "people_delta": [],
+        "cue": cue,
+    });
     let row = json!({
         "name": nm,
         "cat": cat,
@@ -561,7 +605,7 @@ fn item_row_from_model(
         "pos": pos,
         "rank": if rank > 0 { json!(rank) } else { json!(0) },
         "note": note,
-        "events": [],
+        "events": [enroll],
     });
     (Some(row), warnings)
 }
@@ -731,6 +775,11 @@ pub fn build_items_table(
                     }
                 }
                 base["holders"] = json!(hs);
+                // CHG-017：同名行 events 拼接后过入册去重单点（只留最早一条）。
+                let mut evs = arr(base, "events").to_vec();
+                evs.extend(arr(&row, "events").iter().cloned());
+                dedup_enroll_events(&mut evs);
+                base["events"] = json!(evs);
             }
             None => {
                 row["name"] = json!(cast_short(&s(&row, "name"), 20));
@@ -840,6 +889,8 @@ pub fn apply_items_patch(
         }
         if let Some(evs) = list[idx]["events"].as_array_mut() {
             evs.push(ev);
+            // CHG-017：写章追加若带"入册"，与扫描归并走同一个去重单点（只留最早一条）。
+            dedup_enroll_events(evs);
         }
     }
     warnings
@@ -1611,5 +1662,96 @@ mod tests {
         let mut t2 = items_empty();
         t2["items"] = json!([{"name":"物品甲"}]);
         assert!(items_built(&t2));
+    }
+
+    // ------------------------------------------------ CHG-017 物品初始入册事件
+
+    #[test]
+    fn 行构建_入册事件带与不带首现章日() {
+        let cast = fixture_cast();
+        let (row_opt, ws) = item_row_from_model(
+            &json!({"名称":"物品丁","类目":"器物","数量":2,"状态":"完好","所在":"背包",
+                    "原文":"人物甲持着物品丁","首现章":3,"首现日":5}),
+            &cast,
+            &items_empty(),
+            "人物甲持着物品丁。",
+        );
+        let Some(row) = row_opt else {
+            panic!("行应建成：{ws:?}");
+        };
+        let evs = arr(&row, "events");
+        assert_eq!(evs.len(), 1, "初始提取落一条入册：{evs:?}");
+        assert_eq!(s(&evs[0], "act"), "入册");
+        assert_eq!(i64_of(&evs[0], "day"), 5);
+        assert_eq!(i64_of(&evs[0], "no"), 3);
+        assert_eq!(i64_of(&evs[0], "dq"), 0);
+        assert_eq!(s(&evs[0], "state_to"), "");
+        assert_eq!(s(&evs[0], "where_to"), "");
+        assert!(arr(&evs[0], "people_delta").is_empty());
+        assert_eq!(s(&evs[0], "cue"), "人物甲持着物品丁", "cue＝原文 trim");
+        // 不带首现章日：缺省 0；负数夹 0。
+        let (Some(row2), _) = item_row_from_model(
+            &json!({"名称":"物品戊","类目":"器物","首现章":-2,"首现日":-1}),
+            &cast,
+            &items_empty(),
+            "",
+        ) else {
+            panic!("行应建成");
+        };
+        let ev2 = &arr(&row2, "events")[0];
+        assert_eq!(i64_of(ev2, "day"), 0, "负数首现日夹 0");
+        assert_eq!(i64_of(ev2, "no"), 0, "负数首现章夹 0");
+    }
+
+    #[test]
+    fn 归并_同名各带入册只留最早且非入册保序() {
+        let cast = fixture_cast();
+        let model = json!({
+            "有物品结构": "有",
+            "物品清单": [
+                {"名称":"物品甲","类目":"器物","原文":"人物甲持着物品甲","首现章":9,"首现日":12},
+                {"名称":"物品甲","类目":"器物","原文":"人物甲持着物品甲","首现章":2,"首现日":3}
+            ],
+            "说明": ""
+        });
+        let (its, _) = build_items_table(&model, &cast, &items_empty(), "人物甲持着物品甲。");
+        let rows = arr(&its, "items");
+        assert_eq!(rows.len(), 1, "同名并一行：{rows:?}");
+        let evs = arr(&rows[0], "events");
+        assert_eq!(evs.len(), 1, "入册只留最早一条：{evs:?}");
+        assert_eq!(i64_of(&evs[0], "day"), 3, "留 (day,no) 最早：{evs:?}");
+        assert_eq!(i64_of(&evs[0], "no"), 2);
+        // 归并单点直测：非入册事件原样保序。
+        let mut mixed = vec![
+            json!({"act":"入册","day":8,"no":8}),
+            json!({"act":"消耗","day":1,"no":1}),
+            json!({"act":"入册","day":2,"no":2}),
+        ];
+        dedup_enroll_events(&mut mixed);
+        assert_eq!(
+            mixed.iter().map(|e| s(e, "act")).collect::<Vec<_>>(),
+            vec!["消耗", "入册"],
+            "非入册保序，入册留最早：{mixed:?}"
+        );
+        assert_eq!(i64_of(&mixed[1], "day"), 2);
+    }
+
+    #[test]
+    fn 折叠_入册事件恒等不变() {
+        let bare = json!({
+            "name":"物品甲","cat":"器物","qty0":3,"state0":"完好","where0":"背包",
+            "holders":["人物甲"],"owner":null,"desc":"","pos":"普通","rank":0,"note":"",
+            "events": []
+        });
+        let mut with_enroll = bare.clone();
+        with_enroll["events"] = json!([
+            {"day":4,"no":40,"act":"入册","dq":0,"state_to":"","where_to":"","people_delta":[],"cue":"句子"}
+        ]);
+        for (day, no) in [(2i64, 20i64), (4i64, 40i64), (6i64, 60i64)] {
+            let (a, wa) = fold_item_current(&bare, day, no);
+            let (b, wb) = fold_item_current(&with_enroll, day, no);
+            assert_eq!(a, b, "入册事件不许改折叠结果（day={day} no={no}）");
+            assert_eq!(wa, wb, "警告也不许多出来");
+        }
     }
 }

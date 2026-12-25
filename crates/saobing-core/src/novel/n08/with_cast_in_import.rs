@@ -40,14 +40,18 @@ pub enum CastPhase {
 }
 
 /// 分段导入的暂停语义：结果消息以此前缀开头＝任务正常结束、等人改表后点 ▶ 续跑；
-/// 前缀后是停住的闸名（gate_cast＝人物闸：表已扫建并补称呼／gate_memory＝记忆闸：记忆卡已完成）。
+/// 前缀后是停住的闸名（gate_cast＝人物闸：表已扫建并补称呼／gate_faction＝势力闸／
+/// gate_items＝物品闸（CHG-017 三段核对）／gate_memory＝记忆闸：记忆卡已完成）。
 pub const IMPORT_PAUSE_PREFIX: &str = "PAUSED:";
 
 /// 闸名 → 进度区文案（core 与界面共用，别处不再抄一份）。
 /// gate_relations 是 QCK-293 旧闸名，续跑兼容期内映射到记忆闸文案。
+/// CHG-017 三段核对闸：新增 gate_faction（势力闸）与 gate_items（物品闸）。
 pub fn import_gate_label(stage: &str) -> &'static str {
     match stage {
         "gate_cast" => "已暂停：人物表已提取并补称呼，暂停等你修改，改完点 ▶ 继续",
+        "gate_faction" => "已暂停：势力表已提取，暂停等你核对，改完点 ▶ 继续",
+        "gate_items" => "已暂停：物品账已提取，暂停等你核对，改完点 ▶ 继续",
         "gate_memory" => "已暂停：记忆卡已完成，暂停等你核对，改完点 ▶ 继续",
         "gate_relations" => "已暂停：记忆卡已完成，暂停等你核对，改完点 ▶ 继续",
         _ => "已暂停：改完点 ▶ 继续",
@@ -128,7 +132,13 @@ fn pause_at_gate(
     progress: &mut dyn FnMut(&str, f64),
 ) -> String {
     write_import_gate(name, stage, src_path, no_cache, ctx);
-    progress(import_gate_label(stage), 0.62);
+    // CHG-017 三段核对闸：进度按闸分段；记忆闸与其余阶段维持现值 0.62。
+    let pct = match stage {
+        "gate_faction" => 0.66,
+        "gate_items" => 0.70,
+        _ => 0.62,
+    };
+    progress(import_gate_label(stage), pct);
     format!("{IMPORT_PAUSE_PREFIX}{stage}")
 }
 
@@ -379,7 +389,7 @@ fn faction_scan_run(
     (true, msg)
 }
 
-/// CHG-008 T-002：段1 收口（所有 gate_cast 落闸入口）势力提取。绝不阻断落闸：
+/// CHG-008 T-002：势力提取（CHG-017 起挂在续跑 gate_cast 闸后）。绝不阻断落闸：
 /// 无服务/扫描失败只出说明文案（进活动日志），▶ 续跑可重试；势力表已建过（factions
 /// 或 note 非空）→ 跳过不重扫（QCK-298 first-version-wins），删文件或重新提取才重扫。
 fn extract_factions(
@@ -415,10 +425,10 @@ fn extract_factions(
     msg
 }
 
-/// CHG-012 T-002：段1 收口（所有 gate_cast 落闸入口）物品提取。绝不阻断落闸：
+/// CHG-012 T-002：物品提取（CHG-017 起挂在续跑 gate_faction 闸后）。绝不阻断落闸：
 /// 无服务/扫描失败只出说明文案（进活动日志），▶ 续跑可重试；物品账已建过（items 或 note
 /// 非空）→ 跳过不重扫（first-version-wins 同势力表），删文件或重新提取才重扫。
-/// 挂在势力扫描之后、落人物闸之前；闸名不新增（并进人物闸）。
+/// 落新闸 gate_items（三段核对闸之一）。
 fn extract_items(
     name: &str,
     path: &str,
@@ -474,11 +484,13 @@ fn item_scan_prompt(
 「归属人」是这件东西最终归谁（人物或势力），暂时持有（如借用、代管）不算归属人，填法：\
 「归属人」填名字、「归属人类型」填「人物」或「势力」，判不出就留空；\
 「定位」按对全书剧情的重要性填：贯穿／重要／普通／可有可无；「排名」只给贯穿级的重点器物填，\
-其余留 0；「章号」按这段里出现的章节标记填，不在这段就填 0；「原文」必须是这段里逐字出现的\
+其余留 0；「章号」按这段里出现的章节标记填，不在这段就填 0；「首现章」「首现日」填这件物品全书\
+最早出现的章号/故事日，只抄原文里明确写得出、可判定的，判不出就留空或填 0，绝不许编；\
+「原文」必须是这段里逐字出现的\
 引句，没有就留空。\n\
 {piece}\n\
 只输出一个 JSON 对象：\n\
-{{\"有物品结构\":\"有或无\",\"物品清单\":[{{\"名称\":\"\",\"类目\":\"\",\"品级\":\"\",\"数量\":0,\"状态\":\"\",\"所在\":\"\",\"持有者\":\"\",\"归属人\":\"\",\"归属人类型\":\"\",\"描述\":\"\",\"定位\":\"\",\"排名\":0,\"原文\":\"\"}}],\"说明\":\"\"}}\n\
+{{\"有物品结构\":\"有或无\",\"物品清单\":[{{\"名称\":\"\",\"类目\":\"\",\"品级\":\"\",\"数量\":0,\"状态\":\"\",\"所在\":\"\",\"持有者\":\"\",\"归属人\":\"\",\"归属人类型\":\"\",\"描述\":\"\",\"定位\":\"\",\"排名\":0,\"首现章\":0,\"首现日\":0,\"原文\":\"\"}}],\"说明\":\"\"}}\n\
 本段没检出物品账结构时「有物品结构」填「无」，并在「说明」写一句依据。"
     )
 }
@@ -753,18 +765,7 @@ pub(super) fn _with_cast_in_import(
                     &format!("《{name}》导入分段：段1 补称呼尝试——{cn}"),
                 );
             }
-            // CHG-008 T-002：落闸前势力提取（无服务只记说明，不阻断落闸，▶ 续跑可重试）。
-            let fnote = extract_factions(name, path, progress, stop);
-            act_log(
-                "小说工坊",
-                &format!("《{name}》导入分段：段1 势力提取——{fnote}"),
-            );
-            // CHG-012 T-002：势力扫描后、落闸前物品提取（失败/无服务只记说明，不阻断落闸）。
-            let inote = extract_items(name, path, progress, stop);
-            act_log(
-                "小说工坊",
-                &format!("《{name}》导入分段：段1 物品提取——{inote}"),
-            );
+            // CHG-017：段1 只落人物闸，势力/物品提取移到续跑各自闸（三段核对）。
             return pause_at_gate(name, "gate_cast", path, false, gate_ctx, progress);
         }
         return msg;
@@ -773,18 +774,7 @@ pub(super) fn _with_cast_in_import(
     // 用**不迁移**入口：导入自己会扫建表，绝不能把文笔库旧表（可能带错年龄）复制进来。
     let Some((store, anchor)) = novel_cast_store_local(name) else {
         if phase == CastPhase::ScanClean {
-            // CHG-008 T-002：守卫同样挂这个落闸入口（没目录时 extract 自落说明）。
-            let fnote = extract_factions(name, path, progress, stop);
-            act_log(
-                "小说工坊",
-                &format!("《{name}》导入分段：势力提取——{fnote}"),
-            );
-            // CHG-012 T-002：守卫同样挂这个落闸入口（没目录时 extract 自落说明）。
-            let inote = extract_items(name, path, progress, stop);
-            act_log(
-                "小说工坊",
-                &format!("《{name}》导入分段：物品提取——{inote}"),
-            );
+            // CHG-017：段1 只落人物闸；没目录时续跑的 extract 自落说明。
             return pause_at_gate(name, "gate_cast", path, false, gate_ctx, progress);
         }
         return msg;
@@ -838,29 +828,16 @@ pub(super) fn _with_cast_in_import(
         }
         if phase == CastPhase::ScanClean {
             // QCK-295 段1 收口：沿用＋机械清洗完成，立刻补称呼，然后停人物闸等人改表（模型链留给续跑）。
+            // CHG-017：段1 只落人物闸，势力/物品提取移到续跑各自闸。
             let cn = supplement_cast_calls(name, progress);
-            // CHG-008 T-002：落闸前势力提取（失败/无服务只记说明，不阻断落闸）。
-            let fnote = extract_factions(name, path, progress, stop);
-            // CHG-012 T-002：势力扫描后、落闸前物品提取（失败/无服务只记说明，不阻断落闸）。
-            let inote = extract_items(name, path, progress, stop);
             act_log(
                 "小说工坊",
                 &format!(
-                    "《{name}》导入分段：人物表沿用并机械清洗＋补称呼完成，停在人物闸{}{}{}",
+                    "《{name}》导入分段：人物表沿用并机械清洗＋补称呼完成，停在人物闸{}",
                     if cn.is_empty() {
                         String::new()
                     } else {
                         format!("（{cn}）")
-                    },
-                    if fnote.is_empty() {
-                        String::new()
-                    } else {
-                        format!("；势力提取：{fnote}")
-                    },
-                    if inote.is_empty() {
-                        String::new()
-                    } else {
-                        format!("；物品提取：{inote}")
                     }
                 ),
             );
@@ -1069,29 +1046,16 @@ pub(super) fn _with_cast_in_import(
         }
         if phase == CastPhase::ScanClean {
             // QCK-295 段1 收口：扫描＋机械清洗完成，立刻补称呼，落人物闸等人改表；模型链留给续跑。
+            // CHG-017：段1 只落人物闸，势力/物品提取移到续跑各自闸。
             let cn = supplement_cast_calls(name, progress);
-            // CHG-008 T-002：落闸前势力提取（失败/无服务只记说明，不阻断落闸）。
-            let fnote = extract_factions(name, path, progress, stop);
-            // CHG-012 T-002：势力扫描后、落闸前物品提取（失败/无服务只记说明，不阻断落闸）。
-            let inote = extract_items(name, path, progress, stop);
             act_log(
                 "小说工坊",
                 &format!(
-                    "《{name}》导入分段：人物关系表扫描与机械清洗＋补称呼完成，停在人物闸（{cmsg}{}{}{}）",
+                    "《{name}》导入分段：人物关系表扫描与机械清洗＋补称呼完成，停在人物闸（{cmsg}{}）",
                     if cn.is_empty() {
                         String::new()
                     } else {
                         format!("；补称呼：{cn}")
-                    },
-                    if fnote.is_empty() {
-                        String::new()
-                    } else {
-                        format!("；势力提取：{fnote}")
-                    },
-                    if inote.is_empty() {
-                        String::new()
-                    } else {
-                        format!("；物品提取：{inote}")
                     }
                 ),
             );
@@ -1640,30 +1604,16 @@ pub fn novel_import(
         ensure_import_cast_for_blueprint(&name, path, progress, stop, genre, no_cache);
         if gates {
             // QCK-295 暂停点一（记忆路）：预扫建表＋复核完成＝人物表第一次齐全，
-            // 立刻补称呼，停人物闸等人改表——记忆段留给 gate_cast 续跑。
+            // 立刻补称呼，停人物闸等人改表——势力/物品/记忆段留给续跑逐闸推进（CHG-017 三段核对闸）。
             let cn = supplement_cast_calls(&name, progress);
-            // CHG-008 T-002：落闸前势力提取（失败/无服务只记说明，不阻断落闸）。
-            let fnote = extract_factions(&name, path, progress, stop);
-            // CHG-012 T-002：势力扫描后、落闸前物品提取（失败/无服务只记说明，不阻断落闸）。
-            let inote = extract_items(&name, path, progress, stop);
             act_log(
                 "小说工坊",
                 &format!(
-                    "《{name}》导入分段：人物表已建并补称呼，停在人物闸{}{}{}",
+                    "《{name}》导入分段：人物表已建并补称呼，停在人物闸{}",
                     if cn.is_empty() {
                         String::new()
                     } else {
                         format!("（{cn}）")
-                    },
-                    if fnote.is_empty() {
-                        String::new()
-                    } else {
-                        format!("；势力提取：{fnote}")
-                    },
-                    if inote.is_empty() {
-                        String::new()
-                    } else {
-                        format!("；物品提取：{inote}")
                     }
                 ),
             );
@@ -1870,13 +1820,16 @@ pub fn novel_import(
 }
 
 /// QCK-295 分段导入续跑：读 `<书目录>/.导入进度.json` 按停住的闸续下一段。
-/// stage=gate_cast（新断点 memory=true）→ 只跑记忆段写卡截（reread 分流，cards_only=true，摘要照旧）→
+/// CHG-017 三段核对闸：stage=gate_cast → 跑势力提取（幂等）→ 停 gate_faction；
+/// stage=gate_faction → 跑物品提取（幂等）→ 停 gate_items；
+/// stage=gate_items（新断点 memory=true）→ 只跑记忆段写卡截（reread 分流，cards_only=true，摘要照旧）→
 /// 停 gate_memory（mem_phase=cards，蓝图/计划原文入断点，QCK-297 停卡核对）；
 /// stage=gate_memory（mem_phase=cards）→ 先补跑 novel_memory_plan_tail（蓝图确认/排计划）再收口；
-/// stage=gate_cast（memory=false）或 stage=gate_memory（旧断点无 mem_phase）或 stage=gate_relations →
+/// stage=gate_items（memory=false）或 stage=gate_memory（旧断点无 mem_phase）或 stage=gate_relations →
 /// 人物表模型链收口（ModelChain→分镜→时间线→删断点）；
-/// 旧断点兼容：stage=gate_relations 或无 memory 字段的旧版 gate_cast＝记忆段已按 QCK-293 语义跑完，直接收口；
-/// 未知 stage 保留友好提示且不清断点。
+/// 旧断点兼容：旧版落的 gate_cast（势力/物品已提取）照常推进——extract 幂等跳过、逐闸停顿，
+/// 用户多按两次 ▶ 走满三闸，不重扫不炸（REQ-002）；stage=gate_relations ＝记忆段已按
+/// QCK-293 语义跑完，直接收口；未知 stage 保留友好提示且不清断点。
 /// 段3/收口从盘上重新 load 人物表与各记忆卡——暂停期间用户手改必须以盘上为准（各读取点均为现读盘，无内存缓存）；
 /// 续跑轮 no_cache 视为已消费（段1 已把旧表挪进历史），收口链绝不再挪。取消/失败不清断点：下次 ▶ 从同一闸再续。
 /// 不走「拒绝重导」守卫：那是整本导入入口的事，续跑不重切章节。
@@ -1951,7 +1904,31 @@ pub fn novel_import_resume(
     };
     let mut msg0 = format!("《{name}》分段导入续跑：");
     match stage.as_str() {
-        "gate_cast" if memory => {
+        // CHG-017 闸二：人物闸后跑势力提取（幂等：已建跳过、失败只记说明），停势力闸等核对。
+        "gate_cast" => {
+            let fnote = extract_factions(name, &src, progress, stop);
+            act_log(
+                "小说工坊",
+                &format!("《{name}》导入分段：段2 势力提取——{fnote}"),
+            );
+            (
+                true,
+                pause_at_gate(name, "gate_faction", &src, false, &ctx, progress),
+            )
+        }
+        // CHG-017 闸三：势力闸后跑物品提取（幂等），停物品闸等核对。
+        "gate_faction" => {
+            let inote = extract_items(name, &src, progress, stop);
+            act_log(
+                "小说工坊",
+                &format!("《{name}》导入分段：段3 物品提取——{inote}"),
+            );
+            (
+                true,
+                pause_at_gate(name, "gate_items", &src, false, &ctx, progress),
+            )
+        }
+        "gate_items" if memory => {
             // 段2（记忆段）：人物表闸后的续跑先扫齐表（段1 没服务时），再按 reread 分流跑记忆，停记忆闸。
             let has_people = novel_cast_load_local(name)
                 .1
@@ -2063,7 +2040,7 @@ pub fn novel_import_resume(
                 pause_at_gate(name, "gate_memory", &src, false, &ctx2, progress),
             )
         }
-        "gate_cast" | "gate_memory" | "gate_relations" => {
+        "gate_items" | "gate_memory" | "gate_relations" => {
             // QCK-297：新版 gate_memory（mem_phase=cards）先补跑蓝图确认/章节计划尾巴，再收口；
             // 旧断点（无 mem_phase）＝记忆尾巴已跑完，直接收口（QCK-295/QCK-293 语义不变）。
             if stage == "gate_memory" && ctx.mem_phase == "cards" {
@@ -2653,15 +2630,23 @@ mod guard_tests {
         assert!(call_i < pause_i, "补称呼必须落在停闸之前：{lines:?}");
     }
 
-    /// memory=false 的 gate_cast 续跑＝不设第二暂停点，直接模型链收口删断点。
+    /// CHG-017：memory=false 的 gate_cast 续跑＝逐闸推进（人物闸→势力闸→物品闸→模型链收口删断点）。
     #[test]
-    fn 分段导入人物闸无记忆续跑直接收口() {
+    fn 分段导入人物闸无记忆续跑走满三闸收口() {
         let (nr, _src) = pause_at_cast_gate("测试书贰", "gate-nomem");
+        let (ok1, msg1) = resume_gate("测试书贰");
+        assert!(ok1, "人物闸续跑该停势力闸：{msg1}");
+        assert_eq!(msg1, format!("{IMPORT_PAUSE_PREFIX}gate_faction"), "{msg1}");
+        assert_eq!(gate_json("测试书贰")["stage"], "gate_faction");
+        let (ok2, msg2) = resume_gate("测试书贰");
+        assert!(ok2, "势力闸续跑该停物品闸：{msg2}");
+        assert_eq!(msg2, format!("{IMPORT_PAUSE_PREFIX}gate_items"), "{msg2}");
+        assert_eq!(gate_json("测试书贰")["stage"], "gate_items");
         let (ok, msg) = resume_gate("测试书贰");
-        assert!(ok, "无记忆路续跑收口该报成功：{msg}");
+        assert!(ok, "无记忆路物品闸后收口该报成功：{msg}");
         assert!(
             !msg.starts_with(IMPORT_PAUSE_PREFIX),
-            "memory=false 的 gate_cast 续跑不该再停：{msg}"
+            "物品闸后不该再停：{msg}"
         );
         assert!(!import_gate_file("测试书贰").exists(), "收口必须删断点");
         assert!(!nr.join("测试书贰/.导入中").exists(), "收口必须删 .导入中");
@@ -2699,9 +2684,9 @@ mod guard_tests {
         assert!(!import_gate_file("测试书柒").exists(), "旧断点收口后必须删");
     }
 
-    /// QCK-295 断点兼容：旧版无 memory 字段的 gate_cast ＝记忆段已按 QCK-293 语义跑完，直接收口。
+    /// CHG-017 断点兼容：旧版无 memory 字段的 gate_cast ＝多按两次 ▶ 走满三闸收口（不特判）。
     #[test]
-    fn 旧版人物闸断点缺记忆字段直接收口() {
+    fn 旧版人物闸断点缺记忆字段走满三闸收口() {
         let (_nr, _src) = pause_at_cast_gate("测试书癸", "legacy-cast");
         let mut j = gate_json("测试书癸");
         if let Some(o) = j.as_object_mut() {
@@ -2711,10 +2696,91 @@ mod guard_tests {
             o.remove("author_idea");
         }
         std::fs::write(import_gate_file("测试书癸"), format!("{}\n", j.to_string())).unwrap();
+        let (ok1, msg1) = resume_gate("测试书癸");
+        assert!(ok1, "旧 gate_cast 断点该正常停势力闸：{msg1}");
+        assert_eq!(msg1, format!("{IMPORT_PAUSE_PREFIX}gate_faction"));
+        let (ok2, msg2) = resume_gate("测试书癸");
+        assert!(ok2, "势力闸该正常停物品闸：{msg2}");
+        assert_eq!(msg2, format!("{IMPORT_PAUSE_PREFIX}gate_items"));
         let (ok, msg) = resume_gate("测试书癸");
-        assert!(ok, "旧版 gate_cast 断点应直接收口：{msg}");
+        assert!(ok, "旧版 gate_cast 断点三闸后应直接收口：{msg}");
         assert!(!msg.starts_with(IMPORT_PAUSE_PREFIX), "不该再暂停：{msg}");
         assert!(!import_gate_file("测试书癸").exists(), "旧断点收口后必须删");
+    }
+
+    /// CHG-017 REQ-002 验收②：旧 gate_cast 断点＋势力/物品表已建——extract 两路均"已建过跳过"、
+    /// 逐闸推进不重扫（盘上表一个字节不动），进度按闸分段（势力 0.66／物品 0.70）。
+    #[test]
+    fn 旧人物闸断点表已建两跳跳过不重扫() {
+        let (nr, _src0) = pause_at_cast_gate("测试书寅", "legacy-built");
+        let (store, anchor) = novel_cast_store_local("测试书寅").unwrap();
+        let cast_fn = crate::cast::cast_file(&store, &anchor);
+        let fp = crate::cast::faction_save(
+            &cast_fn,
+            &json!({"factions": [], "note": "哨兵：势力表已建"}),
+        )
+        .unwrap();
+        let ip =
+            crate::cast::items_save(&cast_fn, &json!({"items": [], "note": "哨兵：物品账已建"}))
+                .unwrap();
+        let fac_before = std::fs::read(&fp).unwrap();
+        let items_before = std::fs::read(&ip).unwrap();
+        let mut prog = |_st: &str, _f: f64| {};
+        let stop = || false;
+        let note_f = extract_factions("测试书寅", "", &mut prog, &stop);
+        assert!(
+            note_f.contains("已建过，没再整本扫"),
+            "势力提取应跳过：{note_f}"
+        );
+        let note_i = extract_items("测试书寅", "", &mut prog, &stop);
+        assert!(
+            note_i.contains("已建过，没再整本扫"),
+            "物品提取应跳过：{note_i}"
+        );
+        let mut lines: Vec<(String, f64)> = Vec::new();
+        let mut prog2 = |st: &str, f: f64| lines.push((st.to_string(), f));
+        let (ok1, msg1) = novel_import_resume("测试书寅", &mut prog2, &stop, None);
+        assert!(
+            ok1 && msg1 == format!("{IMPORT_PAUSE_PREFIX}gate_faction"),
+            "{msg1}"
+        );
+        let (ok2, msg2) = novel_import_resume("测试书寅", &mut prog2, &stop, None);
+        assert!(
+            ok2 && msg2 == format!("{IMPORT_PAUSE_PREFIX}gate_items"),
+            "{msg2}"
+        );
+        let (ok3, msg3) = novel_import_resume("测试书寅", &mut prog2, &stop, None);
+        assert!(ok3, "旧断点走满三闸后该收口：{msg3}");
+        assert!(
+            !msg3.starts_with(IMPORT_PAUSE_PREFIX),
+            "收口不该再暂停：{msg3}"
+        );
+        assert_eq!(
+            std::fs::read(&fp).unwrap(),
+            fac_before,
+            "势力表不许被重扫覆盖"
+        );
+        assert_eq!(
+            std::fs::read(&ip).unwrap(),
+            items_before,
+            "物品账不许被重扫覆盖"
+        );
+        let pause_lines: Vec<&(String, f64)> = lines
+            .iter()
+            .filter(|(st, _)| st.contains("已暂停"))
+            .collect();
+        assert_eq!(pause_lines.len(), 2, "两轮暂停各播一条：{lines:?}");
+        assert!(
+            (pause_lines[0].1 - 0.66).abs() < 1e-9,
+            "势力闸进度应为 0.66：{:?}",
+            pause_lines[0]
+        );
+        assert!(
+            (pause_lines[1].1 - 0.70).abs() < 1e-9,
+            "物品闸进度应为 0.70：{:?}",
+            pause_lines[1]
+        );
+        let _ = nr;
     }
 
     /// 不认识的中断阶段：友好报错且必须保留断点（重导或手改后可再续）。
@@ -2743,8 +2809,13 @@ mod guard_tests {
             .unwrap()
             .push(json!("甲爷"));
         crate::cast::save(&store, &anchor, &c).unwrap();
-        let (ok2, msg2) = resume_gate("测试书伍");
-        assert!(ok2, "收口该正常完成：{msg2}");
+        // CHG-017：人物闸后先走势力闸、物品闸，第三跳才收口。
+        let (ok1, _m1) = resume_gate("测试书伍");
+        assert!(ok1, "该停势力闸");
+        let (ok2, _m2) = resume_gate("测试书伍");
+        assert!(ok2, "该停物品闸");
+        let (ok3, msg2) = resume_gate("测试书伍");
+        assert!(ok3, "收口该正常完成：{msg2}");
         assert!(
             !msg2.starts_with(IMPORT_PAUSE_PREFIX),
             "收口不该再暂停：{msg2}"
@@ -2764,18 +2835,35 @@ mod guard_tests {
         );
     }
 
-    /// 记忆路 gate_cast 断点在 port=0 续跑：没服务扫表跑不了记忆段，友好报错且保留断点。
+    /// CHG-017：记忆路 gate_cast 断点在 port=0 续跑＝三闸逐闸推进（提取只记说明不阻断），
+    /// 走到物品闸后记忆段没服务：友好报错且保留断点。
     #[test]
     fn 记忆路断点没服务时续跑保留断点() {
         let (_nr, _src) = pause_at_cast_gate("测试书甲贰", "mem-no-srv");
         patch_gate("测试书甲贰", json!({"memory": true, "reread": false}));
+        let (ok1, msg1) = resume_gate("测试书甲贰");
+        assert!(
+            ok1 && msg1 == format!("{IMPORT_PAUSE_PREFIX}gate_faction"),
+            "{msg1}"
+        );
+        let (ok2, msg2) = resume_gate("测试书甲贰");
+        assert!(
+            ok2 && msg2 == format!("{IMPORT_PAUSE_PREFIX}gate_items"),
+            "{msg2}"
+        );
         let (ok, msg) = resume_gate("测试书甲贰");
         assert!(!ok, "没服务必须报错：{msg}");
         assert!(msg.contains("服务"), "要提示起服务：{msg}");
+        assert_eq!(
+            gate_json("测试书甲贰")["stage"],
+            "gate_items",
+            "报错轮闸位不前进"
+        );
         assert!(import_gate_file("测试书甲贰").exists(), "报错轮不许清断点");
     }
 
-    /// 记忆路 gate_cast 断点续跑：跑完记忆段停 gate_memory；再 ▶ 收口删断点（port=1 模型步全失败也走完整闸位链）。
+    /// CHG-017：记忆路 gate_cast 断点续跑走满三闸（势力→物品→记忆）：port=1 模型步全失败
+    /// 也停 gate_memory；再 ▶ 收口删断点（REQ-001 验收①全链）。
     #[test]
     fn 记忆路断点续跑停记忆闸再收口() {
         let (nr, sr) = fresh("gate-memory-route");
@@ -2799,9 +2887,19 @@ mod guard_tests {
             v.sort();
             v
         };
-        let before = dir_of("测试书辛");
         let mut prog = |_st: &str, _f: f64| {};
         let stop = || false;
+        let (okg, msgg) = novel_import_resume("测试书辛", &mut prog, &stop, None);
+        assert!(
+            okg && msgg == format!("{IMPORT_PAUSE_PREFIX}gate_faction"),
+            "{msgg}"
+        );
+        let (okf, msgf) = novel_import_resume("测试书辛", &mut prog, &stop, None);
+        assert!(
+            okf && msgf == format!("{IMPORT_PAUSE_PREFIX}gate_items"),
+            "{msgf}"
+        );
+        let before = dir_of("测试书辛");
         let (ok2, msg2) = novel_import_resume("测试书辛", &mut prog, &stop, None);
         assert!(ok2, "记忆段跑完（哪怕模型失败）应正常停闸：{msg2}");
         assert_eq!(msg2, format!("{IMPORT_PAUSE_PREFIX}gate_memory"), "{msg2}");

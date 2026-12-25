@@ -1,15 +1,59 @@
 {
-  "baseline": null,
+  "baseline": {
+    "change": "CHG-017",
+    "version": "v0.1",
+    "spec_hash": "3c637180402fe6539937a331e9abfaf991950fb38b2ab991e2c59da397429013"
+  },
   "tasks": [
     {
       "id": "T-001",
-      "title": "待填写：可独立完成和验证的任务",
+      "title": "三段核对闸：五个落闸入口去 extract＋resume 分流重排（gate_faction/gate_items）＋标签与进度分段",
       "requirements": [
         "REQ-001"
       ],
       "repo": "controller",
-      "status": "todo",
-      "code_refs": []
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "旧断点兼容单测（旧 gate_cast 走满三闸不重扫＋gate_memory/gate_relations 不变＋port=1 全链）",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "物品初始入册事件：提示词首现章/日＋行构建 events 首条＋归并去重＋折叠不变性单测",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "回归（cargo test --offline --workspace＋fmt 本单文件）＋提交推送（trailer：CHANGE-ID CHG-017@版本＋Spec-SHA256）",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/items.rs"
+      ]
     }
   ]
 }
