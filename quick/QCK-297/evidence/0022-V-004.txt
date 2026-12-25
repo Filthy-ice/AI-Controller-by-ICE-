@@ -1,0 +1,5 @@
+# QCK-297 V-004 重录：现树 build+test（不含运行时冒烟，装载生效并入 Z2b 重启窗口）
+# 收口单Z2a 账目回刷重录（非旧证据复用） HEAD=976c250 生成于 2026-12-26T02:55:07+08:00
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+cargo test passed 565 failed 0

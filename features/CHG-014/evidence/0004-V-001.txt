@@ -1,0 +1,16 @@
+# CHG-014 V-001 重录：编辑置脏入口全部接自动保存（现树 app.js）
+# 收口单Z2a 账目回刷重录（非旧证据复用） HEAD=976c250 生成于 2026-12-26T02:55:07+08:00
+
+-- set*Dirty setter 定义（应各含 scheduleAutoSave） --
+5634:function setPeopleDirty() { castPeopleDirty = true; castDirty = true; syncCastSaveStatus(); scheduleAutoSave(); }
+5635:function setEdgesDirty() { castEdgesDirty = true; castDirty = true; syncCastSaveStatus(); scheduleAutoSave(); }
+5636:function setFacDirty() { castFacDirty = true; castDirty = true; syncCastSaveStatus(); scheduleAutoSave(); }
+5637:function setItemsDirty() { itemsDirty = true; castDirty = true; syncCastSaveStatus(); scheduleAutoSave(); }
+-- setter 内含 scheduleAutoSave 计数 --
+5
+-- node --check --
+app.js OK
+-- node tests chg014 --
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0

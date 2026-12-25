@@ -92,6 +92,99 @@
       "summary": "归属格 affil-cell inline-flex 不换行、明细图标在前文字 ellipsis 在后、条件收紧 affilBtnShown=(affilTxt||hasEv)（八组合真值表单测过）；物品名字格账本图标前置常显、人物名字格「包」换背包 ibtn；openAffilModal/openItemModal 与跳转过滤零改动",
       "artifact": "evidence/0003-V-003.txt",
       "artifact_hash": "4812515584b1d2e756cb5435b75f11f4fe20946bad008a54114b0a7ce27a2822"
+    },
+    {
+      "at": "2026-12-25T18:55:21+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "976c250ebfab4340d68543289d1ced65c626f83b",
+        "tree_hash": "f3787a2cae49454f207a09e087da3d108d3b13d9e1bd618daf98ca44508908b9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/index.html": "2d88751d636bf53549d7785be26956d75c0bc491ae8722f9011c73d787bc1413",
+          "crates/saobing-app/app/app.js": "eb3e505165b980127b9df317d2f8f4eaf3f758a832d36cb5bad32014e678fd11",
+          "crates/saobing-app/app/style.css": "f28fe83817710dfa5c165af2dd28e60682c606708ce5524a256733e2b61e8a66",
+          "crates/saobing-app/app/tests/chg015-logic.test.mjs": "bec133d31c3a69f6785b1bdc96f5b1f9a1abe252385dc7c66a620410f6f33cbb"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-015",
+        "version": "v0.1",
+        "spec_hash": "e13c9b3995c957486d65384e2e2606730879b693507e71a743d86afd07349244"
+      },
+      "plan_hash": "580d32bafeeb410043e5cf4bce0930219a0bd4e0661cf8965ac73be7bf2e7f48",
+      "result": "passed",
+      "summary": "账目回刷重录：现树 cast-ph 面板头文字按钮残留 0、chg015-logic 单测全绿",
+      "artifact": "evidence/0004-V-001.txt",
+      "artifact_hash": "5b1cadfb32a1832411d4dd7ea95011cefa46fc3178c6f08827458536913cab2e"
+    },
+    {
+      "at": "2026-12-25T18:55:21+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "976c250ebfab4340d68543289d1ced65c626f83b",
+        "tree_hash": "f3787a2cae49454f207a09e087da3d108d3b13d9e1bd618daf98ca44508908b9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/index.html": "2d88751d636bf53549d7785be26956d75c0bc491ae8722f9011c73d787bc1413",
+          "crates/saobing-app/app/app.js": "eb3e505165b980127b9df317d2f8f4eaf3f758a832d36cb5bad32014e678fd11",
+          "crates/saobing-app/app/style.css": "f28fe83817710dfa5c165af2dd28e60682c606708ce5524a256733e2b61e8a66",
+          "crates/saobing-app/app/tests/chg015-logic.test.mjs": "bec133d31c3a69f6785b1bdc96f5b1f9a1abe252385dc7c66a620410f6f33cbb"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-015",
+        "version": "v0.1",
+        "spec_hash": "e13c9b3995c957486d65384e2e2606730879b693507e71a743d86afd07349244"
+      },
+      "plan_hash": "580d32bafeeb410043e5cf4bce0930219a0bd4e0661cf8965ac73be7bf2e7f48",
+      "result": "passed",
+      "summary": "账目回刷重录：现树 renderFedgeTable cast-exp-btn▶/▼＋castFedgeExpanded＋cast-subrow 依据子行接线在位",
+      "artifact": "evidence/0005-V-002.txt",
+      "artifact_hash": "2f43357f7032689fe93a6f1ff24980e1f197b06f9be8e2dcf1e33d9331812480"
+    },
+    {
+      "at": "2026-12-25T18:55:21+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "976c250ebfab4340d68543289d1ced65c626f83b",
+        "tree_hash": "f3787a2cae49454f207a09e087da3d108d3b13d9e1bd618daf98ca44508908b9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/index.html": "2d88751d636bf53549d7785be26956d75c0bc491ae8722f9011c73d787bc1413",
+          "crates/saobing-app/app/app.js": "eb3e505165b980127b9df317d2f8f4eaf3f758a832d36cb5bad32014e678fd11",
+          "crates/saobing-app/app/style.css": "f28fe83817710dfa5c165af2dd28e60682c606708ce5524a256733e2b61e8a66",
+          "crates/saobing-app/app/tests/chg015-logic.test.mjs": "bec133d31c3a69f6785b1bdc96f5b1f9a1abe252385dc7c66a620410f6f33cbb"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-015",
+        "version": "v0.1",
+        "spec_hash": "e13c9b3995c957486d65384e2e2606730879b693507e71a743d86afd07349244"
+      },
+      "plan_hash": "580d32bafeeb410043e5cf4bce0930219a0bd4e0661cf8965ac73be7bf2e7f48",
+      "result": "passed",
+      "summary": "账目回刷重录：现树 affilBtnShown 条件＋affil-cell inline-flex＋真值表单测全绿",
+      "artifact": "evidence/0006-V-003.txt",
+      "artifact_hash": "8f5534e8f8a761a559ae085e20d1c214e701e118cdccaed3ac3c8707739d3874"
     }
   ]
 }

@@ -89,6 +89,96 @@
       "summary": "index.html 五处 data-castsave 按钮全删（原位置换 data-caststatus span），app.js 监听删除、data-castsave 零残留；onCastAct save 分支保留兜底；revert=loadCastFile 从盘重载语义不变；snap/fsnap/isnap 保存点按钮与行为原样",
       "artifact": "evidence/0003-V-003.txt",
       "artifact_hash": "c0ac226f34168272a48dff00e1dabf3af790a1d998885cb7e935c9a81eea118e"
+    },
+    {
+      "at": "2026-12-25T18:55:21+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "976c250ebfab4340d68543289d1ced65c626f83b",
+        "tree_hash": "f3787a2cae49454f207a09e087da3d108d3b13d9e1bd618daf98ca44508908b9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "eb3e505165b980127b9df317d2f8f4eaf3f758a832d36cb5bad32014e678fd11",
+          "crates/saobing-app/app/style.css": "f28fe83817710dfa5c165af2dd28e60682c606708ce5524a256733e2b61e8a66",
+          "crates/saobing-app/app/tests/chg014-logic.test.mjs": "7eaef8a053ff4464ef9842ff97cdad3d982cadbf358fad91c0318c81fd9130f2"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-014",
+        "version": "v0.1",
+        "spec_hash": "1f913484cdebeb7c588a79d43799a2c13c0fe410aae2af88a8043b0755022ec1"
+      },
+      "plan_hash": "a18d0736d068b14588e8c15a028b4843ec3bc703886ec9e80b6f98aea79a05ff",
+      "result": "passed",
+      "summary": "账目回刷重录（非旧证据复用）：现树 HEAD 976c250 上 grep 核对四 setter 全接 scheduleAutoSave、node --check 与 chg014-logic 单测全绿",
+      "artifact": "evidence/0004-V-001.txt",
+      "artifact_hash": "8502923ea832cc8e301e003728d662e8167a44d74530e4dcc21f2f23020010ae"
+    },
+    {
+      "at": "2026-12-25T18:55:21+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "976c250ebfab4340d68543289d1ced65c626f83b",
+        "tree_hash": "f3787a2cae49454f207a09e087da3d108d3b13d9e1bd618daf98ca44508908b9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "eb3e505165b980127b9df317d2f8f4eaf3f758a832d36cb5bad32014e678fd11",
+          "crates/saobing-app/app/style.css": "f28fe83817710dfa5c165af2dd28e60682c606708ce5524a256733e2b61e8a66",
+          "crates/saobing-app/app/tests/chg014-logic.test.mjs": "7eaef8a053ff4464ef9842ff97cdad3d982cadbf358fad91c0318c81fd9130f2"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-014",
+        "version": "v0.1",
+        "spec_hash": "1f913484cdebeb7c588a79d43799a2c13c0fe410aae2af88a8043b0755022ec1"
+      },
+      "plan_hash": "a18d0736d068b14588e8c15a028b4843ec3bc703886ec9e80b6f98aea79a05ff",
+      "result": "passed",
+      "summary": "账目回刷重录：现树 castAutoSaving/castSaveInflight 入口出口在位、保存中改动 again 收尾再排一轮、失败路径保脏",
+      "artifact": "evidence/0005-V-002.txt",
+      "artifact_hash": "004ee2df890169642727d67abcf857baef043ae91a4a2c824918ac649bd2ed2d"
+    },
+    {
+      "at": "2026-12-25T18:55:21+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "976c250ebfab4340d68543289d1ced65c626f83b",
+        "tree_hash": "f3787a2cae49454f207a09e087da3d108d3b13d9e1bd618daf98ca44508908b9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "eb3e505165b980127b9df317d2f8f4eaf3f758a832d36cb5bad32014e678fd11",
+          "crates/saobing-app/app/style.css": "f28fe83817710dfa5c165af2dd28e60682c606708ce5524a256733e2b61e8a66",
+          "crates/saobing-app/app/tests/chg014-logic.test.mjs": "7eaef8a053ff4464ef9842ff97cdad3d982cadbf358fad91c0318c81fd9130f2"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-014",
+        "version": "v0.1",
+        "spec_hash": "1f913484cdebeb7c588a79d43799a2c13c0fe410aae2af88a8043b0755022ec1"
+      },
+      "plan_hash": "a18d0736d068b14588e8c15a028b4843ec3bc703886ec9e80b6f98aea79a05ff",
+      "result": "passed",
+      "summary": "账目回刷重录：现树 data-castsave 残留 app.js/index.html 均 0、data-caststatus 状态位 4 处、保存点/还原入口 cast:snap(snapback) 保留",
+      "artifact": "evidence/0006-V-003.txt",
+      "artifact_hash": "2b14115c26e5d273e76653bd0a78241134ce703f7526591bfa9141d20385a1b0"
     }
   ]
 }

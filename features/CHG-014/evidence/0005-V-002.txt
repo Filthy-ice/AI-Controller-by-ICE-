@@ -1,0 +1,19 @@
+# CHG-014 V-002 重录：并发双写杜绝＋失败保脏（现树 app.js）
+# 收口单Z2a 账目回刷重录（非旧证据复用） HEAD=976c250 生成于 2026-12-26T02:55:07+08:00
+
+-- castAutoSaving / castSaveInflight 定义与入口 --
+5588:let castAutoSaving = false; // saveCast 入口/出口置位
+5591:let castSaveInflight = null; // 进行中的 saveCast Promise（QCK 语义：整套原子，禁止并发双写）
+5595:  const dec = castAutoSaveDecision({ saving: castAutoSaving, timer: !!castAutoSaveTimer });
+5609:  else if (castAutoSaving) text = '正在保存…';
+5641:  // CHG-014 T-001/T-002：保存中不并发写盘——复用进行中的同一 Promise；入口/出口置 castAutoSaving，保存中再改动完成后再排一轮
+5642:  if (castSaveInflight) return castSaveInflight;
+5643:  castSaveInflight = (async () => {
+5644:    castAutoSaving = true;
+5685:      castAutoSaving = false;
+5686:      castSaveInflight = null;
+5691:  return castSaveInflight;
+-- again 重排一轮 --
+5573:// scheduleAutoSave 决策：saving 中置 again（完成后再排）；已有定时器不重复排；否则排 800ms。
+5580:function castAutoSaveAfterSave(again) {
+5596:  if (dec === 'again') { castAutoSaveAgain = true; return; }

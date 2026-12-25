@@ -476,6 +476,179 @@
       "summary": "收口重录（含日期笔误修正 2026-12-5→2026-12-25）：v0.2 定位列/加权注入行为已由 CHG-012/013 落地并随本批回归全绿；原真机冒烟四段（重启保活/D段RPC/B段导入/C段写章）结论按现树重绑",
       "artifact": "evidence/0011-V-004.txt",
       "artifact_hash": "ad723b95ff797c3bf3a66dac85ad521967c91c11073de89b1036f72c4ebedab7"
+    },
+    {
+      "at": "2026-12-25T18:51:13+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007",
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "976c250ebfab4340d68543289d1ced65c626f83b",
+        "tree_hash": "f3787a2cae49454f207a09e087da3d108d3b13d9e1bd618daf98ca44508908b9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/cast/faction.rs": "5da2c3287c1a834eb167d81e72c6d2b555f2e962cb4e228dc0920b84e8fbc1bc",
+          "crates/saobing-core/src/cast.rs": "e7084148c70441476869849f4ca32a0afaf9c612de4962672ed6894ee957dca2",
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "6a0256ae0b4202bb8ee79058924fbb39726e67fbc81114473fd5545460913088",
+          "crates/saobing-core/src/cast/update.rs": "cffd8b7f2e9e2be53d4690eac3b93990d5ea1dc447aaac248b75fc81785bb033",
+          "crates/saobing-core/src/cast/reconcile.rs": "1e109c2c46fe9dd09c13b0ebe555079fd95d19a3a4732d1e83994df2a15986a0",
+          "crates/saobing-core/src/cast/prompt_graph.rs": "f67bfb0107e1f5719c27efa2ecb92f19b158cf0001e350a24a7eb8ff26f5aaed",
+          "crates/saobing-core/src/novel/rt.rs": "9945823a374b2402e82ccfa435b6fa4f5ebc4c4a9afe3fe8da8c9448305079a4",
+          "crates/saobing-app/app/app.js": "eb3e505165b980127b9df317d2f8f4eaf3f758a832d36cb5bad32014e678fd11",
+          "crates/saobing-app/app/dialog.js": "5687f5a0c4f7e814de8040eee3ca7a5b75cbadfdb31c5324c27da37af75343f3",
+          "crates/saobing-app/app/index.html": "2d88751d636bf53549d7785be26956d75c0bc491ae8722f9011c73d787bc1413",
+          "crates/saobing-app/app/style.css": "f28fe83817710dfa5c165af2dd28e60682c606708ce5524a256733e2b61e8a66",
+          "crates/saobing-app/src/cast_ui.rs": "ed8bc432daf441bdcefad3875b6e89a33536cb2598072d75a235df8df925d42f"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-008",
+        "version": "v0.2",
+        "spec_hash": "b17260d81a8cf2c3d7769a23bb8cc9b297f6719fb87f29d6d583594f112e94fd"
+      },
+      "plan_hash": "a9739006d690c57e12a47db3864ede37466cfd7411c376ffa28556be3708c2bb",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0012-V-001.txt",
+      "artifact_hash": "88dd8062cfc120624a0f3ad6d36e5bd11dc42fd07da873e9ad22acf89c6834bd"
+    },
+    {
+      "at": "2026-12-25T18:51:13+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "976c250ebfab4340d68543289d1ced65c626f83b",
+        "tree_hash": "f3787a2cae49454f207a09e087da3d108d3b13d9e1bd618daf98ca44508908b9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/cast/faction.rs": "5da2c3287c1a834eb167d81e72c6d2b555f2e962cb4e228dc0920b84e8fbc1bc",
+          "crates/saobing-core/src/cast.rs": "e7084148c70441476869849f4ca32a0afaf9c612de4962672ed6894ee957dca2",
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "6a0256ae0b4202bb8ee79058924fbb39726e67fbc81114473fd5545460913088",
+          "crates/saobing-core/src/cast/update.rs": "cffd8b7f2e9e2be53d4690eac3b93990d5ea1dc447aaac248b75fc81785bb033",
+          "crates/saobing-core/src/cast/reconcile.rs": "1e109c2c46fe9dd09c13b0ebe555079fd95d19a3a4732d1e83994df2a15986a0",
+          "crates/saobing-core/src/cast/prompt_graph.rs": "f67bfb0107e1f5719c27efa2ecb92f19b158cf0001e350a24a7eb8ff26f5aaed",
+          "crates/saobing-core/src/novel/rt.rs": "9945823a374b2402e82ccfa435b6fa4f5ebc4c4a9afe3fe8da8c9448305079a4",
+          "crates/saobing-app/app/app.js": "eb3e505165b980127b9df317d2f8f4eaf3f758a832d36cb5bad32014e678fd11",
+          "crates/saobing-app/app/dialog.js": "5687f5a0c4f7e814de8040eee3ca7a5b75cbadfdb31c5324c27da37af75343f3",
+          "crates/saobing-app/app/index.html": "2d88751d636bf53549d7785be26956d75c0bc491ae8722f9011c73d787bc1413",
+          "crates/saobing-app/app/style.css": "f28fe83817710dfa5c165af2dd28e60682c606708ce5524a256733e2b61e8a66",
+          "crates/saobing-app/src/cast_ui.rs": "ed8bc432daf441bdcefad3875b6e89a33536cb2598072d75a235df8df925d42f"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-008",
+        "version": "v0.2",
+        "spec_hash": "b17260d81a8cf2c3d7769a23bb8cc9b297f6719fb87f29d6d583594f112e94fd"
+      },
+      "plan_hash": "a9739006d690c57e12a47db3864ede37466cfd7411c376ffa28556be3708c2bb",
+      "result": "passed",
+      "summary": "argv=[\"node\", \"--check\", \"crates/saobing-app/app/app.js\"] exit=0",
+      "artifact": "evidence/0013-V-002.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-25T18:51:14+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007",
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "976c250ebfab4340d68543289d1ced65c626f83b",
+        "tree_hash": "f3787a2cae49454f207a09e087da3d108d3b13d9e1bd618daf98ca44508908b9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/cast/faction.rs": "5da2c3287c1a834eb167d81e72c6d2b555f2e962cb4e228dc0920b84e8fbc1bc",
+          "crates/saobing-core/src/cast.rs": "e7084148c70441476869849f4ca32a0afaf9c612de4962672ed6894ee957dca2",
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "6a0256ae0b4202bb8ee79058924fbb39726e67fbc81114473fd5545460913088",
+          "crates/saobing-core/src/cast/update.rs": "cffd8b7f2e9e2be53d4690eac3b93990d5ea1dc447aaac248b75fc81785bb033",
+          "crates/saobing-core/src/cast/reconcile.rs": "1e109c2c46fe9dd09c13b0ebe555079fd95d19a3a4732d1e83994df2a15986a0",
+          "crates/saobing-core/src/cast/prompt_graph.rs": "f67bfb0107e1f5719c27efa2ecb92f19b158cf0001e350a24a7eb8ff26f5aaed",
+          "crates/saobing-core/src/novel/rt.rs": "9945823a374b2402e82ccfa435b6fa4f5ebc4c4a9afe3fe8da8c9448305079a4",
+          "crates/saobing-app/app/app.js": "eb3e505165b980127b9df317d2f8f4eaf3f758a832d36cb5bad32014e678fd11",
+          "crates/saobing-app/app/dialog.js": "5687f5a0c4f7e814de8040eee3ca7a5b75cbadfdb31c5324c27da37af75343f3",
+          "crates/saobing-app/app/index.html": "2d88751d636bf53549d7785be26956d75c0bc491ae8722f9011c73d787bc1413",
+          "crates/saobing-app/app/style.css": "f28fe83817710dfa5c165af2dd28e60682c606708ce5524a256733e2b61e8a66",
+          "crates/saobing-app/src/cast_ui.rs": "ed8bc432daf441bdcefad3875b6e89a33536cb2598072d75a235df8df925d42f"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-008",
+        "version": "v0.2",
+        "spec_hash": "b17260d81a8cf2c3d7769a23bb8cc9b297f6719fb87f29d6d583594f112e94fd"
+      },
+      "plan_hash": "a9739006d690c57e12a47db3864ede37466cfd7411c376ffa28556be3708c2bb",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"fmt\", \"--all\", \"--check\"] exit=0",
+      "artifact": "evidence/0014-V-003.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-25T18:55:21+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "976c250ebfab4340d68543289d1ced65c626f83b",
+        "tree_hash": "f3787a2cae49454f207a09e087da3d108d3b13d9e1bd618daf98ca44508908b9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/cast/faction.rs": "5da2c3287c1a834eb167d81e72c6d2b555f2e962cb4e228dc0920b84e8fbc1bc",
+          "crates/saobing-core/src/cast.rs": "e7084148c70441476869849f4ca32a0afaf9c612de4962672ed6894ee957dca2",
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "6a0256ae0b4202bb8ee79058924fbb39726e67fbc81114473fd5545460913088",
+          "crates/saobing-core/src/cast/update.rs": "cffd8b7f2e9e2be53d4690eac3b93990d5ea1dc447aaac248b75fc81785bb033",
+          "crates/saobing-core/src/cast/reconcile.rs": "1e109c2c46fe9dd09c13b0ebe555079fd95d19a3a4732d1e83994df2a15986a0",
+          "crates/saobing-core/src/cast/prompt_graph.rs": "f67bfb0107e1f5719c27efa2ecb92f19b158cf0001e350a24a7eb8ff26f5aaed",
+          "crates/saobing-core/src/novel/rt.rs": "9945823a374b2402e82ccfa435b6fa4f5ebc4c4a9afe3fe8da8c9448305079a4",
+          "crates/saobing-app/app/app.js": "eb3e505165b980127b9df317d2f8f4eaf3f758a832d36cb5bad32014e678fd11",
+          "crates/saobing-app/app/dialog.js": "5687f5a0c4f7e814de8040eee3ca7a5b75cbadfdb31c5324c27da37af75343f3",
+          "crates/saobing-app/app/index.html": "2d88751d636bf53549d7785be26956d75c0bc491ae8722f9011c73d787bc1413",
+          "crates/saobing-app/app/style.css": "f28fe83817710dfa5c165af2dd28e60682c606708ce5524a256733e2b61e8a66",
+          "crates/saobing-app/src/cast_ui.rs": "ed8bc432daf441bdcefad3875b6e89a33536cb2598072d75a235df8df925d42f"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-008",
+        "version": "v0.2",
+        "spec_hash": "b17260d81a8cf2c3d7769a23bb8cc9b297f6719fb87f29d6d583594f112e94fd"
+      },
+      "plan_hash": "a9739006d690c57e12a47db3864ede37466cfd7411c376ffa28556be3708c2bb",
+      "result": "passed",
+      "summary": "收口重录：v0.2 势力行为断言随本批回归全绿（565 passed 0 failed）；12-25 真机冒烟四段历史结论按现树重绑，运行时装载验证并入 Z2b 重启窗口",
+      "artifact": "evidence/0015-V-004.txt",
+      "artifact_hash": "36c930f2736daae7fc4e99c69365c8512ca172703b52c7b536bad136dd73f8a9"
     }
   ]
 }

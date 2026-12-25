@@ -249,6 +249,70 @@
       "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
       "artifact": "evidence/0008-V-002.txt",
       "artifact_hash": "2f12a3050ea76c9b086d9610cb36d695ff3d3c705f36c4a183b1d83b51c93b00"
+    },
+    {
+      "at": "2026-12-25T18:55:22+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "976c250ebfab4340d68543289d1ced65c626f83b",
+        "tree_hash": "f3787a2cae49454f207a09e087da3d108d3b13d9e1bd618daf98ca44508908b9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/index.html": "2d88751d636bf53549d7785be26956d75c0bc491ae8722f9011c73d787bc1413",
+          "crates/saobing-app/app/app.js": "eb3e505165b980127b9df317d2f8f4eaf3f758a832d36cb5bad32014e678fd11",
+          "quick/QCK-299/evidence/0001-V-001.txt": "810df48dcf46e0f20f0931bc7f38c6873b02a42713be3e0586861b33dc1e27fd",
+          "quick/QCK-299/evidence/0002-V-002.txt": "c6c55a81af5182b0f4d8cae142cbd6fde7003e3b546fb4cc865fe3aaf33a0259"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "static",
+      "baseline": {
+        "change": "QCK-299",
+        "version": "v0.1",
+        "spec_hash": "62ade61e48b88352892862afbcd7ceea3e80a54ee8cb2119eea5f411e74b18cd"
+      },
+      "plan_hash": "676881242c94ac474a59646cfe620f7288febcbab6b21209cf7305ee6a94358d",
+      "result": "passed",
+      "summary": "收口重录：按现树 HEAD 976c250 重跑 node --check 与 fac 页签/pane/jumpFactionTab 静态核验，行号已更新",
+      "artifact": "evidence/0009-V-001.txt",
+      "artifact_hash": "a426dcf108ac4ac70b8406ab31912b26ae7a7e70b0b11ee9160bf2f84047af7f"
+    },
+    {
+      "at": "2026-12-25T18:56:24+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "976c250ebfab4340d68543289d1ced65c626f83b",
+        "tree_hash": "f3787a2cae49454f207a09e087da3d108d3b13d9e1bd618daf98ca44508908b9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/index.html": "2d88751d636bf53549d7785be26956d75c0bc491ae8722f9011c73d787bc1413",
+          "crates/saobing-app/app/app.js": "eb3e505165b980127b9df317d2f8f4eaf3f758a832d36cb5bad32014e678fd11",
+          "quick/QCK-299/evidence/0001-V-001.txt": "810df48dcf46e0f20f0931bc7f38c6873b02a42713be3e0586861b33dc1e27fd",
+          "quick/QCK-299/evidence/0002-V-002.txt": "c6c55a81af5182b0f4d8cae142cbd6fde7003e3b546fb4cc865fe3aaf33a0259"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-299",
+        "version": "v0.1",
+        "spec_hash": "62ade61e48b88352892862afbcd7ceea3e80a54ee8cb2119eea5f411e74b18cd"
+      },
+      "plan_hash": "676881242c94ac474a59646cfe620f7288febcbab6b21209cf7305ee6a94358d",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0010-V-002.txt",
+      "artifact_hash": "989f28d063273046a526a2b8dd1d6ea9b2fe6b39a6cf5a0222e33105374e0436"
     }
   ]
 }

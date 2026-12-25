@@ -86,6 +86,93 @@
       "summary": "REQ-003：级联全机械归一全等不调模型；置脏走 CHG-014 自动保存＋删前 cast_snap 留底；回执 toast 汇总行数＋已自动留底；formBox check 类型现树已有，新增 boxOpts.hint（向后兼容）；node --check app.js dialog.js 通过；cargo test --offline --workspace 561 passed 0 failed",
       "artifact": "evidence/0003-V-003.txt",
       "artifact_hash": "5b28d9f83bcefe3df13094bd9a81b95d456a87186709c64d86ac4ee62d5524cb"
+    },
+    {
+      "at": "2026-12-25T18:55:21+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "976c250ebfab4340d68543289d1ced65c626f83b",
+        "tree_hash": "f3787a2cae49454f207a09e087da3d108d3b13d9e1bd618daf98ca44508908b9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/style.css": "f28fe83817710dfa5c165af2dd28e60682c606708ce5524a256733e2b61e8a66",
+          "crates/saobing-app/app/app.js": "eb3e505165b980127b9df317d2f8f4eaf3f758a832d36cb5bad32014e678fd11"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-016",
+        "version": "v0.1",
+        "spec_hash": "479757260400f9e4c6a84bb6fd1d1232802899dba0e53af82bbad5b773ffe244"
+      },
+      "plan_hash": "c2bf4a17cfadf78c7d267b29ca0a63dd7be0c318abf22bb573d426d43f78d9ef",
+      "result": "passed",
+      "summary": "账目回刷重录：现树 node --test chg016-logic 全绿＋cascadeFacDelete 接线在 fdel 主流程",
+      "artifact": "evidence/0004-V-001.txt",
+      "artifact_hash": "63420cffe2fbd1f34485d055a06ff9af25667b6f914d5fea02eeede500e56bd5"
+    },
+    {
+      "at": "2026-12-25T18:55:21+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "976c250ebfab4340d68543289d1ced65c626f83b",
+        "tree_hash": "f3787a2cae49454f207a09e087da3d108d3b13d9e1bd618daf98ca44508908b9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/style.css": "f28fe83817710dfa5c165af2dd28e60682c606708ce5524a256733e2b61e8a66",
+          "crates/saobing-app/app/app.js": "eb3e505165b980127b9df317d2f8f4eaf3f758a832d36cb5bad32014e678fd11"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-016",
+        "version": "v0.1",
+        "spec_hash": "479757260400f9e4c6a84bb6fd1d1232802899dba0e53af82bbad5b773ffe244"
+      },
+      "plan_hash": "c2bf4a17cfadf78c7d267b29ca0a63dd7be0c318abf22bb573d426d43f78d9ef",
+      "result": "passed",
+      "summary": "账目回刷重录：现树 chg016-logic 全绿＋cascadePersonDelete 接线＋del_edges/del_items 勾选驱动",
+      "artifact": "evidence/0005-V-002.txt",
+      "artifact_hash": "2064d1429b7b0d608f4e75b74496eb9c1de86dc0f3256a7678a26607f461704e"
+    },
+    {
+      "at": "2026-12-25T18:55:21+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "976c250ebfab4340d68543289d1ced65c626f83b",
+        "tree_hash": "f3787a2cae49454f207a09e087da3d108d3b13d9e1bd618daf98ca44508908b9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/style.css": "f28fe83817710dfa5c165af2dd28e60682c606708ce5524a256733e2b61e8a66",
+          "crates/saobing-app/app/app.js": "eb3e505165b980127b9df317d2f8f4eaf3f758a832d36cb5bad32014e678fd11"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-016",
+        "version": "v0.1",
+        "spec_hash": "479757260400f9e4c6a84bb6fd1d1232802899dba0e53af82bbad5b773ffe244"
+      },
+      "plan_hash": "c2bf4a17cfadf78c7d267b29ca0a63dd7be0c318abf22bb573d426d43f78d9ef",
+      "result": "passed",
+      "summary": "账目回刷重录：现树 CHG016-LOGIC 块内模型调用计数 0、留底 toast 已自动留底两处、boxOpts.hint 在位",
+      "artifact": "evidence/0006-V-003.txt",
+      "artifact_hash": "a736a7f3901f0d6d238dfb052e1d1731d8c8aa39e09e459f71d8b1dceafe01b3"
     }
   ]
 }

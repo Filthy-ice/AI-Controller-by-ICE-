@@ -1,0 +1,11 @@
+# CHG-015 V-002 重录：势力关系行首展开＋依据子行（现树 app.js）
+# 收口单Z2a 账目回刷重录（非旧证据复用） HEAD=976c250 生成于 2026-12-26T02:55:07+08:00
+
+569:let castFedgeExpanded = new Set(); // CHG-015 T-002：势力关系表已展开依据的行号（键＝行下标）
+4384:  castFedgeExpanded = new Set();
+4817:        ? `<button type="button" class="cast-exp-btn" data-exp="${esc(expKey)}" title="${expanded ? '收起第二层关系' : '展开查看／添加第二层关系'}">${expanded ? '▼' : '▶'}</button>`
+4822:    const cls = [isSub ? 'cast-subrow' : '', castSelE.has(i) ? 'sel' : ''].filter(Boolean).join(' ');
+4843:        `<tr class="cast-addrow"><td colspan="6"><button type="button" class="cast-exp-btn cast-addlayer" data-addlayer="${arr[0].i}" title="添加一行第二层关系">＋</button><span class="cast-addhint">点击＋号添加一行第二层关系</span></td></tr>`,
+5033:          const expanded = castFedgeExpanded.has(i);
+5039:      <td class="cast-flead"><button type="button" class="cast-exp-btn" data-fexp="${i}" title="${expanded ? '收起依据' : '展开查看该行依据'}">${expanded ? '▼' : '▶'}</button></td>
+5044:      <td class="cast-fops"><button type="button" class="ibtn ibtn-sm ibtn-danger cast-fedel-btn" data-fedel="${i}" title="删除本行势力关系" data-tip="删除本行势力关系&#10;&#10;等价于选中该行再点表头「删选中势力关系」；改动自动落盘">${ICONS.del}</button></td></tr>` + (expanded ? `<tr class="cast-subrow"><td colspan="6" class="cast-fcue">${cueHtml}</td></tr>` : '');

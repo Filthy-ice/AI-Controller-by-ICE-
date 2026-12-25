@@ -1,0 +1,2 @@
+
+SDD BLOCKED: V-001 检查后本票引用文件已改变（crates/saobing-app/app/index.html, crates/saobing-app/app/app.js），证据过期

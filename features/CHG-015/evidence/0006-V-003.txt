@@ -1,0 +1,13 @@
+# CHG-015 V-003 重录：归属格不换行＋出现条件真值表（现树 app.js/style.css）
+# 收口单Z2a 账目回刷重录（非旧证据复用） HEAD=976c250 生成于 2026-12-26T02:55:07+08:00
+
+4467:function affilBtnShown(affilTxt, hasEv, facExist) { // eslint-disable-line no-unused-vars
+1282:#nv-detail td.cast-affil .affil-cell { display: inline-flex; align-items: center; gap: 4px; flex-wrap: nowrap; max-width: 100%; vertical-align: middle; }
+1283:#nv-detail td.cast-affil .affil-cell .cast-affil-btn { flex: none; }
+4467:function affilBtnShown(affilTxt, hasEv, facExist) { // eslint-disable-line no-unused-vars
+4665:      <td class="cast-affil" data-affil-row="${i}" title="双击跳到「势力」页并定位归属；点明细图标看归属事件明细；这一列由程序按当前故事日推导，不能直接改"><span class="affil-cell">${affilBtnShown(affilTxt, hasEv, facExist) ? `<button type="button" class="ibtn ibtn-sm cast-affil-btn" data-affil-btn="${i}" title="查看/补记归属事件" data-tip="查看/补记归属事件&#10;&#10;列出该人物的归属事件明细，并可手动记一笔">${ICONS.list}</button>` : ''}${affilTxt ? `<span class="affil-txt">${esc(affilTxt)}</span>` : '<span class=\"muted\">—</span>'}</span></td>
+-- 真值表单测 --
+✔ 归属格按钮条件真值表：只有 facExist 为真时不显示（八组合） (0.398885ms)
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0

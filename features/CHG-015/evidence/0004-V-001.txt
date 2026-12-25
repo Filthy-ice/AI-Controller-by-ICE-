@@ -1,0 +1,14 @@
+# CHG-015 V-001 重录：面板头全图标化零文字按钮残留（现树 index.html/app.js/style.css）
+# 收口单Z2a 账目回刷重录（非旧证据复用） HEAD=976c250 生成于 2026-12-26T02:55:07+08:00
+
+-- 面板头区块内 btn-ghost small 残留（期望 0） --
+332:                  <div class="panel-head cast-ph"><h2>人</h2><span class="cast-save-status" data-caststatus="people" title="四表同存、改前自动留底：编辑停顿后自动落盘"></span><span id="cast-people-note" class="hint"></span><span class="ph-actions">
+341:                  <div class="panel-head cast-ph"><h2>关系</h2><span class="cast-save-status" data-caststatus="edges" title="四表同存、改前自动留底：编辑停顿后自动落盘"></span><span id="cast-edges-note" class="hint"></span><span class="ph-actions">
+360:                  <div class="panel-head cast-ph"><h2>势力表</h2><span class="cast-save-status" data-caststatus="fac" title="四表同存、改前自动留底：编辑停顿后自动落盘"></span><span id="cast-fac-note" class="hint"></span><span class="ph-actions">
+370:                  <div class="panel-head cast-ph"><h2>势力关系</h2><span class="ph-actions">
+386:                  <div class="panel-head cast-ph"><h2>重点器物</h2><span class="cast-save-status" data-caststatus="items" title="四表同存、改前自动留底：编辑停顿后自动落盘"></span><span id="cast-items-note" class="hint"></span><span class="ph-actions">
+cast-ph 面板头 0 个，含文字按钮残留 0 个
+-- node tests chg015 全绿 --
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0

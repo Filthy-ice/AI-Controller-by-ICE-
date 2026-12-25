@@ -1,0 +1,16 @@
+# QCK-295 V-004 重录：闸位链行为按现树重绑（不含重启；运行时冒烟并入 Z2b 装载窗口，Z2b 四项验证覆盖 ping/busy/PID/窗口）
+# 收口单Z2a 账目回刷重录（非旧证据复用） HEAD=976c250 生成于 2026-12-26T02:55:07+08:00
+
+-- 闸位续跑链在位（CHG-017 三段闸语义兼容旧 gate_relations） --
+43:/// 前缀后是停住的闸名（gate_cast＝人物闸：表已扫建并补称呼／gate_faction＝势力闸／
+44:/// gate_items＝物品闸（CHG-017 三段核对）／gate_memory＝记忆闸：记忆卡已完成）。
+49:/// CHG-017 三段核对闸：新增 gate_faction（势力闸）与 gate_items（物品闸）。
+53:        "gate_faction" => "已暂停：势力表已提取，暂停等你核对，改完点 ▶ 继续",
+54:        "gate_items" => "已暂停：物品账已提取，暂停等你核对，改完点 ▶ 继续",
+-- 旧断点两测＋三闸链测在位 --
+48:/// gate_relations 是 QCK-293 旧闸名，续跑兼容期内映射到记忆闸文案。
+56:        "gate_relations" => "已暂停：记忆卡已完成，暂停等你核对，改完点 ▶ 继续",
+1828:/// stage=gate_items（memory=false）或 stage=gate_memory（旧断点无 mem_phase）或 stage=gate_relations →
+-- 本批回归 --
+cargo passed 565 failed 0
+-- 12-25 收口单Z重启冒烟历史结论（__ping__=pong、busy=false、模型 PID 不变）见本票 0015 附件 --

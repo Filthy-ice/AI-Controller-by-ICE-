@@ -1,0 +1,13 @@
+# CHG-014 V-003 重录：手动保存按钮删净＋保存点保留（现树）
+# 收口单Z2a 账目回刷重录（非旧证据复用） HEAD=976c250 生成于 2026-12-26T02:55:07+08:00
+
+-- data-castsave 残留计数（应 0/0） --
+/home/zhanghaobing/骚冰控制器-rs/crates/saobing-app/app/app.js:0
+/home/zhanghaobing/骚冰控制器-rs/crates/saobing-app/app/index.html:0
+-- data-caststatus 替代位 --
+4
+-- 保存点/还原入口仍在 --
+149:  'nv:archive': ['archive', '归档收官…', '把选中这本书当前版本以外的历史产物（保存点、回收站、写前快照、.bak 留底）最大压缩存进「归档」，只保留当前版本；归档后禁止写章/排大纲，直到在「归档列表」回档'],
+170:  'nvact:snaps': ['snaps', '保存点…', '存取保存点（正文/记忆卡/大纲，可回滚）'],
+215:  'cast:snap': ['snap', '存保存点…', '给这张人物表存一个保存点'],
+216:  'cast:snapback': ['snapback', '回到保存点…', '列出保存点并回导'],

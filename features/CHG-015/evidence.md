@@ -12,3 +12,12 @@ Spec-Hash: e13c9b3995c957486d65384e2e2606730879b693507e71a743d86afd07349244
 
 - 2026-12-25T18:22:29+00:00 V-003 **passed** VERIFIED_CODE/local
   归属格 affil-cell inline-flex 不换行、明细图标在前文字 ellipsis 在后、条件收紧 affilBtnShown=(affilTxt||hasEv)（八组合真值表单测过）；物品名字格账本图标前置常显、人物名字格「包」换背包 ibtn；openAffilModal/openItemModal 与跳转过滤零改动；附件：evidence/0003-V-003.txt；Spec：e13c9b3995c957486d65384e2e2606730879b693507e71a743d86afd07349244
+
+- 2026-12-25T18:55:21+00:00 V-001 **passed** VERIFIED_CODE/local
+  账目回刷重录：现树 cast-ph 面板头文字按钮残留 0、chg015-logic 单测全绿；附件：evidence/0004-V-001.txt；Spec：e13c9b3995c957486d65384e2e2606730879b693507e71a743d86afd07349244
+
+- 2026-12-25T18:55:21+00:00 V-002 **passed** VERIFIED_CODE/local
+  账目回刷重录：现树 renderFedgeTable cast-exp-btn▶/▼＋castFedgeExpanded＋cast-subrow 依据子行接线在位；附件：evidence/0005-V-002.txt；Spec：e13c9b3995c957486d65384e2e2606730879b693507e71a743d86afd07349244
+
+- 2026-12-25T18:55:21+00:00 V-003 **passed** VERIFIED_CODE/local
+  账目回刷重录：现树 affilBtnShown 条件＋affil-cell inline-flex＋真值表单测全绿；附件：evidence/0006-V-003.txt；Spec：e13c9b3995c957486d65384e2e2606730879b693507e71a743d86afd07349244

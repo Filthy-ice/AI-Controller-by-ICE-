@@ -263,6 +263,58 @@
       "at": "2026-12-24T19:42:40+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-25T18:51:05+00:00",
+      "action": "replan",
+      "detail": "收口单Z2a：批次后续提交改动 app.js/index.html/novel_ui.rs/with_cast_in_import.rs 等本票引用文件致证据过期，按 b96fe64 先例 replan＋重绑，不改 spec 语义不改代码"
+    },
+    {
+      "at": "2026-12-25T18:51:10+00:00",
+      "action": "seal-plan",
+      "detail": "a9739006d690c57e12a47db3864ede37466cfd7411c376ffa28556be3708c2bb"
+    },
+    {
+      "at": "2026-12-25T18:51:10+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-25T18:51:13+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-25T18:51:13+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-25T18:51:14+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-25T18:55:21+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-25T18:55:34+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

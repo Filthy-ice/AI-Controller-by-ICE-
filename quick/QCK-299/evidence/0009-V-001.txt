@@ -1,0 +1,14 @@
+# QCK-299 V-001 重录：静态核验按现树行号
+# 收口单Z2a 账目回刷重录（非旧证据复用） HEAD=976c250 生成于 2026-12-26T02:55:07+08:00
+
+app.js OK
+dialog.js OK
+-- fac 页签/pane/表结构 --
+184:            <button class="subtab" data-sub="fac">势力</button>
+355:        <div class="tabpane hidden" data-pane="nv" data-val="fac">
+-- jumpFactionTab / applySub 接线 --
+892:function applySub(key, val) {
+5012:function jumpFactionTab(i) {
+357:            <div id="cast-fac-empty-hint" class="cast-state-row hidden"><span class="hint">还没建势力表（加行保存即建）</span></div>
+360:                  <div class="panel-head cast-ph"><h2>势力表</h2><span class="cast-save-status" data-caststatus="fac" title="四表同存、改前自动留底：编辑停顿后自动落盘"></span><span id="cast-fac-note" class="hint"></span><span class="ph-actions">
+361:                    <button type="button" class="ibtn ibtn-sm" data-castrow="fadd" data-iconized="1" title="加一个势力" data-tip="加一个势力&#10;&#10;在势力表末尾加一行（手填标准名/别称/类型/上级势力/描述/依据）" aria-label="加一个势力"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>

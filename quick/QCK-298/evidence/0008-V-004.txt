@@ -1,0 +1,7 @@
+# QCK-298 V-004 重录：现树 cargo test 全绿＋本票用例在位
+# 收口单Z2a 账目回刷重录（非旧证据复用） HEAD=976c250 生成于 2026-12-26T02:55:07+08:00
+
+cargo passed 565 failed 0
+/home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/novel/n11/novel_storyboard_dir.rs
+/home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/novel/n11/novel_storyboard_dir.rs:1773:    /// QCK-298：导入内补漏遍（skip_existing=true）不重拆已拆章——
+/home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/novel/n11/novel_storyboard_dir.rs:1777:    fn 导入补漏遍不重拆已拆章() {

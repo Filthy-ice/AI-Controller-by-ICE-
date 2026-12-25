@@ -1,0 +1,15 @@
+# CHG-016 V-002 重录：人物级联单测＋接线（现树）
+# 收口单Z2a 账目回刷重录（非旧证据复用） HEAD=976c250 生成于 2026-12-26T02:55:07+08:00
+
+ℹ tests 8
+ℹ pass 8
+ℹ fail 0
+-- pdel 接线：关系行删除勾选驱动 --
+4563:function cascadePersonDelete(edges, items, names, opts, pcanon) {
+6131:    const cr = cascadePersonDelete(castEdges, castItems, [...names], { delEdges: !!fmt.del_edges, delItems: !!fmt.del_items }, pcanon);
+6122:      { key: 'del_edges', label: '同时删除该人物的人物关系行（甲/乙任一端命中标准名或别称）', type: 'check', value: false },
+6123:      { key: 'del_items', label: '同时删除该人物为唯一持有人或归属人＝该人物的物品行（多持有人物品只除名，走既有守卫）', type: 'check', value: false },
+6131:    const cr = cascadePersonDelete(castEdges, castItems, [...names], { delEdges: !!fmt.del_edges, delItems: !!fmt.del_items }, pcanon);
+6142:    if (!fmt.del_edges && !fmt.del_items) pb.push('引用保存时由校验清理');
+6192:      { key: 'del_items', label: '同时删除归属人＝该势力的物品行', type: 'check', value: false },
+6195:    const cascadeOn = !!(fmt.del_people || fmt.del_items);

@@ -1,0 +1,17 @@
+# CHG-016 V-001 重录：势力级联单测＋接线（现树）
+# 收口单Z2a 账目回刷重录（非旧证据复用） HEAD=976c250 生成于 2026-12-26T02:55:07+08:00
+
+✔ 势力级联·勾选删人物：单归属人物删行＋别称端点关系行删 (1.234297ms)
+✔ 势力级联·多归属人物：只清该势力归属事件不删行，原对象不被改写 (0.125888ms)
+✔ 势力级联·勾选删物品：owner 别称归一命中势力才删 (0.090279ms)
+✔ 势力级联·默认不勾：零级联（人物/关系/物品全原样引用） (0.074249ms)
+✔ 人物级联·勾选删关系：端点命中标准名或别称都删 (0.147508ms)
+✔ 人物级联·勾选删物品：唯一持有人删行、多持有人不动、owner 命中删行 (0.103469ms)
+✔ 人物级联·默认不勾：零级联 (0.065729ms)
+✔ personCanonMap：标准名优先、别称映射、无名行不入表 (0.055029ms)
+ℹ tests 8
+ℹ pass 8
+ℹ fail 0
+-- fdel 级联先于删主体行 --
+4502:function cascadeFacDelete(people, derived, edges, items, fac, opts, canon) {
+6209:        const cr = cascadeFacDelete(peopleWork, castFacDerived, edgesWork, itemsWork,

@@ -1,0 +1,12 @@
+# CHG-016 V-003 重录：级联纯函数不调模型＋留底＋回执＋hint（现树）
+# 收口单Z2a 账目回刷重录（非旧证据复用） HEAD=976c250 生成于 2026-12-26T02:55:07+08:00
+
+-- BEGIN/END-CHG016-LOGIC 块内零模型调用 --
+0
+2
+-- 删前留底＋toast 汇总 --
+6143:    toast(`已${pb.join('＋')}，已自动留底`, true);
+6238:    toast(`已${fb.join('＋')}，已自动留底`, true);
+-- formBox hint --
+739:  // CHG-016：可选说明文字区（boxOpts.hint，纯文本按行转 <br>），放在字段前；无 hint＝行为不变
+740:  const hintHtml = boxOpts.hint ? `<p class="modal-msg">${esc(boxOpts.hint).replace(/\n/g, '<br>')}</p>` : '';

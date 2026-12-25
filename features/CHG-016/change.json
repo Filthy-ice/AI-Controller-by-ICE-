@@ -109,6 +109,50 @@
       "at": "2026-12-25T18:32:04+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-25T18:51:24+00:00",
+      "action": "replan",
+      "detail": "收口单Z2a：批次后续提交改动 app.js/index.html/novel_ui.rs/with_cast_in_import.rs 等本票引用文件致证据过期，按 b96fe64 先例 replan＋重绑，不改 spec 语义不改代码"
+    },
+    {
+      "at": "2026-12-25T18:51:29+00:00",
+      "action": "seal-plan",
+      "detail": "c2bf4a17cfadf78c7d267b29ca0a63dd7be0c318abf22bb573d426d43f78d9ef"
+    },
+    {
+      "at": "2026-12-25T18:51:29+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-25T18:55:21+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-25T18:55:21+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-25T18:55:21+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-25T18:55:49+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {
