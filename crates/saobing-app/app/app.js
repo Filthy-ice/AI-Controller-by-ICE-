@@ -4529,9 +4529,19 @@ function renderCastEditors() {
     inp.addEventListener('change', () => {
       const i = Number(inp.dataset.i);
       const f = inp.dataset.pf;
-      const oldVal = (castPeople[i][f] || '').trim();
-      castPeople[i][f] = f === 'generic' ? inp.checked : inp.value;
-      if (f === 'name' && castRelPerson === oldVal) castRelPerson = inp.value.trim();
+      const prev = castPeople[i][f];
+      if (f === 'generic') {
+        if (inp.checked === !!prev) return; // QCK-304：勾选项无实质改动不置脏
+        castPeople[i][f] = inp.checked;
+        setPeopleDirty();
+        return;
+      }
+      const oldVal = (prev || '').trim();
+      const t = inp.value.trim();
+      if (t !== inp.value) inp.value = t; // QCK-304：尾随空格回写输入框
+      if (t === (prev || '')) return; // 与内存现值相同：不置脏
+      castPeople[i][f] = t;
+      if (f === 'name' && castRelPerson === oldVal) castRelPerson = t;
       setPeopleDirty();
     })
   );
@@ -4697,7 +4707,10 @@ function renderCastEditors() {
       const dst = !rev
         ? f
         : f === 'a' ? 'b' : f === 'ar' ? 'br' : f === 'b' ? 'a' : f === 'br' ? 'ar' : f === 'aa' ? 'ba' : f;
-      castEdges[i][dst] = inp.value;
+      const t = inp.value.trim();
+      if (t !== inp.value) inp.value = t; // QCK-304：尾随空格回写输入框
+      if (t === (castEdges[i][dst] || '')) return; // 无实质改动不置脏
+      castEdges[i][dst] = t;
       setEdgesDirty();
     })
   );
@@ -4878,7 +4891,12 @@ function renderFactionEditors() {
     : `<tr><td colspan="6" class="empty">${castFacExists ? '势力表还是空的；点「加一个势力」建第一行' : '还没建势力表：点「加一个势力」加行，保存后即建表'}</td></tr>`;
   ftb.querySelectorAll('input').forEach((inp) =>
     inp.addEventListener('change', () => {
-      castFactions[Number(inp.dataset.i)][inp.dataset.ff] = inp.value;
+      const row = castFactions[Number(inp.dataset.i)];
+      const f = inp.dataset.ff;
+      const t = inp.value.trim();
+      if (t !== inp.value) inp.value = t; // QCK-304：尾随空格回写输入框
+      if (t === (row[f] || '')) return; // 无实质改动不置脏、不重刷
+      row[f] = t;
       setFacDirty();
       // 改标准名/别称会牵动归属列展示与上级链，轻量重刷两表
       renderCastEditors();
@@ -4916,7 +4934,12 @@ function renderFactionEditors() {
     : '<tr><td colspan="4" class="empty">还没有势力关系；点「加一条势力关系」建第一行</td></tr>';
   etb.querySelectorAll('input').forEach((inp) =>
     inp.addEventListener('change', () => {
-      castFedges[Number(inp.dataset.i)][inp.dataset.fef] = inp.value;
+      const row = castFedges[Number(inp.dataset.i)];
+      const f = inp.dataset.fef;
+      const t = inp.value.trim();
+      if (t !== inp.value) inp.value = t; // QCK-304：尾随空格回写输入框
+      if (t === (row[f] || '')) return; // 无实质改动不置脏
+      row[f] = t;
       setFacDirty();
     })
   );
@@ -5055,7 +5078,16 @@ function renderItemsEditors() {
       inp.addEventListener('change', () => {
         const i = Number(inp.dataset.i);
         const f = inp.dataset.if;
-        castItems[i][f] = f === 'qty' || f === 'rank' ? Number(inp.value) || 0 : inp.value;
+        const num = f === 'qty' || f === 'rank';
+        let nv;
+        if (num) nv = Number(inp.value) || 0; // 数字格不涉及尾随空格
+        else {
+          const t = inp.value.trim();
+          if (t !== inp.value) inp.value = t; // QCK-304：尾随空格回写输入框
+          nv = t;
+        }
+        if (nv === castItems[i][f]) return; // 无实质改动不置脏
+        castItems[i][f] = nv;
         setItemsDirty();
         // 定位改动会换表；改名牵动过滤条与背包命中，轻量重刷
         if (f === 'pos' || f === 'name') renderItemsEditors();

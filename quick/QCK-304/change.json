@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "id": "QCK-304",
+  "title": "人物五表输入格尾随空格trim防置脏",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-25T17:56:04+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-25T17:58:29+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-25T17:58:29+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-25T17:58:49+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "b06213aaea2d366be43b3b74fdae2940042739e050e61b74a708dde398afc769",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "用户2026-12-26原话「开始吧，我睡觉去了。和昨天一样完成后跑回归，最后全部完成后，执行一次性关机。你设计好再派活。」",
+        "at": "2026-12-25T17:58:49+00:00",
+        "snapshot": "approvals/v0.1-b06213aaea2d366be43b3b74fdae2940042739e050e61b74a708dde398afc769.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-25T17:59:43+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-304",
+        "version": "v0.1",
+        "spec_hash": "b06213aaea2d366be43b3b74fdae2940042739e050e61b74a708dde398afc769"
+      }
+    },
+    {
+      "at": "2026-12-25T17:59:47+00:00",
+      "action": "seal-plan",
+      "detail": "26673e8855315e8ec8f8824ec5b17ffb61d9e4b4f8d7ec97baef23924a9ad418"
+    },
+    {
+      "at": "2026-12-25T17:59:47+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-25T18:02:42+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-25T18:02:42+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-25T18:02:42+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-25T18:02:42+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-25T18:02:42+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-25T18:02:47+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "b06213aaea2d366be43b3b74fdae2940042739e050e61b74a708dde398afc769",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "用户2026-12-26原话「开始吧，我睡觉去了。和昨天一样完成后跑回归，最后全部完成后，执行一次性关机。你设计好再派活。」",
+    "at": "2026-12-25T17:58:49+00:00",
+    "snapshot": "approvals/v0.1-b06213aaea2d366be43b3b74fdae2940042739e050e61b74a708dde398afc769.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "26673e8855315e8ec8f8824ec5b17ffb61d9e4b4f8d7ec97baef23924a9ad418",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

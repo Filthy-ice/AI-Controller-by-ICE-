@@ -1,0 +1,39 @@
+# QCK-304 验证日志 2026-12-26T02:02:31+08:00
+## node --check
+app.js OK
+## node --test
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36.893947
+## 载荷 trim 兜底核查（REQ-002）
+5271:  p.affil.push({ f, act: res.act === '退出' ? '退出' : '加入', no: noNum > 0 ? noNum : 0, day: 0, cue: String(res.cue || '').trim(), src: '手填' });
+5300:    o.name = p.name.trim();
+5301:    o.sex = (p.sex || '').trim();
+5302:    o.age = p.age.trim();
+5317:    o.a = e.a.trim();
+5318:    o.ar = e.ar.trim();
+5319:    o.b = e.b.trim();
+5320:    o.br = e.br.trim();
+5321:    o.rel = e.rel.trim();
+5344:    .filter((f) => (f.name || '').trim())
+5347:      o.name = f.name.trim();
+5349:      o.type = (f.type || '').trim();
+5350:      o.parent = (f.parent || '').trim();
+5351:      o.desc = (f.desc || '').trim();
+5361:      const a = (e.a || '').trim();
+5362:      const b = (e.b || '').trim();
+5363:      const rel = (e.rel || '').trim();
+5378:  if (castFacNoteDirty || (castFacNote || '').trim()) out.note = castFacNote;
+7
+## cargo test --offline --workspace
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.25s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 549 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.52s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

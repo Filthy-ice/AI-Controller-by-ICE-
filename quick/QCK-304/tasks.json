@@ -1,0 +1,59 @@
+{
+  "baseline": {
+    "change": "QCK-304",
+    "version": "v0.1",
+    "spec_hash": "b06213aaea2d366be43b3b74fdae2940042739e050e61b74a708dde398afc769"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "五表 change 处理器 trim 回写＋无实质改动不置脏（app.js）",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "落盘载荷 trim 兜底核查（buildCastOut/buildFacOut/buildItemsOut）",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "验证：node --check＋cargo test --offline，登记 V-001（含人工核验点）",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "quick/QCK-304/evidence/0001-V-001.txt"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "提交并推送（trailer：CHANGE-ID QCK-304@v0.1＋Spec-SHA256）",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "quick/QCK-304/evidence/0001-V-001.txt"
+      ]
+    }
+  ]
+}
