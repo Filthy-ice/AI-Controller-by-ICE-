@@ -329,7 +329,7 @@
             <div class="cast-state-row"><span id="cast-affil-filter" class="hint hidden">归属＝<b id="cast-affil-filter-name"></b><button type="button" id="cast-affil-filter-clear" class="ibtn ibtn-sm" title="清除归属过滤，恢复全表">✕</button></span></div>
             <div class="col-stack">
                 <div class="panel inner">
-                  <div class="panel-head cast-ph"><h2>人</h2><button class="btn-ghost small" data-castsave="people" disabled>保存</button><span id="cast-people-note" class="hint"></span><span class="ph-actions">
+                  <div class="panel-head cast-ph"><h2>人</h2><span class="cast-save-status" data-caststatus="people" title="四表同存、改前自动留底：编辑停顿后自动落盘"></span><span id="cast-people-note" class="hint"></span><span class="ph-actions">
                     <button class="btn-ghost small" data-castrow="padd">加一个人</button>
                     <button class="btn-danger small" data-castrow="pdel">删选中</button>
                     <button class="btn-ghost small" data-castrow="psort">按身份排序（主角前置）</button>
@@ -338,7 +338,7 @@
                     <th class="rel-pick-col">查看关系</th><th class="col-fixed-text" data-tip="照字面 = 把通用词按字面算 TA 在场\n\n默认不勾：别称里的「这女人／她／少妇」这类通用词会被过滤。\n例：小夏别称有「这女人」，原文“这女人推开门”不算小夏在场。\n\n勾上：允许按字面认人。\n例：勾上后，原文“这女人推开门”就算小夏在场（写章时会注入小夏的状态/关系）。\n\n只有这个角色确实只靠「女人／少妇／人妻」这类泛称才能认出时才勾；正常有名字/外号的别勾，避免全书误算在场。" title="照字面怎么用？悬停看例子">照字面</th></tr></thead><tbody></tbody></table></div>
                 </div>
                 <div class="panel inner">
-                  <div class="panel-head cast-ph"><h2>关系</h2><button class="btn-ghost small" data-castsave="edges" disabled>保存</button><span id="cast-edges-note" class="hint"></span><span class="ph-actions">
+                  <div class="panel-head cast-ph"><h2>关系</h2><span class="cast-save-status" data-caststatus="edges" title="四表同存、改前自动留底：编辑停顿后自动落盘"></span><span id="cast-edges-note" class="hint"></span><span class="ph-actions">
                     <button class="btn-ghost small" data-castrow="eadd">加一条关系</button>
                     <button class="btn-ghost small" data-castrow="ecopy">复制选中行</button>
                     <button class="btn-ghost small" data-castrow="ecall">补全空称呼…</button>
@@ -357,7 +357,7 @@
             <div id="cast-fac-empty-hint" class="cast-state-row hidden"><span class="hint">还没建势力表（加行保存即建）</span></div>
             <div class="col-stack">
                 <div class="panel inner">
-                  <div class="panel-head cast-ph"><h2>势力</h2><button class="btn-ghost small" data-castsave="fac" disabled>保存</button><span id="cast-fac-note" class="hint"></span><span class="ph-actions">
+                  <div class="panel-head cast-ph"><h2>势力</h2><span class="cast-save-status" data-caststatus="fac" title="四表同存、改前自动留底：编辑停顿后自动落盘"></span><span id="cast-fac-note" class="hint"></span><span class="ph-actions">
                     <button class="btn-ghost small" data-castrow="fadd">加一个势力</button>
                     <button class="btn-danger small" data-castrow="fdel">删选中势力</button>
                     <button class="btn-ghost small" data-castrow="feadd">加一条势力关系</button>
@@ -379,7 +379,7 @@
             <div class="cast-state-row"><span id="items-filter" class="hint hidden">持有者＝<b id="items-filter-name"></b><button type="button" id="items-filter-clear" class="ibtn ibtn-sm" title="清除持有者过滤，恢复全表">✕</button></span></div>
             <div class="col-stack">
                 <div class="panel inner">
-                  <div class="panel-head cast-ph"><h2>重点器物</h2><button class="btn-ghost small" data-castsave="items" disabled>保存</button><span id="cast-items-note" class="hint"></span><span class="ph-actions">
+                  <div class="panel-head cast-ph"><h2>重点器物</h2><span class="cast-save-status" data-caststatus="items" title="四表同存、改前自动留底：编辑停顿后自动落盘"></span><span id="cast-items-note" class="hint"></span><span class="ph-actions">
                     <button class="btn-ghost small" data-castrow="iadd">加一件物品</button>
                     <button class="btn-danger small" data-castrow="idel">删选中</button>
                     <button class="btn-ghost small" data-castrow="isnap">物品账保存点…</button>
@@ -387,7 +387,7 @@
                   <div class="table-wrap tall cast-tbl"><table id="cast-items-key" class="edit-tbl"><thead><tr><th data-min="52">排名</th><th data-min="120">名字</th><th data-min="84">类目</th><th>品级</th><th data-min="52">数量</th><th data-min="64">所在</th><th data-min="76">状态</th><th data-min="130">持有者（、隔开）</th><th data-min="150">归属人</th><th data-min="120">描述</th><th data-min="84">定位</th><th data-min="120">备注</th></tr></thead><tbody></tbody></table></div>
                 </div>
                 <div class="panel inner">
-                  <div class="panel-head cast-ph"><h2>物品</h2><button class="btn-ghost small" data-castsave="items" disabled>保存</button><span id="cast-items-note2" class="hint"></span></div>
+                  <div class="panel-head cast-ph"><h2>物品</h2><span class="cast-save-status" data-caststatus="items" title="四表同存、改前自动留底：编辑停顿后自动落盘"></span><span id="cast-items-note2" class="hint"></span></div>
                   <div class="table-wrap tall cast-tbl"><table id="cast-items" class="edit-tbl"><thead><tr><th data-min="120">名字</th><th data-min="84">类目</th><th>品级</th><th data-min="52">数量</th><th data-min="64">所在</th><th data-min="76">状态</th><th data-min="130">持有者（、隔开）</th><th data-min="150">归属人</th><th data-min="120">描述</th><th data-min="84">定位</th><th data-min="120">备注</th></tr></thead><tbody></tbody></table></div>
                 </div>
               </div>

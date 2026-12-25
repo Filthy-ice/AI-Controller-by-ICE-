@@ -1,0 +1,59 @@
+== CHG-014 守卫自查 2026-12-26T02:08:31+08:00 ==
+-- Dirty = true 赋值点 --
+4092:    nvTimelineDirty = true;
+4152:        nvTimelineDirty = true;
+4158:      el.addEventListener('change', () => { nvTimelineDirty = true; });
+4164:        nvTimelineDirty = true;
+4217:    nvTimelineDirty = true;
+4975:      castFacNoteDirty = true;
+5140:      castItemsNoteDirty = true;
+5450:function setPeopleDirty() { castPeopleDirty = true; castDirty = true; syncCastSaveStatus(); scheduleAutoSave(); }
+5451:function setEdgesDirty() { castEdgesDirty = true; castDirty = true; syncCastSaveStatus(); scheduleAutoSave(); }
+5452:function setFacDirty() { castFacDirty = true; castDirty = true; syncCastSaveStatus(); scheduleAutoSave(); }
+5453:function setItemsDirty() { itemsDirty = true; castDirty = true; syncCastSaveStatus(); scheduleAutoSave(); }
+-- set*Dirty 调用点（置脏入口）--
+4537:        setPeopleDirty();
+4546:      setPeopleDirty();
+4715:      setEdgesDirty();
+4722:      setEdgesDirty();
+4760:      setEdgesDirty();
+4901:      setFacDirty();
+4944:      setFacDirty();
+4976:      setFacDirty();
+5092:        setItemsDirty();
+5141:      setItemsDirty();
+5203:  setItemsDirty();
+5273:  setFacDirty();
+5450:function setPeopleDirty() { castPeopleDirty = true; castDirty = true; syncCastSaveStatus(); scheduleAutoSave(); }
+5451:function setEdgesDirty() { castEdgesDirty = true; castDirty = true; syncCastSaveStatus(); scheduleAutoSave(); }
+5452:function setFacDirty() { castFacDirty = true; castDirty = true; syncCastSaveStatus(); scheduleAutoSave(); }
+5453:function setItemsDirty() { itemsDirty = true; castDirty = true; syncCastSaveStatus(); scheduleAutoSave(); }
+5921:    setPeopleDirty();
+5944:    setPeopleDirty();
+5945:    setEdgesDirty();
+5950:    setEdgesDirty();
+5955:    setEdgesDirty();
+5961:    setEdgesDirty();
+5968:    setPeopleDirty();
+5973:    setFacDirty();
+5996:    setFacDirty();
+6001:    setFacDirty();
+6007:    setFacDirty();
+6056:    setItemsDirty();
+6066:    setItemsDirty();
+-- scheduleAutoSave 接入 --
+5410:function scheduleAutoSave() {
+5450:function setPeopleDirty() { castPeopleDirty = true; castDirty = true; syncCastSaveStatus(); scheduleAutoSave(); }
+5451:function setEdgesDirty() { castEdgesDirty = true; castDirty = true; syncCastSaveStatus(); scheduleAutoSave(); }
+5452:function setFacDirty() { castFacDirty = true; castDirty = true; syncCastSaveStatus(); scheduleAutoSave(); }
+5453:function setItemsDirty() { itemsDirty = true; castDirty = true; syncCastSaveStatus(); scheduleAutoSave(); }
+5503:      if (castAutoSaveAgain) { castAutoSaveAgain = false; scheduleAutoSave(); }
+-- data-castsave 残留 --
+无残留
+-- data-caststatus --
+app.js:5433:  document.querySelectorAll('[data-caststatus]').forEach((el) => {
+index.html:332:                  <div class="panel-head cast-ph"><h2>人</h2><span class="cast-save-status" data-caststatus="people" title="四表同存、改前自动留底：编辑停顿后自动落盘"></span><span id="cast-people-note" class="hint"></span><span class="ph-actions">
+index.html:341:                  <div class="panel-head cast-ph"><h2>关系</h2><span class="cast-save-status" data-caststatus="edges" title="四表同存、改前自动留底：编辑停顿后自动落盘"></span><span id="cast-edges-note" class="hint"></span><span class="ph-actions">
+index.html:360:                  <div class="panel-head cast-ph"><h2>势力</h2><span class="cast-save-status" data-caststatus="fac" title="四表同存、改前自动留底：编辑停顿后自动落盘"></span><span id="cast-fac-note" class="hint"></span><span class="ph-actions">
+index.html:382:                  <div class="panel-head cast-ph"><h2>重点器物</h2><span class="cast-save-status" data-caststatus="items" title="四表同存、改前自动留底：编辑停顿后自动落盘"></span><span id="cast-items-note" class="hint"></span><span class="ph-actions">
+index.html:390:                  <div class="panel-head cast-ph"><h2>物品</h2><span class="cast-save-status" data-caststatus="items" title="四表同存、改前自动留底：编辑停顿后自动落盘"></span><span id="cast-items-note2" class="hint"></span></div>

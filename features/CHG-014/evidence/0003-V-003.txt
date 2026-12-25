@@ -1,0 +1,16 @@
+== V-003 证据：手动保存按钮移除＋保存点/还原保持 ==
+-- [data-castsave] 残留（应为无）--
+无残留
+-- 保存点按钮（snap/fsnap/isnap）仍在 --
+crates/saobing-app/app/index.html:198:                <button class="btn-ghost" data-cast="snap">存保存点…</button>
+crates/saobing-app/app/index.html:366:                    <button class="btn-ghost small" data-castrow="fsnap">势力表保存点…</button>
+crates/saobing-app/app/index.html:385:                    <button class="btn-ghost small" data-castrow="isnap">物品账保存点…</button>
+crates/saobing-app/app/app.js:3198:  } else if (act === 'snaps') await openNovelSnaps();
+crates/saobing-app/app/app.js:5558:  if (act === 'snap') {
+crates/saobing-app/app/app.js:5565:  if (act === 'snapback') {
+crates/saobing-app/app/app.js:6009:  } else if (act === 'fsnap') {
+crates/saobing-app/app/app.js:6069:  } else if (act === 'isnap') {
+-- revert 语义 --
+5539:  if (act === 'revert') return loadCastFile(castFile);
+-- onCastAct save 分支保留（快捷键兜底）--
+5538:  if (act === 'save') return saveCast();

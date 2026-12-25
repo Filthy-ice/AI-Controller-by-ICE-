@@ -4315,6 +4315,7 @@ async function loadCastFile(f) {
   castDirty = false;
   castPeopleDirty = false;
   castEdgesDirty = false;
+  castAutoSaveFailMsg = '';
   castSelP = new Set();
   castSelE = new Set();
   castPeople = (castObj.people || []).map((p) => ({
@@ -4778,7 +4779,7 @@ function renderCastEditors() {
     (castSelE.size ? ` · 选中 ${castSelE.size}` : '') +
     ' · 人物表点「为甲／为乙」切换';
   renderFactionEditors();
-  syncCastSaveBtns();
+  syncCastSaveStatus();
 }
 
 // ---------------------------------------------------------------- CHG-008 T-005：势力面板
@@ -4986,7 +4987,7 @@ function renderFactionEditors() {
   const emptyHint = $('cast-fac-empty-hint');
   if (emptyHint) emptyHint.classList.toggle('hidden', !!castFacExists);
   syncFacGraphBtn();
-  syncCastSaveBtns();
+  syncCastSaveStatus();
 }
 
 // CHG-012 T-004：cast_view 物品扩展块入内存（行对象留 orig 兜底未被前端承载的键）。
@@ -5140,7 +5141,7 @@ function renderItemsEditors() {
       setItemsDirty();
     });
   }
-  syncCastSaveBtns();
+  syncCastSaveStatus();
 }
 
 // 物品账明弹框：当前值（盘上折叠口径）＋事件列表＋记一笔（事件写进前端内存，随整表保存交 core 校验折叠）。
@@ -5380,13 +5381,59 @@ function buildFacOut() {
 }
 
 // QCK-300：三表脏旗拆分与保存按钮亮灭同步
-function syncCastSaveBtns() {
-  document.querySelectorAll('[data-castsave]').forEach((b) => {
-    const k = b.dataset.castsave;
-    const on = k === 'people' ? castPeopleDirty : k === 'edges' ? castEdgesDirty : k === 'items' ? itemsDirty || castItemsNoteDirty : (castFacDirty || castFacNoteDirty);
-    b.className = on ? 'btn-primary small' : 'btn-ghost small';
-    b.disabled = !on;
-    b.title = '四表同存、改前自动留底（人物＋关系＋势力＋物品一次落盘）';
+// BEGIN-CHG014-LOGIC
+// CHG-014 自动保存纯逻辑（脱敏单测锚点）：置脏聚合判断＋调度/续排状态机。
+function castShouldSave(f) {
+  return !!(f.castFile && (f.castDirty || f.castPeopleDirty || f.castEdgesDirty || f.castFacDirty || f.castFacNoteDirty || f.itemsDirty || f.castItemsNoteDirty));
+}
+// scheduleAutoSave 决策：saving 中置 again（完成后再排）；已有定时器不重复排；否则排 800ms。
+function castAutoSaveDecision(st) {
+  if (st.saving) return 'again';
+  if (st.timer) return 'noop';
+  return 'schedule';
+}
+// 保存收尾：again 为真则再排一轮，否则回空闲。
+function castAutoSaveAfterSave(again) {
+  return again ? 'schedule' : 'idle';
+}
+// END-CHG014-LOGIC
+
+// CHG-014：800ms debounce 单一全局自动保存调度器。
+const CAST_AUTOSAVE_MS = 800;
+let castAutoSaveTimer = null;
+let castAutoSaving = false; // saveCast 入口/出口置位
+let castAutoSaveAgain = false; // 保存中再改动 → 完成后再排一轮
+let castLastSavedAt = 0; // 最近一次自动/手动保存成功时间戳
+let castSaveInflight = null; // 进行中的 saveCast Promise（QCK 语义：整套原子，禁止并发双写）
+let castAutoSaveFailMsg = '';
+
+function scheduleAutoSave() {
+  const dec = castAutoSaveDecision({ saving: castAutoSaving, timer: !!castAutoSaveTimer });
+  if (dec === 'again') { castAutoSaveAgain = true; return; }
+  if (dec === 'noop') return;
+  castAutoSaveTimer = setTimeout(() => {
+    castAutoSaveTimer = null;
+    if (castShouldSave({ castFile, castDirty, castPeopleDirty, castEdgesDirty, castFacDirty, castFacNoteDirty, itemsDirty, castItemsNoteDirty })) saveCast();
+    else syncCastSaveStatus();
+  }, CAST_AUTOSAVE_MS);
+}
+
+function syncCastSaveStatus() {
+  let text;
+  if (!castFile) text = '';
+  else if (castAutoSaveFailMsg) text = `自动保存失败：${castAutoSaveFailMsg}（再编辑一次重试）`;
+  else if (castAutoSaving) text = '正在保存…';
+  else if (castDirty || castPeopleDirty || castEdgesDirty || castFacDirty || castFacNoteDirty || itemsDirty || castItemsNoteDirty) text = '改动将自动保存';
+  else if (castLastSavedAt) {
+    const d = new Date(castLastSavedAt);
+    const p = (x) => String(x).padStart(2, '0');
+    text = `已自动保存 ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  } else text = '';
+  const fail = !!castAutoSaveFailMsg && !!castFile;
+  document.querySelectorAll('[data-caststatus]').forEach((el) => {
+    el.textContent = text;
+    el.classList.toggle('fail', fail);
+    el.classList.toggle('pending', !fail && !!text && !text.startsWith('已自动保存'));
   });
 }
 function syncCastScanBtn() {
@@ -5399,43 +5446,65 @@ function syncCastScanBtn() {
   if (has) b.title = '已有的人物表：用表内操作或重新提取';
   else b.removeAttribute('title');
 }
-function setPeopleDirty() { castPeopleDirty = true; castDirty = true; syncCastSaveBtns(); }
-function setEdgesDirty() { castEdgesDirty = true; castDirty = true; syncCastSaveBtns(); }
-function setFacDirty() { castFacDirty = true; castDirty = true; syncCastSaveBtns(); }
-function setItemsDirty() { itemsDirty = true; castDirty = true; syncCastSaveBtns(); }
+// CHG-014 T-001：四表全部置脏入口＝这四个 setter（两处 note 脏旗赋值点各自伴随调用），统一接自动保存调度。
+function setPeopleDirty() { castPeopleDirty = true; castDirty = true; syncCastSaveStatus(); scheduleAutoSave(); }
+function setEdgesDirty() { castEdgesDirty = true; castDirty = true; syncCastSaveStatus(); scheduleAutoSave(); }
+function setFacDirty() { castFacDirty = true; castDirty = true; syncCastSaveStatus(); scheduleAutoSave(); }
+function setItemsDirty() { itemsDirty = true; castDirty = true; syncCastSaveStatus(); scheduleAutoSave(); }
 
 async function saveCast() {
   if (!castFile || (!castDirty && !castFacDirty)) return true;
-  const cast = buildCastOut();
-  const problems = cast.__edgeProblems || [];
-  if (problems.length) {
-    toast(`关系表有 ${problems.length} 处不能保存：${problems.slice(0, 6).join('；')}${problems.length > 6 ? ' 等' : ''}`, false);
-    return false;
-  }
-  delete cast.__edgeProblems;
-  const args = { file: castFile, cast };
-  if (castFacDirty) args.fac = buildFacOut();
-  if (itemsDirty || castItemsNoteDirty) args.items = buildItemsOut();
-  const r = await call('cast_save', args);
-  if (r.ok) {
-    castDirty = false;
-    castPeopleDirty = false;
-    castEdgesDirty = false;
-    castFacDirty = false;
-    castFacNoteDirty = false;
-    itemsDirty = false;
-    castItemsNoteDirty = false;
-    castObj = cast;
-    // CHG-012 T-004/T-005：保存后重取折叠当前值与级联结果回填（保留背包过滤）
-    const keepFilter = itemsBagFilter;
-    const vr = await call('cast_view', { file: castFile });
-    if (vr.ok) applyItemsBlock(vr, false);
-    itemsBagFilter = keepFilter;
-    renderItemsEditors();
-    syncCastSaveBtns();
-    toast(r.msg, true);
-  } else toast(r.msg, false);
-  return r.ok;
+  // CHG-014 T-001/T-002：保存中不并发写盘——复用进行中的同一 Promise；入口/出口置 castAutoSaving，保存中再改动完成后再排一轮
+  if (castSaveInflight) return castSaveInflight;
+  castSaveInflight = (async () => {
+    castAutoSaving = true;
+    castAutoSaveAgain = false;
+    syncCastSaveStatus();
+    try {
+      const cast = buildCastOut();
+      const problems = cast.__edgeProblems || [];
+      if (problems.length) {
+        const msg = `关系表有 ${problems.length} 处不能保存：${problems.slice(0, 6).join('；')}${problems.length > 6 ? ' 等' : ''}`;
+        toast(msg, false);
+        castAutoSaveFailMsg = msg;
+        return false;
+      }
+      delete cast.__edgeProblems;
+      const args = { file: castFile, cast };
+      if (castFacDirty) args.fac = buildFacOut();
+      if (itemsDirty || castItemsNoteDirty) args.items = buildItemsOut();
+      const r = await call('cast_save', args);
+      if (r.ok) {
+        castDirty = false;
+        castPeopleDirty = false;
+        castEdgesDirty = false;
+        castFacDirty = false;
+        castFacNoteDirty = false;
+        itemsDirty = false;
+        castItemsNoteDirty = false;
+        castObj = cast;
+        castLastSavedAt = Date.now();
+        castAutoSaveFailMsg = '';
+        // CHG-012 T-004/T-005：保存后重取折叠当前值与级联结果回填（保留背包过滤）
+        const keepFilter = itemsBagFilter;
+        const vr = await call('cast_view', { file: castFile });
+        if (vr.ok) applyItemsBlock(vr, false);
+        itemsBagFilter = keepFilter;
+        renderItemsEditors();
+        toast(r.msg, true);
+      } else {
+        castAutoSaveFailMsg = r.msg || '未知错误'; // 脏旗保留（不吞错），下次编辑后调度器重试
+        toast(r.msg, false);
+      }
+      return r.ok;
+    } finally {
+      castAutoSaving = false;
+      castSaveInflight = null;
+      if (castAutoSaveAgain) { castAutoSaveAgain = false; scheduleAutoSave(); }
+      syncCastSaveStatus();
+    }
+  })();
+  return castSaveInflight;
 }
 
 async function onCastAct(act) {
@@ -5498,7 +5567,7 @@ async function onCastAct(act) {
     castDirty = false;
     castPeopleDirty = false;
     castEdgesDirty = false;
-    syncCastSaveBtns();
+    syncCastSaveStatus();
     while (true) {
       const r = await call('cast_snap', { op: 'list', file: castFile });
       const rows = r.rows || [];
@@ -5552,7 +5621,7 @@ async function onCastAct(act) {
     itemsBagFilter = '';
     castAffilFilter = '';
     castSelI = new Set();
-    syncCastSaveBtns();
+    syncCastSaveStatus();
     syncCastScanBtn();
     return loadNovelCastTab();
   }
@@ -5940,7 +6009,7 @@ async function onCastRowAct(act) {
   } else if (act === 'fsnap') {
     if (castFacDirty && !(await confirmBox('有未保存的势力改动', '点确定放弃当前未保存的势力改动并列出保存点。'))) return;
     castFacDirty = false;
-    syncCastSaveBtns();
+    syncCastSaveStatus();
     while (true) {
       const r = await call('cast_snap', { op: 'list', file: castFile, fac: true });
       const rows = r.rows || [];
@@ -6000,7 +6069,7 @@ async function onCastRowAct(act) {
   } else if (act === 'isnap') {
     if (itemsDirty && !(await confirmBox('有未保存的物品改动', '点确定放弃当前未保存的物品改动并列出保存点。'))) return;
     itemsDirty = false;
-    syncCastSaveBtns();
+    syncCastSaveStatus();
     while (true) {
       const r = await call('cast_snap', { op: 'list', file: castFile, it: true });
       const rows = r.rows || [];
@@ -6499,7 +6568,6 @@ document.querySelectorAll('[data-nvplan]').forEach((b) => b.addEventListener('cl
 document.querySelectorAll('[data-st]').forEach((b) => b.addEventListener('click', () => onStyleAct(b.dataset.st)));
 document.querySelectorAll('[data-cast]').forEach((b) => b.addEventListener('click', () => onCastAct(b.dataset.cast)));
 document.querySelectorAll('[data-castrow]').forEach((b) => b.addEventListener('click', () => onCastRowAct(b.dataset.castrow)));
-document.querySelectorAll('[data-castsave]').forEach((b) => b.addEventListener('click', () => saveCast()));
 // CHG-012 T-004：物品过滤条清除按钮
 (() => {
   const b = document.getElementById('items-filter-clear');

@@ -1,15 +1,59 @@
 {
-  "baseline": null,
+  "baseline": {
+    "change": "CHG-014",
+    "version": "v0.1",
+    "spec_hash": "1f913484cdebeb7c588a79d43799a2c13c0fe410aae2af88a8043b0755022ec1"
+  },
   "tasks": [
     {
       "id": "T-001",
-      "title": "待填写：可独立完成和验证的任务",
+      "title": "自动保存调度器＋全部置脏入口接入（setter/note 脏旗/守卫自查 grep）",
       "requirements": [
         "REQ-001"
       ],
       "repo": "controller",
-      "status": "todo",
-      "code_refs": []
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "保存反馈状态文案（syncCastSaveStatus＋data-caststatus span＋失败路径）",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "移除四处 [data-castsave] 按钮，保存点/还原语义保持",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "回归（node --check＋脱敏单测＋cargo test --offline --workspace）＋提交推送（trailer：CHANGE-ID CHG-014@版本＋Spec-SHA256）",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/tests/chg014-logic.test.mjs"
+      ]
     }
   ]
 }

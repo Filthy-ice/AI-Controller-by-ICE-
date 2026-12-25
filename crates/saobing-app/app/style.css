@@ -1292,3 +1292,8 @@ html[data-theme="light"] .pi-vol-label { color: #0f172a; }
 #cast-items-key td.cast-item-owner input, #cast-items td.cast-item-owner input { width: calc(100% - 70px); }
 #items-filter b { color: var(--cyan-2); }
 #items-filter #items-filter-clear { margin-left: 6px; }
+
+/* CHG-014：四表自动保存状态文案（原手动保存按钮位置） */
+.cast-save-status { font-size: 11.5px; color: var(--faint); white-space: nowrap; flex: 0 0 auto; }
+.cast-save-status.pending { color: var(--warn); }
+.cast-save-status.fail { color: #f87171; }

@@ -1,9 +1,21 @@
 {
-  "baseline": null,
+  "baseline": {
+    "change": "CHG-014",
+    "version": "v0.1",
+    "spec_hash": "1f913484cdebeb7c588a79d43799a2c13c0fe410aae2af88a8043b0755022ec1"
+  },
   "design": [
     {
       "requirement": "REQ-001",
-      "section": "## REQ-001 实现与验证"
+      "section": "## 编辑自动保存"
+    },
+    {
+      "requirement": "REQ-002",
+      "section": "## 保存反馈与失败处理"
+    },
+    {
+      "requirement": "REQ-003",
+      "section": "## 手动保存按钮移除与保存点保留"
     }
   ],
   "verifications": [
@@ -14,7 +26,27 @@
       ],
       "repo": "controller",
       "kind": "VERIFIED_CODE",
-      "environment": "static",
+      "environment": "local",
+      "required": true
+    },
+    {
+      "id": "V-002",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true
+    },
+    {
+      "id": "V-003",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
       "required": true
     }
   ]
