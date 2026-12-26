@@ -977,6 +977,8 @@ pub fn generate_plan_from_blueprint(
             ("plan_fmt", plan_fmt),
             // QCK-276：模板里的连续性口径占位符，由程序注入章节计划版统一口径。
             ("continuity_plan", CONTINUITY_RULES_PLAN.to_string()),
+            // CHG-024：实力变化规划产出要求（有已定义维度才注入，无→空）。
+            ("power_plan", crate::novel::power_plan_rule(name)),
         ],
     );
     let bp_override = format!(

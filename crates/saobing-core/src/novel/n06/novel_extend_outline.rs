@@ -738,6 +738,8 @@ fn extend_plan_one_batch(
             ("written_rows", written_rows_blk),
             ("anchor", anchor_blk),
             ("total_rule", total_rule),
+            // CHG-024：实力变化规划产出要求（有已定义维度才注入，无→空）。
+            ("power_plan", crate::novel::power_plan_rule(name)),
         ],
     );
     let prompt = format!(

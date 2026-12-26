@@ -11,4 +11,5 @@
 {{written_rows}}
 {{anchor}}
 {{total_rule}}
+{{power_plan}}
 只输出大纲内容，不要输出解释、不要输出正文。

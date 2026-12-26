@@ -11,6 +11,7 @@
 {{retrieval}}
 {{foreshadow}}
 {{emotion_arc}}
+{{power_arc}}
 {{prev}}
 {{timeline}}
 {{end_anchor}}

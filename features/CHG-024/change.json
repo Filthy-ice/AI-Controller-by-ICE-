@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "id": "CHG-024",
+  "title": "实力体系 通用·模型驱动维度·表里双值·势力不完全揭示",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "feature",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-26T13:59:04+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-26T13:59:31+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-26T13:59:31+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-26T13:59:36+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "634e795260feda5439da37ccb73982b27f6d2dafe80e984628edd1989ee1a3a9",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "可以",
+        "at": "2026-12-26T13:59:36+00:00",
+        "snapshot": "approvals/v0.1-634e795260feda5439da37ccb73982b27f6d2dafe80e984628edd1989ee1a3a9.md",
+        "scope": "local-delivery",
+        "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-26T13:59:36+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-024",
+        "version": "v0.1",
+        "spec_hash": "634e795260feda5439da37ccb73982b27f6d2dafe80e984628edd1989ee1a3a9"
+      }
+    },
+    {
+      "at": "2026-12-26T13:59:41+00:00",
+      "action": "seal-plan",
+      "detail": "2904ee96cb84ad3835d518ba6e92b01e6f9f833a2534966ae4f78fd2d644c75e"
+    },
+    {
+      "at": "2026-12-26T13:59:41+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-26T14:07:32+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-26T14:07:32+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-26T14:07:32+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-26T14:07:32+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-26T14:07:32+00:00",
+      "action": "task-done",
+      "detail": "T-005"
+    },
+    {
+      "at": "2026-12-26T14:07:32+00:00",
+      "action": "task-done",
+      "detail": "T-006"
+    },
+    {
+      "at": "2026-12-26T14:31:27+00:00",
+      "action": "task-done",
+      "detail": "T-007"
+    },
+    {
+      "at": "2026-12-26T14:31:27+00:00",
+      "action": "task-done",
+      "detail": "T-008"
+    },
+    {
+      "at": "2026-12-26T14:31:35+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T14:31:35+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T14:31:36+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T14:32:02+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T14:32:07+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "634e795260feda5439da37ccb73982b27f6d2dafe80e984628edd1989ee1a3a9",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "可以",
+    "at": "2026-12-26T13:59:36+00:00",
+    "snapshot": "approvals/v0.1-634e795260feda5439da37ccb73982b27f6d2dafe80e984628edd1989ee1a3a9.md",
+    "scope": "local-delivery",
+    "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "2904ee96cb84ad3835d518ba6e92b01e6f9f833a2534966ae4f78fd2d644c75e"
+}

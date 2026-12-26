@@ -868,7 +868,7 @@ mod emotion_tests {
 
     #[test]
     fn 写章模板加情感线占位后其余字节不动() {
-        // oracle＝基线 write_chapter.md 全文 + 仅在 {{foreshadow}} 行后插入一行 {{emotion_arc}}
+        // oracle＝基线 write_chapter.md 全文 + 仅在 {{foreshadow}} 行后插入 emotion/power 两行（CHG-024 power_arc 接续插入）
         let cur = crate::prompts::spec("write_chapter").unwrap().default_text;
         let base = include_str!("../prompt_defaults/write_chapter.baseline.txt");
         let mut want = String::new();
@@ -876,7 +876,7 @@ mod emotion_tests {
             want.push_str(ln);
             want.push('\n');
             if ln.trim_end() == "{{foreshadow}}" {
-                want.push_str("{{emotion_arc}}\n");
+                want.push_str("{{emotion_arc}}\n{{power_arc}}\n");
             }
         }
         assert_eq!(
@@ -884,7 +884,7 @@ mod emotion_tests {
             "write_chapter 模板改动越界（除插入占位行外动了别的字节）"
         );
         let sp = crate::prompts::spec("write_chapter").unwrap();
-        assert_eq!(sp.optional_placeholders, &["emotion_arc"]);
+        assert_eq!(sp.optional_placeholders, &["emotion_arc", "power_arc"]);
         // 渲染空值→与原基线渲染逐字节等价（未传 emotion_arc 的旧路径零变化）
         let root = std::env::temp_dir().join(format!("sb-n22-golden-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
@@ -903,8 +903,8 @@ mod emotion_tests {
         for p in sp.placeholders {
             want_render = want_render.replace(&format!("{{{{{p}}}}}"), &format!("〈{p}〉"));
         }
-        // 空 optional 块留下的那一行换行＝本模板对空条件块的既有行为（伏笔同款），除此之外零差异
-        want_render = want_render.replace("〈foreshadow〉\n", "〈foreshadow〉\n\n");
+        // 空 optional 块留下的那两行换行＝本模板对空条件块的既有行为（伏笔同款；CHG-024 起 emotion/power 两行），除此之外零差异
+        want_render = want_render.replace("〈foreshadow〉\n", "〈foreshadow〉\n\n\n");
         let _ = std::fs::remove_dir_all(&root);
         assert_eq!(got, want_render);
     }

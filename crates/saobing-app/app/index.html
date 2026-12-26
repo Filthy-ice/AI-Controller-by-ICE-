@@ -185,6 +185,7 @@
             <button class="subtab" data-sub="items">物品</button>
             <button class="subtab" data-sub="timeline">时间线</button>
             <button class="subtab" data-sub="emotion">情感线</button>
+            <button class="subtab" data-sub="power">实力</button>
             <button class="subtab" data-sub="plan">章节计划</button>
             <button class="subtab on" data-sub="write">写作台</button>
             <button class="subtab" data-sub="chapters">已写章节</button>
@@ -295,6 +296,33 @@
               <div class="tl-graph-pane"><div id="em-graph"></div></div>
               <button type="button" id="em-table-toggle" class="tl-table-toggle" title="展开表格" aria-label="展开表格">›</button>
               <div class="tl-table-pane"><div class="table-wrap tall"><table id="em-table" class="edit-tbl" data-equal-cols="1"><thead><tr><th style="width:44px">序号</th><th style="width:130px">情感线</th><th>阶段</th><th style="width:60px">锚定章</th><th style="width:88px">起</th><th style="width:88px">终</th><th class="col-fixed" data-w="56" style="width:56px">状态</th><th style="width:110px">备注</th><th class="col-fixed" data-w="78" style="width:78px">操作</th></tr></thead><tbody></tbody></table></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabpane hidden" data-pane="nv" data-val="power">
+          <div class="panel">
+            <div class="panel-head"><h2>实力体系</h2><span id="pw-note" class="hint"></span></div>
+            <div class="btn-row wrap">
+              <button class="btn-ghost small" data-nvpw="dimensions">提议/重建维度…</button>
+              <button class="btn-ghost small" data-nvpw="extract">提取/重建实力…</button>
+              <button class="btn-primary small" data-nvpw="save">保存实力体系</button>
+              <button class="btn-ghost small" data-nvpw="refresh">刷新</button>
+              <span class="hint small">维度由模型按题材与原文提议、作者确认后落盘（是否表/里双值由模型按维度定）。图为章号横轴×实体泳道的实力变化：实色=已点亮、高亮=当前、暗虚线带锁=未发生；x=已写前沿有竖线。Ctrl+滚轮缩放、空白处拖动平移；表格区可折叠拖宽。势力只列已揭示组合明细＋未揭示余量标注，程序绝不臆造总战力；改完点「保存实力体系」（旧文件自动备份到回收站）。</span>
+            </div>
+            <div class="pw-sect-title">实力维度（表/里双值由模型按维度定；单值维度不存里值）</div>
+            <div class="table-wrap"><table id="pw-dim-table" class="edit-tbl" data-equal-cols="1"><thead><tr><th style="width:110px">维度名称</th><th style="width:110px">类型</th><th style="width:52px">双值</th><th style="width:150px">刻度/量纲</th><th>锚点规则</th><th>注入表达措辞</th><th class="col-fixed" data-w="44" style="width:44px">操作</th></tr></thead><tbody></tbody></table></div>
+            <div class="tl-split table-collapsed" id="pw-split">
+              <div class="tl-graph-pane"><div id="pw-graph"></div></div>
+              <button type="button" id="pw-table-toggle" class="tl-table-toggle" title="展开表格" aria-label="展开表格">›</button>
+              <div class="tl-table-pane">
+                <div class="pw-sect-title">实力变化（写到锚定章点亮，锁定后续）</div>
+                <div class="table-wrap"><table id="pw-change-table" class="edit-tbl" data-equal-cols="1"><thead><tr><th style="width:44px">序号</th><th style="width:110px">实体</th><th style="width:52px">类型</th><th style="width:96px">维度</th><th style="width:64px">方向</th><th style="width:88px">幅度</th><th>原因</th><th style="width:60px">锚定章</th><th style="width:60px">来源</th><th class="col-fixed" data-w="56" style="width:56px">状态</th><th class="col-fixed" data-w="78" style="width:78px">操作</th></tr></thead><tbody></tbody></table></div>
+                <div class="pw-sect-title">人物实力（表值＝文中呈现；里值仅双值维度）</div>
+                <div class="table-wrap"><table id="pw-char-table" class="edit-tbl" data-equal-cols="1"><thead><tr><th style="width:110px">人物</th><th style="width:96px">维度</th><th>表值</th><th class="pw-col-hid">里值</th><th style="width:110px">锚点</th><th style="width:110px">备注</th><th class="col-fixed" data-w="78" style="width:78px">操作</th></tr></thead><tbody></tbody></table></div>
+                <div class="pw-sect-title">势力实力（已揭示组合明细＋未揭示余量标注，不显示臆造总和）</div>
+                <div class="table-wrap"><table id="pw-faction-table" class="edit-tbl" data-equal-cols="1"><thead><tr><th style="width:110px">势力</th><th style="width:96px">维度</th><th>表值</th><th class="pw-col-hid">里值</th><th style="width:120px">已揭示组合</th><th style="width:130px">未揭示余量</th><th style="width:110px">锚点</th><th class="col-fixed" data-w="78" style="width:78px">操作</th></tr></thead><tbody></tbody></table></div>
+              </div>
             </div>
           </div>
         </div>

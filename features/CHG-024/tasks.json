@@ -1,0 +1,124 @@
+{
+  "baseline": {
+    "change": "CHG-024",
+    "version": "v0.1",
+    "spec_hash": "634e795260feda5439da37ccb73982b27f6d2dafe80e984628edd1989ee1a3a9"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "A core n23 数据模型＋纯函数（path/empty/normalize/load/save/have/view/meta_sha/plan 指纹与材料）＋novel.rs 挂载",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n23.rs",
+        "crates/saobing-core/src/novel.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "B 提取作业 power_extract 幂等门＋受控合并落盘＋power_dimensions 提议与确认机制",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n23.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "提示词外置 power_extract/power_dimensions 注册＋脱敏默认模板＋power_arc_block",
+      "requirements": [
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/prompts.rs",
+        "crates/saobing-core/src/prompt_defaults/power_extract.md",
+        "crates/saobing-core/src/prompt_defaults/power_dimensions.md",
+        "crates/saobing-core/src/novel/n23.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "C n14 write_chapter 注入 power_arc＋模板占位＋baseline 黄金守卫同步＋计划提示词 power_plan 产出要求",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n14.rs",
+        "crates/saobing-core/src/prompt_defaults/write_chapter.md",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs",
+        "crates/saobing-core/src/novel/n06/novel_extend_outline.rs",
+        "crates/saobing-core/src/novel/n22.rs"
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "D RPC novel_ui power 三处＋job 两分支＋确认回调；lib.rs 零改动",
+      "requirements": [
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/novel_ui.rs"
+      ]
+    },
+    {
+      "id": "T-006",
+      "title": "E Rust n23 内测试（normalize/load-save 备份/view 派生/have/幂等门/arc_block/plan 指纹）",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n23.rs"
+      ]
+    },
+    {
+      "id": "T-007",
+      "title": "F 前端实力子页签（index.html＋app.js 纯函数/渲染/编辑/自动提取＋图标化）",
+      "requirements": [
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/style.css",
+        "crates/saobing-app/app/dialog.js"
+      ]
+    },
+    {
+      "id": "T-008",
+      "title": "G node chg024-power-system.test.mjs 守卫＋三套回归",
+      "requirements": [
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/tests/chg024-power-system.test.mjs",
+        "crates/saobing-app/app/tests/chg023-emotion-map.test.mjs"
+      ]
+    }
+  ]
+}

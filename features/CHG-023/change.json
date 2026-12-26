@@ -132,6 +132,67 @@
       "at": "2026-12-26T13:23:17+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-26T14:32:33+00:00",
+      "action": "replan",
+      "detail": "CHG-024 后端派改动触碰本票 V-001 绑定文件（novel.rs/n14/novel_ui.rs/write_chapter.md/index.html/chg023 测试），证据过期；重封存后重跑绑定回归刷新证据。spec/approve 哈希未动，行为口径零改动"
+    },
+    {
+      "at": "2026-12-26T14:32:33+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-023",
+        "version": "v0.1",
+        "spec_hash": "cb2fd29bbae4dc648e0dbd4893bac2ea69b1c15ffa30fc62adc23e898aafb977"
+      }
+    },
+    {
+      "at": "2026-12-26T14:32:39+00:00",
+      "action": "seal-plan",
+      "detail": "c66be42b94a0c847380fc3c0f1fba870b6f3a6a803c87c1a71422177c700d8a0"
+    },
+    {
+      "at": "2026-12-26T14:32:39+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-26T14:32:46+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T14:32:46+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T14:32:47+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T14:32:47+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T14:32:52+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

@@ -246,6 +246,7 @@ pub(super) fn novel_detail(p: &Value) -> Value {
         "blueprint_tpl": novel::NOVEL_BLUEPRINT_TEMPLATE,
         "timeline": novel::timeline_load(name),
         "emotion": novel::emotion_view(name),
+        "power": novel::power_view(name),
     })
 }
 
@@ -284,6 +285,7 @@ pub(super) fn novel_sync(p: &Value) -> Value {
             | "requirements_read"
             | "timeline_get"
             | "emotion_get"
+            | "power_get"
             | "import_cache_info"
             | "delete_residue"
     );
@@ -310,6 +312,11 @@ pub(super) fn novel_sync(p: &Value) -> Value {
         "emotion_save" => from_pair(novel::emotion_save(
             name,
             p.get("emotion").unwrap_or(&json!({})),
+        )),
+        "power_get" => json!({"ok": true, "power": novel::power_view(name)}),
+        "power_save" => from_pair(novel::power_save(
+            name,
+            p.get("power").unwrap_or(&json!({})),
         )),
         "plan_text_save" => {
             let r0 = novel::novel_plan_set_text(name, p["text"].as_str().unwrap_or(""));
@@ -622,6 +629,25 @@ pub(super) fn ask_style(name: &str, data: &Value) -> Option<Value> {
         "flaws": data["flaws"].clone(),
     });
     match ask_ui("style_profile", payload) {
+        Some(v) => {
+            if v == json!("cancel") || v["cancel"].as_bool().unwrap_or(false) {
+                None
+            } else {
+                Some(v)
+            }
+        }
+        None => None,
+    }
+}
+
+// CHG-024：实力维度作者确认弹窗（镜像 ask_style；前端 power_dimensions 弹框确认后回填 dimensions）。
+pub(super) fn ask_power_dimensions(name: &str, data: &Value) -> Option<Value> {
+    let payload = json!({
+        "name": name,
+        "current": data["current"].clone(),
+        "proposed": data["proposed"].clone(),
+    });
+    match ask_ui("power_dimensions", payload) {
         Some(v) => {
             if v == json!("cancel") || v["cancel"].as_bool().unwrap_or(false) {
                 None
@@ -1121,6 +1147,22 @@ pub(super) fn novel_job(p: &Value) -> Value {
                         &mut prog,
                         &stop,
                     ),
+                    "power_extract" => novel::power_extract(
+                        &name,
+                        a["force"].as_bool().unwrap_or(false),
+                        &mut prog,
+                        &stop,
+                    ),
+                    "power_dimensions" => {
+                        let dims_cb = |data: &Value| ask_power_dimensions(&name, data);
+                        novel::power_dimensions(
+                            &name,
+                            a["force"].as_bool().unwrap_or(false),
+                            &mut prog,
+                            &stop,
+                            Some(&dims_cb),
+                        )
+                    }
                     "timeline_plan" => novel::novel_timeline_plan_sync(&name),
                     "reread" => {
                         // QCK-297：手动重读保持原行为（cards_only=false），蓝图/计划原文不上交。

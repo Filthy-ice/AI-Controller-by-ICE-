@@ -204,6 +204,10 @@ const BTN_META = {
   'nvem:extract': ['harvest', '提取/重建情感线…', '按章节计划让模型整理全书配对线情感地图（强制重跑，覆盖现有情感线；旧文件先备份到回收站）'],
   'nvem:save': ['save', '保存情感线', '把改过的情感线存盘（旧版自动备份到回收站，不删文件）'],
   'nvem:refresh': ['refresh', '刷新', '重新从磁盘读取情感线，丢弃未保存的修改'],
+  'nvpw:dimensions': ['ledger', '提议/重建维度…', '让模型按这本书的题材与原文提议实力维度（名称/类型/是否表里双值/刻度/锚点规则/注入表达措辞），弹窗确认后落盘；取消什么都不写。已有维度时手动重建会重新提议并覆盖（旧文件先备份到回收站）'],
+  'nvpw:extract': ['harvest', '提取/重建实力…', '按已定义维度让模型全书评定人物/势力表里实力、势力已揭示组合与未揭示余量、实力变化（强制重跑，覆盖现有实力体系；旧文件先备份到回收站）。还没定义维度会先提示去提议'],
+  'nvpw:save': ['save', '保存实力体系', '把改过的维度/人物/势力/变化存盘（旧文件自动备份到回收站，不删文件）'],
+  'nvpw:refresh': ['refresh', '刷新', '重新从磁盘读取实力体系，丢弃未保存的修改'],
   'st:paste': ['paste', '＋ 粘贴一段存入', '把认可的原文贴进来，模型自动打标签并说好在哪'],
   'st:harvest': ['harvest', '从 txt 提取…', '一本或多本分块读 → 摘 → 存盘；中途可停，未跑完可续队列'],
   'st:check': ['check', '查重…', '算一段文字跟这本书的章节/文笔库的重复率（12 字滑窗）'],
@@ -280,10 +284,10 @@ const BTN_META = {
   'wz:refresh': ['refresh', '重新检测', '重新扫描组件与引擎状态'],
 };
 function applyIconButtons() {
-  document.querySelectorAll('button[data-nv],button[data-nvact],button[data-nvcard],button[data-nvch],button[data-nvplan],button[data-nvtl],button[data-nvem],button[data-st],button[data-cast],button[data-castrow],button[data-cm],button[data-oc],button[data-sta],button[data-wz],button[data-ic]').forEach((b) => {
+  document.querySelectorAll('button[data-nv],button[data-nvact],button[data-nvcard],button[data-nvch],button[data-nvplan],button[data-nvtl],button[data-nvem],button[data-nvpw],button[data-st],button[data-cast],button[data-castrow],button[data-cm],button[data-oc],button[data-sta],button[data-wz],button[data-ic]').forEach((b) => {
     if (b.dataset.iconized) return;
     let key = '';
-    for (const a of ['nv', 'nvact', 'nvcard', 'nvch', 'nvplan', 'nvtl', 'nvem', 'st', 'cast', 'castrow', 'cm', 'oc', 'sta', 'wz', 'ic']) {
+    for (const a of ['nv', 'nvact', 'nvcard', 'nvch', 'nvplan', 'nvtl', 'nvem', 'nvpw', 'st', 'cast', 'castrow', 'cm', 'oc', 'sta', 'wz', 'ic']) {
       if (b.dataset[a]) { key = a + ':' + b.dataset[a]; break; }
     }
     const m = BTN_META[key];
@@ -541,6 +545,19 @@ try {
   const v = parseFloat(localStorage.getItem('sb_em_split_pct') || '50');
   if (Number.isFinite(v)) emSplitPct = Math.max(20, Math.min(80, v));
 } catch (e) {}
+// CHG-024 实力体系子页签状态（镜像情感线）：nvPower＝power_view 派生视图 {version,have,frontier,dimensions,chars,factions,changes}
+let nvPower = null;
+let nvPowerDirty = false;
+let nvPwZoom = 1;
+let nvPwTableOpen = false;
+try { nvPwTableOpen = localStorage.getItem('sb_pw_table_open') === '1'; } catch (e) {}
+let pwSplitPct = 50;
+try {
+  const v = parseFloat(localStorage.getItem('sb_pw_split_pct') || '50');
+  if (Number.isFinite(v)) pwSplitPct = Math.max(20, Math.min(80, v));
+} catch (e) {}
+// REQ-006 自动提取一次：记住本轮已对哪本书发起过（plan 就绪且维度已定义而变化缺→force=false 一次；后端幂等门兜底）
+let nvPwAutoBook = '';
 // REQ-006 自动提取一次：记住本轮已对哪本书发起过（开书/导入后 plan 就绪且情感线缺→force=false 一次；后端幂等门兜底）
 let nvEmoAutoBook = '';
 let nvJobWasBusy = false;
@@ -924,6 +941,7 @@ function applySub(key, val) {
   if (key === 'nv' && val === 'items') { if (castFile && !needCastReload(castFile, castBook, activeBook())) renderItemsEditors(); else loadNovelCastTab(); }
   if (key === 'nv' && val === 'timeline') { if (!nvTimeline) loadNovelDetail(); else renderTimelineTab(); }
   if (key === 'nv' && val === 'emotion') { if (!nvEmotion) loadNovelDetail(); else renderEmotionTab(); }
+  if (key === 'nv' && val === 'power') { if (!nvPower) loadNovelDetail(); else renderPowerTab(); }
   if (key === 'st' && val === 'tech') loadTechCards();
   setTimeout(ensureTableResize, 30);
 }
@@ -2512,6 +2530,10 @@ function openBookDetail(name) {
   nvEmotionDirty = false;
   nvEmZoom = 1;
   nvEmoAutoBook = '';
+  nvPower = null;
+  nvPowerDirty = false;
+  nvPwZoom = 1;
+  nvPwAutoBook = '';
   $('nv-list-view').classList.add('hidden');
   $('nv-detail').classList.remove('hidden');
   setTimeout(ensureTableResize, 30);
@@ -2644,6 +2666,17 @@ async function loadNovelDetail() {
     nvEmoAutoBook = curBook;
     startNovelJob('emotion_extract', { ...nvSrv(), force: false });
   }
+  // CHG-024：实力体系派生视图（lit/locked/current 后端只读派生；编辑期前端同规则重算）
+  if (!nvPowerDirty || !nvPower) {
+    nvPower = d.power || { version: 1, have: 0, frontier: 0, dimensions: [], chars: [], factions: [], changes: [] };
+    renderPowerTab();
+  }
+  // REQ-006：开书/导入后 plan 就绪、维度已定义而变化缺 → 自动提取一次（force=false，后端幂等门兜底；每本书每轮详情会话只发起一次）
+  const pwPlanReady = (((d.plan || {}).planned_max) || 0) > 0;
+  if (pwPlanReady && !nvArchived && !nvJobWasBusy && (nvPower.dimensions || []).length && !(nvPower.changes || []).length && nvPwAutoBook !== curBook) {
+    nvPwAutoBook = curBook;
+    startNovelJob('power_extract', { ...nvSrv(), force: false });
+  }
   applyNvArchiveLock(nvArchived);
   setTimeout(ensureTableResize, 0);
 }
@@ -2657,7 +2690,7 @@ function applyNvArchiveLock(locked) {
     'data-nvplan': ['health', 'view', 'written'],
     'data-nvcard': ['view'],
   };
-  detail.querySelectorAll('[data-nvact],[data-nvch],[data-nvplan],[data-nvcard],[data-cast],[data-castrow],[data-nvtl],[data-nvem]').forEach((b) => {
+  detail.querySelectorAll('[data-nvact],[data-nvch],[data-nvplan],[data-nvcard],[data-cast],[data-castrow],[data-nvtl],[data-nvem],[data-nvpw]').forEach((b) => {
     if (!locked) {
       if (b.dataset.arcLocked === '1') { b.disabled = false; delete b.dataset.arcLocked; }
       return;
@@ -2955,6 +2988,33 @@ async function handleNovelAsk(ask) {
         { label: '用优化后的文笔和文风', collectKind: 'style_opt', cls: 'btn-primary' },
       ], { width: 1120, height: 840 });
       if (res === null || res === undefined || res === 'cancel' || res.cancel) {
+        answer = { cancel: true };
+      } else {
+        answer = res;
+      }
+    } else if (k === 'power_dimensions') {
+      const cur = Array.isArray(pl.current) ? pl.current : [];
+      const prop = Array.isArray(pl.proposed) ? pl.proposed : [];
+      const curHtml = cur.length
+        ? `<p class="muted small">当前已定义：${esc(cur.map((d) => String(d.name || d.id || '') + (pwIsDual(d.dual) ? '（双值）' : '（单值）')).join('、'))}——确认后会整体替换为下表。</p>`
+        : '';
+      const rows = prop.map((d) => `<tr data-pdim-row data-pdid="${esc(String(d.id || ''))}">
+        <td><input data-pdk="name" value="${esc(d.name || '')}"></td>
+        <td><input data-pdk="kind" value="${esc(d.kind || '')}"></td>
+        <td class="ctr"><input type="checkbox" data-pdk="dual" ${pwIsDual(d.dual) ? 'checked' : ''}></td>
+        <td><input data-pdk="scale" value="${esc(d.scale || '')}"></td>
+        <td><input data-pdk="anchor_rule" value="${esc(d.anchor_rule || '')}"></td>
+        <td><input data-pdk="expr" value="${esc(d.expr || '')}"></td>
+        <td class="ctr"><input type="checkbox" data-pdk="drop" title="勾中＝这个维度不要了，不写盘"></td>
+      </tr>`).join('');
+      const html = `<p class="muted small">模型按题材与原文提议了下面这些实力维度（「双值」＝该维度有文中呈现的表值和真实里值，由模型按维度判断，不是全局硬规则）。可以直接改；勾「弃用」的维度不会写入。点「确认并保存」落盘；点「取消」什么都不写。</p>` +
+        curHtml +
+        `<table id="pdim_tbl" class="edit-tbl pdim-tbl"><thead><tr><th>名称</th><th>类型</th><th style="width:52px">双值</th><th>刻度/量纲</th><th>锚点规则</th><th>注入表达措辞</th><th style="width:52px">弃用</th></tr></thead><tbody>${rows}</tbody></table>`;
+      const res = await modal(`实力维度确认 ·《${pl.name || curBook || ''}》`, html, [
+        { label: '取消', value: 'cancel', cls: 'btn-ghost' },
+        { label: '确认并保存', cls: 'btn-primary', collectKind: 'power_dims' },
+      ], { width: 1040, height: 680 });
+      if (res === null || res === undefined || res === 'cancel' || (res && res.cancel)) {
         answer = { cancel: true };
       } else {
         answer = res;
@@ -4786,6 +4846,614 @@ async function onNvEmotionAct(act) {
       ev.preventDefault();
       nvEmZoom = Math.max(0.5, Math.min(2, (nvEmZoom || 1) * (ev.deltaY < 0 ? 1.1 : 0.9)));
       applyEmZoom();
+      return;
+    }
+    if (box.scrollWidth > box.clientWidth) {
+      ev.preventDefault();
+      box.scrollLeft += ev.deltaY;
+    }
+  }, { passive: false });
+})();
+
+
+// ---------- 实力体系标签页（CHG-024） ----------
+
+// BEGIN-CHG024-LOGIC —— CHG-024 实力体系纯逻辑（不碰 DOM），供 app/tests/chg024-power-system.test.mjs 提取脱敏单测。
+// 与后端 n23 同规则：lit ⟺ anchor<=have；locked ⟺ !lit；current＝该实体该 dim anchor<=have 的最后一条变化（读取时派生，不落盘）。
+// 全局 seq：changes 按 (anchor, 原序) 稳定编号 1..N（镜像 power_normalize），图卡 #seq ↔ 表格「序号」列对得上。
+const PW_KNOWN_TYPES = ['人物', '底蕴', '关系', '物品', '持有者'];
+
+function pwIsDual(v) {
+  if (v === true) return true;
+  if (typeof v === 'number') return v !== 0;
+  if (typeof v === 'string') { const t = v.trim().toLowerCase(); return t === 'true' || t === '是' || t === '1' || t === 'yes' || t === 'y'; }
+  return false;
+}
+
+function pwDimName(dims, dim) {
+  const key = String(dim || '');
+  const d = (dims || []).find((x) => String(x.id || '') === key) || (dims || []).find((x) => String(x.name || '') === key);
+  return d ? (d.name || d.id || '') : key;
+}
+
+function pwDeriveChanges(changes, have) {
+  const h = Math.max(0, Number(have) || 0);
+  const sorted = [...(changes || [])].sort((a, b) => (Number(a.anchor || 0) - Number(b.anchor || 0))); // JS sort 稳定：同 anchor 保原序
+  const lastLit = new Map(); // entity:dim → 最后 lit 下标（同 anchor 取后者，镜像后端逐条覆盖）
+  sorted.forEach((c, i) => {
+    if (Number(c.anchor || 0) <= h) lastLit.set(String(c.entity || '') + ':' + String(c.dim || ''), i);
+  });
+  return sorted.map((c, i) => {
+    const lit = Number(c.anchor || 0) <= h;
+    return Object.assign({}, c, {
+      lit, locked: !lit,
+      current: lit && lastLit.get(String(c.entity || '') + ':' + String(c.dim || '')) === i,
+    });
+  });
+}
+
+function pwSeqAssign(changes) {
+  const idx = (changes || []).map((c, i) => ({ i, anchor: Number(c.anchor || 0) }));
+  idx.sort((a, b) => a.anchor - b.anchor || a.i - b.i);
+  const seq = new Map();
+  idx.forEach((f, i) => seq.set(f.i, i + 1));
+  return seq;
+}
+
+// edits：[{ci,anchor,dim,direction,magnitude,reason,expr}] → 新 changes（只回传可编辑字段；id/entity/entity_kind/source 原样透传，seq/lit/locked/current 派生剔除——后端重编重派生）。
+function pwApplyChangeEdits(baseChanges, edits) {
+  const out = (baseChanges || []).map((c) => ({
+    id: c.id || '', anchor: Math.max(0, Number(c.anchor || 0)),
+    entity: c.entity || '', entity_kind: c.entity_kind === 'faction' ? 'faction' : 'char',
+    dim: c.dim || '', direction: c.direction || '', magnitude: c.magnitude || '',
+    reason: c.reason || '', expr: c.expr || '',
+    source: c.source === 'plan' ? 'plan' : 'extract',
+  }));
+  (edits || []).forEach((ed) => {
+    const c = out[ed.ci];
+    if (!c) return;
+    if (ed.anchor !== undefined) c.anchor = Math.max(0, Number(ed.anchor) || 0);
+    if (ed.dim !== undefined && String(ed.dim) !== '') c.dim = String(ed.dim);
+    if (ed.direction !== undefined && String(ed.direction) !== '') c.direction = String(ed.direction);
+    if (ed.magnitude !== undefined) c.magnitude = String(ed.magnitude || '');
+    if (ed.reason !== undefined) c.reason = String(ed.reason || '');
+    if (ed.expr !== undefined) c.expr = String(ed.expr || '');
+  });
+  return out;
+}
+
+// 势力已揭示组合：一行一条「类型｜引用｜贡献｜证据」；类型越界或引用空的条目前端同规则丢弃（与后端 normalize 一致，不静默猜改）。
+function pwKnownToText(known) {
+  return (known || []).map((k) => [k.type || '', k.ref || '', k.contribution || '', k.evidence || ''].join('｜')).join('\n');
+}
+function pwKnownFromText(txt) {
+  return String(txt || '').split('\n').map((x) => x.trim()).filter(Boolean).map((x) => {
+    const p = x.split('｜');
+    const type = (p[0] || '').trim();
+    return { type: PW_KNOWN_TYPES.includes(type) ? type : '', ref: (p[1] || '').trim(), contribution: (p[2] || '').trim(), evidence: (p[3] || '').trim() };
+  }).filter((k) => k.type && k.ref);
+}
+
+function pwUnrevealedLabel(u) {
+  if (!u || !u.exists) return '未标注';
+  const bits = ['存在'];
+  if (u.confidence) bits.push('推断程度：' + u.confidence);
+  if (u.note) bits.push(u.note);
+  return bits.join(' · ');
+}
+
+// 图布局：x＝锚定章号横轴（列 i 起于 left+(i-1)*colW），y＝实体泳道（人物/势力按首次出现序）；画布按内容自适应含 pad（不裁剪）。
+function pwLayout(changes, have, opts) {
+  const o = Object.assign({ left: 170, top: 48, colW: 168, cardW: 148, cardH: 64, rowGap: 92, pad: 40 }, opts || {});
+  const list = changes || [];
+  const entities = [];
+  list.forEach((c) => {
+    const key = String(c.entity || '');
+    if (!entities.some((e) => e.name === key)) entities.push({ name: key, kind: c.entity_kind === 'faction' ? 'faction' : 'char' });
+  });
+  const cards = [];
+  const lanes = [];
+  let maxAnchor = 1;
+  list.forEach((c) => { maxAnchor = Math.max(maxAnchor, Number(c.anchor || 0)); });
+  entities.forEach((en, ei) => {
+    const y = o.top + ei * o.rowGap;
+    lanes.push({ ei, y, name: en.name, kind: en.kind });
+    const seen = {};
+    list.forEach((c, ci) => {
+      if (String(c.entity || '') !== en.name) return;
+      const anchor = Math.max(0, Number(c.anchor || 0));
+      const dup = seen[anchor] || 0;
+      seen[anchor] = dup + 1;
+      const x = o.left + Math.max(0, anchor - 1) * o.colW + dup * Math.round(o.cardW * 0.4);
+      cards.push({
+        x, y, w: o.cardW, h: o.cardH, ei, ci, anchor, seq: Number(c.seq || 0),
+        dim: String(c.dim || ''), direction: c.direction || '', magnitude: c.magnitude || '', reason: c.reason || '',
+        lit: !!c.lit, locked: !!c.locked, current: !!c.current,
+      });
+    });
+  });
+  const right = cards.length ? Math.max.apply(null, cards.map((c) => c.x + c.w)) : o.left + o.cardW;
+  const W = Math.max(560, right + o.pad);
+  const H = Math.max(220, o.top + Math.max(entities.length, 1) * o.rowGap + o.pad);
+  const h = Math.max(0, Number(have) || 0);
+  // frontier：第 h 与第 h+1 锚定章列的分界（列间隙居中）；h=0 → 首列左缘前
+  const frontierX = o.left + h * o.colW - Math.round((o.colW - o.cardW) / 2);
+  return { W, H, cards, lanes, frontierX, maxAnchor, left: o.left, top: o.top, colW: o.colW, cardW: o.cardW, cardH: o.cardH, rowGap: o.rowGap, pad: o.pad };
+}
+// END-CHG024-LOGIC
+
+function emptyPowerView() { return { version: 1, have: 0, frontier: 0, dimensions: [], chars: [], factions: [], changes: [] }; }
+
+function applyPwTableOpen() {
+  const sp = $('pw-split');
+  const btn = $('pw-table-toggle');
+  if (sp) {
+    sp.classList.toggle('table-collapsed', !nvPwTableOpen);
+    sp.style.setProperty('--tl-graph-pct', pwSplitPct.toFixed(1) + '%');
+  }
+  if (btn) {
+    btn.textContent = nvPwTableOpen ? '›' : '‹';
+    const tip = nvPwTableOpen ? '收起表格' : '展开表格';
+    btn.title = tip;
+    btn.setAttribute('aria-label', tip);
+  }
+}
+
+function applyPwZoom() {
+  const svg = document.querySelector('#pw-graph svg');
+  const stage = $('pw-graph-stage');
+  if (!svg || !stage) return;
+  const w = Number(svg.dataset.w || 800), h = Number(svg.dataset.h || 300);
+  const z = Math.max(0.5, Math.min(2, nvPwZoom || 1));
+  svg.setAttribute('width', String(Math.round(w * z)));
+  svg.setAttribute('height', String(Math.round(h * z)));
+  svg.style.maxWidth = 'none';
+  stage.style.width = Math.round(w * z) + 'px';
+  stage.style.height = Math.round(h * z) + 'px';
+}
+
+function renderPowerGraph(derived, have) {
+  const box = $('pw-graph');
+  if (!box) return;
+  if (!derived || !derived.length) {
+    box.innerHTML = '<p class="muted small">还没有实力变化节点。先点「提议/重建维度…」定义维度，再点「提取/重建实力…」按章节计划生成全书实力变化地图——写到哪点亮哪，后续锁定。</p>';
+    return;
+  }
+  const dims = (nvPower && nvPower.dimensions) || [];
+  const L = pwLayout(derived, have);
+  const trunc = (s, n) => ([...String(s || '')].length > n ? [...String(s || '')].slice(0, n - 1).join('') + '…' : String(s || ''));
+  let svg = `<svg id="pw-svg" data-w="${L.W}" data-h="${L.H}" width="${L.W}" height="${L.H}" viewBox="0 0 ${L.W} ${L.H}" xmlns="http://www.w3.org/2000/svg">`;
+  const axisEnd = Math.max(L.left + Math.max(L.maxAnchor - 1, 0) * L.colW + L.cardW + 18, 200);
+  svg += `<line x1="${L.left - 10}" y1="26" x2="${axisEnd}" y2="26" class="pw-axis"/>`;
+  for (let i = 1; i <= L.maxAnchor; i++) {
+    const cx = L.left + (i - 1) * L.colW;
+    svg += `<text x="${cx + L.cardW / 2}" y="20" text-anchor="middle" class="pw-tick">第${i}章</text>`;
+  }
+  L.lanes.forEach((ln) => {
+    const y = L.top + ln.ei * L.rowGap;
+    svg += `<text x="8" y="${y + L.cardH / 2 + 4}" class="pw-lane-label">${esc(trunc((ln.kind === 'faction' ? '【势】' : '') + ln.name, 10))}</text>`;
+    const cs = L.cards.filter((c) => c.ei === ln.ei);
+    if (cs.length > 1) {
+      const x1 = Math.min.apply(null, cs.map((c) => c.x)) + L.cardW;
+      const x2 = Math.max.apply(null, cs.map((c) => c.x));
+      svg += `<line x1="${x1}" y1="${y + L.cardH / 2}" x2="${x2}" y2="${y + L.cardH / 2}" class="pw-axis" opacity="0.6"/>`;
+    }
+  });
+  svg += `<line x1="${L.frontierX}" y1="30" x2="${L.frontierX}" y2="${L.H - L.pad / 2}" class="pw-frontier"/>`;
+  svg += `<text x="${L.frontierX + 5}" y="42" class="pw-frontier-label">${have > 0 ? '已写·第' + have + '章' : '未开写'}</text>`;
+  L.cards.forEach((c) => {
+    const r = derived[c.ci] || {};
+    const cls = c.locked ? 'locked' : (c.current ? 'current' : 'lit');
+    const dn = pwDimName(dims, c.dim);
+    const tip = `#${c.seq} ${r.entity || ''}｜${c.direction || ''} ${c.magnitude || ''}｜${dn}｜第${c.anchor || 0}章${r.reason ? '｜' + r.reason : ''}${r.expr ? '｜表达：' + r.expr : ''}｜${c.locked ? '锁定' : (c.current ? '当前' : '已点亮')}`;
+    svg += `<g class="pw-card ${cls}" data-pwci="${c.ci}"><title>${esc(tip)}</title>`;
+    svg += `<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="8"/>`;
+    svg += `<text x="${c.x + 10}" y="${c.y + 17}" class="pw-card-head">${esc(trunc((c.direction || '') + (c.magnitude ? '·' + c.magnitude : ''), 12))}</text>`;
+    svg += `<text x="${c.x + c.w - 10}" y="${c.y + 17}" text-anchor="end" class="pw-card-seq">#${c.seq}</text>`;
+    svg += `<text x="${c.x + 10}" y="${c.y + 35}" class="pw-card-sub">第${c.anchor || 0}章·${esc(trunc(dn, 6))}${c.locked ? ' <tspan class="pw-lock">🔒</tspan>' : ''}</text>`;
+    svg += `<text x="${c.x + 10}" y="${c.y + 52}" class="pw-card-flow">${esc(trunc(r.reason || dn, 16))}</text>`;
+    svg += '</g>';
+  });
+  svg += '</svg>';
+  box.innerHTML = `<div class="pw-graph-stage" id="pw-graph-stage" style="width:${L.W}px;height:${L.H}px">${svg}</div>`;
+  applyPwZoom();
+  box.querySelectorAll('.pw-card').forEach((g) => {
+    g.addEventListener('dblclick', (ev) => {
+      ev.stopPropagation();
+      openPowerChangeEditor(Number(g.dataset.pwci));
+    });
+  });
+}
+
+function renderPowerDimsTable(dims) {
+  const tb = $('pw-dim-table') && $('pw-dim-table').querySelector('tbody');
+  if (!tb) return;
+  tb.innerHTML = dims.length
+    ? dims.map((d, di) => `<tr data-pwdi="${di}" data-pwd-id="${esc(String(d.id || ''))}">
+      <td><input data-pwd="name" value="${esc(d.name || '')}" title="${esc(d.name || '')}"><div class="pw-dim-id">${esc(String(d.id || ''))}</div></td>
+      <td><input data-pwd="kind" value="${esc(d.kind || '')}" title="类型（模型提取的类型，可改）"></td>
+      <td class="ctr"><input type="checkbox" data-pwd="dual" ${pwIsDual(d.dual) ? 'checked' : ''} title="表/里双值：勾＝该维度另有真实里值；单值维度不存里值"></td>
+      <td><input data-pwd="scale" value="${esc(d.scale || '')}" title="${esc(d.scale || '')}"></td>
+      <td><input data-pwd="anchor_rule" value="${esc(d.anchor_rule || '')}" title="${esc(d.anchor_rule || '')}"></td>
+      <td><input data-pwd="expr" value="${esc(d.expr || '')}" title="${esc(d.expr || '')}"></td>
+      <td><div class="pw-rowbtns"><button type="button" class="ibtn ibtn-sm ibtn-danger" data-pwdel="${di}" data-tip="删除维度\n\n删除该维度行（其实力值与变化在保存后由后端规则剔除，不静默改别的维度）" title="删除维度" aria-label="删除维度">${ICONS.del}</button></div></td>
+    </tr>`).join('')
+    : '<tr><td colspan="7" class="empty">还没有定义实力维度：点「提议/重建维度…」让模型按题材与原文提议，弹窗确认后落盘；模型判定这本书没有实力维度可言时也可以接受，不硬造。</td></tr>';
+  tb.querySelectorAll('input[data-pwd]').forEach((el) => {
+    el.addEventListener('input', () => { nvPowerDirty = true; });
+    el.addEventListener('change', () => { nvPowerDirty = true; });
+  });
+  tb.querySelectorAll('[data-pwdel]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!nvPower) return;
+      const di = Number(btn.dataset.pwdel);
+      const d = (nvPower.dimensions || [])[di];
+      if (!d) return;
+      if (!(await confirmBox('删除实力维度', `删除维度「${d.name || d.id}」？引用它的实力值与变化在点「保存实力体系」后由后端规则剔除（不静默改别的维度）。继续？`))) return;
+      nvPower.dimensions.splice(di, 1);
+      nvPowerDirty = true;
+      renderPowerTab(); // 删维度行只置脏不即时保存（保存走后端备份）
+    });
+  });
+}
+
+function renderPowerChangeTable(derived) {
+  const tb = $('pw-change-table') && $('pw-change-table').querySelector('tbody');
+  if (!tb) return;
+  const dims = (nvPower && nvPower.dimensions) || [];
+  tb.innerHTML = derived.length
+    ? derived.map((c, ci) => {
+        const state = c.current
+          ? '<span class="pw-state current">当前</span>'
+          : (c.lit ? '<span class="pw-state lit">已点亮</span>' : '<span class="pw-state locked">🔒 锁定</span>');
+        const dimOpts = dims.map((d) => `<option value="${esc(String(d.id || ''))}" ${String(d.id || '') === String(c.dim || '') ? 'selected' : ''}>${esc(d.name || d.id || '')}</option>`).join('');
+        const dirOpts = ['升', '降'].map((x) => `<option value="${x}" ${String(c.direction || '') === x ? 'selected' : ''}>${x}</option>`).join('');
+        return `<tr data-pwci="${ci}">
+          <td class="pw-seq" title="与左侧实力变化卡片序号对应">#${c.seq}</td>
+          <td class="clip" title="${esc(c.entity || '')}">${esc(c.entity || '')}</td>
+          <td class="ctr muted">${c.entity_kind === 'faction' ? '势力' : '人物'}</td>
+          <td><select data-pwcf="dim" title="维度（必须已定义）">${dimOpts}</select></td>
+          <td><select data-pwcf="direction" title="方向（升/降；含糊的方向后端会丢弃该条）">${dirOpts}</select></td>
+          <td><input data-pwcf="magnitude" value="${esc(c.magnitude || '')}" title="${esc(c.magnitude || '')}（幅度可未知，留空即未知）"></td>
+          <td><input data-pwcf="reason" value="${esc(c.reason || '')}" title="${esc(c.reason || '')}"></td>
+          <td><input data-pwcf="anchor" type="number" min="0" value="${Number(c.anchor || 0)}" title="第${Number(c.anchor || 0)}章点亮"></td>
+          <td class="pw-src">${c.source === 'plan' ? '计划' : '提取'}</td>
+          <td class="ctr">${state}</td>
+          <td><div class="pw-rowbtns"><button type="button" class="ibtn ibtn-sm" data-pwcrow="${ci}" data-tip="展开查看/编辑整行\n\n展开这条实力变化查看/编辑全部字段" title="展开查看/编辑整行" aria-label="展开查看/编辑整行">${ICONS.view}</button><button type="button" class="ibtn ibtn-sm ibtn-danger" data-pwcdel="${ci}" data-tip="删除变化\n\n删除该实力变化并立即保存，旧版实力体系自动备份到回收站、不删文件" title="删除变化" aria-label="删除变化">${ICONS.del}</button></div></td>
+        </tr>`;
+      }).join('')
+    : '<tr><td colspan="11" class="empty">还没有实力变化节点：定义维度后点「提取/重建实力…」按章节计划生成全书实力变化地图，写到哪里点亮哪里，后续锁定。</td></tr>';
+  tb.querySelectorAll('input[data-pwcf], select[data-pwcf]').forEach((el) => {
+    el.addEventListener('input', () => { nvPowerDirty = true; });
+    el.addEventListener('change', () => { nvPowerDirty = true; });
+  });
+  tb.querySelectorAll('[data-pwcrow]').forEach((btn) => {
+    btn.addEventListener('click', (ev) => { ev.stopPropagation(); openPowerChangeEditor(Number(btn.dataset.pwcrow)); });
+  });
+  tb.querySelectorAll('[data-pwcdel]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!nvPower) return;
+      const ci = Number(btn.dataset.pwcdel);
+      const c = (nvPower.changes || [])[ci];
+      if (!c) return;
+      if (!(await confirmBox('删除实力变化', '删除该条实力变化并立即保存（保存时旧版实力体系自动备份到回收站，不删文件）。继续？'))) return;
+      nvPower.changes.splice(ci, 1);
+      nvPowerDirty = true;
+      await savePowerTab(); // 删＝移除 change＋保存（后端 power_save 自动备份旧文件到回收站，不 rm）
+    });
+  });
+  tb.querySelectorAll('tr[data-pwci]').forEach((tr) => {
+    tr.addEventListener('dblclick', (ev) => {
+      if (ev.target.closest('button,input,select')) return;
+      openPowerChangeEditor(Number(tr.dataset.pwci));
+    });
+  });
+}
+
+function renderPowerEntTable(tableId, ents, dims, isFaction, dualAny) {
+  const table = $(tableId);
+  const tb = table && table.querySelector('tbody');
+  if (!tb) return;
+  table.classList.toggle('pw-nodual', !dualAny); // 全部维度单值 → 整列隐里值
+  const rows = [];
+  (ents || []).forEach((ent, ei) => {
+    (ent.values || []).forEach((v, vi) => {
+      const d = dims.find((x) => String(x.id || '') === String(v.dim || '')) || dims.find((x) => String(x.name || '') === String(v.dim || ''));
+      const dual = !!d && pwIsDual(d.dual);
+      const hid = dual
+        ? `<td class="pw-col-hid"><input data-pwf="hidden" value="${esc(v.hidden || '')}" title="${esc(v.hidden || '')}（真实里值，仅双值维度）"></td>`
+        : '<td class="pw-col-hid muted">—</td>';
+      const meta = isFaction
+        ? `<td><span class="${(ent.known || []).length ? 'pw-known-yes' : 'pw-known-no'}" title="${esc((ent.known || []).map((k) => `${k.type}·${k.ref}${k.contribution ? '（' + k.contribution + '）' : ''}${k.evidence ? '〔' + k.evidence + '〕' : ''}`).join('\n') || '（无已揭示组合明细）')}">${(ent.known || []).length} 项组合</span></td><td><span class="${ent.unrevealed && ent.unrevealed.exists ? 'pw-unrev-yes' : 'pw-unrev-no'}" title="${esc((ent.unrevealed && (ent.unrevealed.note || ent.unrevealed.confidence)) || '未揭示余量未标注——存在未展示战力时由模型标注，绝不臆造总和')}">${esc(pwUnrevealedLabel(ent.unrevealed))}</span></td>`
+        : '';
+      rows.push(`<tr data-pwei="${ei}" data-pwvi="${vi}">
+        <td class="clip" title="${esc(ent.name || '')}">${esc(ent.name || '')}</td>
+        <td title="${esc(String(v.dim || ''))}">${esc(pwDimName(dims, v.dim) || '（未定义）')}</td>
+        <td><input data-pwf="surface" value="${esc(v.surface || '')}" title="${esc(v.surface || '')}（表值＝文中呈现）"></td>
+        ${hid}
+        ${meta}
+        <td><input data-pwf="anchor" value="${esc(v.anchor || '')}" title="锚点（来源章/设定）"></td>
+        ${isFaction ? '' : `<td><input data-pwf="note" value="${esc(v.note || '')}" title="${esc(v.note || '')}"></td>`}
+        <td><div class="pw-rowbtns"><button type="button" class="ibtn ibtn-sm" data-pwerow="${ei}:${vi}:${isFaction ? 'f' : 'c'}" data-tip="${isFaction ? '展开查看/编辑整行\n\n编辑表里值与势力已揭示组合、未揭示余量（一行一条「类型｜引用｜贡献｜证据」）' : '展开查看/编辑整行\n\n编辑该实力值全部字段'}" title="展开查看/编辑整行" aria-label="展开查看/编辑整行">${ICONS.view}</button><button type="button" class="ibtn ibtn-sm ibtn-danger" data-pwedel="${ei}:${vi}:${isFaction ? 'f' : 'c'}" data-tip="删除实力值\n\n删除该条实力值并立即保存，旧版实力体系自动备份到回收站、不删文件" title="删除实力值" aria-label="删除实力值">${ICONS.del}</button></div></td>
+      </tr>`);
+    });
+  });
+  const ncol = isFaction ? 8 : 7;
+  tb.innerHTML = rows.length
+    ? rows.join('')
+    : `<tr><td colspan="${ncol}" class="empty">${isFaction ? '还没有势力实力记录：定义维度后点「提取/重建实力…」；势力只登记已揭示组合与未揭示余量标注。' : '还没有人物实力记录：定义维度后点「提取/重建实力…」。'}</td></tr>`;
+  tb.querySelectorAll('input[data-pwf]').forEach((el) => {
+    el.addEventListener('input', () => { nvPowerDirty = true; });
+    el.addEventListener('change', () => { nvPowerDirty = true; });
+  });
+  tb.querySelectorAll('[data-pwerow]').forEach((btn) => {
+    btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const [ei, vi, k] = String(btn.dataset.pwerow).split(':');
+      openPowerValEditor(Number(ei), Number(vi), k === 'f');
+    });
+  });
+  tb.querySelectorAll('[data-pwedel]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!nvPower) return;
+      const [ei, vi, k] = String(btn.dataset.pwedel).split(':');
+      const arr = k === 'f' ? nvPower.factions : nvPower.chars;
+      const ent = (arr || [])[Number(ei)];
+      if (!ent || !(ent.values || [])[Number(vi)]) return;
+      if (!(await confirmBox('删除实力值', `删除「${ent.name}」的一条实力值并立即保存（旧版实力体系自动备份到回收站，不删文件）。继续？`))) return;
+      ent.values.splice(Number(vi), 1);
+      nvPowerDirty = true;
+      await savePowerTab();
+    });
+  });
+  tb.querySelectorAll('tr[data-pwei]').forEach((tr) => {
+    tr.addEventListener('dblclick', (ev) => {
+      if (ev.target.closest('button,input,select')) return;
+      openPowerValEditor(Number(tr.dataset.pwei), Number(tr.dataset.pwvi), tableId === 'pw-faction-table');
+    });
+  });
+}
+
+function openPowerChangeEditor(ci) {
+  if (!nvPower) return;
+  const dims = nvPower.dimensions || [];
+  const c = (nvPower.changes || [])[Number(ci)];
+  if (!c) return;
+  const stTxt = c.locked ? '锁定（写到第' + Number(c.anchor || 0) + '章点亮）' : (c.current ? '当前阶段（已点亮）' : '已点亮');
+  formBox('实力变化 · 查看/编辑整行', [
+    { key: 'entity', label: '实体（只读；变化主体须已在人物/势力表建档）', value: c.entity || '' },
+    { key: 'dim', label: '维度', type: 'select', options: dims.map((d) => ({ value: String(d.id || ''), label: (d.name || d.id) + (pwIsDual(d.dual) ? '（双值）' : '') })), value: String(c.dim || '') },
+    { key: 'direction', label: '方向', type: 'select', options: ['升', '降'], value: c.direction || '升' },
+    { key: 'anchor', label: '锚定章号（写到该章即点亮）', type: 'number', value: Number(c.anchor || 0) },
+    { key: 'magnitude', label: '幅度（可未知，留空即未知）', value: c.magnitude || '' },
+    { key: 'reason', label: '原因', value: c.reason || '' },
+    { key: 'expr', label: '表达方式', value: c.expr || '' },
+    { key: 'state', label: '状态（只读派生）', value: stTxt },
+  ]).then((f) => {
+    if (!f) return;
+    if (f.dim) c.dim = String(f.dim);
+    if (f.direction) c.direction = String(f.direction);
+    c.anchor = Math.max(0, parseInt(f.anchor, 10) || 0);
+    c.magnitude = String(f.magnitude || '').trim();
+    c.reason = String(f.reason || '').trim();
+    c.expr = String(f.expr || '').trim();
+    delete c.seq; delete c.lit; delete c.locked; delete c.current;
+    nvPowerDirty = true;
+    renderPowerTab();
+  });
+}
+
+function openPowerValEditor(ei, vi, isFaction) {
+  if (!nvPower) return;
+  const dims = nvPower.dimensions || [];
+  const arr = isFaction ? nvPower.factions : nvPower.chars;
+  const ent = (arr || [])[Number(ei)];
+  const v = ent && (ent.values || [])[Number(vi)];
+  if (!v) return;
+  const d = dims.find((x) => String(x.id || '') === String(v.dim || '')) || dims.find((x) => String(x.name || '') === String(v.dim || ''));
+  const dual = !!d && pwIsDual(d.dual);
+  const fields = [
+    { key: 'entity', label: (isFaction ? '势力' : '人物') + '（只读）', value: ent.name || '' },
+    { key: 'dim', label: '维度（只读）', value: pwDimName(dims, v.dim) },
+    { key: 'surface', label: '表值（文中呈现）', value: v.surface || '' },
+  ];
+  if (dual) fields.push({ key: 'hidden', label: '里值（真实全力；单值维度不存里值）', value: v.hidden || '' });
+  fields.push({ key: 'anchor', label: '锚点（来源章/设定）', value: v.anchor || '' });
+  fields.push({ key: 'note', label: '备注', value: v.note || '' });
+  if (isFaction) {
+    fields.push({ key: 'known', label: '已揭示组合（一行一条「类型｜引用｜贡献｜证据」；类型限 人物/底蕴/关系/物品/持有者）', type: 'textarea', rows: 6, value: pwKnownToText(ent.known) });
+    fields.push({ key: 'unrev', label: '存在未揭示余量（有势力灭亡都未全展示战力——标注即可，绝不臆造总和）', type: 'check', value: !!(ent.unrevealed && ent.unrevealed.exists) });
+    fields.push({ key: 'unrev_note', label: '未揭示说明', value: (ent.unrevealed && ent.unrevealed.note) || '' });
+    fields.push({ key: 'unrev_conf', label: '推断程度', value: (ent.unrevealed && ent.unrevealed.confidence) || '' });
+  }
+  formBox((isFaction ? '势力实力 · 查看/编辑整行' : '人物实力 · 查看/编辑整行'), fields).then((f) => {
+    if (!f) return;
+    v.surface = String(f.surface || '').trim();
+    if (dual) v.hidden = String(f.hidden || '').trim();
+    v.anchor = String(f.anchor || '').trim();
+    v.note = String(f.note || '').trim();
+    if (isFaction) {
+      ent.known = pwKnownFromText(f.known);
+      ent.unrevealed = { exists: !!f.unrev, note: String(f.unrev_note || '').trim(), confidence: String(f.unrev_conf || '').trim() };
+    }
+    nvPowerDirty = true;
+    renderPowerTab();
+  });
+}
+
+// 受控补丁：从表格 DOM 收集编辑值合回内存结构（只回传可编辑字段；派生字段剔除，后端重编重派生）。
+function collectPowerDoc() {
+  const base = nvPower || emptyPowerView();
+  const dims = [...document.querySelectorAll('#pw-dim-table tbody tr[data-pwdi]')].map((tr) => {
+    const val = (k) => ((tr.querySelector(`[data-pwd="${k}"]`) || {}).value || '').trim();
+    return {
+      id: tr.dataset.pwdId || '', name: val('name'), kind: val('kind'),
+      dual: !!((tr.querySelector('[data-pwd="dual"]') || {}).checked),
+      scale: val('scale'), anchor_rule: val('anchor_rule'), expr: val('expr'),
+    };
+  }).filter((d) => d.name); // 空名行不回传（后端同规则跳过）
+  const dualById = {};
+  dims.forEach((d) => { dualById[d.id] = d.dual; dualById[d.name] = d.dual; });
+  const changes = [...document.querySelectorAll('#pw-change-table tbody tr[data-pwci]')].map((tr) => {
+    const src = (base.changes || [])[Number(tr.dataset.pwci)] || {};
+    const val = (k) => ((tr.querySelector(`[data-pwcf="${k}"]`) || {}).value || '').trim();
+    return {
+      id: src.id || '', anchor: Math.max(0, parseInt(val('anchor'), 10) || 0),
+      entity: src.entity || '', entity_kind: src.entity_kind === 'faction' ? 'faction' : 'char',
+      dim: val('dim') || src.dim || '', direction: val('direction') || src.direction || '',
+      magnitude: val('magnitude'), reason: val('reason'), expr: val('expr'),
+      source: src.source === 'plan' ? 'plan' : 'extract',
+    };
+  });
+  const collectEnt = (tableId, baseEnts, isFaction) => {
+    const byEi = {};
+    [...document.querySelectorAll(`#${tableId} tbody tr[data-pwei]`)].forEach((tr) => {
+      const ei = Number(tr.dataset.pwei), vi = Number(tr.dataset.pwvi);
+      const val = (k) => ((tr.querySelector(`[data-pwf="${k}"]`) || {}).value || '').trim();
+      (byEi[ei] = byEi[ei] || {})[vi] = { surface: val('surface'), hidden: val('hidden'), anchor: val('anchor'), note: val('note') };
+    });
+    return (baseEnts || []).map((ent, ei) => {
+      const edits = byEi[ei] || {};
+      const values = (ent.values || []).map((v, vi) => {
+        const ed = edits[vi];
+        if (!ed) return null; // 行被删
+        const dim = v.dim || '';
+        const o = { dim, surface: ed.surface, anchor: ed.anchor, note: isFaction ? (v.note || '') : ed.note };
+        if (dualById[dim]) o.hidden = ed.hidden; // 单值维度不回传 hidden（后端越界会整条剔除）
+        return o;
+      }).filter(Boolean);
+      const out = { name: ent.name || '', values };
+      if (isFaction) {
+        out.known = ent.known || [];
+        out.unrevealed = ent.unrevealed || { exists: false, note: '', confidence: '' };
+      }
+      return out;
+    });
+  };
+  return {
+    dimensions: dims,
+    chars: collectEnt('pw-char-table', base.chars, false),
+    factions: collectEnt('pw-faction-table', base.factions, true),
+    changes,
+  };
+}
+
+function renderPowerTab() {
+  if (!nvPower) nvPower = emptyPowerView();
+  const have = Number(nvPower.have || 0);
+  const derived = pwDeriveChanges(nvPower.changes || [], have);
+  const seqMap = pwSeqAssign(derived);
+  derived.forEach((c, i) => { c.seq = seqMap.get(i); });
+  nvPower.changes = derived; // 表格/图卡同序（编辑期行删与序号按派生序对齐）
+  const dims = nvPower.dimensions || [];
+  const lit = derived.filter((c) => c.lit).length;
+  const dualAny = dims.some((d) => pwIsDual(d.dual));
+  if ($('pw-note')) $('pw-note').textContent = `维度 ${dims.length} 个 · 人物 ${(nvPower.chars || []).length} · 势力 ${(nvPower.factions || []).length} · 变化 ${derived.length} 条（点亮 ${lit}）· 已写到第 ${have} 章` + (dims.length ? '' : ' · 还没有定义维度，先点「提议/重建维度…」');
+  renderPowerDimsTable(dims);
+  renderPowerChangeTable(derived);
+  renderPowerEntTable('pw-char-table', nvPower.chars || [], dims, false, dualAny);
+  renderPowerEntTable('pw-faction-table', nvPower.factions || [], dims, true, dualAny);
+  renderPowerGraph(derived, have);
+  applyPwTableOpen();
+  setTimeout(ensureTableResize, 0);
+}
+
+async function savePowerTab() {
+  if (!curBook) return false;
+  const doc = collectPowerDoc();
+  // 只回传可编辑结构（dimensions/chars/factions/changes 的原始字段）；seq/lit/locked/current 后端重编重派生
+  const r = await call('novel_sync', { op: 'power_save', name: curBook, power: doc });
+  toast(r.msg, r.ok);
+  if (!r.ok) return false;
+  nvPowerDirty = false;
+  const d = await call('novel_detail', { name: curBook });
+  nvDetail = d;
+  nvPower = d.power || emptyPowerView();
+  renderPowerTab();
+  return true;
+}
+
+async function onNvPowerAct(act) {
+  if (!curBook) return;
+  if (nvArchived && act !== 'refresh') return toast('《' + curBook + '》已归档收官，先回档再改实力体系', false);
+  if (act === 'save') { await savePowerTab(); return; }
+  if (act === 'refresh') { nvPowerDirty = false; await loadNovelDetail(); return; }
+  if (act === 'dimensions') {
+    if (nvPowerDirty && !(await savePowerTab())) return;
+    if (!(await confirmBox('提议/重建实力维度', '让模型按这本书的题材与原文提议实力维度（每个维度是否表/里双值由模型判定），弹窗确认后落盘；取消什么都不写。手动重建会重新提议并覆盖现有维度（旧文件先备份到回收站）。会调用模型较久，继续？'))) return;
+    await startNovelJob('power_dimensions', { ...nvSrv(), force: true });
+    return;
+  }
+  if (act === 'extract') {
+    if (!(nvPower && (nvPower.dimensions || []).length)) return toast('先定义维度：点「提议/重建维度…」让模型提议并确认后再提取', false);
+    if (nvPowerDirty && !(await savePowerTab())) return;
+    if (!(await confirmBox('提取/重建实力体系', '按已定义维度让模型全书评定人物/势力表里实力、势力已揭示组合与未揭示余量、实力变化（强制重跑，覆盖现有实力体系；旧文件先备份到回收站）。势力未全部展示的战力只标注、不臆造总和。会调用模型较久，继续？'))) return;
+    await startNovelJob('power_extract', { ...nvSrv(), force: true });
+  }
+}
+
+(function initPowerGraphPan() {
+  const tbtn = $('pw-table-toggle');
+  if (tbtn) {
+    let suppressToggle = false;
+    tbtn.addEventListener('mousedown', (ev) => {
+      if (!nvPwTableOpen) return;
+      const sp = $('pw-split');
+      if (!sp) return;
+      ev.preventDefault();
+      const gp = sp.querySelector('.tl-graph-pane');
+      if (!gp) return;
+      const total = Math.max(400, sp.getBoundingClientRect().width - tbtn.offsetWidth - 12);
+      const startX = ev.clientX;
+      const startW = gp.getBoundingClientRect().width;
+      let moved = false;
+      tbtn.classList.add('dragging');
+      const move = (e) => {
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 2) moved = true;
+        const w = Math.max(180, Math.min(total - 180, startW + dx));
+        pwSplitPct = Math.max(20, Math.min(80, (w / total) * 100));
+        sp.style.setProperty('--tl-graph-pct', pwSplitPct.toFixed(1) + '%');
+      };
+      const up = () => {
+        document.removeEventListener('mousemove', move);
+        document.removeEventListener('mouseup', up);
+        tbtn.classList.remove('dragging');
+        if (moved) {
+          suppressToggle = true;
+          try { localStorage.setItem('sb_pw_split_pct', pwSplitPct.toFixed(1)); } catch (e) {}
+          setTimeout(() => { suppressToggle = false; }, 0);
+        }
+      };
+      document.addEventListener('mousemove', move);
+      document.addEventListener('mouseup', up);
+    });
+    tbtn.addEventListener('click', () => {
+      if (suppressToggle) return;
+      nvPwTableOpen = !nvPwTableOpen;
+      try { localStorage.setItem('sb_pw_table_open', nvPwTableOpen ? '1' : '0'); } catch (e) {}
+      applyPwTableOpen();
+    });
+  }
+  const box = $('pw-graph');
+  if (!box) return;
+  let drag = false, sx = 0, sy = 0, sl = 0, st = 0;
+  box.addEventListener('mousedown', (ev) => {
+    if (ev.button !== 0 || ev.target.closest('.pw-card')) return;
+    drag = true; sx = ev.clientX; sy = ev.clientY; sl = box.scrollLeft; st = box.scrollTop;
+    box.classList.add('dragging');
+  });
+  window.addEventListener('mouseup', () => { if (drag) { drag = false; box.classList.remove('dragging'); } });
+  window.addEventListener('mousemove', (ev) => {
+    if (!drag) return;
+    box.scrollLeft = sl - (ev.clientX - sx);
+    box.scrollTop = st - (ev.clientY - sy);
+  });
+  box.addEventListener('wheel', (ev) => {
+    if (ev.ctrlKey) {
+      ev.preventDefault();
+      nvPwZoom = Math.max(0.5, Math.min(2, (nvPwZoom || 1) * (ev.deltaY < 0 ? 1.1 : 0.9)));
+      applyPwZoom();
       return;
     }
     if (box.scrollWidth > box.clientWidth) {
@@ -7290,6 +7958,7 @@ document.querySelectorAll('[data-castrow]').forEach((b) => b.addEventListener('c
 })();
 document.querySelectorAll('[data-nvtl]').forEach((b) => b.addEventListener('click', () => onNvTimelineAct(b.dataset.nvtl)));
 document.querySelectorAll('[data-nvem]').forEach((b) => b.addEventListener('click', () => onNvEmotionAct(b.dataset.nvem)));
+document.querySelectorAll('[data-nvpw]').forEach((b) => b.addEventListener('click', () => onNvPowerAct(b.dataset.nvpw)));
 document.querySelectorAll('[data-cm]').forEach((b) => b.addEventListener('click', () => onComfyAct(b.dataset.cm)));
 document.querySelectorAll('[data-oc]').forEach((b) => b.addEventListener('click', () => onOpencodeAct(b.dataset.oc)));
 document.querySelectorAll('[data-sta]').forEach((b) => b.addEventListener('click', () => onStAct(b.dataset.sta)));

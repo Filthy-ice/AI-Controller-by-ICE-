@@ -219,6 +219,25 @@ function collect(kind) {
     const el = body.querySelector('#prompt_edit');
     return { text: el ? el.value : '' };
   }
+  if (kind === 'power_dims') {
+    const dimensions = [];
+    body.querySelectorAll('#pdim_tbl tbody tr[data-pdim-row]').forEach((tr) => {
+      if ((tr.querySelector('[data-pdk="drop"]') || {}).checked) return; // 勾弃用＝不写盘
+      const get = (k) => { const el = tr.querySelector('[data-pdk="' + k + '"]'); return el ? String(el.value || '').trim() : ''; };
+      const name = get('name');
+      if (!name) return; // 空名不回传（后端同规则跳过）
+      dimensions.push({
+        id: tr.dataset.pdid || '',
+        name,
+        kind: get('kind'),
+        dual: !!(tr.querySelector('[data-pdk="dual"]') || {}).checked,
+        scale: get('scale'),
+        anchor_rule: get('anchor_rule'),
+        expr: get('expr'),
+      });
+    });
+    return { dimensions };
+  }
   if (typeof kind === 'string' && kind.startsWith('sel:')) {
     const el = body.querySelector(kind.slice(4));
     return el ? el.value : null;

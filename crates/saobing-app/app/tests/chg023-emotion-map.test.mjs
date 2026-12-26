@@ -140,7 +140,7 @@ test('emLayout：画布按内容自适应含 pad（最右卡片/最下泳道不�
 test('index.html：情感线子页签＋pane 注册（镜像 timeline pane）', () => {
   assert.ok(/<button class="subtab" data-sub="emotion">情感线<\/button>/.test(htmlSrc), '缺子页签按钮');
   assert.ok(/data-pane="nv" data-val="emotion"/.test(htmlSrc), '缺 pane 注册');
-  const pane = htmlSrc.match(/<div class="tabpane hidden" data-pane="nv" data-val="emotion">[\s\S]*?<\/div>\s*\n\s*<div class="tabpane hidden" data-pane="nv" data-val="plan">/);
+  const pane = htmlSrc.match(/<div class="tabpane hidden" data-pane="nv" data-val="emotion">[\s\S]*?<\/div>\s*\n\s*<div class="tabpane hidden" data-pane="nv" data-val="power">/);
   assert.ok(pane, 'emotion pane 结构异常');
   const p = pane[0];
   assert.ok(/id="em-note"/.test(p) && /id="em-split"/.test(p) && /id="em-graph"/.test(p) && /id="em-table-toggle"/.test(p) && /id="em-table"/.test(p), 'pane 内关键节点缺失');
@@ -161,7 +161,7 @@ test('情感线样式用主题语义变量，不硬编码暗底（QCK-309 外移
 test('app.js：applySub/换书重置/loadNovelDetail 取数/归档锁 全链路接线', () => {
   assert.ok(/if \(key === 'nv' && val === 'emotion'\) \{ if \(!nvEmotion\) loadNovelDetail\(\); else renderEmotionTab\(\); \}/.test(appSrc), 'applySub 缺 emotion 钩子');
   assert.ok(/nvEmotion = d\.emotion \|\| \{ version: 1, have: 0, frontier: 0, lines: \[\] \};/.test(appSrc), 'loadNovelDetail 未取 d.emotion');
-  assert.ok(/detail\.querySelectorAll\('\[data-nvact\].*\[data-nvem\]'\)/.test(appSrc), 'applyNvArchiveLock 未含 data-nvem 禁用');
+  assert.ok(/detail\.querySelectorAll\('\[data-nvact\][^']*\[data-nvem\]/.test(appSrc), 'applyNvArchiveLock 未含 data-nvem 禁用');
   const reset = appSrc.match(/nvTimeline = null;[\s\S]{0,120}nvEmoAutoBook = '';/);
   assert.ok(reset, '换书未重置情感线状态');
 });
