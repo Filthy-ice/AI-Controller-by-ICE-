@@ -43,6 +43,18 @@ function cgBounds(boxes, nw, nh, pad) {
 }
 // END-CHG021-LOGIC
 
+// 画布跟随扩张（QCK-307）：与当前画布 [vx,vy,vx+nw,vy+nh] 取并集＋pad，构造上只扩不缩，四向都扩。
+// BEGIN-QCK307-LOGIC
+function cgGrow(vx, vy, nw, nh, boxes, pad) {
+  let x0 = vx, y0 = vy, x1 = vx + nw, y1 = vy + nh;
+  for (const b of boxes) {
+    x0 = Math.min(x0, b.x - pad); y0 = Math.min(y0, b.y - pad);
+    x1 = Math.max(x1, b.x + b.w + pad); y1 = Math.max(y1, b.y + b.h + pad);
+  }
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+// END-QCK307-LOGIC
+
 function escHtml(v) {
   return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
@@ -373,6 +385,10 @@ function runBuiltin(key, ctx) {
     if (!stage || !svg) return;
     let nw = parseFloat(svg.getAttribute('width')) || 0; // CHG-021: 应用保存位置后可能扩画布，let
     let nh = parseFloat(svg.getAttribute('height')) || 0;
+    // QCK-307: 解析 viewBox 原点，画布扩张时与宽高一并维护
+    const vb0 = (svg.getAttribute('viewBox') || '').trim().split(/\s+/).map(Number);
+    let vx = isFinite(vb0[0]) ? vb0[0] : 0;
+    let vy = isFinite(vb0[1]) ? vb0[1] : 0;
     const val = body.querySelector('#gzoom_val');
     const MIN = 0.25, MAX = 4;
     const clamp = (z) => Math.max(MIN, Math.min(MAX, z));
@@ -485,6 +501,16 @@ function runBuiltin(key, ctx) {
         lm.el.setAttribute('transform', `translate(${dx.toFixed(1)},${dy.toFixed(1)})`);
       }
     };
+    const growToFit = () => {
+      const boxes = [...base.keys()].map(effBox);
+      const g = cgGrow(vx, vy, nw, nh, boxes, 40);
+      if (g.x === vx && g.y === vy && g.w === nw && g.h === nh) return;
+      vx = g.x; vy = g.y; nw = Math.ceil(g.w); nh = Math.ceil(g.h);
+      svg.setAttribute('viewBox', `${vx.toFixed(1)} ${vy.toFixed(1)} ${nw} ${nh}`);
+      svg.setAttribute('width', String(nw));
+      svg.setAttribute('height', String(nh));
+      setSize(zoom); // 同步 CSS 尺寸＝扩 stage 滚动范围；zoom 不变、scroll 不动
+    };
     for (const [id, b] of base) {
       const s = saved[b.name];
       if (Array.isArray(s) && isFinite(s[0]) && isFinite(s[1])) offs.set(id, { dx: s[0] - b.x, dy: s[1] - b.y });
@@ -492,15 +518,8 @@ function runBuiltin(key, ctx) {
     if (offs.size) {
       for (const [id, o] of offs) base.get(id).el.setAttribute('transform', `translate(${o.dx.toFixed(1)},${o.dy.toFixed(1)})`);
       redrawEdges();
-      const boxes = [...base.keys()].map(effBox);
-      if (boxes.some((b) => b.x < 0 || b.y < 0 || b.x + b.w > nw || b.y + b.h > nh)) {
-        const vb = cgBounds(boxes, nw, nh, 40);
-        nw = Math.ceil(vb.w); nh = Math.ceil(vb.h);
-        svg.setAttribute('viewBox', `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${nw} ${nh}`);
-        svg.setAttribute('width', String(nw));
-        svg.setAttribute('height', String(nh));
-      }
     }
+    growToFit(); // QCK-307: 无条件跟随扩张（越界→扩，未越界→no-op）
     let ndrag = null;
     let suppressClick = false;
     svg.addEventListener('mousedown', (ev) => {
@@ -521,6 +540,7 @@ function runBuiltin(key, ctx) {
       offs.set(ndrag.id, o);
       base.get(ndrag.id).el.setAttribute('transform', `translate(${o.dx.toFixed(1)},${o.dy.toFixed(1)})`);
       redrawEdges();
+      growToFit(); // QCK-307: 拖动实时跟随扩张，消除 svg 视口裁剪造成的空气墙/遮罩
     };
     const onNMU = () => {
       if (!ndrag) return;

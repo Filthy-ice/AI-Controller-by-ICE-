@@ -1,0 +1,94 @@
+{
+  "events": [
+    {
+      "at": "2026-12-26T12:48:33+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "336729fbbf1264997c87f8b856ed8359a2007423",
+        "tree_hash": "e4f2e705af84ff3d51f967ba6f7ace9e4b9a72e07e569741331798d05fe68b6a",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/dialog.js": "06cdc757d16dcab95345596d2d541839c3837e9a49089cde42da154b648f492f",
+          "crates/saobing-app/app/tests/qck307-graph-grow.test.mjs": "194055dd1add6f55b0b3e7d7244395ec817ac07f36f2195222e9bffc4fb3d263"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-307",
+        "version": "v0.1",
+        "spec_hash": "409581ac8d07cef36d8e42e94d0ad9b4765da81e7eae9f571099314255932a2a"
+      },
+      "plan_hash": "be692f8fbfa989af50406dadb74f83628fbaf2bd4d186f445210a29e652b6024",
+      "result": "passed",
+      "summary": "node --test 62/62 全绿（基线 50＋本票 qck307 12：cgGrow 九支含不缩/四向扩/并集/pad=40/空盒，源码守卫三支 onNMM-growToFit／offs.size 块后无条件 growToFit＋vb0 解析＋旧 cgBounds 扩张块移除断言／growToFit 含 setSize(zoom)）",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "9796fd176bb969329d2d7cf9ec3d78f5d728aafed6c5c54341a8a7095421aa41"
+    },
+    {
+      "at": "2026-12-26T12:48:33+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "336729fbbf1264997c87f8b856ed8359a2007423",
+        "tree_hash": "e4f2e705af84ff3d51f967ba6f7ace9e4b9a72e07e569741331798d05fe68b6a",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/dialog.js": "06cdc757d16dcab95345596d2d541839c3837e9a49089cde42da154b648f492f",
+          "crates/saobing-app/app/tests/qck307-graph-grow.test.mjs": "194055dd1add6f55b0b3e7d7244395ec817ac07f36f2195222e9bffc4fb3d263"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-307",
+        "version": "v0.1",
+        "spec_hash": "409581ac8d07cef36d8e42e94d0ad9b4765da81e7eae9f571099314255932a2a"
+      },
+      "plan_hash": "be692f8fbfa989af50406dadb74f83628fbaf2bd4d186f445210a29e652b6024",
+      "result": "passed",
+      "summary": "cargo test --offline --workspace 全绿 567+12 passed／0 failed／1 ignored（基线持平，本票无 Rust 改动）；cargo fmt --check --all 零漂移（rc=0，/tmp/qck307-fmt.log 空）",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "b5ef2771c335c188cbc43ca3f34878fed89f08f0dbd51e2d8203dbbda02066ed"
+    },
+    {
+      "at": "2026-12-26T12:48:33+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "336729fbbf1264997c87f8b856ed8359a2007423",
+        "tree_hash": "e4f2e705af84ff3d51f967ba6f7ace9e4b9a72e07e569741331798d05fe68b6a",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/dialog.js": "06cdc757d16dcab95345596d2d541839c3837e9a49089cde42da154b648f492f",
+          "crates/saobing-app/app/tests/qck307-graph-grow.test.mjs": "194055dd1add6f55b0b3e7d7244395ec817ac07f36f2195222e9bffc4fb3d263"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-307",
+        "version": "v0.1",
+        "spec_hash": "409581ac8d07cef36d8e42e94d0ad9b4765da81e7eae9f571099314255932a2a"
+      },
+      "plan_hash": "be692f8fbfa989af50406dadb74f83628fbaf2bd4d186f445210a29e652b6024",
+      "result": "passed",
+      "summary": "./sdd validate QCK-307 通过（终验，见本票 validate 输出与 git 提交记录）",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "9796fd176bb969329d2d7cf9ec3d78f5d728aafed6c5c54341a8a7095421aa41"
+    }
+  ]
+}

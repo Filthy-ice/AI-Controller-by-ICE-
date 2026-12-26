@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "id": "QCK-307",
+  "title": "关系图拖动画布跟随扩张修空气墙裁剪",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-26T12:47:03+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-26T12:47:45+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-26T12:47:45+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-26T12:48:14+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "409581ac8d07cef36d8e42e94d0ad9b4765da81e7eae9f571099314255932a2a",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "移动后右边好像有空气墙？移动到右侧，发现上方有遮罩。会覆盖对象框。",
+        "at": "2026-12-26T12:48:14+00:00",
+        "snapshot": "approvals/v0.1-409581ac8d07cef36d8e42e94d0ad9b4765da81e7eae9f571099314255932a2a.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-26T12:48:14+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-307",
+        "version": "v0.1",
+        "spec_hash": "409581ac8d07cef36d8e42e94d0ad9b4765da81e7eae9f571099314255932a2a"
+      }
+    },
+    {
+      "at": "2026-12-26T12:48:19+00:00",
+      "action": "seal-plan",
+      "detail": "be692f8fbfa989af50406dadb74f83628fbaf2bd4d186f445210a29e652b6024"
+    },
+    {
+      "at": "2026-12-26T12:48:19+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-26T12:48:22+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-26T12:48:22+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-26T12:48:33+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T12:48:33+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T12:48:33+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T12:48:38+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "409581ac8d07cef36d8e42e94d0ad9b4765da81e7eae9f571099314255932a2a",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "移动后右边好像有空气墙？移动到右侧，发现上方有遮罩。会覆盖对象框。",
+    "at": "2026-12-26T12:48:14+00:00",
+    "snapshot": "approvals/v0.1-409581ac8d07cef36d8e42e94d0ad9b4765da81e7eae9f571099314255932a2a.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "be692f8fbfa989af50406dadb74f83628fbaf2bd4d186f445210a29e652b6024",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

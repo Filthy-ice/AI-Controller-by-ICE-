@@ -1,0 +1,36 @@
+{
+  "baseline": {
+    "change": "QCK-307",
+    "version": "v0.1",
+    "spec_hash": "409581ac8d07cef36d8e42e94d0ad9b4765da81e7eae9f571099314255932a2a"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "dialog.js：新增 BEGIN/END-QCK307-LOGIC cgGrow 纯函数＋graph_view mount 接线（vb0 解析、growToFit、offs.size 块改无条件扩张、onNMM 实时跟随）",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/dialog.js"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "node 单测 tests/qck307-graph-grow.test.mjs（cgGrow 断言九支＋源码守卫三支）",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/tests/qck307-graph-grow.test.mjs"
+      ]
+    }
+  ]
+}
