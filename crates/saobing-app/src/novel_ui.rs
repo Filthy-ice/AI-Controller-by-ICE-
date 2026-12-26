@@ -247,8 +247,13 @@ pub(super) fn novel_detail(p: &Value) -> Value {
         "timeline": novel::timeline_load(name),
         "emotion": novel::emotion_view(name),
         "power": novel::power_view(name),
-        "pipeline": novel::pipeline_view(),
     })
+}
+
+// CHG-027 REQ-003：流程登记表升为与书无关的独立只读 RPC，返回 n24 pipeline_view 同结构 {version,nodes,edges}；
+// 无参数、无写口，n24 登记表与守卫零改动。
+pub(super) fn novel_pipeline() -> Value {
+    novel::pipeline_view()
 }
 
 pub(super) fn novel_sync(p: &Value) -> Value {

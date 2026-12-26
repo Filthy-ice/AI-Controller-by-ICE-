@@ -607,6 +607,158 @@
       "summary": "argv=[\"./sdd\", \"validate\", \"CHG-023\"] exit=0",
       "artifact": "evidence/0016-V-004.txt",
       "artifact_hash": "6ff513a4c722382add9922450c5fd2f053d72a13b6d15c204d31ccac254ae8b1"
+    },
+    {
+      "at": "2026-12-26T17:19:08+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "78bad75f14bffb5d8df73ac76466745e4ee4b5c8",
+        "tree_hash": "8005dc16890e9b6fd8314bf215859f52d007917534f9506e5644d639f1747c69",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel.rs": "9a3e1cd0e6f01d0097035c5c1d8fa638d7460bbf8a392b1e41c6262f711373e2",
+          "crates/saobing-core/src/prompt_defaults/write_chapter.md": "697b5c8ab4f579f2cc3b62c958121581227ae1e4471c385b8ecf78c7e115f02d",
+          "crates/saobing-app/src/novel_ui.rs": "3817319dff98dfce0e3862da973c8ea39124fa040457322d13276c50473b8c2b",
+          "crates/saobing-core/src/novel/n14.rs": "3b4cafb6afe362d178ef58cb50f2b66e06efebab445799a817263897c15d155c",
+          "crates/saobing-core/src/prompt_defaults/write_chapter.baseline.txt": "2b4ce0f7c77dc0de7cbff706ad6ece9e861693609e5bfd1d4ab189fda28d0879",
+          "crates/saobing-app/app/index.html": "fe7e9a8244af4f6904a53dafec10893792e8bbd65f5feb9543341780a1831756",
+          "crates/saobing-app/app/tests/chg023-emotion-map.test.mjs": "dc03fde35096d977416711dd0dd3319a57e0ddf3d05c7ed4d0e2ae2c49152ad1"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-023",
+        "version": "v0.1",
+        "spec_hash": "cb2fd29bbae4dc648e0dbd4893bac2ea69b1c15ffa30fc62adc23e898aafb977"
+      },
+      "plan_hash": "c66be42b94a0c847380fc3c0f1fba870b6f3a6a803c87c1a71422177c700d8a0",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0017-V-001.txt",
+      "artifact_hash": "461459035dd7b2784738f50db09f1d511685e0d6143ffcc4e1bfb1e6095fcb14"
+    },
+    {
+      "at": "2026-12-26T17:19:08+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "78bad75f14bffb5d8df73ac76466745e4ee4b5c8",
+        "tree_hash": "8005dc16890e9b6fd8314bf215859f52d007917534f9506e5644d639f1747c69",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel.rs": "9a3e1cd0e6f01d0097035c5c1d8fa638d7460bbf8a392b1e41c6262f711373e2",
+          "crates/saobing-core/src/prompt_defaults/write_chapter.md": "697b5c8ab4f579f2cc3b62c958121581227ae1e4471c385b8ecf78c7e115f02d",
+          "crates/saobing-app/src/novel_ui.rs": "3817319dff98dfce0e3862da973c8ea39124fa040457322d13276c50473b8c2b",
+          "crates/saobing-core/src/novel/n14.rs": "3b4cafb6afe362d178ef58cb50f2b66e06efebab445799a817263897c15d155c",
+          "crates/saobing-core/src/prompt_defaults/write_chapter.baseline.txt": "2b4ce0f7c77dc0de7cbff706ad6ece9e861693609e5bfd1d4ab189fda28d0879",
+          "crates/saobing-app/app/index.html": "fe7e9a8244af4f6904a53dafec10893792e8bbd65f5feb9543341780a1831756",
+          "crates/saobing-app/app/tests/chg023-emotion-map.test.mjs": "dc03fde35096d977416711dd0dd3319a57e0ddf3d05c7ed4d0e2ae2c49152ad1"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-023",
+        "version": "v0.1",
+        "spec_hash": "cb2fd29bbae4dc648e0dbd4893bac2ea69b1c15ffa30fc62adc23e898aafb977"
+      },
+      "plan_hash": "c66be42b94a0c847380fc3c0f1fba870b6f3a6a803c87c1a71422177c700d8a0",
+      "result": "passed",
+      "summary": "argv=[\"node\", \"--test\", \"crates/saobing-app/app/tests/*.test.mjs\"] exit=0",
+      "artifact": "evidence/0018-V-002.txt",
+      "artifact_hash": "d91ebff0cf8f5b60df927b1e3885c2b37b53a22b911220272ac63a6289ef9558"
+    },
+    {
+      "at": "2026-12-26T17:19:09+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "78bad75f14bffb5d8df73ac76466745e4ee4b5c8",
+        "tree_hash": "8005dc16890e9b6fd8314bf215859f52d007917534f9506e5644d639f1747c69",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel.rs": "9a3e1cd0e6f01d0097035c5c1d8fa638d7460bbf8a392b1e41c6262f711373e2",
+          "crates/saobing-core/src/prompt_defaults/write_chapter.md": "697b5c8ab4f579f2cc3b62c958121581227ae1e4471c385b8ecf78c7e115f02d",
+          "crates/saobing-app/src/novel_ui.rs": "3817319dff98dfce0e3862da973c8ea39124fa040457322d13276c50473b8c2b",
+          "crates/saobing-core/src/novel/n14.rs": "3b4cafb6afe362d178ef58cb50f2b66e06efebab445799a817263897c15d155c",
+          "crates/saobing-core/src/prompt_defaults/write_chapter.baseline.txt": "2b4ce0f7c77dc0de7cbff706ad6ece9e861693609e5bfd1d4ab189fda28d0879",
+          "crates/saobing-app/app/index.html": "fe7e9a8244af4f6904a53dafec10893792e8bbd65f5feb9543341780a1831756",
+          "crates/saobing-app/app/tests/chg023-emotion-map.test.mjs": "dc03fde35096d977416711dd0dd3319a57e0ddf3d05c7ed4d0e2ae2c49152ad1"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-023",
+        "version": "v0.1",
+        "spec_hash": "cb2fd29bbae4dc648e0dbd4893bac2ea69b1c15ffa30fc62adc23e898aafb977"
+      },
+      "plan_hash": "c66be42b94a0c847380fc3c0f1fba870b6f3a6a803c87c1a71422177c700d8a0",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"fmt\", \"--check\", \"--all\"] exit=0",
+      "artifact": "evidence/0019-V-003.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-26T17:19:09+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "78bad75f14bffb5d8df73ac76466745e4ee4b5c8",
+        "tree_hash": "8005dc16890e9b6fd8314bf215859f52d007917534f9506e5644d639f1747c69",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel.rs": "9a3e1cd0e6f01d0097035c5c1d8fa638d7460bbf8a392b1e41c6262f711373e2",
+          "crates/saobing-core/src/prompt_defaults/write_chapter.md": "697b5c8ab4f579f2cc3b62c958121581227ae1e4471c385b8ecf78c7e115f02d",
+          "crates/saobing-app/src/novel_ui.rs": "3817319dff98dfce0e3862da973c8ea39124fa040457322d13276c50473b8c2b",
+          "crates/saobing-core/src/novel/n14.rs": "3b4cafb6afe362d178ef58cb50f2b66e06efebab445799a817263897c15d155c",
+          "crates/saobing-core/src/prompt_defaults/write_chapter.baseline.txt": "2b4ce0f7c77dc0de7cbff706ad6ece9e861693609e5bfd1d4ab189fda28d0879",
+          "crates/saobing-app/app/index.html": "fe7e9a8244af4f6904a53dafec10893792e8bbd65f5feb9543341780a1831756",
+          "crates/saobing-app/app/tests/chg023-emotion-map.test.mjs": "dc03fde35096d977416711dd0dd3319a57e0ddf3d05c7ed4d0e2ae2c49152ad1"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-023",
+        "version": "v0.1",
+        "spec_hash": "cb2fd29bbae4dc648e0dbd4893bac2ea69b1c15ffa30fc62adc23e898aafb977"
+      },
+      "plan_hash": "c66be42b94a0c847380fc3c0f1fba870b6f3a6a803c87c1a71422177c700d8a0",
+      "result": "passed",
+      "summary": "argv=[\"./sdd\", \"validate\", \"CHG-023\"] exit=0",
+      "artifact": "evidence/0020-V-004.txt",
+      "artifact_hash": "6ff513a4c722382add9922450c5fd2f053d72a13b6d15c204d31ccac254ae8b1"
     }
   ]
 }

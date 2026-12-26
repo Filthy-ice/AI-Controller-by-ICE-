@@ -145,7 +145,6 @@ const BTN_META = {
   'nv:new': ['new', '新建作品', '新建一本书：填类型和点子，模型搭设定卡和大纲'],
   'nv:import': ['import', '导入小说…', '把现成的 txt 切章导进工坊并反推长期记忆；可选逐章让模型读一遍、提取文笔和文风'],
   'nv:root': ['root', '作品目录…', '改作品根目录（所有书都放这里）'],
-  'nv:skills': ['skills', 'Skill 文件…', '查看/编辑各流程的 Skill 与提示词文件：已创建/未创建、字数、路径'],
   'nv:archive': ['archive', '归档收官…', '把选中这本书当前版本以外的历史产物（保存点、回收站、写前快照、.bak 留底）最大压缩存进「归档」，只保留当前版本；归档后禁止写章/排大纲，直到在「归档列表」回档'],
   'nv:archives': ['archives', '归档列表…', '看所有已归档的书：归档时间、压缩后大小、原始大小、归档内容，可回档还原'],
   'nv:enter': ['open', '进入这本书', '打开选中这本书的详细操作页（写作台/记忆卡/章节/计划/大纲），也可以直接双击那一行'],
@@ -209,7 +208,7 @@ const BTN_META = {
   'nvpw:extract': ['harvest', '提取/重建实力…', '按已定义维度让模型全书评定人物/势力表里实力、势力已揭示组合与未揭示余量、实力变化（强制重跑，覆盖现有实力体系；旧文件先备份到回收站）。还没定义维度会先提示去提议'],
   'nvpw:save': ['save', '保存实力体系', '把改过的维度/人物/势力/变化存盘（旧文件自动备份到回收站，不删文件）'],
   'nvpw:refresh': ['refresh', '刷新', '重新从磁盘读取实力体系，丢弃未保存的修改'],
-  'nvflow:reset': ['revert', '重置布局', '清除这本书流程图里手动拖动的位置，恢复自动排布（只动视图布局；流程逻辑本身只读，不可增删步骤或改依赖）'],
+  'nvflow:reset': ['revert', '重置布局', '清除流程图里手动拖动的位置，恢复自动排布（全局记忆单键；只动视图布局；流程逻辑本身只读，不可增删步骤或改依赖）'],
   'st:paste': ['paste', '＋ 粘贴一段存入', '把认可的原文贴进来，模型自动打标签并说好在哪'],
   'st:harvest': ['harvest', '从 txt 提取…', '一本或多本分块读 → 摘 → 存盘；中途可停，未跑完可续队列'],
   'st:check': ['check', '查重…', '算一段文字跟这本书的章节/文笔库的重复率（12 字滑窗）'],
@@ -560,9 +559,11 @@ try {
 } catch (e) {}
 // REQ-006 自动提取一次：记住本轮已对哪本书发起过（plan 就绪且维度已定义而变化缺→force=false 一次；后端幂等门兜底）
 let nvPwAutoBook = '';
-// CHG-025 流程视图状态：nvPipeline＝novel_detail.pipeline 只读投影 {version,nodes,edges}；nvPromptCache＝提示词列表缓存（弹框标签/编辑器入口用）
+// CHG-025/027 流程视图状态：nvPipeline＝novel_pipeline 只读投影 {version,nodes,edges}（与书无关，全局一份）；nvPromptCache＝提示词列表缓存（弹框标签/编辑器入口用）
 let nvPipeline = null;
 let nvPromptCache = null;
+// CHG-027：本次会话最近进入过详情的书（节点弹框「跳到操作入口」的依赖上下文；没进过书则跳转入口禁用）
+let nvLastBook = '';
 // REQ-006 自动提取一次：记住本轮已对哪本书发起过（开书/导入后 plan 就绪且情感线缺→force=false 一次；后端幂等门兜底）
 let nvEmoAutoBook = '';
 let nvJobWasBusy = false;
@@ -947,7 +948,6 @@ function applySub(key, val) {
   if (key === 'nv' && val === 'timeline') { if (!nvTimeline) loadNovelDetail(); else renderTimelineTab(); }
   if (key === 'nv' && val === 'emotion') { if (!nvEmotion) loadNovelDetail(); else renderEmotionTab(); }
   if (key === 'nv' && val === 'power') { if (!nvPower) loadNovelDetail(); else renderPowerTab(); }
-  if (key === 'nv' && val === 'flow') { if (!nvPipeline) loadNovelDetail(); else renderFlowTab(); }
   if (key === 'st' && val === 'tech') loadTechCards();
   setTimeout(ensureTableResize, 30);
 }
@@ -2427,7 +2427,8 @@ async function loadNovel() {
       }).join('')
     : '<option value="">（没有就绪的模型服务）</option>';
   if (prev && [...sel.options].some((o) => o.value === prev)) sel.value = prev;
-  if (nvDetailOpen && curBook && books.some((b) => b.name === curBook)) {
+  if (nvTopView === 'flow') { /* CHG-027：流程顶层视图下不重刷作品/详情显隐 */ }
+  else if (nvDetailOpen && curBook && books.some((b) => b.name === curBook)) {
     $('nv-list-view').classList.add('hidden');
     $('nv-detail').classList.remove('hidden');
     setTimeout(ensureTableResize, 30);
@@ -2477,12 +2478,21 @@ async function openPromptEditor(it) {
   toast(wr.msg, wr.ok);
 }
 
-async function openNovelSkills() {
+// CHG-027：Skill/提示词面板由弹框改为顶层流程页内嵌（类别表、本地/远程标签页、编辑/恢复默认入口全保留）
+async function renderSkillPanel() {
+  const box = $('nv-skill-panel');
+  if (!box) return;
+  const note = $('nv-skill-note');
   const [rs, rp] = await Promise.all([call('novel_skill_list', {}), call('novel_prompt_list', {})]);
-  if (!rs || !rs.ok) return toast('读取 Skill 文件列表失败', false);
+  if (!rs || !rs.ok) {
+    if (note) note.textContent = '读取失败';
+    box.innerHTML = '<p class="muted small">读取 Skill 文件列表失败，切回作品页再切回流程重试。</p>';
+    return;
+  }
   const skills = (rs.items || []).map((x) => ({ ...x, _type: 'skill' }));
   const prompts = ((rp && rp.ok && rp.items) || []).map((x) => ({ ...x, _type: 'prompt' }));
   const items = skills.concat(prompts);
+  if (note) note.textContent = `共 ${items.length} 项 · 编辑后自动刷新`;
   const rowOf = (it, i) => {
     const state = it.exists ? `<span class="badge ok">已创建</span> <span class="muted">${it.chars} 字</span>` : '<span class="badge dim">未创建</span>';
     const file = it._type === 'prompt' ? `${esc(it.name || '')}<br><span class="muted small mono">${esc(it.file || '')}</span>` : `<span class="mono">${esc(it.file || '')}</span>`;
@@ -2501,19 +2511,30 @@ async function openNovelSkills() {
     .map((x) => rowOf(x.it, x.i))
     .join('') || `<tr><td colspan="6" class="empty">没有${remote ? '远程' : '本地'}模型的 Skill / 提示词文件</td></tr>`;
   const tableHtml = (remote) => `<div class="table-wrap skill-tbl"><table id="skill-list-table-${remote ? 'remote' : 'local'}"><thead><tr><th style="width:90px">类型</th><th style="width:90px">类别</th><th style="width:260px">名称 / 文件</th><th>路径</th><th class="ctr" style="width:120px">状态</th><th class="ctr" style="width:70px">操作</th></tr></thead><tbody>${rowsFor(remote)}</tbody></table></div>`;
-  const html = `<p class="muted small">这里列软件级写作 Skill 和功能提示词，本地模型和远程模型用标签页分开；每本书自己只有「文笔和文风.md」，不在这里列。功能提示词里的 {{占位符}} 由程序插入文件内容，必须原样保留，周边提示词可自由修改。功能提示词按类别分组；编辑时可注入预览（示例数据）与恢复默认。</p>
+  box.innerHTML = `<p class="muted small">这里列软件级写作 Skill 和功能提示词，本地模型和远程模型用标签页分开；每本书自己只有「文笔和文风.md」，不在这里列。功能提示词里的 {{占位符}} 由程序插入文件内容，必须原样保留，周边提示词可自由修改。功能提示词按类别分组；编辑时可注入预览（示例数据）与恢复默认。</p>
     <div class="subtabs skill-tabs" id="skill-tabs">
       <button type="button" class="subtab on" data-skill-tab="local">本地模型</button>
       <button type="button" class="subtab" data-skill-tab="remote">远程模型 <span class="badge warn">未调试</span></button>
     </div>
     <div class="skill-pane" data-skill-pane="local">${tableHtml(false)}</div>
     <div class="skill-pane hidden" data-skill-pane="remote">${tableHtml(true)}</div>`;
-  const pick = await modal('Skill / 提示词文件', html, [{ label: '关闭', value: null, cls: 'btn-ghost' }], { width: 1040, height: 620, script: 'skill_pick' });
-  if (!pick || pick.idx === undefined || pick.idx === null) return;
-  const it = items[Number(pick.idx)];
-  if (!it) return;
-  if (it._type === 'prompt') await openPromptEditor(it);
-  else await editSkillFile(it);
+  const tabs = box.querySelectorAll('[data-skill-tab]');
+  const panes = box.querySelectorAll('[data-skill-pane]');
+  tabs.forEach((btn) => btn.addEventListener('click', (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    const val = btn.dataset.skillTab;
+    tabs.forEach((x) => x.classList.toggle('on', x === btn));
+    panes.forEach((p) => p.classList.toggle('hidden', p.dataset.skillPane !== val));
+  }));
+  box.querySelectorAll('[data-skill-pick]').forEach((b) => b.addEventListener('click', async (ev) => {
+    ev.stopPropagation();
+    const it = items[Number(b.dataset.skillPick)];
+    if (!it) return;
+    if (it._type === 'prompt') await openPromptEditor(it);
+    else await editSkillFile(it);
+    renderSkillPanel(); // 编辑结束回面板即刷新状态与字数
+  }));
 }
 function activeBook() {
   return nvDetailOpen ? curBook : listSelBook;
@@ -2540,7 +2561,9 @@ function openBookDetail(name) {
   nvPowerDirty = false;
   nvPwZoom = 1;
   nvPwAutoBook = '';
-  nvPipeline = null;
+  nvLastBook = name; // CHG-027：节点弹框「跳到操作入口」依赖会话最近进书记录
+  setNvTopTab('books');
+  $('nv-flow-view').classList.add('hidden');
   $('nv-list-view').classList.add('hidden');
   $('nv-detail').classList.remove('hidden');
   setTimeout(ensureTableResize, 30);
@@ -2562,9 +2585,39 @@ function openBookDetail(name) {
 
 function backToBookList() {
   nvDetailOpen = false;
+  setNvTopTab('books');
   $('nv-detail').classList.add('hidden');
   $('nv-list-view').classList.remove('hidden');
   loadNovel();
+}
+
+// CHG-027：顶层「作品｜流程」视图切换——只显隐 #nv-list-view / #nv-flow-view；
+// 进书详情仍从作品视图进（openBookDetail 会把顶层切回作品），返回回作品视图。
+let nvTopView = 'books';
+function setNvTopTab(view) {
+  nvTopView = view === 'flow' ? 'flow' : 'books';
+  document.querySelectorAll('#page-novel .nv-top-tabs .subtab').forEach((b) => b.classList.toggle('on', b.dataset.nvt === nvTopView));
+}
+async function selectNvTopView(view) {
+  setNvTopTab(view);
+  const flow = $('nv-flow-view');
+  if (nvTopView === 'flow') {
+    $('nv-list-view').classList.add('hidden');
+    if (nvDetailOpen) $('nv-detail').classList.add('hidden');
+    flow.classList.remove('hidden');
+    if (!nvPipeline) {
+      try {
+        const r = await call('novel_pipeline', {});
+        nvPipeline = (r && Array.isArray(r.nodes) && r.nodes.length) ? r : null;
+      } catch (e) { nvPipeline = null; }
+    }
+    renderFlowTab();
+    renderSkillPanel();
+  } else {
+    flow.classList.add('hidden');
+    if (nvDetailOpen) $('nv-detail').classList.remove('hidden');
+    else $('nv-list-view').classList.remove('hidden');
+  }
 }
 
 function nvSrv() {
@@ -2684,9 +2737,7 @@ async function loadNovelDetail() {
     nvPwAutoBook = curBook;
     startNovelJob('power_extract', { ...nvSrv(), force: false });
   }
-  // CHG-025：流程登记表为全库同一份只读投影（代码定死逻辑）；布局位置是纯前端按书 localStorage，不进后端
-  nvPipeline = d.pipeline || null;
-  renderFlowTab();
+  // CHG-027：流程登记表改由独立只读 RPC novel_pipeline 在顶层流程视图进入时加载，与书详情解耦
   applyNvArchiveLock(nvArchived);
   setTimeout(ensureTableResize, 0);
 }
@@ -3197,7 +3248,6 @@ async function checkNovelJob() {
 
 async function onNvButton(act) {
   if (act === 'new' || act === 'import') return onNvNewImport(act);
-  if (act === 'skills') return openNovelSkills();
   if (act === 'archives') return openNovelArchives();
   if (act === 'archive') {
     const ab = activeBook();
@@ -5500,8 +5550,8 @@ function flowMermaid(pl) {
   }
   return lines.join('\n');
 }
-// 布局记忆键＝书＋flow（镜像 dialog.js cgPosKey 的按书记忆口径；位置存纯前端，不进后端）
-function flowPosKey(book) { return 'cg_pos_' + String(book || '') + '_flow'; }
+// CHG-027：流程与书无关，布局记忆改全局单键（旧按书键不迁移，自然失效）
+function flowPosKey() { return 'cg_pos_flow_global'; }
 // 与 dialog.js cgPosMerge 同规则：一位小数取整、不改原对象
 function flowPosMerge(old, name, x, y) {
   const m = Object.assign({}, old);
@@ -5559,7 +5609,7 @@ function renderFlowTab() {
   const pl = nvPipeline;
   if (!pl || !(pl.nodes || []).length) {
     if (note) note.textContent = '流程登记表还没加载';
-    box.innerHTML = '<p class="muted small">没拿到流程登记表（重进书详情或点刷新）。</p>';
+    box.innerHTML = '<p class="muted small">没拿到流程登记表（切到作品页再切回流程重试）。</p>';
     return;
   }
   if (note) note.textContent = `固定流程 ${pl.nodes.length} 步 · ${pl.edges.length} 条先后 · 逻辑只读，布局可拖`;
@@ -5568,7 +5618,7 @@ function renderFlowTab() {
   mountFlowGraph(box.firstElementChild);
 }
 
-// 节点拖动＋连线跟随＋按书记忆＋平移缩放（镜像 dialog.js graph_view mount，去掉聚焦/钻取——流程无这些概念）
+// 节点拖动＋连线跟随＋全局布局记忆＋平移缩放（镜像 dialog.js graph_view mount，去掉聚焦/钻取——流程无这些概念）
 function mountFlowGraph(stage) {
   const svg = stage && stage.querySelector('svg');
   if (!svg) return;
@@ -5650,7 +5700,7 @@ function mountFlowGraph(stage) {
     });
   });
   const offs = new Map();
-  const posKey = flowPosKey(curBook);
+  const posKey = flowPosKey();
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(posKey) || '{}') || {}; } catch (e) { saved = {}; }
   const effBox = (id) => {
@@ -5753,7 +5803,9 @@ async function flowStepInfo(nodeId) {
   const html = `<p class="modal-msg">${esc(n.desc || '')}</p>
     <p class="modal-msg">第 ${nodes.indexOf(n) + 1} 步 · 共 ${nodes.length} 步 ｜ 前置依赖：${esc(depNames.length ? depNames.join('、') : '无（起点）')}</p>
     <p class="modal-msg">挂接提示词：${pids.length ? esc(pids.map(nameOf).join('、')) : '无（本步不直接调功能提示词）'}</p>`;
-  const buttons = [{ label: '跳到操作入口', value: { flow_act: 'goto', sub: (n.entry && n.entry.sub) || '', act: (n.entry && n.entry.act) || '' }, cls: 'btn-primary', iconSvg: ICONS.external }];
+  // CHG-027：跳操作入口依赖会话最近进书；本次会话没进过书则禁用＋三件套说明
+  const gotoOk = !!nvLastBook;
+  const buttons = [{ label: '跳到操作入口', value: { flow_act: 'goto', sub: (n.entry && n.entry.sub) || '', act: (n.entry && n.entry.act) || '' }, cls: 'btn-primary', iconSvg: ICONS.external, ...(gotoOk ? {} : { disabled: true, tip: '需先进入一本书' }) }];
   for (const pid of pids) buttons.push({ label: '查看提示词 · ' + nameOf(pid), value: { flow_act: 'prompt', id: pid }, cls: 'btn-ghost', iconSvg: ICONS.view });
   const v = await modal('流程步骤 · ' + (n.name || n.id), html, buttons, { width: 680, height: 480 });
   if (!v || !v.flow_act) return;
@@ -5765,30 +5817,42 @@ async function flowStepInfo(nodeId) {
   }
 }
 
-// 跳到操作入口：先切子页签（或回作品列表），再滚动定位＋短暂高亮；归档禁用由 applyNvArchiveLock 既有口径生效
+// 跳到操作入口（CHG-027）：依赖会话最近进书 nvLastBook——不在该书详情则先切回作品视图并进书，
+// 等详情装载后定位＋短暂高亮；列表级入口则回列表定位。归档禁用由 applyNvArchiveLock 既有口径生效。
 function flowJumpEntry(sub, act) {
   const sel = flowActSel(act);
   if (!sel) return toast('这一步没配置操作入口', false);
-  const all = [...document.querySelectorAll(`#page-novel button[${sel.attr}="${sel.val}"]`)];
-  const inDetail = all.find((b) => b.closest && b.closest('#nv-detail'));
-  const inList = all.find((b) => b.closest && b.closest('#nv-list-view'));
-  const btn = inDetail || inList;
-  if (!btn) return toast('没找到这一步的操作入口按钮', false);
-  if (inDetail && !nvDetailOpen) return toast('先双击一本书进入详细页，再跳这一步', false);
-  if (!inDetail) backToBookList();
-  else applySub('nv', sub);
-  setTimeout(() => {
-    btn.scrollIntoView({ block: 'center' });
-    btn.classList.add('flow-flash');
-    setTimeout(() => btn.classList.remove('flow-flash'), 2400);
-  }, 80);
+  if (!nvLastBook) return toast('需先进入一本书', false);
+  const locate = (tries) => {
+    const all = [...document.querySelectorAll(`#page-novel button[${sel.attr}="${sel.val}"]`)];
+    const inDetail = all.find((b) => b.closest && b.closest('#nv-detail'));
+    const inList = all.find((b) => b.closest && b.closest('#nv-list-view'));
+    const btn = inDetail || inList;
+    if (!btn) {
+      if (tries > 0) return setTimeout(() => locate(tries - 1), 200);
+      return toast('没找到这一步的操作入口按钮', false);
+    }
+    if (!inDetail) backToBookList();
+    else applySub('nv', sub);
+    setTimeout(() => {
+      btn.scrollIntoView({ block: 'center' });
+      btn.classList.add('flow-flash');
+      setTimeout(() => btn.classList.remove('flow-flash'), 2400);
+    }, 80);
+  };
+  if (!nvDetailOpen || curBook !== nvLastBook) {
+    openBookDetail(nvLastBook);
+    setTimeout(() => locate(10), 300);
+  } else {
+    locate(0);
+  }
 }
 
 function onNvFlowAct(act) {
   if (act === 'reset') {
-    try { localStorage.removeItem(flowPosKey(curBook)); } catch (e) {}
+    try { localStorage.removeItem(flowPosKey()); } catch (e) {}
     renderFlowTab();
-    toast('已重置这本书的流程图布局（只清视图位置，流程逻辑没动）');
+    toast('已重置流程图布局（只清视图位置，流程逻辑没动）');
   }
 }
 
@@ -8289,6 +8353,8 @@ document.querySelectorAll('[data-nvtl]').forEach((b) => b.addEventListener('clic
 document.querySelectorAll('[data-nvem]').forEach((b) => b.addEventListener('click', () => onNvEmotionAct(b.dataset.nvem)));
 document.querySelectorAll('[data-nvpw]').forEach((b) => b.addEventListener('click', () => onNvPowerAct(b.dataset.nvpw)));
 document.querySelectorAll('[data-nvflow]').forEach((b) => b.addEventListener('click', () => onNvFlowAct(b.dataset.nvflow)));
+// CHG-027：顶层「作品｜流程」视图切换
+document.querySelectorAll('#page-novel .nv-top-tabs [data-nvt]').forEach((b) => b.addEventListener('click', () => selectNvTopView(b.dataset.nvt)));
 document.querySelectorAll('[data-cm]').forEach((b) => b.addEventListener('click', () => onComfyAct(b.dataset.cm)));
 document.querySelectorAll('[data-oc]').forEach((b) => b.addEventListener('click', () => onOpencodeAct(b.dataset.oc)));
 document.querySelectorAll('[data-sta]').forEach((b) => b.addEventListener('click', () => onStAct(b.dataset.sta)));

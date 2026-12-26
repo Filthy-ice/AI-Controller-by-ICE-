@@ -27,3 +27,15 @@ Spec-Hash: 0d4087729f19359f64678a9eaeb4c32629d075620ff2f17c73fd202469ad58be
 
 - 2026-12-26T16:25:29+00:00 V-004 **passed** VERIFIED_CODE/local
   引用装载#3 第二轮原始实跑证据（不重跑）：rebuild 重链→controller 99401→GUI chg026b-gui(99607) 五项验证全绿；e1 四调用 ok；V-004 测试书实跑分批重建 补4/替换2/丢弃0（3批）、已写章1..6全覆盖、force=false 幂等跳过；emotion_plan_sha 漂移随动重提 ok；power_get ok；journalctl panic=0。真机 UI 目视留用户；附件：evidence/0008-V-004.txt；Spec：0d4087729f19359f64678a9eaeb4c32629d075620ff2f17c73fd202469ad58be
+
+- 2026-12-26T17:20:09+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline", "--workspace"] exit=0；附件：evidence/0009-V-001.txt；Spec：0d4087729f19359f64678a9eaeb4c32629d075620ff2f17c73fd202469ad58be
+
+- 2026-12-26T17:20:10+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["node", "--test", "crates/saobing-app/app/tests/chg026-written-plan.test.mjs"] exit=0；附件：evidence/0010-V-002.txt；Spec：0d4087729f19359f64678a9eaeb4c32629d075620ff2f17c73fd202469ad58be
+
+- 2026-12-26T17:20:10+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["cargo", "fmt", "--check", "--all"] exit=0；附件：evidence/0011-V-003.txt；Spec：0d4087729f19359f64678a9eaeb4c32629d075620ff2f17c73fd202469ad58be
+
+- 2026-12-26T17:20:15+00:00 V-004 **passed** VERIFIED_CODE/local
+  引用装载#3 第二轮原始实跑证据重录（不重跑）：分批重建补4/替换2/丢弃0（3批）、幂等门跳过分批修复直证、情感随动与实力同型门全过。注：运行现场已被 CHG-027 装载#5 取代，当前二进制含本票全部改动；装载#5 e1 既有链回归 novel_prompt_preview written_plan_extract ok:true 通过；附件：evidence/0012-V-004.txt；Spec：0d4087729f19359f64678a9eaeb4c32629d075620ff2f17c73fd202469ad58be

@@ -1,0 +1,54 @@
+=== baseline 2026-12-27 01:16:32 ===
+ActiveState=active
+MainPID=178859
+ActiveState=active
+MainPID=245371
+    PID                  STARTED CMD
+  32437 六 12月 26 23:31:37 2026 /home/zhanghaobing/llama.cpp/llama-b11840/llama-server -m /home/zhanghaobing/llama.cpp/models/bge-m3-Q8_0.gguf --alias bge-m3-Q8_0 -ngl 0 -c 8192 --host 127.0.0.1 --port 8089 --embedding --pooling mean -b 2048 -ub 2048
+  32614 六 12月 26 23:31:45 2026 python3 -m serve.server --engine-bin /home/zhanghaobing/tools/basalt-v0.7.2/bin/basalt --config /home/zhanghaobing/.local/state/basalt/run-8083.json --vision cpu
+{"status": "ok", "max_context": 200000, "model": "Qwen4-35B-A3B", "images": true, "api_key": false, "loaded": true, "loading": false, "service": "basalt", "percent": null, "swap": null}
+{"status":"ok"}
+binary mtime: 2026-12-27 01:03:54.661230625 +0800
+78bad75f14bffb5d8df73ac76466745e4ee4b5c8
+78bad75f14bffb5d8df73ac76466745e4ee4b5c8
+=== b health ===
+{"status": "ok", "max_context": 200000, "model": "Qwen4-35B-A3B", "images": true, "api_key": false, "loaded": true, "loading": false, "service": "basalt", "percent": null, "swap": null}
+{"status":"ok"}
+=== c window ===
+6291457|  Map State: IsUnMapped|Position: 10,10 (screen: 0)
+6291499|  Map State: IsViewable|Position: 640,268 (screen: 0)
+win 6291457: _NET_WM_PID(CARDINAL) = 278376 |   Map State: IsUnMapped | Window 6291457   Position: 10,10 (screen: 0)   Geometry: 10x10 
+win 6291499: _NET_WM_PID(CARDINAL) = 278376 |   Map State: IsViewable | Window 6291499   Position: 640,268 (screen: 0)   Geometry: 1280x880 
+=== e1 novel_pipeline ===
+ok: None
+nodes: 8 edges: 7
+ids: start,cast,memory,outline,plan,write,review,finish
+=== e1 novel_detail(测试专用书) pipeline-key check ===
+ok: None has pipeline key: False top keys: ['archived', 'blueprint_tpl', 'blueprint_txt', 'cards', 'cast_file', 'cast_guide', 'chapters', 'emotion', 'gap', 'gap_warn', 'meta', 'outline_txt', 'plan', 'plan_health', 'plan_rows', 'plan_volumes', 'power', 'requirements_txt', 'timeline', 'unplanned', 'written_rows']
+=== e1 emotion_get ===
+{"ok": true, "emotion": {"version": 1, "have": 6, "frontier": 6, "lines": [{"id"
+=== e1 power_get ===
+{"ok": true, "power": {"version": 1, "have": 6, "frontier": 6, "dimensions": [],
+=== e1 novel_prompt_preview ===
+{"ok": true, "text": "下面有《【示例数据·书名】》所有**已写章
+=== e2 self-calibration (debug compressed) ===
+old marker ensureNvSbSum count: 0
+new markers (compressed, expected 0/invisible):
+  nv-top-tabs: 0
+  nv-flow-view: 0
+  renderSkillPanel: 0
+  novel_pipeline: 3
+backend symbol novel_pipeline: 4
+=== journalctl panic/fatal ===
+0
+=== summary ===
+gate: pong ok; novel_job_status busy=false
+rebuild: mtime 01:03:54 -> 01:16:35 (relinked, exit 0)
+controller: 178859 -> 278204 (lstart 01:16:39)
+GUI: qck310-gui 245371 (killed, gone <=2s, unit stopped) -> chg027-gui 278376 (lstart 01:16:45 > binary mtime)
+models untouched: 8083=32614 8089=32437, both health ok after restart
+window: 6291499 IsViewable 1280x880 _NET_WM_PID=278376; 6291457 10x10 IsUnMapped (normal aux)
+e1: novel_pipeline nodes=8 edges=7 ids=start,cast,memory,outline,plan,write,review,finish (resp shape {version,nodes,edges}, no ok wrapper)
+e1: novel_detail(测试专用书) no 'pipeline' key; emotion_get ok:true; power_get ok:true; novel_prompt_preview written_plan_extract ok:true
+e2: old marker ensureNvSbSum=0; new frontend markers invisible (debug compressed) = branch-two precedent deviation; backend novel_pipeline strings=3
+journalctl panic/fatal=0 since restart

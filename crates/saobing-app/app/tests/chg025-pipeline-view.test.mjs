@@ -1,7 +1,8 @@
-// CHG-025 脱敏单测：从 app.js 的 BEGIN/END-CHG025-LOGIC 标记块提取流程视图纯函数，
-// 断言 mermaid 源生成（nodes/edges→flowchart 行）、按书布局记忆键、位置取整合并、
+// CHG-025/027 脱敏单测：从 app.js 的 BEGIN/END-CHG025-LOGIC 标记块提取流程视图纯函数，
+// 断言 mermaid 源生成（nodes/edges→flowchart 行）、全局布局记忆键（CHG-027）、位置取整合并、
 // 边几何与画布扩张镜像、入口选择器拆解与提示词条目选取；
-// 另加子页签/pane/重置/弹框双入口/图标化/样式外置/逻辑只读源码守卫。夹具全脱敏：人物甲、势力甲、测试书甲。
+// 另加 CHG-027 顶层「作品｜流程」切换/书内无 flow/#nv-flow-view 内嵌面板/重置/弹框双入口（含无书禁用）/
+// 图标化/样式外置/逻辑只读/独立只读 RPC novel_pipeline 源码守卫。夹具全脱敏：人物甲、势力甲、测试书甲。
 // 跑法：cd crates/saobing-app/app && node --test tests/*.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -60,10 +61,9 @@ test('flowMermaid：空/缺输入回退为仅头行（渲染器拿不到节点�
   assert.equal(flowMermaid({}), 'flowchart TD');
 });
 
-test('拖拽布局记忆键＝书＋flow（cg_pos_ 前缀镜像关系图口径）', () => {
-  assert.equal(flowPosKey('测试书甲'), 'cg_pos_测试书甲_flow');
-  assert.ok(flowPosKey('书A').includes('书A'));
-  assert.ok(flowPosKey('书B').endsWith('flow'));
+test('CHG-027：拖拽布局记忆键改全局单键（去书名；旧按书键自然失效不迁移）', () => {
+  assert.equal(flowPosKey(), 'cg_pos_flow_global');
+  assert.ok(!flowPosKey().includes('测试书甲'));
 });
 
 test('flowPosMerge：一位小数取整、不改原对象（镜像 cgPosMerge）', () => {
@@ -119,15 +119,23 @@ test('flowPickPromptItem：同 id 本地版优先、远程退回、无则 null',
 
 // ---------------- 源码守卫 ----------------
 
-test('index.html：流程子页签＋pane（#flow-graph 舞台＋重置布局按钮），位置在实力之后', () => {
-  assert.match(htmlSrc, /<button class="subtab" data-sub="flow">流程<\/button>/);
-  assert.match(htmlSrc, /<div class="tabpane hidden" data-pane="nv" data-val="flow">/);
+test('CHG-027 index.html：顶层「作品｜流程」切换＋#nv-flow-view（上图 #flow-graph＋下 Skill 面板），书内无 flow 子页签、作品工具栏无 skills 按钮', () => {
+  assert.match(htmlSrc, /<div class="subtabs nv-top-tabs"[^>]*>\s*<button type="button" class="subtab on" data-nvt="books">作品<\/button>\s*<button type="button" class="subtab" data-nvt="flow">流程<\/button>/);
+  assert.match(htmlSrc, /<div id="nv-flow-view" class="hidden">/);
   assert.match(htmlSrc, /<div id="flow-graph"><\/div>/);
   assert.match(htmlSrc, /data-nvflow="reset">重置布局</);
-  const iPower = htmlSrc.indexOf('data-sub="power"');
-  const iFlow = htmlSrc.indexOf('data-sub="flow"');
-  const iPlan = htmlSrc.indexOf('data-sub="plan"');
-  assert.ok(iPower >= 0 && iPower < iFlow && iFlow < iPlan, '子页签顺序：实力→流程→章节计划');
+  assert.match(htmlSrc, /<div id="nv-skill-panel"><\/div>/);
+  // 书内结构：flow 子页签与 pane 已删（#flow-graph 只存在于顶层视图一次）
+  assert.ok(!/data-sub="flow"/.test(htmlSrc), '书内 flow 子页签未删净');
+  assert.ok(!/data-pane="nv" data-val="flow"/.test(htmlSrc), '书内 flow pane 未删净');
+  assert.equal((htmlSrc.match(/id="flow-graph"/g) || []).length, 1, '#flow-graph 应只在顶层视图出现一次');
+  // 作品工具栏 Skill 按钮已删
+  assert.ok(!/data-nv="skills"/.test(htmlSrc), '作品工具栏 Skill 文件按钮未删');
+  // 顶层视图在 nv-list-view 之后、nv-detail 之前，两面板上图下面纵向排布
+  const iList = htmlSrc.indexOf('id="nv-list-view"');
+  const iFlow = htmlSrc.indexOf('id="nv-flow-view"');
+  const iDetail = htmlSrc.indexOf('id="nv-detail"');
+  assert.ok(iList >= 0 && iList < iFlow && iFlow < iDetail, '结构顺序：作品列表→流程视图→书详情');
 });
 
 test('index.html 无内联 style/script（QCK-309 CSP 守卫同口径 G1/G2）', () => {
@@ -135,7 +143,12 @@ test('index.html 无内联 style/script（QCK-309 CSP 守卫同口径 G1/G2）',
   assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(htmlSrc), 'index.html 出现无 src 内联 <script>');
 });
 
-test('style.css：CHG-025 #flow-* 语义变量块存在且零硬编码颜色', () => {
+test('style.css：CHG-027 顶层视图块（语义变量零硬编码）＋CHG-025 #flow-* 块存在', () => {
+  const b27 = cssSrc.match(/\/\* CHG-027 流程顶层视图样式[\s\S]*?(?=\/\* CHG-025 )/);
+  assert.ok(b27, 'style.css 找不到 CHG-027 样式块');
+  assert.ok(b27[0].includes('.nv-top-tabs') && b27[0].includes('#nv-flow-view') && b27[0].includes('#nv-skill-panel'));
+  assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(b27[0]), 'CHG-027 块出现十六进制硬编码颜色');
+  assert.ok(!/rgba?\(/.test(b27[0]), 'CHG-027 块出现 rgb/rgba 硬编码颜色');
   const bm = cssSrc.match(/\/\* CHG-025 流程视图样式[\s\S]*?@keyframes flow-flash-kf[^@]*$/);
   assert.ok(bm, 'style.css 找不到 CHG-025 样式块');
   assert.ok(bm[0].includes('#flow-graph .cg-box'));
@@ -143,19 +156,28 @@ test('style.css：CHG-025 #flow-* 语义变量块存在且零硬编码颜色', (
   assert.ok(!/rgba?\(/.test(bm[0]), '#flow-* 块出现 rgb/rgba 硬编码颜色');
 });
 
-test('app.js 接线：applySub flow 分支、loadNovelDetail 装载、换书重置', () => {
-  assert.match(appSrc, /if \(key === 'nv' && val === 'flow'\) \{ if \(!nvPipeline\) loadNovelDetail\(\); else renderFlowTab\(\); \}/);
-  assert.match(appSrc, /nvPipeline = d\.pipeline \|\| null;\n\s*renderFlowTab\(\);/);
+test('CHG-027 app.js 接线：顶层切换函数＋独立只读 RPC novel_pipeline＋书详情不再携带 pipeline＋进书记录', () => {
+  assert.match(appSrc, /async function selectNvTopView\(view\) \{/);
+  assert.match(appSrc, /function setNvTopTab\(view\) \{/);
+  assert.match(appSrc, /document\.querySelectorAll\('#page-novel \.nv-top-tabs \[data-nvt\]'\)\.forEach\(\(b\) => b\.addEventListener\('click', \(\) => selectNvTopView\(b\.dataset\.nvt\)\)\);/);
+  assert.match(appSrc, /await call\('novel_pipeline', \{\}\)/);
+  assert.ok(!/nvPipeline = d\.pipeline/.test(appSrc), 'loadNovelDetail 仍在读 novel_detail.pipeline');
+  assert.ok(!/if \(key === 'nv' && val === 'flow'\)/.test(appSrc), 'applySub 书内 flow 分支未删净');
+  assert.ok(!/'nv:skills'/.test(appSrc), 'BTN_META nv:skills 未删净');
+  assert.ok(!/act === 'skills'/.test(appSrc), 'onNvButton skills 分支未删净');
   assert.match(appSrc, /let nvPipeline = null;/);
   assert.match(appSrc, /let nvPromptCache = null;/);
+  assert.match(appSrc, /let nvLastBook = '';/);
+  assert.match(appSrc, /nvLastBook = name;/);
 });
 
-test('重置布局接线：removeItem(flowPosKey(curBook)) 后重渲染（只清视图不动逻辑）', () => {
-  assert.match(appSrc, /localStorage\.removeItem\(flowPosKey\(curBook\)\)/);
+test('重置布局接线：removeItem(flowPosKey()) 全局键后重渲染（只清视图不动逻辑）', () => {
+  assert.match(appSrc, /localStorage\.removeItem\(flowPosKey\(\)\)/);
+  assert.match(appSrc, /const posKey = flowPosKey\(\);/);
   assert.match(appSrc, /document\.querySelectorAll\('\[data-nvflow\]'\)\.forEach\(\(b\) => b\.addEventListener\('click', \(\) => onNvFlowAct\(b\.dataset\.nvflow\)\)\);/);
 });
 
-test('节点弹框双入口接线：goto＝applySub＋定位高亮，prompt＝取列表条目开编辑器', () => {
+test('节点弹框双入口接线：goto＝依赖 nvLastBook（无书 disabled＋三件套说明），prompt＝无书也直开编辑器', () => {
   assert.match(appSrc, /flow_act: 'goto'/);
   assert.match(appSrc, /flow_act: 'prompt'/);
   assert.match(appSrc, /if \(v\.flow_act === 'goto'\) flowJumpEntry\(v\.sub, v\.act\);/);
@@ -163,6 +185,19 @@ test('节点弹框双入口接线：goto＝applySub＋定位高亮，prompt＝�
   assert.match(appSrc, /applySub\('nv', sub\);/);
   assert.match(appSrc, /btn\.classList\.add\('flow-flash'\);/);
   assert.match(appSrc, /novel_prompt_list/);
+  // CHG-027：无书上下文时跳转入口禁用＋需先进入一本书（data-tip/title/aria-label 三件套由 dialog.js disabled 分支落）
+  assert.match(appSrc, /const gotoOk = !!nvLastBook;/);
+  assert.match(appSrc, /disabled: true, tip: '需先进入一本书'/);
+  assert.match(appSrc, /if \(!nvLastBook\) return toast\('需先进入一本书', false\);/);
+});
+
+test('CHG-027 dialog.js：modal 按钮支持 disabled＋data-tip/title/aria-label 三件套', () => {
+  const dlgSrc = readFileSync(path.join(here, '..', 'dialog.js'), 'utf8');
+  assert.match(dlgSrc, /if \(b\.disabled\) \{/);
+  assert.match(dlgSrc, /el\.disabled = true;/);
+  assert.match(dlgSrc, /el\.setAttribute\('data-tip', tip\);/);
+  assert.match(dlgSrc, /el\.setAttribute\('aria-label', tip\);/);
+  assert.match(dlgSrc, /el\.title = tip;/);
 });
 
 test('图标化：BTN_META nvflow:reset＋applyIconButtons 选择器/键接入', () => {
@@ -179,6 +214,18 @@ test('拖拽与渲染复用：castGraphSvg 渲染＋flowEdgeGeom 跟随＋CHG-02
   assert.match(appSrc, /localStorage\.setItem\(posKey, JSON\.stringify\(saved\)\)/);
   assert.match(appSrc, /JSON\.parse\(localStorage\.getItem\(posKey\) \|\| '\{\}'\)/);
   assert.match(appSrc, /flowEdgeGeom\(effBox\(em\.a\), effBox\(em\.b\)/);
+});
+
+test('CHG-027 Skill 面板内嵌：renderSkillPanel 渲染进 #nv-skill-panel，弹框入口 openNovelSkills 已删，功能要素保留', () => {
+  assert.match(appSrc, /async function renderSkillPanel\(\) \{/);
+  assert.match(appSrc, /const box = \$\('nv-skill-panel'\);/);
+  assert.ok(!/function openNovelSkills/.test(appSrc), 'openNovelSkills 弹框函数未删');
+  assert.ok(!/script: 'skill_pick'/.test(appSrc), '流程页仍在用弹框 skill_pick 形态');
+  // 功能零丢失：类别表头/类别列/本地远程标签页/编辑/状态字数/novel_skill_list＋novel_prompt_list 装载
+  assert.ok(appSrc.includes("data-skill-pane=\"local\"") && appSrc.includes("data-skill-pane=\"remote\""));
+  assert.match(appSrc, /box\.querySelectorAll\('\[data-skill-tab\]'\)/);
+  assert.match(appSrc, /box\.querySelectorAll\('\[data-skill-pick\]'\)/);
+  assert.match(appSrc, /call\('novel_skill_list', \{\}\), call\('novel_prompt_list', \{\}\)/);
 });
 
 test('逻辑只读：CHG025 域无保存/增删/作业/写口 RPC，无流程编辑 UI', () => {

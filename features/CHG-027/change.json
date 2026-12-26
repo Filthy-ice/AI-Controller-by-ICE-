@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "id": "CHG-027",
+  "title": "流程顶层视图与 Skill 面板并入",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "feature",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-26T17:12:31+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-26T17:12:59+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-26T17:13:00+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-26T17:13:05+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "a5e3b8652d925d66c69c7ed6a7f2ea55a2c6b035b0f4a309528953e39745fad1",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "流程不是针对某一本书的。流程放在小说工坊作品和作品一个等级，skill也移入这个标签页。",
+        "at": "2026-12-26T17:13:05+00:00",
+        "snapshot": "approvals/v0.1-a5e3b8652d925d66c69c7ed6a7f2ea55a2c6b035b0f4a309528953e39745fad1.md",
+        "scope": "local-delivery",
+        "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-26T17:13:53+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-027",
+        "version": "v0.1",
+        "spec_hash": "a5e3b8652d925d66c69c7ed6a7f2ea55a2c6b035b0f4a309528953e39745fad1"
+      }
+    },
+    {
+      "at": "2026-12-26T17:13:58+00:00",
+      "action": "seal-plan",
+      "detail": "355d79436e91054f0d7b60c5eb94aa858dbe4c1ee2bc21b38cca13a5a440e77b"
+    },
+    {
+      "at": "2026-12-26T17:14:01+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-26T17:14:01+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-26T17:14:01+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-26T17:14:01+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-26T17:14:01+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-26T17:14:08+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T17:14:08+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T17:14:09+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T17:17:33+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T17:17:38+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "a5e3b8652d925d66c69c7ed6a7f2ea55a2c6b035b0f4a309528953e39745fad1",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "流程不是针对某一本书的。流程放在小说工坊作品和作品一个等级，skill也移入这个标签页。",
+    "at": "2026-12-26T17:13:05+00:00",
+    "snapshot": "approvals/v0.1-a5e3b8652d925d66c69c7ed6a7f2ea55a2c6b035b0f4a309528953e39745fad1.md",
+    "scope": "local-delivery",
+    "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "355d79436e91054f0d7b60c5eb94aa858dbe4c1ee2bc21b38cca13a5a440e77b"
+}

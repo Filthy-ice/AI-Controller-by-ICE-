@@ -117,6 +117,58 @@
       "at": "2026-12-26T16:23:50+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-26T17:19:37+00:00",
+      "action": "replan",
+      "detail": "CHG-027 触碰本票绑定文件（novel_ui.rs/index.html/app.js/style.css/chg025 测试）致证据过期，重封存回刷"
+    },
+    {
+      "at": "2026-12-26T17:19:42+00:00",
+      "action": "seal-plan",
+      "detail": "6912771ed3cc0986653941d4a80240f37c392fb5a730bf2aa0c58468df1bad24"
+    },
+    {
+      "at": "2026-12-26T17:19:42+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-26T17:19:45+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T17:19:46+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T17:19:46+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T17:19:51+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T17:19:56+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

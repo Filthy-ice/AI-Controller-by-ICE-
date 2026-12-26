@@ -117,6 +117,124 @@
       "summary": "整机装载#5：cargo build --offline 重链（mtime 00:22:13→01:03:54，体积 290227352→290227672）→仅 GUI 重启（旧 179008 消失 2s，manual-gui inactive；新 unit qck310-gui MainPID 245371，lstart 01:04:14＞mtime）；controller 178859 与模型 8083=32614/8089=32437 全程不动＋双 health ok＋pong；窗 6291499 IsViewable＋_NET_WM_PID=245371；journalctl 自重启 panic/fatal=0；e2 压缩标记 strings 不可见＝先例分支二记偏差，以 mtime＋lstart 为装载证据；真机目视收起交互留用户",
       "artifact": "evidence/0004-V-004.txt",
       "artifact_hash": "c31d7fdae7dd75340ff7505a1311cace57a6a1d2d71dc196b3f43f5467dbd24a"
+    },
+    {
+      "at": "2026-12-26T17:20:54+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "78bad75f14bffb5d8df73ac76466745e4ee4b5c8",
+        "tree_hash": "8005dc16890e9b6fd8314bf215859f52d007917534f9506e5644d639f1747c69",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/style.css": "4bd8ffd996526339c77d3dabda9826cb5af04b095945364f64babe2ce0482e09",
+          "crates/saobing-app/app/tests/chg024-power-system.test.mjs": "3a831174848805ffd58199b6d8a7661316b5bf74f2f07b561be9d8853d29113f"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-310",
+        "version": "v0.1",
+        "spec_hash": "6d7e93c1408553a19a80eda4c2e3ac0f45f57e76b87aa954274197ef21d09b71"
+      },
+      "plan_hash": "8d29f4763a296c0fc08ffee5466f40c02a39ae0cd6cba099e47e8b01428e3888",
+      "result": "passed",
+      "summary": "引用原始改动面证据重录：style.css 特异性修复（:1369 删 display/flex-direction 两声明）在 CHG-027 工作树中保持，未回退；当前 git diff 确认 #pw-split 规则块两声明仍缺席",
+      "artifact": "evidence/0005-V-001.txt",
+      "artifact_hash": "9cc67435e700d19a2db6d8810fbf32fdafb087429648d17ec60c98f3d638fcc6"
+    },
+    {
+      "at": "2026-12-26T17:20:54+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "78bad75f14bffb5d8df73ac76466745e4ee4b5c8",
+        "tree_hash": "8005dc16890e9b6fd8314bf215859f52d007917534f9506e5644d639f1747c69",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/style.css": "4bd8ffd996526339c77d3dabda9826cb5af04b095945364f64babe2ce0482e09",
+          "crates/saobing-app/app/tests/chg024-power-system.test.mjs": "3a831174848805ffd58199b6d8a7661316b5bf74f2f07b561be9d8853d29113f"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-310",
+        "version": "v0.1",
+        "spec_hash": "6d7e93c1408553a19a80eda4c2e3ac0f45f57e76b87aa954274197ef21d09b71"
+      },
+      "plan_hash": "8d29f4763a296c0fc08ffee5466f40c02a39ae0cd6cba099e47e8b01428e3888",
+      "result": "passed",
+      "summary": "G-QCK310-收起特异性守卫在 CHG-027 回归（chg027-node.log 152/152 全绿，含本支）中持续通过",
+      "artifact": "evidence/0006-V-002.txt",
+      "artifact_hash": "c8700fed4d36672766db5148be0c29c5f2801333b0321d772a402fb20351a96a"
+    },
+    {
+      "at": "2026-12-26T17:20:54+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "78bad75f14bffb5d8df73ac76466745e4ee4b5c8",
+        "tree_hash": "8005dc16890e9b6fd8314bf215859f52d007917534f9506e5644d639f1747c69",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/style.css": "4bd8ffd996526339c77d3dabda9826cb5af04b095945364f64babe2ce0482e09",
+          "crates/saobing-app/app/tests/chg024-power-system.test.mjs": "3a831174848805ffd58199b6d8a7661316b5bf74f2f07b561be9d8853d29113f"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-310",
+        "version": "v0.1",
+        "spec_hash": "6d7e93c1408553a19a80eda4c2e3ac0f45f57e76b87aa954274197ef21d09b71"
+      },
+      "plan_hash": "8d29f4763a296c0fc08ffee5466f40c02a39ae0cd6cba099e47e8b01428e3888",
+      "result": "passed",
+      "summary": "node --test 全量回归以 CHG-027 装载前最新实跑重录：152/152 pass 0 fail（基线 150＋CHG-027 新增 2），含本票 G-QCK310 守卫支",
+      "artifact": "evidence/0007-V-003.txt",
+      "artifact_hash": "f5d892a2fd849e2afd290e7f334fd27dff221916107240130d2c5ffe6ef4e443"
+    },
+    {
+      "at": "2026-12-26T17:20:54+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "78bad75f14bffb5d8df73ac76466745e4ee4b5c8",
+        "tree_hash": "8005dc16890e9b6fd8314bf215859f52d007917534f9506e5644d639f1747c69",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/style.css": "4bd8ffd996526339c77d3dabda9826cb5af04b095945364f64babe2ce0482e09",
+          "crates/saobing-app/app/tests/chg024-power-system.test.mjs": "3a831174848805ffd58199b6d8a7661316b5bf74f2f07b561be9d8853d29113f"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-310",
+        "version": "v0.1",
+        "spec_hash": "6d7e93c1408553a19a80eda4c2e3ac0f45f57e76b87aa954274197ef21d09b71"
+      },
+      "plan_hash": "8d29f4763a296c0fc08ffee5466f40c02a39ae0cd6cba099e47e8b01428e3888",
+      "result": "passed",
+      "summary": "引用装载#5 证据重录（本票原装载现场已被 CHG-027 取代）：style.css 修复随当前二进制装载（重链 mtime 01:16:35→GUI 278376），五项验证全绿＋panic=0；真机目视收起交互仍留用户",
+      "artifact": "evidence/0008-V-004.txt",
+      "artifact_hash": "5594dc88d55b076dd8d34633a6ef278f529ea54fe786696fc369e343d0d86cbe"
     }
   ]
 }

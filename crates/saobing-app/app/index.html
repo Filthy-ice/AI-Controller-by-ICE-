@@ -138,6 +138,10 @@
 
     <!-- 2. 小说工坊 -->
     <section id="page-novel" class="page hidden">
+      <div class="subtabs nv-top-tabs" data-nvt-abs="1">
+        <button type="button" class="subtab on" data-nvt="books">作品</button>
+        <button type="button" class="subtab" data-nvt="flow">流程</button>
+      </div>
       <div id="nv-list-view">
         <div class="panel">
           <div class="panel-head"><h2>作品</h2><span id="nv-root" class="hint"></span></div>
@@ -145,13 +149,27 @@
             <button class="btn-ghost" data-nv="root">作品目录…</button>
             <button class="btn-primary" data-nv="new">＋ 新建作品</button>
             <button class="btn-ghost" data-nv="import">导入小说…</button>
-            <button class="btn-ghost" data-nv="skills">Skill 文件…</button>
             <span class="tb-sep"></span>
             <button class="btn-ghost" data-nv="archive">归档收官…</button>
             <button class="btn-ghost" data-nv="archives">归档列表…</button>
             <button class="btn-ghost" data-nv="dir">打开这本书的文件夹</button>
           </div>
           <div class="table-wrap"><table id="nv-books"><thead><tr><th style="width:30px"></th><th>书名</th><th>类型</th><th class="num">章数</th><th class="num">字数</th><th class="ctr">记忆卡</th><th class="ctr">人物表</th><th>最后写作</th><th style="width:128px">操作</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+
+      <div id="nv-flow-view" class="hidden">
+        <div class="panel">
+          <div class="panel-head"><h2>流程</h2><span id="flow-note" class="hint"></span></div>
+          <div class="btn-row wrap">
+            <button class="btn-ghost small" data-nvflow="reset">重置布局</button>
+            <span class="hint small">固定写作流程（逻辑只读，不能增删步骤或改依赖，与具体书无关）：节点=步骤，箭头=先后。点节点看步骤说明、依赖、「跳到操作入口」和「查看本步提示词」；按住节点拖动摆放位置（全局记忆），Ctrl+滚轮缩放、空白处拖动平移，「重置布局」清掉拖动回到自动排布。</span>
+          </div>
+          <div id="flow-graph"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Skill 与提示词</h2><span id="nv-skill-note" class="hint"></span></div>
+          <div id="nv-skill-panel"></div>
         </div>
       </div>
 
@@ -186,7 +204,6 @@
             <button class="subtab" data-sub="timeline">时间线</button>
             <button class="subtab" data-sub="emotion">情感线</button>
             <button class="subtab" data-sub="power">实力</button>
-            <button class="subtab" data-sub="flow">流程</button>
             <button class="subtab" data-sub="plan">章节计划</button>
             <button class="subtab on" data-sub="write">写作台</button>
             <button class="subtab" data-sub="chapters">已写章节</button>
@@ -325,17 +342,6 @@
                 <div class="table-wrap"><table id="pw-faction-table" class="edit-tbl" data-equal-cols="1"><thead><tr><th style="width:110px">势力</th><th style="width:96px">维度</th><th>表值</th><th class="pw-col-hid">里值</th><th style="width:120px">已揭示组合</th><th style="width:130px">未揭示余量</th><th style="width:110px">锚点</th><th class="col-fixed" data-w="78" style="width:78px">操作</th></tr></thead><tbody></tbody></table></div>
               </div>
             </div>
-          </div>
-        </div>
-
-        <div class="tabpane hidden" data-pane="nv" data-val="flow">
-          <div class="panel">
-            <div class="panel-head"><h2>流程</h2><span id="flow-note" class="hint"></span></div>
-            <div class="btn-row wrap">
-              <button class="btn-ghost small" data-nvflow="reset">重置布局</button>
-              <span class="hint small">固定写作流程（逻辑只读，不能增删步骤或改依赖）：节点=步骤，箭头=先后。点节点看步骤说明、依赖、「跳到操作入口」和「查看本步提示词」；按住节点拖动摆放位置（按书记忆），Ctrl+滚轮缩放、空白处拖动平移，「重置布局」清掉拖动回到自动排布。</span>
-            </div>
-            <div id="flow-graph"></div>
           </div>
         </div>
 

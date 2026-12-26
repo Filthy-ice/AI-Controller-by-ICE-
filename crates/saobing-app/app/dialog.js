@@ -1307,6 +1307,14 @@ async function boot() {
       el.className = b.cls || 'btn-ghost';
       el.textContent = b.label;
     }
+    // CHG-027：支持按钮禁用态＋三件套说明（如流程节点弹框「跳到操作入口」无书上下文时）
+    if (b.disabled) {
+      el.disabled = true;
+      const tip = b.tip || b.label;
+      el.title = tip;
+      el.setAttribute('aria-label', tip);
+      el.setAttribute('data-tip', tip);
+    }
     el.addEventListener('click', async () => {
       let val = b.value === undefined ? null : b.value;
       if (b.collectKind === 'prompt_edit') {

@@ -28,6 +28,7 @@
 | [CHG-024](../features/CHG-024/spec.md) | v0.1 | VERIFIED | 实力体系 通用·模型驱动维度·表里双值·势力不完全揭示 |
 | [CHG-025](../features/CHG-025/spec.md) | v0.1 | VERIFIED | 流程可见视图（支柱 B：小说工坊「流程」子页签，逻辑只读＋布局可拖） |
 | [CHG-026](../features/CHG-026/spec.md) | v0.1 | VERIFIED | 已写章事件钩子情绪反推（修导入已写章缺任务单＋情感线缺已写章） |
+| [CHG-027](../features/CHG-027/spec.md) | v0.1 | VERIFIED | 流程顶层视图与 Skill 面板并入 |
 | [QCK-001](../quick/QCK-001/spec.md) | v0.1 | ACCEPTED | 模型服务状态显示空闲/繁忙 |
 | [QCK-002](../quick/QCK-002/spec.md) | v0.1 | ACCEPTED | 导入小说人物状态卡改用新版一人一块格式 |
 | [QCK-003](../quick/QCK-003/spec.md) | v0.1 | ACCEPTED | 整理状态卡生命周期判定提示词改二选一措辞 |
@@ -322,3 +323,4 @@
 | [QCK-307](../quick/QCK-307/spec.md) | v0.1 | VERIFIED | 关系图拖动画布跟随扩张修空气墙裁剪 |
 | [QCK-308](../quick/QCK-308/spec.md) | v0.1 | VERIFIED | 小说工坊残留中文动作按钮图标化清扫 |
 | [QCK-309](../quick/QCK-309/spec.md) | v0.1 | VERIFIED | CSP style-nonce 陷阱：内联 style 块外移恢复 inline style 属性 |
+| [QCK-310](../quick/QCK-310/spec.md) | v0.1 | VERIFIED | 实力子页签表格区收起不完全：#pw-split ID 特异性压过 collapse 规则 |

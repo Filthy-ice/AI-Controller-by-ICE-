@@ -143,6 +143,150 @@
       "summary": "装载#4 整机五项：rebuild 重链 mtime 00:22:13→controller 99401→153237→GUI chg026b-gui(99607) 换 chg025-gui(153468，lstart 00:22:22＞mtime，窗 6291499 IsViewable、_NET_WM_PID 核对）；模型 8083=32614/8089=32437 与基线一致＋双 health ok；e1 既有链四调用 ok（storyboard_summaries/emotion_get/power_get 测试专用书只读＋novel_prompt_preview written_plan_extract）；pipeline RPC 夹具直证：temp 书目录根下脱敏最小夹具「测试书甲」novel_detail 回 nodes=8/edges=7、id 集 start,cast,memory,outline,plan,write,review,finish 与登记表一致，用毕删夹具＋还原 prefs novel_root=None；e2 分支二：ensureNvSbSum=0、pipeline_view=2（后端符号直证）、前端新标记压缩不可见记偏差；journalctl panic=0。真机 UI 目视（流程图渲染/拖动记忆/重置/弹框双入口）留用户，ACCEPTED 另转",
       "artifact": "evidence/0004-V-004.txt",
       "artifact_hash": "443e80bb8ed89f0f2dbdf51d244f6df8678d88bfc4f9d94f5360dcb646ec6d35"
+    },
+    {
+      "at": "2026-12-26T17:19:45+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-003",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "78bad75f14bffb5d8df73ac76466745e4ee4b5c8",
+        "tree_hash": "8005dc16890e9b6fd8314bf215859f52d007917534f9506e5644d639f1747c69",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n24.rs": "80a9c20e7c0df537659e28c7a3650d20a3acfa3044284dd89b13ccc4c4b9fc4b",
+          "crates/saobing-core/src/novel.rs": "9a3e1cd0e6f01d0097035c5c1d8fa638d7460bbf8a392b1e41c6262f711373e2",
+          "crates/saobing-app/src/novel_ui.rs": "3817319dff98dfce0e3862da973c8ea39124fa040457322d13276c50473b8c2b",
+          "crates/saobing-app/app/index.html": "fe7e9a8244af4f6904a53dafec10893792e8bbd65f5feb9543341780a1831756",
+          "crates/saobing-app/app/app.js": "eca54203c5642e067bcdf18ce96a04ed95d43a5789ac333b5a5936c89ed22fce",
+          "crates/saobing-app/app/style.css": "4bd8ffd996526339c77d3dabda9826cb5af04b095945364f64babe2ce0482e09",
+          "crates/saobing-app/app/tests/chg025-pipeline-view.test.mjs": "bcc3634f0606a55c18d8260fab7b8471778849898460f858ea92a09483c64e9a"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-025",
+        "version": "v0.1",
+        "spec_hash": "6869218a8333ddb6bbb504d0d79dd7fe22e557682ef7e4e66e2609791d9ccbb0"
+      },
+      "plan_hash": "6912771ed3cc0986653941d4a80240f37c392fb5a730bf2aa0c58468df1bad24",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0005-V-001.txt",
+      "artifact_hash": "33557d0cd1a74536bcbf3e51d2a3e2a0c81ada8176b39530903f9a435cc76d2e"
+    },
+    {
+      "at": "2026-12-26T17:19:46+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "78bad75f14bffb5d8df73ac76466745e4ee4b5c8",
+        "tree_hash": "8005dc16890e9b6fd8314bf215859f52d007917534f9506e5644d639f1747c69",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n24.rs": "80a9c20e7c0df537659e28c7a3650d20a3acfa3044284dd89b13ccc4c4b9fc4b",
+          "crates/saobing-core/src/novel.rs": "9a3e1cd0e6f01d0097035c5c1d8fa638d7460bbf8a392b1e41c6262f711373e2",
+          "crates/saobing-app/src/novel_ui.rs": "3817319dff98dfce0e3862da973c8ea39124fa040457322d13276c50473b8c2b",
+          "crates/saobing-app/app/index.html": "fe7e9a8244af4f6904a53dafec10893792e8bbd65f5feb9543341780a1831756",
+          "crates/saobing-app/app/app.js": "eca54203c5642e067bcdf18ce96a04ed95d43a5789ac333b5a5936c89ed22fce",
+          "crates/saobing-app/app/style.css": "4bd8ffd996526339c77d3dabda9826cb5af04b095945364f64babe2ce0482e09",
+          "crates/saobing-app/app/tests/chg025-pipeline-view.test.mjs": "bcc3634f0606a55c18d8260fab7b8471778849898460f858ea92a09483c64e9a"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-025",
+        "version": "v0.1",
+        "spec_hash": "6869218a8333ddb6bbb504d0d79dd7fe22e557682ef7e4e66e2609791d9ccbb0"
+      },
+      "plan_hash": "6912771ed3cc0986653941d4a80240f37c392fb5a730bf2aa0c58468df1bad24",
+      "result": "passed",
+      "summary": "argv=[\"node\", \"--test\", \"crates/saobing-app/app/tests/chg025-pipeline-view.test.mjs\"] exit=0",
+      "artifact": "evidence/0006-V-002.txt",
+      "artifact_hash": "612eba0f309c1e8de70e84a080a4597547cdd6ba0e5ade67393fa8d28c4e2d76"
+    },
+    {
+      "at": "2026-12-26T17:19:46+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "78bad75f14bffb5d8df73ac76466745e4ee4b5c8",
+        "tree_hash": "8005dc16890e9b6fd8314bf215859f52d007917534f9506e5644d639f1747c69",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n24.rs": "80a9c20e7c0df537659e28c7a3650d20a3acfa3044284dd89b13ccc4c4b9fc4b",
+          "crates/saobing-core/src/novel.rs": "9a3e1cd0e6f01d0097035c5c1d8fa638d7460bbf8a392b1e41c6262f711373e2",
+          "crates/saobing-app/src/novel_ui.rs": "3817319dff98dfce0e3862da973c8ea39124fa040457322d13276c50473b8c2b",
+          "crates/saobing-app/app/index.html": "fe7e9a8244af4f6904a53dafec10893792e8bbd65f5feb9543341780a1831756",
+          "crates/saobing-app/app/app.js": "eca54203c5642e067bcdf18ce96a04ed95d43a5789ac333b5a5936c89ed22fce",
+          "crates/saobing-app/app/style.css": "4bd8ffd996526339c77d3dabda9826cb5af04b095945364f64babe2ce0482e09",
+          "crates/saobing-app/app/tests/chg025-pipeline-view.test.mjs": "bcc3634f0606a55c18d8260fab7b8471778849898460f858ea92a09483c64e9a"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-025",
+        "version": "v0.1",
+        "spec_hash": "6869218a8333ddb6bbb504d0d79dd7fe22e557682ef7e4e66e2609791d9ccbb0"
+      },
+      "plan_hash": "6912771ed3cc0986653941d4a80240f37c392fb5a730bf2aa0c58468df1bad24",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"fmt\", \"--check\", \"--all\"] exit=0",
+      "artifact": "evidence/0007-V-003.txt",
+      "artifact_hash": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "at": "2026-12-26T17:19:51+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "78bad75f14bffb5d8df73ac76466745e4ee4b5c8",
+        "tree_hash": "8005dc16890e9b6fd8314bf215859f52d007917534f9506e5644d639f1747c69",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n24.rs": "80a9c20e7c0df537659e28c7a3650d20a3acfa3044284dd89b13ccc4c4b9fc4b",
+          "crates/saobing-core/src/novel.rs": "9a3e1cd0e6f01d0097035c5c1d8fa638d7460bbf8a392b1e41c6262f711373e2",
+          "crates/saobing-app/src/novel_ui.rs": "3817319dff98dfce0e3862da973c8ea39124fa040457322d13276c50473b8c2b",
+          "crates/saobing-app/app/index.html": "fe7e9a8244af4f6904a53dafec10893792e8bbd65f5feb9543341780a1831756",
+          "crates/saobing-app/app/app.js": "eca54203c5642e067bcdf18ce96a04ed95d43a5789ac333b5a5936c89ed22fce",
+          "crates/saobing-app/app/style.css": "4bd8ffd996526339c77d3dabda9826cb5af04b095945364f64babe2ce0482e09",
+          "crates/saobing-app/app/tests/chg025-pipeline-view.test.mjs": "bcc3634f0606a55c18d8260fab7b8471778849898460f858ea92a09483c64e9a"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-025",
+        "version": "v0.1",
+        "spec_hash": "6869218a8333ddb6bbb504d0d79dd7fe22e557682ef7e4e66e2609791d9ccbb0"
+      },
+      "plan_hash": "6912771ed3cc0986653941d4a80240f37c392fb5a730bf2aa0c58468df1bad24",
+      "result": "passed",
+      "summary": "引用装载#4 原始证据重录（不重跑整机实跑）：rebuild 重链→controller 换 PID→GUI chg025-gui 换 unit 五项验证全绿＋pipeline RPC 直证 nodes=8/edges=7＋夹具书用毕已删。注：本票装载#4 已被 CHG-027 装载#5 取代，当前运行二进制含本票全部改动，机器可验口径不变",
+      "artifact": "evidence/0008-V-004.txt",
+      "artifact_hash": "443e80bb8ed89f0f2dbdf51d244f6df8678d88bfc4f9d94f5360dcb646ec6d35"
     }
   ]
 }

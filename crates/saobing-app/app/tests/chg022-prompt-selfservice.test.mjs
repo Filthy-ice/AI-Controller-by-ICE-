@@ -1,5 +1,5 @@
 // CHG-022 脱敏单测（源码守卫式，无纯逻辑块）：
-// 断言类别列（app.js openNovelSkills 表头/行/空态）、提示词编辑器注入预览与恢复默认入口与接线
+// 断言类别列（CHG-027 起为 app.js renderSkillPanel 内嵌面板的表头/行/空态，原 openNovelSkills 弹框已并入顶层流程页）、提示词编辑器注入预览与恢复默认入口与接线
 // （dialog.js prompt_edit 分支含 novel_prompt_preview / novel_prompt_reset 调用、二次点击算账确认、reset 后重读回填）。
 // 跑法：cd crates/saobing-app/app && node --test tests/*.test.mjs
 import { test } from 'node:test';

@@ -108,6 +108,7 @@ pub fn dispatch(name: &str, p: Value) -> Value {
         "novel_prompt_preview" => novel_prompt_preview(&p),
         "novel_prompt_reset" => novel_prompt_reset(&p),
         "novel_detail" => novel_detail(&p),
+        "novel_pipeline" => novel_pipeline(),
         "novel_job" => novel_job(&p),
         "novel_job_status" => job_status(),
         "novel_job_cancel" => cancel_job(),
