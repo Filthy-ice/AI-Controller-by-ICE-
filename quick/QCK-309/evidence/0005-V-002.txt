@@ -1,0 +1,11 @@
+✔ QCK-309 G1 index.html 不含内联 <style>（防 Tauri style-nonce 令 unsafe-inline 失效） (0.418965ms)
+✔ QCK-309 G2 index.html 不含无 src 的内联 <script> (0.116499ms)
+✔ QCK-309 G3 style.css 保留外移块锚点选择器（#em-graph 与 #em-table 各至少一条） (0.263867ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28.918095

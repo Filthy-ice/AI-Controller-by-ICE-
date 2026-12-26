@@ -1,0 +1,226 @@
+{
+  "events": [
+    {
+      "at": "2026-12-26T14:07:24+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "fab0ecb39053a7692d6e6c520cfc1c4c82ffa3ef",
+        "tree_hash": "7f29d52a9f38667bc1f2237c6c6111f5f52e44ac5c48fb0e5f542d00c75dde51",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/index.html": "445373f5de208d9f9d96a0c7deac9f5aa5cc755e9d107705af12c0737265bcfb",
+          "crates/saobing-app/app/style.css": "60489de5c231b8fe89da8a5ca3a3d48aeb09f3b78c4b5ba1d0fedec92c574478",
+          "crates/saobing-app/app/tests/csp-inline-style.test.mjs": "ee681127232bd80d2fee54f2ea7c6c17253ef7b25ecf4c7f3fc7dc067bd7574c",
+          "crates/saobing-app/app/tests/chg023-emotion-map.test.mjs": "b8b54862f2d0c93afaa1a638ed085cd7ecd81361bc7bb522795b18f634ed7aa8"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-309",
+        "version": "v0.1",
+        "spec_hash": "04a819dac9c39abc4b6daf50ea194707360f61ca038aa633db255b9bbb77f6eb"
+      },
+      "plan_hash": "1fbefdb2abfd0e0314b1ae89f114d6cb603f502519cac1fa210b02ab3470d94a",
+      "result": "passed",
+      "summary": "git diff 路径限定 index.html/style.css：删块 32 行（含 <style>/</style> 标签与前置行号上下文）、style.css +31（空行＋30 行逐字）；diff <(git show HEAD:index.html|sed -n 8,37p) <(tail -30 style.css) 零差异 VERBATIM-OK；本票改动仅两文件＋tests/＋账本（工作树另有 CHG-024 后端派 crates/* 改动，非本票）",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "35ebcef418b0970c22a67f2ddb415f142aaa2dfd879797efbfe7923455e4557d"
+    },
+    {
+      "at": "2026-12-26T14:07:24+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "fab0ecb39053a7692d6e6c520cfc1c4c82ffa3ef",
+        "tree_hash": "7f29d52a9f38667bc1f2237c6c6111f5f52e44ac5c48fb0e5f542d00c75dde51",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/index.html": "445373f5de208d9f9d96a0c7deac9f5aa5cc755e9d107705af12c0737265bcfb",
+          "crates/saobing-app/app/style.css": "60489de5c231b8fe89da8a5ca3a3d48aeb09f3b78c4b5ba1d0fedec92c574478",
+          "crates/saobing-app/app/tests/csp-inline-style.test.mjs": "ee681127232bd80d2fee54f2ea7c6c17253ef7b25ecf4c7f3fc7dc067bd7574c",
+          "crates/saobing-app/app/tests/chg023-emotion-map.test.mjs": "b8b54862f2d0c93afaa1a638ed085cd7ecd81361bc7bb522795b18f634ed7aa8"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-309",
+        "version": "v0.1",
+        "spec_hash": "04a819dac9c39abc4b6daf50ea194707360f61ca038aa633db255b9bbb77f6eb"
+      },
+      "plan_hash": "1fbefdb2abfd0e0314b1ae89f114d6cb603f502519cac1fa210b02ab3470d94a",
+      "result": "passed",
+      "summary": "tests/csp-inline-style.test.mjs G1（index.html 无 <style 且无 </style>）/G2（无无-src <script>）/G3（style.css 含 #em-graph/#em-table 锚点与首尾规则）3/3 通过；chg023 内联样式守卫一处最小同步为读 style.css 外移块",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "8f4d7a2fdd700503a505d1cea3c40053aa9908cc4d74fba69a7041d3a93f3c81"
+    },
+    {
+      "at": "2026-12-26T14:07:24+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "fab0ecb39053a7692d6e6c520cfc1c4c82ffa3ef",
+        "tree_hash": "7f29d52a9f38667bc1f2237c6c6111f5f52e44ac5c48fb0e5f542d00c75dde51",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/index.html": "445373f5de208d9f9d96a0c7deac9f5aa5cc755e9d107705af12c0737265bcfb",
+          "crates/saobing-app/app/style.css": "60489de5c231b8fe89da8a5ca3a3d48aeb09f3b78c4b5ba1d0fedec92c574478",
+          "crates/saobing-app/app/tests/csp-inline-style.test.mjs": "ee681127232bd80d2fee54f2ea7c6c17253ef7b25ecf4c7f3fc7dc067bd7574c",
+          "crates/saobing-app/app/tests/chg023-emotion-map.test.mjs": "b8b54862f2d0c93afaa1a638ed085cd7ecd81361bc7bb522795b18f634ed7aa8"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-309",
+        "version": "v0.1",
+        "spec_hash": "04a819dac9c39abc4b6daf50ea194707360f61ca038aa633db255b9bbb77f6eb"
+      },
+      "plan_hash": "1fbefdb2abfd0e0314b1ae89f114d6cb603f502519cac1fa210b02ab3470d94a",
+      "result": "passed",
+      "summary": "cd crates/saobing-app/app && node --test tests/*.test.mjs：97 pass/0 fail（基线 94＋本票 3），全量 /tmp/qck309-node.txt；本单未跑 cargo（CHG-024 后端派占 target 锁）",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "95af0d01c44c9e5d4c35d13e0fda727007d7154304bcd78bcf78f62eac2dfc9c"
+    },
+    {
+      "at": "2026-12-26T14:18:00+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "fab0ecb39053a7692d6e6c520cfc1c4c82ffa3ef",
+        "tree_hash": "7f29d52a9f38667bc1f2237c6c6111f5f52e44ac5c48fb0e5f542d00c75dde51",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/index.html": "445373f5de208d9f9d96a0c7deac9f5aa5cc755e9d107705af12c0737265bcfb",
+          "crates/saobing-app/app/style.css": "60489de5c231b8fe89da8a5ca3a3d48aeb09f3b78c4b5ba1d0fedec92c574478",
+          "crates/saobing-app/app/tests/csp-inline-style.test.mjs": "ee681127232bd80d2fee54f2ea7c6c17253ef7b25ecf4c7f3fc7dc067bd7574c",
+          "crates/saobing-app/app/tests/chg023-emotion-map.test.mjs": "b8b54862f2d0c93afaa1a638ed085cd7ecd81361bc7bb522795b18f634ed7aa8"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-309",
+        "version": "v0.1",
+        "spec_hash": "04a819dac9c39abc4b6daf50ea194707360f61ca038aa633db255b9bbb77f6eb"
+      },
+      "plan_hash": "7667f5f6bd30391c0a7574bf4fbd3b25bf23f9ce8c4f29efe089a8647c3029a6",
+      "result": "passed",
+      "summary": "git diff 路径限定 index.html/style.css：删块 32 行（含 <style>/</style> 标签与前置行号上下文）、style.css +31（空行＋30 行逐字）；diff <(git show HEAD:index.html|sed -n 8,37p) <(tail -30 style.css) 零差异 VERBATIM-OK；本票改动仅两文件＋tests/＋账本（工作树另有 CHG-024 后端派 crates/* 改动，非本票）（replan 后重录：内容与 0001 附件一致，绑定新 plan_hash）",
+      "artifact": "evidence/0004-V-001.txt",
+      "artifact_hash": "35ebcef418b0970c22a67f2ddb415f142aaa2dfd879797efbfe7923455e4557d"
+    },
+    {
+      "at": "2026-12-26T14:18:01+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "fab0ecb39053a7692d6e6c520cfc1c4c82ffa3ef",
+        "tree_hash": "7f29d52a9f38667bc1f2237c6c6111f5f52e44ac5c48fb0e5f542d00c75dde51",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/index.html": "445373f5de208d9f9d96a0c7deac9f5aa5cc755e9d107705af12c0737265bcfb",
+          "crates/saobing-app/app/style.css": "60489de5c231b8fe89da8a5ca3a3d48aeb09f3b78c4b5ba1d0fedec92c574478",
+          "crates/saobing-app/app/tests/csp-inline-style.test.mjs": "ee681127232bd80d2fee54f2ea7c6c17253ef7b25ecf4c7f3fc7dc067bd7574c",
+          "crates/saobing-app/app/tests/chg023-emotion-map.test.mjs": "b8b54862f2d0c93afaa1a638ed085cd7ecd81361bc7bb522795b18f634ed7aa8"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-309",
+        "version": "v0.1",
+        "spec_hash": "04a819dac9c39abc4b6daf50ea194707360f61ca038aa633db255b9bbb77f6eb"
+      },
+      "plan_hash": "7667f5f6bd30391c0a7574bf4fbd3b25bf23f9ce8c4f29efe089a8647c3029a6",
+      "result": "passed",
+      "summary": "tests/csp-inline-style.test.mjs G1（index.html 无 <style 且无 </style>）/G2（无无-src <script>）/G3（style.css 含 #em-graph/#em-table 锚点与首尾规则）3/3 通过；chg023 内联样式守卫一处最小同步为读 style.css 外移块（replan 后重录：内容与 0002 附件一致，绑定新 plan_hash）",
+      "artifact": "evidence/0005-V-002.txt",
+      "artifact_hash": "8f4d7a2fdd700503a505d1cea3c40053aa9908cc4d74fba69a7041d3a93f3c81"
+    },
+    {
+      "at": "2026-12-26T14:18:01+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "fab0ecb39053a7692d6e6c520cfc1c4c82ffa3ef",
+        "tree_hash": "7f29d52a9f38667bc1f2237c6c6111f5f52e44ac5c48fb0e5f542d00c75dde51",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/index.html": "445373f5de208d9f9d96a0c7deac9f5aa5cc755e9d107705af12c0737265bcfb",
+          "crates/saobing-app/app/style.css": "60489de5c231b8fe89da8a5ca3a3d48aeb09f3b78c4b5ba1d0fedec92c574478",
+          "crates/saobing-app/app/tests/csp-inline-style.test.mjs": "ee681127232bd80d2fee54f2ea7c6c17253ef7b25ecf4c7f3fc7dc067bd7574c",
+          "crates/saobing-app/app/tests/chg023-emotion-map.test.mjs": "b8b54862f2d0c93afaa1a638ed085cd7ecd81361bc7bb522795b18f634ed7aa8"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-309",
+        "version": "v0.1",
+        "spec_hash": "04a819dac9c39abc4b6daf50ea194707360f61ca038aa633db255b9bbb77f6eb"
+      },
+      "plan_hash": "7667f5f6bd30391c0a7574bf4fbd3b25bf23f9ce8c4f29efe089a8647c3029a6",
+      "result": "passed",
+      "summary": "cd crates/saobing-app/app && node --test tests/*.test.mjs：97 pass/0 fail（基线 94＋本票 3），全量 /tmp/qck309-node.txt；本单未跑 cargo（CHG-024 后端派占 target 锁）（replan 后重录：内容与 0003 附件一致，绑定新 plan_hash）",
+      "artifact": "evidence/0006-V-003.txt",
+      "artifact_hash": "95af0d01c44c9e5d4c35d13e0fda727007d7154304bcd78bcf78f62eac2dfc9c"
+    },
+    {
+      "at": "2026-12-26T14:18:01+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "fab0ecb39053a7692d6e6c520cfc1c4c82ffa3ef",
+        "tree_hash": "7f29d52a9f38667bc1f2237c6c6111f5f52e44ac5c48fb0e5f542d00c75dde51",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/index.html": "445373f5de208d9f9d96a0c7deac9f5aa5cc755e9d107705af12c0737265bcfb",
+          "crates/saobing-app/app/style.css": "60489de5c231b8fe89da8a5ca3a3d48aeb09f3b78c4b5ba1d0fedec92c574478",
+          "crates/saobing-app/app/tests/csp-inline-style.test.mjs": "ee681127232bd80d2fee54f2ea7c6c17253ef7b25ecf4c7f3fc7dc067bd7574c",
+          "crates/saobing-app/app/tests/chg023-emotion-map.test.mjs": "b8b54862f2d0c93afaa1a638ed085cd7ecd81361bc7bb522795b18f634ed7aa8"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-309",
+        "version": "v0.1",
+        "spec_hash": "04a819dac9c39abc4b6daf50ea194707360f61ca038aa633db255b9bbb77f6eb"
+      },
+      "plan_hash": "7667f5f6bd30391c0a7574bf4fbd3b25bf23f9ce8c4f29efe089a8647c3029a6",
+      "result": "passed",
+      "summary": "整机复验（收口改派口径：截屏直证改用户目视直证，主会话裁定）：用户原话「那个界面进度条显示了」＝models 页占用条填充恢复；只读测量：GUI unit=qck309-gui MainPID=1068163 lstart 22:11:13＞二进制 mtime 22:10:38（装载新二进制）；模型 8083 pid=9993 health ok（Qwen4-35B-A3B loaded）＋8089 pid=9783 health ok；controller __ping__=pong；qck309-gui journal panic=0；时间线/情感/提示词 pane 布局同依赖 unsafe-inline 恢复（同源机制，未逐屏截证）",
+      "artifact": "evidence/0007-V-004.txt",
+      "artifact_hash": "41df537089e124f4fd80ac8db7a6b90dab8ec5d0482af1505efcc9a9fc9a46bd"
+    }
+  ]
+}

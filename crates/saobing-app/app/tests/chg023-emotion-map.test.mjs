@@ -11,6 +11,7 @@ import path from 'node:path';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const appSrc = readFileSync(path.join(here, '..', 'app.js'), 'utf8');
 const htmlSrc = readFileSync(path.join(here, '..', 'index.html'), 'utf8');
+const cssSrc = readFileSync(path.join(here, '..', 'style.css'), 'utf8');
 
 const m = appSrc.match(/\/\/ BEGIN-CHG023-LOGIC[\s\S]*?\/\/ END-CHG023-LOGIC/);
 assert.ok(m, 'app.js 里找不到 CHG023 纯逻辑标记块');
@@ -150,11 +151,11 @@ test('index.html：情感线子页签＋pane 注册（镜像 timeline pane）', 
   assert.ok(/data-nvem="extract"/.test(p) && /data-nvem="save"/.test(p) && /data-nvem="refresh"/.test(p), '按钮行缺 extract/save/refresh');
 });
 
-test('index.html：内联样式用主题语义变量，不硬编码暗底（CHG-022 预览面板教训）', () => {
-  const style = htmlSrc.match(/<style>[\s\S]*?<\/style>/);
-  assert.ok(style, '缺 CHG-023 内联 style 块');
-  assert.ok(/#em-graph \{[^}]*background: var\(--panel\)/.test(style[0]), '#em-graph 底色须走 var(--panel)');
-  assert.ok(!/rgba\(5, 9, 19/.test(style[0]), '不得复用硬编码暗底');
+test('情感线样式用主题语义变量，不硬编码暗底（QCK-309 外移至 style.css；CHG-022 预览面板教训）', () => {
+  const block = cssSrc.match(/\/\* CHG-023 情感线子页签样式[\s\S]*$/);
+  assert.ok(block, 'style.css 缺 CHG-023 外移样式块');
+  assert.ok(/#em-graph \{[^}]*background: var\(--panel\)/.test(block[0]), '#em-graph 底色须走 var(--panel)');
+  assert.ok(!/rgba\(5, 9, 19/.test(block[0]), '不得复用硬编码暗底');
 });
 
 test('app.js：applySub/换书重置/loadNovelDetail 取数/归档锁 全链路接线', () => {

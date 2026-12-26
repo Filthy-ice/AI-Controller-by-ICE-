@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "id": "QCK-309",
+  "title": "CSP style-nonce 陷阱：内联 style 块外移恢复 inline style 属性",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-26T14:03:38+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-26T14:06:40+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-26T14:06:59+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-26T14:07:04+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "04a819dac9c39abc4b6daf50ea194707360f61ca038aa633db255b9bbb77f6eb",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "还是没有恢复",
+        "at": "2026-12-26T14:07:04+00:00",
+        "snapshot": "approvals/v0.1-04a819dac9c39abc4b6daf50ea194707360f61ca038aa633db255b9bbb77f6eb.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-26T14:07:04+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-309",
+        "version": "v0.1",
+        "spec_hash": "04a819dac9c39abc4b6daf50ea194707360f61ca038aa633db255b9bbb77f6eb"
+      }
+    },
+    {
+      "at": "2026-12-26T14:07:10+00:00",
+      "action": "seal-plan",
+      "detail": "1fbefdb2abfd0e0314b1ae89f114d6cb603f502519cac1fa210b02ab3470d94a"
+    },
+    {
+      "at": "2026-12-26T14:07:10+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-26T14:07:24+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-26T14:07:24+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-26T14:07:24+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-26T14:07:24+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T14:07:24+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T14:07:24+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T14:17:47+00:00",
+      "action": "replan",
+      "detail": "收口改派（主会话裁定 2026-12-26）：V-004 整机复验登记入本票 traceability（spec 验收段既已含 V-004，封存时曾留待装载另单）；证据口径＝用户目视直证＋只读测量（截屏工具链不可用）。规格与批准哈希未动，仅技术方案变化"
+    },
+    {
+      "at": "2026-12-26T14:17:49+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-309",
+        "version": "v0.1",
+        "spec_hash": "04a819dac9c39abc4b6daf50ea194707360f61ca038aa633db255b9bbb77f6eb"
+      }
+    },
+    {
+      "at": "2026-12-26T14:17:55+00:00",
+      "action": "seal-plan",
+      "detail": "7667f5f6bd30391c0a7574bf4fbd3b25bf23f9ce8c4f29efe089a8647c3029a6"
+    },
+    {
+      "at": "2026-12-26T14:17:55+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-26T14:18:00+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T14:18:01+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T14:18:01+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T14:18:01+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T14:18:08+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "04a819dac9c39abc4b6daf50ea194707360f61ca038aa633db255b9bbb77f6eb",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "还是没有恢复",
+    "at": "2026-12-26T14:07:04+00:00",
+    "snapshot": "approvals/v0.1-04a819dac9c39abc4b6daf50ea194707360f61ca038aa633db255b9bbb77f6eb.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "7667f5f6bd30391c0a7574bf4fbd3b25bf23f9ce8c4f29efe089a8647c3029a6",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

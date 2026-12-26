@@ -1,0 +1,26 @@
+== QCK-309 收口只读测量 2026-12-26 22:15:42 CST ==
+-- GUI unit --
+ActiveState=active
+MainPID=1068163
+ExecMainStartTimestamp=Sat 2026-12-26 22:11:13 CST
+1068163 六 12月 26 22:11:13 2026     04:29 /home/zhanghaobing/骚冰控制器-rs/target/debug/saobing-app
+-- 二进制 mtime --
+target/debug/saobing-app mtime=2026-12-26 22:10:38.953202714 +0800
+-- 模型端口 --
+port 8083 pid=9993 python3
+{"status": "ok", "max_context": 200000, "model": "Qwen4-35B-A3B", "images": true, "api_key": false, "loaded": true, "loading": false, "service": "basalt", "percent": null, "swap": null} -> health OK
+port 8089 pid=9783 llama-server
+{"status":"ok"} -> health OK
+-- controller ping --
+/tmp/wsock.py
+-- journal panic (qck309-gui 自启动) --
+0
+12月 26 22:11:13 zhanghaobing-Ubuntu saobing-app[1068163]: libayatana-appindicator is deprecated. Please use libayatana-appindicator-glib in newly written code.
+12月 26 22:11:13 zhanghaobing-Ubuntu saobing-app[1068163]: libayatana-appindicator is deprecated. Please use libayatana-appindicator-glib in newly written code.
+12月 26 22:11:13 zhanghaobing-Ubuntu saobing-app[1068163]: libayatana-appindicator is deprecated. Please use libayatana-appindicator-glib in newly written code.
+date: invalid date '六 12月 26 22:11:13 2026'
+date: invalid date '@'
+/bin/bash: 第 4 行： [: -gt: 需要一元运算符
+-- controller __ping__ --
+{"ok":true,"msg":"pong"}
+再修正：GUI lstart epoch=1798294273 (2026-12-26 22:11:13) 二进制mtime epoch=1798294238 lstart>mtime=YES
