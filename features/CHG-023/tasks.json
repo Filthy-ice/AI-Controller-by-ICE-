@@ -1,0 +1,95 @@
+{
+  "baseline": {
+    "change": "CHG-023",
+    "version": "v0.1",
+    "spec_hash": "cb2fd29bbae4dc648e0dbd4893bac2ea69b1c15ffa30fc62adc23e898aafb977"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "A core n22 情感线模块（path/empty/normalize/load/save/view/meta_sha/extract/arc_block）＋novel.rs 挂载",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "B 提示词外置：emotion_extract 注册＋默认模板；write_chapter optional emotion_arc＋模板占位",
+      "requirements": [
+        "REQ-002",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/prompt_defaults/write_chapter.md"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "C RPC：novel_detail emotion＋novel_sync emotion_get/save＋emotion_get 白名单＋novel_job emotion_extract",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/novel_ui.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "D 写章注入：n14 emotion_blk＋render vars emotion_arc",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n14.rs"
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "E-Rust 测试：normalize/点亮派生/备份/幂等门/arc_block/golden 字节等价/提示词守卫",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/prompt_defaults/write_chapter.baseline.txt"
+      ]
+    },
+    {
+      "id": "T-006",
+      "title": "F 前端情感线子页签（图×表双视图/序号对齐/可编辑表格/提取按钮）",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html"
+      ]
+    },
+    {
+      "id": "T-007",
+      "title": "E-node 前端守卫单测 chg023-emotion-map.test.mjs",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/tests/chg023-emotion-map.test.mjs"
+      ]
+    }
+  ]
+}

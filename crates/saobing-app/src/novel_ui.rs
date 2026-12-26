@@ -245,6 +245,7 @@ pub(super) fn novel_detail(p: &Value) -> Value {
         "requirements_txt": novel::novel_requirements_read(name),
         "blueprint_tpl": novel::NOVEL_BLUEPRINT_TEMPLATE,
         "timeline": novel::timeline_load(name),
+        "emotion": novel::emotion_view(name),
     })
 }
 
@@ -282,6 +283,7 @@ pub(super) fn novel_sync(p: &Value) -> Value {
             | "style_profile_read"
             | "requirements_read"
             | "timeline_get"
+            | "emotion_get"
             | "import_cache_info"
             | "delete_residue"
     );
@@ -303,6 +305,11 @@ pub(super) fn novel_sync(p: &Value) -> Value {
         "timeline_save" => from_pair(novel::timeline_save(
             name,
             p.get("timeline").unwrap_or(&json!({})),
+        )),
+        "emotion_get" => json!({"ok": true, "emotion": novel::emotion_view(name)}),
+        "emotion_save" => from_pair(novel::emotion_save(
+            name,
+            p.get("emotion").unwrap_or(&json!({})),
         )),
         "plan_text_save" => {
             let r0 = novel::novel_plan_set_text(name, p["text"].as_str().unwrap_or(""));
@@ -1108,6 +1115,12 @@ pub(super) fn novel_job(p: &Value) -> Value {
                     }
                     "rebuild" => novel::novel_rebuild_memory(&name, &mut prog, &stop),
                     "timeline_rebuild" => novel::novel_timeline_rebuild(&name, &mut prog, &stop),
+                    "emotion_extract" => novel::emotion_extract(
+                        &name,
+                        a["force"].as_bool().unwrap_or(false),
+                        &mut prog,
+                        &stop,
+                    ),
                     "timeline_plan" => novel::novel_timeline_plan_sync(&name),
                     "reread" => {
                         // QCK-297：手动重读保持原行为（cards_only=false），蓝图/计划原文不上交。

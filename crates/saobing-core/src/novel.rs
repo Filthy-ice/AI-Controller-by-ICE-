@@ -1324,6 +1324,8 @@ pub mod n20;
 pub use n20::*;
 pub mod n21;
 pub use n21::*;
+pub mod n22;
+pub use n22::*;
 
 #[cfg(test)]
 mod tests {

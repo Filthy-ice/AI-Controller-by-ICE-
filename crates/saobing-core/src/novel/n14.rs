@@ -654,6 +654,8 @@ fn write_chapter_impl(
             fores
         )
     };
+    // CHG-023：情感线条件块（无情感线或本章前无阶段→空，镜像 fores_blk 口径）
+    let emotion_blk = crate::novel::n22::emotion_arc_block(name, n);
     let prev_end_scene = prev_chapter_end_scene(name, n);
     let prev_blk = format!(
         "下面是上一章的全文，接它的结尾往下写，文风、称呼、场景以此为准。\n{}\n【上一章全文】\n{}\n\n{}\n\
@@ -711,6 +713,7 @@ fn write_chapter_impl(
             ("facts", facts_blk),
             ("retrieval", retr_blk),
             ("foreshadow", fores_blk),
+            ("emotion_arc", emotion_blk),
             ("prev", prev_blk),
             ("timeline", tl_blk),
             ("end_anchor", end_blk),

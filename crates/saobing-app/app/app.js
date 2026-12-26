@@ -522,6 +522,19 @@ try {
   const v = parseFloat(localStorage.getItem('sb_tl_split_pct') || '50');
   if (Number.isFinite(v)) tlSplitPct = Math.max(20, Math.min(80, v));
 } catch (e) {}
+// CHG-023 情感线子页签状态（镜像时间线）：nvEmotion＝emotion_view 派生视图 {version,have,frontier,lines}
+let nvEmotion = null;
+let nvEmotionDirty = false;
+let nvEmZoom = 1;
+let nvEmTableOpen = false;
+try { nvEmTableOpen = localStorage.getItem('sb_em_table_open') === '1'; } catch (e) {}
+let emSplitPct = 50;
+try {
+  const v = parseFloat(localStorage.getItem('sb_em_split_pct') || '50');
+  if (Number.isFinite(v)) emSplitPct = Math.max(20, Math.min(80, v));
+} catch (e) {}
+// REQ-006 自动提取一次：记住本轮已对哪本书发起过（开书/导入后 plan 就绪且情感线缺→force=false 一次；后端幂等门兜底）
+let nvEmoAutoBook = '';
 let nvJobWasBusy = false;
 // QCK-293 分段导入：▶ 继续按钮的显隐状态（当前详情书有没有停在闸上的断点＋闸文案）。
 let nvGateBook = '';
@@ -902,6 +915,7 @@ function applySub(key, val) {
   if (key === 'nv' && val === 'fac') { if (castFile && !needCastReload(castFile, castBook, activeBook())) renderFactionEditors(); else loadNovelCastTab(); }
   if (key === 'nv' && val === 'items') { if (castFile && !needCastReload(castFile, castBook, activeBook())) renderItemsEditors(); else loadNovelCastTab(); }
   if (key === 'nv' && val === 'timeline') { if (!nvTimeline) loadNovelDetail(); else renderTimelineTab(); }
+  if (key === 'nv' && val === 'emotion') { if (!nvEmotion) loadNovelDetail(); else renderEmotionTab(); }
   if (key === 'st' && val === 'tech') loadTechCards();
   setTimeout(ensureTableResize, 30);
 }
@@ -2486,6 +2500,10 @@ function openBookDetail(name) {
   nvTimeline = null;
   nvTimelineDirty = false;
   nvTlZoom = 1;
+  nvEmotion = null;
+  nvEmotionDirty = false;
+  nvEmZoom = 1;
+  nvEmoAutoBook = '';
   $('nv-list-view').classList.add('hidden');
   $('nv-detail').classList.remove('hidden');
   setTimeout(ensureTableResize, 30);
@@ -2607,6 +2625,17 @@ async function loadNovelDetail() {
     nvTimeline = d.timeline || { version: 1, current: { day: 1, time: '', place: '' }, events: [] };
     renderTimelineTab();
   }
+  // CHG-023：情感线派生视图（lit/locked/current 后端只读派生；编辑期前端同规则重算）
+  if (!nvEmotionDirty || !nvEmotion) {
+    nvEmotion = d.emotion || { version: 1, have: 0, frontier: 0, lines: [] };
+    renderEmotionTab();
+  }
+  // REQ-006：开书/导入后 plan 就绪且情感线缺（lines 空）→ 自动提取一次（force=false，后端幂等门兜底；每本书每轮详情会话只发起一次，不重复静默全书重提）
+  const emPlanReady = (((d.plan || {}).planned_max) || 0) > 0;
+  if (emPlanReady && !nvArchived && !nvJobWasBusy && !(nvEmotion.lines || []).length && nvEmoAutoBook !== curBook) {
+    nvEmoAutoBook = curBook;
+    startNovelJob('emotion_extract', { ...nvSrv(), force: false });
+  }
   applyNvArchiveLock(nvArchived);
   setTimeout(ensureTableResize, 0);
 }
@@ -2620,7 +2649,7 @@ function applyNvArchiveLock(locked) {
     'data-nvplan': ['health', 'view', 'written'],
     'data-nvcard': ['view'],
   };
-  detail.querySelectorAll('[data-nvact],[data-nvch],[data-nvplan],[data-nvcard],[data-cast],[data-castrow],[data-nvtl]').forEach((b) => {
+  detail.querySelectorAll('[data-nvact],[data-nvch],[data-nvplan],[data-nvcard],[data-cast],[data-castrow],[data-nvtl],[data-nvem]').forEach((b) => {
     if (!locked) {
       if (b.dataset.arcLocked === '1') { b.disabled = false; delete b.dataset.arcLocked; }
       return;
@@ -4352,6 +4381,403 @@ async function onNvTimelineAct(act) {
       ev.preventDefault();
       nvTlZoom = Math.max(0.5, Math.min(2, (nvTlZoom || 1) * (ev.deltaY < 0 ? 1.1 : 0.9)));
       applyTlZoom();
+      return;
+    }
+    if (box.scrollWidth > box.clientWidth) {
+      ev.preventDefault();
+      box.scrollLeft += ev.deltaY;
+    }
+  }, { passive: false });
+})();
+
+// ---------- 情感线标签页（CHG-023） ----------
+
+// BEGIN-CHG023-LOGIC —— CHG-023 情感线纯逻辑（不碰 DOM），供 app/tests/chg023-emotion-map.test.mjs 提取脱敏单测。
+// 与后端 n22 同规则：lit ⟺ anchor<=have；locked ⟺ !lit；current＝该线 anchor<=have 的最后一个阶段（读取时派生，不落盘）。
+// 全局 seq：跨线按 (anchor, 线序, 线内序) 稳定编号 1..N（镜像 emotion_normalize），图卡 #seq ↔ 表格「序号」列对得上。
+function emSplitPair(s) {
+  return String(s || '').split(/[、，,×]/).map((x) => x.trim()).filter(Boolean);
+}
+
+function emDeriveStages(lines, have) {
+  const h = Math.max(0, Number(have) || 0);
+  const out = [];
+  (lines || []).forEach((l) => {
+    const stages = [...(l.stages || [])].sort((a, b) => (Number(a.anchor || 0) - Number(b.anchor || 0))); // JS sort 稳定：同 anchor 保原序
+    let lastLit = -1;
+    stages.forEach((s, i) => { if (Number(s.anchor || 0) <= h) lastLit = i; });
+    out.push({
+      id: l.id, pair: l.pair || [], label: l.label || '',
+      stages: stages.map((s, i) => {
+        const lit = Number(s.anchor || 0) <= h;
+        return Object.assign({}, s, { lit, locked: !lit, current: lit && i === lastLit });
+      }),
+    });
+  });
+  return out;
+}
+
+function emSeqAssign(lines) {
+  const flat = [];
+  (lines || []).forEach((l, li) => (l.stages || []).forEach((s, si) => flat.push({ li, si, anchor: Number(s.anchor || 0) })));
+  flat.sort((a, b) => a.anchor - b.anchor || a.li - b.li || a.si - b.si);
+  const seq = new Map();
+  flat.forEach((f, i) => seq.set(f.li + ':' + f.si, i + 1));
+  return seq;
+}
+
+function emFlatRows(lines, seqMap) {
+  const rows = [];
+  (lines || []).forEach((l, li) => (l.stages || []).forEach((s, si) => {
+    rows.push({ li, si, seq: (seqMap && seqMap.get(li + ':' + si)) || rows.length + 1, stage: s, line: l });
+  }));
+  return rows;
+}
+
+// edits：[{li,si,pair,label,anchor,title,from,to,note}] → 新 lines（只回传可编辑字段；seq/lit/locked/current 派生只读，剔除不写回，后端重编/重派生）。
+function emApplyRowEdits(baseLines, edits) {
+  const lines = (baseLines || []).map((l) => ({
+    id: l.id, pair: l.pair || [], label: l.label || '',
+    stages: (l.stages || []).map((s) => ({ id: s.id, anchor: Number(s.anchor || 0), title: s.title || '', from: s.from || '', to: s.to || '', note: s.note || '' })),
+  }));
+  (edits || []).forEach((ed) => {
+    const l = lines[ed.li];
+    if (!l) return;
+    if (Array.isArray(ed.pair) && ed.pair.length === 2) l.pair = ed.pair;
+    if (typeof ed.label === 'string') l.label = ed.label;
+    const st = (l.stages || [])[ed.si];
+    if (!st) return;
+    if (ed.anchor !== undefined) st.anchor = Math.max(0, Number(ed.anchor) || 0);
+    if (ed.title !== undefined) st.title = String(ed.title || '');
+    if (ed.from !== undefined) st.from = String(ed.from || '');
+    if (ed.to !== undefined) st.to = String(ed.to || '');
+    if (ed.note !== undefined) st.note = String(ed.note || '');
+  });
+  return lines;
+}
+
+// 图布局：x＝锚定章号横轴（列 i 起于 left+(i-1)*colW），y＝配对线泳道；画布按内容自适应含 pad（不裁剪）。
+function emLayout(lines, have, opts) {
+  const o = Object.assign({ left: 150, top: 48, colW: 168, cardW: 148, cardH: 64, rowGap: 96, pad: 40 }, opts || {});
+  const cards = [];
+  const lanes = [];
+  let maxAnchor = 1;
+  (lines || []).forEach((l) => (l.stages || []).forEach((s) => { maxAnchor = Math.max(maxAnchor, Number(s.anchor || 0)); }));
+  (lines || []).forEach((l, li) => {
+    const y = o.top + li * o.rowGap;
+    lanes.push({ li, y, label: l.label || (l.pair || []).join('×') });
+    const seen = {};
+    (l.stages || []).forEach((s, si) => {
+      const anchor = Math.max(0, Number(s.anchor || 0));
+      const dup = seen[anchor] || 0;
+      seen[anchor] = dup + 1;
+      const x = o.left + Math.max(0, anchor - 1) * o.colW + dup * Math.round(o.cardW * 0.4);
+      cards.push({
+        x, y, w: o.cardW, h: o.cardH, li, si, anchor, seq: Number(s.seq || 0),
+        title: s.title || '', lit: !!s.lit, locked: !!s.locked, current: !!s.current,
+      });
+    });
+  });
+  const right = cards.length ? Math.max.apply(null, cards.map((c) => c.x + c.w)) : o.left + o.cardW;
+  const W = Math.max(560, right + o.pad);
+  const H = Math.max(220, o.top + Math.max((lines || []).length, 1) * o.rowGap + o.pad);
+  const h = Math.max(0, Number(have) || 0);
+  // frontier：第 h 与第 h+1 锚定章列的分界（列间隙居中）；h=0 → 首列左缘前
+  const frontierX = o.left + h * o.colW - Math.round((o.colW - o.cardW) / 2);
+  return { W, H, cards, lanes, frontierX, maxAnchor, left: o.left, top: o.top, colW: o.colW, cardW: o.cardW, cardH: o.cardH, rowGap: o.rowGap, pad: o.pad };
+}
+// END-CHG023-LOGIC
+
+function applyEmTableOpen() {
+  const sp = $('em-split');
+  const btn = $('em-table-toggle');
+  if (sp) {
+    sp.classList.toggle('table-collapsed', !nvEmTableOpen);
+    sp.style.setProperty('--tl-graph-pct', emSplitPct.toFixed(1) + '%');
+  }
+  if (btn) {
+    btn.textContent = nvEmTableOpen ? '›' : '‹';
+    const tip = nvEmTableOpen ? '收起表格' : '展开表格';
+    btn.title = tip;
+    btn.setAttribute('aria-label', tip);
+  }
+}
+
+function applyEmZoom() {
+  const svg = document.querySelector('#em-graph svg');
+  const stage = $('em-graph-stage');
+  if (!svg || !stage) return;
+  const w = Number(svg.dataset.w || 800), h = Number(svg.dataset.h || 300);
+  const z = Math.max(0.5, Math.min(2, nvEmZoom || 1));
+  svg.setAttribute('width', String(Math.round(w * z)));
+  svg.setAttribute('height', String(Math.round(h * z)));
+  svg.style.maxWidth = 'none';
+  stage.style.width = Math.round(w * z) + 'px';
+  stage.style.height = Math.round(h * z) + 'px';
+}
+
+function renderEmotionGraph(derived, have, flat) {
+  const box = $('em-graph');
+  if (!box) return;
+  if (!flat || !flat.length) {
+    box.innerHTML = '<p class="muted small">还没有情感线节点。点「提取/重建情感线…」按章节计划生成全书地图——开书即全节点，写到哪点亮哪，后续锁定。</p>';
+    return;
+  }
+  const L = emLayout(derived, have);
+  const trunc = (s, n) => ([...String(s || '')].length > n ? [...String(s || '')].slice(0, n - 1).join('') + '…' : String(s || ''));
+  let svg = `<svg id="em-svg" data-w="${L.W}" data-h="${L.H}" width="${L.W}" height="${L.H}" viewBox="0 0 ${L.W} ${L.H}" xmlns="http://www.w3.org/2000/svg">`;
+  const axisEnd = Math.max(L.left + Math.max(L.maxAnchor - 1, 0) * L.colW + L.cardW + 18, 200);
+  svg += `<line x1="${L.left - 10}" y1="26" x2="${axisEnd}" y2="26" class="em-axis"/>`;
+  for (let i = 1; i <= L.maxAnchor; i++) {
+    const cx = L.left + (i - 1) * L.colW;
+    svg += `<text x="${cx + L.cardW / 2}" y="20" text-anchor="middle" class="em-tick">第${i}章</text>`;
+  }
+  derived.forEach((l, li) => {
+    const y = L.top + li * L.rowGap;
+    svg += `<text x="8" y="${y + L.cardH / 2 + 4}" class="em-lane-label">${esc(trunc(l.label || (l.pair || []).join('×'), 10))}</text>`;
+    const cs = L.cards.filter((c) => c.li === li);
+    if (cs.length > 1) {
+      const x1 = Math.min.apply(null, cs.map((c) => c.x)) + L.cardW;
+      const x2 = Math.max.apply(null, cs.map((c) => c.x));
+      svg += `<line x1="${x1}" y1="${y + L.cardH / 2}" x2="${x2}" y2="${y + L.cardH / 2}" class="em-axis" opacity="0.6"/>`;
+    }
+  });
+  svg += `<line x1="${L.frontierX}" y1="30" x2="${L.frontierX}" y2="${L.H - L.pad / 2}" class="em-frontier"/>`;
+  svg += `<text x="${L.frontierX + 5}" y="42" class="em-frontier-label">${have > 0 ? '已写·第' + have + '章' : '未开写'}</text>`;
+  flat.forEach((r, fi) => {
+    const c = L.cards.find((k) => k.li === r.li && k.si === r.si) || { x: L.left, y: L.top, w: L.cardW, h: L.cardH };
+    const cls = c.locked ? 'locked' : (c.current ? 'current' : 'lit');
+    const tip = `#${r.seq} ${r.line.label || (r.line.pair || []).join('×')}｜第${r.stage.anchor || 0}章｜${r.stage.title || ''}｜${r.stage.from || ''}→${r.stage.to || ''}${r.stage.note ? '｜' + r.stage.note : ''}｜${c.locked ? '锁定' : (c.current ? '当前' : '已点亮')}`;
+    svg += `<g class="em-card ${cls}" data-emi="${fi}" data-emid="${esc(String(r.line.id || ''))}" data-emseq="${r.seq}"><title>${esc(tip)}</title>`;
+    svg += `<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="8"/>`;
+    svg += `<text x="${c.x + 10}" y="${c.y + 17}" class="em-card-head">${esc(trunc(r.stage.title || '（未命名阶段）', 12))}</text>`;
+    svg += `<text x="${c.x + c.w - 10}" y="${c.y + 17}" text-anchor="end" class="em-card-seq">#${r.seq}</text>`;
+    svg += `<text x="${c.x + 10}" y="${c.y + 35}" class="em-card-sub">第${r.stage.anchor || 0}章${c.locked ? ' <tspan class="em-lock">🔒</tspan>' : ''}</text>`;
+    svg += `<text x="${c.x + 10}" y="${c.y + 52}" class="em-card-flow">${esc(trunc(`${r.stage.from || '—'}→${r.stage.to || '—'}`, 16))}</text>`;
+    svg += '</g>';
+  });
+  svg += '</svg>';
+  box.innerHTML = `<div class="em-graph-stage" id="em-graph-stage" style="width:${L.W}px;height:${L.H}px">${svg}</div>`;
+  applyEmZoom();
+  box.querySelectorAll('.em-card').forEach((g) => {
+    g.addEventListener('dblclick', (ev) => {
+      ev.stopPropagation();
+      openEmotionRowEditor(Number(g.dataset.emi));
+    });
+  });
+}
+
+function collectEmotionRows() {
+  const rows = [...document.querySelectorAll('#em-table tbody tr[data-emi]')];
+  const edits = rows.map((tr) => {
+    const val = (k) => ((tr.querySelector(`[data-emf="${k}"]`) || {}).value || '').trim();
+    const num = (k, d) => { const n = parseInt(val(k), 10); return Number.isFinite(n) ? n : d; };
+    return {
+      li: Number(tr.dataset.emli || 0), si: Number(tr.dataset.emsi || 0),
+      pair: emSplitPair(val('pair')), label: val('label'),
+      anchor: Math.max(0, num('anchor', 0)),
+      title: val('title'), from: val('from'), to: val('to'), note: val('note'),
+    };
+  });
+  const base = emDeriveStages((nvEmotion && nvEmotion.lines) || [], Number((nvEmotion && nvEmotion.have) || 0));
+  return emApplyRowEdits(base, edits);
+}
+
+function openEmotionRowEditor(idx) {
+  if (!nvEmotion) return;
+  nvEmotion.lines = collectEmotionRows();
+  const derived = emDeriveStages(nvEmotion.lines, Number(nvEmotion.have || 0));
+  const flat = emFlatRows(derived, emSeqAssign(derived));
+  const r = flat[Number(idx)];
+  if (!r) return;
+  const l = nvEmotion.lines[r.li] || {};
+  const s = (l.stages || [])[r.si];
+  if (!s) return;
+  const stTxt = s.locked ? '锁定（写到第' + Number(s.anchor || 0) + '章点亮）' : (s.current ? '当前阶段（已点亮）' : '已点亮');
+  formBox('情感线节点 · 查看/编辑整行', [
+    { key: 'pair', label: '配对（恰好 2 人，顿号分隔）', value: (l.pair || []).join('、') },
+    { key: 'label', label: '情感线名（留空自动「甲×乙」）', value: l.label || '' },
+    { key: 'anchor', label: '锚定章号（写到该章即点亮）', type: 'number', value: Number(s.anchor || 0) },
+    { key: 'title', label: '阶段标题', value: s.title || '' },
+    { key: 'from', label: '起点状态', value: s.from || '' },
+    { key: 'to', label: '终点状态', value: s.to || '' },
+    { key: 'note', label: '备注', type: 'textarea', rows: 3, value: s.note || '' },
+    { key: 'state', label: '状态（只读派生）', value: stTxt },
+  ]).then((f) => {
+    if (!f) return;
+    const pair = emSplitPair(f.pair);
+    if (pair.length !== 2) return toast('配对线必须恰好 2 人（多人纠葛拆成多条配对线）', false);
+    l.pair = pair;
+    l.label = String(f.label || '').trim();
+    s.anchor = Math.max(0, parseInt(f.anchor, 10) || 0);
+    s.title = String(f.title || '').trim();
+    s.from = String(f.from || '').trim();
+    s.to = String(f.to || '').trim();
+    s.note = String(f.note || '').trim();
+    delete s.seq; delete s.lit; delete s.locked; delete s.current;
+    nvEmotionDirty = true;
+    renderEmotionTab();
+  });
+}
+
+function renderEmotionTable(flat) {
+  const tb = $('em-table') && $('em-table').querySelector('tbody');
+  if (!tb) return;
+  tb.innerHTML = flat.length
+    ? flat.map((r, i) => {
+        const s = r.stage, l = r.line;
+        const pairTxt = (l.pair || []).join('、');
+        const state = s.current
+          ? '<span class="em-state current">当前</span>'
+          : (s.lit ? '<span class="em-state lit">已点亮</span>' : '<span class="em-state locked">🔒 锁定</span>');
+        return `<tr data-emi="${i}" data-emli="${r.li}" data-emsi="${r.si}">
+          <td class="em-seq" title="与左侧情感线卡片序号对应">#${r.seq}</td>
+          <td><input data-emf="pair" value="${esc(pairTxt)}" title="${esc(pairTxt)}（${esc(l.label || (l.pair || []).join('×'))}）"></td>
+          <td><input data-emf="title" value="${esc(s.title || '')}" title="${esc(s.title || '')}"></td>
+          <td><input data-emf="anchor" type="number" min="0" value="${Number(s.anchor || 0)}" title="第${Number(s.anchor || 0)}章点亮"></td>
+          <td><input data-emf="from" value="${esc(s.from || '')}" title="${esc(s.from || '')}"></td>
+          <td><input data-emf="to" value="${esc(s.to || '')}" title="${esc(s.to || '')}"></td>
+          <td class="ctr">${state}</td>
+          <td><input data-emf="note" value="${esc(s.note || '')}" title="${esc(s.note || '')}"></td>
+          <td><div class="em-rowbtns"><button type="button" class="btn-ghost em-rowview" data-emrow="${i}" title="展开查看/编辑整行">全</button><button type="button" class="btn-danger small" data-emdel="${i}" data-emli="${r.li}" data-emsi="${r.si}">删</button></div></td>
+        </tr>`;
+      }).join('')
+    : '<tr><td colspan="9" class="empty">还没有情感线节点：点「提取/重建情感线…」按章节计划生成全书地图，写到哪里点亮哪里，后续锁定。</td></tr>';
+  tb.querySelectorAll('input[data-emf]').forEach((el) => {
+    el.addEventListener('input', () => { nvEmotionDirty = true; });
+    el.addEventListener('change', () => { nvEmotionDirty = true; });
+  });
+  tb.querySelectorAll('[data-emdel]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const lines = collectEmotionRows();
+      const li = Number(btn.dataset.emli), si = Number(btn.dataset.emsi);
+      if (!lines[li] || !(lines[li].stages || [])[si]) return;
+      if (!(await confirmBox('删除情感线节点', '删除该阶段节点并立即保存（保存时旧版情感线自动备份到回收站，不删文件）。继续？'))) return;
+      lines[li].stages.splice(si, 1);
+      nvEmotion.lines = lines.filter((l) => (l.stages || []).length);
+      nvEmotionDirty = true;
+      await saveEmotionTab(); // 删＝移除 stage＋保存（后端 emotion_save 自动备份旧文件到回收站，不 rm）
+    });
+  });
+  tb.querySelectorAll('[data-emrow]').forEach((btn) => {
+    btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      openEmotionRowEditor(Number(btn.dataset.emrow));
+    });
+  });
+  tb.querySelectorAll('tr[data-emi]').forEach((tr) => {
+    tr.addEventListener('dblclick', (ev) => {
+      if (ev.target.closest('button,input')) return;
+      openEmotionRowEditor(Number(tr.dataset.emi));
+    });
+  });
+}
+
+function renderEmotionTab() {
+  if (!nvEmotion) nvEmotion = { version: 1, have: 0, frontier: 0, lines: [] };
+  const have = Number(nvEmotion.have || 0);
+  const derived = emDeriveStages(nvEmotion.lines || [], have);
+  const seqMap = emSeqAssign(derived);
+  derived.forEach((l, li) => (l.stages || []).forEach((s, si) => { s.seq = seqMap.get(li + ':' + si); }));
+  const flat = emFlatRows(derived, seqMap);
+  const lit = flat.filter((r) => r.stage.lit).length;
+  if ($('em-note')) $('em-note').textContent = `配对线 ${derived.length} 条 · 节点 ${flat.length} 个 · 已写到第 ${have} 章（点亮 ${lit}）· 写到哪点亮哪，锁定后续`;
+  renderEmotionTable(flat);
+  renderEmotionGraph(derived, have, flat);
+  applyEmTableOpen();
+  setTimeout(ensureTableResize, 0);
+}
+
+async function saveEmotionTab() {
+  if (!curBook) return false;
+  nvEmotion = nvEmotion || { version: 1, have: 0, frontier: 0, lines: [] };
+  nvEmotion.lines = collectEmotionRows();
+  // 只回传可编辑结构（pair/label/stages 的 id/anchor/title/from/to/note）；seq/lit/locked/current 后端重编重派生
+  const r = await call('novel_sync', { op: 'emotion_save', name: curBook, emotion: { lines: nvEmotion.lines } });
+  toast(r.msg, r.ok);
+  if (!r.ok) return false;
+  nvEmotionDirty = false;
+  const d = await call('novel_detail', { name: curBook });
+  nvDetail = d;
+  nvEmotion = d.emotion || { version: 1, have: 0, frontier: 0, lines: [] };
+  renderEmotionTab();
+  return true;
+}
+
+async function onNvEmotionAct(act) {
+  if (!curBook) return;
+  if (nvArchived && act !== 'refresh') return toast('《' + curBook + '》已归档收官，先回档再改情感线', false);
+  if (act === 'save') { await saveEmotionTab(); return; }
+  if (act === 'refresh') { nvEmotionDirty = false; await loadNovelDetail(); return; }
+  if (act === 'extract') {
+    if (nvEmotionDirty && !(await saveEmotionTab())) return;
+    if (!(await confirmBox('提取/重建情感线', '按章节计划让模型整理全书配对线情感地图（强制重跑，覆盖现有情感线；旧文件先备份到回收站）。会调用模型较久，继续？'))) return;
+    await startNovelJob('emotion_extract', { ...nvSrv(), force: true });
+  }
+}
+
+(function initEmotionGraphPan() {
+  const tbtn = $('em-table-toggle');
+  if (tbtn) {
+    let suppressToggle = false;
+    tbtn.addEventListener('mousedown', (ev) => {
+      if (!nvEmTableOpen) return;
+      const sp = $('em-split');
+      if (!sp) return;
+      ev.preventDefault();
+      const gp = sp.querySelector('.tl-graph-pane');
+      if (!gp) return;
+      const total = Math.max(400, sp.getBoundingClientRect().width - tbtn.offsetWidth - 12);
+      const startX = ev.clientX;
+      const startW = gp.getBoundingClientRect().width;
+      let moved = false;
+      tbtn.classList.add('dragging');
+      const move = (e) => {
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 2) moved = true;
+        const w = Math.max(180, Math.min(total - 180, startW + dx));
+        emSplitPct = Math.max(20, Math.min(80, (w / total) * 100));
+        sp.style.setProperty('--tl-graph-pct', emSplitPct.toFixed(1) + '%');
+      };
+      const up = () => {
+        document.removeEventListener('mousemove', move);
+        document.removeEventListener('mouseup', up);
+        tbtn.classList.remove('dragging');
+        if (moved) {
+          suppressToggle = true;
+          try { localStorage.setItem('sb_em_split_pct', emSplitPct.toFixed(1)); } catch (e) {}
+          setTimeout(() => { suppressToggle = false; }, 0);
+        }
+      };
+      document.addEventListener('mousemove', move);
+      document.addEventListener('mouseup', up);
+    });
+    tbtn.addEventListener('click', () => {
+      if (suppressToggle) return;
+      nvEmTableOpen = !nvEmTableOpen;
+      try { localStorage.setItem('sb_em_table_open', nvEmTableOpen ? '1' : '0'); } catch (e) {}
+      applyEmTableOpen();
+    });
+  }
+  const box = $('em-graph');
+  if (!box) return;
+  let drag = false, sx = 0, sy = 0, sl = 0, st = 0;
+  box.addEventListener('mousedown', (ev) => {
+    if (ev.button !== 0 || ev.target.closest('.em-card')) return;
+    drag = true; sx = ev.clientX; sy = ev.clientY; sl = box.scrollLeft; st = box.scrollTop;
+    box.classList.add('dragging');
+  });
+  window.addEventListener('mouseup', () => { if (drag) { drag = false; box.classList.remove('dragging'); } });
+  window.addEventListener('mousemove', (ev) => {
+    if (!drag) return;
+    box.scrollLeft = sl - (ev.clientX - sx);
+    box.scrollTop = st - (ev.clientY - sy);
+  });
+  box.addEventListener('wheel', (ev) => {
+    if (ev.ctrlKey) {
+      ev.preventDefault();
+      nvEmZoom = Math.max(0.5, Math.min(2, (nvEmZoom || 1) * (ev.deltaY < 0 ? 1.1 : 0.9)));
+      applyEmZoom();
       return;
     }
     if (box.scrollWidth > box.clientWidth) {
@@ -6855,6 +7281,7 @@ document.querySelectorAll('[data-castrow]').forEach((b) => b.addEventListener('c
   if (b) b.addEventListener('click', () => { itemsBagFilter = ''; renderItemsEditors(); });
 })();
 document.querySelectorAll('[data-nvtl]').forEach((b) => b.addEventListener('click', () => onNvTimelineAct(b.dataset.nvtl)));
+document.querySelectorAll('[data-nvem]').forEach((b) => b.addEventListener('click', () => onNvEmotionAct(b.dataset.nvem)));
 document.querySelectorAll('[data-cm]').forEach((b) => b.addEventListener('click', () => onComfyAct(b.dataset.cm)));
 document.querySelectorAll('[data-oc]').forEach((b) => b.addEventListener('click', () => onOpencodeAct(b.dataset.oc)));
 document.querySelectorAll('[data-sta]').forEach((b) => b.addEventListener('click', () => onStAct(b.dataset.sta)));

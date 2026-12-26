@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "id": "CHG-023",
+  "title": "情感线地图：开书/导入全节点·派生点亮·时间线式可编辑表格",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "feature",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-26T13:03:18+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-26T13:04:04+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-26T13:04:04+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-26T13:04:09+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "cb2fd29bbae4dc648e0dbd4893bac2ea69b1c15ffa30fc62adc23e898aafb977",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "写到哪里点亮哪里，这点我的意思是：小数开书/导入后，就有整本书情感线地图，所有节点都有，写到哪里，哪个步骤点亮，就和现在流程式剧情游戏一样，有节点，但是后续都是锁上的，一点点点亮地图。注意导入的小说肯定已经有一部分已经点亮。还有不要做成本书的右键，做成和时间线类似的展示方式，当然图的方式可以不同。也就是说可以展开看表格格式的，然后可以修改，节点序号也要对上。",
+        "at": "2026-12-26T13:04:09+00:00",
+        "snapshot": "approvals/v0.1-cb2fd29bbae4dc648e0dbd4893bac2ea69b1c15ffa30fc62adc23e898aafb977.md",
+        "scope": "local-delivery",
+        "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-26T13:04:09+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-023",
+        "version": "v0.1",
+        "spec_hash": "cb2fd29bbae4dc648e0dbd4893bac2ea69b1c15ffa30fc62adc23e898aafb977"
+      }
+    },
+    {
+      "at": "2026-12-26T13:05:48+00:00",
+      "action": "seal-plan",
+      "detail": "c66be42b94a0c847380fc3c0f1fba870b6f3a6a803c87c1a71422177c700d8a0"
+    },
+    {
+      "at": "2026-12-26T13:05:52+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-26T13:13:39+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-26T13:13:40+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-26T13:13:40+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-26T13:13:40+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-26T13:13:40+00:00",
+      "action": "task-done",
+      "detail": "T-005"
+    },
+    {
+      "at": "2026-12-26T13:22:59+00:00",
+      "action": "task-done",
+      "detail": "T-006"
+    },
+    {
+      "at": "2026-12-26T13:22:59+00:00",
+      "action": "task-done",
+      "detail": "T-007"
+    },
+    {
+      "at": "2026-12-26T13:23:05+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T13:23:07+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T13:23:08+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T13:23:08+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T13:23:17+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "cb2fd29bbae4dc648e0dbd4893bac2ea69b1c15ffa30fc62adc23e898aafb977",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "写到哪里点亮哪里，这点我的意思是：小数开书/导入后，就有整本书情感线地图，所有节点都有，写到哪里，哪个步骤点亮，就和现在流程式剧情游戏一样，有节点，但是后续都是锁上的，一点点点亮地图。注意导入的小说肯定已经有一部分已经点亮。还有不要做成本书的右键，做成和时间线类似的展示方式，当然图的方式可以不同。也就是说可以展开看表格格式的，然后可以修改，节点序号也要对上。",
+    "at": "2026-12-26T13:04:09+00:00",
+    "snapshot": "approvals/v0.1-cb2fd29bbae4dc648e0dbd4893bac2ea69b1c15ffa30fc62adc23e898aafb977.md",
+    "scope": "local-delivery",
+    "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "c66be42b94a0c847380fc3c0f1fba870b6f3a6a803c87c1a71422177c700d8a0"
+}

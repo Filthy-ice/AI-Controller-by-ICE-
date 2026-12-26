@@ -10,6 +10,7 @@
 {{facts}}
 {{retrieval}}
 {{foreshadow}}
+{{emotion_arc}}
 {{prev}}
 {{timeline}}
 {{end_anchor}}
