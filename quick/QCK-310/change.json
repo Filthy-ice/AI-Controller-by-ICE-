@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "id": "QCK-310",
+  "title": "实力子页签表格区收起不完全：#pw-split ID 特异性压过 collapse 规则",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-26T17:01:49+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-26T17:01:49+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-26T17:02:07+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-26T17:02:32+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "6d7e93c1408553a19a80eda4c2e3ac0f45f57e76b87aa954274197ef21d09b71",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "实力表表格版虽然收起了，但没有完全收起。",
+        "at": "2026-12-26T17:02:32+00:00",
+        "snapshot": "approvals/v0.1-6d7e93c1408553a19a80eda4c2e3ac0f45f57e76b87aa954274197ef21d09b71.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-26T17:02:32+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-310",
+        "version": "v0.1",
+        "spec_hash": "6d7e93c1408553a19a80eda4c2e3ac0f45f57e76b87aa954274197ef21d09b71"
+      }
+    },
+    {
+      "at": "2026-12-26T17:03:36+00:00",
+      "action": "seal-plan",
+      "detail": "8d29f4763a296c0fc08ffee5466f40c02a39ae0cd6cba099e47e8b01428e3888"
+    },
+    {
+      "at": "2026-12-26T17:03:36+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-26T17:03:39+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-26T17:03:39+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-26T17:03:39+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-26T17:04:43+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T17:04:43+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T17:04:43+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T17:04:50+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T17:04:56+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "6d7e93c1408553a19a80eda4c2e3ac0f45f57e76b87aa954274197ef21d09b71",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "实力表表格版虽然收起了，但没有完全收起。",
+    "at": "2026-12-26T17:02:32+00:00",
+    "snapshot": "approvals/v0.1-6d7e93c1408553a19a80eda4c2e3ac0f45f57e76b87aa954274197ef21d09b71.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "8d29f4763a296c0fc08ffee5466f40c02a39ae0cd6cba099e47e8b01428e3888",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

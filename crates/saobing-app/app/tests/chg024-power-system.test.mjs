@@ -240,3 +240,12 @@ test('G-样式外置：style.css 含 CHG-024 #pw-* 块（语义变量零硬编�
   assert.ok(!htmlSrc.includes('<style'), 'index.html 出现内联 <style>（QCK-309 G1 同口径）');
   assert.ok(!/<script(?![^>]*src=)/.test(htmlSrc), 'index.html 出现无 src 内联 <script>（QCK-309 G2 同口径）');
 });
+
+test('G-QCK310-收起特异性：#pw-split .tl-table-pane 规则体不得含 display/flex-direction，收起规则 display:none 须存在', () => {
+  const block = cssSrc.match(/#pw-split \.tl-table-pane \{([^}]*)\}/);
+  assert.ok(block, 'style.css 缺 #pw-split .tl-table-pane 规则');
+  assert.ok(!/\bdisplay\s*:/.test(block[1]), 'QCK-310：#pw-split .tl-table-pane 内的 display 声明会以 ID 特异性 (1-1-0) 压过收起规则 (0-3-0)，致收起不完全');
+  assert.ok(!/flex-direction\s*:/.test(block[1]), 'QCK-310：flex-direction 由基规则提供，pw 覆盖规则不得重复声明');
+  assert.ok(/\.tl-split\.table-collapsed \.tl-table-pane \{[^}]*display:\s*none/.test(cssSrc), '收起规则 .tl-split.table-collapsed .tl-table-pane{display:none} 缺失');
+  assert.ok(/\.tl-table-pane \{[^}]*display:\s*flex[^}]*flex-direction:\s*column/.test(cssSrc), '基规则 .tl-table-pane 须提供 display:flex 与 flex-direction:column');
+});

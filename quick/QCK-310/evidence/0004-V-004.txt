@@ -1,0 +1,39 @@
+== QCK-310 load 2026-12-27T01:04:10+08:00
+-- kill old GUI 179008
+gone at 2s
+-- stop manual-gui
+ActiveState=inactive
+11
+Running as unit: qck310-gui.service; invocation ID: a9cfdd3809854c9face46dc2a7ed98c2
+ActiveState=active
+MainPID=245371
+-- pong {"ok": true, "msg": "pong"}
+-- GUI pid
+245371
+-- controller MainPID
+MainPID=178859
+-- model ports
+pid=32614
+pid=32437
+-- health8083
+{"status": "ok", "max_context": 200000, "model": "Qwen4-35B-A3B", "images": true
+-- health8089
+{"status":"ok"}
+-- lstart vs mtime
+    PID                  STARTED CMD
+ 245371 日 12月 27 01:04:14 2026 /home/zhanghaobing/骚冰控制器-rs/target/debug/saobing-app
+mtime 2026-12-27 01:03:54.661230625 +0800
+-- window
+win=6291499
+_NET_WM_PID(CARDINAL) = 245371
+_NET_WM_NAME(UTF8_STRING) = "Ai Controller BY ICE"
+-- journalctl panic/fatal
+0
+-- e2 grep
+0
+-- geometry
+Window 6291499
+  Position: 1480,9 (screen: 0)
+  Geometry: 1100x1392
+-- e2 deviation
+strings 未检出 #pw-split 标记（debug 压缩不可见，先例分支二），装载证据＝mtime 01:03:54 < lstart 01:04:14＋体积 290227352→290227672

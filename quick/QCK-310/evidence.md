@@ -1,0 +1,17 @@
+Change: QCK-310
+Version: v0.1
+Spec-Hash: 6d7e93c1408553a19a80eda4c2e3ac0f45f57e76b87aa954274197ef21d09b71
+
+# Evidence（由 evidence.json 生成，勿直接修改）
+
+- 2026-12-26T17:04:43+00:00 V-001 **passed** VERIFIED_CODE/local
+  git status/diff 限定：style.css 1 行改动（删 display 与 flex-direction 两声明）＋chg024 测试 +9 行一支守卫＋quick/QCK-310 账本；app.js/index.html/dialog.js/Rust/CSP 零改动，未跑 cargo；附件：evidence/0001-V-001.txt；Spec：6d7e93c1408553a19a80eda4c2e3ac0f45f57e76b87aa954274197ef21d09b71
+
+- 2026-12-26T17:04:43+00:00 V-002 **passed** VERIFIED_CODE/local
+  G-QCK310-收起特异性：正则取 #pw-split .tl-table-pane 规则块断言无 display/flex-direction，收起规则 display:none 与基规则 display:flex+flex-direction:column 均存在，测试通过；附件：evidence/0002-V-002.txt；Spec：6d7e93c1408553a19a80eda4c2e3ac0f45f57e76b87aa954274197ef21d09b71
+
+- 2026-12-26T17:04:43+00:00 V-003 **passed** VERIFIED_CODE/local
+  node --test tests/*.test.mjs 全绿 150/150（基线 149＋本票守卫 1），fail 0，全量落 /tmp/qck310-node.log；附件：evidence/0003-V-003.txt；Spec：6d7e93c1408553a19a80eda4c2e3ac0f45f57e76b87aa954274197ef21d09b71
+
+- 2026-12-26T17:04:50+00:00 V-004 **passed** VERIFIED_CODE/local
+  整机装载#5：cargo build --offline 重链（mtime 00:22:13→01:03:54，体积 290227352→290227672）→仅 GUI 重启（旧 179008 消失 2s，manual-gui inactive；新 unit qck310-gui MainPID 245371，lstart 01:04:14＞mtime）；controller 178859 与模型 8083=32614/8089=32437 全程不动＋双 health ok＋pong；窗 6291499 IsViewable＋_NET_WM_PID=245371；journalctl 自重启 panic/fatal=0；e2 压缩标记 strings 不可见＝先例分支二记偏差，以 mtime＋lstart 为装载证据；真机目视收起交互留用户；附件：evidence/0004-V-004.txt；Spec：6d7e93c1408553a19a80eda4c2e3ac0f45f57e76b87aa954274197ef21d09b71

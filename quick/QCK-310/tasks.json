@@ -1,0 +1,45 @@
+{
+  "baseline": {
+    "change": "QCK-310",
+    "version": "v0.1",
+    "spec_hash": "6d7e93c1408553a19a80eda4c2e3ac0f45f57e76b87aa954274197ef21d09b71"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "style.css:1369 删 display 与 flex-direction 两声明，改为 #pw-split .tl-table-pane { gap: 4px; overflow: auto; }，恢复收起规则生效",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "chg024-power-system.test.mjs 追加 G-QCK310-收起特异性守卫（块内无 display/flex-direction＋收起规则存在＋基规则提供 flex/column）",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/tests/chg024-power-system.test.mjs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "范围核验（diff 仅两业务文件＋账本）＋node --test 回归全绿（149 基线＋1 新增）＋装载单（rebuild＋仅 GUI 重启五项验证）",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/tests/chg024-power-system.test.mjs"
+      ]
+    }
+  ]
+}

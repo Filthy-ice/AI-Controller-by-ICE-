@@ -1,0 +1,19 @@
+ M crates/saobing-app/app/style.css
+ M crates/saobing-app/app/tests/chg024-power-system.test.mjs
+?? .zion-mcp/
+?? docs/design-selfservice-architecture.md
+?? quick/QCK-310/
+?? tools/__pycache__/
+diff --git a/crates/saobing-app/app/style.css b/crates/saobing-app/app/style.css
+index f70acf7..74f6998 100644
+--- a/crates/saobing-app/app/style.css
++++ b/crates/saobing-app/app/style.css
+@@ -1366,7 +1366,7 @@ html[data-theme="light"] .pi-vol-label { color: #0f172a; }
+ #pw-graph .pw-graph-stage { position: relative; }
+ #pw-graph svg { display: block; margin: 0; max-width: none; height: auto; }
+ .pw-sect-title { color: var(--cyan-2); font-size: 12px; font-weight: 600; margin: 8px 2px 4px; }
+-#pw-split .tl-table-pane { display: flex; flex-direction: column; gap: 4px; overflow: auto; }
++#pw-split .tl-table-pane { gap: 4px; overflow: auto; }
+ #pw-dim-table { min-width: 560px; }
+ #pw-change-table, #pw-char-table, #pw-faction-table { min-width: 640px; }
+ #pw-dim-table .pw-dim-id { color: var(--faint); font-size: 10px; white-space: nowrap; }
