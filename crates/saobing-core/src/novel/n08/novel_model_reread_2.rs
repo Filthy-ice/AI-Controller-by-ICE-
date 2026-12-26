@@ -167,6 +167,17 @@ pub fn _novel_model_reread(
         0.375,
     );
     let (ok2, msg2) = novel_ledger_cards(name, &memory_material);
+    // CHG-028 G2 挂载①：清单整理成功后紧跟一次状态复核（全跨度回收二值判定）。
+    let msg2 = if ok2 {
+        let rc = foreshadow_recheck(name, None, progress);
+        if rc.is_empty() {
+            msg2
+        } else {
+            format!("{}；{}", msg2, rc)
+        }
+    } else {
+        msg2
+    };
     let (rows, short2) =
         novel_ledger_rows(name, titles, &batches, &raws, progress, stop, Some(&groups));
     let mut bad: Vec<String> = short.clone();

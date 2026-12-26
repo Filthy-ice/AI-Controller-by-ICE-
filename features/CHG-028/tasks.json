@@ -1,0 +1,73 @@
+{
+  "baseline": {
+    "change": "CHG-028",
+    "version": "v0.1",
+    "spec_hash": "1b6d87905f59f1cb4659f4b730ac948dc0c21c293cc78b2103875a1a73ed2b7b"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "E1-E3 三入口统一规则块 R1-R4 改写",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/novel_extract_prompt.rs",
+        "crates/saobing-core/src/prompt_defaults/foreshadow_ledger.md",
+        "crates/saobing-core/src/novel/n09.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "G1 埋章越界行落盘前丢弃＋计数回报",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/novel_ledger_cards.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "G2 状态复核纯函数＋薄封装＋两处挂载",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/novel_ledger_cards.rs",
+        "crates/saobing-core/src/novel/n08/novel_model_reread_2.rs",
+        "crates/saobing-core/src/novel/n09.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "prompts.rs 黄金 oracle 逐字节同步更新",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/prompts.rs"
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "CHG-028 单测六支＋回归（cargo/fmt）",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/novel_ledger_cards.rs"
+      ]
+    }
+  ]
+}
