@@ -1,0 +1,82 @@
+{
+  "baseline": {
+    "change": "CHG-021",
+    "version": "v0.1",
+    "spec_hash": "0c76d1c8865014c79126c8d5930d3a575ec27bb83c9348aa99340aa312f2a961"
+  },
+  "design": [
+    {
+      "requirement": "REQ-001",
+      "section": "## A. app.js（REQ-001/REQ-002）"
+    },
+    {
+      "requirement": "REQ-002",
+      "section": "## A. app.js（REQ-001/REQ-002）"
+    },
+    {
+      "requirement": "REQ-003",
+      "section": "## B. dialog.js graph_view（REQ-003）"
+    },
+    {
+      "requirement": "REQ-004",
+      "section": "## D. 测试（REQ-003/REQ-004）"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "node",
+        "--test",
+        "crates/saobing-app/app/tests/*.test.mjs"
+      ]
+    },
+    {
+      "id": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--workspace"
+      ]
+    },
+    {
+      "id": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "./sdd",
+        "validate",
+        "CHG-021"
+      ]
+    }
+  ]
+}

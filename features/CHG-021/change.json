@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "id": "CHG-021",
+  "title": "关系图节点拖动与位置记忆",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "feature",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-26T08:51:16+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-26T08:51:41+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-26T08:51:41+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-26T08:51:50+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "0c76d1c8865014c79126c8d5930d3a575ec27bb83c9348aa99340aa312f2a961",
+        "version": "v0.1",
+        "by": "主会话转达用户确认",
+        "reference": "关系图里的对象能拖动吗？也是自动保存位置，有时候的图需要手动拖动对象框。拖动图，线不能断",
+        "at": "2026-12-26T08:51:50+00:00",
+        "snapshot": "approvals/v0.1-0c76d1c8865014c79126c8d5930d3a575ec27bb83c9348aa99340aa312f2a961.md",
+        "scope": "local-delivery",
+        "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-26T08:51:50+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-021",
+        "version": "v0.1",
+        "spec_hash": "0c76d1c8865014c79126c8d5930d3a575ec27bb83c9348aa99340aa312f2a961"
+      }
+    },
+    {
+      "at": "2026-12-26T08:52:43+00:00",
+      "action": "seal-plan",
+      "detail": "9262ed316487d72a7730a7e4d10466763bd67eb2407707781af2a6dc0764c938"
+    },
+    {
+      "at": "2026-12-26T08:52:43+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-26T08:55:10+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-26T08:55:10+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-26T08:55:10+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-26T08:55:10+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-26T08:55:31+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T08:55:36+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T08:55:36+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T08:55:44+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "0c76d1c8865014c79126c8d5930d3a575ec27bb83c9348aa99340aa312f2a961",
+    "version": "v0.1",
+    "by": "主会话转达用户确认",
+    "reference": "关系图里的对象能拖动吗？也是自动保存位置，有时候的图需要手动拖动对象框。拖动图，线不能断",
+    "at": "2026-12-26T08:51:50+00:00",
+    "snapshot": "approvals/v0.1-0c76d1c8865014c79126c8d5930d3a575ec27bb83c9348aa99340aa312f2a961.md",
+    "scope": "local-delivery",
+    "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "9262ed316487d72a7730a7e4d10466763bd67eb2407707781af2a6dc0764c938"
+}

@@ -4,6 +4,45 @@ const call = (name, p = {}) => invoke('cmd', { name, p });
 const $ = (id) => document.getElementById(id);
 const id = new URLSearchParams(location.search).get('id') || '';
 
+// BEGIN-CHG021-LOGIC
+// CHG-021 关系图节点拖动纯逻辑（供 node 单测提取）。cgEdgeGeom 镜像 app.js castGraphSvg 的 edgePoint/bow 公式——拖动时边按同款几何实时重算，线不断。
+function cgEdgeGeom(a, b, aid, bid) {
+  const edgePoint = (n, tx, ty) => {
+    const nx = n.x + n.w / 2, ny = n.y + n.h / 2;
+    const dx = tx - nx, dy = ty - ny;
+    if (!dx && !dy) return { x: nx, y: ny };
+    const sx = dx ? (n.w / 2) / Math.abs(dx) : Infinity;
+    const sy = dy ? (n.h / 2) / Math.abs(dy) : Infinity;
+    const t = Math.min(sx, sy);
+    return { x: nx + dx * t, y: ny + dy * t };
+  };
+  const ac = { x: a.x + a.w / 2, y: a.y + a.h / 2 };
+  const bc = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+  const p1 = edgePoint(a, bc.x, bc.y), p2 = edgePoint(b, ac.x, ac.y);
+  const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+  const vx = p2.x - p1.x, vy = p2.y - p1.y;
+  const len = Math.hypot(vx, vy) || 1;
+  const bow = len * 0.10 * (String(aid) < String(bid) ? 1 : -1);
+  const qx = mx - vy / len * bow, qy = my + vx / len * bow;
+  const d = `M${p1.x.toFixed(1)},${p1.y.toFixed(1)} Q${qx.toFixed(1)},${qy.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
+  return { p1, p2, qx, qy, d, mid: { x: (p1.x + 2 * qx + p2.x) / 4, y: (p1.y + 2 * qy + p2.y) / 4 } };
+}
+function cgPosKey(book, kind, center) { return `cg_pos_${book}_${kind}_${center}`; }
+function cgPosMerge(old, name, x, y) {
+  const m = Object.assign({}, old);
+  m[name] = [Math.round(x * 10) / 10, Math.round(y * 10) / 10];
+  return m;
+}
+function cgBounds(boxes, nw, nh, pad) {
+  let minX = 0, minY = 0, maxX = nw, maxY = nh;
+  for (const b of boxes) {
+    minX = Math.min(minX, b.x); minY = Math.min(minY, b.y);
+    maxX = Math.max(maxX, b.x + b.w); maxY = Math.max(maxY, b.y + b.h);
+  }
+  return { x: minX - pad, y: minY - pad, w: maxX - minX + pad * 2, h: maxY - minY + pad * 2 };
+}
+// END-CHG021-LOGIC
+
 function escHtml(v) {
   return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
@@ -328,12 +367,12 @@ function runBuiltin(key, ctx) {
     let detach = null;
     const mount = () => {
     if (detach) { detach(); detach = null; }
-    body.querySelectorAll('[data-gzoom], [data-gfocus]').forEach((b) => b.replaceWith(b.cloneNode(true)));
+    body.querySelectorAll('[data-gzoom], [data-gfocus], [data-greset]').forEach((b) => b.replaceWith(b.cloneNode(true)));
     const stage = body.querySelector('#g_stage');
     const svg = stage && stage.querySelector('svg');
     if (!stage || !svg) return;
-    const nw = parseFloat(svg.getAttribute('width')) || 0;
-    const nh = parseFloat(svg.getAttribute('height')) || 0;
+    let nw = parseFloat(svg.getAttribute('width')) || 0; // CHG-021: 应用保存位置后可能扩画布，let
+    let nh = parseFloat(svg.getAttribute('height')) || 0;
     const val = body.querySelector('#gzoom_val');
     const MIN = 0.25, MAX = 4;
     const clamp = (z) => Math.max(MIN, Math.min(MAX, z));
@@ -398,11 +437,106 @@ function runBuiltin(key, ctx) {
     detach = () => {
       window.removeEventListener('mousemove', onMM);
       window.removeEventListener('mouseup', onMU);
+      window.removeEventListener('mousemove', onNMM);
+      window.removeEventListener('mouseup', onNMU);
       detach = null;
     };
     const nodeEls = [...svg.querySelectorAll('.cg-node')];
     const edgeEls = [...svg.querySelectorAll('.cg-edge')];
     const labelEls = [...svg.querySelectorAll('.cg-lbl-g')];
+    // CHG-021: 节点拖动＋连线实时跟随＋位置按「书＋图种＋中心人物」存 localStorage（节点键用 data-name 稳定名）
+    const viewer = body.querySelector('.graph-viewer');
+    const book = (viewer && viewer.dataset.book) || '';
+    const kind = viewer && viewer.dataset.facdrill ? 'fac' : 'person';
+    const center = (viewer && viewer.dataset.center) || svg.dataset.centerId || '';
+    const posKey = cgPosKey(book, kind, center);
+    const base = new Map();
+    nodeEls.forEach((el) => {
+      const r = el.querySelector('.cg-box');
+      base.set(el.dataset.id, {
+        x: parseFloat(r.getAttribute('x')), y: parseFloat(r.getAttribute('y')),
+        w: parseFloat(r.getAttribute('width')), h: parseFloat(r.getAttribute('height')),
+        name: el.dataset.name || el.dataset.id, el,
+      });
+    });
+    const offs = new Map();
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(posKey) || '{}') || {}; } catch (e) { saved = {}; }
+    const effBox = (id) => {
+      const b = base.get(id); const o = offs.get(id) || { dx: 0, dy: 0 };
+      return { x: b.x + o.dx, y: b.y + o.dy, w: b.w, h: b.h };
+    };
+    const edgeModel = edgeEls.map((el) => ({ el, a: el.dataset.a, b: el.dataset.b, g: null, baseMid: null }));
+    const lblModel = labelEls.map((el) => ({ el, a: el.dataset.a, b: el.dataset.b }));
+    for (const em of edgeModel) {
+      if (!base.has(em.a) || !base.has(em.b)) continue;
+      em.baseMid = cgEdgeGeom(base.get(em.a), base.get(em.b), em.a, em.b).mid;
+    }
+    const redrawEdges = () => {
+      for (const em of edgeModel) {
+        if (!base.has(em.a) || !base.has(em.b)) continue;
+        em.g = cgEdgeGeom(effBox(em.a), effBox(em.b), em.a, em.b);
+        em.el.setAttribute('d', em.g.d);
+      }
+      for (const lm of lblModel) {
+        const em = edgeModel.find((x) => x.a === lm.a && x.b === lm.b && x.g);
+        if (!em || !em.baseMid) continue;
+        const dx = em.g.mid.x - em.baseMid.x, dy = em.g.mid.y - em.baseMid.y;
+        lm.el.setAttribute('transform', `translate(${dx.toFixed(1)},${dy.toFixed(1)})`);
+      }
+    };
+    for (const [id, b] of base) {
+      const s = saved[b.name];
+      if (Array.isArray(s) && isFinite(s[0]) && isFinite(s[1])) offs.set(id, { dx: s[0] - b.x, dy: s[1] - b.y });
+    }
+    if (offs.size) {
+      for (const [id, o] of offs) base.get(id).el.setAttribute('transform', `translate(${o.dx.toFixed(1)},${o.dy.toFixed(1)})`);
+      redrawEdges();
+      const boxes = [...base.keys()].map(effBox);
+      if (boxes.some((b) => b.x < 0 || b.y < 0 || b.x + b.w > nw || b.y + b.h > nh)) {
+        const vb = cgBounds(boxes, nw, nh, 40);
+        nw = Math.ceil(vb.w); nh = Math.ceil(vb.h);
+        svg.setAttribute('viewBox', `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${nw} ${nh}`);
+        svg.setAttribute('width', String(nw));
+        svg.setAttribute('height', String(nh));
+      }
+    }
+    let ndrag = null;
+    let suppressClick = false;
+    svg.addEventListener('mousedown', (ev) => {
+      if (ev.button !== 0) return;
+      const node = ev.target && ev.target.closest ? ev.target.closest('.cg-node') : null;
+      if (!node || !base.has(node.dataset.id)) return;
+      const o = offs.get(node.dataset.id) || { dx: 0, dy: 0 };
+      ndrag = { id: node.dataset.id, x: ev.clientX, y: ev.clientY, dx: o.dx, dy: o.dy, moved: false };
+      ev.preventDefault();
+      ev.stopPropagation();
+    });
+    const onNMM = (ev) => {
+      if (!ndrag) return;
+      if (!ndrag.moved && Math.hypot(ev.clientX - ndrag.x, ev.clientY - ndrag.y) < 4) return;
+      ndrag.moved = true;
+      stage.classList.add('dragging-node');
+      const o = { dx: ndrag.dx + (ev.clientX - ndrag.x) / zoom, dy: ndrag.dy + (ev.clientY - ndrag.y) / zoom };
+      offs.set(ndrag.id, o);
+      base.get(ndrag.id).el.setAttribute('transform', `translate(${o.dx.toFixed(1)},${o.dy.toFixed(1)})`);
+      redrawEdges();
+    };
+    const onNMU = () => {
+      if (!ndrag) return;
+      const was = ndrag; ndrag = null;
+      stage.classList.remove('dragging-node');
+      if (!was.moved) return;
+      suppressClick = true;
+      const b = base.get(was.id); const o = offs.get(was.id);
+      saved = cgPosMerge(saved, b.name, b.x + o.dx, b.y + o.dy);
+      try { localStorage.setItem(posKey, JSON.stringify(saved)); } catch (e) {}
+    };
+    window.addEventListener('mousemove', onNMM);
+    window.addEventListener('mouseup', onNMU);
+    svg.addEventListener('click', (ev) => {
+      if (suppressClick) { suppressClick = false; ev.stopPropagation(); ev.preventDefault(); }
+    }, true);
     const focusBtn = body.querySelector('[data-gfocus]');
     let focusId = null;
     let selectedId = null;
@@ -510,6 +644,16 @@ function runBuiltin(key, ctx) {
       ev.preventDefault();
       clearAll();
     });
+    const resetBtn = body.querySelector('[data-greset]');
+    if (resetBtn) resetBtn.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      try { localStorage.removeItem(posKey); } catch (e) {}
+      const variant = stage.dataset.gvariant || 'main';
+      const srcEl = body.querySelector('.g-src[data-gsrc="' + (variant === 'all' ? 'mermaid_all' : 'mermaid') + '"]');
+      if (srcEl && srcEl.innerHTML.trim()) stage.innerHTML = srcEl.innerHTML;
+      mount();
+    });
     if (mounted) {
       setSize(zoom);
     } else {
@@ -532,6 +676,7 @@ function runBuiltin(key, ctx) {
         const ns = document.createElement('div');
         ns.className = old.className;
         ns.id = 'g_stage';
+        ns.dataset.gvariant = showAll ? 'all' : 'main'; // CHG-021: 切层后新 stage 记下变体，mount 重跑自动重应用保存位置
         const srcEl = body.querySelector('.g-src[data-gsrc="' + (showAll ? 'mermaid_all' : 'mermaid') + '"]');
         const nextHtml = srcEl && srcEl.innerHTML.trim() ? srcEl.innerHTML : old.innerHTML;
         ns.innerHTML = nextHtml;

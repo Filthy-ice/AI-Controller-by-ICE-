@@ -1,0 +1,59 @@
+{
+  "baseline": {
+    "change": "CHG-021",
+    "version": "v0.1",
+    "spec_hash": "0c76d1c8865014c79126c8d5930d3a575ec27bb83c9348aa99340aa312f2a961"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "A app.js castGraphSvg data-name＋两视图 data-book/重置按钮/hint/data-gvariant",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "B dialog.js graph_view 纯逻辑块＋位置应用＋拖动＋重置＋glayer variant",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/dialog.js"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "C style.css grab/grabbing 光标",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "D node 单测＋源码守卫＋既有断言同步",
+      "requirements": [
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/tests/chg021-graph-drag.test.mjs"
+      ]
+    }
+  ]
+}

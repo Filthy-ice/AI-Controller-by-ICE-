@@ -4657,17 +4657,18 @@ async function openFactionGraph() {
   const gw = m ? Number(m[1]) : 640, gh = m ? Number(m[2]) : 480;
   const dw = Math.max(720, Math.min(1200, gw + 120));
   const dh = Math.max(480, Math.min(860, gh + 180));
-  const html = `<div class="graph-viewer" data-facdrill="1" data-facmap="${esc(JSON.stringify(nameById))}">
+  const html = `<div class="graph-viewer" data-facdrill="1" data-facmap="${esc(JSON.stringify(nameById))}" data-book="${esc(curBook || castObj.title || '')}">
       <div class="graph-tools">
         <button type="button" class="btn-ghost small" data-gzoom="out" title="缩小">－</button>
         <span id="gzoom_val" class="hint mono">100%</span>
         <button type="button" class="btn-ghost small" data-gzoom="in" title="放大">＋</button>
         <button type="button" class="btn-ghost small" data-gzoom="fit" title="缩放到适应窗口">适应窗口</button>
         <button type="button" class="btn-ghost small" data-gzoom="100" title="恢复 100%">100%</button>
-        <span class="hint small">实线＝势力关系（边标关系词）· 虚线＝上级链 · 双击势力节点跳到「人物」页按该势力过滤成员 · Ctrl+滚轮缩放 · 按住拖动平移 · 单击势力节点只看其关系边，双击空白恢复</span>
+        <button type="button" class="btn-ghost small" data-greset="1" title="清除本图手动拖动的位置，恢复自动布局">重置布局</button>
+        <span class="hint small">实线＝势力关系（边标关系词）· 虚线＝上级链 · 双击势力节点跳到「人物」页按该势力过滤成员 · Ctrl+滚轮缩放 · 按住拖动平移 · 单击势力节点只看其关系边，双击空白恢复 · 拖动势力框手动摆位（自动记住）</span>
       </div>
       <div class="g-src hidden" data-gsrc="mermaid">${svg}</div>
-      <div class="cast-graph graph-stage" id="g_stage">${svg}</div>
+      <div class="cast-graph graph-stage" id="g_stage" data-gvariant="main">${svg}</div>
     </div>`;
   let drilled = '';
   await modal(`势力图 · ${curBook || castObj.title || ''}`, html, [
@@ -5893,6 +5894,7 @@ function castGraphSvg(src, centerName) {
   const trunc = (s, max) => ([...s].length > max ? [...s].slice(0, max - 1).join('') + '…' : s);
   for (const n of list) {
     const lines = String(n.label || '').split(/<br\s*\/?>/i).map((x) => x.trim()).filter(Boolean);
+    n.full = lines[0] || n.id; // CHG-021: 拖动位置存储键用稳定名（标签首行全称，非会重排的序号 id）
     n.name = trunc(lines[0] || n.id, 12);
     n.sub = trunc(lines[1] || '', 16);
     const cw = Math.max([...n.name].length, [...n.sub].length);
@@ -6115,7 +6117,7 @@ function castGraphSvg(src, centerName) {
   for (const r of ringMarks) p.push(`<circle class="cg-ring" cx="${cPos.x.toFixed(1)}" cy="${cPos.y.toFixed(1)}" r="${r.toFixed(1)}"/>`);
   p.push(...edgeEls);
   for (const n of list) {
-    p.push(`<g class="cg-node" data-id="${esc(n.id)}">`);
+    p.push(`<g class="cg-node" data-id="${esc(n.id)}" data-name="${esc(n.full)}">`);
     p.push(`<rect class="cg-box" x="${n.x.toFixed(1)}" y="${n.y.toFixed(1)}" width="${n.w.toFixed(1)}" height="${n.h}" rx="9"/>`);
     if (n.sub) {
       p.push(`<text class="cg-name" x="${(n.x + n.w / 2).toFixed(1)}" y="${(n.y + 21).toFixed(1)}" text-anchor="middle">${esc(n.name)}</text>`);
@@ -6415,20 +6417,21 @@ async function onCastRowAct(act) {
     const gw = m ? Number(m[1]) : 640, gh = m ? Number(m[2]) : 480;
     const dw = Math.max(720, Math.min(1200, gw + 120));
     const dh = Math.max(480, Math.min(860, gh + 180));
-    const html = `<div class="graph-viewer" data-center="${esc(centerName)}">
+    const html = `<div class="graph-viewer" data-center="${esc(centerName)}" data-book="${esc(curBook || (castObj && castObj.title) || '')}">
       <div class="graph-tools">
         <button type="button" class="btn-ghost small" data-gzoom="out" title="缩小">－</button>
         <span id="gzoom_val" class="hint mono">100%</span>
         <button type="button" class="btn-ghost small" data-gzoom="in" title="放大">＋</button>
         <button type="button" class="btn-ghost small" data-gzoom="fit" title="缩放到适应窗口">适应窗口</button>
         <button type="button" class="btn-ghost small" data-gzoom="100" title="恢复 100%">100%</button>
+        <button type="button" class="btn-ghost small" data-greset="1" title="清除本图手动拖动的位置，恢复自动布局">重置布局</button>
         <button type="button" class="btn-ghost small" data-gfocus="toggle" id="gfocus_btn" disabled title="聚焦选中人物及其直接关系人">聚焦</button>
         <button type="button" class="btn-ghost small" data-glayer="toggle" id="glayer_btn" aria-pressed="false"${hasSecond ? ' title="打开后同时画第二/第三关系（虚线）"' : ' disabled title="本书没有第二关系"'}>显示第二关系</button>
-        <span class="hint small">Ctrl+滚轮缩放 · 按住拖动平移 · 单击人物只看其关系边，双击人物或点「聚焦」看直接关系网，双击空白恢复</span>
+        <span class="hint small">Ctrl+滚轮缩放 · 按住拖动平移 · 单击人物只看其关系边，双击人物或点「聚焦」看直接关系网，双击空白恢复 · 拖动人物框手动摆位（自动记住）</span>
       </div>
       <div class="g-src hidden" data-gsrc="mermaid">${svg}</div>
       ${hasSecond ? `<div class="g-src hidden" data-gsrc="mermaid_all">${svgAll}</div>` : ''}
-      <div class="cast-graph graph-stage" id="g_stage">${svg}</div>
+      <div class="cast-graph graph-stage" id="g_stage" data-gvariant="main">${svg}</div>
     </div>`;
     await modal(`关系图 · ${curBook || castObj.title || ''}`, html, [
       { label: '关闭', value: 1, cls: 'btn-primary' },
