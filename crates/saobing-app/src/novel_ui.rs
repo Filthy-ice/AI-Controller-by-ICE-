@@ -1306,9 +1306,17 @@ pub(super) fn novel_job(p: &Value) -> Value {
                     "import_resume" => {
                         // QCK-295 分段导入续跑：按书目录 .导入进度.json 停在哪个闸续哪段；
                         // 记忆段（gate_cast 续跑）要弹续写蓝图确认，回调与整本导入同款。
+                        // CHG-030：收口段实力维度提议同样弹窗确认（镜像蓝图接线，复用 ask_power_dimensions）。
                         let nm3 = name.clone();
                         let bp_cb = |draft: &str, idea2: &str| ask_blueprint(&name, draft, idea2);
-                        novel::novel_import_resume(&nm3, &mut prog, &stop, Some(&bp_cb))
+                        let pd_cb = |data: &Value| ask_power_dimensions(&name, data);
+                        novel::novel_import_resume(
+                            &nm3,
+                            &mut prog,
+                            &stop,
+                            Some(&bp_cb),
+                            Some(&pd_cb),
+                        )
                     }
                     "tidy" => {
                         let paths2: Vec<PathBuf> = a["paths"]
@@ -1682,8 +1690,10 @@ mod src_guard_tests {
         );
         assert!(
             ui.contains("import_resume\" =>")
-                && ui.contains("novel_import_resume(&nm3, &mut prog, &stop, Some(&bp_cb))"),
-            "续跑分支必须把蓝图回调传给 novel_import_resume"
+                && ui.contains(
+                    "novel_import_resume(\n                            &nm3,\n                            &mut prog,\n                            &stop,\n                            Some(&bp_cb),\n                            Some(&pd_cb),\n                        )"
+                ),
+            "续跑分支必须把蓝图与实力维度回调都传给 novel_import_resume"
         );
         let js = std::fs::read_to_string(
             std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("app/app.js"),

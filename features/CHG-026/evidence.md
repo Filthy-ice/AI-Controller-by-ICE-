@@ -51,3 +51,15 @@ Spec-Hash: 0d4087729f19359f64678a9eaeb4c32629d075620ff2f17c73fd202469ad58be
 
 - 2026-12-26T17:48:55+00:00 V-004 **passed** VERIFIED_CODE/local
   引用装载#3第二轮原始实跑证据重录（不重跑）：分批重建补4/替换2/丢弃0、幂等门跳过直证；装载#6 e1 回归 novel_prompt_preview/emotion/power ok，既有链结论未失效（/tmp/load6-evidence.txt）；附件：evidence/0016-V-004.txt；Spec：0d4087729f19359f64678a9eaeb4c32629d075620ff2f17c73fd202469ad58be
+
+- 2026-12-26T18:52:14+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline", "--workspace"] exit=0；附件：evidence/0017-V-001.txt；Spec：0d4087729f19359f64678a9eaeb4c32629d075620ff2f17c73fd202469ad58be
+
+- 2026-12-26T18:52:14+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["node", "--test", "crates/saobing-app/app/tests/chg026-written-plan.test.mjs"] exit=0；附件：evidence/0018-V-002.txt；Spec：0d4087729f19359f64678a9eaeb4c32629d075620ff2f17c73fd202469ad58be
+
+- 2026-12-26T18:52:15+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["cargo", "fmt", "--check", "--all"] exit=0；附件：evidence/0019-V-003.txt；Spec：0d4087729f19359f64678a9eaeb4c32629d075620ff2f17c73fd202469ad58be
+
+- 2026-12-26T18:52:19+00:00 V-004 **passed** VERIFIED_CODE/local
+  CHG-030 装载#7 致过期回刷重录（引装载#3 第二轮原始实跑证据不重跑：/tmp/chg026-v004-r2.txt）：分批重建补4/替换2/丢弃0、幂等门跳过、已写章任务单反推结论未失效——CHG-030 实力块追加在任务单块之后未改其逻辑，装载#7 e1 novel_prompt_preview power_extract ok 与 pipeline 8/7 回归全绿（/tmp/load7-evidence.txt）；附件：evidence/0020-V-004.txt；Spec：0d4087729f19359f64678a9eaeb4c32629d075620ff2f17c73fd202469ad58be

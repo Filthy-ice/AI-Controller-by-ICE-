@@ -27,3 +27,15 @@ Spec-Hash: abed4d02ef8c279e957013fb5054ebd1041515758dbd5b302b4421cf442a1100
 
 - 2026-12-26T16:05:17+00:00 V-004 **passed** VERIFIED_CODE/local
   CHG-026 致过期回刷重录：replan 重封存（spec/approve 哈希未动）后 V-001..003 check 全绿，单票门禁通过，environment=local；附件：evidence/0008-V-004.txt；Spec：abed4d02ef8c279e957013fb5054ebd1041515758dbd5b302b4421cf442a1100
+
+- 2026-12-26T18:50:34+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline", "-p", "saobing-core", "分段导入段1修补链先于停人物闸"] exit=0；附件：evidence/0009-V-001.txt；Spec：abed4d02ef8c279e957013fb5054ebd1041515758dbd5b302b4421cf442a1100
+
+- 2026-12-26T18:50:34+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline", "-p", "saobing-core", "chg018"] exit=0；附件：evidence/0010-V-002.txt；Spec：abed4d02ef8c279e957013fb5054ebd1041515758dbd5b302b4421cf442a1100
+
+- 2026-12-26T18:50:41+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline", "--workspace"] exit=0；附件：evidence/0011-V-003.txt；Spec：abed4d02ef8c279e957013fb5054ebd1041515758dbd5b302b4421cf442a1100
+
+- 2026-12-26T18:50:41+00:00 V-004 **passed** VERIFIED_CODE/local
+  CHG-030 装载#7 致过期回刷重录：replan 重封存（spec/approve 哈希不动）后 V-001..003 check 现场重跑全绿；装载#7 整机五项验证全绿（/tmp/load7-evidence.txt）佐证当前二进制含本票分段导入修补链改动仍在工作，environment=local；附件：evidence/0012-V-004.txt；Spec：abed4d02ef8c279e957013fb5054ebd1041515758dbd5b302b4421cf442a1100

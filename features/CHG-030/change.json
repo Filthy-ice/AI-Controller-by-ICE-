@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "id": "CHG-030",
+  "title": "导入收口自动实力提取与势力家庭口径防抖动",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "feature",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-26T18:42:59+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-26T18:43:12+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-26T18:43:12+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-26T18:43:18+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "d6f75abf7db13e11acaecb98d078d1258147c0922d37b68374d0187a1e1a9e1c",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "导入过程中实力也要提取",
+        "at": "2026-12-26T18:43:18+00:00",
+        "snapshot": "approvals/v0.1-d6f75abf7db13e11acaecb98d078d1258147c0922d37b68374d0187a1e1a9e1c.md",
+        "scope": "local-delivery",
+        "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-26T18:43:50+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-030",
+        "version": "v0.1",
+        "spec_hash": "d6f75abf7db13e11acaecb98d078d1258147c0922d37b68374d0187a1e1a9e1c"
+      }
+    },
+    {
+      "at": "2026-12-26T18:43:55+00:00",
+      "action": "seal-plan",
+      "detail": "70b358172509c99cc7936b2a145367dc2864d20e9244b9145865f2e135ba6919"
+    },
+    {
+      "at": "2026-12-26T18:43:55+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-26T18:44:00+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-26T18:44:00+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-26T18:44:00+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-26T18:44:00+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-26T18:44:06+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T18:44:10+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T18:44:11+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T18:45:00+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T18:45:02+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T18:45:03+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T18:48:21+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T18:48:27+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "d6f75abf7db13e11acaecb98d078d1258147c0922d37b68374d0187a1e1a9e1c",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "导入过程中实力也要提取",
+    "at": "2026-12-26T18:43:18+00:00",
+    "snapshot": "approvals/v0.1-d6f75abf7db13e11acaecb98d078d1258147c0922d37b68374d0187a1e1a9e1c.md",
+    "scope": "local-delivery",
+    "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "70b358172509c99cc7936b2a145367dc2864d20e9244b9145865f2e135ba6919"
+}

@@ -31,6 +31,7 @@
 | [CHG-027](../features/CHG-027/spec.md) | v0.1 | VERIFIED | 流程顶层视图与 Skill 面板并入 |
 | [CHG-028](../features/CHG-028/spec.md) | v0.1 | VERIFIED | 伏笔分类规则补齐与机械守卫 |
 | [CHG-029](../features/CHG-029/spec.md) | v0.1 | VERIFIED | Skill 与提示词第三顶层视图（作品｜流程｜Skill与提示词）＋功能对齐旧弹框 |
+| [CHG-030](../features/CHG-030/spec.md) | v0.1 | VERIFIED | 导入收口自动实力提取与势力家庭口径防抖动 |
 | [QCK-001](../quick/QCK-001/spec.md) | v0.1 | ACCEPTED | 模型服务状态显示空闲/繁忙 |
 | [QCK-002](../quick/QCK-002/spec.md) | v0.1 | ACCEPTED | 导入小说人物状态卡改用新版一人一块格式 |
 | [QCK-003](../quick/QCK-003/spec.md) | v0.1 | ACCEPTED | 整理状态卡生命周期判定提示词改二选一措辞 |

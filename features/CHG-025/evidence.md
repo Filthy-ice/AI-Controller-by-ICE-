@@ -39,3 +39,15 @@ Spec-Hash: 6869218a8333ddb6bbb504d0d79dd7fe22e557682ef7e4e66e2609791d9ccbb0
 
 - 2026-12-26T17:48:40+00:00 V-004 **passed** VERIFIED_CODE/local
   引用装载#4原始证据重录（不重跑整机实跑）：pipeline RPC 直证 nodes=8/edges=7、novel_detail 无 pipeline 键；装载#6 e1 复验两项仍全绿（/tmp/load6-evidence.txt），本票前端文件被 CHG-029 触碰但结论未失效；附件：evidence/0012-V-004.txt；Spec：6869218a8333ddb6bbb504d0d79dd7fe22e557682ef7e4e66e2609791d9ccbb0
+
+- 2026-12-26T18:51:54+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline", "--workspace"] exit=0；附件：evidence/0013-V-001.txt；Spec：6869218a8333ddb6bbb504d0d79dd7fe22e557682ef7e4e66e2609791d9ccbb0
+
+- 2026-12-26T18:51:54+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["node", "--test", "crates/saobing-app/app/tests/chg025-pipeline-view.test.mjs"] exit=0；附件：evidence/0014-V-002.txt；Spec：6869218a8333ddb6bbb504d0d79dd7fe22e557682ef7e4e66e2609791d9ccbb0
+
+- 2026-12-26T18:51:55+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["cargo", "fmt", "--check", "--all"] exit=0；附件：evidence/0015-V-003.txt；Spec：6869218a8333ddb6bbb504d0d79dd7fe22e557682ef7e4e66e2609791d9ccbb0
+
+- 2026-12-26T18:52:00+00:00 V-004 **passed** VERIFIED_CODE/local
+  CHG-030 装载#7 致过期回刷重录（引装载#4 原始实跑证据不重跑整机：/tmp/chg025-load-evidence.txt）：pipeline RPC 直证 nodes=8/edges=7 与 id 集、novel_detail 只读口径结论未失效；装载#7 e1 复验 novel_pipeline 8/7 仍全绿（/tmp/load7-evidence.txt），本票触碰文件仅 novel_ui.rs 且流程视图代码路径未改动；附件：evidence/0016-V-004.txt；Spec：6869218a8333ddb6bbb504d0d79dd7fe22e557682ef7e4e66e2609791d9ccbb0

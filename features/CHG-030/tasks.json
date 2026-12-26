@@ -1,0 +1,60 @@
+{
+  "baseline": {
+    "change": "CHG-030",
+    "version": "v0.1",
+    "spec_hash": "d6f75abf7db13e11acaecb98d078d1258147c0922d37b68374d0187a1e1a9e1c"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "finish_segmented_import 挂 guarded 实力提取块＋PowerDimsCb 穿参链（novel_import_resume→收口）",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "novel_ui.rs import_resume job 接线 ask_power_dimensions 弹窗回调（镜像蓝图）",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/novel_ui.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "faction_scan_prompt 家庭口径改「一律」确定性措辞",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "单测三支（panic 捕获/口径断言/无服务不阻断）＋续跑守卫同步＋cargo/fmt 回归",
+      "requirements": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/novel_ui.rs"
+      ]
+    }
+  ]
+}

@@ -225,7 +225,7 @@ fn faction_scan_prompt(
 ) -> String {
     format!(
         "任务：判断这本书有没有势力结构（门派、组织、家族、阵营、团体、国家等，是否算势力由你按原文判：\
-正式组织算，临时结伴不算；家庭题材的书里家族可以作为最小势力单元；确实没有就报「无」，绝不硬造）。\n\
+正式组织算，临时结伴不算；家庭题材的书里，只要存在共同生活的家庭或家族，就一律计为最小势力单元并报「有」；确实没有就报「无」，绝不硬造）。\n\
 已知人物表（人名（别称）身份）：\n{people_block}\n\
 下面是《{book_base}》原文第 {off}～{end} 字（全书共 {total} 字）。只根据这段原文和已知人物表提取；\
 名称、别称、类型、关系词一律用原文用词；「上级」只在原文明确写出从属/隶属时才填，拿不准留空；\
@@ -1743,6 +1743,7 @@ pub fn novel_import_resume(
     progress: &mut dyn FnMut(&str, f64),
     stop: &dyn Fn() -> bool,
     blueprint_cb: Option<BlueprintCb>,
+    power_dims_cb: Option<PowerDimsCb<'_>>,
 ) -> (bool, String) {
     let d = _novel_dir(name);
     let fp = import_gate_file(name);
@@ -1969,7 +1970,18 @@ pub fn novel_import_resume(
                 }
             }
             // gate_relations（含无 memory 字段的旧版 gate_cast）＝QCK-293 语义的记忆段已完成：一律按记忆闸续法收口。
-            finish_segmented_import(name, &src, &genre, msg0, progress, stop, &fp, &d, &ctx)
+            finish_segmented_import(
+                name,
+                &src,
+                &genre,
+                msg0,
+                progress,
+                stop,
+                &fp,
+                &d,
+                &ctx,
+                power_dims_cb,
+            )
         }
         other => (
             false,
@@ -1978,8 +1990,12 @@ pub fn novel_import_resume(
     }
 }
 
+/// CHG-030 导入收口实力维度作者确认回调（与 ask_power_dimensions 弹窗同款签名）。
+pub type PowerDimsCb<'a> = &'a dyn Fn(&Value) -> Option<Value>;
+
 /// QCK-295 收口段：人物表模型链（ModelChain：不 stash、不重扫、以盘上表为准）→
-/// 分镜按新指纹只重拆过期章（用户改表/改状态卡→指纹变→重拆）→ 时间线 → 删断点与 .导入中。
+/// 分镜按新指纹只重拆过期章（用户改表/改状态卡→指纹变→重拆）→ 已写章任务单反推 → 实力提取
+/// （CHG-030：维度弹窗确认→提取，guarded 不阻断）→ 时间线 → 删断点与 .导入中。
 fn finish_segmented_import(
     name: &str,
     src: &str,
@@ -1990,6 +2006,7 @@ fn finish_segmented_import(
     fp: &Path,
     d: &Path,
     ctx: &ImportGateCtx,
+    power_dims_cb: Option<PowerDimsCb<'_>>,
 ) -> (bool, String) {
     let out = _with_cast_in_import_guarded(
         name,
@@ -2023,6 +2040,32 @@ fn finish_segmented_import(
             out = format!("{}\n已写章任务单：{}", out, wp_msg);
         }
     }
+    if cur_port() != 0 && !stop() {
+        // CHG-030：收口尾巴自动跑实力提取（维度提议→弹窗确认→提取），force=false 幂等：
+        // 已有维度跳过提议、体系与计划 sha 一致跳过提取，不覆盖用户手改。guarded＝绝不阻断收口：
+        // 取消/判无/失败/内部异常只记说明，断点照删（实力体系可在书内「实力」页签后补，不卡导入）。
+        let (_pw_ok, pw_msg) = guarded_cast_step("实力体系提取", || {
+            // 文案用 power_dimensions/power_extract 内部既有「实力体系：…」口径，外层只映射 pct。
+            let mut pd = |t: &str, f: f64| progress(t, 0.97 + 0.01 * f);
+            let (d_ok, d_msg) =
+                crate::novel::power_dimensions(name, false, &mut pd, stop, power_dims_cb);
+            if !d_ok {
+                return (false, d_msg);
+            }
+            let have_dims = crate::novel::power_load(name)["dimensions"]
+                .as_array()
+                .map(|a| !a.is_empty())
+                .unwrap_or(false);
+            if !have_dims {
+                return (true, d_msg);
+            }
+            let (e_ok, e_msg) = crate::novel::power_extract(name, false, &mut pd, stop);
+            (e_ok, format!("{}；{}", d_msg, e_msg))
+        });
+        if !pw_msg.is_empty() {
+            out = format!("{}\n实力体系：{}", out, pw_msg);
+        }
+    }
     let out = _timeline_import_tail(name, out, progress, stop);
     let _ = std::fs::remove_file(fp);
     let _ = std::fs::remove_file(d.join(".导入中"));
@@ -2040,6 +2083,83 @@ mod guard_tests {
         assert!(!ok);
         assert!(msg.contains("内部异常"), "{msg}");
         assert!(msg.contains("boom"), "{msg}");
+    }
+
+    /// CHG-030 守卫②：实力步闭包 panic 被 guarded_cast_step 捕获，只出说明不炸收口。
+    #[test]
+    fn 实力步内部异常被捕获只记说明() {
+        let (ok, msg) = guarded_cast_step("实力体系提取", || panic!("boom"));
+        assert!(!ok);
+        assert!(msg.contains("实力体系提取"), "{msg}");
+        assert!(msg.contains("内部异常"), "{msg}");
+        assert!(msg.contains("boom"), "{msg}");
+    }
+
+    /// CHG-030 守卫③：势力扫描提示词家庭口径改「一律」确定性措辞；旧「可以」口径全源码树 0 命中。
+    #[test]
+    fn 势力家庭口径一律措辞且旧措辞零命中() {
+        let src = include_str!("with_cast_in_import.rs");
+        assert!(
+            src.contains("只要存在共同生活的家庭或家族，就一律计为最小势力单元并报「有」"),
+            "faction_scan_prompt 必须含新口径措辞"
+        );
+        // 字面量拆分书写，避免本测试自身包含完整旧措辞触发全树扫描自引用（faction.rs 专名守卫同款手法）
+        let old_phrase = concat!("可以", "作为最小势力单元");
+        assert!(!src.contains(old_phrase), "本文件不得残留旧「可以」口径");
+        // 全树（本 crate 全部源码）0 命中：旧措辞一字不差扫过 src/ 下所有 .rs
+        let mut stack = vec![std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("src")];
+        let mut hits: Vec<String> = Vec::new();
+        while let Some(dir) = stack.pop() {
+            let Ok(rd) = std::fs::read_dir(&dir) else {
+                continue;
+            };
+            for ent in rd.flatten() {
+                let p = ent.path();
+                if p.is_dir() {
+                    stack.push(p);
+                } else if p.extension().and_then(|e| e.to_str()) == Some("rs") {
+                    if let Ok(t) = std::fs::read_to_string(&p) {
+                        if t.contains(old_phrase) {
+                            hits.push(p.display().to_string());
+                        }
+                    }
+                }
+            }
+        }
+        assert!(hits.is_empty(), "旧措辞残留：{hits:?}");
+    }
+
+    /// CHG-030 守卫①：port=1（没有可用服务）时收口段实力步秒败只记说明——
+    /// 不阻断收口、断点照删、确认弹窗不触发（模型步先死）、实力体系文件不落盘。
+    #[test]
+    fn 收口实力步无服务只记说明不阻断() {
+        let (nr, src) = pause_at_cast_gate("测试书卯", "pw-nosvc");
+        patch_gate("测试书卯", json!({"stage": "gate_relations"}));
+        env_at(&nr, src.parent().unwrap());
+        let seen: std::rc::Rc<std::cell::RefCell<usize>> = Default::default();
+        let seen2 = seen.clone();
+        let pd_cb = move |_data: &Value| -> Option<Value> {
+            *seen2.borrow_mut() += 1;
+            None
+        };
+        let mut prog = |_st: &str, _f: f64| {};
+        let stop = || false;
+        let (ok, msg) = novel_import_resume("测试书卯", &mut prog, &stop, None, Some(&pd_cb));
+        assert!(ok, "实力步失败不该阻断收口：{msg}");
+        assert!(
+            !msg.starts_with(IMPORT_PAUSE_PREFIX),
+            "收口不该再暂停：{msg}"
+        );
+        assert!(
+            msg.contains("实力体系："),
+            "收口消息必须含实力步说明：{msg}"
+        );
+        assert_eq!(*seen.borrow(), 0, "模型步没走到确认弹窗");
+        assert!(
+            !nr.join("测试书卯/实力体系.json").exists(),
+            "失败不落实力文件"
+        );
+        assert!(!import_gate_file("测试书卯").exists(), "收口必须删断点");
     }
 
     // ---------------------------------------------------------------- QCK-253
@@ -2455,7 +2575,7 @@ mod guard_tests {
     fn resume_gate(name: &str) -> (bool, String) {
         let mut prog = |_st: &str, _f: f64| {};
         let stop = || false;
-        novel_import_resume(name, &mut prog, &stop, None)
+        novel_import_resume(name, &mut prog, &stop, None, None)
     }
 
     fn gate_json(name: &str) -> Value {
@@ -2670,17 +2790,17 @@ mod guard_tests {
         );
         let mut lines: Vec<(String, f64)> = Vec::new();
         let mut prog2 = |st: &str, f: f64| lines.push((st.to_string(), f));
-        let (ok1, msg1) = novel_import_resume("测试书寅", &mut prog2, &stop, None);
+        let (ok1, msg1) = novel_import_resume("测试书寅", &mut prog2, &stop, None, None);
         assert!(
             ok1 && msg1 == format!("{IMPORT_PAUSE_PREFIX}gate_faction"),
             "{msg1}"
         );
-        let (ok2, msg2) = novel_import_resume("测试书寅", &mut prog2, &stop, None);
+        let (ok2, msg2) = novel_import_resume("测试书寅", &mut prog2, &stop, None, None);
         assert!(
             ok2 && msg2 == format!("{IMPORT_PAUSE_PREFIX}gate_items"),
             "{msg2}"
         );
-        let (ok3, msg3) = novel_import_resume("测试书寅", &mut prog2, &stop, None);
+        let (ok3, msg3) = novel_import_resume("测试书寅", &mut prog2, &stop, None, None);
         assert!(ok3, "旧断点走满三闸后该收口：{msg3}");
         assert!(
             !msg3.starts_with(IMPORT_PAUSE_PREFIX),
@@ -2820,18 +2940,18 @@ mod guard_tests {
         };
         let mut prog = |_st: &str, _f: f64| {};
         let stop = || false;
-        let (okg, msgg) = novel_import_resume("测试书辛", &mut prog, &stop, None);
+        let (okg, msgg) = novel_import_resume("测试书辛", &mut prog, &stop, None, None);
         assert!(
             okg && msgg == format!("{IMPORT_PAUSE_PREFIX}gate_faction"),
             "{msgg}"
         );
-        let (okf, msgf) = novel_import_resume("测试书辛", &mut prog, &stop, None);
+        let (okf, msgf) = novel_import_resume("测试书辛", &mut prog, &stop, None, None);
         assert!(
             okf && msgf == format!("{IMPORT_PAUSE_PREFIX}gate_items"),
             "{msgf}"
         );
         let before = dir_of("测试书辛");
-        let (ok2, msg2) = novel_import_resume("测试书辛", &mut prog, &stop, None);
+        let (ok2, msg2) = novel_import_resume("测试书辛", &mut prog, &stop, None, None);
         assert!(ok2, "记忆段跑完（哪怕模型失败）应正常停闸：{msg2}");
         assert_eq!(msg2, format!("{IMPORT_PAUSE_PREFIX}gate_memory"), "{msg2}");
         let gj = gate_json("测试书辛");
@@ -2854,7 +2974,7 @@ mod guard_tests {
             after, before,
             "停闸轮盘上文件集不许变（计划/蓝图尾巴未跑）：before={before:?} after={after:?}"
         );
-        let (ok3, msg3) = novel_import_resume("测试书辛", &mut prog, &stop, None);
+        let (ok3, msg3) = novel_import_resume("测试书辛", &mut prog, &stop, None, None);
         assert!(ok3, "记忆闸再 ▶ 应收口：{msg3}");
         assert!(
             !msg3.starts_with(IMPORT_PAUSE_PREFIX),
@@ -2885,7 +3005,7 @@ mod guard_tests {
         };
         let mut prog = |_st: &str, _f: f64| {};
         let stop = || false;
-        let (ok, msg) = novel_import_resume("测试书丑", &mut prog, &stop, Some(&bp_cb));
+        let (ok, msg) = novel_import_resume("测试书丑", &mut prog, &stop, Some(&bp_cb), None);
         assert!(ok, "补尾巴＋收口应成功：{msg}");
         assert!(
             !msg.starts_with(IMPORT_PAUSE_PREFIX),

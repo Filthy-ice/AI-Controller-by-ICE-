@@ -1,0 +1,15 @@
+装载#7 证据（CHG-030@v0.1，2026-12-27 02:47）
+门禁：__ping__=pong；novel_job_status busy=false（kind=novel:import_resume 停在"完成/暂停等核对"，未带任务重启）
+基线（/tmp/load7-baseline.txt）：controller MainPID=340522、GUI load6-gui PID=340640、模型 8083=python3:32614 / 8089=llama-server:32437 双 health ok、二进制 mtime 2026-12-27 01:40:43、HEAD=origin/main=2fcfc5badccd683a8b690027b45b0de80e306097
+rebuild：cargo build --offline Finished 1.69s，重链 mtime 01:40:43→02:47:06（/tmp/load7-build.log）
+重启：controller 340522→488866（lstart 02:47:14）；旧 GUI 340640 kill 后 2s 消失；load6-gui stop；systemd-run load7-gui PID=489084（lstart 02:47:23＞mtime 02:47:06），KillMode=process
+五项验证（/tmp/load7-verify.txt／load7-e1e2.txt）：
+ a pong ok
+ b 模型 PID 与基线一致 32614/32437，8083 health status ok（Qwen4-35B-A3B loaded），8089 {"status":"ok"}
+ c xdotool --pid 489084 → 6291457（10x10 IsUnMapped 辅助窗，正常）＋6291499（1280x880 IsViewable 主窗），xprop _NET_WM_PID=489084 核对
+ d GUI lstart 02:47:23 ＞ 二进制 mtime 02:47:06
+ e1 只读冒烟：novel_pipeline nodes=8 edges=7，id 集 start,cast,memory,outline,plan,write,review,finish（回归）；novel_prompt_preview id=foreshadow_ledger ok:true 且四锚点词各命中1（回收判全跨度/归章节计划模块/条件式狠话/解释性提及，CHG-028 磁盘覆盖回归）；novel_prompt_preview id=power_extract ok:true（本票相关链回归）
+ e2 后端直证（分支二）：grep -a -c "一律计为最小势力单元" target/debug/saobing-app = 1；grep -a -c "实力体系提取" = 3（≥1 达标）；本票零前端改动
+附加：journalctl --user -u saobing-controller -u load7-gui since 02:47:14 panic|fatal 计数 = 0
+回归数字（引实施派日志不重跑）：cargo test --workspace core 611/0failed/1ignored＋app 12（/tmp/chg030-test.log）、cargo fmt 零漂移（/tmp/chg030-fmt.log）
+真书尾巴：用户当前书停在 gate_memory 暂停态，装载后点 ▶ 续跑即走新收口（实力弹窗→提取）＋家庭题材势力新口径下次势力提取生效——留用户实测，ACCEPTED 另转
