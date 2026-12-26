@@ -565,18 +565,24 @@ function runBuiltin(key, ctx) {
       const centerId = svg.dataset.centerId || '';
       if (focusId) {
         focusBtn.disabled = false;
-        focusBtn.textContent = '取消聚焦';
+        focusBtn.classList.add('on'); // QCK-308: 图标恒定（app.js 初始 markup 的 ICONS.view），聚焦态只加 .on，不写 textContent
         focusBtn.title = '回到全部显示（失焦），也可双击空白';
+        focusBtn.setAttribute('aria-label', '取消聚焦');
+        focusBtn.dataset.tip = '取消聚焦\n\n回到全部显示（失焦），也可双击空白';
         focusBtn.dataset.gmode = 'network';
       } else if (selectedId) {
         focusBtn.disabled = false;
-        focusBtn.textContent = '聚焦关系网';
+        focusBtn.classList.remove('on');
         focusBtn.title = '展开该人物的直接关系网，也可双击人物';
+        focusBtn.setAttribute('aria-label', '聚焦关系网');
+        focusBtn.dataset.tip = '聚焦关系网\n\n展开该人物的直接关系网，也可双击人物';
         focusBtn.dataset.gmode = 'related';
       } else {
         focusBtn.disabled = !centerId;
-        focusBtn.textContent = '聚焦';
+        focusBtn.classList.remove('on');
         focusBtn.title = centerId ? '聚焦下方关系表当前人物，也可双击人物' : '先选中一个人物';
+        focusBtn.setAttribute('aria-label', '聚焦');
+        focusBtn.dataset.tip = '聚焦\n\n' + focusBtn.title;
         focusBtn.dataset.gmode = 'none';
       }
     };
@@ -701,10 +707,12 @@ function runBuiltin(key, ctx) {
         const nextHtml = srcEl && srcEl.innerHTML.trim() ? srcEl.innerHTML : old.innerHTML;
         ns.innerHTML = nextHtml;
         old.replaceWith(ns);
-        glayerBtn.textContent = showAll ? '只看第一关系' : '显示第二关系';
         glayerBtn.setAttribute('aria-pressed', showAll ? 'true' : 'false');
         glayerBtn.classList.toggle('on', showAll);
         glayerBtn.title = showAll ? '当前含第二/第三关系（虚线），点一下切回只显示第一关系' : '打开后同时画第二/第三关系（虚线）';
+        const glabel = showAll ? '只看第一关系' : '显示第二关系'; // QCK-308: 图标恒定 ICONS.graph，两态只换提示与 .on，不写 textContent
+        glayerBtn.setAttribute('aria-label', glabel);
+        glayerBtn.dataset.tip = glabel + '\n\n' + glayerBtn.title;
         mount();
         ns.scrollLeft = sl; // QCK-303：新 stage 回写视角（超范围浏览器自动夹取）
         ns.scrollTop = st;

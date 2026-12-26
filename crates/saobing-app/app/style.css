@@ -1043,7 +1043,7 @@ html[data-theme="light"] .tl-table-toggle { background: #f8fafc; color: #0e7490;
 #tl-table td.ctr { padding-top: 8px; }
 #tl-table th, #tl-table th:first-child { text-align: center; }
 #tl-table .tl-rowbtns { display: flex; gap: 4px; align-items: center; justify-content: center; }
-#tl-table .tl-rowview { padding: 2px 6px; font-size: 11px; }
+#em-table .em-rowbtns { display: flex; gap: 4px; align-items: center; justify-content: center; }
 #tl-table td:last-child { text-align: center; }
 #tl-table td input:not([type=checkbox]) { width: 100%; min-width: 36px; box-sizing: border-box; }
 #tl-table td:nth-child(2) input, #tl-table td:nth-child(3) input, #tl-table td:nth-child(4) input, #tl-table td:nth-child(5) input { text-align: center; }

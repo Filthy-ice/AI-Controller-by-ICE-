@@ -1,0 +1,101 @@
+{
+  "events": [
+    {
+      "at": "2026-12-26T13:54:27+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "08521c320f49687d5c019dc1e7639aeba776398a",
+        "tree_hash": "39a55b1a1ea8e4130f322ccab8b1337143519c7bada285796abc7808b92fa67a",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "8bb32a30b17872d6d6b308cd2448d8b0a2da32019d89e95328d31a41698b945b",
+          "crates/saobing-app/app/style.css": "bcc850419ee25f26ebb9e9ab4905defc9785d19f8cb5a77a16e0684b2ace022c",
+          "crates/saobing-app/app/dialog.js": "998d3bc0fc6b459347a3d871b81cc443cb630a88a3d3411e29eecc829adaf99e",
+          "crates/saobing-app/app/tests/qck308-nv-icon-buttons.test.mjs": "bc5082f45e113750ee0298ffa9097a9a8a1355753a6c6c22373e05546728fe54"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-308",
+        "version": "v0.1",
+        "spec_hash": "c2c8179d0b2a075d61ffe12a6f49cd5bc60c335192d655f2ffb5d7a2164c5436"
+      },
+      "plan_hash": "e8d13bb742f5c1dd4411f22ecf0448afcd2cb0ba219e7d04090df740db77e926",
+      "result": "passed",
+      "summary": "node --test tests/*.test.mjs 94/94 全绿（基线 80＋本票 14；chg023 守卫两处最小同步后不回归）",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "cb39411aa9c780bce3be62c4d06b49d1027d23c53d9b3badcead293b48e58ed2"
+    },
+    {
+      "at": "2026-12-26T13:54:27+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "08521c320f49687d5c019dc1e7639aeba776398a",
+        "tree_hash": "39a55b1a1ea8e4130f322ccab8b1337143519c7bada285796abc7808b92fa67a",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "8bb32a30b17872d6d6b308cd2448d8b0a2da32019d89e95328d31a41698b945b",
+          "crates/saobing-app/app/style.css": "bcc850419ee25f26ebb9e9ab4905defc9785d19f8cb5a77a16e0684b2ace022c",
+          "crates/saobing-app/app/dialog.js": "998d3bc0fc6b459347a3d871b81cc443cb630a88a3d3411e29eecc829adaf99e",
+          "crates/saobing-app/app/tests/qck308-nv-icon-buttons.test.mjs": "bc5082f45e113750ee0298ffa9097a9a8a1355753a6c6c22373e05546728fe54"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-308",
+        "version": "v0.1",
+        "spec_hash": "c2c8179d0b2a075d61ffe12a6f49cd5bc60c335192d655f2ffb5d7a2164c5436"
+      },
+      "plan_hash": "e8d13bb742f5c1dd4411f22ecf0448afcd2cb0ba219e7d04090df740db77e926",
+      "result": "passed",
+      "summary": "cargo test --offline --workspace 全绿（core 576＋app 12/0 failed/1 ignored 基线持平）",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "ef04a39770e40930ea32b9b104f6af6a43827a48fb53e30d72e0a928ef3086b2"
+    },
+    {
+      "at": "2026-12-26T13:54:27+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "08521c320f49687d5c019dc1e7639aeba776398a",
+        "tree_hash": "39a55b1a1ea8e4130f322ccab8b1337143519c7bada285796abc7808b92fa67a",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "8bb32a30b17872d6d6b308cd2448d8b0a2da32019d89e95328d31a41698b945b",
+          "crates/saobing-app/app/style.css": "bcc850419ee25f26ebb9e9ab4905defc9785d19f8cb5a77a16e0684b2ace022c",
+          "crates/saobing-app/app/dialog.js": "998d3bc0fc6b459347a3d871b81cc443cb630a88a3d3411e29eecc829adaf99e",
+          "crates/saobing-app/app/tests/qck308-nv-icon-buttons.test.mjs": "bc5082f45e113750ee0298ffa9097a9a8a1355753a6c6c22373e05546728fe54"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-308",
+        "version": "v0.1",
+        "spec_hash": "c2c8179d0b2a075d61ffe12a6f49cd5bc60c335192d655f2ffb5d7a2164c5436"
+      },
+      "plan_hash": "e8d13bb742f5c1dd4411f22ecf0448afcd2cb0ba219e7d04090df740db77e926",
+      "result": "passed",
+      "summary": "cargo fmt --check --all 零漂移＋./sdd validate 门禁通过",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

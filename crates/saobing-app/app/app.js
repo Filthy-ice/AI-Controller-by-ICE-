@@ -196,6 +196,14 @@ const BTN_META = {
   'nvplan:del': ['del', '删除', '只删大纲【章节计划】里这一行计划，正文不动'],
   'nvplan:written': ['eye', '查看已写', '切换章节计划表只看已写章（计划行已搬进【已写计划】段，状态仍按正文文件推导）；再点回未写视图'],
   'nvplan:volume': ['detail_volume', '细化本卷…', '把某一卷的计划细化成逐章任务单（整行重排可选）'],
+  'nvtl:add': ['plus', '加一个节点', '在时间线末尾加一个节点（继承当前故事日/时段，默认锁定、来源手动），改完点保存'],
+  'nvtl:save': ['save', '保存时间线', '把改过的时间线存盘（改前自动留底）'],
+  'nvtl:rebuild': ['rebuild', '从全书重建时间线…', '让模型逐章读正文重提整本书时间线节点，并按未写章节计划补齐计划节点（调用模型较久，原有时间线先备份到回收站）'],
+  'nvtl:plan': ['plan_extend', '按计划补齐时间线', '按未写章节的章节计划生成/更新「计划」时间线节点（已写章节和作者锁定节点不动）'],
+  'nvtl:refresh': ['refresh', '刷新', '重新从磁盘读取时间线，丢弃未保存的修改'],
+  'nvem:extract': ['harvest', '提取/重建情感线…', '按章节计划让模型整理全书配对线情感地图（强制重跑，覆盖现有情感线；旧文件先备份到回收站）'],
+  'nvem:save': ['save', '保存情感线', '把改过的情感线存盘（旧版自动备份到回收站，不删文件）'],
+  'nvem:refresh': ['refresh', '刷新', '重新从磁盘读取情感线，丢弃未保存的修改'],
   'st:paste': ['paste', '＋ 粘贴一段存入', '把认可的原文贴进来，模型自动打标签并说好在哪'],
   'st:harvest': ['harvest', '从 txt 提取…', '一本或多本分块读 → 摘 → 存盘；中途可停，未跑完可续队列'],
   'st:check': ['check', '查重…', '算一段文字跟这本书的章节/文笔库的重复率（12 字滑窗）'],
@@ -272,10 +280,10 @@ const BTN_META = {
   'wz:refresh': ['refresh', '重新检测', '重新扫描组件与引擎状态'],
 };
 function applyIconButtons() {
-  document.querySelectorAll('button[data-nv],button[data-nvact],button[data-nvcard],button[data-nvch],button[data-nvplan],button[data-st],button[data-cast],button[data-castrow],button[data-cm],button[data-oc],button[data-sta],button[data-wz],button[data-ic]').forEach((b) => {
+  document.querySelectorAll('button[data-nv],button[data-nvact],button[data-nvcard],button[data-nvch],button[data-nvplan],button[data-nvtl],button[data-nvem],button[data-st],button[data-cast],button[data-castrow],button[data-cm],button[data-oc],button[data-sta],button[data-wz],button[data-ic]').forEach((b) => {
     if (b.dataset.iconized) return;
     let key = '';
-    for (const a of ['nv', 'nvact', 'nvcard', 'nvch', 'nvplan', 'st', 'cast', 'castrow', 'cm', 'oc', 'sta', 'wz', 'ic']) {
+    for (const a of ['nv', 'nvact', 'nvcard', 'nvch', 'nvplan', 'nvtl', 'nvem', 'st', 'cast', 'castrow', 'cm', 'oc', 'sta', 'wz', 'ic']) {
       if (b.dataset[a]) { key = a + ':' + b.dataset[a]; break; }
     }
     const m = BTN_META[key];
@@ -2162,7 +2170,7 @@ async function openOutlineForm() {
       <label>计划结束章节数（总章数）<input id="of_total" type="number" min="1" value="${curTotal > 0 ? curTotal : ''}" placeholder="默认 ${defTotal}"></label>
       <label>结局（一句话，可空）<input id="of_ending" value="${esc(plan.ending || '')}" placeholder="最后一章怎么收"></label>
     </div>
-    <div class="of-vols-head"><b>分卷</b><span class="muted small">起始章与最后一卷结束章自动算；结束章留空按自动（灰色）</span><button type="button" class="btn-ghost small" id="of-add">＋ 加一卷</button></div>
+    <div class="of-vols-head"><b>分卷</b><span class="muted small">起始章与最后一卷结束章自动算；结束章留空按自动（灰色）</span><button type="button" class="ibtn ibtn-sm" id="of-add" data-tip="加一卷\n\n在分卷列表末尾加一卷" title="加一卷" aria-label="加一卷">${ICONS.plus}</button></div>
     <div id="of-vols">${rowsHtml}</div>
     <p class="muted small">留空的按默认保存：总章数用默认值，卷内容空的写「（待补）」；最后一卷结束章固定＝总章数。</p>
   </div>`;
@@ -2233,7 +2241,7 @@ async function openNovelArchives() {
             <td class="num">${fmt(x.compressed_bytes || 0)} B</td>
             <td class="num">${fmt(x.original_bytes || 0)} B</td>
             <td class="clip" title="${esc(src)}">${src}</td>
-            <td class="ctr"><button type="button" class="btn-ghost small" data-arcrestore="${esc(x.id || '')}" data-arcname="${esc(x.name || '')}">回档</button></td></tr>`;
+            <td class="ctr"><button type="button" class="ibtn ibtn-sm" data-arcrestore="${esc(x.id || '')}" data-arcname="${esc(x.name || '')}" data-tip="回档\n\n把这本书从归档还原回当前版本" title="回档" aria-label="回档">${ICONS.snapback}</button></td></tr>`;
         }).join('') +
         '</tbody></table></div>'
       : '<p class="muted">还没有归档。先在作品列表选中写完的书，点「归档收官…」。</p>';
@@ -4229,7 +4237,7 @@ function renderTimelineTab() {
             <td><input data-tlf="event" value="${esc(e.event || '')}" title="${esc(e.event || '')}">${badge}</td>
             <td><input data-tlf="states" value="${esc(states)}" title="${esc(states)}"></td>
             <td class="ctr"><input data-tlck type="checkbox" ${e.locked ? 'checked' : ''}></td>
-            <td><div class="tl-rowbtns"><button type="button" class="btn-ghost tl-rowview" data-tlrow="${i}" title="展开查看/编辑整行">全</button><button type="button" class="btn-danger small" data-tldel="${i}">删</button></div></td>
+            <td><div class="tl-rowbtns"><button type="button" class="ibtn ibtn-sm" data-tlrow="${i}" data-tip="展开查看/编辑整行\n\n展开这一行节点查看/编辑全部字段" title="展开查看/编辑整行" aria-label="展开查看/编辑整行">${ICONS.view}</button><button type="button" class="ibtn ibtn-sm ibtn-danger" data-tldel="${i}" data-tip="删除节点\n\n删掉这一行时间线节点" title="删除节点" aria-label="删除节点">${ICONS.del}</button></div></td>
           </tr>`;
         }).join('')
       : '<tr><td colspan="11" class="empty">还没有时间线节点：写章后会自动提取，也可以点「从全书重建时间线…」</td></tr>';
@@ -4639,7 +4647,7 @@ function renderEmotionTable(flat) {
           <td><input data-emf="to" value="${esc(s.to || '')}" title="${esc(s.to || '')}"></td>
           <td class="ctr">${state}</td>
           <td><input data-emf="note" value="${esc(s.note || '')}" title="${esc(s.note || '')}"></td>
-          <td><div class="em-rowbtns"><button type="button" class="btn-ghost em-rowview" data-emrow="${i}" title="展开查看/编辑整行">全</button><button type="button" class="btn-danger small" data-emdel="${i}" data-emli="${r.li}" data-emsi="${r.si}">删</button></div></td>
+          <td><div class="em-rowbtns"><button type="button" class="ibtn ibtn-sm" data-emrow="${i}" data-tip="展开查看/编辑整行\n\n展开这一行阶段查看/编辑全部字段" title="展开查看/编辑整行" aria-label="展开查看/编辑整行">${ICONS.view}</button><button type="button" class="ibtn ibtn-sm ibtn-danger" data-emdel="${i}" data-emli="${r.li}" data-emsi="${r.si}" data-tip="删除节点\n\n删除该阶段节点并立即保存，旧版情感线自动备份到回收站、不删文件" title="删除节点" aria-label="删除节点">${ICONS.del}</button></div></td>
         </tr>`;
       }).join('')
     : '<tr><td colspan="9" class="empty">还没有情感线节点：点「提取/重建情感线…」按章节计划生成全书地图，写到哪里点亮哪里，后续锁定。</td></tr>';
@@ -5090,9 +5098,9 @@ async function openFactionGraph() {
         <button type="button" class="btn-ghost small" data-gzoom="out" title="缩小">－</button>
         <span id="gzoom_val" class="hint mono">100%</span>
         <button type="button" class="btn-ghost small" data-gzoom="in" title="放大">＋</button>
-        <button type="button" class="btn-ghost small" data-gzoom="fit" title="缩放到适应窗口">适应窗口</button>
+        <button type="button" class="ibtn ibtn-sm" data-gzoom="fit" data-tip="适应窗口\n\n缩放到适应窗口" title="适应窗口" aria-label="适应窗口">${ICONS.target}</button>
         <button type="button" class="btn-ghost small" data-gzoom="100" title="恢复 100%">100%</button>
-        <button type="button" class="btn-ghost small" data-greset="1" title="清除本图手动拖动的位置，恢复自动布局">重置布局</button>
+        <button type="button" class="ibtn ibtn-sm" data-greset="1" data-tip="重置布局\n\n清除本图手动拖动的位置，恢复自动布局" title="重置布局" aria-label="重置布局">${ICONS.refresh}</button>
         <span class="hint small">实线＝势力关系（边标关系词）· 虚线＝上级链 · 双击势力节点跳到「人物」页按该势力过滤成员 · Ctrl+滚轮缩放 · 按住拖动平移 · 单击势力节点只看其关系边，双击空白恢复 · 拖动势力框手动摆位（自动记住）</span>
       </div>
       <div class="g-src hidden" data-gsrc="mermaid">${svg}</div>
@@ -6720,7 +6728,7 @@ async function onCastRowAct(act) {
       const r = await call('cast_snap', { op: 'list', file: castFile, fac: true });
       const rows = r.rows || [];
       const html =
-        `<div class="btn-row"><button type="button" class="btn-ghost small" data-cfnew>给势力表存保存点</button></div>` +
+        `<div class="btn-row"><button type="button" class="ibtn ibtn-sm" data-cfnew data-tip="给势力表存保存点\n\n给当前势力表存一个保存点，可回导" title="给势力表存保存点" aria-label="给势力表存保存点">${ICONS.snap}</button></div>` +
         (rows.length
           ? `<div class="table-wrap"><table><thead><tr><th>时间</th><th>标题</th><th>势力/关系</th><th>操作</th></tr></thead><tbody>` +
             rows
@@ -6780,7 +6788,7 @@ async function onCastRowAct(act) {
       const r = await call('cast_snap', { op: 'list', file: castFile, it: true });
       const rows = r.rows || [];
       const html =
-        `<div class="btn-row"><button type="button" class="btn-ghost small" data-cinew>给物品账存保存点</button></div>` +
+        `<div class="btn-row"><button type="button" class="ibtn ibtn-sm" data-cinew data-tip="给物品账存保存点\n\n给当前物品账存一个保存点，可回导" title="给物品账存保存点" aria-label="给物品账存保存点">${ICONS.snap}</button></div>` +
         (rows.length
           ? `<div class="table-wrap"><table><thead><tr><th>时间</th><th>标题</th><th>物品/事件</th><th>操作</th></tr></thead><tbody>` +
             rows
@@ -6850,11 +6858,11 @@ async function onCastRowAct(act) {
         <button type="button" class="btn-ghost small" data-gzoom="out" title="缩小">－</button>
         <span id="gzoom_val" class="hint mono">100%</span>
         <button type="button" class="btn-ghost small" data-gzoom="in" title="放大">＋</button>
-        <button type="button" class="btn-ghost small" data-gzoom="fit" title="缩放到适应窗口">适应窗口</button>
+        <button type="button" class="ibtn ibtn-sm" data-gzoom="fit" data-tip="适应窗口\n\n缩放到适应窗口" title="适应窗口" aria-label="适应窗口">${ICONS.target}</button>
         <button type="button" class="btn-ghost small" data-gzoom="100" title="恢复 100%">100%</button>
-        <button type="button" class="btn-ghost small" data-greset="1" title="清除本图手动拖动的位置，恢复自动布局">重置布局</button>
-        <button type="button" class="btn-ghost small" data-gfocus="toggle" id="gfocus_btn" disabled title="聚焦选中人物及其直接关系人">聚焦</button>
-        <button type="button" class="btn-ghost small" data-glayer="toggle" id="glayer_btn" aria-pressed="false"${hasSecond ? ' title="打开后同时画第二/第三关系（虚线）"' : ' disabled title="本书没有第二关系"'}>显示第二关系</button>
+        <button type="button" class="ibtn ibtn-sm" data-greset="1" data-tip="重置布局\n\n清除本图手动拖动的位置，恢复自动布局" title="重置布局" aria-label="重置布局">${ICONS.refresh}</button>
+        <button type="button" class="ibtn ibtn-sm" data-gfocus="toggle" id="gfocus_btn" disabled data-tip="聚焦\n\n聚焦选中人物及其直接关系人" title="聚焦选中人物及其直接关系人" aria-label="聚焦">${ICONS.view}</button>
+        <button type="button" class="ibtn ibtn-sm" data-glayer="toggle" id="glayer_btn" aria-pressed="false" data-tip="${hasSecond ? '显示第二关系\n\n打开后同时画第二/第三关系（虚线）' : '本书没有第二关系'}"${hasSecond ? ' title="打开后同时画第二/第三关系（虚线）"' : ' disabled title="本书没有第二关系"'} aria-label="显示第二关系">${ICONS.graph}</button>
         <span class="hint small">Ctrl+滚轮缩放 · 按住拖动平移 · 单击人物只看其关系边，双击人物或点「聚焦」看直接关系网，双击空白恢复 · 拖动人物框手动摆位（自动记住）</span>
       </div>
       <div class="g-src hidden" data-gsrc="mermaid">${svg}</div>

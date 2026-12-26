@@ -180,8 +180,9 @@ test('app.js：save 走 novel_sync emotion_save＋novel_detail 重读（镜像 s
 
 test('app.js：表格行编辑复用 formBox＋「全」「删」按钮＋删＝移除 stage 后保存', () => {
   assert.ok(/formBox\('情感线节点 · 查看\/编辑整行'/.test(appSrc), '行编辑器未复用 formBox');
-  assert.ok(/data-emrow="\$\{i\}" title="展开查看\/编辑整行">全</.test(appSrc), '缺「全」按钮');
-  assert.ok(/data-emdel="\$\{i\}"[\s\S]{0,90}?>删<\/button>/.test(appSrc), '缺「删」按钮');
+  // QCK-308 最小同步：全/删由文字按钮改图标按钮（data-emrow/emdel 接线不变）
+  assert.ok(/data-emrow="\$\{i\}"[\s\S]{0,200}\$\{ICONS\.view\}<\/button>/.test(appSrc), '缺「全」图标按钮');
+  assert.ok(/data-emdel="\$\{i\}"[\s\S]{0,220}\$\{ICONS\.del\}<\/button>/.test(appSrc), '缺「删」图标按钮');
   const del = appSrc.match(/tb\.querySelectorAll\('\[data-emdel\]'[\s\S]*?await saveEmotionTab\(\);/);
   assert.ok(del && /lines\[li\]\.stages\.splice\(si, 1\)/.test(del[0]), '删须＝从 lines 移除该 stage 并保存（旧文件后端自动备份）');
 });
