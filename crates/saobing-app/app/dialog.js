@@ -775,6 +775,46 @@ function runBuiltin(key, ctx) {
     }));
     if (ta) ta.addEventListener('input', sync);
     sync();
+    // CHG-022 注入预览（脱敏示例数据，编辑器内只读面板；弹框单实例不能叠嵌套 modal）
+    const pedit = body.querySelector('.prompt-editor');
+    const ppanel = body.querySelector('[data-ppanel]');
+    const pbtn = body.querySelector('[data-ppreview]');
+    if (pbtn) pbtn.addEventListener('click', async () => {
+      const id = (pedit && pedit.dataset.pid) || '';
+      const pv = await call('novel_prompt_preview', { id });
+      if (!pv || !pv.ok) { emit('toast', { msg: (pv && pv.msg) || '注入预览失败', ok: false }); return; }
+      const pt = body.querySelector('#pp_title');
+      const pb = body.querySelector('#pp_body');
+      if (pt) pt.textContent = '注入预览 · ' + (pv.name || id) + '（示例数据·不跑模型）';
+      if (pb) pb.textContent = pv.text || '';
+      if (ppanel) ppanel.classList.remove('hidden');
+    });
+    const pcb = body.querySelector('[data-ppclose]');
+    if (pcb) pcb.addEventListener('click', () => { if (ppanel) ppanel.classList.add('hidden'); });
+    // CHG-022 恢复默认：二次点击算账确认（先「当前 X 字 → 出厂默认」再执行）；覆盖不删除
+    const rbtn = body.querySelector('[data-preset]');
+    let rReadyAt = 0, rIcon = null;
+    if (rbtn) rbtn.addEventListener('click', async () => {
+      const now = Date.now();
+      if (now - rReadyAt > 5000) {
+        rReadyAt = now;
+        if (!rIcon) rIcon = { html: rbtn.innerHTML, title: rbtn.title };
+        const n = ((ta && ta.value) || '').length;
+        rbtn.classList.add('ibtn-danger');
+        rbtn.innerHTML = '确认覆盖：当前 ' + n + ' 字 → 出厂默认';
+        rbtn.title = '再点一次用出厂默认覆盖当前编辑（5 秒内有效）';
+        return;
+      }
+      rReadyAt = 0;
+      rbtn.classList.remove('ibtn-danger');
+      if (rIcon) { rbtn.innerHTML = rIcon.html; rbtn.title = rIcon.title; }
+      const path = (pedit && pedit.dataset.ppath) || '';
+      const rs = await call('novel_prompt_reset', { path });
+      if (!rs || !rs.ok) { emit('toast', { msg: (rs && rs.msg) || '恢复默认失败', ok: false }); return; }
+      const rd = await call('novel_prompt_read', { path });
+      if (rd && rd.ok && ta) { ta.value = rd.text || ''; sync(); }
+      emit('toast', { msg: rs.msg || '已恢复默认并重读', ok: true });
+    });
   } else if (key === 'novel_snaps') {
     const nb = body.querySelector('#snap-new');
     if (nb) nb.addEventListener('click', () => ctx.answer({ act: 'new' }));

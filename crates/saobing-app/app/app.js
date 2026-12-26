@@ -2414,17 +2414,18 @@ async function openPromptEditor(it) {
     ? it.placeholder_items
     : (it.placeholders || []).map((name) => ({ name, desc: '' }));
   const phs = items.map((p) => `<button type="button" class="ph-chip" data-ph="${esc(p.name)}" data-desc="${esc(p.desc || '')}" title="点击插入 {{${esc(p.name)}}}：${esc(p.desc || '程序插入的固定内容')}"><span class="ph-mark"></span><span class="ph-tok">${esc(p.name)}</span><span class="ph-desc">${esc(p.desc || '')}</span></button>`).join('');
-  const html = `<div class="prompt-editor">
-    <div class="ph-head"><span id="ph_status" class="ph-status"></span><span class="hint small">点缺失的占位符插入到光标处；插入后该标签暂时隐藏，删掉正文里的占位符会自动恢复</span></div>
+  const html = `<div class="prompt-editor" data-pid="${esc(it.id || '')}" data-ppath="${esc(it.path || '')}">
+    <div class="ph-head"><span id="ph_status" class="ph-status"></span><span class="hint small">点缺失的占位符插入到光标处；插入后该标签暂时隐藏，删掉正文里的占位符会自动恢复</span><span class="ph-tools" style="margin-left:auto;display:flex;gap:6px"><button type="button" class="ibtn ibtn-sm" data-ppreview="1" data-tip="用示例数据渲染，看见喂给模型的形状（不跑模型）" title="注入预览">${ICONS.view}</button><button type="button" class="ibtn ibtn-sm" data-preset="1" data-tip="用出厂默认覆盖当前编辑（先算账再确认，可恢复）" title="恢复默认">${ICONS.revert}</button></span></div>
     <div class="ph-bar" id="ph_bar">${phs}</div>
     <textarea id="prompt_edit" class="mono" data-placeholders="${esc((it.placeholders || []).join(','))}">${esc(rd.text || '')}</textarea>
+    <div class="prompt-preview hidden" data-ppanel="1" style="flex:0 1 42%;min-height:0;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line-soft);border-radius:10px;padding:8px 10px;background:rgba(9,15,30,0.55)"><div class="ph-head"><span id="pp_title" class="hint small"></span><button type="button" class="ibtn ibtn-sm" data-ppclose="1" title="关闭预览">${ICONS.del}</button></div><pre id="pp_body" class="mono" style="flex:1 1 auto;min-height:0;margin:0;overflow:auto;white-space:pre-wrap"></pre></div>
     <span id="prompt_err" class="hint bad"></span>
     <span class="hint small">${esc(it.note || '')}</span>
   </div>`;
   const f = await modal('编辑功能提示词 · ' + it.name + (it.model ? ' · ' + it.model : ''), html, [
     { label: '取消', value: null, cls: 'btn-ghost' },
     { label: '保存', cls: 'btn-primary', collectKind: 'prompt_edit' },
-  ], { width: 980, height: 760, script: 'prompt_edit' });
+  ], { width: 980, height: 760, script: 'prompt_edit', onEvent: (action, payload) => { if (action === 'toast') toast((payload && payload.msg) || '', payload ? payload.ok !== false : true); } });
   if (!f) return;
   const wr = await call('novel_prompt_write', { path: it.path, text: f.text || '' });
   toast(wr.msg, wr.ok);
@@ -2441,6 +2442,7 @@ async function openNovelSkills() {
     const file = it._type === 'prompt' ? `${esc(it.name || '')}<br><span class="muted small mono">${esc(it.file || '')}</span>` : `<span class="mono">${esc(it.file || '')}</span>`;
     return `<tr>
       <td>${esc(it.kind || '')}</td>
+      <td>${esc(it.category || (it._type === 'skill' ? '技能' : ''))}</td>
       <td>${file}</td>
       <td class="mono clip" title="${esc(it.path || '')}">${esc(it.path || '')}</td>
       <td class="ctr" title="${esc(it.note || '')}">${state}</td>
@@ -2451,9 +2453,9 @@ async function openNovelSkills() {
     .map((it, i) => ({ it, i }))
     .filter((x) => (x.it.remote === true) === remote)
     .map((x) => rowOf(x.it, x.i))
-    .join('') || `<tr><td colspan="5" class="empty">没有${remote ? '远程' : '本地'}模型的 Skill / 提示词文件</td></tr>`;
-  const tableHtml = (remote) => `<div class="table-wrap skill-tbl"><table id="skill-list-table-${remote ? 'remote' : 'local'}"><thead><tr><th style="width:90px">类型</th><th style="width:260px">名称 / 文件</th><th>路径</th><th class="ctr" style="width:120px">状态</th><th class="ctr" style="width:70px">操作</th></tr></thead><tbody>${rowsFor(remote)}</tbody></table></div>`;
-  const html = `<p class="muted small">这里列软件级写作 Skill 和功能提示词，本地模型和远程模型用标签页分开；每本书自己只有「文笔和文风.md」，不在这里列。功能提示词里的 {{占位符}} 由程序插入文件内容，必须原样保留，周边提示词可自由修改。</p>
+    .join('') || `<tr><td colspan="6" class="empty">没有${remote ? '远程' : '本地'}模型的 Skill / 提示词文件</td></tr>`;
+  const tableHtml = (remote) => `<div class="table-wrap skill-tbl"><table id="skill-list-table-${remote ? 'remote' : 'local'}"><thead><tr><th style="width:90px">类型</th><th style="width:90px">类别</th><th style="width:260px">名称 / 文件</th><th>路径</th><th class="ctr" style="width:120px">状态</th><th class="ctr" style="width:70px">操作</th></tr></thead><tbody>${rowsFor(remote)}</tbody></table></div>`;
+  const html = `<p class="muted small">这里列软件级写作 Skill 和功能提示词，本地模型和远程模型用标签页分开；每本书自己只有「文笔和文风.md」，不在这里列。功能提示词里的 {{占位符}} 由程序插入文件内容，必须原样保留，周边提示词可自由修改。功能提示词按类别分组；编辑时可注入预览（示例数据）与恢复默认。</p>
     <div class="subtabs skill-tabs" id="skill-tabs">
       <button type="button" class="subtab on" data-skill-tab="local">本地模型</button>
       <button type="button" class="subtab" data-skill-tab="remote">远程模型 <span class="badge warn">未调试</span></button>

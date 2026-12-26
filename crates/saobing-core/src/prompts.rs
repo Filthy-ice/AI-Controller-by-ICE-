@@ -7,7 +7,10 @@ pub struct PromptSpec {
     pub id: &'static str,
     pub name: &'static str,
     pub file: &'static str,
+    pub category: &'static str,
+    pub role: &'static str,
     pub placeholders: &'static [&'static str],
+    pub optional_placeholders: &'static [&'static str],
     pub default_text: &'static str,
     pub note: &'static str,
 }
@@ -17,6 +20,8 @@ pub const PROMPTS: &[PromptSpec] = &[
         id: "plan_from_blueprint",
         name: "全书计划（按续写蓝图）",
         file: "plan_from_blueprint.md",
+        category: "规划",
+        role: "user",
         placeholders: &[
             "name",
             "blueprint",
@@ -26,6 +31,7 @@ pub const PROMPTS: &[PromptSpec] = &[
             "plan_fmt",
             "continuity_plan",
         ],
+        optional_placeholders: &[],
         default_text: include_str!("prompt_defaults/plan_from_blueprint.md"),
         note: "按续写蓝图生成全书计划/章节计划；占位符由程序插入，必须保留。",
     },
@@ -33,6 +39,8 @@ pub const PROMPTS: &[PromptSpec] = &[
         id: "plan_extend",
         name: "细化章节计划",
         file: "plan_extend.md",
+        category: "规划",
+        role: "user",
         placeholders: &[
             "intro",
             "last_state",
@@ -46,6 +54,7 @@ pub const PROMPTS: &[PromptSpec] = &[
             "anchor",
             "total_rule",
         ],
+        optional_placeholders: &[],
         default_text: include_str!("prompt_defaults/plan_extend.md"),
         note: "从已排/已写章往后续排章节计划；占位符由程序插入，必须保留。",
     },
@@ -53,6 +62,8 @@ pub const PROMPTS: &[PromptSpec] = &[
         id: "plan_calibrate",
         name: "校准大纲",
         file: "plan_calibrate.md",
+        category: "规划",
+        role: "user",
         placeholders: &[
             "name",
             "full_plan",
@@ -70,6 +81,7 @@ pub const PROMPTS: &[PromptSpec] = &[
             "future_rows",
             "continuity_plan",
         ],
+        optional_placeholders: &[],
         default_text: include_str!("prompt_defaults/plan_calibrate.md"),
         note: "对照已写章节校准分卷说明与未写计划行；占位符由程序插入，必须保留。",
     },
@@ -77,6 +89,8 @@ pub const PROMPTS: &[PromptSpec] = &[
         id: "detail_volume",
         name: "细化本卷",
         file: "detail_volume.md",
+        category: "规划",
+        role: "user",
         placeholders: &[
             "name",
             "vol_idx",
@@ -104,6 +118,7 @@ pub const PROMPTS: &[PromptSpec] = &[
             "thicken_block",
             "continuity_plan",
         ],
+        optional_placeholders: &[],
         default_text: include_str!("prompt_defaults/detail_volume.md"),
         note: "把一卷说明细化成章计划（需先拆节拍）；占位符由程序插入，必须保留。",
     },
@@ -111,6 +126,8 @@ pub const PROMPTS: &[PromptSpec] = &[
         id: "detail_volume_confirmed",
         name: "细化本卷（按确认节拍）",
         file: "detail_volume_confirmed.md",
+        category: "规划",
+        role: "user",
         placeholders: &[
             "name",
             "vol_idx",
@@ -134,6 +151,7 @@ pub const PROMPTS: &[PromptSpec] = &[
             "thicken_block",
             "continuity_plan",
         ],
+        optional_placeholders: &[],
         default_text: include_str!("prompt_defaults/detail_volume_confirmed.md"),
         note: "按用户确认过的节拍排章计划；占位符由程序插入，必须保留。",
     },
@@ -141,6 +159,8 @@ pub const PROMPTS: &[PromptSpec] = &[
         id: "write_chapter",
         name: "写下一章",
         file: "write_chapter.md",
+        category: "正文",
+        role: "user",
         placeholders: &[
             "name",
             "n",
@@ -171,8 +191,20 @@ pub const PROMPTS: &[PromptSpec] = &[
             "rule7",
             "en_line",
         ],
+        optional_placeholders: &[],
         default_text: include_str!("prompt_defaults/write_chapter.md"),
         note: "写下一章主提示词；记忆卡/计划/摘要等由程序插入，占位符不可改。",
+    },
+    PromptSpec {
+        id: "foreshadow_ledger",
+        name: "伏笔清单整理",
+        file: "foreshadow_ledger.md",
+        category: "伏笔",
+        role: "user",
+        placeholders: &["genre_line", "requirements_ref", "name", "material"],
+        optional_placeholders: &[],
+        default_text: include_str!("prompt_defaults/foreshadow_ledger.md"),
+        note: "整坨逐章素材交给模型整理伏笔清单；占位符由程序插入，必须保留。",
     },
 ];
 
@@ -240,6 +272,9 @@ pub fn placeholder_desc(name: &str) -> &'static str {
         "reg_line" => "内容/平台规范规则行",
         "rule7" => "额外写作规则编号衔接（有文笔参考时追加）",
         "en_line" => "输出语言/格式要求行",
+        "genre_line" => "本书题材/类型行（程序按书生成）",
+        "requirements_ref" => "本书写作要求参照块（无要求时为空）",
+        "material" => "全书逐章素材（程序喂入）",
         _ => "程序插入的固定内容",
     }
 }
@@ -328,7 +363,10 @@ pub fn validate_template(spec: &PromptSpec, text: &str) -> Result<(), String> {
     }
     let mut unknown: Vec<String> = Vec::new();
     for t in &toks {
-        if !spec.placeholders.iter().any(|p| p == t) && !unknown.contains(t) {
+        if !spec.placeholders.iter().any(|p| p == t)
+            && !spec.optional_placeholders.iter().any(|p| p == t)
+            && !unknown.contains(t)
+        {
             unknown.push(t.clone());
         }
     }
@@ -381,6 +419,8 @@ pub fn list_files(root: &Path) -> Vec<Value> {
                 "kind": "功能提示词",
                 "name": sp.name,
                 "id": sp.id,
+                "category": sp.category,
+                "role": sp.role,
                 "file": file,
                 "path": p.display().to_string(),
                 "exists": exists,
@@ -436,7 +476,17 @@ pub fn render(root: &Path, id: &str, vars: &[(&str, String)]) -> String {
             }
         }
     }
-    for name in sp.placeholders {
+    let mut names: Vec<&str> = Vec::new();
+    for name in sp
+        .placeholders
+        .iter()
+        .chain(sp.optional_placeholders.iter())
+    {
+        if !names.contains(name) {
+            names.push(name);
+        }
+    }
+    for name in &names {
         let val = vars
             .iter()
             .find(|(k, _)| k == name)
@@ -445,6 +495,38 @@ pub fn render(root: &Path, id: &str, vars: &[(&str, String)]) -> String {
         text = text.replace(&format!("{{{{{name}}}}}"), &val);
     }
     text
+}
+
+// 注入预览：用脱敏示例数据渲染，让用户看见喂给模型的形状；不碰真实书、不试跑。
+pub fn preview(root: &Path, id: &str) -> Result<Value, String> {
+    let sp = spec(id).ok_or_else(|| "未注册的提示词".to_string())?;
+    let mut vars: Vec<(&str, String)> = Vec::new();
+    for name in sp
+        .placeholders
+        .iter()
+        .chain(sp.optional_placeholders.iter())
+    {
+        if vars.iter().any(|(k, _)| k == name) {
+            continue;
+        }
+        vars.push((name, format!("【示例数据·{}】", placeholder_desc(name))));
+    }
+    let text = render(root, id, &vars);
+    Ok(json!({"text": text, "id": id, "name": sp.name}))
+}
+
+// 恢复默认：用出厂 default_text 覆盖当前文件（改坏可回退的恢复机制）；只覆盖不删除。
+pub fn reset_file(root: &Path, path: &str) -> Result<String, String> {
+    let (p, sp) = path_checked(root, path)?;
+    if let Some(par) = p.parent() {
+        std::fs::create_dir_all(par).map_err(|e| format!("建目录失败：{e}"))?;
+    }
+    std::fs::write(&p, sp.default_text).map_err(|e| format!("恢复默认失败：{e}"))?;
+    Ok(format!(
+        "已恢复默认 {}（{} 字）",
+        p.display(),
+        sp.default_text.chars().count()
+    ))
 }
 
 #[cfg(test)]
@@ -489,6 +571,136 @@ mod tests {
                 .unwrap_err()
                 .contains("未定义占位符")
         );
+    }
+
+    // ---- CHG-022 黄金逐字节回归：oracle＝基线 novel_ledger_cards.rs:9-18 原 format! 字面量逐字保留 ----
+    #[cfg(test)]
+    fn golden_ledger_prompt(g: &str, r: &str, n: &str, m: &str) -> String {
+        // QCK-285 v0.3 REQ-006：伏笔清单只整理已有素材，本书写作要求在此只作参照。
+        format!(
+            "{}{}下面有《{}》全书的逐章素材（多线程一本一本问回来的，没整理过，\
+重复、漏项、前后矛盾都在里面）。\n\
+请整理成一块，严格按这个标题分段，标题占一行：\n\
+【伏笔清单】\n每条一行，两种写法二选一：\n\
+「[未回收] 线索内容（第X章埋）」——还没揭开的就在后面写「未收」，\
+别把素材里最后的章号当成收章的章号；\n\
+「[已回收] 线索内容（第X章埋 / 第Y章收）」——素材里写了「收=」的照标；没写「收=」但后文明确把这条线索揭晓、兑现或解决了的，也标[已回收]并写明收章；拿不准的保持[未回收]。\n\
+同一条反复提到的合并成一行；只收刻意埋下、后文有明确兑现或揭晓安排的未决悬念（悬念、约定、信物、身份秘密等），一笔带过没有后续安排的、情绪宣泄或条件式狠话（条件后文没触发也没兑现安排）、普通事件场景不算；\
+收回的也留着别删。\n\
+只输出这一段，不要解释、不要正文、不要别的段落标题。\n\n{}",
+            g, r, n, m
+        )
+    }
+
+    #[test]
+    fn 伏笔清单默认模板与原字面量逐字节等价() {
+        let root = std::env::temp_dir().join(format!("sb-prompt-golden-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        ensure_defaults(&root).unwrap();
+        let cases: Vec<(String, String)> = vec![(
+            String::new(),
+            "【本书写作要求·仅供参照】\n人物甲之后不得黑化\n".to_string(),
+        )];
+        for req_ref in cases.into_iter().flat_map(|a| [a.0, a.1]) {
+            let g = "（题材：测试题材）\n".to_string();
+            let n = "测试书甲".to_string();
+            let m = "【第1章 测试】\n人物甲做了事件A。".to_string();
+            let vars = [
+                ("genre_line", g.clone()),
+                ("requirements_ref", req_ref.clone()),
+                ("name", n.clone()),
+                ("material", m.clone()),
+            ];
+            let got = render(&root, "foreshadow_ledger", &vars);
+            let want = golden_ledger_prompt(&g, &req_ref, &n, &m);
+            assert_eq!(
+                got,
+                want,
+                "requirements_ref 长度 {} 时模板渲染与原字面量不等",
+                req_ref.chars().count()
+            );
+        }
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn 试点调用点已改走渲染且不留旧字面量() {
+        let src = include_str!("novel/n08/novel_ledger_cards.rs");
+        assert!(
+            src.contains("prompts::render"),
+            "调用点未改走 prompts::render"
+        );
+        assert!(
+            src.contains("\"foreshadow_ledger\""),
+            "调用点未注册 foreshadow_ledger id"
+        );
+        assert!(
+            !src.contains("下面有《{}》全书"),
+            "调用点仍残留原 format! 主体"
+        );
+    }
+
+    #[test]
+    fn optional_placeholder_rules() {
+        let sp = PromptSpec {
+            id: "t_optional",
+            name: "测试可选",
+            file: "t_optional.md",
+            category: "测试",
+            role: "user",
+            placeholders: &["req_a"],
+            optional_placeholders: &["opt_b"],
+            default_text: "甲 {{req_a}}",
+            note: "测试",
+        };
+        // 必需缺席报错
+        assert!(
+            validate_template(&sp, "光板")
+                .unwrap_err()
+                .contains("缺少必需占位符")
+        );
+        // 可选缺席通过
+        validate_template(&sp, "{{req_a}}").unwrap();
+        // 可选出现在模板合法
+        validate_template(&sp, "{{req_a}} {{opt_b}}").unwrap();
+        // 未定义占位符报错
+        assert!(
+            validate_template(&sp, "{{req_a}} {{nope}}")
+                .unwrap_err()
+                .contains("存在未定义占位符")
+        );
+    }
+
+    #[test]
+    fn 预览脱敏且恢复默认可回退() {
+        let root = std::env::temp_dir().join(format!("sb-prompt-prev-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        ensure_defaults(&root).unwrap();
+        let v = preview(&root, "foreshadow_ledger").unwrap();
+        let text = v["text"].as_str().unwrap();
+        assert!(text.contains("【示例数据·"), "预览缺示例标记");
+        assert!(!text.contains("{{"), "预览仍有未替换占位符");
+        assert_eq!(v["name"], "伏笔清单整理");
+        assert!(
+            preview(&root, "no_such_id")
+                .unwrap_err()
+                .contains("未注册的提示词")
+        );
+        let path = prompt_dir(&root).join("foreshadow_ledger.md");
+        std::fs::write(
+            &path,
+            "改坏了{{genre_line}}{{requirements_ref}}{{name}}{{material}}",
+        )
+        .unwrap();
+        let outside = format!("{}/../坏.txt", prompt_dir(&root).display());
+        assert!(reset_file(&root, &outside).is_err());
+        let m = reset_file(&root, &path.display().to_string()).unwrap();
+        assert!(m.contains("已恢复默认"));
+        assert_eq!(
+            std::fs::read_to_string(&path).unwrap(),
+            spec("foreshadow_ledger").unwrap().default_text
+        );
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]

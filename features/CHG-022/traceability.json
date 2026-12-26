@@ -1,0 +1,96 @@
+{
+  "baseline": {
+    "change": "CHG-022",
+    "version": "v0.1",
+    "spec_hash": "8d3d000154a713f560741e21e35d1a23b00ea2d5d5e23d00ce92d163d0b0c8a9"
+  },
+  "design": [
+    {
+      "requirement": "REQ-001",
+      "section": "## REQ-001 机制扩展（prompts.rs A1-A6/A9）"
+    },
+    {
+      "requirement": "REQ-002",
+      "section": "## REQ-002 foreshadow_ledger 注册与默认模板（prompts.rs A7 ＋ prompt_defaults/foreshadow_ledger.md）"
+    },
+    {
+      "requirement": "REQ-003",
+      "section": "## REQ-003 试点改线（novel/n08/novel_ledger_cards.rs B）"
+    },
+    {
+      "requirement": "REQ-004",
+      "section": "## REQ-004 RPC（novel_ui.rs C1 ＋ lib.rs C2）"
+    },
+    {
+      "requirement": "REQ-005",
+      "section": "## REQ-005 面板骨架（app.js D ＋ dialog.js D3）"
+    },
+    {
+      "requirement": "REQ-006",
+      "section": "## REQ-006 测试与门禁（E4/E5）"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "node",
+        "--test",
+        "crates/saobing-app/app/tests/*.test.mjs"
+      ]
+    },
+    {
+      "id": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--workspace"
+      ]
+    },
+    {
+      "id": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "./sdd",
+        "validate",
+        "CHG-022"
+      ]
+    }
+  ]
+}

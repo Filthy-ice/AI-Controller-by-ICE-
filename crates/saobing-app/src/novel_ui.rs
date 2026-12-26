@@ -128,6 +128,24 @@ pub(super) fn novel_prompt_write(p: &Value) -> Value {
     }
 }
 
+pub(super) fn novel_prompt_preview(p: &Value) -> Value {
+    let root = novel_prompt_root();
+    let id = p["id"].as_str().unwrap_or("");
+    match saobing_core::prompts::preview(&root, id) {
+        Ok(v) => json!({"ok": true, "text": v["text"], "name": v["name"]}),
+        Err(e) => fail(e),
+    }
+}
+
+pub(super) fn novel_prompt_reset(p: &Value) -> Value {
+    let root = novel_prompt_root();
+    let path = p["path"].as_str().unwrap_or("");
+    match saobing_core::prompts::reset_file(&root, path) {
+        Ok(m) => ok(m),
+        Err(e) => fail(e),
+    }
+}
+
 pub(super) fn novel_detail(p: &Value) -> Value {
     let paths = Paths::detect();
     let root = novel_root_of(&paths);

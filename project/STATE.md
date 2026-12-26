@@ -15,10 +15,15 @@
 | [CHG-011](../features/CHG-011/spec.md) | v0.1 | IMPLEMENTING | 写中补查环：分场边界按模型意图补查文笔卡 |
 | [CHG-012](../features/CHG-012/spec.md) | v0.1 | IMPLEMENTING | 实体账（物品/装备/名册/身体部位） |
 | [CHG-013](../features/CHG-013/spec.md) | v0.1 | IMPLEMENTING | 势力后续：关系图＋双击钻取＋身份排序主角前置 |
-| [CHG-014](../features/CHG-014/spec.md) | v0.1 | INTAKE | 人物四表改自动保存＋保存点手动 |
-| [CHG-015](../features/CHG-015/spec.md) | v0.1 | INTAKE | 势力与物品面板拆分重排＋按钮全图标化＋明按钮改造 |
-| [CHG-016](../features/CHG-016/spec.md) | v0.1 | INTAKE | 删除主体级联勾选（势力/人物） |
-| [CHG-017](../features/CHG-017/spec.md) | v0.1 | INTAKE | 导入提取三段核对闸（人物→势力→物品）＋物品初始入册事件 |
+| [CHG-014](../features/CHG-014/spec.md) | v0.1 | VERIFIED | 人物四表改自动保存＋保存点手动 |
+| [CHG-015](../features/CHG-015/spec.md) | v0.1 | VERIFIED | 势力与物品面板拆分重排＋按钮全图标化＋明按钮改造 |
+| [CHG-016](../features/CHG-016/spec.md) | v0.1 | VERIFIED | 删除主体级联勾选（势力/人物） |
+| [CHG-017](../features/CHG-017/spec.md) | v0.1 | VERIFIED | 导入提取三段核对闸（人物→势力→物品）＋物品初始入册事件 |
+| [CHG-018](../features/CHG-018/spec.md) | v0.1 | VERIFIED | 导入收尾人物修补链前移到段1 |
+| [CHG-019](../features/CHG-019/spec.md) | v0.1 | VERIFIED | 伏笔单一来源与判定口径收紧 |
+| [CHG-020](../features/CHG-020/spec.md) | v0.1 | VERIFIED | 已写章节表展示事件情绪钩子 |
+| [CHG-021](../features/CHG-021/spec.md) | v0.1 | VERIFIED | 关系图节点拖动与位置记忆 |
+| [CHG-022](../features/CHG-022/spec.md) | v0.1 | VERIFIED | 提示词外置机制扩展与自助面板骨架（伏笔清单试点） |
 | [QCK-001](../quick/QCK-001/spec.md) | v0.1 | ACCEPTED | 模型服务状态显示空闲/繁忙 |
 | [QCK-002](../quick/QCK-002/spec.md) | v0.1 | ACCEPTED | 导入小说人物状态卡改用新版一人一块格式 |
 | [QCK-003](../quick/QCK-003/spec.md) | v0.1 | ACCEPTED | 整理状态卡生命周期判定提示词改二选一措辞 |
@@ -308,3 +313,5 @@
 | [QCK-302](../quick/QCK-302/spec.md) | v0.1 | VERIFIED | 换书后势力/物品表串书守卫 |
 | [QCK-303](../quick/QCK-303/spec.md) | v0.1 | VERIFIED | 关系图切第二关系层视角恢复 |
 | [QCK-304](../quick/QCK-304/spec.md) | v0.1 | VERIFIED | 人物五表输入格尾随空格trim防置脏 |
+| [QCK-305](../quick/QCK-305/spec.md) | v0.1 | VERIFIED | 前端闸名文案同步三段核对闸 |
+| [QCK-306](../quick/QCK-306/spec.md) | v0.1 | VERIFIED | 分镜摘要事件拆场支持多位数编号 |

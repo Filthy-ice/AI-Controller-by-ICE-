@@ -105,6 +105,8 @@ pub fn dispatch(name: &str, p: Value) -> Value {
         "novel_prompt_list" => novel_prompt_list(),
         "novel_prompt_read" => novel_prompt_read(&p),
         "novel_prompt_write" => novel_prompt_write(&p),
+        "novel_prompt_preview" => novel_prompt_preview(&p),
+        "novel_prompt_reset" => novel_prompt_reset(&p),
         "novel_detail" => novel_detail(&p),
         "novel_job" => novel_job(&p),
         "novel_job_status" => job_status(),

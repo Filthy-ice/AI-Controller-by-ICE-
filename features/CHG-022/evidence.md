@@ -1,0 +1,14 @@
+Change: CHG-022
+Version: v0.1
+Spec-Hash: 8d3d000154a713f560741e21e35d1a23b00ea2d5d5e23d00ce92d163d0b0c8a9
+
+# Evidence（由 evidence.json 生成，勿直接修改）
+
+- 2026-12-26T09:42:23+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["node", "--test", "crates/saobing-app/app/tests/*.test.mjs"] exit=0；附件：evidence/0001-V-001.txt；Spec：8d3d000154a713f560741e21e35d1a23b00ea2d5d5e23d00ce92d163d0b0c8a9
+
+- 2026-12-26T09:42:26+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline", "--workspace"] exit=0；附件：evidence/0002-V-002.txt；Spec：8d3d000154a713f560741e21e35d1a23b00ea2d5d5e23d00ce92d163d0b0c8a9
+
+- 2026-12-26T09:42:26+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["./sdd", "validate", "CHG-022"] exit=0；附件：evidence/0003-V-003.txt；Spec：8d3d000154a713f560741e21e35d1a23b00ea2d5d5e23d00ce92d163d0b0c8a9

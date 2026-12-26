@@ -1,0 +1,81 @@
+{
+  "baseline": {
+    "change": "CHG-022",
+    "version": "v0.1",
+    "spec_hash": "8d3d000154a713f560741e21e35d1a23b00ea2d5d5e23d00ce92d163d0b0c8a9"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "A prompts.rs 机制扩展（三字段/两档校验/render 并入/list_files/释义/preview+reset_file）",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/prompts.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "A7/A8 foreshadow_ledger 注册＋默认模板＋B 试点改线＋E2 黄金回归＋E3 守卫",
+      "requirements": [
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/prompts.rs",
+        "crates/saobing-core/src/prompt_defaults/foreshadow_ledger.md",
+        "crates/saobing-core/src/novel/n08/novel_ledger_cards.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "C novel_prompt_preview/reset RPC（novel_ui.rs＋lib.rs dispatch）",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/novel_ui.rs",
+        "crates/saobing-app/src/lib.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "D 面板骨架（app.js 类别列＋编辑器入口＋只读预览面板／dialog.js 两段 wiring）",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/dialog.js"
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "E4 node 守卫单测＋E5 全量回归与门禁",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/tests/chg022-prompt-selfservice.test.mjs",
+        "crates/saobing-core/src/prompts.rs",
+        "crates/saobing-core/src/novel/n09.rs"
+      ]
+    }
+  ]
+}

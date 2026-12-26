@@ -1517,10 +1517,12 @@ mod chg019_tests {
         );
         let ex = include_str!("./n08/novel_extract_prompt.rs");
         assert!(ex.contains(&kw), "逐章提料必须含口径排除句");
-        let lc = include_str!("./n08/novel_ledger_cards.rs");
+        // CHG-022：伏笔清单提示词已外置为默认模板（novel_ledger_cards.rs 改走 prompts::render），
+        // 口径字面守卫随之指向出厂模板文件，判定口径本身逐字未动。
+        let lc = include_str!("./../prompt_defaults/foreshadow_ledger.md");
         assert!(
             lc.contains(&["拿不准的保持[未回收]", ""].concat()),
-            "素材整理必须含拿不准口径"
+            "素材整理模板必须含拿不准口径"
         );
         assert!(
             !lc.contains(&["只有素材里真写了「收=」的才这么标", ""].concat()),
