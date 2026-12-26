@@ -245,6 +245,58 @@
       "at": "2026-12-26T16:05:42+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-26T16:24:44+00:00",
+      "action": "replan",
+      "detail": "CHG-025 收口改动（n24.rs/novel.rs/novel_ui.rs/app.js/index.html/style.css/tests）触碰本票证据绑定文件致过期，按既有口径重封存重录，spec/approve 哈希不动"
+    },
+    {
+      "at": "2026-12-26T16:24:49+00:00",
+      "action": "seal-plan",
+      "detail": "c66be42b94a0c847380fc3c0f1fba870b6f3a6a803c87c1a71422177c700d8a0"
+    },
+    {
+      "at": "2026-12-26T16:24:49+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-26T16:24:53+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T16:24:53+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T16:24:54+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T16:24:54+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T16:24:59+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

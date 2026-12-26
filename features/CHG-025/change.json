@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "id": "CHG-025",
+  "title": "流程可见视图（支柱 B：小说工坊「流程」子页签，逻辑只读＋布局可拖）",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "feature",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-26T16:19:16+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-26T16:19:16+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-26T16:19:16+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-26T16:19:21+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "6869218a8333ddb6bbb504d0d79dd7fe22e557682ef7e4e66e2609791d9ccbb0",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "先做小说模块的功能吧，软件本身的优化晚上再说。",
+        "at": "2026-12-26T16:19:21+00:00",
+        "snapshot": "approvals/v0.1-6869218a8333ddb6bbb504d0d79dd7fe22e557682ef7e4e66e2609791d9ccbb0.md",
+        "scope": "local-delivery",
+        "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-26T16:19:40+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-025",
+        "version": "v0.1",
+        "spec_hash": "6869218a8333ddb6bbb504d0d79dd7fe22e557682ef7e4e66e2609791d9ccbb0"
+      }
+    },
+    {
+      "at": "2026-12-26T16:19:45+00:00",
+      "action": "seal-plan",
+      "detail": "6912771ed3cc0986653941d4a80240f37c392fb5a730bf2aa0c58468df1bad24"
+    },
+    {
+      "at": "2026-12-26T16:19:45+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-26T16:19:51+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-26T16:19:51+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-26T16:19:51+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-26T16:19:51+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-26T16:19:51+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T16:19:52+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T16:19:55+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T16:23:45+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T16:23:50+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "6869218a8333ddb6bbb504d0d79dd7fe22e557682ef7e4e66e2609791d9ccbb0",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "先做小说模块的功能吧，软件本身的优化晚上再说。",
+    "at": "2026-12-26T16:19:21+00:00",
+    "snapshot": "approvals/v0.1-6869218a8333ddb6bbb504d0d79dd7fe22e557682ef7e4e66e2609791d9ccbb0.md",
+    "scope": "local-delivery",
+    "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "6912771ed3cc0986653941d4a80240f37c392fb5a730bf2aa0c58468df1bad24"
+}

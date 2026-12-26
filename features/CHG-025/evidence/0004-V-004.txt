@@ -1,0 +1,39 @@
+=== 五项验证 2026-12-27 00:22:29 ===
+--- a pong ---
+{"ok": true, "msg": "pong"}
+--- b models ---
+LISTEN 0      256        127.0.0.1:8083       0.0.0.0:*    users:(("python3",pid=32614,fd=4))      
+LISTEN 0      512        127.0.0.1:8089       0.0.0.0:*    users:(("llama-server",pid=32437,fd=16))
+{"status": "ok", "max_context": 200000, "model": "Qwen4-35B-A3B", "images": true, "api_key": false, "loaded": true, "loa
+{"status":"ok"}
+--- c window ---
+WID=6291457
+Window 6291457
+  Position: 10,10 (screen: 0)
+  Geometry: 10x10
+_NET_WM_PID(CARDINAL) = 153468
+state:  no such atom on any window.
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+    from Xlib import display
+ModuleNotFoundError: No module named 'Xlib'
+
+--- d lstart vs mtime ---
+binary mtime: 2026-12-27 00:22:13.336649035 +0800
+GUI lstart: 日 12月 27 00:22:22 2026
+--- e1 ok ---
+storyboard_summaries/emotion_get/power_get(novel_sync) ok:true x3; novel_prompt_preview written_plan_extract ok:true
+--- pipeline fixture ---
+novel_detail(测试书甲@temp夹具).pipeline: nodes=8 edges=7 ids=start,cast,memory,outline,plan,write,review,finish
+--- e2 self-calib ---
+ensureNvSbSum count: 0
+renderFlowGraph: 0
+nvflow: 0
+data-sub="flow": 0
+pipeline_view: 2
+--- c window ---
+WID 6291499 IsViewable 1280x880 _NET_WM_PID=153468 WM_NAME='Ai Controller BY ICE'
+--- d ---
+binary mtime 00:22:13.33 < GUI lstart 00:22:22; controller MainPID 99401->153237; GUI 99607->153468 (unit chg025-gui)
+--- models ---
+8083 pid 32614 health ok; 8089 pid 32437 health ok (与基线一致)

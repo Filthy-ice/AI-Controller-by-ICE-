@@ -1,0 +1,28 @@
+✔ flowMermaid：nodes→声明行、edges→先于箭头行，首行 flowchart TD（castGraphSvg 可解析子集） (0.86553ms)
+✔ flowMermaid：脏标签清洗掉会破坏行正则的字符；自环丢弃 (0.143569ms)
+✔ flowMermaid：空/缺输入回退为仅头行（渲染器拿不到节点时页面走空态文案） (0.057509ms)
+✔ 拖拽布局记忆键＝书＋flow（cg_pos_ 前缀镜像关系图口径） (0.062749ms)
+✔ flowPosMerge：一位小数取整、不改原对象（镜像 cgPosMerge） (0.452115ms)
+✔ flowEdgeGeom：与 dialog.js cgEdgeGeom 同公式——方形边界收点＋同向弯曲＋中点公式 (0.333646ms)
+✔ flowGrow：只扩不缩、四向都扩（镜像 cgGrow/QCK-307） (0.119228ms)
+✔ flowActSel："attr:value" → 选择器片段；非法格式 null (0.113499ms)
+✔ flowPickPromptItem：同 id 本地版优先、远程退回、无则 null (0.091759ms)
+✔ index.html：流程子页签＋pane（#flow-graph 舞台＋重置布局按钮），位置在实力之后 (0.147908ms)
+✔ index.html 无内联 style/script（QCK-309 CSP 守卫同口径 G1/G2） (0.143188ms)
+✔ style.css：CHG-025 #flow-* 语义变量块存在且零硬编码颜色 (0.123969ms)
+✔ app.js 接线：applySub flow 分支、loadNovelDetail 装载、换书重置 (0.162679ms)
+✔ 重置布局接线：removeItem(flowPosKey(curBook)) 后重渲染（只清视图不动逻辑） (0.204208ms)
+✔ 节点弹框双入口接线：goto＝applySub＋定位高亮，prompt＝取列表条目开编辑器 (0.420715ms)
+✔ 图标化：BTN_META nvflow:reset＋applyIconButtons 选择器/键接入 (0.178558ms)
+✔ 拖拽与渲染复用：castGraphSvg 渲染＋flowEdgeGeom 跟随＋CHG-021 存储口径 (0.201387ms)
+✔ 逻辑只读：CHG025 域无保存/增删/作业/写口 RPC，无流程编辑 UI (0.416336ms)
+✔ 归档口径：流程页签不在 applyNvArchiveLock 选择器清单里（只读视图归档后仍可看可拖） (0.097469ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39.922786
+

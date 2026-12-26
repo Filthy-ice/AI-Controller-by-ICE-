@@ -209,6 +209,7 @@ const BTN_META = {
   'nvpw:extract': ['harvest', '提取/重建实力…', '按已定义维度让模型全书评定人物/势力表里实力、势力已揭示组合与未揭示余量、实力变化（强制重跑，覆盖现有实力体系；旧文件先备份到回收站）。还没定义维度会先提示去提议'],
   'nvpw:save': ['save', '保存实力体系', '把改过的维度/人物/势力/变化存盘（旧文件自动备份到回收站，不删文件）'],
   'nvpw:refresh': ['refresh', '刷新', '重新从磁盘读取实力体系，丢弃未保存的修改'],
+  'nvflow:reset': ['revert', '重置布局', '清除这本书流程图里手动拖动的位置，恢复自动排布（只动视图布局；流程逻辑本身只读，不可增删步骤或改依赖）'],
   'st:paste': ['paste', '＋ 粘贴一段存入', '把认可的原文贴进来，模型自动打标签并说好在哪'],
   'st:harvest': ['harvest', '从 txt 提取…', '一本或多本分块读 → 摘 → 存盘；中途可停，未跑完可续队列'],
   'st:check': ['check', '查重…', '算一段文字跟这本书的章节/文笔库的重复率（12 字滑窗）'],
@@ -285,10 +286,10 @@ const BTN_META = {
   'wz:refresh': ['refresh', '重新检测', '重新扫描组件与引擎状态'],
 };
 function applyIconButtons() {
-  document.querySelectorAll('button[data-nv],button[data-nvact],button[data-nvcard],button[data-nvch],button[data-nvplan],button[data-nvtl],button[data-nvem],button[data-nvpw],button[data-st],button[data-cast],button[data-castrow],button[data-cm],button[data-oc],button[data-sta],button[data-wz],button[data-ic]').forEach((b) => {
+  document.querySelectorAll('button[data-nv],button[data-nvact],button[data-nvcard],button[data-nvch],button[data-nvplan],button[data-nvtl],button[data-nvem],button[data-nvpw],button[data-nvflow],button[data-st],button[data-cast],button[data-castrow],button[data-cm],button[data-oc],button[data-sta],button[data-wz],button[data-ic]').forEach((b) => {
     if (b.dataset.iconized) return;
     let key = '';
-    for (const a of ['nv', 'nvact', 'nvcard', 'nvch', 'nvplan', 'nvtl', 'nvem', 'nvpw', 'st', 'cast', 'castrow', 'cm', 'oc', 'sta', 'wz', 'ic']) {
+    for (const a of ['nv', 'nvact', 'nvcard', 'nvch', 'nvplan', 'nvtl', 'nvem', 'nvpw', 'nvflow', 'st', 'cast', 'castrow', 'cm', 'oc', 'sta', 'wz', 'ic']) {
       if (b.dataset[a]) { key = a + ':' + b.dataset[a]; break; }
     }
     const m = BTN_META[key];
@@ -559,6 +560,9 @@ try {
 } catch (e) {}
 // REQ-006 自动提取一次：记住本轮已对哪本书发起过（plan 就绪且维度已定义而变化缺→force=false 一次；后端幂等门兜底）
 let nvPwAutoBook = '';
+// CHG-025 流程视图状态：nvPipeline＝novel_detail.pipeline 只读投影 {version,nodes,edges}；nvPromptCache＝提示词列表缓存（弹框标签/编辑器入口用）
+let nvPipeline = null;
+let nvPromptCache = null;
 // REQ-006 自动提取一次：记住本轮已对哪本书发起过（开书/导入后 plan 就绪且情感线缺→force=false 一次；后端幂等门兜底）
 let nvEmoAutoBook = '';
 let nvJobWasBusy = false;
@@ -943,6 +947,7 @@ function applySub(key, val) {
   if (key === 'nv' && val === 'timeline') { if (!nvTimeline) loadNovelDetail(); else renderTimelineTab(); }
   if (key === 'nv' && val === 'emotion') { if (!nvEmotion) loadNovelDetail(); else renderEmotionTab(); }
   if (key === 'nv' && val === 'power') { if (!nvPower) loadNovelDetail(); else renderPowerTab(); }
+  if (key === 'nv' && val === 'flow') { if (!nvPipeline) loadNovelDetail(); else renderFlowTab(); }
   if (key === 'st' && val === 'tech') loadTechCards();
   setTimeout(ensureTableResize, 30);
 }
@@ -2535,6 +2540,7 @@ function openBookDetail(name) {
   nvPowerDirty = false;
   nvPwZoom = 1;
   nvPwAutoBook = '';
+  nvPipeline = null;
   $('nv-list-view').classList.add('hidden');
   $('nv-detail').classList.remove('hidden');
   setTimeout(ensureTableResize, 30);
@@ -2678,6 +2684,9 @@ async function loadNovelDetail() {
     nvPwAutoBook = curBook;
     startNovelJob('power_extract', { ...nvSrv(), force: false });
   }
+  // CHG-025：流程登记表为全库同一份只读投影（代码定死逻辑）；布局位置是纯前端按书 localStorage，不进后端
+  nvPipeline = d.pipeline || null;
+  renderFlowTab();
   applyNvArchiveLock(nvArchived);
   setTimeout(ensureTableResize, 0);
 }
@@ -5470,6 +5479,319 @@ async function onNvPowerAct(act) {
   }, { passive: false });
 })();
 
+// BEGIN-CHG025-LOGIC —— CHG-025 流程可见视图纯逻辑（不碰 DOM），供 app/tests/chg025-pipeline-view.test.mjs 提取脱敏单测。
+// 登记表逻辑只读：这里只把后端 {nodes,edges} 转成 castGraphSvg 可解析的 mermaid 源与布局辅助函数，
+// 增删节点/改序/改依赖一概没有（后端也无写口）。
+// 势力图同款：节点 id=f序号 → 这里用登记表稳定 id；标签首行=步骤名（拖动位置存储键用稳定名，镜像 CHG-021）。
+function flowMermaid(pl) {
+  const nodes = (pl && pl.nodes) || [];
+  const edges = (pl && pl.edges) || [];
+  const clean = (x) => String(x == null ? '' : x).replace(/["'[\]<>|&]/g, ' ').replace(/\s+/g, ' ').trim();
+  const lines = ['flowchart TD'];
+  nodes.forEach((n, i) => {
+    const ndeps = Array.isArray(n && n.deps) ? n.deps.length : 0;
+    const sub = '第' + (i + 1) + '步 · ' + (ndeps ? '依赖 ' + ndeps + ' 步' : '起点');
+    lines.push(`${n.id}["${clean(n.name)}<br/>${sub}"]`);
+  });
+  for (const e of edges) {
+    const a = String((e && e.from) || '');
+    const b = String((e && e.to) || '');
+    if (a && b && a !== b) lines.push(`${a} --> |"先于"| ${b}`);
+  }
+  return lines.join('\n');
+}
+// 布局记忆键＝书＋flow（镜像 dialog.js cgPosKey 的按书记忆口径；位置存纯前端，不进后端）
+function flowPosKey(book) { return 'cg_pos_' + String(book || '') + '_flow'; }
+// 与 dialog.js cgPosMerge 同规则：一位小数取整、不改原对象
+function flowPosMerge(old, name, x, y) {
+  const m = Object.assign({}, old);
+  m[name] = [Math.round(x * 10) / 10, Math.round(y * 10) / 10];
+  return m;
+}
+// 与 dialog.js cgEdgeGeom 同公式（镜像 app.js castGraphSvg 的 edgePoint/bow）：拖动时边按同款几何实时重算，线不断
+function flowEdgeGeom(a, b, aid, bid) {
+  const edgePoint = (n, tx, ty) => {
+    const nx = n.x + n.w / 2, ny = n.y + n.h / 2;
+    const dx = tx - nx, dy = ty - ny;
+    if (!dx && !dy) return { x: nx, y: ny };
+    const sx = dx ? (n.w / 2) / Math.abs(dx) : Infinity;
+    const sy = dy ? (n.h / 2) / Math.abs(dy) : Infinity;
+    const t = Math.min(sx, sy);
+    return { x: nx + dx * t, y: ny + dy * t };
+  };
+  const ac = { x: a.x + a.w / 2, y: a.y + a.h / 2 };
+  const bc = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+  const p1 = edgePoint(a, bc.x, bc.y), p2 = edgePoint(b, ac.x, ac.y);
+  const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+  const vx = p2.x - p1.x, vy = p2.y - p1.y;
+  const len = Math.hypot(vx, vy) || 1;
+  const bow = len * 0.10 * (String(aid) < String(bid) ? 1 : -1);
+  const qx = mx - vy / len * bow, qy = my + vx / len * bow;
+  const d = `M${p1.x.toFixed(1)},${p1.y.toFixed(1)} Q${qx.toFixed(1)},${qy.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
+  return { p1, p2, qx, qy, d, mid: { x: (p1.x + 2 * qx + p2.x) / 4, y: (p1.y + 2 * qy + p2.y) / 4 } };
+}
+// 画布跟随扩张（镜像 dialog.js cgGrow / QCK-307）：只扩不缩，四向都扩
+function flowGrow(vx, vy, nw, nh, boxes, pad) {
+  let x0 = vx, y0 = vy, x1 = vx + nw, y1 = vy + nh;
+  for (const b of boxes) {
+    x0 = Math.min(x0, b.x - pad); y0 = Math.min(y0, b.y - pad);
+    x1 = Math.max(x1, b.x + b.w + pad); y1 = Math.max(y1, b.y + b.h + pad);
+  }
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+// 提示词条目选取（纯函数）：同 id 本地版优先，无本地退回第一条；取不到 null
+function flowPickPromptItem(items, pid) {
+  const arr = Array.isArray(items) ? items : [];
+  return arr.find((x) => x && x.id === pid && !x.remote) || arr.find((x) => x && x.id === pid) || null;
+}
+// 操作入口定位（纯函数）："attr:value" 拆成选择器片段；非法格式返回 null
+function flowActSel(act) {
+  const m = String(act || '').match(/^([a-z]+):([A-Za-z0-9_]+)$/);
+  if (!m) return null;
+  return { attr: 'data-' + m[1], val: m[2] };
+}
+// END-CHG025-LOGIC
+
+function renderFlowTab() {
+  const box = $('flow-graph');
+  if (!box) return;
+  const note = $('flow-note');
+  const pl = nvPipeline;
+  if (!pl || !(pl.nodes || []).length) {
+    if (note) note.textContent = '流程登记表还没加载';
+    box.innerHTML = '<p class="muted small">没拿到流程登记表（重进书详情或点刷新）。</p>';
+    return;
+  }
+  if (note) note.textContent = `固定流程 ${pl.nodes.length} 步 · ${pl.edges.length} 条先后 · 逻辑只读，布局可拖`;
+  // 复用关系图渲染器（CHG-021 机制）：中心取登记表首节点，按依赖距离一圈圈向外排
+  box.innerHTML = `<div class="graph-stage flow-stage" id="flow-stage">${castGraphSvg(flowMermaid(pl), pl.nodes[0].id)}</div>`;
+  mountFlowGraph(box.firstElementChild);
+}
+
+// 节点拖动＋连线跟随＋按书记忆＋平移缩放（镜像 dialog.js graph_view mount，去掉聚焦/钻取——流程无这些概念）
+function mountFlowGraph(stage) {
+  const svg = stage && stage.querySelector('svg');
+  if (!svg) return;
+  let nw = parseFloat(svg.getAttribute('width')) || 0;
+  let nh = parseFloat(svg.getAttribute('height')) || 0;
+  const vb0 = (svg.getAttribute('viewBox') || '').trim().split(/\s+/).map(Number);
+  let vx = isFinite(vb0[0]) ? vb0[0] : 0;
+  let vy = isFinite(vb0[1]) ? vb0[1] : 0;
+  let zoom = 1;
+  const setSize = (z) => {
+    zoom = Math.max(0.25, Math.min(4, z));
+    svg.style.width = (nw * zoom).toFixed(1) + 'px';
+    svg.style.height = (nh * zoom).toFixed(1) + 'px';
+  };
+  const zoomAt = (z, clientX, clientY) => {
+    const sr = stage.getBoundingClientRect();
+    const old = zoom;
+    const px = clientX == null ? sr.left + sr.width / 2 : clientX;
+    const py = clientY == null ? sr.top + sr.height / 2 : clientY;
+    const contentX = (px - sr.left + stage.scrollLeft) / old;
+    const contentY = (py - sr.top + stage.scrollTop) / old;
+    setSize(z);
+    stage.scrollLeft = Math.max(0, contentX * zoom - (px - sr.left));
+    stage.scrollTop = Math.max(0, contentY * zoom - (py - sr.top));
+  };
+  const fit = () => {
+    const sw = stage.clientWidth - 8, sh = stage.clientHeight - 8;
+    if (!nw || !nh || sw <= 0 || sh <= 0) return setSize(1);
+    setSize(Math.min(1, sw / nw, sh / nh));
+    stage.scrollLeft = 0;
+    stage.scrollTop = 0;
+  };
+  stage.addEventListener('wheel', (ev) => {
+    if (ev.ctrlKey) {
+      ev.preventDefault();
+      zoomAt(zoom * (ev.deltaY < 0 ? 1.12 : 1 / 1.12), ev.clientX, ev.clientY);
+      return;
+    }
+    if (stage.scrollWidth > stage.clientWidth) {
+      ev.preventDefault();
+      stage.scrollLeft += ev.deltaY;
+    }
+  }, { passive: false });
+  // 空白处拖动平移（临时挂 document，抬手即摘，切页签重渲染不泄漏）
+  let pan = null;
+  const onPanMM = (ev) => {
+    if (!pan) return;
+    stage.scrollLeft = pan.left - (ev.clientX - pan.x);
+    stage.scrollTop = pan.top - (ev.clientY - pan.y);
+  };
+  const onPanMU = () => {
+    if (!pan) return;
+    pan = null;
+    stage.classList.remove('dragging');
+    document.removeEventListener('mousemove', onPanMM);
+    document.removeEventListener('mouseup', onPanMU);
+  };
+  stage.addEventListener('mousedown', (ev) => {
+    if (ev.button !== 0) return;
+    if (ev.target && ev.target.closest && ev.target.closest('.cg-node')) return;
+    pan = { x: ev.clientX, y: ev.clientY, left: stage.scrollLeft, top: stage.scrollTop };
+    stage.classList.add('dragging');
+    document.addEventListener('mousemove', onPanMM);
+    document.addEventListener('mouseup', onPanMU);
+    ev.preventDefault();
+  });
+  // 节点模型（data-name 稳定名为存储键）
+  const nodeEls = [...svg.querySelectorAll('.cg-node')];
+  const edgeEls = [...svg.querySelectorAll('.cg-edge')];
+  const labelEls = [...svg.querySelectorAll('.cg-lbl-g')];
+  const base = new Map();
+  nodeEls.forEach((el) => {
+    const r = el.querySelector('.cg-box');
+    if (!r) return;
+    base.set(el.dataset.id, {
+      x: parseFloat(r.getAttribute('x')), y: parseFloat(r.getAttribute('y')),
+      w: parseFloat(r.getAttribute('width')), h: parseFloat(r.getAttribute('height')),
+      name: el.dataset.name || el.dataset.id, el,
+    });
+  });
+  const offs = new Map();
+  const posKey = flowPosKey(curBook);
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(posKey) || '{}') || {}; } catch (e) { saved = {}; }
+  const effBox = (id) => {
+    const b = base.get(id); const o = offs.get(id) || { dx: 0, dy: 0 };
+    return { x: b.x + o.dx, y: b.y + o.dy, w: b.w, h: b.h };
+  };
+  const edgeModel = edgeEls.map((el) => ({ el, a: el.dataset.a, b: el.dataset.b, g: null, baseMid: null }));
+  const lblModel = labelEls.map((el) => ({ el, a: el.dataset.a, b: el.dataset.b }));
+  for (const em of edgeModel) {
+    if (!base.has(em.a) || !base.has(em.b)) continue;
+    em.baseMid = flowEdgeGeom(base.get(em.a), base.get(em.b), em.a, em.b).mid;
+  }
+  const redrawEdges = () => {
+    for (const em of edgeModel) {
+      if (!base.has(em.a) || !base.has(em.b)) continue;
+      em.g = flowEdgeGeom(effBox(em.a), effBox(em.b), em.a, em.b);
+      em.el.setAttribute('d', em.g.d);
+    }
+    for (const lm of lblModel) {
+      const em = edgeModel.find((x) => x.a === lm.a && x.b === lm.b && x.g);
+      if (!em || !em.baseMid) continue;
+      const dx = em.g.mid.x - em.baseMid.x, dy = em.g.mid.y - em.baseMid.y;
+      lm.el.setAttribute('transform', `translate(${dx.toFixed(1)},${dy.toFixed(1)})`);
+    }
+  };
+  const growToFit = () => {
+    const boxes = [...base.keys()].map(effBox);
+    const g = flowGrow(vx, vy, nw, nh, boxes, 40);
+    if (g.x === vx && g.y === vy && g.w === nw && g.h === nh) return;
+    vx = g.x; vy = g.y; nw = Math.ceil(g.w); nh = Math.ceil(g.h);
+    svg.setAttribute('viewBox', `${vx.toFixed(1)} ${vy.toFixed(1)} ${nw} ${nh}`);
+    svg.setAttribute('width', String(nw));
+    svg.setAttribute('height', String(nh));
+    setSize(zoom);
+  };
+  for (const [id, b] of base) {
+    const s = saved[b.name];
+    if (Array.isArray(s) && isFinite(s[0]) && isFinite(s[1])) offs.set(id, { dx: s[0] - b.x, dy: s[1] - b.y });
+  }
+  if (offs.size) {
+    for (const [id, o] of offs) base.get(id).el.setAttribute('transform', `translate(${o.dx.toFixed(1)},${o.dy.toFixed(1)})`);
+    redrawEdges();
+  }
+  growToFit();
+  // 节点拖动（移动即存）；没挪位置抬手＝点开信息弹框
+  let ndrag = null;
+  const onNodeMM = (ev) => {
+    if (!ndrag) return;
+    if (!ndrag.moved && Math.hypot(ev.clientX - ndrag.x, ev.clientY - ndrag.y) < 4) return;
+    ndrag.moved = true;
+    stage.classList.add('dragging-node');
+    const o = { dx: ndrag.dx + (ev.clientX - ndrag.x) / zoom, dy: ndrag.dy + (ev.clientY - ndrag.y) / zoom };
+    offs.set(ndrag.id, o);
+    base.get(ndrag.id).el.setAttribute('transform', `translate(${o.dx.toFixed(1)},${o.dy.toFixed(1)})`);
+    redrawEdges();
+    growToFit();
+  };
+  const onNodeMU = () => {
+    if (!ndrag) return;
+    const was = ndrag; ndrag = null;
+    stage.classList.remove('dragging-node');
+    document.removeEventListener('mousemove', onNodeMM);
+    document.removeEventListener('mouseup', onNodeMU);
+    const b = base.get(was.id);
+    if (!b) return;
+    if (was.moved) {
+      const o = offs.get(was.id);
+      saved = flowPosMerge(saved, b.name, b.x + o.dx, b.y + o.dy);
+      try { localStorage.setItem(posKey, JSON.stringify(saved)); } catch (e) {}
+    } else {
+      flowStepInfo(was.id);
+    }
+  };
+  svg.addEventListener('mousedown', (ev) => {
+    if (ev.button !== 0) return;
+    const node = ev.target && ev.target.closest ? ev.target.closest('.cg-node') : null;
+    if (!node || !base.has(node.dataset.id)) return;
+    const o = offs.get(node.dataset.id) || { dx: 0, dy: 0 };
+    ndrag = { id: node.dataset.id, x: ev.clientX, y: ev.clientY, dx: o.dx, dy: o.dy, moved: false };
+    document.addEventListener('mousemove', onNodeMM);
+    document.addEventListener('mouseup', onNodeMU);
+    ev.preventDefault();
+    ev.stopPropagation();
+  });
+  setTimeout(fit, 30);
+}
+
+// 节点信息弹框（逻辑只读）：说明＋依赖＋挂接提示词；两组入口——跳操作、逐条查看本步提示词
+async function flowStepInfo(nodeId) {
+  const nodes = (nvPipeline && nvPipeline.nodes) || [];
+  const n = nodes.find((x) => x && x.id === nodeId);
+  if (!n) return;
+  if (!nvPromptCache) {
+    const rp = await call('novel_prompt_list', {});
+    nvPromptCache = (rp && rp.ok && Array.isArray(rp.items)) ? rp.items : [];
+  }
+  const nameOf = (pid) => { const it = flowPickPromptItem(nvPromptCache, pid); return it ? (it.name || pid) : pid; };
+  const depNames = (n.deps || []).map((d) => { const dn = nodes.find((x) => x && x.id === d); return dn ? dn.name : d; });
+  const pids = n.prompt_ids || [];
+  const html = `<p class="modal-msg">${esc(n.desc || '')}</p>
+    <p class="modal-msg">第 ${nodes.indexOf(n) + 1} 步 · 共 ${nodes.length} 步 ｜ 前置依赖：${esc(depNames.length ? depNames.join('、') : '无（起点）')}</p>
+    <p class="modal-msg">挂接提示词：${pids.length ? esc(pids.map(nameOf).join('、')) : '无（本步不直接调功能提示词）'}</p>`;
+  const buttons = [{ label: '跳到操作入口', value: { flow_act: 'goto', sub: (n.entry && n.entry.sub) || '', act: (n.entry && n.entry.act) || '' }, cls: 'btn-primary', iconSvg: ICONS.external }];
+  for (const pid of pids) buttons.push({ label: '查看提示词 · ' + nameOf(pid), value: { flow_act: 'prompt', id: pid }, cls: 'btn-ghost', iconSvg: ICONS.view });
+  const v = await modal('流程步骤 · ' + (n.name || n.id), html, buttons, { width: 680, height: 480 });
+  if (!v || !v.flow_act) return;
+  if (v.flow_act === 'goto') flowJumpEntry(v.sub, v.act);
+  else if (v.flow_act === 'prompt') {
+    const it = flowPickPromptItem(nvPromptCache, v.id);
+    if (!it) return toast('这条提示词不在文件列表里：' + v.id, false);
+    await openPromptEditor({ ...it, _type: 'prompt' });
+  }
+}
+
+// 跳到操作入口：先切子页签（或回作品列表），再滚动定位＋短暂高亮；归档禁用由 applyNvArchiveLock 既有口径生效
+function flowJumpEntry(sub, act) {
+  const sel = flowActSel(act);
+  if (!sel) return toast('这一步没配置操作入口', false);
+  const all = [...document.querySelectorAll(`#page-novel button[${sel.attr}="${sel.val}"]`)];
+  const inDetail = all.find((b) => b.closest && b.closest('#nv-detail'));
+  const inList = all.find((b) => b.closest && b.closest('#nv-list-view'));
+  const btn = inDetail || inList;
+  if (!btn) return toast('没找到这一步的操作入口按钮', false);
+  if (inDetail && !nvDetailOpen) return toast('先双击一本书进入详细页，再跳这一步', false);
+  if (!inDetail) backToBookList();
+  else applySub('nv', sub);
+  setTimeout(() => {
+    btn.scrollIntoView({ block: 'center' });
+    btn.classList.add('flow-flash');
+    setTimeout(() => btn.classList.remove('flow-flash'), 2400);
+  }, 80);
+}
+
+function onNvFlowAct(act) {
+  if (act === 'reset') {
+    try { localStorage.removeItem(flowPosKey(curBook)); } catch (e) {}
+    renderFlowTab();
+    toast('已重置这本书的流程图布局（只清视图位置，流程逻辑没动）');
+  }
+}
+
 // ---------- 人物表标签页 ----------
 
 async function loadCastFile(f) {
@@ -7966,6 +8288,7 @@ document.querySelectorAll('[data-castrow]').forEach((b) => b.addEventListener('c
 document.querySelectorAll('[data-nvtl]').forEach((b) => b.addEventListener('click', () => onNvTimelineAct(b.dataset.nvtl)));
 document.querySelectorAll('[data-nvem]').forEach((b) => b.addEventListener('click', () => onNvEmotionAct(b.dataset.nvem)));
 document.querySelectorAll('[data-nvpw]').forEach((b) => b.addEventListener('click', () => onNvPowerAct(b.dataset.nvpw)));
+document.querySelectorAll('[data-nvflow]').forEach((b) => b.addEventListener('click', () => onNvFlowAct(b.dataset.nvflow)));
 document.querySelectorAll('[data-cm]').forEach((b) => b.addEventListener('click', () => onComfyAct(b.dataset.cm)));
 document.querySelectorAll('[data-oc]').forEach((b) => b.addEventListener('click', () => onOpencodeAct(b.dataset.oc)));
 document.querySelectorAll('[data-sta]').forEach((b) => b.addEventListener('click', () => onStAct(b.dataset.sta)));

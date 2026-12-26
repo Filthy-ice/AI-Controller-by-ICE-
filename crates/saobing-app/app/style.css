@@ -1384,3 +1384,17 @@ html[data-theme="light"] .pi-vol-label { color: #0f172a; }
 #pw-faction-table .pw-unrev-no { color: var(--faint); white-space: nowrap; font-size: 11px; }
 #pw-change-table th.col-fixed, #pw-char-table th.col-fixed, #pw-faction-table th.col-fixed, #pw-dim-table th.col-fixed { padding-left: 4px; padding-right: 4px; }
 .pdim-tbl { width: 100%; min-width: 560px; }
+
+/* CHG-025 流程视图样式：#flow-* 全语义变量零硬编码暗底；节点配色镜像 .cast-graph */
+.flow-stage { height: min(60vh, 560px); overflow: auto; border: 1px solid var(--line-soft); border-radius: 12px; background: var(--panel); cursor: grab; }
+.flow-stage.dragging, .flow-stage.dragging-node, .flow-stage.dragging-node .cg-node { cursor: grabbing; }
+#flow-graph .cg-box { fill: var(--panel-2); stroke: var(--line); stroke-width: 1.2; }
+#flow-graph .cg-name { fill: var(--txt); font-size: 13px; font-weight: 500; }
+#flow-graph .cg-kinds { fill: var(--dim); font-size: 11px; }
+#flow-graph .cg-edge { fill: none; stroke: var(--cyan); stroke-width: 1.4; opacity: .9; }
+#flow-graph .cg-arrowhead { fill: var(--cyan); }
+#flow-graph .cg-ring { fill: none; stroke: var(--line-soft); stroke-width: 1; stroke-dasharray: 4 6; opacity: .55; }
+#flow-graph .cg-lbl-bg { fill: var(--panel-2); stroke: var(--line); }
+#flow-graph .cg-lbl { fill: var(--txt); font-size: 11px; }
+button.flow-flash { animation: flow-flash-kf 1.2s ease-in-out 2; }
+@keyframes flow-flash-kf { 0%, 100% { outline: 0 solid transparent; } 40% { outline: 2px solid var(--warn); outline-offset: 2px; } }

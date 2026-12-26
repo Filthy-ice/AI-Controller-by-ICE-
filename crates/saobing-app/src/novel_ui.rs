@@ -247,6 +247,7 @@ pub(super) fn novel_detail(p: &Value) -> Value {
         "timeline": novel::timeline_load(name),
         "emotion": novel::emotion_view(name),
         "power": novel::power_view(name),
+        "pipeline": novel::pipeline_view(),
     })
 }
 

@@ -24,6 +24,10 @@
 | [CHG-020](../features/CHG-020/spec.md) | v0.1 | VERIFIED | 已写章节表展示事件情绪钩子 |
 | [CHG-021](../features/CHG-021/spec.md) | v0.1 | VERIFIED | 关系图节点拖动与位置记忆 |
 | [CHG-022](../features/CHG-022/spec.md) | v0.1 | VERIFIED | 提示词外置机制扩展与自助面板骨架（伏笔清单试点） |
+| [CHG-023](../features/CHG-023/spec.md) | v0.1 | VERIFIED | 情感线地图：开书/导入全节点·派生点亮·时间线式可编辑表格 |
+| [CHG-024](../features/CHG-024/spec.md) | v0.1 | VERIFIED | 实力体系 通用·模型驱动维度·表里双值·势力不完全揭示 |
+| [CHG-025](../features/CHG-025/spec.md) | v0.1 | VERIFIED | 流程可见视图（支柱 B：小说工坊「流程」子页签，逻辑只读＋布局可拖） |
+| [CHG-026](../features/CHG-026/spec.md) | v0.1 | VERIFIED | 已写章事件钩子情绪反推（修导入已写章缺任务单＋情感线缺已写章） |
 | [QCK-001](../quick/QCK-001/spec.md) | v0.1 | ACCEPTED | 模型服务状态显示空闲/繁忙 |
 | [QCK-002](../quick/QCK-002/spec.md) | v0.1 | ACCEPTED | 导入小说人物状态卡改用新版一人一块格式 |
 | [QCK-003](../quick/QCK-003/spec.md) | v0.1 | ACCEPTED | 整理状态卡生命周期判定提示词改二选一措辞 |
@@ -315,3 +319,6 @@
 | [QCK-304](../quick/QCK-304/spec.md) | v0.1 | VERIFIED | 人物五表输入格尾随空格trim防置脏 |
 | [QCK-305](../quick/QCK-305/spec.md) | v0.1 | VERIFIED | 前端闸名文案同步三段核对闸 |
 | [QCK-306](../quick/QCK-306/spec.md) | v0.1 | VERIFIED | 分镜摘要事件拆场支持多位数编号 |
+| [QCK-307](../quick/QCK-307/spec.md) | v0.1 | VERIFIED | 关系图拖动画布跟随扩张修空气墙裁剪 |
+| [QCK-308](../quick/QCK-308/spec.md) | v0.1 | VERIFIED | 小说工坊残留中文动作按钮图标化清扫 |
+| [QCK-309](../quick/QCK-309/spec.md) | v0.1 | VERIFIED | CSP style-nonce 陷阱：内联 style 块外移恢复 inline style 属性 |

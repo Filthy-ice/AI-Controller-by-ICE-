@@ -39,3 +39,15 @@ Spec-Hash: cb2fd29bbae4dc648e0dbd4893bac2ea69b1c15ffa30fc62adc23e898aafb977
 
 - 2026-12-26T16:05:37+00:00 V-004 **passed** VERIFIED_CODE/local
   argv=["./sdd", "validate", "CHG-023"] exit=0；附件：evidence/0012-V-004.txt；Spec：cb2fd29bbae4dc648e0dbd4893bac2ea69b1c15ffa30fc62adc23e898aafb977
+
+- 2026-12-26T16:24:53+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline", "--workspace"] exit=0；附件：evidence/0013-V-001.txt；Spec：cb2fd29bbae4dc648e0dbd4893bac2ea69b1c15ffa30fc62adc23e898aafb977
+
+- 2026-12-26T16:24:53+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["node", "--test", "crates/saobing-app/app/tests/*.test.mjs"] exit=0；附件：evidence/0014-V-002.txt；Spec：cb2fd29bbae4dc648e0dbd4893bac2ea69b1c15ffa30fc62adc23e898aafb977
+
+- 2026-12-26T16:24:54+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["cargo", "fmt", "--check", "--all"] exit=0；附件：evidence/0015-V-003.txt；Spec：cb2fd29bbae4dc648e0dbd4893bac2ea69b1c15ffa30fc62adc23e898aafb977
+
+- 2026-12-26T16:24:54+00:00 V-004 **passed** VERIFIED_CODE/local
+  argv=["./sdd", "validate", "CHG-023"] exit=0；附件：evidence/0016-V-004.txt；Spec：cb2fd29bbae4dc648e0dbd4893bac2ea69b1c15ffa30fc62adc23e898aafb977
