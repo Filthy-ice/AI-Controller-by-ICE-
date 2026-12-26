@@ -1,0 +1,21 @@
+✔ G-按钮：index.html nvplan 工具条有 written_fill（title 中文名，插在补任务单与计划体检之间） (0.559643ms)
+✔ G-BTN_META：written_fill 键＝图标＋中文名＋完整说明（已写计划/备份回收站/未写行不动/情感实力自动重提） (0.124598ms)
+✔ G-图标互异：written_fill 与相邻 fill/health 不同形，且避开同形圆箭头陷阱 (0.156638ms)
+✔ G-图标化接线：applyIconButtons 选择器与 key 数组含 nvplan（现树口径回归守卫） (0.077699ms)
+✔ G-确认弹框接线：忙守卫先于确认；确认后才发 job；取消 return 不发；force=true (0.090309ms)
+✔ G-job 口径：kind 串与后端一致，不经 novel_sync 写口，不新增 RPC (0.152799ms)
+✔ G-刷新链：走 startNovelJob 既有机制（忙标记＋轮询落定 loadNovel 重读，已写表/情感线随动） (0.224527ms)
+✔ G-归档锁：data-nvplan 只读白名单不含 written_fill（归档即禁用）＋选择器覆盖 (0.114758ms)
+✔ G-回归：已写章节表两级来源口径不变（计划行→分镜摘要→空占位，本票不改） (0.128429ms)
+✔ G-回归：情感线/实力线自动提取一次守卫未动（force=false 每书一次，忙/归档不触发） (0.279527ms)
+✔ G-index.html 无内联 style/script（QCK-309 G1/G2 同口径） (0.111839ms)
+✔ G-dialog.js 零扩面：通用确认弹框即可，无 written 新分支 (0.089339ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37.066119
+

@@ -1147,6 +1147,12 @@ pub(super) fn novel_job(p: &Value) -> Value {
                         &mut prog,
                         &stop,
                     ),
+                    "written_plan_extract" => novel::written_plan_extract(
+                        &name,
+                        a["force"].as_bool().unwrap_or(false),
+                        &mut prog,
+                        &stop,
+                    ),
                     "power_extract" => novel::power_extract(
                         &name,
                         a["force"].as_bool().unwrap_or(false),

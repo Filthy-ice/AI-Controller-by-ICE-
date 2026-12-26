@@ -114,6 +114,121 @@
       "summary": "./sdd validate CHG-018 通过（IMPLEMENTING 态门禁），随后 transition VERIFIED 后终验见提交前记录",
       "artifact": "evidence/0004-V-004.txt",
       "artifact_hash": "a740b3782ca59c2cadf3d52b8d5523000383aa85d9aae35bf1943fb9fd1189a2"
+    },
+    {
+      "at": "2026-12-26T16:05:09+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "3523da9ba83933fe2714c1edeef473f5286bc793",
+        "tree_hash": "651839a61f5102ef8331136cb4b1ba5bdbdd0f43e1440af0cbf80feb406ff6c2",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "dd0cf0d8cc66f9fcbffc4724bd9edcca36a794b4c93ab2a845ac7b65a5b53f96"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-018",
+        "version": "v0.1",
+        "spec_hash": "abed4d02ef8c279e957013fb5054ebd1041515758dbd5b302b4421cf442a1100"
+      },
+      "plan_hash": "ff41c55d475b66e007deb5f4fca662d3ddc5a4611be67f0f6a064a79b6eba1e9",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"-p\", \"saobing-core\", \"分段导入段1修补链先于停人物闸\"] exit=0",
+      "artifact": "evidence/0005-V-001.txt",
+      "artifact_hash": "909af103b05342675bc856948f9bbd2ffe8dcd8fdd6aa68e2ae60a63cf78aec6"
+    },
+    {
+      "at": "2026-12-26T16:05:09+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "3523da9ba83933fe2714c1edeef473f5286bc793",
+        "tree_hash": "651839a61f5102ef8331136cb4b1ba5bdbdd0f43e1440af0cbf80feb406ff6c2",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "dd0cf0d8cc66f9fcbffc4724bd9edcca36a794b4c93ab2a845ac7b65a5b53f96"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-018",
+        "version": "v0.1",
+        "spec_hash": "abed4d02ef8c279e957013fb5054ebd1041515758dbd5b302b4421cf442a1100"
+      },
+      "plan_hash": "ff41c55d475b66e007deb5f4fca662d3ddc5a4611be67f0f6a064a79b6eba1e9",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"-p\", \"saobing-core\", \"chg018\"] exit=0",
+      "artifact": "evidence/0006-V-002.txt",
+      "artifact_hash": "05eed1fa8eb6eaeff965aac61a8671b955e628bdd49967c08d18fb0d458d3503"
+    },
+    {
+      "at": "2026-12-26T16:05:12+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "3523da9ba83933fe2714c1edeef473f5286bc793",
+        "tree_hash": "651839a61f5102ef8331136cb4b1ba5bdbdd0f43e1440af0cbf80feb406ff6c2",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "dd0cf0d8cc66f9fcbffc4724bd9edcca36a794b4c93ab2a845ac7b65a5b53f96"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-018",
+        "version": "v0.1",
+        "spec_hash": "abed4d02ef8c279e957013fb5054ebd1041515758dbd5b302b4421cf442a1100"
+      },
+      "plan_hash": "ff41c55d475b66e007deb5f4fca662d3ddc5a4611be67f0f6a064a79b6eba1e9",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0007-V-003.txt",
+      "artifact_hash": "b595b8ef7d87c2de1b0c09a2a7e4b4fabc1e9acaa49fec3f259f2efaee1d8603"
+    },
+    {
+      "at": "2026-12-26T16:05:17+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "3523da9ba83933fe2714c1edeef473f5286bc793",
+        "tree_hash": "651839a61f5102ef8331136cb4b1ba5bdbdd0f43e1440af0cbf80feb406ff6c2",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "dd0cf0d8cc66f9fcbffc4724bd9edcca36a794b4c93ab2a845ac7b65a5b53f96"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-018",
+        "version": "v0.1",
+        "spec_hash": "abed4d02ef8c279e957013fb5054ebd1041515758dbd5b302b4421cf442a1100"
+      },
+      "plan_hash": "ff41c55d475b66e007deb5f4fca662d3ddc5a4611be67f0f6a064a79b6eba1e9",
+      "result": "passed",
+      "summary": "CHG-026 致过期回刷重录：replan 重封存（spec/approve 哈希未动）后 V-001..003 check 全绿，单票门禁通过，environment=local",
+      "artifact": "evidence/0008-V-004.txt",
+      "artifact_hash": "724beeefe2ac8f516311f2cb654af5968ea46469a7f7d2ffafbada381a2669b5"
     }
   ]
 }

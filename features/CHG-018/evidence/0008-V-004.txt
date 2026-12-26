@@ -1,0 +1,2 @@
+CHG-018 回刷重录 2026-12-27 00:05:17：replan→seal→IMPLEMENTING，V-001..003 check passed（cargo 分段导入修补链/chg018/workspace，见 sdd 输出脱敏）
+变更门禁通过：IMPLEMENTING

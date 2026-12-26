@@ -137,6 +137,58 @@
       "at": "2026-12-26T14:32:07+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-26T16:05:46+00:00",
+      "action": "replan",
+      "detail": "CHG-026 触碰 novel.rs/prompts.rs/novel_ui.rs/index.html/app.js 致本票证据过期，spec/approve 哈希未动，回刷重封存重录 V items"
+    },
+    {
+      "at": "2026-12-26T16:05:51+00:00",
+      "action": "seal-plan",
+      "detail": "2904ee96cb84ad3835d518ba6e92b01e6f9f833a2534966ae4f78fd2d644c75e"
+    },
+    {
+      "at": "2026-12-26T16:05:51+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-26T16:05:54+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T16:05:55+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T16:05:55+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T16:05:56+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T16:06:01+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

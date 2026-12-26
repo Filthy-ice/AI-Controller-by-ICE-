@@ -229,6 +229,17 @@ pub const PROMPTS: &[PromptSpec] = &[
         note: "按已定义维度从章节计划评定人物/势力实力与变化地图；占位符由程序插入，必须保留。",
     },
     PromptSpec {
+        id: "written_plan_extract",
+        name: "已写章任务单反推",
+        file: "written_plan_extract.md",
+        category: "规划",
+        role: "user",
+        placeholders: &["name", "material", "plan_fmt"],
+        optional_placeholders: &[],
+        default_text: include_str!("prompt_defaults/written_plan_extract.md"),
+        note: "按已写章分镜场景表/摘要反推每章任务单行写入【已写计划】；占位符由程序插入，必须保留。",
+    },
+    PromptSpec {
         id: "power_dimensions",
         name: "实力维度定义",
         file: "power_dimensions.md",

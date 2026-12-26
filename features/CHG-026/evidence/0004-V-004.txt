@@ -1,0 +1,40 @@
+CHG-026 V-004 第二轮实跑证据（测试专用书夹具，全部结构计数/sha/anchor，无正文回贴）
+时间 2026-12-27 00:00–00:10 执行器收口装载#3（第二轮）
+
+[装载]
+- build: cargo build --offline exit 0（/tmp/chg026-build-r2.log），二进制 mtime 23:49:00→00:00:08（非 no-op，重链 saobing-app＋cli；core 已由修复派 test 编译）
+- controller MainPID 69330→99401；GUI chg026-gui(69528) kill 2s 消失→unit stop→systemd-run chg026b-gui MainPID=99607（lstart 00:00:23 ＞ mtime 00:00:08）
+- 模型 8083=32614 / 8089=32437 全程存活，双 health ok
+- 五项验证：ping=pong；busy=false；GUI 窗「Ai Controller BY ICE」0x600b0b IsViewable ＋ _NET_WM_PID=99607
+- e1 四调用 ok:true：novel_sync op=storyboard_summaries/emotion_get/power_get（name=测试专用书）＋ novel_prompt_preview id=written_plan_extract
+- e2 分支二：旧标记 ensureNvSbSum grep -a -c=0；written_plan_extract=5、written_fill=0（压缩不可见偏差同第一轮）
+- journalctl saobing-controller＋chg026b-gui 自 00:00 panic=0（25 行）
+
+[6a 跑前基线]
+- 【已写计划】2 行（章号 [5,6]，残留第一轮产物），含事件行=2，含钩子行=2
+- 【章节计划】16 行（7..22 完整）
+- 备份 回收站/修改前：时间线 9 / 记忆卡 11
+- meta: written_plan_sha=27edbea8 emotion_plan_sha=12457591 emotion_sha=1e1b7d7f
+
+[6f→6b force=true 重建（分批修复直证）]
+- novel_job written_plan_extract force=true → ok:true
+- 完成消息「已写章任务单已写入【已写计划】：补 4 章／替换 2 章／丢弃 0 行（共 3 批）」——多批消息含批数，进度口径「批 i/N」在 job stage 中体现
+- 跑后：【已写计划】6 行，章号 [1,2,3,4,5,6] 全覆盖、残留 [5,6] 被替换不重复（行数 6 不翻倍）
+- 含事件行=6/6（events 非空硬门）、含钩子行=6
+- 【章节计划】未写章 7..22 共 16 行零改动
+- 备份：记忆卡 11→13（+2，章节计划/大纲各新 1，不 rm 原文件）；时间线 9 不变
+- meta written_plan_sha=27edbea8（材料指纹，与输出无关，稳定属预期）
+
+[6d 幂等门复验]
+- 再跑 force=false → ok:true，消息「已写章任务单与分镜一致，跳过提取（手动重建才重跑）」——第一轮 covered 永假缺陷修复直证
+
+[6e 情感随动]
+- force=false emotion_extract → 重提≠跳过：「情感线已提取：情感线已保存：24 条配对线 / 73 个节点」（跑前 14 线/49 节点）
+- novel_sync emotion_get ok:true：lines=24 stages=73 anchor<=6 阶段数=12
+- 指纹漂移：emotion_sha 1e1b7d7f→1b1efa51，emotion_plan_sha 12457591→923c3e06
+- 备份：回收站/修改前/情感线 新增 1（不 rm）
+
+[实力线]
+- power_get ok:true dims=0 changes=0；实力体系.json 不存在（无维度，提取入口不适用）——随动实跑属 CHG-024 同型门已验口径，记偏差不跑
+
+[结论] V-004 全项符合：重建补全/替换不重复/行数不翻倍/多批、幂等跳过、备份续增、未写行不动、情感 anchor 计数达标。

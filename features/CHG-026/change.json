@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "id": "CHG-026",
+  "title": "已写章事件钩子情绪反推（修导入已写章缺任务单＋情感线缺已写章）",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "feature",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-26T15:38:03+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-26T15:38:11+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-26T15:38:57+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-26T15:39:03+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "0d4087729f19359f64678a9eaeb4c32629d075620ff2f17c73fd202469ad58be",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "先做小说模块的功能吧，软件本身的优化晚上再说。",
+        "at": "2026-12-26T15:39:03+00:00",
+        "snapshot": "approvals/v0.1-0d4087729f19359f64678a9eaeb4c32629d075620ff2f17c73fd202469ad58be.md",
+        "scope": "local-delivery",
+        "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-26T15:39:06+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-026",
+        "version": "v0.1",
+        "spec_hash": "0d4087729f19359f64678a9eaeb4c32629d075620ff2f17c73fd202469ad58be"
+      }
+    },
+    {
+      "at": "2026-12-26T15:39:11+00:00",
+      "action": "seal-plan",
+      "detail": "f907ee4e8f3f801413cb34da21a01c820a37fc935870c9910d96b0d62fa110a5"
+    },
+    {
+      "at": "2026-12-26T15:39:12+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-26T15:42:55+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-26T15:42:55+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-26T15:42:55+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-26T15:42:55+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-26T15:47:37+00:00",
+      "action": "task-done",
+      "detail": "T-005"
+    },
+    {
+      "at": "2026-12-26T15:47:37+00:00",
+      "action": "task-done",
+      "detail": "T-006"
+    },
+    {
+      "at": "2026-12-26T16:03:40+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T16:03:43+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T16:03:43+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T16:03:49+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T16:03:55+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "0d4087729f19359f64678a9eaeb4c32629d075620ff2f17c73fd202469ad58be",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "先做小说模块的功能吧，软件本身的优化晚上再说。",
+    "at": "2026-12-26T15:39:03+00:00",
+    "snapshot": "approvals/v0.1-0d4087729f19359f64678a9eaeb4c32629d075620ff2f17c73fd202469ad58be.md",
+    "scope": "local-delivery",
+    "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "f907ee4e8f3f801413cb34da21a01c820a37fc935870c9910d96b0d62fa110a5"
+}

@@ -1,0 +1,90 @@
+{
+  "baseline": {
+    "change": "CHG-026",
+    "version": "v0.1",
+    "spec_hash": "0d4087729f19359f64678a9eaeb4c32629d075620ff2f17c73fd202469ad58be"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "core n25 written_plan_material/fingerprint/apply/extract 提取作业＋幂等门＋novel.rs 挂载",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n25.rs",
+        "crates/saobing-core/src/novel.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "导入收口尾巴挂钩 finish_segmented_import（guarded 不阻断，进度并入 0.93-0.97）",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "novel_ui novel_job written_plan_extract 分支（force 透传，不加 novel_sync 写口）",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/novel_ui.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "提示词登记 written_plan_extract＋脱敏默认模板＋Rust 守卫（含导入挂钩/job 源码守卫）",
+      "requirements": [
+        "REQ-001",
+        "REQ-005",
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/prompts.rs",
+        "crates/saobing-core/src/prompt_defaults/written_plan_extract.md",
+        "crates/saobing-core/src/novel/n25.rs"
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "前端：章节计划工具条 written_fill 按钮＋确认弹框＋归档锁＋进度 toast（前端派）",
+      "requirements": [
+        "REQ-004",
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-006",
+      "title": "node 守卫 chg026-written-plan.test.mjs＋三套回归＋账本收口 VERIFIED（前端派）",
+      "requirements": [
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/tests/chg026-written-plan.test.mjs"
+      ]
+    }
+  ]
+}

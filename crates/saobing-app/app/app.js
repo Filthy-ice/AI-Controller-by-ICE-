@@ -191,6 +191,7 @@ const BTN_META = {
   'nvplan:ask': ['revise', '让模型改…', '只让模型重排这一行任务单，正文一个字不动'],
   'nvplan:split': ['split', '按原话拆', '按作者原话把整本计划拆成任务单'],
   'nvplan:fill': ['fill', '补任务单', '给整本计划里还没有任务单的章补任务单'],
+  'nvplan:written_fill': ['harvest', '补已写章事件钩子…', '按分镜反推已写章的事件/情绪/钩子，写入大纲【已写计划】段（强制重跑；旧的已写章计划行整行搬入并替换，写前自动备份到回收站/修改前，未写章行不动）。会调用模型较久；完成后已写章节表直接显示事件与钩子，情感线/实力线随计划变更自动重提'],
   'nvplan:health': ['health', '计划体检…', '体检章节计划：缺任务、情绪没拆、断档等'],
   'nvplan:ins': ['ins', '插一行', '在计划末尾或指定章号插一行'],
   'nvplan:del': ['del', '删除', '只删大纲【章节计划】里这一行计划，正文不动'],
@@ -3586,6 +3587,12 @@ async function onNvPlanAct(op) {
   const s = nvSrv();
   if (op === 'fill') return startNovelJob('task_expand', { ...s });
   if (op === 'split') return startNovelJob('task_split', { ...s });
+  if (op === 'written_fill') {
+    // CHG-026：旧书手动补提取——确认才发 job（force=true），取消什么都不写；忙不触发，归档由 applyNvArchiveLock 禁用
+    if (nvJobWasBusy) return toast('有任务正在跑，先等当前作业结束再补已写章', false);
+    if (!(await confirmBox('补已写章事件钩子', '将按分镜反推已写章的事件/情绪/钩子，写入大纲【已写计划】段（强制重跑；旧的已写章计划行整行搬入并替换，写前自动备份到回收站/修改前，未写章行不动）。会调用模型较久；完成后已写章节表直接显示事件与钩子，情感线/实力线随计划变更自动重提。继续？'))) return;
+    return startNovelJob('written_plan_extract', { ...s, force: true });
+  }
   if (op === 'health') {
     const r = await call('novel_sync', { op: 'plan_health', name: curBook });
     const items = (r.items || []).map(fmtPlanHealthItem).filter(Boolean);

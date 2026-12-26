@@ -2011,6 +2011,18 @@ fn finish_segmented_import(
             out = format!("{}\n场景表：{}", out, m);
         }
     }
+    if cur_port() != 0 && !stop() {
+        let mut wp =
+            |t: &str, f: f64| progress(&format!("反推已写章任务单：{}", t), 0.96 + 0.01 * f);
+        // CHG-026：收口尾巴按分镜/摘要反推已写章任务单写进【已写计划】。guarded＝绝不阻断收口：
+        // 失败/内部异常只记说明，断点照删（已写章任务单可后补，不卡导入）。
+        let (_wp_ok, wp_msg) = guarded_cast_step("已写章任务单反推", || {
+            written_plan_extract(name, false, &mut wp, stop)
+        });
+        if !wp_msg.is_empty() {
+            out = format!("{}\n已写章任务单：{}", out, wp_msg);
+        }
+    }
     let out = _timeline_import_tail(name, out, progress, stop);
     let _ = std::fs::remove_file(fp);
     let _ = std::fs::remove_file(d.join(".导入中"));
