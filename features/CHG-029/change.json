@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "id": "CHG-029",
+  "title": "Skill 与提示词第三顶层视图（作品｜流程｜Skill与提示词）＋功能对齐旧弹框",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "feature",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-26T17:34:16+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-26T17:34:17+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-26T17:34:25+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-26T17:34:34+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "e32219d57263675f569d292f306251399a989cb179dfd2df26292a1998a32124",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "还有，skill和提示词迁过来后怎么感觉少了？而且窗口小的时候下面的提示词框看不见，不如也和流程一样，也放在和作品同级？",
+        "at": "2026-12-26T17:34:34+00:00",
+        "snapshot": "approvals/v0.1-e32219d57263675f569d292f306251399a989cb179dfd2df26292a1998a32124.md",
+        "scope": "local-delivery",
+        "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-26T17:35:14+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-029",
+        "version": "v0.1",
+        "spec_hash": "e32219d57263675f569d292f306251399a989cb179dfd2df26292a1998a32124"
+      }
+    },
+    {
+      "at": "2026-12-26T17:35:23+00:00",
+      "action": "seal-plan",
+      "detail": "692079a905bc727a2c5461990bfdfde8225d1f1a9c90d1c01106e358dc46802a"
+    },
+    {
+      "at": "2026-12-26T17:35:23+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-26T17:35:23+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-26T17:35:23+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-26T17:35:23+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-26T17:35:23+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-26T17:35:34+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T17:35:34+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T17:35:34+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T17:44:01+00:00",
+      "action": "replan",
+      "detail": "装载#6收口：V-004（spec已定义的装载＋目视项）补入 traceability verifications，计划内容变化，方案与spec未动"
+    },
+    {
+      "at": "2026-12-26T17:44:01+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-029",
+        "version": "v0.1",
+        "spec_hash": "e32219d57263675f569d292f306251399a989cb179dfd2df26292a1998a32124"
+      }
+    },
+    {
+      "at": "2026-12-26T17:44:06+00:00",
+      "action": "seal-plan",
+      "detail": "fe00680fdaf10a282310af9b866d30f660c92661a6efc0fdcbb26601110521db"
+    },
+    {
+      "at": "2026-12-26T17:44:11+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-26T17:44:11+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T17:44:22+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T17:44:28+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T17:44:28+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T17:44:33+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "e32219d57263675f569d292f306251399a989cb179dfd2df26292a1998a32124",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "还有，skill和提示词迁过来后怎么感觉少了？而且窗口小的时候下面的提示词框看不见，不如也和流程一样，也放在和作品同级？",
+    "at": "2026-12-26T17:34:34+00:00",
+    "snapshot": "approvals/v0.1-e32219d57263675f569d292f306251399a989cb179dfd2df26292a1998a32124.md",
+    "scope": "local-delivery",
+    "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "fe00680fdaf10a282310af9b866d30f660c92661a6efc0fdcbb26601110521db"
+}

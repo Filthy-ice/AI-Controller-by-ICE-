@@ -1385,10 +1385,12 @@ html[data-theme="light"] .pi-vol-label { color: #0f172a; }
 #pw-change-table th.col-fixed, #pw-char-table th.col-fixed, #pw-faction-table th.col-fixed, #pw-dim-table th.col-fixed { padding-left: 4px; padding-right: 4px; }
 .pdim-tbl { width: 100%; min-width: 560px; }
 
-/* CHG-027 流程顶层视图样式：顶层「作品｜流程」切换＋流程页上图下 Skill 面板同页纵向滚动；全语义变量零硬编码 */
+/* CHG-027 流程顶层视图样式：顶层「作品｜流程」切换；CHG-029 扩第三顶层「Skill与提示词」全页互斥，Skill 面板移出流程视图；全语义变量零硬编码 */
 .nv-top-tabs { margin-bottom: 14px; }
 #nv-flow-view { display: flex; flex-direction: column; gap: 14px; }
 #nv-flow-view .panel { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+#nv-skill-view { display: flex; flex-direction: column; gap: 14px; }
+#nv-skill-view .panel { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 #nv-skill-panel { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 #nv-skill-panel .skill-pane .table-wrap { max-height: 520px; }
 

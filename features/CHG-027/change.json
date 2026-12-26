@@ -117,6 +117,58 @@
       "at": "2026-12-26T17:17:38+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-26T17:49:00+00:00",
+      "action": "replan",
+      "detail": "装载#6回刷：CHG-028/CHG-029 触碰本票绑定文件致证据过期；spec/approve 哈希不动，照先例重封存重录"
+    },
+    {
+      "at": "2026-12-26T17:49:06+00:00",
+      "action": "seal-plan",
+      "detail": "355d79436e91054f0d7b60c5eb94aa858dbe4c1ee2bc21b38cca13a5a440e77b"
+    },
+    {
+      "at": "2026-12-26T17:49:06+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-26T17:49:09+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T17:49:09+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T17:49:10+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T17:49:10+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T17:49:15+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

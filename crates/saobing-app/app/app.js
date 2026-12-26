@@ -2427,7 +2427,7 @@ async function loadNovel() {
       }).join('')
     : '<option value="">（没有就绪的模型服务）</option>';
   if (prev && [...sel.options].some((o) => o.value === prev)) sel.value = prev;
-  if (nvTopView === 'flow') { /* CHG-027：流程顶层视图下不重刷作品/详情显隐 */ }
+  if (nvTopView !== 'books') { /* CHG-027/029：流程或 Skill 顶层视图下不重刷作品/详情显隐 */ }
   else if (nvDetailOpen && curBook && books.some((b) => b.name === curBook)) {
     $('nv-list-view').classList.add('hidden');
     $('nv-detail').classList.remove('hidden');
@@ -2478,7 +2478,7 @@ async function openPromptEditor(it) {
   toast(wr.msg, wr.ok);
 }
 
-// CHG-027：Skill/提示词面板由弹框改为顶层流程页内嵌（类别表、本地/远程标签页、编辑/恢复默认入口全保留）
+// CHG-027 由弹框改为页内嵌；CHG-029 再升为第三顶层视图 #nv-skill-view 全页承载（类别表、本地/远程标签页、编辑/恢复默认入口全保留）
 async function renderSkillPanel() {
   const box = $('nv-skill-panel');
   if (!box) return;
@@ -2486,7 +2486,7 @@ async function renderSkillPanel() {
   const [rs, rp] = await Promise.all([call('novel_skill_list', {}), call('novel_prompt_list', {})]);
   if (!rs || !rs.ok) {
     if (note) note.textContent = '读取失败';
-    box.innerHTML = '<p class="muted small">读取 Skill 文件列表失败，切回作品页再切回流程重试。</p>';
+    box.innerHTML = '<p class="muted small">读取 Skill 文件列表失败，切到其他顶层页再切回「Skill与提示词」重试。</p>';
     return;
   }
   const skills = (rs.items || []).map((x) => ({ ...x, _type: 'skill' }));
@@ -2564,6 +2564,7 @@ function openBookDetail(name) {
   nvLastBook = name; // CHG-027：节点弹框「跳到操作入口」依赖会话最近进书记录
   setNvTopTab('books');
   $('nv-flow-view').classList.add('hidden');
+  $('nv-skill-view').classList.add('hidden');
   $('nv-list-view').classList.add('hidden');
   $('nv-detail').classList.remove('hidden');
   setTimeout(ensureTableResize, 30);
@@ -2591,19 +2592,22 @@ function backToBookList() {
   loadNovel();
 }
 
-// CHG-027：顶层「作品｜流程」视图切换——只显隐 #nv-list-view / #nv-flow-view；
-// 进书详情仍从作品视图进（openBookDetail 会把顶层切回作品），返回回作品视图。
+// CHG-027：顶层视图切换——显隐 #nv-list-view / #nv-flow-view；CHG-029 扩第三视图 #nv-skill-view（Skill 与提示词全页承载）；
+// 三视图互斥显隐；进书详情仍从作品视图进（openBookDetail 会把顶层切回作品），返回回作品视图。
 let nvTopView = 'books';
 function setNvTopTab(view) {
-  nvTopView = view === 'flow' ? 'flow' : 'books';
+  nvTopView = view === 'flow' ? 'flow' : view === 'skill' ? 'skill' : 'books';
   document.querySelectorAll('#page-novel .nv-top-tabs .subtab').forEach((b) => b.classList.toggle('on', b.dataset.nvt === nvTopView));
 }
 async function selectNvTopView(view) {
   setNvTopTab(view);
   const flow = $('nv-flow-view');
+  const skill = $('nv-skill-view');
+  $('nv-list-view').classList.add('hidden');
+  flow.classList.add('hidden');
+  skill.classList.add('hidden');
+  if (nvDetailOpen) $('nv-detail').classList.add('hidden');
   if (nvTopView === 'flow') {
-    $('nv-list-view').classList.add('hidden');
-    if (nvDetailOpen) $('nv-detail').classList.add('hidden');
     flow.classList.remove('hidden');
     if (!nvPipeline) {
       try {
@@ -2612,9 +2616,10 @@ async function selectNvTopView(view) {
       } catch (e) { nvPipeline = null; }
     }
     renderFlowTab();
+  } else if (nvTopView === 'skill') {
+    skill.classList.remove('hidden');
     renderSkillPanel();
   } else {
-    flow.classList.add('hidden');
     if (nvDetailOpen) $('nv-detail').classList.remove('hidden');
     else $('nv-list-view').classList.remove('hidden');
   }

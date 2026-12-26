@@ -27,3 +27,15 @@ Spec-Hash: 6d7e93c1408553a19a80eda4c2e3ac0f45f57e76b87aa954274197ef21d09b71
 
 - 2026-12-26T17:20:54+00:00 V-004 **passed** VERIFIED_CODE/local
   引用装载#5 证据重录（本票原装载现场已被 CHG-027 取代）：style.css 修复随当前二进制装载（重链 mtime 01:16:35→GUI 278376），五项验证全绿＋panic=0；真机目视收起交互仍留用户；附件：evidence/0008-V-004.txt；Spec：6d7e93c1408553a19a80eda4c2e3ac0f45f57e76b87aa954274197ef21d09b71
+
+- 2026-12-26T17:49:21+00:00 V-001 **passed** VERIFIED_CODE/local
+  现场复验：style.css 当前值 '#pw-split .tl-table-pane { gap: 4px; overflow: auto; }'，display/flex-direction 两声明缺席，收起规则 display:none 存在（grep 直证）；附件：evidence/0009-V-001.txt；Spec：6d7e93c1408553a19a80eda4c2e3ac0f45f57e76b87aa954274197ef21d09b71
+
+- 2026-12-26T17:49:21+00:00 V-002 **passed** VERIFIED_CODE/local
+  G-QCK310-收起特异性守卫在本轮全量实跑通过（/tmp/chg029-node.log：pass 154 fail 0，含该 ✔ 行）；附件：evidence/0010-V-002.txt；Spec：6d7e93c1408553a19a80eda4c2e3ac0f45f57e76b87aa954274197ef21d09b71
+
+- 2026-12-26T17:49:21+00:00 V-003 **passed** VERIFIED_CODE/local
+  node --test 全量回归以装载#6 前最新实跑重录：154/154 pass 0 fail（/tmp/chg029-node.log）；附件：evidence/0011-V-003.txt；Spec：6d7e93c1408553a19a80eda4c2e3ac0f45f57e76b87aa954274197ef21d09b71
+
+- 2026-12-26T17:49:21+00:00 V-004 **passed** VERIFIED_CODE/local
+  style.css 修复随当前二进制装载（装载#6 重链 mtime 01:16:35→01:40:43，GUI load6-gui 340640，五项验证全绿＋panic=0，/tmp/load6-evidence.txt）；真机目视收起交互仍留用户；附件：evidence/0012-V-004.txt；Spec：6d7e93c1408553a19a80eda4c2e3ac0f45f57e76b87aa954274197ef21d09b71

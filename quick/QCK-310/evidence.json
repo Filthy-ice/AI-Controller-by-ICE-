@@ -235,6 +235,124 @@
       "summary": "引用装载#5 证据重录（本票原装载现场已被 CHG-027 取代）：style.css 修复随当前二进制装载（重链 mtime 01:16:35→GUI 278376），五项验证全绿＋panic=0；真机目视收起交互仍留用户",
       "artifact": "evidence/0008-V-004.txt",
       "artifact_hash": "5594dc88d55b076dd8d34633a6ef278f529ea54fe786696fc369e343d0d86cbe"
+    },
+    {
+      "at": "2026-12-26T17:49:21+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "1bbdecb1f3864307980eef786f95a50098d2729b",
+        "tree_hash": "7f71f1214f5bae2430b4629a2ef3015743d09d92d013ae59ee31bf97c942025f",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/style.css": "5de991e9da763b43a0d2bf36b94d056834576fd4b09ee390bee5b08925d71615",
+          "crates/saobing-app/app/tests/chg024-power-system.test.mjs": "3a831174848805ffd58199b6d8a7661316b5bf74f2f07b561be9d8853d29113f"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-310",
+        "version": "v0.1",
+        "spec_hash": "6d7e93c1408553a19a80eda4c2e3ac0f45f57e76b87aa954274197ef21d09b71"
+      },
+      "plan_hash": "8d29f4763a296c0fc08ffee5466f40c02a39ae0cd6cba099e47e8b01428e3888",
+      "result": "passed",
+      "summary": "现场复验：style.css 当前值 '#pw-split .tl-table-pane { gap: 4px; overflow: auto; }'，display/flex-direction 两声明缺席，收起规则 display:none 存在（grep 直证）",
+      "artifact": "evidence/0009-V-001.txt",
+      "artifact_hash": "0bb21c7bd3a1acb397d5b91c2b3654f8609ee014a37c60c85790c56ba153cb90"
+    },
+    {
+      "at": "2026-12-26T17:49:21+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "1bbdecb1f3864307980eef786f95a50098d2729b",
+        "tree_hash": "7f71f1214f5bae2430b4629a2ef3015743d09d92d013ae59ee31bf97c942025f",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/style.css": "5de991e9da763b43a0d2bf36b94d056834576fd4b09ee390bee5b08925d71615",
+          "crates/saobing-app/app/tests/chg024-power-system.test.mjs": "3a831174848805ffd58199b6d8a7661316b5bf74f2f07b561be9d8853d29113f"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-310",
+        "version": "v0.1",
+        "spec_hash": "6d7e93c1408553a19a80eda4c2e3ac0f45f57e76b87aa954274197ef21d09b71"
+      },
+      "plan_hash": "8d29f4763a296c0fc08ffee5466f40c02a39ae0cd6cba099e47e8b01428e3888",
+      "result": "passed",
+      "summary": "G-QCK310-收起特异性守卫在本轮全量实跑通过（/tmp/chg029-node.log：pass 154 fail 0，含该 ✔ 行）",
+      "artifact": "evidence/0010-V-002.txt",
+      "artifact_hash": "0bb21c7bd3a1acb397d5b91c2b3654f8609ee014a37c60c85790c56ba153cb90"
+    },
+    {
+      "at": "2026-12-26T17:49:21+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "1bbdecb1f3864307980eef786f95a50098d2729b",
+        "tree_hash": "7f71f1214f5bae2430b4629a2ef3015743d09d92d013ae59ee31bf97c942025f",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/style.css": "5de991e9da763b43a0d2bf36b94d056834576fd4b09ee390bee5b08925d71615",
+          "crates/saobing-app/app/tests/chg024-power-system.test.mjs": "3a831174848805ffd58199b6d8a7661316b5bf74f2f07b561be9d8853d29113f"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-310",
+        "version": "v0.1",
+        "spec_hash": "6d7e93c1408553a19a80eda4c2e3ac0f45f57e76b87aa954274197ef21d09b71"
+      },
+      "plan_hash": "8d29f4763a296c0fc08ffee5466f40c02a39ae0cd6cba099e47e8b01428e3888",
+      "result": "passed",
+      "summary": "node --test 全量回归以装载#6 前最新实跑重录：154/154 pass 0 fail（/tmp/chg029-node.log）",
+      "artifact": "evidence/0011-V-003.txt",
+      "artifact_hash": "0bb21c7bd3a1acb397d5b91c2b3654f8609ee014a37c60c85790c56ba153cb90"
+    },
+    {
+      "at": "2026-12-26T17:49:21+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "1bbdecb1f3864307980eef786f95a50098d2729b",
+        "tree_hash": "7f71f1214f5bae2430b4629a2ef3015743d09d92d013ae59ee31bf97c942025f",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/style.css": "5de991e9da763b43a0d2bf36b94d056834576fd4b09ee390bee5b08925d71615",
+          "crates/saobing-app/app/tests/chg024-power-system.test.mjs": "3a831174848805ffd58199b6d8a7661316b5bf74f2f07b561be9d8853d29113f"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-310",
+        "version": "v0.1",
+        "spec_hash": "6d7e93c1408553a19a80eda4c2e3ac0f45f57e76b87aa954274197ef21d09b71"
+      },
+      "plan_hash": "8d29f4763a296c0fc08ffee5466f40c02a39ae0cd6cba099e47e8b01428e3888",
+      "result": "passed",
+      "summary": "style.css 修复随当前二进制装载（装载#6 重链 mtime 01:16:35→01:40:43，GUI load6-gui 340640，五项验证全绿＋panic=0，/tmp/load6-evidence.txt）；真机目视收起交互仍留用户",
+      "artifact": "evidence/0012-V-004.txt",
+      "artifact_hash": "0bb21c7bd3a1acb397d5b91c2b3654f8609ee014a37c60c85790c56ba153cb90"
     }
   ]
 }

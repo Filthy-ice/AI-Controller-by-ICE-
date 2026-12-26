@@ -1,0 +1,9 @@
+装载#6（CHG-028+CHG-029 合并）证据 2026-12-27
+1 门禁：__ping__=pong；novel_job_status busy=false（重启前后各测）。
+2 基线：HEAD=origin/main=1bbdecb；controller MainPID=278204；GUI chg027-gui=278376；模型 8083=32614 / 8089=32437 双health ok；二进制 mtime 01:16:35（/tmp/load6-baseline.txt）。
+3 rebuild：cargo build --offline exit=0，mtime 01:16:35→01:40:43（/tmp/load6-build.log）。
+4 重启：controller 278204→340522；旧GUI 278376 kill 后2s消失；chg027-gui inactive；systemd-run load6-gui MainPID=340640，lstart 01:40:52 > mtime 01:40:43。
+5 五项验证：a pong ok；b 模型 32614/32437 与基线一致＋双health ok；c 主窗 6291499 IsViewable 1280x880，_NET_WM_PID=340640 核对（10x10 IsUnMapped 辅助窗正常）；d lstart>mtime；e1 见6；e2 skill标记压缩不可见（分支二先例，以重链mtime+lstart为证），后端符号直证 foreshadow_g1_filter=2、foreshadow_recheck_apply=2。
+6 e1 只读冒烟五调用：novel_pipeline nodes=8/edges=7，ids=[start,cast,memory,outline,plan,write,review,finish]；novel_prompt_preview id=foreshadow_ledger：磁盘既有覆盖（/home/zhanghaobing/小说/提示词/foreshadow_ledger*.md，Dec26 21:27，与旧默认 md5 逐字节一致 e07857fd，无用户定制）遮蔽，临时移出后 RPC 回包四锚点词全在（当场就范/只为解释当前剧情/含埋它的当章/归章节计划模块），随后原样还原并 md5 复验一致；novel_detail name=测试专用书 回包无 pipeline 键；novel_sync op=emotion_get ok:true（6线）；op=power_get ok:true（/tmp/load6-e1-*.json）。
+7 journalctl：saobing-controller 自 01:40:52 起 panic/fatal=0；load6-gui panic/fatal=0。
+8 留用户：CHG-029 真机目视（三钮切换/小窗面板/功能齐备）；CHG-028 真书效果（重跑整理/写章验伏笔清单）；磁盘提示词覆盖文件是否同步新默认属用户决策。ACCEPTED 另转。

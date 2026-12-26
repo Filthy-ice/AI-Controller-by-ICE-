@@ -119,23 +119,32 @@ test('flowPickPromptItem：同 id 本地版优先、远程退回、无则 null',
 
 // ---------------- 源码守卫 ----------------
 
-test('CHG-027 index.html：顶层「作品｜流程」切换＋#nv-flow-view（上图 #flow-graph＋下 Skill 面板），书内无 flow 子页签、作品工具栏无 skills 按钮', () => {
-  assert.match(htmlSrc, /<div class="subtabs nv-top-tabs"[^>]*>\s*<button type="button" class="subtab on" data-nvt="books">作品<\/button>\s*<button type="button" class="subtab" data-nvt="flow">流程<\/button>/);
+test('CHG-027/029 index.html：顶层三钮「作品｜流程｜Skill与提示词」＋#nv-flow-view（只图舞台）＋#nv-skill-view 承载面板，书内无 flow 子页签、作品工具栏无 skills 按钮', () => {
+  assert.match(htmlSrc, /<div class="subtabs nv-top-tabs"[^>]*>\s*<button type="button" class="subtab on" data-nvt="books">作品<\/button>\s*<button type="button" class="subtab" data-nvt="flow">流程<\/button>\s*<button type="button" class="subtab" data-nvt="skill">Skill与提示词<\/button>/);
   assert.match(htmlSrc, /<div id="nv-flow-view" class="hidden">/);
   assert.match(htmlSrc, /<div id="flow-graph"><\/div>/);
   assert.match(htmlSrc, /data-nvflow="reset">重置布局</);
+  assert.match(htmlSrc, /<div id="nv-skill-view" class="hidden">/);
   assert.match(htmlSrc, /<div id="nv-skill-panel"><\/div>/);
+  // CHG-029：Skill 面板已移出流程视图——#nv-flow-view 区段内不得再出现面板/提示词 note
+  const iFlowStart = htmlSrc.indexOf('<div id="nv-flow-view"');
+  const iSkillStart = htmlSrc.indexOf('<div id="nv-skill-view"');
+  assert.ok(iFlowStart >= 0 && iSkillStart > iFlowStart, '结构顺序：流程视图在 Skill 视图之前');
+  const flowRegion = htmlSrc.slice(iFlowStart, iSkillStart);
+  assert.ok(!/nv-skill-panel|nv-skill-note/.test(flowRegion), '流程视图仍内嵌 Skill 面板（应移入 #nv-skill-view）');
+  assert.ok(/nv-skill-note[\s\S]*nv-skill-panel/.test(htmlSrc.slice(iSkillStart, htmlSrc.indexOf('id="nv-detail"'))), '#nv-skill-view 应同时承载 note 与面板');
   // 书内结构：flow 子页签与 pane 已删（#flow-graph 只存在于顶层视图一次）
   assert.ok(!/data-sub="flow"/.test(htmlSrc), '书内 flow 子页签未删净');
   assert.ok(!/data-pane="nv" data-val="flow"/.test(htmlSrc), '书内 flow pane 未删净');
   assert.equal((htmlSrc.match(/id="flow-graph"/g) || []).length, 1, '#flow-graph 应只在顶层视图出现一次');
   // 作品工具栏 Skill 按钮已删
   assert.ok(!/data-nv="skills"/.test(htmlSrc), '作品工具栏 Skill 文件按钮未删');
-  // 顶层视图在 nv-list-view 之后、nv-detail 之前，两面板上图下面纵向排布
+  // 三顶层视图在 nv-list-view 之后、nv-detail 之前互斥排布
   const iList = htmlSrc.indexOf('id="nv-list-view"');
   const iFlow = htmlSrc.indexOf('id="nv-flow-view"');
+  const iSkill = htmlSrc.indexOf('id="nv-skill-view"');
   const iDetail = htmlSrc.indexOf('id="nv-detail"');
-  assert.ok(iList >= 0 && iList < iFlow && iFlow < iDetail, '结构顺序：作品列表→流程视图→书详情');
+  assert.ok(iList >= 0 && iList < iFlow && iFlow < iSkill && iSkill < iDetail, '结构顺序：作品列表→流程视图→Skill视图→书详情');
 });
 
 test('index.html 无内联 style/script（QCK-309 CSP 守卫同口径 G1/G2）', () => {
@@ -146,7 +155,7 @@ test('index.html 无内联 style/script（QCK-309 CSP 守卫同口径 G1/G2）',
 test('style.css：CHG-027 顶层视图块（语义变量零硬编码）＋CHG-025 #flow-* 块存在', () => {
   const b27 = cssSrc.match(/\/\* CHG-027 流程顶层视图样式[\s\S]*?(?=\/\* CHG-025 )/);
   assert.ok(b27, 'style.css 找不到 CHG-027 样式块');
-  assert.ok(b27[0].includes('.nv-top-tabs') && b27[0].includes('#nv-flow-view') && b27[0].includes('#nv-skill-panel'));
+  assert.ok(b27[0].includes('.nv-top-tabs') && b27[0].includes('#nv-flow-view') && b27[0].includes('#nv-skill-view') && b27[0].includes('#nv-skill-panel'));
   assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(b27[0]), 'CHG-027 块出现十六进制硬编码颜色');
   assert.ok(!/rgba?\(/.test(b27[0]), 'CHG-027 块出现 rgb/rgba 硬编码颜色');
   const bm = cssSrc.match(/\/\* CHG-025 流程视图样式[\s\S]*?@keyframes flow-flash-kf[^@]*$/);
@@ -165,6 +174,12 @@ test('CHG-027 app.js 接线：顶层切换函数＋独立只读 RPC novel_pipeli
   assert.ok(!/if \(key === 'nv' && val === 'flow'\)/.test(appSrc), 'applySub 书内 flow 分支未删净');
   assert.ok(!/'nv:skills'/.test(appSrc), 'BTN_META nv:skills 未删净');
   assert.ok(!/act === 'skills'/.test(appSrc), 'onNvButton skills 分支未删净');
+  // CHG-029：第三顶层视图接线——setNvTopTab 三态、selectNvTopView 三视图互斥显隐、进详情隐藏 Skill 视图、非作品视图不重刷显隐
+  assert.match(appSrc, /view === 'flow' \? 'flow' : view === 'skill' \? 'skill' : 'books'/);
+  assert.match(appSrc, /const skill = \$\('nv-skill-view'\);/);
+  assert.match(appSrc, /\$\('nv-list-view'\)\.classList\.add\('hidden'\);\n  flow\.classList\.add\('hidden'\);\n  skill\.classList\.add\('hidden'\);/);
+  assert.match(appSrc, /\$\('nv-skill-view'\)\.classList\.add\('hidden'\);\n  \$\('nv-list-view'\)\.classList\.add\('hidden'\);/);
+  assert.match(appSrc, /if \(nvTopView !== 'books'\)/);
   assert.match(appSrc, /let nvPipeline = null;/);
   assert.match(appSrc, /let nvPromptCache = null;/);
   assert.match(appSrc, /let nvLastBook = '';/);
@@ -216,11 +231,17 @@ test('拖拽与渲染复用：castGraphSvg 渲染＋flowEdgeGeom 跟随＋CHG-02
   assert.match(appSrc, /flowEdgeGeom\(effBox\(em\.a\), effBox\(em\.b\)/);
 });
 
-test('CHG-027 Skill 面板内嵌：renderSkillPanel 渲染进 #nv-skill-panel，弹框入口 openNovelSkills 已删，功能要素保留', () => {
+test('CHG-027/029 Skill 面板：renderSkillPanel 渲染进 #nv-skill-panel 并由第三顶层视图触发，弹框形态（openNovelSkills＋dialog.js skill_pick 死分支）已删净，功能要素保留', () => {
   assert.match(appSrc, /async function renderSkillPanel\(\) \{/);
   assert.match(appSrc, /const box = \$\('nv-skill-panel'\);/);
+  assert.match(appSrc, /skill\.classList\.remove\('hidden'\);\n    renderSkillPanel\(\);/);
   assert.ok(!/function openNovelSkills/.test(appSrc), 'openNovelSkills 弹框函数未删');
-  assert.ok(!/script: 'skill_pick'/.test(appSrc), '流程页仍在用弹框 skill_pick 形态');
+  assert.ok(!/script: 'skill_pick'/.test(appSrc), '仍有弹框 skill_pick 形态调用');
+  const dlg = readFileSync(path.join(here, '..', 'dialog.js'), 'utf8');
+  assert.ok(!/skill_pick/.test(dlg), 'dialog.js skill_pick 死分支未删净');
+  // skill_edit 收集仍活着（editSkillFile 使用），不得误删
+  assert.match(dlg, /kind === 'skill_edit'/);
+  assert.match(appSrc, /collectKind: 'skill_edit'/);
   // 功能零丢失：类别表头/类别列/本地远程标签页/编辑/状态字数/novel_skill_list＋novel_prompt_list 装载
   assert.ok(appSrc.includes("data-skill-pane=\"local\"") && appSrc.includes("data-skill-pane=\"remote\""));
   assert.match(appSrc, /box\.querySelectorAll\('\[data-skill-tab\]'\)/);

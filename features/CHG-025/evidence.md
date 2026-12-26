@@ -27,3 +27,15 @@ Spec-Hash: 6869218a8333ddb6bbb504d0d79dd7fe22e557682ef7e4e66e2609791d9ccbb0
 
 - 2026-12-26T17:19:51+00:00 V-004 **passed** VERIFIED_CODE/local
   引用装载#4 原始证据重录（不重跑整机实跑）：rebuild 重链→controller 换 PID→GUI chg025-gui 换 unit 五项验证全绿＋pipeline RPC 直证 nodes=8/edges=7＋夹具书用毕已删。注：本票装载#4 已被 CHG-027 装载#5 取代，当前运行二进制含本票全部改动，机器可验口径不变；附件：evidence/0008-V-004.txt；Spec：6869218a8333ddb6bbb504d0d79dd7fe22e557682ef7e4e66e2609791d9ccbb0
+
+- 2026-12-26T17:48:39+00:00 V-001 **passed** VERIFIED_CODE/local
+  argv=["cargo", "test", "--offline", "--workspace"] exit=0；附件：evidence/0009-V-001.txt；Spec：6869218a8333ddb6bbb504d0d79dd7fe22e557682ef7e4e66e2609791d9ccbb0
+
+- 2026-12-26T17:48:40+00:00 V-002 **passed** VERIFIED_CODE/local
+  argv=["node", "--test", "crates/saobing-app/app/tests/chg025-pipeline-view.test.mjs"] exit=0；附件：evidence/0010-V-002.txt；Spec：6869218a8333ddb6bbb504d0d79dd7fe22e557682ef7e4e66e2609791d9ccbb0
+
+- 2026-12-26T17:48:40+00:00 V-003 **passed** VERIFIED_CODE/local
+  argv=["cargo", "fmt", "--check", "--all"] exit=0；附件：evidence/0011-V-003.txt；Spec：6869218a8333ddb6bbb504d0d79dd7fe22e557682ef7e4e66e2609791d9ccbb0
+
+- 2026-12-26T17:48:40+00:00 V-004 **passed** VERIFIED_CODE/local
+  引用装载#4原始证据重录（不重跑整机实跑）：pipeline RPC 直证 nodes=8/edges=7、novel_detail 无 pipeline 键；装载#6 e1 复验两项仍全绿（/tmp/load6-evidence.txt），本票前端文件被 CHG-029 触碰但结论未失效；附件：evidence/0012-V-004.txt；Spec：6869218a8333ddb6bbb504d0d79dd7fe22e557682ef7e4e66e2609791d9ccbb0

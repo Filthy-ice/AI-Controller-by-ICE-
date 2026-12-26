@@ -1,0 +1,16 @@
+✔ app.js：类别列进表头、行与空态（colspan 5→6） (0.524105ms)
+✔ app.js：编辑器带 data-pid/data-ppath 与预览/恢复默认按钮和只读预览面板 (0.251048ms)
+✔ CHG-029 面板挂载位：Skill 面板由第三顶层视图 #nv-skill-view 承载（全页互斥显隐） (0.105949ms)
+✔ CHG-029 对齐旧弹框（78bad75 openNovelSkills）逐项：双 tab/未调试/类别/状态字数/路径/编辑分流/编辑器恢复默认 (0.397116ms)
+✔ dialog.js prompt_edit：注入预览走 novel_prompt_preview 并展示示例数据 (0.059509ms)
+✔ dialog.js prompt_edit：恢复默认先算账二次确认，reset 后重读回填 (0.064789ms)
+✔ 既有占位符校验逻辑未动（sync/ph_status/prompt_err 仍在） (0.04031ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32.244242
+

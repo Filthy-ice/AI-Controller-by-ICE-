@@ -1,5 +1,5 @@
 // CHG-022 脱敏单测（源码守卫式，无纯逻辑块）：
-// 断言类别列（CHG-027 起为 app.js renderSkillPanel 内嵌面板的表头/行/空态，原 openNovelSkills 弹框已并入顶层流程页）、提示词编辑器注入预览与恢复默认入口与接线
+// 断言类别列（CHG-027 内嵌面板 → CHG-029 升为第三顶层视图 #nv-skill-view 承载，app.js renderSkillPanel 表头/行/空态）、提示词编辑器注入预览与恢复默认入口与接线
 // （dialog.js prompt_edit 分支含 novel_prompt_preview / novel_prompt_reset 调用、二次点击算账确认、reset 后重读回填）。
 // 跑法：cd crates/saobing-app/app && node --test tests/*.test.mjs
 import { test } from 'node:test';
@@ -25,6 +25,28 @@ test('app.js：编辑器带 data-pid/data-ppath 与预览/恢复默认按钮和�
   assert.ok(appSrc.includes('data-ppreview="1"') && appSrc.includes('data-preset="1"'), '缺预览/恢复默认按钮 data 标记');
   assert.ok(appSrc.includes('data-ppanel="1"') && appSrc.includes('data-ppclose="1"'), '缺编辑器内只读预览面板');
   assert.ok(appSrc.includes("script: 'prompt_edit', onEvent:") && appSrc.includes("action === 'toast'"), 'prompt_edit modal 未接 onEvent（窗内 toast 无法转达）');
+});
+
+const htmlSrc = readFileSync(path.join(here, '..', 'index.html'), 'utf8');
+
+test('CHG-029 面板挂载位：Skill 面板由第三顶层视图 #nv-skill-view 承载（全页互斥显隐）', () => {
+  assert.match(htmlSrc, /<div id="nv-skill-view" class="hidden">/);
+  const iSkill = htmlSrc.indexOf('<div id="nv-skill-view"');
+  const iDetail = htmlSrc.indexOf('id="nv-detail"');
+  const region = htmlSrc.slice(iSkill, iDetail);
+  assert.ok(region.includes('id="nv-skill-panel"') && region.includes('id="nv-skill-note"'), 'note/面板不在 #nv-skill-view 区段内');
+  assert.match(htmlSrc, /data-nvt="skill">Skill与提示词</);
+});
+
+test('CHG-029 对齐旧弹框（78bad75 openNovelSkills）逐项：双 tab/未调试/类别/状态字数/路径/编辑分流/编辑器恢复默认', () => {
+  assert.ok(appSrc.includes('<button type="button" class="subtab on" data-skill-tab="local">本地模型</button>'), '缺本地/远程双 tab');
+  assert.ok(appSrc.includes('data-skill-tab="remote"') && appSrc.includes('未调试'), '远程 tab 或未调试 badge 缺失');
+  assert.ok(appSrc.includes('<th style="width:90px">类别</th>'), '缺类别列');
+  assert.ok(appSrc.includes('已创建') && appSrc.includes('未创建') && appSrc.includes(' 字</span>'), '缺已创建/未创建状态或字数');
+  assert.ok(appSrc.includes("<td class=\"mono clip\" title=\"${esc(it.path || '')}\">"), '缺路径列（title 全路径）');
+  assert.ok(/if \(it\._type === 'prompt'\) await openPromptEditor\(it\);\s*\n\s*else await editSkillFile\(it\);/.test(appSrc), '编辑入口未按类型分流到提示词编辑器/Skill 编辑器');
+  assert.ok(appSrc.includes('data-preset="1"') && appSrc.includes('title="恢复默认"'), '编辑器缺恢复默认入口');
+  assert.ok(appSrc.includes("renderSkillPanel(); // 编辑结束回面板即刷新状态与字数"), '编辑后未回刷面板');
 });
 
 const pe = dlgSrc.match(/key === 'prompt_edit'\) \{[\s\S]*?\n  \} else if \(key === 'novel_snaps'\)/);

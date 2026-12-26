@@ -1,0 +1,62 @@
+{
+  "baseline": {
+    "change": "CHG-029",
+    "version": "v0.1",
+    "spec_hash": "e32219d57263675f569d292f306251399a989cb179dfd2df26292a1998a32124"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "index.html 三顶层钮＋#nv-skill-view 承载面板（移出流程视图）＋style.css 语义变量块",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "app.js 三视图互斥显隐接线（setNvTopTab 三态/selectNvTopView/openBookDetail/loadNovel 守卫）＋renderSkillPanel 文案",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "功能对齐审计落盘＋dialog.js skill_pick 死分支删净（skill_edit 保留）",
+      "requirements": [
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/dialog.js"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "守卫测试更新（chg025 三钮/互斥/删净＋chg022 挂载位/对齐项）＋node 全套回归",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/tests/chg025-pipeline-view.test.mjs",
+        "crates/saobing-app/app/tests/chg022-prompt-selfservice.test.mjs"
+      ]
+    }
+  ]
+}
