@@ -175,8 +175,14 @@ pub(super) fn novel_detail(p: &Value) -> Value {
         (Some(p), true) => p.display().to_string(),
         _ => String::new(),
     };
-    let plan_rows_pack = {
+    let (plan_rows_pack, written_rows) = {
         let all = novel::novel_plan_rows(name);
+        // CHG-020：已写章节表数据源——【已写计划】任务行全量返回，不受 plan_rows 窗口裁剪影响。
+        let written_rows: Vec<Value> = all
+            .iter()
+            .filter(|r| r["written"].as_bool().unwrap_or(false))
+            .cloned()
+            .collect();
         let total = all.len();
         let lim = novel::NOVEL_PLAN_ROWS_MAX.max(200);
         let have = chapters
@@ -196,7 +202,10 @@ pub(super) fn novel_detail(p: &Value) -> Value {
                 start = total.saturating_sub(lim);
             }
         }
-        json!({"rows": all.into_iter().skip(start).take(lim).collect::<Vec<_>>(), "total": total, "start": start, "limit": lim})
+        (
+            json!({"rows": all.into_iter().skip(start).take(lim).collect::<Vec<_>>(), "total": total, "start": start, "limit": lim}),
+            written_rows,
+        )
     };
     json!({
         "meta": m,
@@ -211,6 +220,7 @@ pub(super) fn novel_detail(p: &Value) -> Value {
         "gap": gap,
         "unplanned": unplanned,
         "plan_rows": plan_rows_pack,
+        "written_rows": written_rows,
         "plan_health": {"items": healthy.0, "note": healthy.1},
         "gap_warn": novel::novel_plan_gap_warn(name, None),
         "blueprint_txt": novel::novel_blueprint_read(name),
@@ -249,6 +259,7 @@ pub(super) fn novel_sync(p: &Value) -> Value {
             | "chapter_read"
             | "export"
             | "storyboard_view"
+            | "storyboard_summaries"
             | "residue"
             | "style_profile_read"
             | "requirements_read"
@@ -464,6 +475,10 @@ pub(super) fn novel_sync(p: &Value) -> Value {
             let txt = sb.as_ref().map(|x| novel::read(x)).unwrap_or_default();
             let tpi = novel::_novel_storyboard_row_text(name, no, None);
             json!({"ok": true, "text": txt, "task": tpi, "has": sb.is_some()})
+        }
+        // CHG-020：已写章节表事件/情绪/钩子列的分镜摘要数据源（只读）。
+        "storyboard_summaries" => {
+            json!({"ok": true, "rows": novel::novel_storyboard_summaries(name)})
         }
         "residue" => {
             let msg = novel::novel_audit_residue(name, None);

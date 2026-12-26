@@ -205,6 +205,101 @@ pub fn _novel_storyboard_row_text(name: &str, no: i64, plan: Option<&Value>) -> 
     String::new()
 }
 
+/// CHG-020：逐章分镜摘要（已写章节表的事件/情绪/钩子列用）。
+/// 事件＝「- 事件（原话）：」行按场拆；情绪＝7 列表逐场情绪过渡（编号拼接，与计划行 mood 同形）；
+/// 钩子＝「- 钩子（原话）：」行。只读文件，不改任何分镜。
+pub fn novel_storyboard_summaries(name: &str) -> Vec<Value> {
+    let dir = _novel_storyboard_dir(name);
+    let mut out: Vec<Value> = Vec::new();
+    let Ok(rd) = std::fs::read_dir(&dir) else {
+        return out;
+    };
+    let re_no = Regex::new(r"^第(\d+)章·").unwrap();
+    let re_num = Regex::new(r"^\d+\.").unwrap();
+    for e in rd.flatten() {
+        let p = e.path();
+        let Some(fname) = p.file_name().and_then(|s| s.to_str()) else {
+            continue;
+        };
+        if !fname.ends_with(".md") {
+            continue;
+        }
+        let Some(m) = re_no.captures(fname) else {
+            continue;
+        };
+        let no: i64 = m[1].parse().unwrap_or(0);
+        if no <= 0 {
+            continue;
+        }
+        let txt = _read(&p);
+        let rows = _novel_storyboard_parse_table(&txt);
+        let moods: Vec<String> = rows
+            .iter()
+            .map(|r| {
+                let emo = vstr(&r["emotions"]);
+                if !emo.trim().is_empty() {
+                    emo.trim().to_string()
+                } else {
+                    format!("{}→{}", vstr(&r["mood_owner"]), vstr(&r["mood_how"]))
+                }
+            })
+            .collect();
+        let mut events: Vec<String> = Vec::new();
+        let mut hook = String::new();
+        for ln in txt.lines() {
+            let t = ln.trim();
+            if let Some(rest) = t.strip_prefix("- 事件（原话）：") {
+                // 正则 crate 不支持前后瞻（同 n02 split_task_event_pieces 口径）：
+                // 手写扫描，在「空白串＋紧跟 数字.」处切开（空白归分隔符）。
+                let rest = rest.trim();
+                let cs: Vec<(usize, char)> = rest.char_indices().collect();
+                let mut pieces: Vec<&str> = Vec::new();
+                let mut seg_start = 0usize;
+                let mut k = 0usize;
+                while k < cs.len() {
+                    if cs[k].1.is_whitespace() {
+                        let mut m = k + 1;
+                        while m < cs.len() && cs[m].1.is_whitespace() {
+                            m += 1;
+                        }
+                        if m < cs.len()
+                            && cs[m].1.is_ascii_digit()
+                            && m + 1 < cs.len()
+                            && cs[m + 1].1 == '.'
+                        {
+                            pieces.push(&rest[seg_start..cs[k].0]);
+                            seg_start = cs[m].0;
+                        }
+                        k = m;
+                    } else {
+                        k += 1;
+                    }
+                }
+                pieces.push(&rest[seg_start..]);
+                events = pieces
+                    .iter()
+                    .map(|x| re_num.replace(x.trim(), "").trim().to_string())
+                    .filter(|x| !x.is_empty())
+                    .collect();
+            } else if let Some(rest) = t.strip_prefix("- 钩子（原话）：") {
+                hook = rest.trim().to_string();
+            }
+        }
+        if events.is_empty() && moods.is_empty() && hook.is_empty() {
+            continue;
+        }
+        let mood = moods
+            .iter()
+            .enumerate()
+            .map(|(i, x)| format!("{}.{}", i + 1, x))
+            .collect::<Vec<_>>()
+            .join(" ");
+        out.push(json!({"no": no, "events": events, "mood": mood, "moods": moods, "hook": hook}));
+    }
+    out.sort_by_key(|r| r["no"].as_i64().unwrap_or(0));
+    out
+}
+
 /// 旧版 `_novel_storyboard_parse_table`：节文本里的 7 列 markdown 表 → rows。
 pub fn _novel_storyboard_parse_table(sec: &str) -> Vec<Value> {
     let mut rows: Vec<Value> = Vec::new();
@@ -1827,6 +1922,113 @@ mod book_req_tests {
             novel_storyboard_decompose_book(name, &mut |_s, _f| {}, &stop, true, false, None);
         assert!(m2.contains("第 1 章"), "手动态指纹过期应照旧重拆：{m2}");
         assert!(m2.contains("场景表拆了"), "手动态结果口径不变：{m2}");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+}
+
+#[cfg(test)]
+mod chg020_tests {
+    use super::*;
+
+    fn chg020_env_at(root: &std::path::Path) {
+        crate::novel::set_env(crate::novel::Env {
+            home: root.to_path_buf(),
+            novel_root: root.join("小说"),
+            style_root: root.join("文笔库"),
+            logs_dir: root.join("日志"),
+            port: 0,
+            model: "假模型".to_string(),
+            ctx: 8192,
+        });
+    }
+
+    fn chg020_root(tag: &str) -> std::path::PathBuf {
+        let root = std::env::temp_dir().join(format!("sb-chg020-{}", tag));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).unwrap();
+        root
+    }
+
+    /// CHG-020 行为测试：逐章分镜摘要——事件按场拆且去编号、情绪编号拼接、钩子原话；按章号升序。
+    #[test]
+    fn chg020_分镜摘要拆场与排序() {
+        let tag = format!("{:?}", std::thread::current().id())
+            .replace('(', "-")
+            .replace(')', "-");
+        let root = chg020_root(&tag);
+        chg020_env_at(&root);
+        let sb = root.join("小说/测试书甲/分镜");
+        std::fs::create_dir_all(&sb).unwrap();
+        std::fs::write(
+            sb.join("第002章·第二章.md"),
+            "# 第 2 章｜原文指纹 abc12345\n\n\
+| 场 | 时间 | 地点 | 人物 | 情绪 | 转场 | 字数 |\n\
+|---|---|---|---|---|---|---|\n\
+| 1 | 夜 | 屋内 | 人物甲 | 人物甲：平静→紧张 | 直接接 | 500 |\n\
+| 2 | 紧接着 | 屋外 | 人物乙 | 人物乙：愤怒→释然 | 切 | 400 |\n\n\
+- 事件（原话）：1.乙做乙事 2.甲做甲事\n\
+- 钩子（原话）：人物乙留下了纸条\n",
+        )
+        .unwrap();
+        std::fs::write(
+            sb.join("第001章·第一章.md"),
+            "# 第 1 章｜任务单指纹 def67890\n\n\
+| 场 | 时间 | 地点 | 人物 | 情绪 | 转场 | 字数 |\n\
+|---|---|---|---|---|---|---|\n\
+| 1 | 晨 | 渡口 | 人物甲 | 人物甲：迟疑→果断 | 直接接 | 600 |\n\n\
+- 事件（原话）：1.甲在渡口等船\n\
+- 钩子（原话）：船迟迟不来\n",
+        )
+        .unwrap();
+        let rows = novel_storyboard_summaries("测试书甲");
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0]["no"], 1);
+        assert_eq!(rows[1]["no"], 2);
+        let r2 = &rows[1];
+        assert_eq!(
+            r2["events"].as_array().unwrap(),
+            &vec![
+                Value::String("乙做乙事".into()),
+                Value::String("甲做甲事".into())
+            ]
+        );
+        assert_eq!(r2["mood"], "1.人物甲：平静→紧张 2.人物乙：愤怒→释然");
+        assert_eq!(r2["hook"], "人物乙留下了纸条");
+        assert_eq!(r2["moods"].as_array().unwrap().len(), 2);
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// CHG-020 行为测试：无分镜目录返回空；只有 7 列表（无事件/钩子行）的章仍出 moods。
+    #[test]
+    fn chg020_摘要空目录与纯表章() {
+        let tag = format!("{:?}", std::thread::current().id())
+            .replace('(', "-")
+            .replace(')', "-");
+        let root = chg020_root(&tag);
+        chg020_env_at(&root);
+        std::fs::create_dir_all(root.join("小说/测试书甲")).unwrap();
+        assert!(novel_storyboard_summaries("测试书甲").is_empty());
+        let sb = root.join("小说/测试书甲/分镜");
+        std::fs::create_dir_all(&sb).unwrap();
+        std::fs::write(
+            sb.join("第001章·第一章.md"),
+            "# 第 1 章｜原文指纹 abc00000\n\n\
+| 场 | 时间 | 地点 | 人物 | 情绪 | 转场 | 字数 |\n\
+|---|---|---|---|---|---|---|\n\
+| 1 | 暮 | 山头 | 人物甲 | 人物甲：警惕→松弛 | 直接接 | 300 |\n",
+        )
+        .unwrap();
+        std::fs::write(
+            sb.join("第002章·全空.md"),
+            "# 第 2 章｜原文指纹 abc11111\n\n（没有表也没有事件钩子行）\n",
+        )
+        .unwrap();
+        let rows = novel_storyboard_summaries("测试书甲");
+        assert_eq!(rows.len(), 1, "全空章应跳过");
+        assert_eq!(rows[0]["no"], 1);
+        assert_eq!(rows[0]["events"].as_array().unwrap().len(), 0);
+        assert_eq!(rows[0]["hook"], "");
+        assert_eq!(rows[0]["mood"], "1.人物甲：警惕→松弛");
         let _ = std::fs::remove_dir_all(&root);
     }
 }

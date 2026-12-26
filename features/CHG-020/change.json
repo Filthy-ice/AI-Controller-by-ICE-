@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "id": "CHG-020",
+  "title": "已写章节表展示事件情绪钩子",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "feature",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-26T07:58:17+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-26T07:58:17+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-26T07:58:44+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-26T07:58:51+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "9b6efd75c135c769e53b3936ab939d920a0a10409b6d4399907c38d508afb470",
+        "version": "v0.1",
+        "by": "主会话转达用户确认",
+        "reference": "还有，现在的已写章节应该也以计划章节那种方式展示，毕竟也拆了情绪和钩子什么的。但是字数列不要丢。",
+        "at": "2026-12-26T07:58:51+00:00",
+        "snapshot": "approvals/v0.1-9b6efd75c135c769e53b3936ab939d920a0a10409b6d4399907c38d508afb470.md",
+        "scope": "local-delivery",
+        "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-26T07:59:45+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-020",
+        "version": "v0.1",
+        "spec_hash": "9b6efd75c135c769e53b3936ab939d920a0a10409b6d4399907c38d508afb470"
+      }
+    },
+    {
+      "at": "2026-12-26T07:59:50+00:00",
+      "action": "seal-plan",
+      "detail": "33b2f4e84d14fd41045e2d7f62bcef0cd0e47a4d0e590c7260ea479bfe1b4dd3"
+    },
+    {
+      "at": "2026-12-26T07:59:50+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-26T08:02:40+00:00",
+      "action": "replan",
+      "detail": "V-002 命令改为 node 自带 glob 参数（check 不过 shell，目录形式实测失败；纯验证命令形式修正，业务行为不变）"
+    },
+    {
+      "at": "2026-12-26T08:02:42+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-020",
+        "version": "v0.1",
+        "spec_hash": "9b6efd75c135c769e53b3936ab939d920a0a10409b6d4399907c38d508afb470"
+      }
+    },
+    {
+      "at": "2026-12-26T08:02:47+00:00",
+      "action": "seal-plan",
+      "detail": "3121f644a171d083bdbfbd30f948633ec3abe33483fe5e89ecf85b3c3e5086a1"
+    },
+    {
+      "at": "2026-12-26T08:02:47+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-26T08:04:19+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-26T08:04:19+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-26T08:04:19+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-26T08:04:19+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-26T08:04:24+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T08:04:27+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T08:04:31+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T08:04:38+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T08:04:50+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "9b6efd75c135c769e53b3936ab939d920a0a10409b6d4399907c38d508afb470",
+    "version": "v0.1",
+    "by": "主会话转达用户确认",
+    "reference": "还有，现在的已写章节应该也以计划章节那种方式展示，毕竟也拆了情绪和钩子什么的。但是字数列不要丢。",
+    "at": "2026-12-26T07:58:51+00:00",
+    "snapshot": "approvals/v0.1-9b6efd75c135c769e53b3936ab939d920a0a10409b6d4399907c38d508afb470.md",
+    "scope": "local-delivery",
+    "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "3121f644a171d083bdbfbd30f948633ec3abe33483fe5e89ecf85b3c3e5086a1"
+}

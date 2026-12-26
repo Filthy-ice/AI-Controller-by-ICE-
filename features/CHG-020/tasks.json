@@ -1,0 +1,60 @@
+{
+  "baseline": {
+    "change": "CHG-020",
+    "version": "v0.1",
+    "spec_hash": "9b6efd75c135c769e53b3936ab939d920a0a10409b6d4399907c38d508afb470"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "A novel_detail written_rows 过滤＋返回字段",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/novel_ui.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "B core 分镜摘要函数 novel_storyboard_summaries＋只读 RPC storyboard_summaries",
+      "requirements": [
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/novel_ui.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "C 前端 7 列渲染＋两级数据＋按书缓存与三处失效＋表头",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "D 测试：core 行为/node 单测/源码守卫/既有断言同步",
+      "requirements": [
+        "REQ-002",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/tests/chg020-chapter-break.test.mjs"
+      ]
+    }
+  ]
+}

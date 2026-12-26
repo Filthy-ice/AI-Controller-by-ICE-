@@ -2561,13 +2561,25 @@ async function loadNovelDetail() {
   if (nvSelCh && !chsAll.some((c) => c.path === nvSelCh)) nvSelCh = '';
   updateNvChSortBtn();
   const htb = $('nv-chapters').querySelector('tbody');
+  // CHG-020：已写章节表加 事件/情绪/钩子 列——两级来源（已写计划任务行 → 分镜摘要 → 空），分镜摘要走按书缓存
+  await ensureNvSbSum();
+  const wrows = d.written_rows || [];
+  const sbrows = nvSbSum.book === curBook && nvSbSum.rows ? nvSbSum.rows : [];
   htb.innerHTML = chs.length
     ? chs
-        .map((c) => `<tr data-ch="${esc(c.path)}" class="${c.path === nvSelCh ? 'sel' : ''}">
-        <td class="num mono">${c.no}</td><td>${esc(c.title)}</td><td class="num">${fmt(c.words)}</td>
-        <td class="mono">${tsFmt(c.mtime)}</td></tr>`)
+        .map((c) => {
+          const br = nvChapterBreak(c.no, wrows, sbrows);
+          const evTxt = br ? (br.events || []).map((e, i) => (i + 1) + '.' + e).join(' ') : '';
+          const moodHtml = br ? String(br.mood || '').split(/\s+(?=\d+\.)/).filter((x) => x.trim()).map(esc).join('<br>') : '';
+          const hookTxt = br ? br.hook || '' : '';
+          const dash = '<td class="ctr muted">—</td>';
+          return `<tr data-ch="${esc(c.path)}" class="${c.path === nvSelCh ? 'sel' : ''}">
+        <td class="num mono">${c.no}</td><td>${esc(c.title)}</td>
+        ${br ? `<td class="clip" title="${esc(evTxt)}">${esc(evTxt)}</td><td>${moodHtml}</td><td class="clip" title="${esc(hookTxt)}">${esc(hookTxt)}</td>` : dash + dash + dash}
+        <td class="num">${fmt(c.words)}</td><td class="mono">${tsFmt(c.mtime)}</td></tr>`;
+        })
         .join('')
-    : '<tr><td colspan="4" class="empty">还没有章节</td></tr>';
+    : '<tr><td colspan="7" class="empty">还没有章节</td></tr>';
   htb.querySelectorAll('tr').forEach((tr) =>
     tr.addEventListener('click', () => {
       nvSelCh = tr.dataset.ch;
@@ -2633,6 +2645,29 @@ function fmtPlanHealthItem(x) {
 }
 
 // QCK-238：章节计划表按 已写/未写 视图渲染（后端窗口包是两段计划行的并集，这里纯客户端过滤）
+// CHG-020：已写章节表的分镜摘要按书缓存——进书取一次、作业结束/重算分镜后失效，轮询命中缓存零 RPC。
+let nvSbSum = { book: '', rows: null };
+async function ensureNvSbSum() {
+  if (!curBook) return;
+  if (nvSbSum.book === curBook && nvSbSum.rows) return;
+  const book = curBook;
+  const r = await call('novel_sync', { op: 'storyboard_summaries', name: book }).catch(() => null);
+  if (curBook !== book) return; // 切书竞态：不缓存错书数据，新书进书时自然重取
+  nvSbSum = { book, rows: r && r.ok && Array.isArray(r.rows) ? r.rows : [] };
+}
+function invalidateNvSbSum() { nvSbSum = { book: '', rows: null }; }
+// BEGIN-CHG020-LOGIC
+function nvChapterBreak(no, writtenRows, sbRows) {
+  const w = (writtenRows || []).find((r) => r.no === no);
+  if (w && (w.task || (w.events || []).length || w.mood || w.hook)) {
+    return { events: w.events || [], mood: w.mood || '', hook: w.hook || '' };
+  }
+  const s = (sbRows || []).find((r) => r.no === no);
+  if (s) return { events: s.events || [], mood: s.mood || '', hook: s.hook || '' };
+  return null;
+}
+// END-CHG020-LOGIC
+
 function renderNvPlanRows() {
   const wbtn = document.querySelector('button[data-nvplan="written"]');
   if (wbtn) {
@@ -3024,6 +3059,7 @@ async function checkNovelJob() {
     await liveRefreshNovel();
   }
   if (prevBusy && !js.busy) {
+    invalidateNvSbSum(); // CHG-020：作业落定，分镜可能已变，下次进表重取
     const last = js.last || {};
     // QCK-297：import_paused 落定不写 last 行（暂停文案在 stage 行），toast 保留
     if (last.kind !== 'novel:import_paused') {
@@ -3407,7 +3443,7 @@ async function onNvChAct(op) {
     await modal(`第 ${ch.no} 章 · 分镜`, `<pre class="logbox tall">${esc(body)}</pre>`, [{ label: '关闭', value: 1, cls: 'btn-ghost' }]);
   } else if (op === 'sbrecalc') {
     if (!(await confirmBox(`重算分镜：第 ${ch.no} 章`, '让模型重读这一章正文，重新拆出场景表（覆盖现有分镜）。继续？'))) return;
-    await startNovelJob('storyboard', { no: ch.no, target: 2000, force: true, note: '', ...s });
+    if (await startNovelJob('storyboard', { no: ch.no, target: 2000, force: true, note: '', ...s })) invalidateNvSbSum(); // CHG-020：重算分镜落定后摘要缓存失效（作业结束钩子兜底）
   } else if (op === 'edit') {
     const r = await call('novel_sync', { op: 'chapter_read', name: curBook, path: ch.path });
     const f = await formBox(`手动编辑：第 ${ch.no} 章`, [{ key: 'text', label: '全文（存盘即生效；改前留底）', type: 'textarea', rows: 20, value: r.msg || '' }]);
