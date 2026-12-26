@@ -135,6 +135,7 @@ pub(super) fn novel_detail(p: &Value) -> Value {
     let name = p["name"].as_str().unwrap_or("");
     let d = root.join(name);
     let _ = novel::novel_outline_read(name);
+    let _ = novel::novel_foreshadow_single_source(name);
     let m = novel::meta(&root, name);
     let cards: Vec<Value> = ["设定卡", "人物状态", "大纲", "前情摘要", "故事线", "其他", "开书备注", "伏笔清单"]
         .iter()

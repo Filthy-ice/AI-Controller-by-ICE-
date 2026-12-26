@@ -1,0 +1,140 @@
+{
+  "baseline": {
+    "change": "CHG-019",
+    "version": "v0.1",
+    "spec_hash": "39ac32094aa84c9ba87e204c08f64866bb3f58a1681607ac43d742db96083156"
+  },
+  "design": [
+    {
+      "requirement": "REQ-001",
+      "section": "## 口径收紧与回收放开（A1/A2/A3/A4）"
+    },
+    {
+      "requirement": "REQ-002",
+      "section": "## 口径收紧与回收放开（A1/A2/A3/A4）"
+    },
+    {
+      "requirement": "REQ-003",
+      "section": "## 拆第二本账（B1-B8）"
+    },
+    {
+      "requirement": "REQ-004",
+      "section": "## 前情摘要三处（C1-C3）"
+    },
+    {
+      "requirement": "REQ-005",
+      "section": "## 死代码清理（D）"
+    },
+    {
+      "requirement": "REQ-006",
+      "section": "## 存量迁移与挂钩（E）"
+    },
+    {
+      "requirement": "REQ-007",
+      "section": "## 守卫与行为测试（F）"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "saobing-core",
+        "--",
+        "chg019_src_guard_口径"
+      ]
+    },
+    {
+      "id": "V-002",
+      "requirements": [
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "saobing-core",
+        "--",
+        "chg019_src_guard_单一来源",
+        "chg019_src_guard_摘要不罗列伏笔",
+        "chg019_src_guard_清单只增改不删"
+      ]
+    },
+    {
+      "id": "V-003",
+      "requirements": [
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "saobing-core",
+        "--",
+        "chg019_迁移"
+      ]
+    },
+    {
+      "id": "V-004",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--workspace"
+      ]
+    },
+    {
+      "id": "V-005",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true
+    }
+  ]
+}

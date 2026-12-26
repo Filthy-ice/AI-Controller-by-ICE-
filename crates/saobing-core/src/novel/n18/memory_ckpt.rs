@@ -407,7 +407,7 @@ pub fn _novel_update_memory(
         );
     }
 
-    // ③ 故事线：线索按主键合并，「已发生」照大纲重建，不让模型自己维护
+    // ③ 故事线：「已发生」照大纲重建，接点/物品/时间线按内容合并；伏笔只认伏笔清单
     let old_story = _read(&d.join("故事线.md"));
     let old_other = _read(&d.join("其他.md"));
     let old_plot = if !old_other.trim().is_empty() {
@@ -421,14 +421,7 @@ pub fn _novel_update_memory(
         old_plot.clone()
     };
     let prompt3 = format!(
-        "{}【旧的故事线卡】\n{}\n\n只输出下面五节，标题各占一行：\n\
-在跑的线索：每条一行，格式「[未回收] 或 [已回收] 线索内容（第N章埋 / 第N章收）」。\
-只写这一章新埋的、或者状态变了的线索；旧线索不要整份重抄，程序按线索内容合并。\
-每条前面必须写[未回收]或[已回收]；没写的按[未回收]算。\
-**新埋的线索必须在本章正文里有明确依据**（写出来的人/事/物），程序会问模型核对，\
-正文里找不到的不收。\
-只有这一章正文里**明确写出揭晓或解决**的线索才能标[已回收]，一章最多标 2 条；\
-只是又提了一嘴、或者更扑朔迷离的，一律保持[未回收]。\n\
+        "{}【旧的故事线卡】\n{}\n\n只输出下面四节，标题各占一行：\n\
 下一章接点：这一章**最后停在哪一刻**——什么场景、谁在场、最后一个动作或最后一句话，\
 下一章顺着哪个动作往下写。不超过 120 个字，别写成小作文。\n\
 这一节必须写，而且必须按上面这一章的**结尾**写：不许留空，也不许照抄旧卡里那条\
@@ -438,15 +431,14 @@ pub fn _novel_update_memory(
 消耗数量都要写清。旧卡里没变化的不要重抄，程序按内容合并。\n\
 时间线：只写这一章能定住时间顺序的事，每条一行，格式「第N章｜时间/地点｜发生了什么」；\
 旧的不重抄，程序按内容合并。\n\
-其他：不属于其他记忆卡的杂项（模型自己觉得该记住的约定、称呼习惯、伏笔外的细节），\
+其他：不属于其他记忆卡的杂项（模型自己觉得该记住的称呼习惯、伏笔外的细节），\
 每条一行，最多 10 条；没有就写「（没有）」。旧卡的「其他」不整份重抄，程序按内容合并。\n\
 「主线」和「已发生」不用你写，程序自己维护。{}",
         head, old_plot_show, tail
     );
     {
         let mut apply_plot = |txt: &str, _r: &Chat| -> String {
-            let (built, other_built, added, upd, dedup, reverted, src) =
-                plot_build(name, &old_plot, txt, Some(&body));
+            let (built, other_built, src) = plot_build(name, &old_plot, txt, Some(&body));
             let p = d.join("故事线.md");
             let po = d.join("其他.md");
             if !old_story.is_empty() {
@@ -457,16 +449,6 @@ pub fn _novel_update_memory(
             }
             let _ = _write(&p, &format!("# 故事线\n\n{}\n", built));
             let _ = _write(&po, &format!("# 其他\n\n{}\n", other_built));
-            let rev_txt = if reverted > 0 {
-                format!(
-                    "；⚠ 模型一口气把 {} 条线索标成[已回收]，超过一章 {} 条的上限，\
-多出来的已打回[未回收]",
-                    reverted + NOVEL_LEAD_MAX_CLOSE,
-                    NOVEL_LEAD_MAX_CLOSE
-                )
-            } else {
-                String::new()
-            };
             let src_txt = match src.as_str() {
                 "模型" => String::new(),
                 "章节结尾" => format!(
@@ -488,11 +470,7 @@ pub fn _novel_update_memory(
                 ),
                 _ => String::new(),
             };
-            let count = _lead_items(&plot_section(&other_built, "在跑的线索")).len();
-            format!(
-                "故事线：线索新增 {} / 更新 {} / 合并掉重复 {}，现在共 {} 条{}{}",
-                added, upd, dedup, count, rev_txt, src_txt
-            )
+            format!("故事线：主线/已发生/接点/物品/时间线已更新{}", src_txt)
         };
         card_run(
             "故事线",
@@ -520,7 +498,7 @@ pub fn _novel_update_memory(
     let prompt4 = format!(
         "{}【旧的前情摘要】\n{}\n\n把旧摘要和这一章合并成一份完整摘要：按时间顺序讲清楚到目前为止发生过什么，\
 人物尽量写姓名，不要只用「妻子/母亲/父亲」这类身份词指代，避免下一章把它们当成新人物；\
-保留所有还没揭晓的伏笔、约定、悬念和人物动机；已经过时的细节可以压缩，\
+保留关键既定事实和人物动机；已经过时的细节可以压缩，\
 但不要超过 1500 个汉字。只输出摘要正文，不要标题。{}",
         head, old_sum_show, tail
     );

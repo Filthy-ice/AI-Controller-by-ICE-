@@ -14,9 +14,6 @@ use std::time::UNIX_EPOCH;
 /// 旧版 `NOVEL_CARD_KEEP`：整块换掉之后还要从旧块里补回来的行。
 const NOVEL_CARD_KEEP: [&str; 3] = ["[不可逆]", "[已终结]", "[作者确认]"];
 
-/// 旧版 `NOVEL_LEAD_MAX_CLOSE`：一章最多认它回收 2 条线索。
-const NOVEL_LEAD_MAX_CLOSE: usize = 2;
-
 /// 旧版 `NOVEL_FACT_SECTIONS`。
 const NOVEL_FACT_SECTIONS: [&str; 2] = ["物品与资源", "时间线"];
 
@@ -235,28 +232,6 @@ fn _chapter_no(path: &Path) -> i64 {
         .and_then(|c| c.get(1))
         .and_then(|m| m.as_str().parse::<i64>().ok())
         .unwrap_or(0)
-}
-
-fn lead_tag_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"^\[(未回收|已回收)\]").unwrap())
-}
-
-/// 旧版 `_LEAD_TAG.match(it)`：交回标签名（未回收／已回收）。
-fn lead_tag(s: &str) -> Option<String> {
-    lead_tag_re()
-        .captures(s)
-        .and_then(|c| c.get(1))
-        .map(|m| m.as_str().to_string())
-}
-
-/// 旧版 `_LEAD_TAG.sub(repl, s)`（pattern 带 ^，只可能命中开头）。
-fn lead_tag_sub(s: &str, repl: &str) -> String {
-    lead_tag_re().replacen(s, 1, repl).into_owned()
-}
-
-fn lead_tag_remove(s: &str) -> String {
-    lead_tag_sub(s, "")
 }
 
 fn line_starts(text: &str) -> Vec<usize> {

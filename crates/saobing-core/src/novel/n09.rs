@@ -1023,8 +1023,9 @@ pub fn novel_foreshadow_update(
 一、这一章把哪几条伏笔**回收**了。「回收」＝到这一章结尾已经兑现／揭晓／解决了；\
 只是又提了一遍、有人答应以后再做、还没兑现的**不算**。每条必须从正文里逐字抄 12～40 字\
 当证据（只抄连着的一句，不要把两处拼起来），程序会核对；拿不准就不列。\n\
-二、这一章**新埋**了哪些伏笔——这一章新出现的、以后要兑现的东西：没揭开的谜（不知道是谁、\
-在哪、为什么）、说好以后要做的约定、威胁、信物。最多 3 条，每条不超过 40 字，\
+二、这一章**新埋**了哪些伏笔——这一章刻意埋下、后文有明确兑现或揭晓安排的未决悬念：没揭开的谜（不知道是谁、\
+在哪、为什么）、说好以后要做的约定、关键信物、身份秘密。\
+一笔带过没有后续安排的、情绪宣泄或条件式狠话（条件后文没触发也没兑现安排）、普通事件场景都不算。最多 3 条，每条不超过 40 字，\
 每条从正文里逐字抄一句埋它的原句当证据。跟上面已有的伏笔明显是同一件事的不要列。\n\
 只输出 JSON：{{\"recycled\":[{{\"no\":条号,\"evidence\":\"正文原句\"}}],\
 \"new\":[{{\"text\":\"新埋的伏笔\",\"evidence\":\"埋它的正文原句\"}}]}}\n\n\
@@ -1205,9 +1206,9 @@ pub fn novel_foreshadow_update(
             let question = format!(
                 "【第 {} 章正文】\n{}\n\n【伏笔复核·新埋】（第 {} 条，共 {} 条）\n\
 【清单里还没回收的伏笔】\n{}\n\n【这一章新埋的候选】\na｜{}｜埋它的原句：{}\n\n\
-第一遍认为这是这一章新埋下的伏笔。请读完整章再判断：它是不是这一章新埋下、\
-以后要兑现的伏笔（悬念：没揭开的谜、不知道是谁／在哪／为什么；约定：说好以后要做的事；威胁；信物）？\n\
-「是」＝这一章新埋的、以后要兑现；「不是」＝跟上面已有的某一条是同一件事，或者只是普通事件、场景描写。\n\
+第一遍认为这是这一章新埋下的伏笔。请读完整章再判断：它是不是这一章刻意埋下、\
+后文有明确兑现或揭晓安排的伏笔（悬念：没揭开的谜、不知道是谁／在哪／为什么；约定：说好以后要做的事；关键信物；身份秘密）？\n\
+「是」＝这一章新埋的、后文有明确兑现或揭晓安排；「不是」＝跟上面已有的某一条是同一件事，或者只是一笔带过没有后续安排、情绪宣泄或条件式狠话（条件后文没触发也没兑现安排）、普通事件、场景描写。\n\
 只输出一个 JSON 对象，形如 {{\"a\":\"…\"}}，把 … 换成 是 或 不是",
                 n,
                 body,
@@ -1321,6 +1322,42 @@ pub fn novel_foreshadow_update(
 }
 
 // ---------------------------------------------------------------- 9288
+
+/// CHG-019：伏笔单一来源——存量书一次性迁移：备份后移除 其他.md/故事线.md 的旧「在跑的线索」节。
+/// 伏笔只认伏笔清单.md；不动清单与前情摘要，旧线索不自动并回清单（漏的靠补核/手加）。
+pub fn novel_foreshadow_single_source(name: &str) -> String {
+    let mut meta = novel_meta(name);
+    if meta
+        .get("foreshadow_single_source")
+        .and_then(|v| v.as_i64())
+        == Some(1)
+    {
+        return String::new();
+    }
+    let d = _novel_dir(name);
+    let mut moved: Vec<&str> = Vec::new();
+    for f in ["其他.md", "故事线.md"] {
+        let p = d.join(f);
+        let txt = _read(&p);
+        if plot_section(&txt, "在跑的线索").is_empty() {
+            continue;
+        }
+        let _ = _write(&PathBuf::from(format!("{}.bak", p.to_string_lossy())), &txt);
+        let _ = _write(&p, &plot_no_leads(&txt));
+        moved.push(f);
+    }
+    meta["foreshadow_single_source"] = json!(1);
+    let _ = _novel_save_meta(name, &meta);
+    if moved.is_empty() {
+        return String::new();
+    }
+    let note = format!(
+        "伏笔单一来源：{} 的旧线索节已备份后移除，伏笔只认伏笔清单.md",
+        moved.join("、")
+    );
+    act_log("小说工坊", &note);
+    note
+}
 
 /// 旧版 `novel_foreshadow_backfill`：补核伏笔：把第 lo～hi 章逐章过一遍 `novel_foreshadow_update`。
 /// → (是否核到了范围里的最后一章, 多行说明：第一行是合计，后面每章一行)
@@ -1456,4 +1493,200 @@ pub fn _novel_open_threads(d: &Path, max_chars: usize) -> String {
     }
     let txt = out.join("\n");
     first_n(&txt, max_chars)
+}
+
+#[cfg(test)]
+mod chg019_tests {
+    use super::*;
+
+    /// CHG-019 源码守卫：伏笔判定口径收紧——四提示词入口统一口径，「威胁」类条目删除。
+    /// 断言字面量用 split 拼接构造，防守卫测试自身污染计数。
+    #[test]
+    fn chg019_src_guard_口径() {
+        let n09 = include_str!("./n09.rs");
+        let kw = ["条件式", "狠话"].concat();
+        assert!(
+            n09.matches(&kw).count() >= 2,
+            "n09 新埋判词与复核判词必须都含口径排除句"
+        );
+        let t1 = ["、威胁", "、"].concat();
+        let t2 = ["；威胁", "；"].concat();
+        assert!(
+            !n09.contains(&t1) && !n09.contains(&t2),
+            "n09 判词不得残留「威胁」类条目"
+        );
+        let ex = include_str!("./n08/novel_extract_prompt.rs");
+        assert!(ex.contains(&kw), "逐章提料必须含口径排除句");
+        let lc = include_str!("./n08/novel_ledger_cards.rs");
+        assert!(
+            lc.contains(&["拿不准的保持[未回收]", ""].concat()),
+            "素材整理必须含拿不准口径"
+        );
+        assert!(
+            !lc.contains(&["只有素材里真写了「收=」的才这么标", ""].concat()),
+            "旧「只有收=才标」字面必须删除"
+        );
+    }
+
+    /// CHG-019 源码守卫：伏笔第二本账（在跑的线索）生成与维护链路已拆。
+    #[test]
+    fn chg019_src_guard_单一来源() {
+        let ck = include_str!("./n18/memory_ckpt.rs");
+        assert!(
+            ck.contains(&["只输出下面", "四节"].concat()),
+            "故事线提示词只剩四节"
+        );
+        assert!(
+            !ck.contains(&["一章最多标 ", "2 条"].concat()),
+            "线索回收上限说明必须删除"
+        );
+        let pfm = include_str!("./n18/plot_fact_merge.rs");
+        assert!(
+            !pfm.contains(&["leads_merge", "("].concat()),
+            "plot_build 不得再调线索合并"
+        );
+        assert!(
+            !pfm.contains(&["在跑的线索：", "\\n{}"].concat()),
+            "其他.md 不得再拼线索节"
+        );
+        let n01 = include_str!("./n01.rs");
+        assert!(n01.contains(&["三个", "小标题"].concat()));
+        assert!(!n01.contains(&["回收了的也要留着标清楚", ""].concat()));
+        let nc = include_str!("./n06/novel_create.rs");
+        assert!(nc.contains(&["不要单列", "线索"].concat()));
+        let ps = include_str!("./n06/plan_state.rs");
+        assert!(!ps.contains(&["保留未回收", "线索"].concat()));
+    }
+
+    /// CHG-019 源码守卫：前情摘要三处不再要求罗列伏笔。
+    #[test]
+    fn chg019_src_guard_摘要不罗列伏笔() {
+        let mp = include_str!("./n06/novel_memory_prompt.rs");
+        assert!(!mp.contains(&["保留所有没揭晓的伏笔", ""].concat()));
+        let ck = include_str!("./n18/memory_ckpt.rs");
+        assert!(!ck.contains(&["保留所有还没揭晓的伏笔", ""].concat()));
+        let ps = include_str!("./n06/plan_state.rs");
+        assert!(!ps.contains(&["未解决", "线索"].concat()));
+    }
+
+    /// CHG-019 源码守卫：伏笔清单主链路只新增与更新，禁止删除/翻回类操作回归。
+    #[test]
+    fn chg019_src_guard_清单只增改不删() {
+        let n09 = include_str!("./n09.rs");
+        let st = n09
+            .find(&["pub fn novel_foreshadow", "_update("].concat())
+            .expect("主链路函数必须在");
+        let en = st
+            + 10
+            + n09[st + 10..]
+                .find("pub fn ")
+                .expect("下一个 pub fn 边界必须在");
+        let region = &n09[st..en];
+        assert!(
+            region.contains(r#"starts_with("[未回收]")"#),
+            "主链路必须只认行首未回收标记"
+        );
+        assert!(
+            region.contains(&["lines.pu", "sh("].concat()),
+            "新埋必须走追加"
+        );
+        for banned in [
+            &["lines.reta", "in"].concat(),
+            &["lines.remo", "ve"].concat(),
+            &["lines.dra", "in"].concat(),
+            &["lines.trun", "cate"].concat(),
+        ] {
+            assert!(
+                !region.contains(banned),
+                "主链路区域不得出现删行类操作：{banned}"
+            );
+        }
+    }
+
+    fn chg019_env_at(root: &std::path::Path) {
+        crate::novel::set_env(crate::novel::Env {
+            home: root.to_path_buf(),
+            novel_root: root.join("小说"),
+            style_root: root.join("文笔库"),
+            logs_dir: root.join("日志"),
+            port: 0,
+            model: "假模型".to_string(),
+            ctx: 8192,
+        });
+    }
+
+    /// CHG-019 行为测试：存量书迁移——备份后删旧线索节、其余节原样、flag 幂等。
+    #[test]
+    fn chg019_迁移备份删节幂等() {
+        let tag = format!("{:?}", std::thread::current().id())
+            .replace('(', "-")
+            .replace(')', "-");
+        let root = std::env::temp_dir().join(format!("sb-chg019-{}", tag));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("小说/测试书甲")).unwrap();
+        std::fs::create_dir_all(root.join("小说/测试书乙")).unwrap();
+        std::fs::create_dir_all(root.join("文笔库")).unwrap();
+        chg019_env_at(&root);
+        let d = root.join("小说/测试书甲");
+        let other = "在跑的线索：\n[未回收] 物品甲的下落（第1章埋）\n\
+下一章接点：人物甲握着信物推门进屋\n物品与资源：\n人物甲｜物品甲｜持有（第1章）\n\
+时间线：\n第1章｜夜｜人物甲进屋\n其他：\n- 测试书甲的称呼习惯\n";
+        let story = "主线：人物甲查明物品甲来历。\n已发生：\n第1章：人物甲进屋 → 发现物品甲不见了\n\
+在跑的线索：\n[未回收] 物品甲的下落（第1章埋）\n";
+        std::fs::write(d.join("其他.md"), other).unwrap();
+        std::fs::write(d.join("故事线.md"), story).unwrap();
+        let note = novel_foreshadow_single_source("测试书甲");
+        assert!(
+            note.contains("其他.md") && note.contains("故事线.md"),
+            "{note}"
+        );
+        let got_other = std::fs::read_to_string(d.join("其他.md")).unwrap();
+        assert!(!got_other.contains("在跑的线索") && !got_other.contains("[未回收]"));
+        assert!(got_other.contains("下一章接点：人物甲握着信物推门进屋"));
+        assert!(got_other.contains("人物甲｜物品甲｜持有（第1章）"));
+        assert!(got_other.contains("- 测试书甲的称呼习惯"));
+        let got_story = std::fs::read_to_string(d.join("故事线.md")).unwrap();
+        assert!(!got_story.contains("在跑的线索"));
+        assert!(got_story.contains("主线：人物甲查明物品甲来历。"));
+        assert!(got_story.contains("第1章：人物甲进屋 → 发现物品甲不见了"));
+        // _read 会 strip 首尾空白：.bak 存的是 _read 口径的原文（去尾换行）
+        assert_eq!(
+            std::fs::read_to_string(d.join("其他.md.bak")).unwrap(),
+            other.trim()
+        );
+        assert_eq!(
+            std::fs::read_to_string(d.join("故事线.md.bak")).unwrap(),
+            story.trim()
+        );
+        assert_eq!(
+            novel_meta("测试书甲")
+                .get("foreshadow_single_source")
+                .and_then(Value::as_i64),
+            Some(1)
+        );
+        // 第二次调用：flag 守卫，返回空、零文件写
+        let note2 = novel_foreshadow_single_source("测试书甲");
+        assert!(note2.is_empty());
+        assert_eq!(
+            std::fs::read_to_string(d.join("其他.md")).unwrap(),
+            got_other
+        );
+        // 无线节的书：不产生 .bak，flag 照置
+        let d2 = root.join("小说/测试书乙");
+        std::fs::write(
+            d2.join("其他.md"),
+            "下一章接点：人物甲出门\n其他：\n- 只有杂项\n",
+        )
+        .unwrap();
+        let note3 = novel_foreshadow_single_source("测试书乙");
+        assert!(note3.is_empty());
+        assert!(!d2.join("其他.md.bak").exists());
+        assert_eq!(
+            novel_meta("测试书乙")
+                .get("foreshadow_single_source")
+                .and_then(Value::as_i64),
+            Some(1)
+        );
+        let _ = std::fs::remove_dir_all(&root);
+    }
 }

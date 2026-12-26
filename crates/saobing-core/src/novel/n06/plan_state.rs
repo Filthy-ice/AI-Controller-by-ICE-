@@ -146,14 +146,14 @@ pub fn update_plan_temp_cards(
         name,
         "前情摘要",
         &cards.summary,
-        "前情摘要：按时间顺序累计已排剧情，保留关键既定事实、未解决线索和人物变化，不要丢掉旧摘要里的关键事实",
+        "前情摘要：按时间顺序累计已排剧情，保留关键既定事实和人物变化，不要丢掉旧摘要里的关键事实",
         &batch,
     )?;
     let new_plot = update_one_card(
         name,
         "故事线",
         &cards.plot,
-        "故事线：更新主线进度/已发生/在跑的线索/下一章接点，保留未回收线索",
+        "故事线：更新主线进度/已发生/下一章接点",
         &batch,
     )?;
     let new_other = if cards.other.trim().is_empty() {

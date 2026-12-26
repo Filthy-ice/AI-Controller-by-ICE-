@@ -231,100 +231,9 @@ pub fn plot_build(
     old: &str,
     new: &str,
     tail: Option<&str>,
-) -> (String, String, usize, usize, usize, usize, String) {
+) -> (String, String, String) {
     let tail_s = tail.unwrap_or("");
     let has_tail = tail.map(|t| !t.is_empty()).unwrap_or(false);
-    let _old_lead_txt = plot_section(old, "在跑的线索");
-    let _new_lead_txt = plot_section(new, "在跑的线索");
-    let _oi = _lead_items(&_old_lead_txt);
-    let _old_keys: HashSet<String> = _oi.iter().map(|x| _lead_key(x)).collect();
-    let mut _kept: Vec<String> = Vec::new();
-    let mut _rej = 0usize;
-    for _it in _lead_items(&_new_lead_txt) {
-        let _line = if lead_tag(&_it).is_some() {
-            _it.clone()
-        } else {
-            format!("[未回收] {}", _it)
-        };
-        if _old_keys.contains(&_lead_key(&_line)) {
-            // 旧线索的更新，不再核对
-            _kept.push(_line);
-            continue;
-        }
-        let mut _ok = true;
-        if cur_port() != 0 && has_tail {
-            // 新线索要有正文依据：语义判断交给模型，只答 是/否。
-            let _q = format!(
-                "只回答一个字：是 或 否。这条**新线索**在这一章正文里有没有明确写出/交代？\
-正文里找不到依据、或者只是推测，答 否。\n\n\
-【本章正文】\n{}\n\n【线索】\n{}\n",
-                take_chars(tail_s, 8000),
-                lead_tag_remove(&_line)
-            );
-            let _a = match chat_auto(&_q, SYS_PROMPT, 8, 0.1) {
-                Ok(_r) => {
-                    if !_r.think_only {
-                        _r.text.trim().to_string()
-                    } else {
-                        String::new()
-                    }
-                }
-                Err(_) => String::new(),
-            };
-            if _a.starts_with("否") {
-                _ok = false;
-            }
-        }
-        if _ok {
-            _kept.push(_line);
-        } else {
-            _rej += 1;
-        }
-    }
-    let (mut leads, added, upd, dedup, reverted) = leads_merge(&_old_lead_txt, &_kept.join("\n"));
-    // 老的、没有标签的线索：逐条问模型“到本章结尾是否已解决”，是就标[已回收]；
-    // 没解决的补上[未回收]，以后不再是无标签的活线索。
-    let _untagged: Vec<String> = _oi
-        .iter()
-        .filter(|x| lead_tag(x).is_none())
-        .take(6)
-        .cloned()
-        .collect();
-    let mut _resolved: HashSet<String> = HashSet::new();
-    if cur_port() != 0 && has_tail && !_untagged.is_empty() {
-        for _it in &_untagged {
-            let _q = format!(
-                "只回答一个字：是 或 否。这条线索到本章结尾时是否已经明确解决/揭晓？\n\n\
-【本章结尾】\n{}\n\n【线索】\n{}\n",
-                tail_chars(tail_s, 1200),
-                _it
-            );
-            let _a = match chat_auto(&_q, SYS_PROMPT, 8, 0.1) {
-                Ok(_r) => {
-                    if !_r.think_only {
-                        _r.text.trim().to_string()
-                    } else {
-                        String::new()
-                    }
-                }
-                Err(_) => String::new(),
-            };
-            if _a.starts_with("是") {
-                _resolved.insert(_lead_key(_it));
-            }
-        }
-    }
-    let mut _tagged: Vec<String> = Vec::new();
-    for _it in &leads {
-        if _resolved.contains(&_lead_key(_it)) {
-            _tagged.push(format!("[已回收] {}", lead_tag_remove(_it)));
-        } else if lead_tag(_it).is_some() {
-            _tagged.push(_it.clone());
-        } else {
-            _tagged.push(format!("[未回收] {}", _it));
-        }
-    }
-    leads = _tagged;
     let mut main = plot_section(new, "主线");
     if main.is_empty() {
         main = plot_section(old, "主线");
@@ -383,7 +292,7 @@ pub fn plot_build(
         }
     }
     let happened = _happened_merge(&plot_section(old, "已发生"), &plot_happened(name, 40));
-    // 故事线只留主线和已发生；线索/接点/杂项放「其他.md」，卡结构不再被撑乱。
+    // 故事线只留主线和已发生；接点/杂项放「其他.md」，伏笔只认伏笔清单
     let body = format!(
         "主线：{}\n已发生：\n{}",
         if main.is_empty() {
@@ -420,19 +329,13 @@ pub fn plot_build(
         &plot_section(new, "时间线"),
         60,
     );
-    let leads_txt = if leads.is_empty() {
-        "（还没有线索）".to_string()
-    } else {
-        leads.join("\n")
-    };
     let misc_txt = if misc.is_empty() {
         "（没有）".to_string()
     } else {
         misc.iter().take(30).cloned().collect::<Vec<_>>().join("\n")
     };
     let other_body = format!(
-        "在跑的线索：\n{}\n下一章接点：{}\n物品与资源：\n{}\n时间线：\n{}\n其他：\n{}",
-        leads_txt,
+        "下一章接点：{}\n物品与资源：\n{}\n时间线：\n{}\n其他：\n{}",
         if hook.is_empty() {
             "（还没写）"
         } else {
@@ -442,5 +345,5 @@ pub fn plot_build(
         timeline,
         misc_txt
     );
-    (body, other_body, added, upd, dedup, reverted, src)
+    (body, other_body, src)
 }

@@ -80,11 +80,10 @@ pub fn novel_create(
 【故事线】\n只写下面两节，标题各占一行：\n
 主线：一句话讲清楚这本书到底在追什么。\n
 已发生：还没写正文，这一节就写「（暂无）」。\n
-【其他】\n写下面两节：\n
-在跑的线索：每条一行，格式「[未回收] 线索内容（第N章埋）」；把设定卡里的三条主线伏笔、\
-还有你打算在前 10 章埋的钩子都列出来。\n
+【其他】\n只写下一章接点一节：\n
 下一章接点：第一章怎么开头——什么场景、什么时间、谁先出场、第一个动作是什么。\
-这一节要具体，别写「引入主角」这种空话。\n",
+这一节要具体，别写「引入主角」这种空话。\n
+设定卡里的三条主线伏笔留在设定卡；打算在前 10 章埋的钩子写进章节计划对应章的「钩子」栏，不要单列线索。\n",
     );
     prompt.push_str(NOVEL_BLUEPRINT_NEW_FMT);
     let r = match chat_semantic_auto(&prompt, SYS_PROMPT, MAX_OUT, 0.8) {
@@ -129,43 +128,32 @@ pub fn novel_create(
     let _status = novel_state_fmt(&state_src);
     let mut _story = get("故事线");
     let mut _other = get("其他");
-    let _leads = plot_section(&_story, "在跑的线索");
-    let _hook = plot_section(&_story, "下一章接点");
-    if !_leads.is_empty() || !_hook.is_empty() {
-        let main_part = plot_section(&_story, "主线");
-        let main_show = if main_part.is_empty() {
-            "（还没定）".to_string()
-        } else {
-            main_part
-        };
-        let hap_part = plot_section(&_story, "已发生");
-        let hap_show = if hap_part.is_empty() {
-            "（暂无）".to_string()
-        } else {
-            hap_part
-        };
-        _story = format!("主线：{}\n已发生：\n{}\n", main_show, hap_show);
-        let leads_show = if _leads.is_empty() {
-            "（还没有线索）".to_string()
-        } else {
-            _leads.clone()
-        };
-        let hook_show = if _hook.is_empty() {
-            "（还没写）".to_string()
-        } else {
-            _hook.clone()
-        };
-        let other_part = plot_section(&_other, "其他");
-        let other_show = if other_part.is_empty() {
-            "（没有）".to_string()
-        } else {
-            other_part
-        };
-        _other = format!(
-            "在跑的线索：\n{}\n下一章接点：{}\n其他：\n{}",
-            leads_show, hook_show, other_show
-        );
-    }
+    let _hook = plot_section(&_other, "下一章接点");
+    let main_part = plot_section(&_story, "主线");
+    let main_show = if main_part.is_empty() {
+        "（还没定）".to_string()
+    } else {
+        main_part
+    };
+    let hap_part = plot_section(&_story, "已发生");
+    let hap_show = if hap_part.is_empty() {
+        "（暂无）".to_string()
+    } else {
+        hap_part
+    };
+    _story = format!("主线：{}\n已发生：\n{}\n", main_show, hap_show);
+    let hook_show = if _hook.is_empty() {
+        "（还没写）".to_string()
+    } else {
+        _hook
+    };
+    let other_part = plot_section(&_other, "其他");
+    let other_show = if other_part.is_empty() {
+        "（没有）".to_string()
+    } else {
+        other_part
+    };
+    _other = format!("下一章接点：{}\n其他：\n{}", hook_show, other_show);
     let set_card = get("设定卡");
     let cards: [(&str, &str, &str); 4] = [
         ("设定卡", "设定卡.md", set_card.as_str()),

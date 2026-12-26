@@ -564,15 +564,14 @@ pub fn _novel_rollback_chapter_raw(name: &str, path: &Path) -> (bool, String) {
         news.insert("大纲", new_otxt);
     }
 
-    // 2) 故事线：「已发生」按行删；「在跑的线索」删括号里点了这一章的那几条。
+    // 2) 故事线：「已发生」按行删。
     let sp = d.join("故事线.md");
     let stxt = _read(&sp);
     if !stxt.trim().is_empty() {
         let mut cur = stxt.clone();
         let mut hits: Vec<String> = Vec::new();
         let re_hap = Regex::new(&format!(r"(?m)^\s*第\s*{}\s*章", n)).unwrap();
-        let re_lead = Regex::new(&format!(r"[（(]\s*第\s*{}\s*章", n)).unwrap();
-        let preds: [(&str, &Regex); 2] = [("已发生", &re_hap), ("在跑的线索", &re_lead)];
+        let preds: [(&str, &Regex); 1] = [("已发生", &re_hap)];
         for (key, pred) in preds {
             let block = plot_section(&cur, key);
             if block.is_empty() {

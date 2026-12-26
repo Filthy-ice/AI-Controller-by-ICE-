@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "id": "CHG-019",
+  "title": "伏笔单一来源与判定口径收紧",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "feature",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-26T07:46:30+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-26T07:46:30+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-26T07:46:56+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-26T07:47:06+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "39ac32094aa84c9ba87e204c08f64866bb3f58a1681607ac43d742db96083156",
+        "version": "v0.1",
+        "by": "Filthy-ice",
+        "reference": "用户 2026-12-26 原话：有个问题：很多一笔带过的内容，或者是之后也不会发生的内容也会被当作伏笔，且有的已经回收的内容还标记为未回收。之后也不会发生的内容 例如：丈夫恐吓妻子，如果再发生类似的事情，就离婚。后续规划也没有离婚。我不知道是我们的逻辑导致的吗？还有现在我自己导入的内容中伏笔清单中有伏笔，故事线中有伏笔，其他中也有伏笔，且内容不一样。伏笔就放在伏笔清单中。＋对了，写完新章后伏笔也不要再写回别的位置，就在伏笔清单。已收口的不要编程未回收的，不要乱删除，仅新增和更新，这个是不是之前就有。",
+        "at": "2026-12-26T07:47:06+00:00",
+        "snapshot": "approvals/v0.1-39ac32094aa84c9ba87e204c08f64866bb3f58a1681607ac43d742db96083156.md",
+        "scope": "local-delivery",
+        "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-26T07:48:04+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-019",
+        "version": "v0.1",
+        "spec_hash": "39ac32094aa84c9ba87e204c08f64866bb3f58a1681607ac43d742db96083156"
+      }
+    },
+    {
+      "at": "2026-12-26T07:48:10+00:00",
+      "action": "seal-plan",
+      "detail": "a64b64ffba4e641dc61640c120fd91ad54cfd5a0f3e4cd47bdc48566f67d2139"
+    },
+    {
+      "at": "2026-12-26T07:48:10+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-26T07:54:46+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-26T07:54:46+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-26T07:54:46+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-26T07:54:46+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-26T07:54:46+00:00",
+      "action": "task-done",
+      "detail": "T-005"
+    },
+    {
+      "at": "2026-12-26T07:54:46+00:00",
+      "action": "task-done",
+      "detail": "T-006"
+    },
+    {
+      "at": "2026-12-26T07:54:53+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T07:54:54+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T07:54:55+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T07:55:02+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T07:55:06+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T07:55:11+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "39ac32094aa84c9ba87e204c08f64866bb3f58a1681607ac43d742db96083156",
+    "version": "v0.1",
+    "by": "Filthy-ice",
+    "reference": "用户 2026-12-26 原话：有个问题：很多一笔带过的内容，或者是之后也不会发生的内容也会被当作伏笔，且有的已经回收的内容还标记为未回收。之后也不会发生的内容 例如：丈夫恐吓妻子，如果再发生类似的事情，就离婚。后续规划也没有离婚。我不知道是我们的逻辑导致的吗？还有现在我自己导入的内容中伏笔清单中有伏笔，故事线中有伏笔，其他中也有伏笔，且内容不一样。伏笔就放在伏笔清单中。＋对了，写完新章后伏笔也不要再写回别的位置，就在伏笔清单。已收口的不要编程未回收的，不要乱删除，仅新增和更新，这个是不是之前就有。",
+    "at": "2026-12-26T07:47:06+00:00",
+    "snapshot": "approvals/v0.1-39ac32094aa84c9ba87e204c08f64866bb3f58a1681607ac43d742db96083156.md",
+    "scope": "local-delivery",
+    "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "a64b64ffba4e641dc61640c120fd91ad54cfd5a0f3e4cd47bdc48566f67d2139"
+}
