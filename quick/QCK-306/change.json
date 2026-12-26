@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "id": "QCK-306",
+  "title": "分镜摘要事件拆场支持多位数编号",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-26T08:09:50+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-26T08:10:33+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-26T08:10:33+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-26T08:10:52+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "d79aa898e3eef2ab18edeb86e099648d0b201eea2d5773997825e8385061e030",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "还有，现在的已写章节应该也以计划章节那种方式展示，毕竟也拆了情绪和钩子什么的。但是字数列不要丢。（注明：本票为该批准口径 CHG-020 的审查修复——恢复多位数编号拆场语义。）",
+        "at": "2026-12-26T08:10:52+00:00",
+        "snapshot": "approvals/v0.1-d79aa898e3eef2ab18edeb86e099648d0b201eea2d5773997825e8385061e030.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-26T08:10:55+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-306",
+        "version": "v0.1",
+        "spec_hash": "d79aa898e3eef2ab18edeb86e099648d0b201eea2d5773997825e8385061e030"
+      }
+    },
+    {
+      "at": "2026-12-26T08:11:00+00:00",
+      "action": "seal-plan",
+      "detail": "ee4e893f9f74fcc3a08b865087d9e78929caecc44406e9f040230ce0b0c4e59d"
+    },
+    {
+      "at": "2026-12-26T08:11:00+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-26T08:11:29+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-26T08:11:29+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-26T08:11:29+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T08:11:32+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T08:11:37+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "d79aa898e3eef2ab18edeb86e099648d0b201eea2d5773997825e8385061e030",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "还有，现在的已写章节应该也以计划章节那种方式展示，毕竟也拆了情绪和钩子什么的。但是字数列不要丢。（注明：本票为该批准口径 CHG-020 的审查修复——恢复多位数编号拆场语义。）",
+    "at": "2026-12-26T08:10:52+00:00",
+    "snapshot": "approvals/v0.1-d79aa898e3eef2ab18edeb86e099648d0b201eea2d5773997825e8385061e030.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "ee4e893f9f74fcc3a08b865087d9e78929caecc44406e9f040230ce0b0c4e59d",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

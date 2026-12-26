@@ -249,8 +249,8 @@ pub fn novel_storyboard_summaries(name: &str) -> Vec<Value> {
         for ln in txt.lines() {
             let t = ln.trim();
             if let Some(rest) = t.strip_prefix("- 事件（原话）：") {
-                // 正则 crate 不支持前后瞻（同 n02 split_task_event_pieces 口径）：
-                // 手写扫描，在「空白串＋紧跟 数字.」处切开（空白归分隔符）。
+                // 正则 crate 不支持前后瞻：手写扫描，在「空白串＋紧跟 数字.」处切开
+                // （空白归分隔符；编号可为多位数，如 10.；只认「数字.」样式，与分镜落盘格式一致）。
                 let rest = rest.trim();
                 let cs: Vec<(usize, char)> = rest.char_indices().collect();
                 let mut pieces: Vec<&str> = Vec::new();
@@ -262,11 +262,11 @@ pub fn novel_storyboard_summaries(name: &str) -> Vec<Value> {
                         while m < cs.len() && cs[m].1.is_whitespace() {
                             m += 1;
                         }
-                        if m < cs.len()
-                            && cs[m].1.is_ascii_digit()
-                            && m + 1 < cs.len()
-                            && cs[m + 1].1 == '.'
-                        {
+                        let mut d = m;
+                        while d < cs.len() && cs[d].1.is_ascii_digit() {
+                            d += 1;
+                        }
+                        if d > m && d < cs.len() && cs[d].1 == '.' {
                             pieces.push(&rest[seg_start..cs[k].0]);
                             seg_start = cs[m].0;
                         }
@@ -2029,6 +2029,34 @@ mod chg020_tests {
         assert_eq!(rows[0]["events"].as_array().unwrap().len(), 0);
         assert_eq!(rows[0]["hook"], "");
         assert_eq!(rows[0]["mood"], "1.人物甲：警惕→松弛");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// CHG-020 审查修复（QCK-306）：事件拆场支持多位数编号；数字后无 '.'（如 2024年）不切。
+    #[test]
+    fn chg020_事件多位数编号拆场() {
+        let tag = format!("{:?}", std::thread::current().id())
+            .replace('(', "-")
+            .replace(')', "-");
+        let root = chg020_root(&tag);
+        chg020_env_at(&root);
+        let sb = root.join("小说/测试书甲/分镜");
+        std::fs::create_dir_all(&sb).unwrap();
+        std::fs::write(
+            sb.join("第001章·第一章.md"),
+            "# 第 1 章｜原文指纹 abc22222\n\n\
+- 事件（原话）：1.事一 2024年 2.事二 3.事三 4.事四 5.事五 6.事六 7.事七 8.事八 9.事九 10.事十 11.事十一\n\
+- 钩子（原话）：钩子甲\n",
+        )
+        .unwrap();
+        let rows = novel_storyboard_summaries("测试书甲");
+        assert_eq!(rows.len(), 1);
+        let events = rows[0]["events"].as_array().unwrap();
+        assert_eq!(events.len(), 11, "多位数编号 10. 11. 应各自切场");
+        assert_eq!(events[0], Value::String("事一 2024年".into()));
+        assert_eq!(events[9], Value::String("事十".into()));
+        assert_eq!(events[10], Value::String("事十一".into()));
+        assert_eq!(rows[0]["hook"], "钩子甲");
         let _ = std::fs::remove_dir_all(&root);
     }
 }

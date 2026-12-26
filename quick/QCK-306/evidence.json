@@ -1,0 +1,62 @@
+{
+  "events": [
+    {
+      "at": "2026-12-26T08:11:29+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "1635b58fb8c13e3e5566fb6520e1787c160a152d",
+        "tree_hash": "72ff7601826b653a105e5f04b145d84d1cee3532239265ccc2c5fdecd2e2ef07",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n11/novel_storyboard_dir.rs": "94bcd2b8a555ae4c992278dc76754024d4d8b83209023cc4f89e74621d7e871e"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-306",
+        "version": "v0.1",
+        "spec_hash": "d79aa898e3eef2ab18edeb86e099648d0b201eea2d5773997825e8385061e030"
+      },
+      "plan_hash": "ee4e893f9f74fcc3a08b865087d9e78929caecc44406e9f040230ce0b0c4e59d",
+      "result": "passed",
+      "summary": "cargo test --offline --workspace 全绿：563 passed＋12 passed（doc/other）0 failed 1 ignored（基线 562＋12，新增 chg020_事件多位数编号拆场 1 支）；反证：仅还原旧扫描块时新测试 FAILED（left 9 right 11，10./11. 未切）；cargo fmt --check --all 零漂移；修复块 novel_storyboard_dir.rs 扫描 while 循环多位数判定（d>m 吃满数字串再验 '.'）＋注释同步",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "5fc6f481f9e5edab7e004c10514316d831563de5714cdcea7154b4e69185e6e8"
+    },
+    {
+      "at": "2026-12-26T08:11:32+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "1635b58fb8c13e3e5566fb6520e1787c160a152d",
+        "tree_hash": "72ff7601826b653a105e5f04b145d84d1cee3532239265ccc2c5fdecd2e2ef07",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n11/novel_storyboard_dir.rs": "94bcd2b8a555ae4c992278dc76754024d4d8b83209023cc4f89e74621d7e871e"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-306",
+        "version": "v0.1",
+        "spec_hash": "d79aa898e3eef2ab18edeb86e099648d0b201eea2d5773997825e8385061e030"
+      },
+      "plan_hash": "ee4e893f9f74fcc3a08b865087d9e78929caecc44406e9f040230ce0b0c4e59d",
+      "result": "passed",
+      "summary": "./sdd validate QCK-306（IMPLEMENTING 现场）门禁通过：风险十项均排除、批准哈希 d79aa898…e030 与 approval.hash 一致、T-001/T-002 done 且 code_refs 绑定、V-001 已录；输出落 /tmp/qck306-validate.log",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "a740b3782ca59c2cadf3d52b8d5523000383aa85d9aae35bf1943fb9fd1189a2"
+    }
+  ]
+}

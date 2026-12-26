@@ -1,0 +1,33 @@
+{
+  "baseline": {
+    "change": "QCK-306",
+    "version": "v0.1",
+    "spec_hash": "d79aa898e3eef2ab18edeb86e099648d0b201eea2d5773997825e8385061e030"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "novel_storyboard_summaries 拆场扫描恢复多位数语义（扫描块＋注释两处）",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n11/novel_storyboard_dir.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "chg020_tests 新增脱敏回归测试 chg020_事件多位数编号拆场",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n11/novel_storyboard_dir.rs"
+      ]
+    }
+  ]
+}
