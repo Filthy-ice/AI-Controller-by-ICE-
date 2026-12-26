@@ -1,0 +1,119 @@
+{
+  "events": [
+    {
+      "at": "2026-12-26T05:36:59+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "73d652fe5036dd6d621450cc0908d0ed92738028",
+        "tree_hash": "38fad9609a75cde0281298941cbc4e96fad0e4ff0f0f8fe621579587d97e7317",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "28018d0b32fbe5c1ab6e4cd7f4cc7bdb4068475e1ab2359fe70df2b5c39ba6f8"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-018",
+        "version": "v0.1",
+        "spec_hash": "abed4d02ef8c279e957013fb5054ebd1041515758dbd5b302b4421cf442a1100"
+      },
+      "plan_hash": "ff41c55d475b66e007deb5f4fca662d3ddc5a4611be67f0f6a064a79b6eba1e9",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"-p\", \"saobing-core\", \"分段导入段1修补链先于停人物闸\"] exit=0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "3a5eb3576f4363782c94b7523b62444d17649c221ca81d54d4dfadc7b51f6f6d"
+    },
+    {
+      "at": "2026-12-26T05:36:59+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "73d652fe5036dd6d621450cc0908d0ed92738028",
+        "tree_hash": "38fad9609a75cde0281298941cbc4e96fad0e4ff0f0f8fe621579587d97e7317",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "28018d0b32fbe5c1ab6e4cd7f4cc7bdb4068475e1ab2359fe70df2b5c39ba6f8"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-018",
+        "version": "v0.1",
+        "spec_hash": "abed4d02ef8c279e957013fb5054ebd1041515758dbd5b302b4421cf442a1100"
+      },
+      "plan_hash": "ff41c55d475b66e007deb5f4fca662d3ddc5a4611be67f0f6a064a79b6eba1e9",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"-p\", \"saobing-core\", \"chg018\"] exit=0",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "2373715b675383ffd212eef17054d783e92edcd2186a8fe18beb94bd28fc021d"
+    },
+    {
+      "at": "2026-12-26T05:37:04+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "73d652fe5036dd6d621450cc0908d0ed92738028",
+        "tree_hash": "38fad9609a75cde0281298941cbc4e96fad0e4ff0f0f8fe621579587d97e7317",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "28018d0b32fbe5c1ab6e4cd7f4cc7bdb4068475e1ab2359fe70df2b5c39ba6f8"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-018",
+        "version": "v0.1",
+        "spec_hash": "abed4d02ef8c279e957013fb5054ebd1041515758dbd5b302b4421cf442a1100"
+      },
+      "plan_hash": "ff41c55d475b66e007deb5f4fca662d3ddc5a4611be67f0f6a064a79b6eba1e9",
+      "result": "passed",
+      "summary": "argv=[\"cargo\", \"test\", \"--offline\", \"--workspace\"] exit=0",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "7bf9dc7b98ea752993bbbf46a9a9fada82ccf6e30b81691a7a4f9768d08aefa5"
+    },
+    {
+      "at": "2026-12-26T05:37:11+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "73d652fe5036dd6d621450cc0908d0ed92738028",
+        "tree_hash": "38fad9609a75cde0281298941cbc4e96fad0e4ff0f0f8fe621579587d97e7317",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "28018d0b32fbe5c1ab6e4cd7f4cc7bdb4068475e1ab2359fe70df2b5c39ba6f8"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-018",
+        "version": "v0.1",
+        "spec_hash": "abed4d02ef8c279e957013fb5054ebd1041515758dbd5b302b4421cf442a1100"
+      },
+      "plan_hash": "ff41c55d475b66e007deb5f4fca662d3ddc5a4611be67f0f6a064a79b6eba1e9",
+      "result": "passed",
+      "summary": "./sdd validate CHG-018 通过（IMPLEMENTING 态门禁），随后 transition VERIFIED 后终验见提交前记录",
+      "artifact": "evidence/0004-V-004.txt",
+      "artifact_hash": "a740b3782ca59c2cadf3d52b8d5523000383aa85d9aae35bf1943fb9fd1189a2"
+    }
+  ]
+}

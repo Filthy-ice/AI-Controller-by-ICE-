@@ -1,0 +1,84 @@
+{
+  "baseline": {
+    "change": "CHG-018",
+    "version": "v0.1",
+    "spec_hash": "abed4d02ef8c279e957013fb5054ebd1041515758dbd5b302b4421cf442a1100"
+  },
+  "design": [
+    {
+      "requirement": "REQ-001",
+      "section": "## 段1 五步修补链（crates/saobing-core/src/novel/n08/with_cast_in_import.rs）"
+    },
+    {
+      "requirement": "REQ-002",
+      "section": "## 收尾段只留状态卡对账"
+    }
+  ],
+  "verifications": [
+    {
+      "id": "V-001",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "saobing-core",
+        "分段导入段1修补链先于停人物闸"
+      ]
+    },
+    {
+      "id": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "-p",
+        "saobing-core",
+        "chg018"
+      ]
+    },
+    {
+      "id": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true,
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--workspace"
+      ]
+    },
+    {
+      "id": "V-004",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "required": true
+    }
+  ]
+}

@@ -30,8 +30,8 @@ where
 }
 
 /// QCK-293 导入分段阶段：All＝三段一口气跑完（旧行为一字不变）；
-/// QCK-295 改位后：ScanClean＝段1（memory=false 路：扫建/清洗人物表＋补称呼，跑完停人物闸）；
-/// ModelChain＝收尾段（模型链以盘上表为准＋第二轮补称呼；分镜与时间线由 novel_import_resume 接上）。
+/// QCK-295 改位后＋CHG-018 前移：ScanClean＝段1（memory=false 路：扫建/清洗人物表＋五步修补链，跑完停人物闸）；
+/// ModelChain＝收尾段（模型链以盘上表为准，只做状态卡对账收尾；分镜与时间线由 novel_import_resume 接上）。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum CastPhase {
     All,
@@ -142,26 +142,57 @@ fn pause_at_gate(
     format!("{IMPORT_PAUSE_PREFIX}{stage}")
 }
 
-/// QCK-295：人物表"第一次齐全"后立刻补称呼——fill_calls（核对关系里的称呼）＋
-/// infer_calls（自动补全空称呼）两步，各以 guarded_cast_step 容错。port=0 也照样尝试
-/// （模型步走失败出口出说明文案，不落网络），保证暂停点一始终落在补称呼尝试之后。
-/// 续跑链尾的第二轮补称呼保留：兜底用户改表后新缺的称呼。
-fn supplement_cast_calls(name: &str, progress: &mut dyn FnMut(&str, f64)) -> String {
+/// CHG-018：停人物闸前的人物表修补链——按原文复核关系→补缺失关系→多轮完善（2轮）→
+/// 核对称呼→补全空称呼，各以 guarded_cast_step 容错；port=0 也照样尝试（失败出口出说明）。
+/// 状态卡对账（reconcile_card/fill_profiles）不在此链：它依赖人物状态.md，
+/// 新导入段1时记忆段未跑、卡不存在，只能留在收尾段。
+/// 用户在人物闸改表后新缺的称呼由写章后自动补称呼＋手动按钮兜底，收尾段不再重跑本链。
+fn pre_gate_cast_repair(name: &str, progress: &mut dyn FnMut(&str, f64)) -> String {
     let Some((store, _anchor)) = novel_cast_store_local(name) else {
-        return "没有人物表目录，补称呼跳过".to_string();
+        return "没有人物表目录，人物修补跳过".to_string();
     };
     let pt = cur_port();
     let mut notes: Vec<String> = Vec::new();
-    progress("人物表：补称呼——正在核对关系里的称呼…", 0.055);
-    let (_, cmsg) = guarded_cast_step("核对关系里的称呼（补称呼）", || {
+    progress("人物关系表：正在按原文证据复核现有关系…", 0.08);
+    let (_, qmsg) = guarded_cast_step("按原文证据复核现有关系", || {
+        crate::cast::novel_cast_audit_relations(&novel_root(), &store, name, pt, &cur_model())
+    });
+    if !qmsg.is_empty() {
+        notes.push(qmsg);
+    }
+    progress("人物关系表：正在按原文补缺失关系…", 0.14);
+    let (_, fmsg) = guarded_cast_step("按原文补缺失关系", || {
+        crate::cast::novel_cast_fill_relations(&novel_root(), &store, name, pt, &cur_model())
+    });
+    if !fmsg.is_empty() {
+        notes.push(fmsg);
+    }
+    progress("人物关系表：正在多轮完善关系和称呼（2 轮）…", 0.20);
+    let mut rprog = |st: &str, pc: f64| progress(st, 0.20 + 0.28 * pc.clamp(0.0, 1.0));
+    let (_, rnmsg) = guarded_cast_step("多轮完善关系和称呼", || {
+        crate::cast::novel_cast_refine_p(
+            &novel_root(),
+            &store,
+            name,
+            pt,
+            &cur_model(),
+            2,
+            &mut rprog,
+        )
+    });
+    if !rnmsg.is_empty() {
+        notes.push(rnmsg);
+    }
+    progress("人物关系表：正在核对关系里的称呼…", 0.50);
+    let (_, cmsg) = guarded_cast_step("核对关系里的称呼", || {
         crate::cast::novel_cast_fill_calls(&novel_root(), &store, name, pt, &cur_model())
     });
     if !cmsg.is_empty() {
         notes.push(cmsg);
     }
-    progress("人物表：补称呼——正在自动补全空称呼…", 0.058);
-    let mut iprog = |st: &str, pc: f64| progress(st, 0.058 + 0.004 * pc.clamp(0.0, 1.0));
-    let (_, imsg) = guarded_cast_step("自动补全空称呼（补称呼）", || {
+    progress("人物关系表：正在自动补全空称呼…", 0.52);
+    let mut iprog = |st: &str, pc: f64| progress(st, 0.52 + 0.06 * pc.clamp(0.0, 1.0));
+    let (_, imsg) = guarded_cast_step("自动补全空称呼", || {
         crate::cast::novel_cast_infer_calls(
             &novel_root(),
             &store,
@@ -756,13 +787,13 @@ pub(super) fn _with_cast_in_import(
     gate_ctx: &ImportGateCtx,
 ) -> String {
     if cur_port() == 0 {
-        // QCK-295 段1 没服务可扫：补称呼两步照尝试（失败出说明），再落人物闸（服务起来后点 ▶ 重扫）。
+        // QCK-295 段1 没服务可扫：CHG-018 修补链照尝试（失败出说明），再落人物闸（服务起来后点 ▶ 重扫）。
         if phase == CastPhase::ScanClean {
-            let cn = supplement_cast_calls(name, progress);
+            let cn = pre_gate_cast_repair(name, progress);
             if !cn.is_empty() {
                 act_log(
                     "小说工坊",
-                    &format!("《{name}》导入分段：段1 补称呼尝试——{cn}"),
+                    &format!("《{name}》导入分段：段1 人物修补尝试——{cn}"),
                 );
             }
             // CHG-017：段1 只落人物闸，势力/物品提取移到续跑各自闸（三段核对）。
@@ -810,7 +841,7 @@ pub(super) fn _with_cast_in_import(
             .map(|a| a.len())
             .unwrap_or(0);
         let mut say = format!(
-            "沿用已有（{} 人 / {} 条关系），没再整本扫，继续补档案和多轮完善",
+            "沿用已有（{} 人 / {} 条关系），没再整本扫，继续按状态卡对账补档案",
             people_n, edges_n
         );
         let mut notes: Vec<String> = Vec::new();
@@ -827,9 +858,9 @@ pub(super) fn _with_cast_in_import(
             let _ = crate::cast::save(&store, a0p, &c);
         }
         if phase == CastPhase::ScanClean {
-            // QCK-295 段1 收口：沿用＋机械清洗完成，立刻补称呼，然后停人物闸等人改表（模型链留给续跑）。
+            // QCK-295 段1 收口：沿用＋机械清洗完成，CHG-018 立刻跑修补链，然后停人物闸等人改表（模型链留给续跑）。
             // CHG-017：段1 只落人物闸，势力/物品提取移到续跑各自闸。
-            let cn = supplement_cast_calls(name, progress);
+            let cn = pre_gate_cast_repair(name, progress);
             act_log(
                 "小说工坊",
                 &format!(
@@ -873,70 +904,7 @@ pub(super) fn _with_cast_in_import(
             if !pfmsg.is_empty() {
                 notes.push(pfmsg);
             }
-            progress("人物关系表：正在按完整人物表复核现有关系…", 0.83);
-            let (_, qmsg) = guarded_cast_step("按原文证据复核现有关系", || {
-                crate::cast::novel_cast_audit_relations(
-                    &novel_root(),
-                    &store,
-                    name,
-                    pt,
-                    &cur_model(),
-                )
-            });
-            if !qmsg.is_empty() {
-                notes.push(qmsg);
-            }
-            progress("人物关系表：正在按完整人物表补缺失关系…", 0.84);
-            let (_, fmsg) = guarded_cast_step("按原文补缺失关系", || {
-                crate::cast::novel_cast_fill_relations(
-                    &novel_root(),
-                    &store,
-                    name,
-                    pt,
-                    &cur_model(),
-                )
-            });
-            if !fmsg.is_empty() {
-                notes.push(fmsg);
-            }
-            progress("人物关系表：正在多轮完善关系和称呼（2 轮）…", 0.86);
-            let mut rprog = |st: &str, pc: f64| progress(st, 0.86 + 0.09 * pc.clamp(0.0, 1.0));
-            let (_, rnmsg) = guarded_cast_step("多轮完善关系和称呼", || {
-                crate::cast::novel_cast_refine_p(
-                    &novel_root(),
-                    &store,
-                    name,
-                    pt,
-                    &cur_model(),
-                    2,
-                    &mut rprog,
-                )
-            });
-            if !rnmsg.is_empty() {
-                notes.push(rnmsg);
-            }
-            progress("人物关系表：正在核对关系里的称呼…", 0.96);
-            let (_, amsg) = guarded_cast_step("核对关系里的称呼", || {
-                crate::cast::novel_cast_fill_calls(&novel_root(), &store, name, pt, &cur_model())
-            });
-            if !amsg.is_empty() {
-                notes.push(amsg);
-            }
-            progress("人物关系表：正在自动补全空称呼…", 0.97);
-            let mut iprog = |st: &str, pc: f64| progress(st, 0.97 + 0.025 * pc.clamp(0.0, 1.0));
-            let (_, imsg) = guarded_cast_step("自动补全空称呼", || {
-                crate::cast::novel_cast_infer_calls(
-                    &novel_root(),
-                    &store,
-                    name,
-                    pt,
-                    &cur_model(),
-                    &mut iprog,
-                )
-            });
-            if !imsg.is_empty() {
-                notes.push(imsg);
-            }
+            // CHG-018：文本类修补链（复核/补关系/多轮完善/核对称呼/补称呼）已前移到段1 停闸前，收尾只留状态卡对账。
         }
         if !notes.is_empty() {
             say += &format!("；{}", notes.join("；"));
@@ -1045,9 +1013,9 @@ pub(super) fn _with_cast_in_import(
             }
         }
         if phase == CastPhase::ScanClean {
-            // QCK-295 段1 收口：扫描＋机械清洗完成，立刻补称呼，落人物闸等人改表；模型链留给续跑。
+            // QCK-295 段1 收口：扫描＋机械清洗完成，CHG-018 立刻跑修补链，落人物闸等人改表；模型链留给续跑。
             // CHG-017：段1 只落人物闸，势力/物品提取移到续跑各自闸。
-            let cn = supplement_cast_calls(name, progress);
+            let cn = pre_gate_cast_repair(name, progress);
             act_log(
                 "小说工坊",
                 &format!(
@@ -1092,70 +1060,7 @@ pub(super) fn _with_cast_in_import(
             if !pfmsg.is_empty() {
                 cmsg = format!("{}；{}", cmsg, pfmsg);
             }
-            progress("人物关系表：正在按完整人物表复核现有关系…", 0.675);
-            let (_, qmsg) = guarded_cast_step("按原文证据复核现有关系", || {
-                crate::cast::novel_cast_audit_relations(
-                    &novel_root(),
-                    &store,
-                    name,
-                    pt,
-                    &cur_model(),
-                )
-            });
-            if !qmsg.is_empty() {
-                cmsg = format!("{}；{}", cmsg, qmsg);
-            }
-            progress("人物关系表：正在按完整人物表补缺失关系…", 0.68);
-            let (_, fmsg) = guarded_cast_step("按原文补缺失关系", || {
-                crate::cast::novel_cast_fill_relations(
-                    &novel_root(),
-                    &store,
-                    name,
-                    pt,
-                    &cur_model(),
-                )
-            });
-            if !fmsg.is_empty() {
-                cmsg = format!("{}；{}", cmsg, fmsg);
-            }
-            progress("人物关系表：正在多轮完善关系和称呼（2 轮）…", 0.71);
-            let mut rprog = |st: &str, pc: f64| progress(st, 0.71 + 0.22 * pc.clamp(0.0, 1.0));
-            let (_, rnmsg) = guarded_cast_step("多轮完善关系和称呼", || {
-                crate::cast::novel_cast_refine_p(
-                    &novel_root(),
-                    &store,
-                    name,
-                    pt,
-                    &cur_model(),
-                    2,
-                    &mut rprog,
-                )
-            });
-            if !rnmsg.is_empty() {
-                cmsg = format!("{}；{}", cmsg, rnmsg);
-            }
-            progress("人物关系表：正在核对关系里的称呼…", 0.94);
-            let (_, amsg) = guarded_cast_step("核对关系里的称呼", || {
-                crate::cast::novel_cast_fill_calls(&novel_root(), &store, name, pt, &cur_model())
-            });
-            if !amsg.is_empty() {
-                cmsg = format!("{}；{}", cmsg, amsg);
-            }
-            progress("人物关系表：正在自动补全空称呼…", 0.945);
-            let mut iprog = |st: &str, pc: f64| progress(st, 0.945 + 0.035 * pc.clamp(0.0, 1.0));
-            let (_, imsg) = guarded_cast_step("自动补全空称呼", || {
-                crate::cast::novel_cast_infer_calls(
-                    &novel_root(),
-                    &store,
-                    name,
-                    pt,
-                    &cur_model(),
-                    &mut iprog,
-                )
-            });
-            if !imsg.is_empty() {
-                cmsg = format!("{}；{}", cmsg, imsg);
-            }
+            // CHG-018：文本类修补链已前移到段1 停闸前，收尾只留状态卡对账两步。
             progress("人物关系表：正在入库…", 0.985);
         }
         // 导入收口打年龄锚：全表按当前故事日补锚点＋写 age_now（elapsed=0 时不改锚点原值，纯机械不碰模型）。
@@ -1604,12 +1509,12 @@ pub fn novel_import(
         ensure_import_cast_for_blueprint(&name, path, progress, stop, genre, no_cache);
         if gates {
             // QCK-295 暂停点一（记忆路）：预扫建表＋复核完成＝人物表第一次齐全，
-            // 立刻补称呼，停人物闸等人改表——势力/物品/记忆段留给续跑逐闸推进（CHG-017 三段核对闸）。
-            let cn = supplement_cast_calls(&name, progress);
+            // 立刻跑修补链（CHG-018），停人物闸等人改表——势力/物品/记忆段留给续跑逐闸推进（CHG-017 三段核对闸）。
+            let cn = pre_gate_cast_repair(&name, progress);
             act_log(
                 "小说工坊",
                 &format!(
-                    "《{name}》导入分段：人物表已建并补称呼，停在人物闸{}",
+                    "《{name}》导入分段：人物表已建并完成修补（复核关系/补关系/多轮完善/核对称呼/补称呼），停在人物闸{}",
                     if cn.is_empty() {
                         String::new()
                     } else {
@@ -2589,9 +2494,9 @@ mod guard_tests {
         );
     }
 
-    /// QCK-295 暂停点一改位：补称呼两步必须在停人物闸之前被尝试（port=0 也走尝试出口出说明）。
+    /// CHG-018 修补链前移：五步修补必须在停人物闸之前按序被尝试（port=0 也走尝试出口出说明）。
     #[test]
-    fn 分段导入段1补称呼先于停人物闸() {
+    fn 分段导入段1修补链先于停人物闸() {
         let (nr, sr) = fresh("gate-calls-order");
         env_zero(&nr, &sr);
         let src = sr.join("导入原书补称呼.txt");
@@ -2619,15 +2524,29 @@ mod guard_tests {
         );
         assert!(ok, "段1 本该正常停闸：{msg}");
         assert_eq!(msg, format!("{IMPORT_PAUSE_PREFIX}gate_cast"));
-        let call_i = lines
-            .iter()
-            .position(|l| l.contains("补称呼"))
-            .expect("段1 必须尝试补称呼（fill_calls/infer_calls）");
         let pause_i = lines
             .iter()
             .position(|l| l.contains("已暂停"))
             .expect("停闸必须播暂停文案");
-        assert!(call_i < pause_i, "补称呼必须落在停闸之前：{lines:?}");
+        let marks = [
+            "复核现有关系",
+            "补缺失关系",
+            "多轮完善关系和称呼",
+            "核对关系里的称呼",
+            "自动补全空称呼",
+        ];
+        let mut prev = usize::MAX;
+        for m in marks {
+            let i = lines
+                .iter()
+                .position(|l| l.contains(m))
+                .unwrap_or_else(|| panic!("段1 修补链缺步骤标记「{m}」：{lines:?}"));
+            assert!(i < pause_i, "修补链步骤「{m}」必须落在停闸之前：{lines:?}");
+            if prev != usize::MAX {
+                assert!(prev < i, "修补链五步必须按序（「{m}」错位）：{lines:?}");
+            }
+            prev = i;
+        }
     }
 
     /// CHG-017：memory=false 的 gate_cast 续跑＝逐闸推进（人物闸→势力闸→物品闸→模型链收口删断点）。
@@ -3012,5 +2931,60 @@ mod guard_tests {
             !nr.join("测试书肆/.导入中").exists(),
             "一次跑完 .导入中 照旧删除"
         );
+    }
+    /// CHG-018 源码守卫：旧两步补称呼函数零残留，新修补链恰 1 定义＋4 调用点。
+    #[test]
+    fn chg018_src_guard修补链迁移到位() {
+        let src = include_str!("./with_cast_in_import.rs");
+        // 字面量拆分构造，防守卫测试自身污染计数。
+        let old_fn = ["supplement", "_cast_calls"].concat();
+        assert!(!src.contains(&old_fn), "supplement 旧函数必须零残留");
+        let new_fn = ["pre_gate_cast_", "repair("].concat();
+        assert_eq!(
+            src.matches(&new_fn).count(),
+            5,
+            "pre_gate_cast_repair 必须恰 1 定义＋4 调用"
+        );
+    }
+
+    /// CHG-018 源码守卫：收尾段两变体只留状态卡对账，文本类修补五步调用不得残留。
+    #[test]
+    fn chg018_src_guard收尾段无文本修补() {
+        let src = include_str!("./with_cast_in_import.rs");
+        let forbidden = [
+            "novel_cast_audit_relations(",
+            "novel_cast_fill_relations(",
+            "novel_cast_refine_p(",
+            "novel_cast_fill_calls(",
+            "novel_cast_infer_calls(",
+        ];
+        let regions = [
+            (
+                "progress(\"人物关系表：正在用人物状态卡对账关系和档案…\", 0.80)",
+                "》导入：人物表已有",
+            ),
+            (
+                "progress(\"人物关系表：正在用人物状态卡对账关系…\", 0.63)",
+                "progress(\"人物关系表：正在入库…\", 0.985)",
+            ),
+        ];
+        for (i, (a, b)) in regions.iter().enumerate() {
+            let st = src
+                .find(a)
+                .unwrap_or_else(|| panic!("收尾段{i} 起始锚点丢失"));
+            let en = src[st..]
+                .find(b)
+                .map(|k| st + k)
+                .unwrap_or_else(|| panic!("收尾段{i} 结束锚点丢失"));
+            let region = &src[st..en];
+            for f in forbidden {
+                assert!(!region.contains(f), "收尾段{i} 残留文本类修补调用 {f}");
+            }
+            assert!(
+                region.contains("novel_cast_reconcile_card")
+                    && region.contains("novel_cast_fill_profiles"),
+                "收尾段{i} 必须保留状态卡对账两步"
+            );
+        }
     }
 }

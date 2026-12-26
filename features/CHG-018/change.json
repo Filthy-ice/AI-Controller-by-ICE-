@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "id": "CHG-018",
+  "title": "导入收尾人物修补链前移到段1",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "feature",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-26T05:33:46+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-26T05:33:46+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-26T05:34:00+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-26T05:34:08+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "abed4d02ef8c279e957013fb5054ebd1041515758dbd5b302b4421cf442a1100",
+        "version": "v0.1",
+        "by": "Filthy-ice",
+        "reference": "用户 2026-12-26 原话：还有导入最后的人物称呼什么的有一次修补，也放在人物提取后面，不要放在最后面了。＋那就仅仅挪最后的吧，提取顺序保持不变。",
+        "at": "2026-12-26T05:34:08+00:00",
+        "snapshot": "approvals/v0.1-abed4d02ef8c279e957013fb5054ebd1041515758dbd5b302b4421cf442a1100.md",
+        "scope": "local-delivery",
+        "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-26T05:34:39+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-018",
+        "version": "v0.1",
+        "spec_hash": "abed4d02ef8c279e957013fb5054ebd1041515758dbd5b302b4421cf442a1100"
+      }
+    },
+    {
+      "at": "2026-12-26T05:35:01+00:00",
+      "action": "seal-plan",
+      "detail": "ff41c55d475b66e007deb5f4fca662d3ddc5a4611be67f0f6a064a79b6eba1e9"
+    },
+    {
+      "at": "2026-12-26T05:35:02+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-26T05:36:59+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-26T05:36:59+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-26T05:36:59+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-26T05:36:59+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T05:36:59+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T05:37:04+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T05:37:11+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-26T05:37:17+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "abed4d02ef8c279e957013fb5054ebd1041515758dbd5b302b4421cf442a1100",
+    "version": "v0.1",
+    "by": "Filthy-ice",
+    "reference": "用户 2026-12-26 原话：还有导入最后的人物称呼什么的有一次修补，也放在人物提取后面，不要放在最后面了。＋那就仅仅挪最后的吧，提取顺序保持不变。",
+    "at": "2026-12-26T05:34:08+00:00",
+    "snapshot": "approvals/v0.1-abed4d02ef8c279e957013fb5054ebd1041515758dbd5b302b4421cf442a1100.md",
+    "scope": "local-delivery",
+    "context_hash": "8a311c82e18d1a03cf3394fc6eb051ac8adf2e6bf95421e49d0b394ed6e2604d",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "ff41c55d475b66e007deb5f4fca662d3ddc5a4611be67f0f6a064a79b6eba1e9"
+}

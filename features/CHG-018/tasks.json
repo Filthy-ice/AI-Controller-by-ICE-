@@ -1,0 +1,46 @@
+{
+  "baseline": {
+    "change": "CHG-018",
+    "version": "v0.1",
+    "spec_hash": "abed4d02ef8c279e957013fb5054ebd1041515758dbd5b302b4421cf442a1100"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "pre_gate_cast_repair 五步修补链替换 supplement_cast_calls＋四入口挂链与文案同步",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "收尾段两变体删文本类五步只留状态卡对账＋doc/say 文案同步",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "测试改写（段1修补链先于停闸五标记）＋源码守卫测试（残留/5调用/收尾区域）",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"
+      ]
+    }
+  ]
+}
