@@ -386,7 +386,12 @@ fn faction_scan_run(
     warns.extend(notes);
     // CHG-033 REQ-002：语义去重模型步——有疑似组→落未合并表＋pending，不写人物表（去重后才绑）；
     // 零组（含模型失败/不可认兜底）→照旧立刻绑定落盘（零回归）。
-    let (dgroups, dnotes) = crate::cast::dedup_call(port, &facs, &base, &novel_root());
+    // QCK-325：透传新归属人表＋现表边（含派生边口径）供去重步A与关系证据过滤。
+    // 别名变量保 dedup_call 调用单行（qck 守卫钉字面量，rustfmt 折断即断）。
+    let np = &new_people;
+    let ce = crate::cast::all_edges(&cur);
+    let nr = novel_root();
+    let (dgroups, dnotes) = crate::cast::dedup_call(port, &facs, np, &ce, &base, &nr);
     warns.extend(dnotes);
     if !dgroups.is_empty() {
         if let Err(e) = crate::cast::pending_write(&cast_fn, &dgroups, Some(&json!(new_people))) {
@@ -522,7 +527,12 @@ pub fn novel_faction_dedup_scan(
         return (false, "没起模型服务，去重扫描没做".to_string());
     }
     progress("势力去重：模型正在核对疑似异名同势力…", 0.2);
-    let (groups, notes) = crate::cast::dedup_call(port, &facs, name, &novel_root());
+    // QCK-325：手动扫描 load 人物表透传 people＋边（含派生边口径），只透传不加判断。
+    let cast =
+        crate::cast::load_file(&cast_fn).unwrap_or_else(|| json!({"people": [], "edges": []}));
+    let cp = fac_arr(&cast, "people").to_vec();
+    let ce = crate::cast::all_edges(&cast);
+    let (groups, notes) = crate::cast::dedup_call(port, &facs, &cp, &ce, name, &novel_root());
     if groups.is_empty() {
         let mut msg = "去重扫描完成：没判出疑似重复势力".to_string();
         if !notes.is_empty() {
