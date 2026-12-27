@@ -3,7 +3,7 @@
   "id": "QCK-328",
   "title": "章节计划状态与活动物理常识相容规则注入（物品/体态/互斥：生成＋常识核查＋写前闸）",
   "version": "v0.1",
-  "status": "IMPLEMENTING",
+  "status": "VERIFIED",
   "kind": "quick",
   "repos": [
     "controller"
@@ -104,6 +104,19 @@
         "verification": "V-003",
         "result": "passed"
       }
+    },
+    {
+      "at": "2026-12-27T20:27:25+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T20:27:32+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

@@ -1,0 +1,17 @@
+== QCK-328 装载核验 2026-12-28T04:27+08:00
+敏感扫描：git diff HEAD -- crates/ grep 无命中（exit1）；quick/QCK-328/ 仅 change.json "task-done" 字样误中 sk- 正则（"sk-do"，非密钥），无真实凭据。
+实施提交 e47863c，push origin main 成功，HEAD==origin/main==e47863ca55c7afb2ec0decb9ef50d9aa9e999e88。
+== 空闲门（重启前）
+novel_job_status busy:false；style_job_status busy:false；__ping__ pong
+== 构建与嵌入取证
+cargo build --offline exit0（no-op 0.47s，bin mtime 04:24:01）
+口径修正：服务 ExecStart=%h/骚冰控制器-rs/target/debug/saobing-app --service（非 target/release；release 系 12-24 陈旧产物，与装载无关）。裸 grep debug 二进制：「状态与活动物理常识硬规则」=1，「独占占用」=4（Rust 提示词文本非 brotli，直证嵌入成功）。
+== 控制器装载
+systemctl --user restart saobing-controller：MainPID 406941→526228，ActiveState=active，__ping__ pong，journal（04:26:38 起）panic/fatal=0
+重启后空闲门复检：novel busy:false；style busy:false
+== GUI 装载
+旧 GUI PID 407188（unit saobing-gui-qck327）readlink exe 后 TERM 停净（ps 无残留）。
+首次 systemd-run 因 exe 路径带 "(deleted)" 后缀失败（旧进程持有已删 inode），reset-failed 后用干净路径重启成功。
+systemd-run --user --unit=saobing-gui-qck328 --property=KillMode=process env GDK_BACKEND=x11 target/debug/saobing-app → MainPID=526695 active
+窗口核验：4194347 "Ai Controller BY ICE" 1100x1392 Map State=IsViewable，xdotool getwindowpid=526695（＝新 unit MainPID）；进程 lstart 04:26:54 ＞ bin mtime 04:24:01
+模型进程未动：8083=python3 PID12936、8089=llama-server PID12867（重启前后一致）

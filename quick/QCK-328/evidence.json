@@ -101,6 +101,40 @@
       "summary": "cargo build --offline exit0",
       "artifact": "evidence/0003-V-003.txt",
       "artifact_hash": "24599609429742e9b2e2dc80b55438bb89fe45347f19ab1856669475965f2ba3"
+    },
+    {
+      "at": "2026-12-27T20:27:25+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "e47863ca55c7afb2ec0decb9ef50d9aa9e999e88",
+        "tree_hash": "c8f75d57221517941b6140881084563401159bff8056ad6db2b2faa7db1f4f1d",
+        "dirty": false,
+        "files": {
+          "crates/saobing-core/src/novel/n06/plan_audit.rs": "de8ffdca5e5e108c8d602b49bab95472491a5f76e6494e29b65abe74af7724d4",
+          "crates/saobing-core/src/novel/n06/novel_archive_path.rs": "fbb035cb764a0ee553d2c2baad6482561a6107c5505cab91870f25e9cda19d10",
+          "crates/saobing-core/src/novel/n06/novel_extend_outline.rs": "723c4746af055b34881c5095081d90d30ad72b13a7c956cd9e93477684be92bd",
+          "crates/saobing-core/src/novel/n15.rs": "37099b75268178cb5bc666c5d52ca18b0b16b20f6cdec4f80a9350291d6b835f"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-328",
+        "version": "v0.1",
+        "spec_hash": "00a7b889180ea0e03df76c00d80537268ca24cc6148155078f33df4272661ad3"
+      },
+      "plan_hash": "9283354d2dea94738084d9b31dd0cec708c328db17d340c077f62d7ffcce452f",
+      "result": "passed",
+      "summary": "空闲门双槽 busy:false 过门；build --offline exit0（bin mtime 04:24:01）；裸 grep debug 二进制「状态与活动物理常识硬规则」=1、「独占占用」=4（服务实跑 target/debug，非 release）；restart controller 406941→526228 pong；旧 GUI 407188 TERM 停净，新 unit saobing-gui-qck328 PID 526695，窗口 IsViewable＋pid 核对＋lstart＞bin mtime；8083/8089 未动；重启后双槽仍 false，journal panic=0",
+      "artifact": "evidence/0004-V-004.txt",
+      "artifact_hash": "dfe143bad82cd3ac685930ef11b29d6530193b705952e1be605de4afca10d7f1"
     }
   ]
 }
