@@ -98,6 +98,38 @@
       "summary": "cargo fmt --check 零输出零漂移",
       "artifact": "evidence/0003-V-003.txt",
       "artifact_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "at": "2026-12-27T10:19:29+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0c9c5e2c5cead5be5a950793f19376ff78e118d7",
+        "tree_hash": "459bcb1a7cdbf55078d1e6d85b58d4a190a067373c128774ba8dc6193b5c1f8e",
+        "dirty": false,
+        "files": {
+          "crates/saobing-app/app/style.css": "950e218ce696ed17e8b465be04b6baf93aa2aea21a5782bee6cc6ccddef1a69a",
+          "crates/saobing-app/app/index.html": "2a75432300e1d8c5f3f68416a6c4f47c33534d6b1704b14f82803ea8289fcf67",
+          "crates/saobing-app/app/tests/qck320-lit-gold.test.mjs": "d56dcb7cee1d6a85b16144c0fc84cfe8b67ebfbee34937a8fd99fed4d5fb0c3e"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-320",
+        "version": "v0.1",
+        "spec_hash": "0d6b140db068570961d5d9ce627d7d5eee780213def67d574d57156ecbc896a9"
+      },
+      "plan_hash": "45982983fe34ce6d66b6d2d395a2bbb85be56fcabfd72cbe1f0b5ece7e7411be",
+      "result": "passed",
+      "summary": "装载直证：双槽空闲门（重启前后 busy:false）；build --offline exit0（二进制 mtime 18:13:58＞源 18:13:17）；brotli 重嵌 EMBED_ALL_5_MATCH（539 bin，app.js 65a7922c/style.css 950e218c/dialog.js 52d23c2a 字节级，两 HTML 归一口径）；controller 545898→568803＋pong；GUI load319-gui(546197)退净→load320-gui(569114) 首起带 KillMode=process，lstart 18:18:42；IsViewable 1280x880 _NET_WM_PID 核对；模型 11700/11514 未动；真机目视待用户",
+      "artifact": "evidence/0004-V-004.txt",
+      "artifact_hash": "444db86146e5f8db2137d9b9f8834af6584cc619300470ca00e8f8e9d37567f0"
     }
   ]
 }

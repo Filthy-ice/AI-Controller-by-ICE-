@@ -1,0 +1,14 @@
+QCK-320 V-004 装载验证（local，单票装载，2026-12-27 18:18 CST）
+基线：QCK-320@v0.1 spec 0d6b140db068570961d5d9ce627d7d5eee780213def67d574d57156ecbc896a9 / plan 45982983fe34ce6d66b6d2d395a2bbb85be56fcabfd72cbe1f0b5ece7e7411be / 代码提交 0c9c5e2c5cead5be5a950793f19376ff78e118d7（装载前 HEAD＝origin/main，工作树净，change.json IMPLEMENTING）。
+
+1) 空闲门（重启前）：socket /run/user/1000/saobing-controller.sock 查 novel_job_status 与 style_job_status 双槽均 busy:false（/tmp/load320-idle-pre.log，脱敏仅留 busy 字段行）。重启后复检仍双槽 busy:false（/tmp/load320-verify.log）。
+2) 构建：cargo build --offline exit 0；target/debug/saobing-app mtime 2026-12-27 18:13:58 ＞ 全部前端源（最新 index.html 18:13:17）。
+3) brotli 重嵌验证（/tmp/load320-embed.log，asset dir saobing-app-36ba517fbf9319bc/out/tauri-codegen-assets，扫 539 bin）：EMBED_ALL_5_MATCH——
+   app.js sha256=65a7922cf7a7cdabe8e9bb443e71791246ed818399304d9b84d3260f05ee2721 字节级命中（brotli 解压等值）
+   style.css sha256=950e218ce696ed17e8b465be04b6baf93aa2aea21a5782bee6cc6ccddef1a69a 字节级命中
+   dialog.js sha256=52d23c2a907b6e39fd0f1de59e9fc89477c54115d37acb1b24f3acdf03c7cecf 字节级命中（本票未改动）
+   index.html sha256=2a75432300e1d8c5f3f68416a6c4f47c33534d6b1704b14f82803ea8289fcf67 / dialog.html sha256=8cc5ffe522647744afba1dd0ade7c76e1204f1afba3c6fccef1a24f74cd8180c 按归一口径命中（doctype/实体/自闭合/布尔属性/空白/大小写，load318/319 先例）。
+4) 装载：systemctl --user restart saobing-controller（未 reset-failed）：MainPID 545898→568803，active，socket __ping__→pong。GUI：旧临时单元 load319-gui（546197）stop 退净→systemd-run --user --unit=load320-gui --property=KillMode=process 起新 PID=569114（首起即带 KillMode=process）。lstart 18:18:42＞二进制 mtime 18:13:58。
+5) 窗口：x11 win 12582955 WM_NAME="Ai Controller BY ICE" 1280x880 Map State=IsViewable，_NET_WM_PID=569114 与新 GUI PID 核对一致。
+6) 模型进程未动：8083 pid=11700、8089 pid=11514，与上次装载基线一致。
+7) 真机目视待用户：两图已写章数以内节点全部金黄（不止每泳道末个）、当前节点加粗可辨、已点亮节点间横线金黄分段、通往未发生段保持暗色、未发生节点暗虚线带锁；QCK-319 名栏冻结首列/维度表 5 行内滚、QCK-315..318 不回归。执行器仅进程/窗口存在性级验证（x11grab 截 WebKitGTK 纯黑，不冒充目视）。
