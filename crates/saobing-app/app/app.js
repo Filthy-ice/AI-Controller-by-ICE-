@@ -4832,6 +4832,9 @@ function applyEmZoom() {
   const rail = stage.querySelector('.em-lane-rail');
   if (rail) {
     rail.style.width = Math.round(Number(stage.dataset.gutter || 0) * z) + 'px';
+    // QCK-316：名栏槽遮罩随缩放同步全高（与 stage height 同口径 svg.dataset.h×z）
+    const mask = rail.querySelector('.em-rail-mask');
+    if (mask) mask.style.height = Math.round(h * z) + 'px';
     rail.querySelectorAll('.em-lane-name').forEach((el) => {
       el.style.top = Math.round(Number(el.dataset.y || 0) * z - 8) + 'px';
       el.style.width = Math.round(Number(el.dataset.w || 0) * z) + 'px';
@@ -4900,7 +4903,7 @@ function renderEmotionGraph(derived, have, flat) {
   });
   svg += '</svg>';
   const rail = laneNames.map((n) => `<div class="em-lane-name" data-y="${n.y}" data-w="${L.left - 14}" style="top:${n.y - 8}px;width:${L.left - 14}px" title="${esc(n.label)}">${esc(n.label)}</div>`).join('');
-  box.innerHTML = `<div class="em-graph-stage" id="em-graph-stage" data-gutter="${L.left}" style="width:${L.W}px;height:${L.H}px"><div class="em-lane-rail" style="width:${L.left}px;height:0">${rail}</div>${svg}</div>`;
+  box.innerHTML = `<div class="em-graph-stage" id="em-graph-stage" data-gutter="${L.left}" style="width:${L.W}px;height:${L.H}px"><div class="em-lane-rail" style="width:${L.left}px;height:0"><div class="em-rail-mask" style="height:${L.H}px"></div>${rail}</div>${svg}</div>`;
   applyEmZoom();
   // CHG-032 REQ-001：卡片文字实测裁剪（固定字数截断只是预滤，这里按像素收口）
   box.querySelectorAll('.em-card-head,.em-card-flow,.em-card-sub').forEach((el) => fitSvgText(el, L.cardW - 20));
@@ -5450,6 +5453,9 @@ function applyPwZoom() {
   const rail = stage.querySelector('.pw-lane-rail');
   if (rail) {
     rail.style.width = Math.round(Number(stage.dataset.gutter || 0) * z) + 'px';
+    // QCK-316：名栏槽遮罩随缩放同步全高（与 stage height 同口径 svg.dataset.h×z）
+    const mask = rail.querySelector('.pw-rail-mask');
+    if (mask) mask.style.height = Math.round(h * z) + 'px';
     rail.querySelectorAll('.pw-lane-name').forEach((el) => {
       el.style.top = Math.round(Number(el.dataset.y || 0) * z - 8) + 'px';
       el.style.width = Math.round(Number(el.dataset.w || 0) * z) + 'px';
@@ -5506,7 +5512,7 @@ function renderPowerGraph(derived, have) {
     const y = L.top + ln.ei * L.rowGap + L.cardH / 2;
     return `<div class="pw-lane-name" data-y="${y}" data-w="${L.left - 14}" style="top:${y - 8}px;width:${L.left - 14}px" title="${esc(label)}">${esc(label)}</div>`;
   }).join('');
-  box.innerHTML = `<div class="pw-graph-stage" id="pw-graph-stage" data-gutter="${L.left}" style="width:${L.W}px;height:${L.H}px"><div class="pw-lane-rail" style="width:${L.left}px;height:0">${rail}</div>${svg}</div>`;
+  box.innerHTML = `<div class="pw-graph-stage" id="pw-graph-stage" data-gutter="${L.left}" style="width:${L.W}px;height:${L.H}px"><div class="pw-lane-rail" style="width:${L.left}px;height:0"><div class="pw-rail-mask" style="height:${L.H}px"></div>${rail}</div>${svg}</div>`;
   applyPwZoom();
   // CHG-032 REQ-001：卡片文字实测裁剪（固定字数截断为预滤，这里按像素收口）
   box.querySelectorAll('.pw-card-head,.pw-card-flow,.pw-card-sub').forEach((el) => fitSvgText(el, L.cardW - 20));

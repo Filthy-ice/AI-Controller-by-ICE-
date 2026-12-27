@@ -1,0 +1,4 @@
+V-002 cargo workspace 全绿＋build 前端重嵌。
+cargo test --workspace --offline exit0（/tmp/qck316-test.log）：14+3+620＝637 passed / 0 failed / 1 ignored（ignored 为历史既有口径）。
+cargo build --offline exit0（/tmp/qck316-build.log）：target/debug/saobing-app mtime 2026-12-27 16:27:55 ＞ 源 app.js 16:27:21/style.css 同批，brotli 编译期嵌入链成立。
+本单未装载（硬闸），运行体直证留装载单 V-004。

@@ -1,0 +1,57 @@
+{
+  "baseline": {
+    "change": "QCK-316",
+    "version": "v0.1",
+    "spec_hash": "9d3f3d61fca22f89af0ca50f355a48f60f88550f44997979f3e57bf564d0db2f"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "app.js pw/em 两处 stage 模板 rail 内人名之前插 rail-mask 遮罩子层（inline height:${L.H}px），rail 零高度 sticky 口径不动",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "style.css 新增 pw/em 遮罩规则：position:absolute; left:0; top:0; width:100%; background:var(--panel)",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "applyPwZoom/applyEmZoom 在 rail.style.width 处同步遮罩 height=Math.round(h*z)+'px'（svg.dataset.h×z 同 stage 口径）；核验无别处重设",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "node 守卫 qck316-rail-mask.test.mjs 四组机械断言＋回归 node --test/cargo test workspace/fmt/build 全绿落 /tmp/qck316-*.log",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/tests/qck316-rail-mask.test.mjs"
+      ]
+    }
+  ]
+}

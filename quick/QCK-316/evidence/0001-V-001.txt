@@ -1,0 +1,4 @@
+V-001 node --test 全绿（含新守卫 qck316-rail-mask.test.mjs 四组机械断言，老守卫 chg032/qck315 等零回归）。
+命令：cd crates/saobing-app/app && node --test tests/*.test.mjs（完整输出 /tmp/qck316-node.log）
+复跑行号：tests/qck316-rail-mask.test.mjs L14/L22/L30/L42 四 test；node 216 tests / 216 pass / 0 fail / 0 skipped。
+接线直证：app.js:5515 pw 模板、app.js:4906 em 模板（rail 内遮罩先于 ${rail}）；app.js:4836-4837/5457-5458 zoom 同步；style.css:1414 遮罩规则。

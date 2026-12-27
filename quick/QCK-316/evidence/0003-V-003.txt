@@ -1,0 +1,2 @@
+V-003 cargo fmt --check 零漂移：exit0，输出 0 行（/tmp/qck316-fmt.log）。
+后端 Rust 零改动，纯前端 app.js/style.css＋守卫测试。

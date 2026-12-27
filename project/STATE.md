@@ -334,3 +334,4 @@
 | [QCK-313](../quick/QCK-313/spec.md) | v0.1 | VERIFIED | 物品归属类型与名字交叉审查：手动保存路补闸 |
 | [QCK-314](../quick/QCK-314/spec.md) | v0.1 | VERIFIED | 工坊人物表工具栏清理：文笔库入口归位＋提取图标守卫 |
 | [QCK-315](../quick/QCK-315/spec.md) | v0.1 | VERIFIED | 地图名栏零高度sticky修脱节＋维度/情感表容器禁压缩 |
+| [QCK-316](../quick/QCK-316/spec.md) | v0.1 | IMPLEMENTING | 地图名栏整幅底色遮罩修横滚叠字 |
