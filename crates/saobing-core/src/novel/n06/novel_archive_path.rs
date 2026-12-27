@@ -986,13 +986,15 @@ pub fn generate_plan_from_blueprint(
         BLUEPRINT_WINDOW_DONE_RULE
     );
     let prompt = format!(
-        "{}{}{}{}{}{}{}{}\n\n",
+        "{}{}{}{}{}{}{}{}{}\n\n",
         novel_style_prompt_block(name),
         plan_mode,
         novel_requirements_block(name),
         bp_override,
         NOVEL_CONSTRAINT_RULE,
         format!("人物现实常识硬规则：{}\n\n", PLAN_PLAUSIBILITY_RULE),
+        // QCK-328：蓝图→全书/章节计划入口注入状态与活动物理常识规则。
+        format!("状态与活动物理常识硬规则：{}\n\n", PLAN_STATE_COMPAT_RULE),
         // QCK-276：蓝图→全书/章节计划入口注入章节计划版连续性口径。
         format!("{}\n", CONTINUITY_RULES_PLAN),
         prompt

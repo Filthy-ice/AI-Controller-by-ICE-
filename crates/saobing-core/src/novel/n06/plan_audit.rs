@@ -103,6 +103,9 @@ pub fn audit_plan_continuity(
 /// 给计划生成、续排和校准提示词共用的人物现实常识规则。
 pub const PLAN_PLAUSIBILITY_RULE: &str = "人物年龄、身份、亲属关系与生命阶段必须符合人物表/人物状态且随故事时间向前推进：同一人物年龄只增不减；不同人物的年龄、身份、阶段不得互换、串写或共用；亲属之间的年龄差和代际关系必须始终成立，长辈年龄必须大于晚辈并随故事时间同步增长；不能把某个人物的早期生命阶段写回已过该阶段的同一人，也不能写到其他人物身上；事件、行为和生理过程必须与角色当时的年龄、性别、身份、关系相容。";
 
+/// 给计划生成、计划常识核查与写前常识核对共用的状态与活动物理常识相容规则（QCK-328）。
+pub const PLAN_STATE_COMPAT_RULE: &str = "状态与活动的物理常识相容（以下三类判定同出一个道理，示意只是举例、不是穷举清单）：①物品使用状态与活动相容：人物处于某物品的使用/佩戴/持有状态时，若同一时段进行的活动按生活常理需要先移除、放下或停用该物品才能完成（如饮食、洗漱、更衣、睡眠等，不限于所列），不得把该物品写成在活动中仍处于使用状态；应当写出状态的自然过渡（先移除或停用，再进行活动，活动后按需恢复），或在活动段落不声称该物品在用；②身体姿态/体位与活动相容：活动需要接触或暴露某个身体部位，而当前姿态/体位使该部位不可触及（如被支撑面、家具压住贴合，被衣物、器具或他人遮挡等，不限于所列）时，不得把该活动直接写成发生在该部位；应当先写出姿态改变（翻身、起身、变换体位等，不限于所列）再进行活动，或改为与当前姿态相容的活动；③同一时段同一身体部位互斥按「是否被独占占用」判定：人物的每个身体部位只有一份，无论部位类别；互斥不是指部位同一时刻只能被一个动作涉及，而是看动作/状态是否需要独占使用该部位——需要独占使用某部位（该部位无法同时服务于另一冲突动作）时，不得把该部位写成同时参与两个及以上此类互斥的动作/状态，必须改为有先后次序的动作（写明次序与过渡）或不同部位的并行动作；多个动作作用于同一部位、按物理常识可以共存且不需要独占（如多人同时捧扶同一肢体等，不限于所列）时，不构成互斥冲突，不得误判；多人互动的场景逐人判断各人部位的占用情况。判定一律按物理常识（物件性质、人体结构、姿态体位、独占占用、时间先后）进行，未列举的情形同样处理，不得以情形未列举为由放过冲突；相容与否由模型判断，只处理确实按常理冲突的内容，不得泛化误伤。";
+
 const PLAN_PLAUSIBILITY_SYS: &str = "你是小说章节计划的现实常识与人物事实校对员。只逐条审查并改写有问题的章节计划行，保持章节号、原格式和作者既定剧情方向；不写解释、不写正文，判断只依据给出的人物表、人物状态、关系、蓝图中的人物事实与现实常识。";
 
 const PLAN_AGE_SYS: &str = "你是小说人物年龄、身份与生命阶段连续性校对员。只逐章核对并改写年龄、生日、人生阶段、代际关系或身份归属写错的章节行，保持章节号、原格式和既定剧情方向；不写解释、不写正文。";
@@ -349,6 +352,8 @@ pub fn audit_plan_plausibility(
     let base = format!("{}\n{}", base, PLAN_TIME_PRESERVE);
     // QCK-276：六道计划核查统一注入章节计划版连续性口径。
     let base = format!("{}\n{}", base, CONTINUITY_RULES_PLAN);
+    // QCK-328：计划现实常识核查第一道注入状态与活动物理常识规则（年龄专项第二道不注入）。
+    let base = format!("{}\n", PLAN_STATE_COMPAT_RULE);
     let mut changed = run_fix_audit(&base, PLAN_PLAUSIBILITY_SYS, batch_lines)?;
     let batch2 = batch_lines.join("\n");
     let age_base = format!(
@@ -813,6 +818,140 @@ mod tests {
                     .matches("format!(\"{}\\n{}\", age_base, PLAN_TIME_PRESERVE)")
                     .count(),
             6
+        );
+    }
+
+    #[test]
+    fn 状态活动相容规则含三类判定关键句() {
+        assert!(
+            PLAN_STATE_COMPAT_RULE.contains("需要先移除、放下或停用"),
+            "①物品子条判定句缺失"
+        );
+        assert!(
+            PLAN_STATE_COMPAT_RULE.contains("不可触及"),
+            "②体态子条判定句缺失"
+        );
+        assert!(
+            PLAN_STATE_COMPAT_RULE.contains("独占占用"),
+            "③互斥未按独占占用判定"
+        );
+        assert!(
+            PLAN_STATE_COMPAT_RULE.contains("不构成互斥冲突，不得误判"),
+            "③共享相容豁免句缺失"
+        );
+        assert!(
+            PLAN_STATE_COMPAT_RULE.contains("不限于所列"),
+            "开放收尾缺失"
+        );
+        assert!(
+            PLAN_STATE_COMPAT_RULE.contains("不得泛化误伤"),
+            "泛化误伤豁免句缺失"
+        );
+    }
+
+    #[test]
+    fn 两处计划生成入口注入状态活动规则() {
+        let arch = include_str!("novel_archive_path.rs");
+        let ext = include_str!("novel_extend_outline.rs");
+        assert!(
+            arch.contains("状态与活动物理常识硬规则：{}"),
+            "蓝图→计划生成入口没注入状态活动规则"
+        );
+        assert!(
+            ext.contains("状态与活动物理常识硬规则：{}"),
+            "续排/细化入口没注入状态活动规则"
+        );
+    }
+
+    #[test]
+    fn 计划常识核查第一道注入规则且年龄专项不注入() {
+        let src = include_str!("plan_audit.rs");
+        assert!(
+            src.contains("format!(\"{}\\n\", PLAN_STATE_COMPAT_RULE)"),
+            "核查第一道 base 组装没追加状态活动规则"
+        );
+        let a = src.find("let age_base =").expect("年龄专项组装缺失");
+        let b = src
+            .find("run_fix_audit(&age_base")
+            .expect("年龄专项调用缺失");
+        assert!(b > a);
+        assert!(
+            !src[a..b].contains("PLAN_STATE_COMPAT_RULE"),
+            "年龄专项第二道不应注入状态活动规则"
+        );
+    }
+
+    #[test]
+    fn 写前常识核对清单新增状态活动三条() {
+        let n15 = include_str!("../n15.rs");
+        assert!(
+            n15.contains("在用物品的使用状态与同时进行的活动不相容"),
+            "写前闸缺物品不相容条目"
+        );
+        assert!(
+            n15.contains("身体姿态/体位与活动不相容"),
+            "写前闸缺体态不相容条目"
+        );
+        assert!(
+            n15.contains("同一时段同一身体部位参与互斥的动作/状态"),
+            "写前闸缺部位互斥条目"
+        );
+    }
+
+    /// QCK-328 脱敏守卫：新规则文本只写通用表述，禁字拼接构造防测试自命中。
+    #[test]
+    fn 状态活动规则文本脱敏不举具体例子() {
+        let banned = [
+            ["戒", "指"].concat(),
+            ["眼", "镜"].concat(),
+            ["项", "链"].concat(),
+            ["手", "表"].concat(),
+            ["耳", "环"].concat(),
+            ["玉", "佩"].concat(),
+            ["口", "罩"].concat(),
+            ["豆", "浆"].concat(),
+            ["手", "臂"].concat(),
+            ["胳", "膊"].concat(),
+        ];
+        let n15 = include_str!("../n15.rs");
+        let b0 = n15
+            .find("在用物品的使用状态与同时进行的活动不相容")
+            .expect("写前物品条缺失");
+        let b1 = n15
+            .find("多人互动场景逐人判断")
+            .expect("写前互斥条收尾缺失");
+        assert!(b1 > b0);
+        for target in [PLAN_STATE_COMPAT_RULE, &n15[b0..b1]] {
+            for w in &banned {
+                assert!(!target.contains(w.as_str()), "规则文本出现脱敏禁字 {w}");
+            }
+        }
+        // 活动/姿态/共享类示意允许出现，但必须与开放收尾同文（防退化成穷举清单）
+        for demo in [
+            "饮食",
+            "洗漱",
+            "更衣",
+            "睡眠",
+            "翻身",
+            "起身",
+            "压住",
+            "遮挡",
+            "捧扶同一肢体",
+        ] {
+            if PLAN_STATE_COMPAT_RULE.contains(demo) {
+                assert!(
+                    PLAN_STATE_COMPAT_RULE.contains("不限于所列"),
+                    "示意词 {demo} 未与开放收尾同文"
+                );
+            }
+        }
+        assert!(
+            PLAN_STATE_COMPAT_RULE.matches("不限于所列").count() >= 3,
+            "常量三个子条应各带不限于所列开放收尾"
+        );
+        assert!(
+            n15[b0..b1].matches("不限于所列").count() >= 3,
+            "写前条目示意应带不限于所列开放收尾"
         );
     }
 }

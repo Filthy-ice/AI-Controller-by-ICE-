@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "id": "QCK-328",
+  "title": "章节计划状态与活动物理常识相容规则注入（物品/体态/互斥：生成＋常识核查＋写前闸）",
+  "version": "v0.1",
+  "status": "IMPLEMENTING",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-27T20:07:34+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-27T20:07:43+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-27T20:10:10+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-27T20:20:22+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "00a7b889180ea0e03df76c00d80537268ca24cc6148155078f33df4272661ad3",
+        "version": "v0.1",
+        "by": "Filthy-ice",
+        "reference": "用户2026-12-28会话确认哈希批准",
+        "at": "2026-12-27T20:20:22+00:00",
+        "snapshot": "approvals/v0.1-00a7b889180ea0e03df76c00d80537268ca24cc6148155078f33df4272661ad3.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-27T20:20:22+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-328",
+        "version": "v0.1",
+        "spec_hash": "00a7b889180ea0e03df76c00d80537268ca24cc6148155078f33df4272661ad3"
+      }
+    },
+    {
+      "at": "2026-12-27T20:20:28+00:00",
+      "action": "seal-plan",
+      "detail": "9283354d2dea94738084d9b31dd0cec708c328db17d340c077f62d7ffcce452f"
+    },
+    {
+      "at": "2026-12-27T20:20:28+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-27T20:24:07+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-27T20:24:07+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-27T20:24:07+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-27T20:24:07+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-27T20:24:07+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T20:24:07+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T20:24:07+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    }
+  ],
+  "approval": {
+    "hash": "00a7b889180ea0e03df76c00d80537268ca24cc6148155078f33df4272661ad3",
+    "version": "v0.1",
+    "by": "Filthy-ice",
+    "reference": "用户2026-12-28会话确认哈希批准",
+    "at": "2026-12-27T20:20:22+00:00",
+    "snapshot": "approvals/v0.1-00a7b889180ea0e03df76c00d80537268ca24cc6148155078f33df4272661ad3.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "9283354d2dea94738084d9b31dd0cec708c328db17d340c077f62d7ffcce452f",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

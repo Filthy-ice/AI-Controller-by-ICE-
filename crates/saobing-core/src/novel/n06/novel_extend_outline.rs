@@ -743,11 +743,13 @@ fn extend_plan_one_batch(
         ],
     );
     let prompt = format!(
-        "{}{}{}{}{}\n\n",
+        "{}{}{}{}{}{}\n\n",
         novel_style_prompt_block(name),
         novel_requirements_block(name),
         NOVEL_CONSTRAINT_RULE,
         format!("人物现实常识硬规则：{}\n\n", PLAN_PLAUSIBILITY_RULE),
+        // QCK-328：续排/细化入口注入状态与活动物理常识规则。
+        format!("状态与活动物理常识硬规则：{}\n\n", PLAN_STATE_COMPAT_RULE),
         prompt
     );
     if stop() {

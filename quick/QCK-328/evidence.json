@@ -1,0 +1,106 @@
+{
+  "events": [
+    {
+      "at": "2026-12-27T20:24:07+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "8215f53ea8f69fb5435ad2efbac464fa2e088bf9",
+        "tree_hash": "c8f75d57221517941b6140881084563401159bff8056ad6db2b2faa7db1f4f1d",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n06/plan_audit.rs": "de8ffdca5e5e108c8d602b49bab95472491a5f76e6494e29b65abe74af7724d4",
+          "crates/saobing-core/src/novel/n06/novel_archive_path.rs": "fbb035cb764a0ee553d2c2baad6482561a6107c5505cab91870f25e9cda19d10",
+          "crates/saobing-core/src/novel/n06/novel_extend_outline.rs": "723c4746af055b34881c5095081d90d30ad72b13a7c956cd9e93477684be92bd",
+          "crates/saobing-core/src/novel/n15.rs": "37099b75268178cb5bc666c5d52ca18b0b16b20f6cdec4f80a9350291d6b835f"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-328",
+        "version": "v0.1",
+        "spec_hash": "00a7b889180ea0e03df76c00d80537268ca24cc6148155078f33df4272661ad3"
+      },
+      "plan_hash": "9283354d2dea94738084d9b31dd0cec708c328db17d340c077f62d7ffcce452f",
+      "result": "passed",
+      "summary": "cargo test --workspace --offline：665 passed/0 failed/1 ignored（基线660+新增5守卫测试全绿），exit0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "a0bf25c0fa3c27b50e0d5b5f29758c709fb31a860dd7c2f69a550355d146505a"
+    },
+    {
+      "at": "2026-12-27T20:24:07+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "8215f53ea8f69fb5435ad2efbac464fa2e088bf9",
+        "tree_hash": "c8f75d57221517941b6140881084563401159bff8056ad6db2b2faa7db1f4f1d",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n06/plan_audit.rs": "de8ffdca5e5e108c8d602b49bab95472491a5f76e6494e29b65abe74af7724d4",
+          "crates/saobing-core/src/novel/n06/novel_archive_path.rs": "fbb035cb764a0ee553d2c2baad6482561a6107c5505cab91870f25e9cda19d10",
+          "crates/saobing-core/src/novel/n06/novel_extend_outline.rs": "723c4746af055b34881c5095081d90d30ad72b13a7c956cd9e93477684be92bd",
+          "crates/saobing-core/src/novel/n15.rs": "37099b75268178cb5bc666c5d52ca18b0b16b20f6cdec4f80a9350291d6b835f"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-328",
+        "version": "v0.1",
+        "spec_hash": "00a7b889180ea0e03df76c00d80537268ca24cc6148155078f33df4272661ad3"
+      },
+      "plan_hash": "9283354d2dea94738084d9b31dd0cec708c328db17d340c077f62d7ffcce452f",
+      "result": "passed",
+      "summary": "cargo fmt --check 零输出 exit0；node --test tests/*.test.mjs（saobing-app/app）260 pass/0 fail 原样（/tmp/qck328-node.log，前端零改动）",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "at": "2026-12-27T20:24:07+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "8215f53ea8f69fb5435ad2efbac464fa2e088bf9",
+        "tree_hash": "c8f75d57221517941b6140881084563401159bff8056ad6db2b2faa7db1f4f1d",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n06/plan_audit.rs": "de8ffdca5e5e108c8d602b49bab95472491a5f76e6494e29b65abe74af7724d4",
+          "crates/saobing-core/src/novel/n06/novel_archive_path.rs": "fbb035cb764a0ee553d2c2baad6482561a6107c5505cab91870f25e9cda19d10",
+          "crates/saobing-core/src/novel/n06/novel_extend_outline.rs": "723c4746af055b34881c5095081d90d30ad72b13a7c956cd9e93477684be92bd",
+          "crates/saobing-core/src/novel/n15.rs": "37099b75268178cb5bc666c5d52ca18b0b16b20f6cdec4f80a9350291d6b835f"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-328",
+        "version": "v0.1",
+        "spec_hash": "00a7b889180ea0e03df76c00d80537268ca24cc6148155078f33df4272661ad3"
+      },
+      "plan_hash": "9283354d2dea94738084d9b31dd0cec708c328db17d340c077f62d7ffcce452f",
+      "result": "passed",
+      "summary": "cargo build --offline exit0",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "24599609429742e9b2e2dc80b55438bb89fe45347f19ab1856669475965f2ba3"
+    }
+  ]
+}
