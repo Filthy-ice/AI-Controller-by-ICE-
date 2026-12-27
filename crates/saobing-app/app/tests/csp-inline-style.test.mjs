@@ -28,6 +28,6 @@ test('QCK-309 G3 style.css 保留外移块锚点选择器（#em-graph 与 #em-ta
   assert.ok(emGraph.length >= 1, 'style.css 缺 #em-graph 作用域规则');
   const emTable = cssSrc.match(/^#em-table[^{]*\{/gm) || [];
   assert.ok(emTable.length >= 1, 'style.css 缺 #em-table 作用域规则');
-  assert.ok(/#em-graph \{[^}]*background: var\(--panel\)/.test(cssSrc), '缺 #em-graph 容器规则（var(--panel) 底色）');
+  assert.ok(/#em-graph \{[^}]*background: var\(--map-rail\)/.test(cssSrc), '缺 #em-graph 容器规则（QCK-319 口径：不透明 --map-rail 实底）');
   assert.ok(/#em-table th\.col-fixed/.test(cssSrc), '缺 #em-table 末条规则，外移疑似丢行');
 });

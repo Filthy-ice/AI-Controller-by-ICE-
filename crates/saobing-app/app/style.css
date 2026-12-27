@@ -1339,7 +1339,7 @@ html[data-theme="light"] .pi-vol-label { color: #0f172a; }
 #em-table .em-state.lit { color: var(--cyan-2); }
 #em-table .em-state.current { color: var(--warn); font-weight: 700; }
 #em-table .em-state.locked { color: var(--faint); }
-#em-graph { flex: 1 1 auto; height: auto; min-height: 0; overflow: auto; margin: 0; padding: 8px 0; border: 1px solid var(--line-soft); border-radius: 10px; background: var(--panel); cursor: grab; user-select: none; }
+#em-graph { flex: 1 1 auto; height: auto; min-height: 0; overflow: auto; margin: 0; padding: 8px 0; border: 1px solid var(--line-soft); border-radius: 10px; background: var(--map-rail); cursor: grab; user-select: none; }
 #em-graph.dragging { cursor: grabbing; }
 #em-graph .em-graph-stage { position: relative; }
 #em-graph svg { display: block; margin: 0; max-width: none; height: auto; }
@@ -1363,7 +1363,7 @@ html[data-theme="light"] .pi-vol-label { color: #0f172a; }
 #pw-graph .pw-card-sub { fill: var(--dim); font-size: 10px; }
 #pw-graph .pw-card-flow { fill: var(--txt); font-size: 10px; }
 #pw-graph .pw-lock { font-size: 11px; }
-#pw-graph { flex: 1 1 auto; height: auto; min-height: 0; overflow: auto; margin: 0; padding: 8px 0; border: 1px solid var(--line-soft); border-radius: 10px; background: var(--panel); cursor: grab; user-select: none; }
+#pw-graph { flex: 1 1 auto; height: auto; min-height: 0; overflow: auto; margin: 0; padding: 8px 0; border: 1px solid var(--line-soft); border-radius: 10px; background: var(--map-rail); cursor: grab; user-select: none; }
 #pw-graph.dragging { cursor: grabbing; }
 #pw-graph .pw-graph-stage { position: relative; }
 #pw-graph svg { display: block; margin: 0; max-width: none; height: auto; }
@@ -1414,11 +1414,15 @@ button.flow-flash { animation: flow-flash-kf 1.2s ease-in-out 2; }
 #pw-graph .pw-lane-rail, #em-graph .em-lane-rail { position: sticky; left: 0; z-index: 2; pointer-events: none; }
 /* QCK-316：名栏槽整幅实底遮罩（rail 零高度下补底色，横滚节点/章轴文字不透出叠字；height 走 inline＋zoom 同步；pointer-events 继承 rail none；DOM 序遮罩在前人名在后→人名画在上） */
 #pw-graph .pw-rail-mask, #em-graph .em-rail-mask { position: absolute; left: 0; top: 0; width: 100%; background: var(--map-rail); }
-#pw-graph .pw-lane-name, #em-graph .em-lane-name { position: absolute; left: 0; box-sizing: border-box; padding: 0 0 0 8px; background: var(--map-rail); color: var(--cyan-2); font-size: 11.5px; font-weight: 600; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: auto; }
+/* QCK-319 B：名栏冻结首列表头格（框线占 25-27 与 SVG axis y=26 stroke2 重合；文字底对齐 y≈20 与章 tick 基线齐；pointer-events 自设 none 同 rail） */
+#pw-graph .pw-rail-head, #em-graph .em-rail-head { position: absolute; left: 0; top: 0; width: 100%; height: 27px; box-sizing: border-box; border-bottom: 2px solid var(--line); background: var(--map-rail); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 5px; color: var(--dim); font-size: 10.5px; pointer-events: none; }
+#pw-graph .pw-lane-name, #em-graph .em-lane-name { position: absolute; left: 0; box-sizing: border-box; padding: 0 8px 14px 8px; border-bottom: 1px solid var(--line-soft); display: flex; align-items: center; background: var(--map-rail); color: var(--cyan-2); font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: auto; }
 #pw-graph .pw-rowsep, #em-graph .em-rowsep { stroke: var(--line-soft); stroke-width: 1; }
 #pw-graph .em-graph-stage, #em-graph .em-graph-stage, #pw-graph .pw-graph-stage { position: relative; }
 /* CHG-032 A4：维度表/情感线表容器限高，行多不把地图挤出视野 */
 #nv-detail .table-wrap.pw-cap, #nv-detail .table-wrap.tall.em-cap { flex: 0 0 auto; min-height: 0; max-height: 40vh; overflow: auto; }
+/* QCK-319 E：维度表默认 5 行内滚（inline maxHeight 机械测量覆盖 40vh）时表头钉住，实底 --map-rail 防竖滚/横滚透字（QCK-316 同类陷阱） */
+#nv-detail .table-wrap.pw-cap thead th { position: sticky; top: 0; z-index: 3; background: var(--map-rail); }
 
 /* CHG-032 B1/B3：维度 ID 独立列、针对格与针对选择弹框分区 */
 #pw-dim-table .pw-dim-id { text-align: center; }

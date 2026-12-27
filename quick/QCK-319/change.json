@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "id": "QCK-319",
+  "title": "名栏改冻结首列观感（表头/同色/同框，两图）＋维度表默认5行内滚",
+  "version": "v0.1",
+  "status": "IMPLEMENTING",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-27T09:45:14+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-27T09:45:35+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-27T09:45:35+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-27T09:45:45+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "5b074b444478f0e9496895e0d2916fb04c8ab2637c2a57ceae52c1c1c68260b7",
+        "version": "v0.1",
+        "by": "Filthy-ice",
+        "reference": "「还是有问题，像是贴上去一样，能和office表格一样，这列也有表头，然后他本身也是表格中的一列，只不过这一列锁定吗？颜色，表格框都一样。」＋「情感线也有这个问题」＋「还有维度默认显示5行，多出的下拉。」（2026-12-27 用户指令原话，具体动作指令免确认派单；主会话成稿定稿单一方案，简报确认当前哈希）",
+        "at": "2026-12-27T09:45:45+00:00",
+        "snapshot": "approvals/v0.1-5b074b444478f0e9496895e0d2916fb04c8ab2637c2a57ceae52c1c1c68260b7.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-27T09:45:45+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-319",
+        "version": "v0.1",
+        "spec_hash": "5b074b444478f0e9496895e0d2916fb04c8ab2637c2a57ceae52c1c1c68260b7"
+      }
+    },
+    {
+      "at": "2026-12-27T09:46:30+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-319",
+        "version": "v0.1",
+        "spec_hash": "5b074b444478f0e9496895e0d2916fb04c8ab2637c2a57ceae52c1c1c68260b7"
+      }
+    },
+    {
+      "at": "2026-12-27T09:46:36+00:00",
+      "action": "seal-plan",
+      "detail": "14af5c2f1c8ff9a8cf3b4fba18008b558b8f00a8b84a5e1f5823beed1ce7be4c"
+    },
+    {
+      "at": "2026-12-27T09:46:36+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-27T09:49:16+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-27T09:49:16+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-27T09:49:16+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-27T09:49:16+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-27T09:49:16+00:00",
+      "action": "task-done",
+      "detail": "T-005"
+    },
+    {
+      "at": "2026-12-27T09:49:16+00:00",
+      "action": "task-done",
+      "detail": "T-006"
+    },
+    {
+      "at": "2026-12-27T09:49:21+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T09:49:21+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T09:49:21+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    }
+  ],
+  "approval": {
+    "hash": "5b074b444478f0e9496895e0d2916fb04c8ab2637c2a57ceae52c1c1c68260b7",
+    "version": "v0.1",
+    "by": "Filthy-ice",
+    "reference": "「还是有问题，像是贴上去一样，能和office表格一样，这列也有表头，然后他本身也是表格中的一列，只不过这一列锁定吗？颜色，表格框都一样。」＋「情感线也有这个问题」＋「还有维度默认显示5行，多出的下拉。」（2026-12-27 用户指令原话，具体动作指令免确认派单；主会话成稿定稿单一方案，简报确认当前哈希）",
+    "at": "2026-12-27T09:45:45+00:00",
+    "snapshot": "approvals/v0.1-5b074b444478f0e9496895e0d2916fb04c8ab2637c2a57ceae52c1c1c68260b7.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "14af5c2f1c8ff9a8cf3b4fba18008b558b8f00a8b84a5e1f5823beed1ce7be4c",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

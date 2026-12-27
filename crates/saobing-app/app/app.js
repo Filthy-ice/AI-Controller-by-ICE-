@@ -4855,9 +4855,19 @@ function applyEmZoom() {
     // QCK-316：名栏槽遮罩随缩放同步全高（与 stage height 同口径 svg.dataset.h×z）
     const mask = rail.querySelector('.em-rail-mask');
     if (mask) mask.style.height = Math.round(h * z) + 'px';
+    // QCK-319 D：表头格与整泳道人名格随缩放同步几何（框线宽按 z 取整，与 SVG stroke 缩放同口径）
+    const head = rail.querySelector('.em-rail-head');
+    if (head) {
+      head.style.height = Math.round(27 * z) + 'px';
+      head.style.borderBottomWidth = Math.max(1, Math.round(2 * z)) + 'px';
+      head.style.paddingBottom = Math.round(5 * z) + 'px';
+    }
     rail.querySelectorAll('.em-lane-name').forEach((el) => {
-      el.style.top = Math.round(Number(el.dataset.y || 0) * z - 8) + 'px';
-      el.style.width = Math.round(Number(el.dataset.w || 0) * z) + 'px';
+      el.style.top = Math.round(Number(el.dataset.top || 0) * z) + 'px';
+      el.style.height = Math.round(Number(el.dataset.rowh || 0) * z) + 'px';
+      el.style.width = Math.round(Number(stage.dataset.gutter || 0) * z) + 'px';
+      el.style.borderBottomWidth = Math.max(1, Math.round(1 * z)) + 'px';
+      el.style.paddingBottom = Math.round(14 * z) + 'px';
     });
   }
 }
@@ -4896,7 +4906,7 @@ function renderEmotionGraph(derived, have, flat) {
     svg += `<text x="${cx + L.cardW / 2}" y="20" text-anchor="middle" class="em-tick">第${i}章</text>`;
   }
   // CHG-032 REQ-002：泳道名移入 HTML sticky 名栏（横滚钉住），SVG 只留行隔离分隔线
-  const laneNames = derived.map((l, li) => ({ y: L.top + li * L.rowGap + L.cardH / 2, label: l.label || (l.pair || []).join('×') }));
+  const laneNames = derived.map((l, li) => ({ top: L.top + li * L.rowGap, label: l.label || (l.pair || []).join('×') }));
   derived.forEach((l, li) => {
     const y = L.top + li * L.rowGap;
     svg += `<line class="em-rowsep" x1="${L.left}" y1="${y + L.rowGap - 14}" x2="${L.W - 10}" y2="${y + L.rowGap - 14}"/>`;
@@ -4922,8 +4932,8 @@ function renderEmotionGraph(derived, have, flat) {
     svg += '</g>';
   });
   svg += '</svg>';
-  const rail = laneNames.map((n) => `<div class="em-lane-name" data-y="${n.y}" data-w="${L.left - 14}" style="top:${n.y - 8}px;width:${L.left - 14}px" title="${esc(n.label)}">${esc(n.label)}</div>`).join('');
-  box.innerHTML = `<div class="em-graph-stage" id="em-graph-stage" data-gutter="${L.left}" style="width:${L.W}px;height:${L.H}px"><div class="em-lane-rail" style="width:${L.left}px;height:0"><div class="em-rail-mask" style="height:${L.H}px"></div>${rail}</div>${svg}</div>`;
+  const rail = laneNames.map((n) => `<div class="em-lane-name" data-top="${n.top}" data-rowh="${L.rowGap - 14}" style="top:${n.top}px;height:${L.rowGap - 14}px;width:${L.left}px" title="${esc(n.label)}">${esc(n.label)}</div>`).join('');
+  box.innerHTML = `<div class="em-graph-stage" id="em-graph-stage" data-gutter="${L.left}" style="width:${L.W}px;height:${L.H}px"><div class="em-lane-rail" style="width:${L.left}px;height:0"><div class="em-rail-mask" style="height:${L.H}px"></div><div class="em-rail-head">人物</div>${rail}</div>${svg}</div>`;
   applyEmZoom();
   // CHG-032 REQ-001：卡片文字实测裁剪（固定字数截断只是预滤，这里按像素收口）
   box.querySelectorAll('.em-card-head,.em-card-flow,.em-card-sub').forEach((el) => fitSvgText(el, L.cardW - 20));
@@ -5476,9 +5486,19 @@ function applyPwZoom() {
     // QCK-316：名栏槽遮罩随缩放同步全高（与 stage height 同口径 svg.dataset.h×z）
     const mask = rail.querySelector('.pw-rail-mask');
     if (mask) mask.style.height = Math.round(h * z) + 'px';
+    // QCK-319 D：表头格与整泳道人名格随缩放同步几何（框线宽按 z 取整，与 SVG stroke 缩放同口径）
+    const head = rail.querySelector('.pw-rail-head');
+    if (head) {
+      head.style.height = Math.round(27 * z) + 'px';
+      head.style.borderBottomWidth = Math.max(1, Math.round(2 * z)) + 'px';
+      head.style.paddingBottom = Math.round(5 * z) + 'px';
+    }
     rail.querySelectorAll('.pw-lane-name').forEach((el) => {
-      el.style.top = Math.round(Number(el.dataset.y || 0) * z - 8) + 'px';
-      el.style.width = Math.round(Number(el.dataset.w || 0) * z) + 'px';
+      el.style.top = Math.round(Number(el.dataset.top || 0) * z) + 'px';
+      el.style.height = Math.round(Number(el.dataset.rowh || 0) * z) + 'px';
+      el.style.width = Math.round(Number(stage.dataset.gutter || 0) * z) + 'px';
+      el.style.borderBottomWidth = Math.max(1, Math.round(1 * z)) + 'px';
+      el.style.paddingBottom = Math.round(14 * z) + 'px';
     });
   }
 }
@@ -5529,10 +5549,10 @@ function renderPowerGraph(derived, have) {
   svg += '</svg>';
   const rail = L.lanes.map((ln) => {
     const label = (ln.kind === 'faction' ? '【势】' : '') + ln.name;
-    const y = L.top + ln.ei * L.rowGap + L.cardH / 2;
-    return `<div class="pw-lane-name" data-y="${y}" data-w="${L.left - 14}" style="top:${y - 8}px;width:${L.left - 14}px" title="${esc(label)}">${esc(label)}</div>`;
+    const top = L.top + ln.ei * L.rowGap;
+    return `<div class="pw-lane-name" data-top="${top}" data-rowh="${L.rowGap - 14}" style="top:${top}px;height:${L.rowGap - 14}px;width:${L.left}px" title="${esc(label)}">${esc(label)}</div>`;
   }).join('');
-  box.innerHTML = `<div class="pw-graph-stage" id="pw-graph-stage" data-gutter="${L.left}" style="width:${L.W}px;height:${L.H}px"><div class="pw-lane-rail" style="width:${L.left}px;height:0"><div class="pw-rail-mask" style="height:${L.H}px"></div>${rail}</div>${svg}</div>`;
+  box.innerHTML = `<div class="pw-graph-stage" id="pw-graph-stage" data-gutter="${L.left}" style="width:${L.W}px;height:${L.H}px"><div class="pw-lane-rail" style="width:${L.left}px;height:0"><div class="pw-rail-mask" style="height:${L.H}px"></div><div class="pw-rail-head">人物</div>${rail}</div>${svg}</div>`;
   applyPwZoom();
   // CHG-032 REQ-001：卡片文字实测裁剪（固定字数截断为预滤，这里按像素收口）
   box.querySelectorAll('.pw-card-head,.pw-card-flow,.pw-card-sub').forEach((el) => fitSvgText(el, L.cardW - 20));
@@ -5586,6 +5606,15 @@ function renderPowerDimsTable(dims) {
       renderPowerTab(); // 删维度行只置脏不即时保存（保存走后端备份）
     });
   });
+  // QCK-319 E：维度表默认 5 行内滚（纯机械测量：≤5 行 inline maxHeight='none' 回落 40vh CSS 且内容更矮无滚动；>5 行＝表头高＋5×首行高）
+  const wrap = tb.closest('.table-wrap');
+  if (wrap) {
+    const trs = tb.querySelectorAll('tr');
+    const table = tb.closest('table');
+    const thead = table && table.querySelector('thead');
+    const firstRow = trs[0];
+    wrap.style.maxHeight = trs.length <= 5 ? 'none' : ((thead ? thead.offsetHeight : 0) + 5 * (firstRow ? firstRow.offsetHeight : 0)) + 'px';
+  }
 }
 
 function renderPowerChangeTable(derived) {

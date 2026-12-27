@@ -1,0 +1,88 @@
+{
+  "baseline": {
+    "change": "QCK-319",
+    "version": "v0.1",
+    "spec_hash": "5b074b444478f0e9496895e0d2916fb04c8ab2637c2a57ceae52c1c1c68260b7"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "style.css #em-graph/#pw-graph 容器 background var(--panel)→var(--map-rail)（A）",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "两图 rail markup 加 pw/em-rail-head「人物」表头格＋CSS 新规则（B）",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "人名格改整泳道单元格：data-top/data-rowh＋inline top/height/width＋CSS 行框与 flex 口径（C）",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "applyEmZoom/applyPwZoom 同步扩展 head 与人名格几何，mask.style.height 计数仍恰 2（D）",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "renderPowerDimsTable 末尾 5 行机械测量 maxHeight＋CSS thead sticky 实底规则（E）",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "T-006",
+      "title": "新增 qck319-frozen-col 守卫＋四处老守卫口径演进；回归 node/cargo/fmt/build 全绿落 /tmp/qck319-*.log（F）",
+      "requirements": [
+        "REQ-006"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/tests/qck319-frozen-col.test.mjs",
+        "crates/saobing-app/app/tests/qck316-rail-mask.test.mjs",
+        "crates/saobing-app/app/tests/chg023-emotion-map.test.mjs",
+        "crates/saobing-app/app/tests/chg024-power-system.test.mjs",
+        "crates/saobing-app/app/tests/csp-inline-style.test.mjs"
+      ]
+    }
+  ]
+}

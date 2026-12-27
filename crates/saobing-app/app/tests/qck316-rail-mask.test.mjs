@@ -12,8 +12,9 @@ const appSrc = readFileSync(path.join(here, '..', 'app.js'), 'utf8');
 const cssSrc = readFileSync(path.join(here, '..', 'style.css'), 'utf8');
 
 test('QCK-316 REQ-001：pw/em 两处 rail 模板内含整幅高遮罩子层且排在人名之前', () => {
-  assert.ok(appSrc.includes('<div class="pw-lane-rail" style="width:${L.left}px;height:0"><div class="pw-rail-mask" style="height:${L.H}px"></div>${rail}</div>'), '实力图 rail 缺遮罩子层或顺序/inline 高度不符');
-  assert.ok(appSrc.includes('<div class="em-lane-rail" style="width:${L.left}px;height:0"><div class="em-rail-mask" style="height:${L.H}px"></div>${rail}</div>'), '情感图 rail 缺遮罩子层或顺序/inline 高度不符');
+  // QCK-319 口径演进：mask 后新增 rail-head 表头格（仍在人名之前，遮罩→表头→人名 DOM 序不回归）
+  assert.ok(appSrc.includes('<div class="pw-lane-rail" style="width:${L.left}px;height:0"><div class="pw-rail-mask" style="height:${L.H}px"></div><div class="pw-rail-head">人物</div>${rail}</div>'), '实力图 rail 缺遮罩子层或顺序/inline 高度不符');
+  assert.ok(appSrc.includes('<div class="em-lane-rail" style="width:${L.left}px;height:0"><div class="em-rail-mask" style="height:${L.H}px"></div><div class="em-rail-head">人物</div>${rail}</div>'), '情感图 rail 缺遮罩子层或顺序/inline 高度不符');
 });
 
 test('QCK-316 REQ-002：CSS 遮罩规则整幅实底、不吃鼠标靠继承', () => {

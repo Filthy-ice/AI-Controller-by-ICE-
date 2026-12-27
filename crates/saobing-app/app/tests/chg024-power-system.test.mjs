@@ -234,7 +234,7 @@ test('G-样式外置：style.css 含 CHG-024 #pw-* 块（语义变量零硬编�
   assert.ok(/\/\* CHG-024 实力体系子页签样式/.test(cssSrc), 'style.css 缺 CHG-024 块注释锚点');
   const graphRules = cssSrc.match(/^#pw-graph[^{]*\{/gm) || [];
   assert.ok(graphRules.length >= 10, '#pw-graph 作用域规则不足');
-  assert.ok(/#pw-graph \{[^}]*background: var\(--panel\)/.test(cssSrc), '缺 #pw-graph 容器规则（var(--panel) 底色）');
+  assert.ok(/#pw-graph \{[^}]*background: var\(--map-rail\)/.test(cssSrc), '缺 #pw-graph 容器规则（QCK-319 口径：不透明 --map-rail 实底）');
   const bad = (cssSrc.match(/#pw-[^{]*\{[^}]*(background|color|border[^:]*):\s*#[0-9a-fA-F]{3,8}/g) || []);
   assert.equal(bad.length, 0, 'CHG-024 样式出现硬编码色值：' + bad.join(' | '));
   assert.ok(!htmlSrc.includes('<style'), 'index.html 出现内联 <style>（QCK-309 G1 同口径）');

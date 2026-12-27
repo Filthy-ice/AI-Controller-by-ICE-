@@ -154,7 +154,7 @@ test('index.html：情感线子页签＋pane 注册（镜像 timeline pane）', 
 test('情感线样式用主题语义变量，不硬编码暗底（QCK-309 外移至 style.css；CHG-022 预览面板教训）', () => {
   const block = cssSrc.match(/\/\* CHG-023 情感线子页签样式[\s\S]*$/);
   assert.ok(block, 'style.css 缺 CHG-023 外移样式块');
-  assert.ok(/#em-graph \{[^}]*background: var\(--panel\)/.test(block[0]), '#em-graph 底色须走 var(--panel)');
+  assert.ok(/#em-graph \{[^}]*background: var\(--map-rail\)/.test(block[0]), '#em-graph 底色须走不透明语义变量（QCK-319 口径：地图容器统一 --map-rail 实底）');
   assert.ok(!/rgba\(5, 9, 19/.test(block[0]), '不得复用硬编码暗底');
 });
 
