@@ -767,6 +767,39 @@ pub fn items_merge_chunk(acc: &mut Value, got: &Value) {
     }
 }
 
+/// QCK-326：同名物品行的机械并账单点（自 build_items_table 同名合并分支原样提出，
+/// 行为逐字节不变）：grade/desc/note 空字段后补、rank 取正、owner 空补、holders
+/// 并集去重、events 拼接后过 dedup_enroll_events 入册去重。零语义判定；
+/// build_items_table 与物品去重（items_dedup::merge_item_groups）两处共用此口径。
+pub(crate) fn item_row_merge_into(base: &mut Value, row: &Value) {
+    // 同名并行：空字段后补，别的不覆盖（机械并账，绝不丢行）
+    for k in ["grade", "desc", "note"] {
+        if s(base, k).trim().is_empty() && !s(row, k).trim().is_empty() {
+            base[k] = row[k].clone();
+        }
+    }
+    if i64_of(base, "rank") <= 0 && i64_of(row, "rank") > 0 {
+        base["rank"] = row["rank"].clone();
+    }
+    if base.get("owner").map(|v| v.is_null()).unwrap_or(true)
+        && !row.get("owner").map(|v| v.is_null()).unwrap_or(true)
+    {
+        base["owner"] = row["owner"].clone();
+    }
+    let mut hs = str_arr(base, "holders");
+    for h in str_arr(row, "holders") {
+        if !hs.contains(&h) {
+            hs.push(h);
+        }
+    }
+    base["holders"] = json!(hs);
+    // CHG-017：同名行 events 拼接后过入册去重单点（只留最早一条）。
+    let mut evs = arr(base, "events").to_vec();
+    evs.extend(arr(row, "events").iter().cloned());
+    dedup_enroll_events(&mut evs);
+    base["events"] = json!(evs);
+}
+
 /// 模型整本累积 JSON → 物品账（纯函数，不碰模型与文件系统）。
 /// "无物品结构"（含缺字段/坏形状）→ 空账＋note"未检出物品结构…"，绝不硬造；
 /// "有" → 建表：同名行先到先得并空字段；排名补序；词表落回与 owner 校验在行构建里做。
@@ -796,32 +829,8 @@ pub fn build_items_table(
         let Some(mut row) = row else { continue };
         match rows.iter_mut().find(|x| s(x, "name") == s(&row, "name")) {
             Some(base) => {
-                // 同名并行：空字段后补，别的不覆盖（机械并账，绝不丢行）
-                for k in ["grade", "desc", "note"] {
-                    if s(base, k).trim().is_empty() && !s(&row, k).trim().is_empty() {
-                        base[k] = row[k].clone();
-                    }
-                }
-                if i64_of(base, "rank") <= 0 && i64_of(&row, "rank") > 0 {
-                    base["rank"] = row["rank"].clone();
-                }
-                if base.get("owner").map(|v| v.is_null()).unwrap_or(true)
-                    && !row.get("owner").map(|v| v.is_null()).unwrap_or(true)
-                {
-                    base["owner"] = row["owner"].clone();
-                }
-                let mut hs = str_arr(base, "holders");
-                for h in str_arr(&row, "holders") {
-                    if !hs.contains(&h) {
-                        hs.push(h);
-                    }
-                }
-                base["holders"] = json!(hs);
-                // CHG-017：同名行 events 拼接后过入册去重单点（只留最早一条）。
-                let mut evs = arr(base, "events").to_vec();
-                evs.extend(arr(&row, "events").iter().cloned());
-                dedup_enroll_events(&mut evs);
-                base["events"] = json!(evs);
+                // QCK-326：并账语义提为单点 helper（行为与原分支逐字节一致）。
+                item_row_merge_into(base, &row);
             }
             None => {
                 row["name"] = json!(cast_short(&s(&row, "name"), 20));

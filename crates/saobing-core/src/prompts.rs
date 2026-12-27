@@ -251,6 +251,17 @@ pub const PROMPTS: &[PromptSpec] = &[
         note: "势力去重步A：每势力选关键人物并判类型（血缘型/组织型/混合）；占位符由程序插入，必须保留。",
     },
     PromptSpec {
+        id: "item_dedup",
+        name: "物品语义去重",
+        file: "item_dedup.md",
+        category: "规划",
+        role: "user",
+        placeholders: &["name", "material"],
+        optional_placeholders: &[],
+        default_text: include_str!("prompt_defaults/item_dedup.md"),
+        note: "物品提取建账后判异名同物合并组；占位符由程序插入，必须保留。",
+    },
+    PromptSpec {
         id: "written_plan_extract",
         name: "已写章任务单反推",
         file: "written_plan_extract.md",

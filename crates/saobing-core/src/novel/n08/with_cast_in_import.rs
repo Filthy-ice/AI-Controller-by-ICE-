@@ -592,7 +592,7 @@ fn extract_items(
         return "没起模型服务，物品提取没做（▶ 续跑会再试）".to_string();
     }
     let (_, msg) = guarded_cast_step("物品提取", || {
-        item_scan_run(path, &store, &anchor, port, progress, stop)
+        item_scan_run(name, path, &store, &anchor, port, progress, stop)
     });
     msg
 }
@@ -633,6 +633,7 @@ fn item_scan_prompt(
 /// 物品提取整本跑（guarded_cast_step 内部体）：照 faction_scan_run 分批口径读原书 txt，
 /// 逐批喂模型累积，收齐后走 items.rs 纯函数建表并落盘。失败返回说明不落盘（▶ 可重试）。
 fn item_scan_run(
+    name: &str,
     path: &str,
     store: &std::path::Path,
     anchor: &std::path::Path,
@@ -749,8 +750,54 @@ fn item_scan_run(
         off = end;
     }
     // 累积 JSON → 物品账（纯函数，词表落回/owner 校验/排名补序全在 items.rs）
-    let (its, mut warns) = crate::cast::build_items_table(&acc, &cur, &facs, &text);
+    let (mut its, mut warns) = crate::cast::build_items_table(&acc, &cur, &facs, &text);
     warns.extend(notes);
+    // QCK-326：建账后自动语义去重（判断全归模型，代码只做机械并账；账行数≥2 才跑）。
+    // 整段失败降级＝现状行为：账照落、闸照停，绝不阻断（guarded_cast_step 口径内）。
+    let dedup_say = {
+        let item_rows = fac_arr(&its, "items").to_vec();
+        if item_rows.len() < 2 {
+            None
+        } else {
+            progress("物品去重：模型正在核对疑似异名同物…", 0.14);
+            let (dgroups, dwarns) =
+                crate::cast::item_dedup_call(port, &item_rows, name, &novel_root());
+            warns.extend(dwarns);
+            if dgroups.is_empty() {
+                None
+            } else {
+                // 先落未并账版供 snap 留底，再机械并账重落（留底失败＝不并，保现状）。
+                if let Err(e) = crate::cast::items_save(&cast_fn, &its) {
+                    warns.push(format!("物品去重留底前置落盘失败（{e}），本轮不去重"));
+                    None
+                } else {
+                    let ifp = crate::cast::items_file(&cast_fn);
+                    let (snap_ok, snap_msg, _) =
+                        crate::cast::snap_save(&ifp, "物品去重合并前自动留底");
+                    if !snap_ok {
+                        warns.push(format!("物品去重留底失败（{snap_msg}），本轮不并账"));
+                        None
+                    } else {
+                        let (mrows, n_merged) = crate::cast::merge_item_groups(item_rows, &dgroups);
+                        if n_merged == 0 {
+                            None
+                        } else {
+                            its["items"] = json!(mrows);
+                            warns.extend(crate::cast::item_fix_ranks(&mut its));
+                            if let Err(e) = crate::cast::items_save(&cast_fn, &its) {
+                                warns.push(format!(
+                                    "物品去重并账落盘失败（{e}），账保留留底前版本口径"
+                                ));
+                                None
+                            } else {
+                                Some(format!("物品去重：并了 {n_merged} 组疑似异名同物"))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    };
     if let Err(e) = crate::cast::items_save(&cast_fn, &its) {
         return (false, format!("物品账落盘失败：{e}"));
     }
@@ -761,6 +808,9 @@ fn item_scan_run(
         format!("建了 {} 件物品", fac_arr(&its, "items").len())
     };
     let mut msg = say;
+    if let Some(say) = dedup_say {
+        msg.push_str(&format!("；{say}"));
+    }
     if !warns.is_empty() {
         msg.push_str(&format!(
             "；核对说明 {} 条（前 3 条：{}）",
@@ -3321,5 +3371,41 @@ mod guard_tests {
             .find("势力去重确认还没处理：先在『人物·势力』页点去重确认（或全部拒绝），再 ▶ 继续")
             .expect("gate_faction 续跑拒收文案必须在");
         assert!(refuse_at > bind_at, "拒收分支在 gate_faction 续跑处");
+    }
+
+    /// QCK-326 源码守卫：物品去重必须挂在 item_scan_run 建账后、终局落盘前；
+    /// gate_items 幂等跳过与停闸文案不动（账已建过路径根本进不了扫描体，不重去重）。
+    #[test]
+    fn qck326_src_guard物品去重挂点次序() {
+        let src = include_str!("with_cast_in_import.rs");
+        let fn_at = src
+            .find("fn item_scan_run(")
+            .expect("item_scan_run 扫描体必须在");
+        let build_at = src
+            .find("build_items_table(&acc, &cur, &facs, &text)")
+            .expect("建账调用必须在");
+        let dedup_at = src
+            .find("crate::cast::item_dedup_call(")
+            .expect("物品去重模型步必须挂在扫描体");
+        let save_at = src.find("物品账落盘失败").expect("终局落盘出口必须在");
+        assert!(
+            fn_at < build_at && build_at < dedup_at && dedup_at < save_at,
+            "去重必须排在建账之后、终局落盘之前"
+        );
+        // 幂等跳过与闸文案零改动（账已建过直接 return，不进扫描体，自然不重去重）。
+        assert!(
+            src.contains("物品账已建过，没再整本扫"),
+            "items_run 幂等跳过口径必须原样在"
+        );
+        assert!(
+            src.contains("已暂停：物品账已提取，暂停等你核对，改完点 ▶ 继续"),
+            "gate_items 闸文案必须原样在"
+        );
+        // 并账前必须有 snap 留底；留底失败走"不并账"降级。
+        assert!(
+            src.contains("物品去重合并前自动留底")
+                && src.contains("留底失败（{snap_msg}），本轮不并账"),
+            "snap 留底与失败降级口径必须在"
+        );
     }
 }

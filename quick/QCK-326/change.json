@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "id": "QCK-326",
+  "title": "物品提取后自动语义去重（自动并账＋既有 gate_items 暂停不变）",
+  "version": "v0.1",
+  "status": "IMPLEMENTING",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-27T18:01:06+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-27T18:01:16+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-27T18:04:15+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-27T18:10:45+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "e84df978c7900a001e2a0c279cf13a65d3d55e5ca4f472bd666cf8cc7c02c4db",
+        "version": "v0.1",
+        "by": "Filthy-ice",
+        "reference": "主会话2026-12-28执行简报转达：用户已对 QCK-326 spec 哈希 e84df978c7900a001e2a0c279cf13a65d3d55e5ca4f472bd666cf8cc7c02c4db 真实授权批准，授权执行批准链→实施→回归→收口→推送",
+        "at": "2026-12-27T18:10:45+00:00",
+        "snapshot": "approvals/v0.1-e84df978c7900a001e2a0c279cf13a65d3d55e5ca4f472bd666cf8cc7c02c4db.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-27T18:10:56+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-326",
+        "version": "v0.1",
+        "spec_hash": "e84df978c7900a001e2a0c279cf13a65d3d55e5ca4f472bd666cf8cc7c02c4db"
+      }
+    },
+    {
+      "at": "2026-12-27T18:11:02+00:00",
+      "action": "seal-plan",
+      "detail": "819f0981f635f3c7d6867a5da343ab126fc86d6ce69617c6bfba35a61bd3ed50"
+    },
+    {
+      "at": "2026-12-27T18:11:02+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-27T18:16:35+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-27T18:16:35+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-27T18:16:35+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-27T18:16:35+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-27T18:16:35+00:00",
+      "action": "task-done",
+      "detail": "T-005"
+    },
+    {
+      "at": "2026-12-27T18:16:44+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T18:16:44+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T18:16:44+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    }
+  ],
+  "approval": {
+    "hash": "e84df978c7900a001e2a0c279cf13a65d3d55e5ca4f472bd666cf8cc7c02c4db",
+    "version": "v0.1",
+    "by": "Filthy-ice",
+    "reference": "主会话2026-12-28执行简报转达：用户已对 QCK-326 spec 哈希 e84df978c7900a001e2a0c279cf13a65d3d55e5ca4f472bd666cf8cc7c02c4db 真实授权批准，授权执行批准链→实施→回归→收口→推送",
+    "at": "2026-12-27T18:10:45+00:00",
+    "snapshot": "approvals/v0.1-e84df978c7900a001e2a0c279cf13a65d3d55e5ca4f472bd666cf8cc7c02c4db.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "819f0981f635f3c7d6867a5da343ab126fc86d6ce69617c6bfba35a61bd3ed50",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

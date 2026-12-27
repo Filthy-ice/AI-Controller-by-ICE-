@@ -49,7 +49,8 @@ pub const PIPELINE: &[PipelineNode] = &[
         name: "人物核对",
         desc: "核对人物表、势力与物品清单：改错漏后保存，认不出的可让模型复核；这是后续注入的底座。",
         deps: &["start"],
-        prompt_ids: &["faction_keyperson", "faction_dedup"],
+        // QCK-326：物品去重挂「人物核对」节点（物品账核对同属该闸口径）。
+        prompt_ids: &["faction_keyperson", "faction_dedup", "item_dedup"],
         entry_sub: "cast",
         entry_act: "cast:scan",
     },
