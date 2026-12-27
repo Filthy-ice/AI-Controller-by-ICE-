@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "id": "QCK-322",
+  "title": "删势力保存后回填人物归属内存，弹框不再残留已删势力",
+  "version": "v0.1",
+  "status": "IMPLEMENTING",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-27T12:46:24+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-27T12:47:09+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-27T12:47:09+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-27T12:47:18+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "937b4807df5e63a240938f5e3fb205de688c4a5794262c531229df950a762c55",
+        "version": "v0.1",
+        "by": "Filthy-ice",
+        "reference": "用户2026-12-27原话：查清了，就排单先修删除势力人物归属残余。",
+        "at": "2026-12-27T12:47:18+00:00",
+        "snapshot": "approvals/v0.1-937b4807df5e63a240938f5e3fb205de688c4a5794262c531229df950a762c55.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-27T12:47:18+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-322",
+        "version": "v0.1",
+        "spec_hash": "937b4807df5e63a240938f5e3fb205de688c4a5794262c531229df950a762c55"
+      }
+    },
+    {
+      "at": "2026-12-27T12:47:40+00:00",
+      "action": "seal-plan",
+      "detail": "1a1d6abfec313c41751062334a8c4419ec1aa0a174cb4cdb6b0aa55cd260f22a"
+    },
+    {
+      "at": "2026-12-27T12:47:43+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-27T12:50:11+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-27T12:50:11+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-27T12:50:11+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-27T12:50:15+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T12:50:15+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T12:50:15+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    }
+  ],
+  "approval": {
+    "hash": "937b4807df5e63a240938f5e3fb205de688c4a5794262c531229df950a762c55",
+    "version": "v0.1",
+    "by": "Filthy-ice",
+    "reference": "用户2026-12-27原话：查清了，就排单先修删除势力人物归属残余。",
+    "at": "2026-12-27T12:47:18+00:00",
+    "snapshot": "approvals/v0.1-937b4807df5e63a240938f5e3fb205de688c4a5794262c531229df950a762c55.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "1a1d6abfec313c41751062334a8c4419ec1aa0a174cb4cdb6b0aa55cd260f22a",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

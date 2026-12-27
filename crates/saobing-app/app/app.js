@@ -7797,7 +7797,22 @@ async function saveCast() {
         // CHG-012 T-004/T-005：保存后重取折叠当前值与级联结果回填（保留背包过滤）
         const keepFilter = itemsBagFilter;
         const vr = await call('cast_view', { file: castFile });
-        if (vr.ok) applyItemsBlock(vr, false);
+        if (vr.ok) {
+          applyItemsBlock(vr, false);
+          // QCK-322：本次发了 fac 载荷时，用级联清理后的盘上真值回填人物归属内存，
+          // 弹框/归属格/下次保存不再残留已删势力事件（不重置 castFactions/castFedges/选中态）
+          if (args.fac) {
+            castFacDerived = vr.affil_derived || {};
+            castFacEvents = vr.affil_events || {};
+            castFacWarnings = vr.faction_warnings || [];
+            for (const p of castPeople) {
+              const nm = (p.name || '').trim();
+              const evs = (vr.affil_events && Array.isArray(vr.affil_events[nm])) ? vr.affil_events[nm] : [];
+              p.affil = evs.map((x) => x);
+            }
+            renderCastEditors();
+          }
+        }
         itemsBagFilter = keepFilter;
         renderItemsEditors();
         toast(r.msg, true);

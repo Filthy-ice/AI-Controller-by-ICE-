@@ -1,0 +1,97 @@
+{
+  "events": [
+    {
+      "at": "2026-12-27T12:50:15+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "b707172c167dea5442f93f1e2f933c0eed4d4129",
+        "tree_hash": "de3d0010b155a111b49c886142e99b0cad36325e2c6ca375e7d4f27e344e30e9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "4d7bc6b7560dbab5a6a092787fccbad6db874ca70e7bc0eeb57671ba262c0b39",
+          "crates/saobing-app/app/tests/qck-affil-residual.test.mjs": "83851f894419639c82d826d32f0a7e774bd3965224c58ac1e5e3e824543e019a"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-322",
+        "version": "v0.1",
+        "spec_hash": "937b4807df5e63a240938f5e3fb205de688c4a5794262c531229df950a762c55"
+      },
+      "plan_hash": "1a1d6abfec313c41751062334a8c4419ec1aa0a174cb4cdb6b0aa55cd260f22a",
+      "result": "passed",
+      "summary": "node --test tests/*.test.mjs（cwd app，显式 glob，node v24）：254 pass/0 fail（基线 248＋qck-affil-residual 六守卫；老守卫零回归零例外）",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "ec66d82d66b7d6d3bcc06755957d93ded243b872267aa160c08e59386691e003"
+    },
+    {
+      "at": "2026-12-27T12:50:15+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "b707172c167dea5442f93f1e2f933c0eed4d4129",
+        "tree_hash": "de3d0010b155a111b49c886142e99b0cad36325e2c6ca375e7d4f27e344e30e9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "4d7bc6b7560dbab5a6a092787fccbad6db874ca70e7bc0eeb57671ba262c0b39",
+          "crates/saobing-app/app/tests/qck-affil-residual.test.mjs": "83851f894419639c82d826d32f0a7e774bd3965224c58ac1e5e3e824543e019a"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-322",
+        "version": "v0.1",
+        "spec_hash": "937b4807df5e63a240938f5e3fb205de688c4a5794262c531229df950a762c55"
+      },
+      "plan_hash": "1a1d6abfec313c41751062334a8c4419ec1aa0a174cb4cdb6b0aa55cd260f22a",
+      "result": "passed",
+      "summary": "cargo test --workspace --offline：648 passed/0 failed/1 ignored（14+3+0+631+0，与基线一致）",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "fcecb10bef53a6bd57c85855f5e2f94433bf3fe47df89cf7d821f2919aa5b801"
+    },
+    {
+      "at": "2026-12-27T12:50:15+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "b707172c167dea5442f93f1e2f933c0eed4d4129",
+        "tree_hash": "de3d0010b155a111b49c886142e99b0cad36325e2c6ca375e7d4f27e344e30e9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "4d7bc6b7560dbab5a6a092787fccbad6db874ca70e7bc0eeb57671ba262c0b39",
+          "crates/saobing-app/app/tests/qck-affil-residual.test.mjs": "83851f894419639c82d826d32f0a7e774bd3965224c58ac1e5e3e824543e019a"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-322",
+        "version": "v0.1",
+        "spec_hash": "937b4807df5e63a240938f5e3fb205de688c4a5794262c531229df950a762c55"
+      },
+      "plan_hash": "1a1d6abfec313c41751062334a8c4419ec1aa0a174cb4cdb6b0aa55cd260f22a",
+      "result": "passed",
+      "summary": "cargo fmt --check 零输出（exit0）；cargo build --offline exit0（/tmp/affil-residual-build.log），二进制 mtime 20:50:03＞前端源 app.js 20:47:46＝重嵌",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "baseline": {
+    "change": "QCK-322",
+    "version": "v0.1",
+    "spec_hash": "937b4807df5e63a240938f5e3fb205de688c4a5794262c531229df950a762c55"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "app.js:7800 saveCast 成功路径改块状＋args.fac 归属内存回填（castFacDerived/castFacEvents/castFacWarnings/castPeople[].affil＋renderCastEditors）",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "新守卫 tests/qck-affil-residual.test.mjs 六组源级断言（夹具脱敏）",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/tests/qck-affil-residual.test.mjs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "全量回归：node --test／cargo test --workspace --offline／fmt --check／build --offline 重嵌",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/tests/qck-affil-residual.test.mjs"
+      ]
+    }
+  ]
+}
