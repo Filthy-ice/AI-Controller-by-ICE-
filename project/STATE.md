@@ -344,3 +344,4 @@
 | [QCK-322](../quick/QCK-322/spec.md) | v0.1 | VERIFIED | 删势力保存后回填人物归属内存，弹框不再残留已删势力 |
 | [QCK-323](../quick/QCK-323/spec.md) | v0.1 | VERIFIED | 导入人物表锚定收口整块后移到时间线重建之后 |
 | [QCK-324](../quick/QCK-324/spec.md) | v0.1 | VERIFIED | 清理编译器确认死代码与过期死分支（零行为改动） |
+| [QCK-325](../quick/QCK-325/spec.md) | v0.1 | VERIFIED | 势力去重注入人物关系证据（模型判关键人物与类型，代码机械过滤，类型感知保守闸不变） |
