@@ -339,3 +339,4 @@
 | [QCK-317](../quick/QCK-317/spec.md) | v0.1 | VERIFIED | 名栏遮罩改不透明语义色＋地图容器左右贴边消缝 |
 | [QCK-318](../quick/QCK-318/spec.md) | v0.1 | VERIFIED | 弹框灰窗竞态修复（loaded握手＋看门狗）＋针对列对齐 |
 | [QCK-319](../quick/QCK-319/spec.md) | v0.1 | VERIFIED | 名栏改冻结首列观感（表头/同色/同框，两图）＋维度表默认5行内滚 |
+| [QCK-320](../quick/QCK-320/spec.md) | v0.1 | IMPLEMENTING | 点亮改金黄全量（两图）＋已点亮节点间连线金黄 |

@@ -1322,11 +1322,11 @@ html[data-theme="light"] .pi-vol-label { color: #0f172a; }
 #em-graph .em-frontier-label { fill: var(--warn); font-size: 11px; font-weight: 600; }
 #em-graph .em-lane-label { fill: var(--cyan-2); font-size: 11.5px; font-weight: 600; }
 #em-graph .em-card rect { fill: var(--panel-2); stroke: var(--line); stroke-width: 1.2; }
-#em-graph .em-card.lit rect { stroke: var(--cyan); }
+#em-graph .em-card.lit rect { stroke: var(--warn); stroke-width: 1.6; }
 #em-graph .em-card.current rect { stroke: var(--warn); stroke-width: 2.4; }
 #em-graph .em-card.locked rect { stroke: var(--line-soft); stroke-dasharray: 4 3; opacity: .45; }
 #em-graph .em-card-head { fill: var(--txt); font-size: 11px; font-weight: 600; }
-#em-graph .em-card.lit .em-card-head { fill: var(--cyan-2); }
+#em-graph .em-card.lit .em-card-head { fill: var(--warn); }
 #em-graph .em-card.locked .em-card-head { fill: var(--faint); }
 #em-graph .em-card-seq { fill: var(--warn); font-size: 10.5px; font-weight: 700; }
 #em-graph .em-card-sub { fill: var(--dim); font-size: 10px; }
@@ -1345,6 +1345,8 @@ html[data-theme="light"] .pi-vol-label { color: #0f172a; }
 #em-graph svg { display: block; margin: 0; max-width: none; height: auto; }
 #em-table { min-width: 640px; }
 #em-table th.col-fixed { padding-left: 4px; padding-right: 4px; }
+/* QCK-320：已点亮节点间连线段金黄（双端 lit/current 才用本类，其余段留 em-axis/pw-axis 淡线） */
+#em-graph .em-litline, #pw-graph .pw-litline { stroke: var(--warn); stroke-width: 1.6; opacity: .9; }
 
 /* CHG-024 实力体系子页签样式（外置，镜像 #em-* 语义变量，亮/暗主题自适应，不硬编码暗底） */
 #pw-graph .pw-axis { stroke: var(--line); stroke-width: 2; }
@@ -1353,11 +1355,11 @@ html[data-theme="light"] .pi-vol-label { color: #0f172a; }
 #pw-graph .pw-frontier-label { fill: var(--warn); font-size: 11px; font-weight: 600; }
 #pw-graph .pw-lane-label { fill: var(--cyan-2); font-size: 11.5px; font-weight: 600; }
 #pw-graph .pw-card rect { fill: var(--panel-2); stroke: var(--line); stroke-width: 1.2; }
-#pw-graph .pw-card.lit rect { stroke: var(--cyan); }
+#pw-graph .pw-card.lit rect { stroke: var(--warn); stroke-width: 1.6; }
 #pw-graph .pw-card.current rect { stroke: var(--warn); stroke-width: 2.4; }
 #pw-graph .pw-card.locked rect { stroke: var(--line-soft); stroke-dasharray: 4 3; opacity: .45; }
 #pw-graph .pw-card-head { fill: var(--txt); font-size: 11px; font-weight: 600; }
-#pw-graph .pw-card.lit .pw-card-head { fill: var(--cyan-2); }
+#pw-graph .pw-card.lit .pw-card-head { fill: var(--warn); }
 #pw-graph .pw-card.locked .pw-card-head { fill: var(--faint); }
 #pw-graph .pw-card-seq { fill: var(--warn); font-size: 10.5px; font-weight: 700; }
 #pw-graph .pw-card-sub { fill: var(--dim); font-size: 10px; }

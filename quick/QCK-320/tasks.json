@@ -1,0 +1,57 @@
+{
+  "baseline": {
+    "change": "QCK-320",
+    "version": "v0.1",
+    "spec_hash": "0d6b140db068570961d5d9ce627d7d5eee780213def67d574d57156ecbc896a9"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "style.css 两图 .lit rect stroke var(--warn)＋stroke-width:1.6、.lit head fill var(--warn)，current/locked/seq 不动（A）",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "app.js 两 render 泳道连线改按 x 排序相邻卡逐段，双端 lit||current→litline；style.css 新增 litline 规则（B）",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "index.html em:319/pw:337 hint 改金黄措辞，各留原句尾词（C）",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "新守卫 tests/qck320-lit-gold.test.mjs＋全量回归（node/cargo/fmt/build）（D）",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/tests/qck320-lit-gold.test.mjs"
+      ]
+    }
+  ]
+}

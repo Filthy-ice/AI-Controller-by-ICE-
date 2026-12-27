@@ -1,0 +1,103 @@
+{
+  "events": [
+    {
+      "at": "2026-12-27T10:14:11+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "495711082e6f8afa2c2a8665eb5404b369ca2e72",
+        "tree_hash": "459bcb1a7cdbf55078d1e6d85b58d4a190a067373c128774ba8dc6193b5c1f8e",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/style.css": "950e218ce696ed17e8b465be04b6baf93aa2aea21a5782bee6cc6ccddef1a69a",
+          "crates/saobing-app/app/index.html": "2a75432300e1d8c5f3f68416a6c4f47c33534d6b1704b14f82803ea8289fcf67",
+          "crates/saobing-app/app/tests/qck320-lit-gold.test.mjs": "d56dcb7cee1d6a85b16144c0fc84cfe8b67ebfbee34937a8fd99fed4d5fb0c3e"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-320",
+        "version": "v0.1",
+        "spec_hash": "0d6b140db068570961d5d9ce627d7d5eee780213def67d574d57156ecbc896a9"
+      },
+      "plan_hash": "45982983fe34ce6d66b6d2d395a2bbb85be56fcabfd72cbe1f0b5ece7e7411be",
+      "result": "passed",
+      "summary": "node --test tests/*.test.mjs（cwd app，显式 glob）：242 pass/0 fail（基线 238＋qck320 四守卫；老守卫零回归零例外）",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "6740ea4f9df7b8b2fd6b96c2c3ee2668046bfc1b16ff1e5d700c8171881fa45d"
+    },
+    {
+      "at": "2026-12-27T10:14:11+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "495711082e6f8afa2c2a8665eb5404b369ca2e72",
+        "tree_hash": "459bcb1a7cdbf55078d1e6d85b58d4a190a067373c128774ba8dc6193b5c1f8e",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/style.css": "950e218ce696ed17e8b465be04b6baf93aa2aea21a5782bee6cc6ccddef1a69a",
+          "crates/saobing-app/app/index.html": "2a75432300e1d8c5f3f68416a6c4f47c33534d6b1704b14f82803ea8289fcf67",
+          "crates/saobing-app/app/tests/qck320-lit-gold.test.mjs": "d56dcb7cee1d6a85b16144c0fc84cfe8b67ebfbee34937a8fd99fed4d5fb0c3e"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-320",
+        "version": "v0.1",
+        "spec_hash": "0d6b140db068570961d5d9ce627d7d5eee780213def67d574d57156ecbc896a9"
+      },
+      "plan_hash": "45982983fe34ce6d66b6d2d395a2bbb85be56fcabfd72cbe1f0b5ece7e7411be",
+      "result": "passed",
+      "summary": "cargo test --workspace --offline：648 passed/0 failed/1 ignored（基线持平）；cargo build --offline exit0，二进制 mtime 18:13:58＞源 18:13:17（brotli 重嵌链，见 /tmp/qck320-build.log）",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "ca9e4d0f2e28f3803abc28f4d832384c22774734b269ebe8d9abb07d9a7e657b"
+    },
+    {
+      "at": "2026-12-27T10:14:11+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "495711082e6f8afa2c2a8665eb5404b369ca2e72",
+        "tree_hash": "459bcb1a7cdbf55078d1e6d85b58d4a190a067373c128774ba8dc6193b5c1f8e",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/style.css": "950e218ce696ed17e8b465be04b6baf93aa2aea21a5782bee6cc6ccddef1a69a",
+          "crates/saobing-app/app/index.html": "2a75432300e1d8c5f3f68416a6c4f47c33534d6b1704b14f82803ea8289fcf67",
+          "crates/saobing-app/app/tests/qck320-lit-gold.test.mjs": "d56dcb7cee1d6a85b16144c0fc84cfe8b67ebfbee34937a8fd99fed4d5fb0c3e"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-320",
+        "version": "v0.1",
+        "spec_hash": "0d6b140db068570961d5d9ce627d7d5eee780213def67d574d57156ecbc896a9"
+      },
+      "plan_hash": "45982983fe34ce6d66b6d2d395a2bbb85be56fcabfd72cbe1f0b5ece7e7411be",
+      "result": "passed",
+      "summary": "cargo fmt --check 零输出零漂移",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

@@ -4910,11 +4910,13 @@ function renderEmotionGraph(derived, have, flat) {
   derived.forEach((l, li) => {
     const y = L.top + li * L.rowGap;
     svg += `<line class="em-rowsep" x1="${L.left}" y1="${y + L.rowGap - 14}" x2="${L.W - 10}" y2="${y + L.rowGap - 14}"/>`;
-    const cs = L.cards.filter((c) => c.li === li);
-    if (cs.length > 1) {
-      const x1 = Math.min.apply(null, cs.map((c) => c.x)) + L.cardW;
-      const x2 = Math.max.apply(null, cs.map((c) => c.x));
-      svg += `<line x1="${x1}" y1="${y + L.cardH / 2}" x2="${x2}" y2="${y + L.cardH / 2}" class="em-axis" opacity="0.6"/>`;
+    const cs = L.cards.filter((c) => c.li === li).slice().sort((a, b) => a.x - b.x);
+    for (let k = 0; k < cs.length - 1; k++) {
+      const a = cs[k], b = cs[k + 1];
+      const x1 = a.x + a.w, x2 = b.x;
+      if (x2 <= x1) continue; // QCK-320：重叠卡零长段跳过
+      const litPair = (a.lit || a.current) && (b.lit || b.current);
+      svg += `<line x1="${x1}" y1="${y + L.cardH / 2}" x2="${x2}" y2="${y + L.cardH / 2}" class="${litPair ? 'em-litline' : 'em-axis'}"${litPair ? '' : ' opacity="0.6"'}/>`;
     }
   });
   svg += `<line x1="${L.frontierX}" y1="30" x2="${L.frontierX}" y2="${L.H - L.pad / 2}" class="em-frontier"/>`;
@@ -5524,11 +5526,13 @@ function renderPowerGraph(derived, have) {
   L.lanes.forEach((ln) => {
     const y = L.top + ln.ei * L.rowGap;
     svg += `<line class="pw-rowsep" x1="${L.left}" y1="${y + L.rowGap - 14}" x2="${L.W - 10}" y2="${y + L.rowGap - 14}"/>`;
-    const cs = L.cards.filter((c) => c.ei === ln.ei);
-    if (cs.length > 1) {
-      const x1 = Math.min.apply(null, cs.map((c) => c.x)) + L.cardW;
-      const x2 = Math.max.apply(null, cs.map((c) => c.x));
-      svg += `<line x1="${x1}" y1="${y + L.cardH / 2}" x2="${x2}" y2="${y + L.cardH / 2}" class="pw-axis" opacity="0.6"/>`;
+    const cs = L.cards.filter((c) => c.ei === ln.ei).slice().sort((a, b) => a.x - b.x);
+    for (let k = 0; k < cs.length - 1; k++) {
+      const a = cs[k], b = cs[k + 1];
+      const x1 = a.x + a.w, x2 = b.x;
+      if (x2 <= x1) continue; // QCK-320：重叠卡零长段跳过
+      const litPair = (a.lit || a.current) && (b.lit || b.current);
+      svg += `<line x1="${x1}" y1="${y + L.cardH / 2}" x2="${x2}" y2="${y + L.cardH / 2}" class="${litPair ? 'pw-litline' : 'pw-axis'}"${litPair ? '' : ' opacity="0.6"'}/>`;
     }
   });
   svg += `<line x1="${L.frontierX}" y1="30" x2="${L.frontierX}" y2="${L.H - L.pad / 2}" class="pw-frontier"/>`;
