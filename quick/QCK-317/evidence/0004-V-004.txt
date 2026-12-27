@@ -1,0 +1,19 @@
+# QCK-317 V-004 联合装载机械直证（2026-12-27 17:31 CST，装载单 load318-combined）
+批准引用：QCK-317@v0.1 spec cc350b9d9c04507cf86733c342870863f2f891f273d4aa222ffe3d583d181e54 plan ed8b6ae6434a12eb6c59e613befb8c7b70ce3377f41ee0c8ab86de0edfcd6494；代码基线 HEAD ba7a883138c8bb40c6695a19f15c1a7e14c7f6ef。
+
+## 空闲门（重启前 17:24:47，日志 /tmp/load318-idle.log）
+- novel_job_status {"busy": false, "stage": "空闲"}；style_job_status {"busy": false, "stage": "空闲"}。
+
+## 重链与嵌入验证
+- cargo build --offline exit0；target/debug/saobing-app mtime 2026-12-27 17:24:15 ＞ 前端源 mtime（style.css 17:21:50 等，全部 ≤17:21:50）。
+- brotli 重嵌比对（/tmp/load318-embed.log，node zlib.brotliDecompressSync 解 tauri-codegen-assets 528 bin）：style.css sha256=a9e23d31b6fb00f8… bytes=111028 解压后与磁盘源字节级一致（brotli exact）；其余 app.js/dialog.js 同 exact，index.html/dialog.html 序列化归一后一致。本票改码点 --map-rail 规则与遮罩换色在 style.css 内，已实证进二进制。
+
+## 装载链
+- systemctl --user restart saobing-controller（KillMode=process 口径）：旧 MainPID=336350 → 新 MainPID=475053，active；socket __ping__ 回 {"ok":true,"msg":"pong"}。
+- GUI 换载：stop load316-gui（旧 pid 336580 轮询即净）→ systemd-run --user --unit=load318-gui --property=KillMode=process → pid=477374，lstart 17:30:40 ＞ 二进制 mtime 17:24:15。
+- 主窗 x11：'Ai Controller BY ICE' 1280x880 Map State=IsViewable，_NET_WM_PID=477374。
+- 装载后双槽仍 busy:false；模型进程未动（8083 pid=11700、8089 pid=11514，ss 监听核对）。
+- 验证日志 /tmp/load318-verify.log。
+
+## 真机目视待用户（不伪造）
+- 横滚名栏不透节点/章轴残影；左缘无露缝；人名条与遮罩同色无缝；浅色主题实底适配；竖滚/横滚钉住/表限幅不回归。本条为进程/窗口存在性级直证，目视清单交用户，另转 ACCEPTED。

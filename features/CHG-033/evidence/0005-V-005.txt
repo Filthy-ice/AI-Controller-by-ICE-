@@ -1,0 +1,18 @@
+# CHG-033 V-005 联合装载机械直证（2026-12-27 17:31 CST，装载单 load318-combined）
+批准引用：CHG-033@v0.1 spec 12ab7271905f555ce60b6988290ab0aecee2995773ec4b4240e1a044b0c5739c plan 8fd1f99c132041f09f5c6bf90b029acc16057fa179bf6331d56fb369afb3ffd5；代码提交 a8b1c00，HEAD ba7a883138c8bb40c6695a19f15c1a7e14c7f6ef（含 a8b1c00）。
+
+## 空闲门（重启前 17:24:47，/tmp/load318-idle.log）
+- novel_job_status / style_job_status 双槽 busy:false（stage=空闲）。
+
+## 重链与嵌入验证
+- cargo build --offline exit0；saobing-app mtime 17:24:15 ＞ 源 mtime（app.js 17:21:42、index.html 17:12:51、dialog.js 17:21:26）。
+- brotli 重嵌（/tmp/load318-embed.log）：app.js sha256=b30fad551109cc26…、dialog.js sha256=52d23c2a907b6e39… 解压后字节级一致；index.html 序列化归一后与磁盘源一致——本票 GUI 三件套按钮/徽标/弹框改动（a8b1c00 触及 app.js/index.html/dialog.js）已实证进当前运行体。
+
+## 装载链
+- restart saobing-controller：336350→475053，active，__ping__ pong；KillMode=process 口径，未 reset-failed。
+- GUI：stop load316-gui（336580 退净）→ systemd-run --user --unit=load318-gui --property=KillMode=process → pid=477374 lstart 17:30:40＞二进制。
+- 主窗 IsViewable 1280x880（_NET_WM_PID=477374）；装载后双槽仍 busy:false；模型 8083=11700/8089=11514 未动。
+- 验证日志 /tmp/load318-verify.log。
+
+## 真机目视待用户（不伪造）
+- 测试书甲导入→势力去重确认弹框→勾选合并→绑定链路；pending 徽标；已绑拒收弹框与解绑全部归属；增量闸拒收提示。逐行格式可用性仍 HYPOTHESIS（零组兜底已直证，见既有 V 项证据）。本条为进程/装载级直证，业务链路目视交用户，另转 ACCEPTED。

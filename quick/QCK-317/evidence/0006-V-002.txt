@@ -1,0 +1,5 @@
+# QCK-317 V-002 重验（style.css 被 ba7a883 改动致原证据过期；对当前 HEAD 重跑）
+命令：cargo test --workspace --offline（完整输出 /tmp/load318-revalidate-cargo.log）
+数字：合计 648 passed / 0 failed / 1 ignored（14＋3＋631，＝224 基线时代 637＋QCK-318 新增，与 HEAD 提交口径一致）。
+命令：cargo build --offline exit0；target/debug/saobing-app mtime 2026-12-27 17:24:15 ＞ style.css 17:21:50（重嵌链成立）。
+brotli 嵌入直证：/tmp/load318-embed.log——style.css 解压后 sha256=a9e23d31b6fb00f8… 与磁盘源字节级一致（本票 --map-rail 规则已进运行体）。

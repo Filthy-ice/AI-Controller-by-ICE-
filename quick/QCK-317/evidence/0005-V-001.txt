@@ -1,0 +1,5 @@
+# QCK-317 V-001 重验（联合装载单预案：引用文件 style.css 被 ba7a883 改动致原证据过期；对当前 HEAD 重跑）
+批准引用：QCK-317@v0.1 spec cc350b9d… plan ed8b6ae6…。HEAD ba7a883138c8bb40c6695a19f15c1a7e14c7f6ef。
+命令：cd crates/saobing-app/app && node --test tests/*.test.mjs（node v24.22.1；完整输出 /tmp/load318-revalidate-node.log）
+数字：232 tests / 232 pass / 0 fail / 0 skipped（基线 224＋QCK-318 新守卫 qck318 八守卫；qck317-rail-solid 四守卫、qck316/chg032 口径演进守卫在 ba7a883 改动后零回归）。
+本票改码点仍在（style.css）：L18 :root --map-rail #0e1728；L703 浅色 --map-rail #ffffff；L1416 遮罩/L1417 人名条 background: var(--map-rail)；L1342 #em-graph、L1366 #pw-graph padding: 8px 0。QCK-318 在同文件追加针对列 td/.ibtn 规则（L14xx 区），不影响本票口径断言。

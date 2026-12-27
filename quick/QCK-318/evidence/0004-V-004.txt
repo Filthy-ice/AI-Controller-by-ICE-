@@ -1,0 +1,18 @@
+# QCK-318 V-004 联合装载机械直证（2026-12-27 17:32 CST，装载单 load318-combined）
+批准引用：QCK-318@v0.1 spec db1e9bd49d870489212cdffb7f243813bd8b3b3e52204623b022a646754b4444 plan 896b0c76402f73b3dab55d424357b3fe04f660b8cd5ff42e1708bcf14a8a935c；代码提交＝HEAD ba7a883138c8bb40c6695a19f15c1a7e14c7f6ef。
+
+## 空闲门（重启前 17:24:47，/tmp/load318-idle.log）
+- novel_job_status / style_job_status 双槽 busy:false，通过后才 restart。
+
+## 重链与嵌入验证
+- cargo build --offline exit0；saobing-app mtime 17:24:15 ＞ 全部前端源 mtime（≤17:21:50）。
+- brotli 重嵌（/tmp/load318-embed.log，528 bin 全扫）：dialog.js sha256=52d23c2a907b6e39…（boot 第一条 call('dialog_loaded') 在本文件）、app.js sha256=b30fad551109cc26…（modal 看门狗）、style.css sha256=a9e23d31b6fb00f8…（针对列 td 居中＋.ibtn vertical-align）三键解压后与磁盘源字节级一致；index.html/dialog.html 归一一致。main.rs 握手臂（dialog_loaded/dialog_rekick）为 Rust 侧，编译进同二进制（build exit0 于本 HEAD）。
+
+## 装载链
+- restart saobing-controller：336350→475053，active，socket __ping__ pong、job_status 正常应答。
+- GUI：stop load316-gui（336580 退净）→ systemd-run --user --unit=load318-gui --property=KillMode=process → pid=477374，lstart 17:30:40＞二进制 mtime。
+- 主窗 'Ai Controller BY ICE' 1280x880 IsViewable（_NET_WM_PID=477374）；装载后双槽仍 busy:false；模型 8083 pid=11700 / 8089 pid=11514 全程未动。
+- 验证日志 /tmp/load318-verify.log。
+
+## 真机目视待用户（不伪造）
+- 点「查看」弹框不再整窗灰、首帧可关；反复快速开关无灰窗；慢加载 rekick/超时 toast 生效；针对列表头/单元格与按钮对齐。本条为进程/装载级直证，目视交用户，另转 ACCEPTED。
