@@ -98,6 +98,38 @@
       "summary": "cargo fmt --check 零漂移",
       "artifact": "evidence/0003-V-003.txt",
       "artifact_hash": "9c8bcfbcdf2d82fe6eb1eb3fd72e30122331efaff59f81c10b980c6fe296f634"
+    },
+    {
+      "at": "2026-12-27T08:32:10+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "06e8f9841fcff3935e8e0cf1eb4f464d68335759",
+        "tree_hash": "1ba6e6900d28e1708c5e59bd071caadd7f4c5b032948210cf2fb75b613a01a25",
+        "dirty": false,
+        "files": {
+          "crates/saobing-app/app/app.js": "96d32a424e82afaaba3ffdf2c696356ab0a62fa0fe097cf43c69e43f14bfcfe0",
+          "crates/saobing-app/app/style.css": "2ab0709621e988b28781ba3ad8b049e144267f638a9260d4d15e0bda256ad984",
+          "crates/saobing-app/app/tests/qck316-rail-mask.test.mjs": "ea0f46d376b814f102c15c9c113600ec020042fa80ee70b25fecae82686948d3"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-316",
+        "version": "v0.1",
+        "spec_hash": "9d3f3d61fca22f89af0ca50f355a48f60f88550f44997979f3e57bf564d0db2f"
+      },
+      "plan_hash": "a036e1c627bacb864d743a0bd5d40cfe372237240073c800e757e21cbb7cc539",
+      "result": "passed",
+      "summary": "空闲门双槽busy=false后整机装载：controller 297516→336350＋pong；load315-gui 297731退净→load316-gui 336580（lstart 16:30:38＞二进制16:27:55＞源16:27:21 新嵌入运行体）；主窗IsViewable＋_NET_WM_PID核对；模型8083/8089 PID未动双健康；journal两unit panic=0；node 216/216含qck316四守卫；遮罩码点app.js:4906/5515/4836-4837/5457-5458＋style.css:1414直证。GUI目视留用户。",
+      "artifact": "evidence/0004-V-004.txt",
+      "artifact_hash": "bf2a8048c7f1bf781c8fe814a88fa1fa2411b9cc39f9811b11cc4de5e1cecf81"
     }
   ]
 }

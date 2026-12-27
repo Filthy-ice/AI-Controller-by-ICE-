@@ -1,0 +1,33 @@
+# QCK-316 V-004 装载机械直证（2026-12-27 16:31 CST）
+
+## 空闲门（重启前 16:30:16）
+- socket /run/user/1000/saobing-controller.sock 双槽查询（脱敏，只取机械字段）：
+  - novel_job_status {"busy": false, "kind": "", "stage": "空闲", "pct": 0.0}
+  - style_job_status {"busy": false, "kind": "", "stage": "空闲", "pct": 0.0}
+- 基线 PID：controller MainPID=297516；GUI load315-gui pid=297731；模型 8083=python3 pid 11700、8089=llama-server pid 11514。
+
+## 重链与装载链
+- cargo build --offline Finished exit0（0.09s 缓存命中：本票前端已于 06e8f98 会话 16:27:55 重嵌入当前二进制）；target/debug/saobing-app mtime=2026-12-27 16:27:55.711。
+- 源 mtime：crates/saobing-app/app/app.js 16:27:21.305、style.css 16:27:21.204（改码点即本票 REQ-001..003）。
+- 时间链：源 16:27:21 < 二进制 16:27:55 < GUI lstart 16:30:38 → 新 GUI 运行体含本票前端重嵌（controller 与 GUI 共用该二进制，--service 区分；前端编译期 brotli 嵌入）。
+- systemctl --user restart saobing-controller（16:30:30，KillMode=process）→ 新 MainPID=336350（≠297516），socket __ping__ 回 {"ok":true,"msg":"pong"}。
+- GUI 换载：stop load315-gui（16:30:34）→ 旧 pid 297731 轮询退净（1 次即净）→ systemd-run --user --unit=load316-gui --property=KillMode=process（16:30:38，与 controller 不同秒）→ 新 pid=336580，lstart=16:30:38。
+
+## 运行验证
+- 主窗 0xc0002b "Ai Controller BY ICE" 1280x880 Map State=IsViewable，_NET_WM_PID=336580 与新 GUI MainPID 一致。
+- 重启后双槽仍 busy=false。
+- 模型全程未动：8083 pid=11700 /health loaded=true；8089 pid=11514 /health status ok；PID 与基线完全一致。
+- journalctl --user -u saobing-controller -u load316-gui 近 10 分钟 panic 命中 0。
+
+## 守卫复跑
+- node --test crates/saobing-app/app/tests/*.test.mjs（node v24.22.1 下目录参数被当作模块载入报错，改显式 glob，同口径）：216 tests / 216 pass / 0 fail / 0 skipped；含 qck316-rail-mask.test.mjs 四组（REQ-001 遮罩子层先于人名插入、REQ-002 遮罩整幅实底规则、REQ-003 zoom 同步遮罩高度且全仓仅此两处、REQ-004 QCK-315 口径不回归）全 ✔。
+
+## 源码遮罩改码点直证
+- app.js:4906/5515 stage 模板 rail（height:0 口径不动）内人名之前插 em/pw-rail-mask 子层（inline height:${L.H}px 整幅）。
+- app.js:4836-4837/5457-5458 applyEmZoom/applyPwZoom 设 rail width 处同步 mask.style.height=Math.round(h*z)+px。
+- style.css:1414 #pw-graph .pw-rail-mask, #em-graph .em-rail-mask { position:absolute; left:0; top:0; width:100%; background:var(--panel); }（语义变量浅色自适应；DOM 序遮罩先人名后）。
+
+## 留用户目视项（不伪造）
+- 截图未做：x11grab 截 WebKitGTK 纯黑＝已知 GPU 合成限制（历票先例）。
+- GUI 目视留用户：两地图横滚时节点/章轴 tick 文字不从人名条透明缝透出叠字、人名盖于遮罩之上、缩放后遮罩无露缝、浅色主题 --panel 实底适配。
+- ACCEPTED 另转（记录实际业务验收后）。
