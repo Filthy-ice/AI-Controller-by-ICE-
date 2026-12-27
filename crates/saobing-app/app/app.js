@@ -6483,7 +6483,7 @@ function facGraphMermaid(factions, fedges) {
 
 // BEGIN-CHG015-LOGIC —— 纯逻辑（不碰 DOM），供 app/tests/chg015-logic.test.mjs 提取脱敏单测
 // CHG-015 T-003：归属格「明细」按钮出现条件收紧——有归属文字或有归属事件才显示（facExist 不再单独触发）
-function affilBtnShown(affilTxt, hasEv, facExist) { // eslint-disable-line no-unused-vars
+function affilBtnShown(affilTxt, hasEv, facExist) {
   return !!((typeof affilTxt === 'string' ? affilTxt.trim() : affilTxt) || hasEv);
 }
 // CHG-015 T-002：势力关系行展开态切换（不可变，返回新 Set）

@@ -1,7 +1,6 @@
 //! 旧版 llama-console.py 6674–8026 的逐函数迁移。
 use super::*;
 use crate::cast as cast_mod;
-use crate::style as style_mod;
 use regex::Regex;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -60,12 +59,6 @@ const SNAP_CARDS: [&str; 9] = [
 ];
 
 // ---------------------------------------------------------------- 文本小工具（按 chars 语义）
-
-fn drop_last_n(s: &str, n: usize) -> String {
-    let c: Vec<char> = s.chars().collect();
-    let end = c.len().saturating_sub(n);
-    c[..end].iter().collect()
-}
 
 /// 旧版 `re.split(r"(?<=[…])", s)`：在每个分隔字之后断开、分隔字留在前一段。
 

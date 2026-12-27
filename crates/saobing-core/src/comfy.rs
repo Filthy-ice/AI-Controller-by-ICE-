@@ -11,7 +11,6 @@ use crate::paths::Paths;
 use crate::srv::{http_get, http_post};
 use serde::Serialize;
 use serde_json::json;
-use std::fs::OpenOptions;
 use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};

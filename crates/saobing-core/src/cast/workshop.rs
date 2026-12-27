@@ -297,7 +297,7 @@ pub fn load_book_local(novel_root: &Path, name: &str) -> (Option<PathBuf>, Optio
 }
 
 /// 读 `store`（＝书目录）里这张表，并按人物状态卡补性别、复核关系性别。
-pub fn read_table(store: &Path, anchor: &Path, name: &str) -> (PathBuf, Option<Value>) {
+pub fn read_table(store: &Path, anchor: &Path, _name: &str) -> (PathBuf, Option<Value>) {
     let fp = cast_file(store, anchor);
     let Some(mut cast) = load_file(&fp) else {
         return (fp, None);

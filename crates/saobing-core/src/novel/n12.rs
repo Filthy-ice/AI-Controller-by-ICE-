@@ -1,12 +1,9 @@
 //! 旧版 llama-console.py 10762–11265 的逐函数迁移。
 use super::*;
-use crate::cast as cast_mod;
-use crate::style as style_mod;
 use regex::Regex;
 use serde_json::{Value, json};
 use std::cell::RefCell;
-use std::collections::{BTreeMap, HashMap, HashSet};
-use std::path::{Path, PathBuf};
+use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
 // ---------------------------------------------------------------- 本片常量（旧版 10741–10759、11228 段）

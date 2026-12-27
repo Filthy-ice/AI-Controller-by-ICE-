@@ -1488,7 +1488,7 @@ pub(super) fn novel_job(p: &Value) -> Value {
                             re
                         };
                         prog(&format!("正在让模型重排第 {no} 章的任务单…"), 0.2);
-                        let (okt, got, secs, why) =
+                        let (_okt, got, secs, why) =
                             novel::novel_task_ask(&name, &[(no, seed, String::new())]);
                         match got.get(&no) {
                             Some(l) if !l.is_empty() => {

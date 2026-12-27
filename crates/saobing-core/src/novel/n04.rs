@@ -1,11 +1,8 @@
 //! 旧版 llama-console.py 4463–5550 的逐函数迁移。
 use super::*;
-use crate::cast as cast_mod;
-use crate::style as style_mod;
 use regex::Regex;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashMap, HashSet};
-use std::path::{Path, PathBuf};
 
 /// Python `str(x)` 的味道：None→""，字符串原样，别的按 JSON 文本。
 fn py_str(v: Option<&Value>) -> String {

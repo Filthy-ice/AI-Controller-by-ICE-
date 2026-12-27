@@ -1397,7 +1397,7 @@ fn wizard_job(p: &Value) -> Value {
     std::thread::spawn(move || {
         let run =
             std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || -> (bool, String) {
-                let mut prog = |stage: &str, pct: f64| job_progress(stage, pct);
+                let prog = |stage: &str, pct: f64| job_progress(stage, pct);
                 let res: (bool, String) = match kind.as_str() {
                     "install_llama" => {
                         let mut o = install::LlamaOpt::from(&paths);

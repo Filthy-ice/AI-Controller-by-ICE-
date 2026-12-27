@@ -35,7 +35,7 @@ pub fn novel_clean_then_append(
             novel_context(name)["next_no"].as_i64().unwrap_or(1) - 1
         }
     };
-    let mut note = note.trim().to_string();
+    let note = note.trim().to_string();
     let mut srep = String::new();
     let mut base = old.clone();
     if strip {

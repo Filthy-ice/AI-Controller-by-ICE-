@@ -1,0 +1,106 @@
+{
+  "baseline": {
+    "change": "QCK-324",
+    "version": "v0.1",
+    "spec_hash": "56673ccf550aa78c32814225dbea30313a9f273b40f984b56f41209acf5d1a59"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "A1 十组死函数/常量/静态删除（逐条 re-grep 零引用后落盘；REL_CLOSURE_Q/REL_VERIFY_Q/last_engine 不动）",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/calls.rs",
+        "crates/saobing-core/src/cast/refine.rs",
+        "crates/saobing-core/src/cast/relations.rs",
+        "crates/saobing-core/src/novel/n05.rs",
+        "crates/saobing-core/src/novel/n06.rs",
+        "crates/saobing-core/src/novel/n15.rs",
+        "crates/saobing-core/src/novel/n20.rs",
+        "crates/saobing-core/src/style/entries.rs",
+        "crates/saobing-core/src/style/harvest.rs",
+        "crates/saobing-core/src/cast/merge.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "A2 cargo check unused imports 逐行删除",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/comfy.rs",
+        "crates/saobing-core/src/opencode.rs",
+        "crates/saobing-core/src/novel/n03.rs",
+        "crates/saobing-core/src/novel/n04.rs",
+        "crates/saobing-core/src/novel/n05.rs",
+        "crates/saobing-core/src/novel/n06.rs",
+        "crates/saobing-core/src/novel/n07.rs",
+        "crates/saobing-core/src/novel/n10.rs",
+        "crates/saobing-core/src/novel/n11.rs",
+        "crates/saobing-core/src/novel/n12.rs",
+        "crates/saobing-core/src/novel/n13.rs",
+        "crates/saobing-core/src/novel/n15.rs",
+        "crates/saobing-core/src/novel/n18.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "A3 unused 变量/累加器删除（解构改 _okt；last_engine 保留）",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/calls.rs",
+        "crates/saobing-core/src/novel/n16/novel_req_hard.rs",
+        "crates/saobing-core/src/cast/reconcile.rs",
+        "crates/saobing-core/src/cast/scan_core.rs",
+        "crates/saobing-core/src/cast/update.rs",
+        "crates/saobing-core/src/cast/workshop.rs",
+        "crates/saobing-app/src/novel_ui.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "A4 九处 unnecessary mut 去除",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/prompt_graph.rs",
+        "crates/saobing-core/src/cast/relation_audit.rs",
+        "crates/saobing-core/src/novel/n06/plan_audit.rs",
+        "crates/saobing-core/src/novel/n11/novel_storyboard_dir.rs",
+        "crates/saobing-core/src/novel/n14.rs",
+        "crates/saobing-core/src/novel/n17/novel_clean_then_append.rs",
+        "crates/saobing-core/src/novel/n23.rs",
+        "crates/saobing-app/src/lib.rs"
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "C1/C2/C3/C4/C6 死分支与过期标记清理",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/relations.rs",
+        "crates/saobing-core/src/cast/prompt_graph.rs",
+        "crates/saobing-core/src/novel/n14/draft.rs",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

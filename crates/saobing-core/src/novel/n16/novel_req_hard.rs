@@ -1276,7 +1276,6 @@ pub fn novel_revise_cards(
     // 验收判"铁定没做到"的，跟没交对一样单独再跑一轮（fixes 里带上差在哪）。
     let items = novel_req_items(note, "");
     let mut audits: HashMap<String, Vec<Value>> = HashMap::new();
-    let mut asecs: f64 = 0.0;
     let mut subset: Vec<String> = cards.clone();
     let mut aligned: Vec<(String, String)> = Vec::new();
     let mut fixes = String::new();
@@ -1344,8 +1343,7 @@ pub fn novel_revise_cards(
             let new = got.get(c).cloned().unwrap_or_default();
             let mut why = card_ok(c, &new, &oldf, note);
             if why.is_empty() {
-                let (ad, ase) = novel_req_audit(&items, &new);
-                asecs += ase;
+                let (ad, _ase) = novel_req_audit(&items, &new);
                 audits.insert(c.clone(), ad.clone());
                 let hard = novel_req_hard(&ad);
                 let (sc, okn, totn) = novel_req_score(&ad);

@@ -342,12 +342,7 @@ pub(super) fn issue_looks_names_only(issue: &str, names: &[String]) -> bool {
     }
     let rest: String = rest
         .chars()
-        .filter(|c| {
-            !matches!(
-                c,
-                ' ' | '、' | ',' | '，' | '。' | '；' | ';' | '和' | '与' | '、'
-            )
-        })
+        .filter(|c| !matches!(c, ' ' | '、' | ',' | '，' | '。' | '；' | ';' | '和' | '与'))
         .collect();
     rest.is_empty()
 }

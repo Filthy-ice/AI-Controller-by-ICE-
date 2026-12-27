@@ -421,7 +421,7 @@ pub fn audit_plan_chronology(
         let t = l.trim();
         let Some(no) = lead_num(t) else { continue };
         let head = t.split(['｜', '|']).next().unwrap_or("").trim();
-        let mut title = head
+        let title = head
             .trim_start_matches(&format!("第{}章", no))
             .trim()
             .trim_matches(['"', '“', '”', '「', '」'])

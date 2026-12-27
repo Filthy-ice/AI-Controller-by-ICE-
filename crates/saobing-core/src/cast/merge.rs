@@ -1262,6 +1262,10 @@ mod relation_gender_tests {
 
     /// QCK-291：思考口守卫——semantic_opts_think 本地思考开、semantic_opts 基线不动（think 为 None）；
     /// 白名单外口（fill_calls 补空称呼/PROFILE_FILL_Q 年龄性别/年龄复核/CARD_REL_Q/scan_core）保持关。
+    /// QCK-324 口径演进：calls 闭包/核对两口与 refine 修正口、relations 非白名单口系死函数
+    /// （complete_relations_via_paths/repair_relations_from_text/infer_relation_for_call）内永不执行的
+    /// chat_opt 调用点，随编译器确认死代码整组删除；本守卫计数同步（calls 开2→0、refine 开2→1、relations 关1→0），
+    /// 活跃口分布口径不变。
     #[test]
     fn qck291_think_opts_guard() {
         use super::super::prompt_graph;
@@ -1278,14 +1282,14 @@ mod relation_gender_tests {
         let calls = prod(include_str!("calls.rs"));
         let refine = prod(include_str!("refine.rs"));
         let relations = prod(include_str!("relations.rs"));
-        // 开：calls 闭包/核对两口、refine 修正/完善两口、relations 候选对补关系一口
-        assert_eq!(calls.matches(" think: Some(true)").count(), 2);
-        assert_eq!(refine.matches(" think: Some(true)").count(), 2);
+        // 开（QCK-324 后）：calls 两口随死函数删净、refine 完善一口、relations 候选对补关系一口
+        assert_eq!(calls.matches(" think: Some(true)").count(), 0);
+        assert_eq!(refine.matches(" think: Some(true)").count(), 1);
         assert_eq!(relations.matches(" think: Some(true)").count(), 1);
-        // 关：calls fill_calls、refine 补空称呼、relations 非白名单口、card_relations CARD_REL_Q
+        // 关：calls fill_calls、refine 补空称呼、relations 非白名单口已随死链删净、card_relations CARD_REL_Q
         assert_eq!(calls.matches(" think: Some(false)").count(), 1);
         assert_eq!(refine.matches(" think: Some(false)").count(), 1);
-        assert_eq!(relations.matches(" think: Some(false)").count(), 1);
+        assert_eq!(relations.matches(" think: Some(false)").count(), 0);
         assert_eq!(
             prod(include_str!("card_relations.rs"))
                 .matches(" think: Some(false)")
@@ -1317,6 +1321,9 @@ mod relation_gender_tests {
     /// QCK-292：思考额度守卫——开思考的五口 max_tokens 已含 4096 思考余量
     /// （闭口 8192→12288、核对提议 4096→8192、补关系公式 +THINK_TOKENS、修正/完善 8192→12288）；
     /// 未动口字面（fill_calls 16384、非白名单 1024、补空称呼 .min(8192)、逐边核对 16384）计数不变。
+    /// QCK-324 口径演进：calls 闭口/核对口与 refine 修正口的额度字面、relations 非白名单两口 1024 均系
+    /// 死函数内永不执行的调用点，随死链删净；计数同步（calls 12288 1→0、8192 1→0、refine 12288 2→1、
+    /// relations 1024 2→0），活跃口额度口径不变。
     #[test]
     fn qck292_think_budget_guard() {
         fn prod(src: &str) -> &str {
@@ -1325,9 +1332,9 @@ mod relation_gender_tests {
         let calls = prod(include_str!("calls.rs"));
         let relations = prod(include_str!("relations.rs"));
         let refine = prod(include_str!("refine.rs"));
-        // calls：闭口 12288、核对提议 8192、旧 4096 清零、fill_calls 16384 不动
-        assert_eq!(calls.matches(" 12288,").count(), 1);
-        assert_eq!(calls.matches(" 8192,").count(), 1);
+        // calls：闭口/核对两口额度字面随死函数删净（QCK-324），旧 4096 清零、fill_calls 16384 不动
+        assert_eq!(calls.matches(" 12288,").count(), 0);
+        assert_eq!(calls.matches(" 8192,").count(), 0);
         assert_eq!(calls.matches(" 4096,").count(), 0);
         assert_eq!(calls.matches(" 16384,").count(), 1);
         // relations：公式整体加思考额度，1024 两口未动
@@ -1337,9 +1344,9 @@ mod relation_gender_tests {
                 .count(),
             1
         );
-        assert_eq!(relations.matches(" 1024,").count(), 2);
-        // refine：修正/完善两口 12288，旧 8192 字面清零，补空称呼 .min(8192) 不动
-        assert_eq!(refine.matches(" 12288,").count(), 2);
+        assert_eq!(relations.matches(" 1024,").count(), 0); // QCK-324：两口随死链（infer/EDGE_CALL）删净
+        // refine：完善一口 12288（修正口随死函数删净 QCK-324），旧 8192 字面清零，补空称呼 .min(8192) 不动
+        assert_eq!(refine.matches(" 12288,").count(), 1);
         assert_eq!(refine.matches(" 8192,").count(), 0);
         assert_eq!(refine.matches(".min(8192)").count(), 1);
         // relation_audit 逐边核对口（16384 已含余量）不动

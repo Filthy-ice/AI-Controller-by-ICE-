@@ -1,7 +1,6 @@
 //! 旧版 llama-console.py 15174–16222 的逐函数迁移。
 use super::*;
 use crate::cast as cast_mod;
-use crate::style as style_mod;
 use regex::Regex;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashMap, HashSet};

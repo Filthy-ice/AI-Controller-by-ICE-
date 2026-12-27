@@ -175,7 +175,7 @@ pub fn novel_cast_audit_relations(
                 .join("；")
         )
     };
-    let mut edges = arr(&cast, "edges").to_vec();
+    let edges = arr(&cast, "edges").to_vec();
     if edges.is_empty() {
         return (true, pre_note.trim_end_matches('；').to_string());
     }

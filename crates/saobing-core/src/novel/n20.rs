@@ -49,38 +49,6 @@ fn os_err(e: &std::io::Error) -> String {
     format!("{e}")
 }
 
-fn dir_size(p: &Path) -> u64 {
-    let mut total = 0u64;
-    let Ok(rd) = std::fs::read_dir(p) else {
-        return 0;
-    };
-    for e in rd.flatten() {
-        let Ok(ft) = e.file_type() else { continue };
-        if ft.is_dir() {
-            total += dir_size(&e.path());
-        } else if let Ok(m) = e.metadata() {
-            total += m.len();
-        }
-    }
-    total
-}
-
-fn count_files(p: &Path) -> usize {
-    let Ok(rd) = std::fs::read_dir(p) else {
-        return 0;
-    };
-    let mut n = 0usize;
-    for e in rd.flatten() {
-        let Ok(ft) = e.file_type() else { continue };
-        if ft.is_dir() {
-            n += count_files(&e.path());
-        } else if ft.is_file() {
-            n += 1;
-        }
-    }
-    n
-}
-
 fn rel_norm(p: &Path, base: &Path) -> Result<String, String> {
     let r = p
         .strip_prefix(base)

@@ -230,15 +230,6 @@ pub(super) fn find_sub(hay: &[char], needle: &[char]) -> Option<usize> {
     (0..=hay.len() - needle.len()).find(|&i| hay[i..i + needle.len()] == *needle)
 }
 
-pub(super) fn chars_slice(pc: &[char], idx: &[usize], from: usize, len: usize) -> String {
-    if len == 0 || from >= idx.len() {
-        return String::new();
-    }
-    let s = idx[from];
-    let e = idx[from + len - 1];
-    pc[s..=e].iter().collect()
-}
-
 /// 旧版 `verbatim_find`（2 元组快捷入口；带 meta 的版本见 `verbatim_find_meta`）。
 pub fn verbatim_find(piece: &str, cand: &str) -> (Option<String>, String) {
     let (a, b, _g) = verbatim_find_meta(piece, cand);

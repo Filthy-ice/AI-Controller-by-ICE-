@@ -1,11 +1,8 @@
 //! 旧版 llama-console.py 4463–5550 的逐函数迁移。
 use super::*;
-use crate::cast as cast_mod;
-use crate::style as style_mod;
 use regex::Regex;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashMap, HashSet};
-use std::path::{Path, PathBuf};
 
 /// 界面那张计划表最多列这么多行，再多就是刷屏（旧版 5009 行）
 pub const NOVEL_PLAN_ROWS_MAX: usize = 400;

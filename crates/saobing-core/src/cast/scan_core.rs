@@ -580,9 +580,7 @@ pub fn cast_scan(
                 sv.truncate(40);
                 c.insert("未核".into(), Value::Array(sv));
                 let mut cval = Value::Object(c);
-                let (rw, mg) = canon_edge_endpoints(&mut cval);
-                canon_rw += rw;
-                canon_mg += mg;
+                let _ = canon_edge_endpoints(&mut cval);
                 let _ = save(style_root, path, &cval);
                 return (
                     false,
@@ -846,7 +844,6 @@ pub fn cast_scan(
         let mut ef = arr(&cast, "edges").to_vec();
         let _ = fix_aa_dir(&mut ef, &cast);
         cast["edges"] = json!(ef);
-        edges = ef;
         let (rw, mg) = canon_edge_endpoints(&mut cast);
         canon_rw += rw;
         canon_mg += mg;

@@ -240,7 +240,7 @@ fn merge_values(e: &mut Value, incoming: &[Value], by_dim_win: bool) {
 /// dimensions id 补全去重、name 重名并入首个、dual 规范布尔；chars/factions name 非空、同名并入、
 /// values[].dim 必须存在于维度否则丢弃＋act_log；hidden 仅 dual 保留；势力 known.type 枚举规范、
 /// unrevealed 结构规范（不臆造总数）；changes entity_kind/direction/source 枚举规范、按 anchor 稳定排＋全局 seq 重编 1..N、id 补全去重。
-pub fn power_normalize(mut v: Value) -> Value {
+pub fn power_normalize(v: Value) -> Value {
     if !v.is_object() {
         return power_empty();
     }

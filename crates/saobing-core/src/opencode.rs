@@ -14,7 +14,7 @@ use crate::paths::Paths;
 use crate::srv::{http_get, tcp_open};
 use serde::Serialize;
 use serde_json::{Value, json};
-use std::io::{Read, Write};
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::Mutex;

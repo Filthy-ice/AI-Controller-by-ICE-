@@ -1275,7 +1275,7 @@ pub fn fill_profile_from_card(cast: &Value, card_txt: &str) -> (Vec<String>, Val
                 names.push(a);
             }
         }
-        let Some((ft, _, fage, fident)) = blocks
+        let Some((_ft, _, fage, fident)) = blocks
             .iter()
             .find(|(t, _, _, _)| names.iter().any(|x| cast_short(t, 12) == *x))
         else {

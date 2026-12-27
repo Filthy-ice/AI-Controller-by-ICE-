@@ -284,19 +284,6 @@ pub fn style_md_full(
     )
 }
 
-pub(super) fn style_md(
-    title: &str,
-    why: &str,
-    source: &str,
-    who: &[String],
-    ts: &str,
-    text: &str,
-) -> String {
-    style_md_full(
-        title, why, source, who, ts, text, None, "", "", "", None, "",
-    )
-}
-
 pub(super) fn cut_text(text: &str) -> String {
     if text.chars().count() <= MAX_CHARS {
         return text.trim().to_string();

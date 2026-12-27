@@ -343,3 +343,4 @@
 | [QCK-321](../quick/QCK-321/spec.md) | v0.1 | VERIFIED | 章节计划表去掉查看已写视图，已写数据留后台 |
 | [QCK-322](../quick/QCK-322/spec.md) | v0.1 | IMPLEMENTING | 删势力保存后回填人物归属内存，弹框不再残留已删势力 |
 | [QCK-323](../quick/QCK-323/spec.md) | v0.1 | IMPLEMENTING | 导入人物表锚定收口整块后移到时间线重建之后 |
+| [QCK-324](../quick/QCK-324/spec.md) | v0.1 | IMPLEMENTING | 清理编译器确认死代码与过期死分支（零行为改动） |

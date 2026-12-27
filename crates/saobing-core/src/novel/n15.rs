@@ -1,11 +1,9 @@
 //! 旧版 llama-console.py 12696–13441 的逐函数迁移。
 use super::*;
 use crate::cast as cast_mod;
-use crate::style as style_mod;
 use regex::Regex;
 use serde_json::{Value, json};
-use std::collections::{BTreeMap, HashMap, HashSet};
-use std::path::{Path, PathBuf};
+use std::collections::{BTreeMap, HashSet};
 
 // ---------------------------------------------------------------- 常量（旧版名）
 
@@ -90,7 +88,6 @@ static RE_REQ_AFTER: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
 static RE_CHAP_LINE: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
 static RE_STOP: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
 static RE_CJK_RUN: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
-static RE_SPLIT: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
 static RE_VERDICT: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
 static RE_QUOTE: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
 static RE_WHY: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
@@ -117,9 +114,6 @@ fn re_stop() -> &'static Regex {
 }
 fn re_cjk_run() -> &'static Regex {
     RE_CJK_RUN.get_or_init(|| Regex::new(r"[\x{4e00}-\x{9fff}]{2,}").unwrap())
-}
-fn re_split() -> &'static Regex {
-    RE_SPLIT.get_or_init(|| Regex::new(r"[；;。\n]+|[，,、！？!?]").unwrap())
 }
 fn re_verdict() -> &'static Regex {
     RE_VERDICT.get_or_init(|| {

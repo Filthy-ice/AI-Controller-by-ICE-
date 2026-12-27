@@ -526,7 +526,7 @@ pub fn _novel_storyboard_parse(
     text: &str,
     events: Option<&[String]>,
 ) -> (Option<Vec<Value>>, String) {
-    let Some(mut arr) = storyboard_json_array(text) else {
+    let Some(arr) = storyboard_json_array(text) else {
         return (None, "回复里没找到可解析的 JSON 数组".to_string());
     };
     if arr.is_empty() || !arr.iter().all(|d| d.is_object()) {

@@ -191,7 +191,7 @@ pub fn novel_cast_update(
     name: &str,
     port: Option<u16>,
     model: &str,
-    ctx: u64,
+    _ctx: u64,
     texts: Option<Vec<String>>,
     no: Option<u64>,
     why: &str,
@@ -397,7 +397,7 @@ pub fn novel_cast_update(
             }
             let fr = fix_rank_and_dup_sex(&mut ef, &ages, &sexmap);
             let fw = fix_relation_words(&mut ef, &sexmap);
-            let fanc = fix_ancestor_roles_by_age(&mut ef, &ages);
+            let _ = fix_ancestor_roles_by_age(&mut ef, &ages);
             merged["edges"] = json!(ef);
             if !fr.is_empty() {
                 cs = if cs.is_empty() {

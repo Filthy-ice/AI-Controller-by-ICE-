@@ -1270,12 +1270,12 @@ fn write_chapter_impl(
     if stop() {
         return (false, "已中断，本章没有保存".to_string());
     }
-    let mut draft_ctx = prompt
+    let draft_ctx = prompt
         .splitn(2, "写作规则：")
         .next()
         .unwrap_or("")
         .to_string();
-    let mut draft_full = if let Some(seed) = draft_seed {
+    let draft_full = if let Some(seed) = draft_seed {
         let seed = seed.to_string();
         if !hint.trim().is_empty() && !seed.trim().is_empty() {
             progress(
