@@ -22,7 +22,7 @@ test('QCK-316 REQ-002：CSS 遮罩规则整幅实底、不吃鼠标靠继承', (
   assert.ok(/position: absolute/.test(rule[0]), '遮罩缺 position:absolute');
   assert.ok(/left: 0/.test(rule[0]) && /top: 0/.test(rule[0]), '遮罩缺左上归位');
   assert.ok(/width: 100%/.test(rule[0]), '遮罩缺整幅宽');
-  assert.ok(/background: var\(--panel\)/.test(rule[0]), '遮罩底色未用语义变量（浅色不适配）');
+  assert.ok(/background: var\(--map-rail\)/.test(rule[0]), '遮罩底色未用语义变量（QCK-317 口径：不透明 --map-rail，浅色不适配）');
   assert.ok(!/pointer-events/.test(rule[0]), '遮罩自设 pointer-events（应继承 rail none）');
 });
 

@@ -1,0 +1,5 @@
+V-002 cargo test --workspace --offline 全绿＋cargo build --offline exit0（前端 brotli 重嵌）。
+命令：cargo test --workspace --offline（完整输出 /tmp/qck317-test.log）
+数字：workspace 合计 637 passed / 0 failed / 1 ignored（14＋3＋620，与 QCK-316 基线同数）。
+命令：cargo build --offline（完整输出 /tmp/qck317-build.log）exit=0；saobing-app 重编译（style.css 变更触发编译期嵌入）。
+二进制 mtime：target/debug/saobing-app 2026-12-27 16:41:34 ＞ style.css 16:40:34 ＞ app.js 16:27:21（重嵌链成立）。

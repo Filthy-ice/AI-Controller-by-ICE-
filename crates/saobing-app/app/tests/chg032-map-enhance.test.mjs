@@ -141,7 +141,7 @@ test('REQ-002 固定名栏＋行隔离：rail sticky、名栏 HTML 化、SVG 旧
   assert.ok(!appSrc.includes('class="pw-lane-label"') && !appSrc.includes('class="em-lane-label"'), 'SVG 泳道名 text 未移除');
   assert.ok(/class="pw-rowsep"/.test(appSrc) && /class="em-rowsep"/.test(appSrc), '缺行隔离线');
   assert.ok(/#pw-graph \.pw-lane-rail, #em-graph \.em-lane-rail \{ position: sticky; left: 0;/.test(cssSrc), '名栏缺 sticky left 钉住');
-  assert.ok(/background: var\(--panel\)/.test(cssSrc.match(/#pw-graph \.pw-lane-name[^}]*\}/)[0]), '名栏缺面板底色遮罩');
+  assert.ok(/background: var\(--map-rail\)/.test(cssSrc.match(/#pw-graph \.pw-lane-name[^}]*\}/)[0]), '名栏缺面板底色遮罩（QCK-317 口径：不透明 --map-rail）');
   assert.ok(/\.pw-rowsep, #em-graph \.em-rowsep \{ stroke: var\(--line-soft\)/.test(cssSrc), 'rowsep 缺 --line-soft 描边');
   assert.ok(/data-gutter/.test(appSrc) && appSrc.includes("querySelectorAll('.pw-lane-name')"), '缩放同步名栏缺接线');
 });

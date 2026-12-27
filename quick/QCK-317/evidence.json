@@ -1,0 +1,106 @@
+{
+  "events": [
+    {
+      "at": "2026-12-27T08:41:59+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "331fefd1e99579d0f08d1d0e796ec12e57b1e488",
+        "tree_hash": "32b9d57f3b88d9b11437298386c5e2f18b47a01d8e738a895e642fb7b4d0742f",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/style.css": "afb4608484eab350ab8d63c057cafdaeb40953ffadea205eb25c4b077904f046",
+          "crates/saobing-app/app/tests/qck316-rail-mask.test.mjs": "a095850ccb7d2c2478ae478b3d377ff30447bcb02df01f825c569434deb395e7",
+          "crates/saobing-app/app/tests/qck317-rail-solid.test.mjs": "24b62dbea550c10368105d61e19b4dd3447aac6db87208075e329cb794b188a4",
+          "crates/saobing-app/app/tests/chg032-map-enhance.test.mjs": "4cbbaadc19a7c2151fac665bb5e1fcd3756b4688c4af283f20e254d31f41d89e"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-317",
+        "version": "v0.1",
+        "spec_hash": "cc350b9d9c04507cf86733c342870863f2f891f273d4aa222ffe3d583d181e54"
+      },
+      "plan_hash": "ed8b6ae6434a12eb6c59e613befb8c7b70ce3377f41ee0c8ab86de0edfcd6494",
+      "result": "passed",
+      "summary": "node --test 220/220 全绿（qck317 四守卫＋qck316/chg032 口径演进，老守卫零回归）",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "b2ccf41f536dcf0fba87ee4ba79a2a4bff1c76afb35c2d9dfcf53724d5f260ee"
+    },
+    {
+      "at": "2026-12-27T08:41:59+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "331fefd1e99579d0f08d1d0e796ec12e57b1e488",
+        "tree_hash": "32b9d57f3b88d9b11437298386c5e2f18b47a01d8e738a895e642fb7b4d0742f",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/style.css": "afb4608484eab350ab8d63c057cafdaeb40953ffadea205eb25c4b077904f046",
+          "crates/saobing-app/app/tests/qck316-rail-mask.test.mjs": "a095850ccb7d2c2478ae478b3d377ff30447bcb02df01f825c569434deb395e7",
+          "crates/saobing-app/app/tests/qck317-rail-solid.test.mjs": "24b62dbea550c10368105d61e19b4dd3447aac6db87208075e329cb794b188a4",
+          "crates/saobing-app/app/tests/chg032-map-enhance.test.mjs": "4cbbaadc19a7c2151fac665bb5e1fcd3756b4688c4af283f20e254d31f41d89e"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-317",
+        "version": "v0.1",
+        "spec_hash": "cc350b9d9c04507cf86733c342870863f2f891f273d4aa222ffe3d583d181e54"
+      },
+      "plan_hash": "ed8b6ae6434a12eb6c59e613befb8c7b70ce3377f41ee0c8ab86de0edfcd6494",
+      "result": "passed",
+      "summary": "cargo workspace 637 passed/0 failed/1 ignored；build --offline exit0 brotli 重嵌（二进制 mtime 16:41:34＞源）",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "14e55145fc47b32b5bba5ef45551fd63796beaad169fa4183f7c7e6bd08f4e11"
+    },
+    {
+      "at": "2026-12-27T08:41:59+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "331fefd1e99579d0f08d1d0e796ec12e57b1e488",
+        "tree_hash": "32b9d57f3b88d9b11437298386c5e2f18b47a01d8e738a895e642fb7b4d0742f",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/style.css": "afb4608484eab350ab8d63c057cafdaeb40953ffadea205eb25c4b077904f046",
+          "crates/saobing-app/app/tests/qck316-rail-mask.test.mjs": "a095850ccb7d2c2478ae478b3d377ff30447bcb02df01f825c569434deb395e7",
+          "crates/saobing-app/app/tests/qck317-rail-solid.test.mjs": "24b62dbea550c10368105d61e19b4dd3447aac6db87208075e329cb794b188a4",
+          "crates/saobing-app/app/tests/chg032-map-enhance.test.mjs": "4cbbaadc19a7c2151fac665bb5e1fcd3756b4688c4af283f20e254d31f41d89e"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-317",
+        "version": "v0.1",
+        "spec_hash": "cc350b9d9c04507cf86733c342870863f2f891f273d4aa222ffe3d583d181e54"
+      },
+      "plan_hash": "ed8b6ae6434a12eb6c59e613befb8c7b70ce3377f41ee0c8ab86de0edfcd6494",
+      "result": "passed",
+      "summary": "cargo fmt --check 零漂移（exit0 输出 0 行）",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "fb3af5b6aefbb2999973b69fd2cf34c383f463963d46ba875271a90fc958a12f"
+    }
+  ]
+}

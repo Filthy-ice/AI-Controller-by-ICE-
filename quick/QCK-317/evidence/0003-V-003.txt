@@ -1,0 +1,3 @@
+V-003 cargo fmt --check 零漂移。
+命令：cargo fmt --check（完整输出 /tmp/qck317-fmt.log）exit=0，输出 0 行。
+备注：本票纯 CSS/测试改动，Rust 源零触碰，fmt 为全 workspace 口径核验。

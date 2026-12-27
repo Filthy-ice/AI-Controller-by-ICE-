@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "id": "QCK-317",
+  "title": "名栏遮罩改不透明语义色＋地图容器左右贴边消缝",
+  "version": "v0.1",
+  "status": "IMPLEMENTING",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-27T08:39:17+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-27T08:40:03+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-27T08:40:03+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-27T08:40:12+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "cc350b9d9c04507cf86733c342870863f2f891f273d4aa222ffe3d583d181e54",
+        "version": "v0.1",
+        "by": "Filthy-ice",
+        "reference": "两地图名栏半透明遮罩横滚残影＋左内边距露缝（2026-12-27 用户第三张截图报，主会话已定位并定稿单一方案，简报确认当前哈希）",
+        "at": "2026-12-27T08:40:12+00:00",
+        "snapshot": "approvals/v0.1-cc350b9d9c04507cf86733c342870863f2f891f273d4aa222ffe3d583d181e54.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-27T08:40:17+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-317",
+        "version": "v0.1",
+        "spec_hash": "cc350b9d9c04507cf86733c342870863f2f891f273d4aa222ffe3d583d181e54"
+      }
+    },
+    {
+      "at": "2026-12-27T08:40:23+00:00",
+      "action": "seal-plan",
+      "detail": "ed8b6ae6434a12eb6c59e613befb8c7b70ce3377f41ee0c8ab86de0edfcd6494"
+    },
+    {
+      "at": "2026-12-27T08:40:23+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-27T08:41:45+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-27T08:41:45+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-27T08:41:46+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-27T08:41:46+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-27T08:41:59+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T08:41:59+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T08:41:59+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    }
+  ],
+  "approval": {
+    "hash": "cc350b9d9c04507cf86733c342870863f2f891f273d4aa222ffe3d583d181e54",
+    "version": "v0.1",
+    "by": "Filthy-ice",
+    "reference": "两地图名栏半透明遮罩横滚残影＋左内边距露缝（2026-12-27 用户第三张截图报，主会话已定位并定稿单一方案，简报确认当前哈希）",
+    "at": "2026-12-27T08:40:12+00:00",
+    "snapshot": "approvals/v0.1-cc350b9d9c04507cf86733c342870863f2f891f273d4aa222ffe3d583d181e54.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "ed8b6ae6434a12eb6c59e613befb8c7b70ce3377f41ee0c8ab86de0edfcd6494",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

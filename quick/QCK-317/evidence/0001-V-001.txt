@@ -1,0 +1,5 @@
+V-001 node --test 全绿（含新守卫 qck317-rail-solid.test.mjs 四组机械断言＋更新口径后的 qck316/chg032 守卫，其余老守卫零回归）。
+命令：cd crates/saobing-app/app && node --test tests/*.test.mjs（完整输出 /tmp/qck317-node.log）
+数字：node 220 tests / 220 pass / 0 fail / 0 skipped（基线 216＋qck317 新守卫 4）。
+复跑行号：tests/qck317-rail-solid.test.mjs L14/L23/L34/L45 四 test；tests/qck316-rail-mask.test.mjs L25 断言已改 var(--map-rail)；tests/chg032-map-enhance.test.mjs L144 断言已改 var(--map-rail)（口径演进连带，见票面备注）。
+改动直证（style.css）：L18 :root --map-rail: #0e1728；L703 浅色根 --map-rail: #ffffff；L1416 遮罩/L1417 人名条 background: var(--map-rail)；L1342 #em-graph、L1366 #pw-graph padding: 8px 0。

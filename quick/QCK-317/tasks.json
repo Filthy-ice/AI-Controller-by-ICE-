@@ -1,0 +1,59 @@
+{
+  "baseline": {
+    "change": "QCK-317",
+    "version": "v0.1",
+    "spec_hash": "cc350b9d9c04507cf86733c342870863f2f891f273d4aa222ffe3d583d181e54"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "style.css :root 加 --map-rail: #0e1728；html[data-theme=\"light\"] 加 --map-rail: #ffffff",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "style.css 遮罩规则与人名条规则 background: var(--panel) → var(--map-rail)，其余声明不动",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "style.css #em-graph/#pw-graph 规则 padding: 8px 10px → 8px 0，其余声明不动",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "更新 qck316-rail-mask 守卫遮罩底色断言口径＋新增 qck317-rail-solid 守卫；回归 node/cargo/fmt/build 全绿落 /tmp/qck317-*.log",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/tests/qck316-rail-mask.test.mjs",
+        "crates/saobing-app/app/tests/qck317-rail-solid.test.mjs",
+        "crates/saobing-app/app/tests/chg032-map-enhance.test.mjs"
+      ]
+    }
+  ]
+}
