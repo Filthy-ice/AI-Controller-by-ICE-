@@ -3,7 +3,7 @@
   "id": "QCK-322",
   "title": "删势力保存后回填人物归属内存，弹框不再残留已删势力",
   "version": "v0.1",
-  "status": "IMPLEMENTING",
+  "status": "VERIFIED",
   "kind": "quick",
   "repos": [
     "controller"
@@ -99,6 +99,43 @@
         "verification": "V-003",
         "result": "passed"
       }
+    },
+    {
+      "at": "2026-12-27T13:33:09+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T13:33:48+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T13:33:48+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T13:33:48+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T13:33:54+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

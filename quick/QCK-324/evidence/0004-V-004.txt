@@ -1,0 +1,9 @@
+QCK-324 V-004 联合装载验证（local，三单联合装载 2026-12-27 21:32 CST，覆盖 QCK-322/323/324）
+基线：QCK-324@v0.1 spec 56673ccf550aa78c32814225dbea30313a9f273b40f984b56f41209acf5d1a59 / plan 270e1438499611d4048a1515e2878bc9e21320e13eb18bd93adad9ee013a340f / 装载时 HEAD＝origin/main＝986b9b76b7a29feae831e0b0af8ac8154e0e16ac（＝本票代码提交），工作树净。
+
+1) 空闲门（重启前）：双槽 novel_job_status/style_job_status 均 busy:false（/tmp/load324-idle-pre.log）；装载后复检仍 busy:false（/tmp/load324-verify.log）。
+2) 构建：cargo build --offline exit 0（增量 Finished 0.11s，本票 21:26:12 产物即运行体）；二进制 mtime＞全部前端源（app.js 21:10:51）。
+3) brotli 重嵌（/tmp/load324-embed.log）：EMBED_ALL_5_MATCH——app.js 24ae7eb5…（含本票 C4 注释）字节级命中；dialog.js/style.css 字节级；两 HTML 归一口径。零行为改动清理已进运行体。
+4) 装载：restart saobing-controller MainPID 751703→911015，__ping__→pong；GUI load321-gui 753192 退净→load324-gui PID=911969，首起即带 KillMode=process，GDK_BACKEND=x11，lstart 21:32:15＞mtime；主窗 1100x1392 IsViewable，_NET_WM_PID=911969 一致。
+5) 模型进程未动：8083 pid=11700、8089 pid=11514；装载未改业务代码。
+6) 真机目视待用户：清理为行为零改动，关系图/势力/物品/导入/写章/弹框照常即通过；cargo 警告 112→27 已由实施票代码级验证。执行器仅进程/窗口存在性级验证，不冒充目视。

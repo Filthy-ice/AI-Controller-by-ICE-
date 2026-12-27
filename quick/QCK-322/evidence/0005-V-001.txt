@@ -1,0 +1,4 @@
+QCK-322 V-001 重录（证据过期重验，当前 HEAD 986b9b76b7a29feae831e0b0af8ac8154e0e16ac，2026-12-27 21:3x CST）
+原因：原 V-001..003 绑定 app.js 记录时快照（b707172 工作树），QCK-324 提交 986b9b7 改 app.js（C4 过期 eslint-disable 注释，零行为），按机制过期；三单联合装载单预案触发。
+node --test tests/*.test.mjs（cwd crates/saobing-app/app，显式 glob，node v24）：254 tests / 254 pass / 0 fail（/tmp/load324-revalidate-node.log），本票 qck-affil-residual 六组守卫全绿，老守卫零回归零例外。
+引用批准哈希 937b4807df5e63a240938f5e3fb205de688c4a5794262c531229df950a762c55 / plan 1a1d6abfec313c41751062334a8c4419ec1aa0a174cb4cdb6b0aa55cd260f22a。

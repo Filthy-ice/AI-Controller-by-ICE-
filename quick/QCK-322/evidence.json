@@ -92,6 +92,128 @@
       "summary": "cargo fmt --check 零输出（exit0）；cargo build --offline exit0（/tmp/affil-residual-build.log），二进制 mtime 20:50:03＞前端源 app.js 20:47:46＝重嵌",
       "artifact": "evidence/0003-V-003.txt",
       "artifact_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "at": "2026-12-27T13:33:09+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "986b9b76b7a29feae831e0b0af8ac8154e0e16ac",
+        "tree_hash": "fb96126748b9a76aada417445d9d7be58e2a38412d2e17345efa07714c36d345",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "24ae7eb525a896bfdffe1778731b2b36e22a7dbf983d445c17b03f95b13ea774",
+          "crates/saobing-app/app/tests/qck-affil-residual.test.mjs": "83851f894419639c82d826d32f0a7e774bd3965224c58ac1e5e3e824543e019a"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-322",
+        "version": "v0.1",
+        "spec_hash": "937b4807df5e63a240938f5e3fb205de688c4a5794262c531229df950a762c55"
+      },
+      "plan_hash": "1a1d6abfec313c41751062334a8c4419ec1aa0a174cb4cdb6b0aa55cd260f22a",
+      "result": "passed",
+      "summary": "三单联合装载 V-004（VERIFIED_CODE/local）：空闲门双槽 busy:false→build exit0→embed 五键全中→controller 751703→911015 pong→GUI load324-gui 911969 IsViewable lstart>mtime→双槽仍 idle、8083/8089 未动；真机目视待用户（引用批准哈希＋plan_hash 见 --source 文件头）",
+      "artifact": "evidence/0004-V-004.txt",
+      "artifact_hash": "29b2b887fa3d21076c671954eb692d52c6e05a191d5bc1305315f2c0243877b4"
+    },
+    {
+      "at": "2026-12-27T13:33:48+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "986b9b76b7a29feae831e0b0af8ac8154e0e16ac",
+        "tree_hash": "fb96126748b9a76aada417445d9d7be58e2a38412d2e17345efa07714c36d345",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "24ae7eb525a896bfdffe1778731b2b36e22a7dbf983d445c17b03f95b13ea774",
+          "crates/saobing-app/app/tests/qck-affil-residual.test.mjs": "83851f894419639c82d826d32f0a7e774bd3965224c58ac1e5e3e824543e019a"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-322",
+        "version": "v0.1",
+        "spec_hash": "937b4807df5e63a240938f5e3fb205de688c4a5794262c531229df950a762c55"
+      },
+      "plan_hash": "1a1d6abfec313c41751062334a8c4419ec1aa0a174cb4cdb6b0aa55cd260f22a",
+      "result": "passed",
+      "summary": "过期重录：对当前 HEAD 986b9b7 重跑 V-001 对应验证全绿（node 254/254、cargo 648/0/1、fmt 零＋build/embed 五键），原因＝QCK-324 提交改动 app.js 触发证据绑定过期，非本票行为回归",
+      "artifact": "evidence/0005-V-001.txt",
+      "artifact_hash": "f11bebdfe56ff9d47c497e58a3efc3c58ebdaa0d1d950444253b45c2a0b8c612"
+    },
+    {
+      "at": "2026-12-27T13:33:48+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "986b9b76b7a29feae831e0b0af8ac8154e0e16ac",
+        "tree_hash": "fb96126748b9a76aada417445d9d7be58e2a38412d2e17345efa07714c36d345",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "24ae7eb525a896bfdffe1778731b2b36e22a7dbf983d445c17b03f95b13ea774",
+          "crates/saobing-app/app/tests/qck-affil-residual.test.mjs": "83851f894419639c82d826d32f0a7e774bd3965224c58ac1e5e3e824543e019a"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-322",
+        "version": "v0.1",
+        "spec_hash": "937b4807df5e63a240938f5e3fb205de688c4a5794262c531229df950a762c55"
+      },
+      "plan_hash": "1a1d6abfec313c41751062334a8c4419ec1aa0a174cb4cdb6b0aa55cd260f22a",
+      "result": "passed",
+      "summary": "过期重录：对当前 HEAD 986b9b7 重跑 V-002 对应验证全绿（node 254/254、cargo 648/0/1、fmt 零＋build/embed 五键），原因＝QCK-324 提交改动 app.js 触发证据绑定过期，非本票行为回归",
+      "artifact": "evidence/0006-V-002.txt",
+      "artifact_hash": "c21622150274f108ec9fe812d275d6fec7bd6163a7d6edfd80df5219cd9f92af"
+    },
+    {
+      "at": "2026-12-27T13:33:48+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "986b9b76b7a29feae831e0b0af8ac8154e0e16ac",
+        "tree_hash": "fb96126748b9a76aada417445d9d7be58e2a38412d2e17345efa07714c36d345",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "24ae7eb525a896bfdffe1778731b2b36e22a7dbf983d445c17b03f95b13ea774",
+          "crates/saobing-app/app/tests/qck-affil-residual.test.mjs": "83851f894419639c82d826d32f0a7e774bd3965224c58ac1e5e3e824543e019a"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-322",
+        "version": "v0.1",
+        "spec_hash": "937b4807df5e63a240938f5e3fb205de688c4a5794262c531229df950a762c55"
+      },
+      "plan_hash": "1a1d6abfec313c41751062334a8c4419ec1aa0a174cb4cdb6b0aa55cd260f22a",
+      "result": "passed",
+      "summary": "过期重录：对当前 HEAD 986b9b7 重跑 V-003 对应验证全绿（node 254/254、cargo 648/0/1、fmt 零＋build/embed 五键），原因＝QCK-324 提交改动 app.js 触发证据绑定过期，非本票行为回归",
+      "artifact": "evidence/0007-V-003.txt",
+      "artifact_hash": "f8f4efcaaa39a6487f87e6841b96ce032fa9fe6c55ad10052513a2e86e8bb57c"
     }
   ]
 }

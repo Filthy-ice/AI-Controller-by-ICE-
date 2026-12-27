@@ -1,0 +1,3 @@
+QCK-322 V-002 重录（证据过期重验，当前 HEAD 986b9b7，2026-12-27 CST）
+cargo test --workspace --offline exit 0：合计 648 passed / 0 failed / 1 ignored（/tmp/load324-revalidate-cargo.log；分桶 14+3+0+631+0+0），基线一致，与 app.js 无冲突（后端未涉本票行为）。
+引用批准哈希 937b4807…／plan 1a1d6abf…（同 V-001 重录头）。

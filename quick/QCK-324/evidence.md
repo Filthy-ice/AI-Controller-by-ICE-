@@ -12,3 +12,6 @@ Spec-Hash: 56673ccf550aa78c32814225dbea30313a9f273b40f984b56f41209acf5d1a59
 
 - 2026-12-27T13:26:37+00:00 V-003 **passed** VERIFIED_CODE/local
   cargo fmt --check 零输出（本轮对 34 个被改 .rs 跑 cargo fmt 归一，新增行仅 import 重排）；cargo build --offline exit0（bin mtime 21:26:12＞全部源）；附件：evidence/0003-V-003.txt；Spec：56673ccf550aa78c32814225dbea30313a9f273b40f984b56f41209acf5d1a59
+
+- 2026-12-27T13:33:09+00:00 V-004 **passed** VERIFIED_CODE/local
+  三单联合装载 V-004（VERIFIED_CODE/local）：空闲门双槽 busy:false→build exit0→embed 五键全中→controller 751703→911015 pong→GUI load324-gui 911969 IsViewable lstart>mtime→双槽仍 idle、8083/8089 未动；真机目视待用户（引用批准哈希＋plan_hash 见 --source 文件头）；附件：evidence/0004-V-004.txt；Spec：56673ccf550aa78c32814225dbea30313a9f273b40f984b56f41209acf5d1a59

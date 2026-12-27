@@ -1,0 +1,10 @@
+QCK-322 V-004 联合装载验证（local，三单联合装载 2026-12-27 21:32 CST，覆盖 QCK-322/323/324）
+基线：QCK-322@v0.1 spec 937b4807df5e63a240938f5e3fb205de688c4a5794262c531229df950a762c55 / plan 1a1d6abfec313c41751062334a8c4419ec1aa0a174cb4cdb6b0aa55cd260f22a / 装载时 HEAD＝origin/main＝986b9b76b7a29feae831e0b0af8ac8154e0e16ac，工作树净。
+
+1) 空闲门（重启前）：novel_job_status 与 style_job_status 双槽均 busy:false（/tmp/load324-idle-pre.log，脱敏仅键名＋busy）；装载后复检仍双槽 busy:false（/tmp/load324-verify.log）。
+2) 构建：cargo build --offline exit 0；target/debug/saobing-app mtime 2026-12-27 21:26:12 ＞ 全部前端源（最新 app.js 21:10:51）。
+3) brotli 重嵌（/tmp/load324-embed.log，扫 6 asset dirs 848 bin）：EMBED_ALL_5_MATCH——app.js sha256=24ae7eb525a896bfdffe1778731b2b36e22a7dbf983d445c17b03f95b13ea774 字节级命中（含 QCK-324 C4 注释改动）；dialog.js 52d23c2a…、style.css 950e218c… 字节级命中；index.html af13e756… / dialog.html 8cc5ffe5… 归一口径命中。本票 app.js 保存回填改动已进运行体。
+4) 装载：restart saobing-controller（未 reset-failed）MainPID 751703→911015，socket __ping__→pong；旧 GUI 单元 load321-gui（753192）stop 退净→systemd-run --user --unit=load324-gui --property=KillMode=process --setenv=GDK_BACKEND=x11 首起即带 KillMode，PID=911969，lstart 21:32:15＞二进制 mtime。
+5) 窗口：x11 win _NET_WM_PID=911969 与新 GUI PID 核对一致，主窗 1100x1392 Map State=IsViewable。
+6) 模型进程未动：8083 pid=11700、8089 pid=11514 与基线一致；全程未改业务代码。
+7) 真机目视待用户：删势力（不勾级联）→保存→「查看/补记归属事件」弹框无已删势力残留；归属格/跳转/下次保存不残留；物品回填与补已写章不回归。执行器仅进程/窗口存在性级验证（x11grab 截 WebKitGTK 纯黑，不冒充目视）。

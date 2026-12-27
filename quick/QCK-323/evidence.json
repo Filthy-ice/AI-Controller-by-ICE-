@@ -92,6 +92,35 @@
       "summary": "cargo fmt --check 零输出 exit0；cargo build --offline exit0（saobing-app 二进制 mtime 20:55:14＞源 20:54:54 重嵌）",
       "artifact": "evidence/0003-V-003.txt",
       "artifact_hash": "79e3272f732f0a04dc4964e6386d5eb16a9d0a325cbc5067b8921819438a9ca4"
+    },
+    {
+      "at": "2026-12-27T13:33:09+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "986b9b76b7a29feae831e0b0af8ac8154e0e16ac",
+        "tree_hash": "fb96126748b9a76aada417445d9d7be58e2a38412d2e17345efa07714c36d345",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "739359f8445264029e334121a6b251171ff180cc7e94b30f6f9a9aed55fda46b"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-323",
+        "version": "v0.1",
+        "spec_hash": "53e21cc7f3168663b1fc864f4e7291690bdf8e46ab62719b96871819ce2d3c0b"
+      },
+      "plan_hash": "f8c740d426cbca84a7b15ef2b08ced45e3716b12a07ff9ea83f110911be28aed",
+      "result": "passed",
+      "summary": "三单联合装载 V-004（VERIFIED_CODE/local）：空闲门双槽 busy:false→build exit0→embed 五键全中→controller 751703→911015 pong→GUI load324-gui 911969 IsViewable lstart>mtime→双槽仍 idle、8083/8089 未动；真机目视待用户（引用批准哈希＋plan_hash 见 --source 文件头）",
+      "artifact": "evidence/0004-V-004.txt",
+      "artifact_hash": "413da2445b7c7f3bfe7db3f7f4e7da57e198d67cf13b9f21ce3387de59df7355"
     }
   ]
 }

@@ -200,6 +200,73 @@
       "summary": "cargo fmt --check 零输出（本轮对 34 个被改 .rs 跑 cargo fmt 归一，新增行仅 import 重排）；cargo build --offline exit0（bin mtime 21:26:12＞全部源）",
       "artifact": "evidence/0003-V-003.txt",
       "artifact_hash": "72f432ae21a31d6c1cba9bf87d341d8975df709c8e299216fc81d229660496c0"
+    },
+    {
+      "at": "2026-12-27T13:33:09+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "986b9b76b7a29feae831e0b0af8ac8154e0e16ac",
+        "tree_hash": "fb96126748b9a76aada417445d9d7be58e2a38412d2e17345efa07714c36d345",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/cast/calls.rs": "4d6d77bf2c6058ab0d0e730d1c183b1bef519f193aa1aee9b3dfb171bb616f03",
+          "crates/saobing-core/src/cast/refine.rs": "d9defe1c20388c84b16b6e31a240f1084d746630e5abb21e805b59ca982eee7d",
+          "crates/saobing-core/src/cast/relations.rs": "59e565001535175ab006950588f883a169294768ff30eae33603e791dbb620d9",
+          "crates/saobing-core/src/novel/n05.rs": "61d059d22f1d5fa14883f98f68ca4bfa1981a8f0747ee2fc06174727e3551458",
+          "crates/saobing-core/src/novel/n06.rs": "a63e23ac60276c113457154869dd958869cc61a189ab40030ef234f1f1676a31",
+          "crates/saobing-core/src/novel/n15.rs": "e59064c536a22f3d719e58fc6ec5fb16e95d2cf4d378cf4945c909a0a57167a5",
+          "crates/saobing-core/src/novel/n20.rs": "4017f9b3ad1da29e277cb4c055066103b74421b78281420102f9991482b2387d",
+          "crates/saobing-core/src/style/entries.rs": "cffc6e0263ce7b70222f6f0bf75a901255deb9cf8bb412dfe1e3046ceac22529",
+          "crates/saobing-core/src/style/harvest.rs": "b242e7cca18e2d8a3c3844a3e9349319909e9feb80c621b084700a3c7a13ac61",
+          "crates/saobing-core/src/cast/merge.rs": "fe51c185807fad4cdd1fb23c842b28417e4f6262c44e313b4c67271f3f8d2d6f",
+          "crates/saobing-core/src/comfy.rs": "06d54afb997b55bde62165c0255c3ab7621c8ff42910536f4cc0a4d2bd3b5a45",
+          "crates/saobing-core/src/opencode.rs": "975037abdf8c69d5a48c2530836c37572b5e353322e679091d350d7f3573c17d",
+          "crates/saobing-core/src/novel/n03.rs": "3e91ad7b01d394b2974ee0518653a9c35b768c4e107660f36cdba392ae9e8d58",
+          "crates/saobing-core/src/novel/n04.rs": "2f39e9e815c06dce590bf8ae00f3fafcb827f2d1b79bb1a29d3435e8efb613ea",
+          "crates/saobing-core/src/novel/n07.rs": "e31f2c838464c26c2b71f0980ba04b287ca5fe85f04e04bf75e928e77decf237",
+          "crates/saobing-core/src/novel/n10.rs": "a6509416007970eb981b6d95e9d55026a3745017839c07ec19f5085ebf15feb5",
+          "crates/saobing-core/src/novel/n11.rs": "576d3855dd48f4d2e8edac52cfa7398d68658af27680626521c7ea5582817fe4",
+          "crates/saobing-core/src/novel/n12.rs": "3e912c6bf2c0b06ee4e4ac996b9ba19dbebc68f5809ad60fe30bf1f49a24dbfa",
+          "crates/saobing-core/src/novel/n13.rs": "2232df50adef909e10fcc68968933ed190eb02d2d8f04b1498ad42af374f0e86",
+          "crates/saobing-core/src/novel/n18.rs": "3ad4ffa971c38cbac03284063bffab21841bcbb01b091efd44b6b69a85111a79",
+          "crates/saobing-core/src/novel/n16/novel_req_hard.rs": "48a93ea42a6cfe6aac583f06617ea18bcb7e7029027f32d0bbc577a55d4de991",
+          "crates/saobing-core/src/cast/reconcile.rs": "6c1dff6336634a1b244c186990ae4a9d4c28a447c6d82777a7031d71105c80e1",
+          "crates/saobing-core/src/cast/scan_core.rs": "deb27bf132741e8fdc8954c9b308cca8f97f2d65bfedf735da6cb289ba858fc2",
+          "crates/saobing-core/src/cast/update.rs": "60dfdd25fdba344c925424c79967bfaa467f1109e01633c0707c15dd24aea2bf",
+          "crates/saobing-core/src/cast/workshop.rs": "6412f2a4dba9b8084a25b8f21a22a644a8b55ed9faa735e802cfed9e167b3e4e",
+          "crates/saobing-app/src/novel_ui.rs": "cfa738d8457db995293628a4cdacba3d94f4b5f53072c5058188a7e0a1baf87e",
+          "crates/saobing-core/src/cast/prompt_graph.rs": "197ce279c167ed473565474be2eeecde1bcff477ed01bdbf5663e602839d086b",
+          "crates/saobing-core/src/cast/relation_audit.rs": "dea7eaed3f20d5354075f4ab9d8df28a925768ba1bd317a594c55b55e2287e82",
+          "crates/saobing-core/src/novel/n06/plan_audit.rs": "5b2963ddafc9dd99fbad09dae1931ca7cf40cc8e682a2211724193ca393795a2",
+          "crates/saobing-core/src/novel/n11/novel_storyboard_dir.rs": "6fee2949fb73c7a82a147eb5df59af59857b6f7db4727de09ba4fa75078b80b1",
+          "crates/saobing-core/src/novel/n14.rs": "db8d770ee800f18c67bc8fc530331f2c92b189b75f0408b16f3f50faef9dc914",
+          "crates/saobing-core/src/novel/n17/novel_clean_then_append.rs": "d68a6e3b941d20ca021414f65034b71eea73d389fd78da5554c4b3b67cbcbb42",
+          "crates/saobing-core/src/novel/n23.rs": "ce7879aec2fe84cad607fe14f3561fef3967ed597e1b029b0a2a5f631fc067cc",
+          "crates/saobing-app/src/lib.rs": "2f7921080df12be11f41b5783dc152a2eed6afb9676f6e438032778ca327ca0d",
+          "crates/saobing-core/src/novel/n14/draft.rs": "619996c480a468a5625935cf1494a7c4faa857497ee62271e9ad31483ab9b695",
+          "crates/saobing-app/app/app.js": "24ae7eb525a896bfdffe1778731b2b36e22a7dbf983d445c17b03f95b13ea774"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-324",
+        "version": "v0.1",
+        "spec_hash": "56673ccf550aa78c32814225dbea30313a9f273b40f984b56f41209acf5d1a59"
+      },
+      "plan_hash": "270e1438499611d4048a1515e2878bc9e21320e13eb18bd93adad9ee013a340f",
+      "result": "passed",
+      "summary": "三单联合装载 V-004（VERIFIED_CODE/local）：空闲门双槽 busy:false→build exit0→embed 五键全中→controller 751703→911015 pong→GUI load324-gui 911969 IsViewable lstart>mtime→双槽仍 idle、8083/8089 未动；真机目视待用户（引用批准哈希＋plan_hash 见 --source 文件头）",
+      "artifact": "evidence/0004-V-004.txt",
+      "artifact_hash": "7766735bf24da7e147a44b21155c339d7ffd87a942a2f5f86e6f22285d7bd615"
     }
   ]
 }
