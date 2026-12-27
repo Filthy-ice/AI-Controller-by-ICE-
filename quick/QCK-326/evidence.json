@@ -110,6 +110,43 @@
       "summary": "cargo fmt --check 零输出（/tmp/qck326-fmt.log 空）＋cargo build --offline exit 0；faction_dedup.rs 本体 git diff 为 0 行",
       "artifact": "evidence/0003-V-003.txt",
       "artifact_hash": "15e65f53583fdccb939e7202e0289d46303f57255ab9a46fd6b101d5d2607640"
+    },
+    {
+      "at": "2026-12-27T18:19:55+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "0b219e0ce5b2fabfdaede1e492616d2ab52426da",
+        "tree_hash": "8e3c5584981104758c9d30a2ab926a7b321f3f1fdb84cd49f6c0731ea65d39a3",
+        "dirty": false,
+        "files": {
+          "crates/saobing-core/src/prompt_defaults/item_dedup.md": "f364eadb309981835da3e74233c7c52bc0888b29a9b1d8433e56eaec717176e4",
+          "crates/saobing-core/src/prompts.rs": "60ce0e1e5f2a79a4f0e8ed14695ad0c58f77338c2148377c28199cbb9b1c9dd3",
+          "crates/saobing-core/src/novel/n24.rs": "d700ab4d090d857e738c278a619d1195579ce0f1a4db07f6b2ecde04e9315bc6",
+          "crates/saobing-core/src/cast/items_dedup.rs": "a428b5f639611a3146a14dd66e66da5137d3d9a64a0cbfa62d2fd7bbb8008655",
+          "crates/saobing-core/src/cast.rs": "8d283a320563ffb086b5ed1f252fcb694074d5e61841fedae63c4fe10afd87ed",
+          "crates/saobing-core/src/cast/items.rs": "bbf734518075a89c208003f42de48b6e7f53a17805d7bbbae6606d6b46d045a4",
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "5fc6cc0d26f178b0bb79bc644b8a9ee4817fea14f3548d783fbb3c4778af7958"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-326",
+        "version": "v0.1",
+        "spec_hash": "e84df978c7900a001e2a0c279cf13a65d3d55e5ca4f472bd666cf8cc7c02c4db"
+      },
+      "plan_hash": "819f0981f635f3c7d6867a5da343ab126fc86d6ce69617c6bfba35a61bd3ed50",
+      "result": "passed",
+      "summary": "装载收口：空闲门双槽busy:false；build --offline exit0（bin=HEAD代码）；二进制嵌入grep'同一件物品'=3；controller restart MainPID=291079 pong；GUI saobing-gui-qck326 PID=291318 窗IsViewable _NET_WM_PID核对；8083/8089未动；重启后双槽仍空闲；journal panic=0",
+      "artifact": "evidence/0004-V-004.txt",
+      "artifact_hash": "09f46624be76e70abf45b3ab82098c671727a98b40583cd99ab47308435bb6f5"
     }
   ]
 }

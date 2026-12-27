@@ -1,0 +1,15 @@
+=== QCK-326 装载核验 2026-12-28 02:20 ===
+--- 空闲门（重启前）: __ping__ pong；novel_job_status busy:false / style_job_status busy:false（/tmp/qck326-idle-pre.log）
+--- git: HEAD=0b219e0 == origin/main, 工作树净
+--- build: cargo build --offline exit0, Finished dev 0.11s（bin mtime 02:16:15；build no-op＋工作树干净＝二进制即 HEAD 代码；commit 落笔 02:17:10 晚于 build，同 restart-manual-1227 豁免口径）
+--- embed(QCK-326 直证): grep -c '同一件物品' target/debug/saobing-app = 3（item_dedup.md 编译进运行体；controller 与 GUI 同一二进制文件）
+--- controller: restart -> active, MainPID=207410→291079, __ping__:
+{"ok":true,"msg":"pong"}
+
+--- GUI: 旧 saobing-gui-qck325b PID=221968 stop 净；新 saobing-gui-qck326 PID=291318（lstart 02:19:29 > bin mtime 02:16:15），窗 0x80002b 'Ai Controller BY ICE' 1280x880 IsViewable，_NET_WM_PID=291318（/tmp/qck326-gui-win.log）
+--- 模型未动: 8083=python3 pid12936 / 8089=llama-server pid12867（重启前后一致）
+--- 双槽复查（重启后）:
+{"busy":false,"kind":"","name":"","stage":"空闲","pct":0.0,"cancel":false,"last":{"ok":null,"msg":"","kind":""}}
+
+--- journalctl --user -u saobing-controller -u saobing-gui-qck326 --since 02:19 panic/fatal 计数=0
+--- 真机目视清单（导入验自动并账/报告句/gate_items 闸照常/留底在）留用户，ACCEPTED 另转
