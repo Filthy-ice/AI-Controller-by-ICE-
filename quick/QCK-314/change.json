@@ -3,7 +3,7 @@
   "id": "QCK-314",
   "title": "工坊人物表工具栏清理：文笔库入口归位＋提取图标守卫",
   "version": "v0.1",
-  "status": "IMPLEMENTING",
+  "status": "VERIFIED",
   "kind": "quick",
   "repos": [
     "controller"
@@ -113,6 +113,58 @@
         "verification": "V-003",
         "result": "passed"
       }
+    },
+    {
+      "at": "2026-12-27T07:59:51+00:00",
+      "action": "replan",
+      "detail": "证据过期刷新：绑定文件 app.js/index.html 被 CHG-031/032 后续改动致 V-001..003 过期；本票 V-004 装载机械验证于 12-27 装载补录；技术方案与 spec 口径不动"
+    },
+    {
+      "at": "2026-12-27T07:59:57+00:00",
+      "action": "seal-plan",
+      "detail": "f16ab6938438be8c2e9574eb2c59e6ef1e51a80a0981a500b83c4a73e26a1c11"
+    },
+    {
+      "at": "2026-12-27T07:59:57+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-27T07:59:57+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T07:59:57+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T07:59:57+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T07:59:57+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T08:00:03+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

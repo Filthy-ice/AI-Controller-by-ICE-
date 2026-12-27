@@ -15,3 +15,6 @@ Spec-Hash: 2eec51d097347fb0595fc17151f6f1f6a58301cc57962f0620f9e1090d4ab88b
 
 - 2026-12-27T07:34:16+00:00 V-004 **passed** VERIFIED_CODE/local
   build exit0＋node 全量 208/208（本票守卫 20 条）＋cargo workspace 637/0failed/1ignored＋fmt 零漂移；后端 Rust 本票零改动；V-005 装载冻结待空闲门；附件：evidence/0004-V-004.txt；Spec：2eec51d097347fb0595fc17151f6f1f6a58301cc57962f0620f9e1090d4ab88b
+
+- 2026-12-27T08:00:12+00:00 V-005 **passed** VERIFIED_CODE/local
+  CHG-031 V-005 装载证据（required:false，阶段二补录，引 12-27 装载阶段一）；附件：evidence/0005-V-005.txt；Spec：2eec51d097347fb0595fc17151f6f1f6a58301cc57962f0620f9e1090d4ab88b

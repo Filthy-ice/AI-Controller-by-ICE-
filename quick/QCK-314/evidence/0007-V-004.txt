@@ -1,0 +1,6 @@
+QCK-314 V-004 装载机械验证证据（required:false，阶段二补录）
+
+后端注册 grep 直证：crates/saobing-core/src/novel/n24.rs:27 "cast:scan"（命令表）、:54 entry_act: "cast:scan"（模块登记表）——工坊扫描入口后端在位。
+前端图标链：node 守卫 C1（BTN_META['cast:scan'][0]==='cast'、ICONS.cast 非空含 <svg>）＋C2（applyIconButtons 选择器含 button[data-cast]、key 数组含 'cast'、启动调用在）随 208/208 复跑全过（/tmp/phase2-node.log）。
+装载机械验证：运行 GUI 由 mtime 15:33:31 二进制启动（lstart 15:49:04>mtime，/tmp/load1227-verify.txt），本票 index.html（15:30:36 内最新源码）已编译期嵌入。
+偏差（沿用分支二口径记录）：图标为编译期 brotli 嵌入资源，运行二进制 strings/grep 不可见，无法盘上直证渲染像素；cast:scan 钮 GUI 目视（图标显示非空）留用户真机核验（截图 x11grab 纯黑 WebKitGTK GPU 限制）。

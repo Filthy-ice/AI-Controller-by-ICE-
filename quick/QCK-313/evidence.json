@@ -101,6 +101,140 @@
       "summary": "Rust 新守卫 4 支全过（crosscheck 四情形／保存路一 cast_save_item_payload 端到端／保存路二 items_payload_save_only 端到端／view 对账只读不改盘）；node 新守卫 3 支全过（预检存在／请求前阻断／对账键与文案）；全量 node 157/157",
       "artifact": "evidence/0003-V-003.txt",
       "artifact_hash": "a50f0fa493554ebd84e1b7870998d09e04f6278daf5eff900e37d49896cfc97c"
+    },
+    {
+      "at": "2026-12-27T07:59:42+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "2eaca37ceb3096c2fa79356e4e0a73c7bf55af26",
+        "tree_hash": "f7b8e0b060b67be1ca6bffc220d35451a3b92a8f50222d42e95a303a957fd449",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/cast/items.rs": "6581db7fe2267b094203efde542c5da03c264a8e72bc3ca669679e99d5156541",
+          "crates/saobing-core/src/cast/items_guard.rs": "e16d756050131df47ae44dccb3016ef0d7f97ffbd9485c5ce34978938348e35b",
+          "crates/saobing-app/app/app.js": "688ce4e1ce610cb43b54142849f7c56b516515043e9c3c638800a452c71e885e",
+          "crates/saobing-app/src/cast_ui.rs": "3140a220c3a575ac5f100a73213bca9b497b87c5cfa3db83597b113fc99d0d9f",
+          "crates/saobing-app/app/tests/qck313-owner-crosscheck.test.mjs": "760bdf7cc4d79119a44b9582923232a8ac9b865c47323542dc7850088aa7ef7e"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-313",
+        "version": "v0.1",
+        "spec_hash": "514e01f51eb052af1cade88342c4009e7a3a9d70cb2a09eeb7a913d0d816ce0c"
+      },
+      "plan_hash": "bc696cadb05bb0689126945d474cd4af6e69e7d2312ed6779113af76640e9fd8",
+      "result": "passed",
+      "summary": "QCK-313 V-001 build/test 全量阶段二复跑证据（2026-12-27 15:55 → /tmp/phase2-cargo-test.log exit=0）",
+      "artifact": "evidence/0004-V-001.txt",
+      "artifact_hash": "47376c0461b6e599736476ca65375e372a4fb0e14299f2dc9685c930be947780"
+    },
+    {
+      "at": "2026-12-27T07:59:42+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "2eaca37ceb3096c2fa79356e4e0a73c7bf55af26",
+        "tree_hash": "f7b8e0b060b67be1ca6bffc220d35451a3b92a8f50222d42e95a303a957fd449",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/cast/items.rs": "6581db7fe2267b094203efde542c5da03c264a8e72bc3ca669679e99d5156541",
+          "crates/saobing-core/src/cast/items_guard.rs": "e16d756050131df47ae44dccb3016ef0d7f97ffbd9485c5ce34978938348e35b",
+          "crates/saobing-app/app/app.js": "688ce4e1ce610cb43b54142849f7c56b516515043e9c3c638800a452c71e885e",
+          "crates/saobing-app/src/cast_ui.rs": "3140a220c3a575ac5f100a73213bca9b497b87c5cfa3db83597b113fc99d0d9f",
+          "crates/saobing-app/app/tests/qck313-owner-crosscheck.test.mjs": "760bdf7cc4d79119a44b9582923232a8ac9b865c47323542dc7850088aa7ef7e"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-313",
+        "version": "v0.1",
+        "spec_hash": "514e01f51eb052af1cade88342c4009e7a3a9d70cb2a09eeb7a913d0d816ce0c"
+      },
+      "plan_hash": "bc696cadb05bb0689126945d474cd4af6e69e7d2312ed6779113af76640e9fd8",
+      "result": "passed",
+      "summary": "QCK-313 V-002 范围核验证据（阶段二 HEAD 2eaca37）",
+      "artifact": "evidence/0005-V-002.txt",
+      "artifact_hash": "9510d0ae6d4bf4dc3aa39f0114162f1ec3d2d12b60661045fbacaad52745b413"
+    },
+    {
+      "at": "2026-12-27T07:59:42+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "2eaca37ceb3096c2fa79356e4e0a73c7bf55af26",
+        "tree_hash": "f7b8e0b060b67be1ca6bffc220d35451a3b92a8f50222d42e95a303a957fd449",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/cast/items.rs": "6581db7fe2267b094203efde542c5da03c264a8e72bc3ca669679e99d5156541",
+          "crates/saobing-core/src/cast/items_guard.rs": "e16d756050131df47ae44dccb3016ef0d7f97ffbd9485c5ce34978938348e35b",
+          "crates/saobing-app/app/app.js": "688ce4e1ce610cb43b54142849f7c56b516515043e9c3c638800a452c71e885e",
+          "crates/saobing-app/src/cast_ui.rs": "3140a220c3a575ac5f100a73213bca9b497b87c5cfa3db83597b113fc99d0d9f",
+          "crates/saobing-app/app/tests/qck313-owner-crosscheck.test.mjs": "760bdf7cc4d79119a44b9582923232a8ac9b865c47323542dc7850088aa7ef7e"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-313",
+        "version": "v0.1",
+        "spec_hash": "514e01f51eb052af1cade88342c4009e7a3a9d70cb2a09eeb7a913d0d816ce0c"
+      },
+      "plan_hash": "bc696cadb05bb0689126945d474cd4af6e69e7d2312ed6779113af76640e9fd8",
+      "result": "passed",
+      "summary": "QCK-313 V-003 守卫支数阶段二复跑证据（2026-12-27 15:55）",
+      "artifact": "evidence/0006-V-003.txt",
+      "artifact_hash": "c4c558790bcb69c3cace7e892c7399f56423171ee5dec3892b3e96fa8780a1b4"
+    },
+    {
+      "at": "2026-12-27T07:59:42+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "2eaca37ceb3096c2fa79356e4e0a73c7bf55af26",
+        "tree_hash": "f7b8e0b060b67be1ca6bffc220d35451a3b92a8f50222d42e95a303a957fd449",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/cast/items.rs": "6581db7fe2267b094203efde542c5da03c264a8e72bc3ca669679e99d5156541",
+          "crates/saobing-core/src/cast/items_guard.rs": "e16d756050131df47ae44dccb3016ef0d7f97ffbd9485c5ce34978938348e35b",
+          "crates/saobing-app/app/app.js": "688ce4e1ce610cb43b54142849f7c56b516515043e9c3c638800a452c71e885e",
+          "crates/saobing-app/src/cast_ui.rs": "3140a220c3a575ac5f100a73213bca9b497b87c5cfa3db83597b113fc99d0d9f",
+          "crates/saobing-app/app/tests/qck313-owner-crosscheck.test.mjs": "760bdf7cc4d79119a44b9582923232a8ac9b865c47323542dc7850088aa7ef7e"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-313",
+        "version": "v0.1",
+        "spec_hash": "514e01f51eb052af1cade88342c4009e7a3a9d70cb2a09eeb7a913d0d816ce0c"
+      },
+      "plan_hash": "bc696cadb05bb0689126945d474cd4af6e69e7d2312ed6779113af76640e9fd8",
+      "result": "passed",
+      "summary": "QCK-313 V-004 装载整机直证（阶段二补录，引 12-27 装载阶段一 /tmp/load1227-evidence.txt，只读 socket，测试专用书机械计数/键名",
+      "artifact": "evidence/0007-V-004.txt",
+      "artifact_hash": "70bcd39d5fbbc4a10c8f3dea6540d89101045a6c8a0f317bfa21dc9ac3d83f8d"
     }
   ]
 }

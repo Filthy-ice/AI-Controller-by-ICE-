@@ -1,0 +1,13 @@
+QCK-311 V-001 本地三件套证据（REQ-001..003；2026-12-27 建票当日 14:21 首跑，阶段二 15:55 全量复跑）
+
+原跑：/tmp/qck311-build.log（cargo build --offline exit0 Finished dev）、/tmp/qck311-test.log（-p saobing-app 全绿）、/tmp/qck311-fmt.log（--check 空输出，零漂移）
+
+阶段二复跑（绑定文件口径同 HEAD 2eaca37，工作树干净）：
+cargo test --offline --workspace exit=0 → /tmp/phase2-cargo-test.log
+test result: ok. 14 passed; 0 failed（app）；3 passed（main）；620 passed; 0 failed; 1 ignored（core）；0 passed×2（cli/doc）
+cargo fmt --check --all exit=0 → /tmp/phase2-fmt.log 空（零漂移）
+
+三支源码守卫（main.rs tests::qck311_tests，include_str! 断言）全过 → /tmp/phase2-cargo-test.log:
+test qck311_tests::qck311_conf_has_no_static_windows ... ok（tauri.conf.json app.windows==[]，python json 复核=[]）
+test qck311_tests::qck311_setup_idempotency_gate_present ... ok（SETUP_RAN.swap(true)+早返；exists 守卫 get_webview_window("main").is_none()+WebviewWindowBuilder "main"/index.html）
+test qck311_tests::qck311_dynamic_window_params_match_old_conf ... ok（title/1280×880/min 1100×700/resizable 逐项）

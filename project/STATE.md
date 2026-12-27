@@ -329,7 +329,7 @@
 | [QCK-308](../quick/QCK-308/spec.md) | v0.1 | VERIFIED | 小说工坊残留中文动作按钮图标化清扫 |
 | [QCK-309](../quick/QCK-309/spec.md) | v0.1 | VERIFIED | CSP style-nonce 陷阱：内联 style 块外移恢复 inline style 属性 |
 | [QCK-310](../quick/QCK-310/spec.md) | v0.1 | VERIFIED | 实力子页签表格区收起不完全：#pw-split ID 特异性压过 collapse 规则 |
-| [QCK-311](../quick/QCK-311/spec.md) | v0.1 | IMPLEMENTING | GUI 重启竞态 panic：去静态窗＋setup 幂等闸＋动态建窗守卫 |
-| [QCK-312](../quick/QCK-312/spec.md) | v0.1 | IMPLEMENTING | Basalt 显存预检误报改自适应口径 |
-| [QCK-313](../quick/QCK-313/spec.md) | v0.1 | IMPLEMENTING | 物品归属类型与名字交叉审查：手动保存路补闸 |
-| [QCK-314](../quick/QCK-314/spec.md) | v0.1 | IMPLEMENTING | 工坊人物表工具栏清理：文笔库入口归位＋提取图标守卫 |
+| [QCK-311](../quick/QCK-311/spec.md) | v0.1 | VERIFIED | GUI 重启竞态 panic：去静态窗＋setup 幂等闸＋动态建窗守卫 |
+| [QCK-312](../quick/QCK-312/spec.md) | v0.1 | VERIFIED | Basalt 显存预检误报改自适应口径 |
+| [QCK-313](../quick/QCK-313/spec.md) | v0.1 | VERIFIED | 物品归属类型与名字交叉审查：手动保存路补闸 |
+| [QCK-314](../quick/QCK-314/spec.md) | v0.1 | VERIFIED | 工坊人物表工具栏清理：文笔库入口归位＋提取图标守卫 |

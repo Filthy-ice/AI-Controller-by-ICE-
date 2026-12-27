@@ -21,3 +21,15 @@ Spec-Hash: 24fd36867f489733d7a6770b2f9cc2e789f02f28815c9f4cf5dbf4d026d190ca
 
 - 2026-12-27T06:52:54+00:00 V-003 **passed** VERIFIED_CODE/local
   T-005 重录：本票触碰仅 feasibility.rs/srv.rs（前轮）＋lib.rs/models_ui.rs（累计 diff 两文件＋248/−21）；三处对 basalt 目标直连比较仅剩共享判定非 basalt 分支与守卫断言串；app.js/index.html/dialog.js/Cargo.toml 零触碰；非 basalt fits/why/force 逐串回归断言锁死；附件：evidence/0006-V-003.txt；Spec：24fd36867f489733d7a6770b2f9cc2e789f02f28815c9f4cf5dbf4d026d190ca
+
+- 2026-12-27T07:59:24+00:00 V-001 **passed** VERIFIED_CODE/local
+  QCK-312 V-001 build/test/fmt 阶段二复跑证据（2026-12-27 15:55，HEAD 2eaca37 工作树干净）；附件：evidence/0007-V-001.txt；Spec：24fd36867f489733d7a6770b2f9cc2e789f02f28815c9f4cf5dbf4d026d190ca
+
+- 2026-12-27T07:59:24+00:00 V-002 **passed** VERIFIED_CODE/local
+  QCK-312 V-002 守卫支数阶段二复跑证据（2026-12-27 15:55 → /tmp/phase2-cargo-test.log）；附件：evidence/0008-V-002.txt；Spec：24fd36867f489733d7a6770b2f9cc2e789f02f28815c9f4cf5dbf4d026d190ca
+
+- 2026-12-27T07:59:24+00:00 V-003 **passed** VERIFIED_CODE/local
+  QCK-312 V-003 范围核验证据（阶段二 HEAD 2eaca37）；附件：evidence/0009-V-003.txt；Spec：24fd36867f489733d7a6770b2f9cc2e789f02f28815c9f4cf5dbf4d026d190ca
+
+- 2026-12-27T07:59:24+00:00 V-004 **passed** VERIFIED_CODE/local
+  QCK-312 V-004 装载整机直证（阶段二补录，2026-12-27 15:55+，只读 socket RPC，未动任何进程/模型）；附件：evidence/0010-V-004.txt；Spec：24fd36867f489733d7a6770b2f9cc2e789f02f28815c9f4cf5dbf4d026d190ca

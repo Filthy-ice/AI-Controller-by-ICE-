@@ -1,0 +1,7 @@
+QCK-313 V-004 装载整机直证（阶段二补录，引 12-27 装载阶段一 /tmp/load1227-evidence.txt，只读 socket，测试专用书机械计数/键名，不取人名原文）
+
+装载二进制（mtime 15:33:31，含本票代码属 6efc066）上 cast_view RPC 实回：
+{"ok": true, people n=11, items_exists=false, items n=0, items_warnings=0, items_owner_recheck=[], faction_exists=false, factions=0, fedges=0, warnings=0, has_secondary=false}
+→ items_owner_recheck 键经 cast_ui.rs:69 在运行服务上透出（castItemsOwnerRecheck 前端消费 app.js:7182 在位，node 守卫 G-装载对账键 3/3 过）；空表口径 warnings=0/owner_recheck=[]＝无越界条目，对账链路端到端通。
+口径说明：装载前该键不存在（旧二进制响应无此键）；键出现即本票透出链生效直证。错配行置空行为由 Rust 守卫两保存路端到端用例锁定（见 V-003），装载环境不制造真实错配（不污染用户账）。
+物品页说明区「归属对账：N 处」目视属渲染层，留用户真机核验（截图 x11grab 纯黑 WebKitGTK GPU 限制，分支二先例）。

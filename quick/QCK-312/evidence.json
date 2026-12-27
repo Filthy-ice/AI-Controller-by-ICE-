@@ -193,6 +193,139 @@
       "summary": "T-005 重录：本票触碰仅 feasibility.rs/srv.rs（前轮）＋lib.rs/models_ui.rs（累计 diff 两文件＋248/−21）；三处对 basalt 目标直连比较仅剩共享判定非 basalt 分支与守卫断言串；app.js/index.html/dialog.js/Cargo.toml 零触碰；非 basalt fits/why/force 逐串回归断言锁死",
       "artifact": "evidence/0006-V-003.txt",
       "artifact_hash": "7bfc97b1c49a56efd308d9e2b4a98db644243b7c24b1126d7242187799b0ee4c"
+    },
+    {
+      "at": "2026-12-27T07:59:24+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "2eaca37ceb3096c2fa79356e4e0a73c7bf55af26",
+        "tree_hash": "f7b8e0b060b67be1ca6bffc220d35451a3b92a8f50222d42e95a303a957fd449",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/srv/feasibility.rs": "85d488ad03c9effbe837d4cffd969e81becf8e396dfa3e2e11d299697977b128",
+          "crates/saobing-app/src/models_ui.rs": "f7ccee8cf9d85141802349dc2bdb796aaa7f6612b74dd856fa96a0bc350744b9",
+          "crates/saobing-app/src/lib.rs": "c24cabe7077572ef1af8a0fb243c6c063282cc5335018caf173aa422344cb51e",
+          "crates/saobing-core/src/srv.rs": "190c923a7c4fec2b6c3e508a2a31f2bce3ad1e3667255bee0e17ecf242f0f2e1"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-312",
+        "version": "v0.1",
+        "spec_hash": "24fd36867f489733d7a6770b2f9cc2e789f02f28815c9f4cf5dbf4d026d190ca"
+      },
+      "plan_hash": "93fb45c66de1f1ec9d8d1863db3483cd68e03797699e7ed8842deb7859c3c961",
+      "result": "passed",
+      "summary": "QCK-312 V-001 build/test/fmt 阶段二复跑证据（2026-12-27 15:55，HEAD 2eaca37 工作树干净）",
+      "artifact": "evidence/0007-V-001.txt",
+      "artifact_hash": "7002e481e609ee6b6904851dfede9c676dd003c4c013d8d6e326321bbddd804f"
+    },
+    {
+      "at": "2026-12-27T07:59:24+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "2eaca37ceb3096c2fa79356e4e0a73c7bf55af26",
+        "tree_hash": "f7b8e0b060b67be1ca6bffc220d35451a3b92a8f50222d42e95a303a957fd449",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/srv/feasibility.rs": "85d488ad03c9effbe837d4cffd969e81becf8e396dfa3e2e11d299697977b128",
+          "crates/saobing-app/src/models_ui.rs": "f7ccee8cf9d85141802349dc2bdb796aaa7f6612b74dd856fa96a0bc350744b9",
+          "crates/saobing-app/src/lib.rs": "c24cabe7077572ef1af8a0fb243c6c063282cc5335018caf173aa422344cb51e",
+          "crates/saobing-core/src/srv.rs": "190c923a7c4fec2b6c3e508a2a31f2bce3ad1e3667255bee0e17ecf242f0f2e1"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-312",
+        "version": "v0.1",
+        "spec_hash": "24fd36867f489733d7a6770b2f9cc2e789f02f28815c9f4cf5dbf4d026d190ca"
+      },
+      "plan_hash": "93fb45c66de1f1ec9d8d1863db3483cd68e03797699e7ed8842deb7859c3c961",
+      "result": "passed",
+      "summary": "QCK-312 V-002 守卫支数阶段二复跑证据（2026-12-27 15:55 → /tmp/phase2-cargo-test.log）",
+      "artifact": "evidence/0008-V-002.txt",
+      "artifact_hash": "42c1e411cfcdf0e09a3a66342a19d23db4107ef2be0f618bf7eb4158994267d0"
+    },
+    {
+      "at": "2026-12-27T07:59:24+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "2eaca37ceb3096c2fa79356e4e0a73c7bf55af26",
+        "tree_hash": "f7b8e0b060b67be1ca6bffc220d35451a3b92a8f50222d42e95a303a957fd449",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/srv/feasibility.rs": "85d488ad03c9effbe837d4cffd969e81becf8e396dfa3e2e11d299697977b128",
+          "crates/saobing-app/src/models_ui.rs": "f7ccee8cf9d85141802349dc2bdb796aaa7f6612b74dd856fa96a0bc350744b9",
+          "crates/saobing-app/src/lib.rs": "c24cabe7077572ef1af8a0fb243c6c063282cc5335018caf173aa422344cb51e",
+          "crates/saobing-core/src/srv.rs": "190c923a7c4fec2b6c3e508a2a31f2bce3ad1e3667255bee0e17ecf242f0f2e1"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-312",
+        "version": "v0.1",
+        "spec_hash": "24fd36867f489733d7a6770b2f9cc2e789f02f28815c9f4cf5dbf4d026d190ca"
+      },
+      "plan_hash": "93fb45c66de1f1ec9d8d1863db3483cd68e03797699e7ed8842deb7859c3c961",
+      "result": "passed",
+      "summary": "QCK-312 V-003 范围核验证据（阶段二 HEAD 2eaca37）",
+      "artifact": "evidence/0009-V-003.txt",
+      "artifact_hash": "a057dd2d2cfe0c0defa14b03c8807abb5551099db5f1318e9aa6d7fae5dd80d9"
+    },
+    {
+      "at": "2026-12-27T07:59:24+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "2eaca37ceb3096c2fa79356e4e0a73c7bf55af26",
+        "tree_hash": "f7b8e0b060b67be1ca6bffc220d35451a3b92a8f50222d42e95a303a957fd449",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/srv/feasibility.rs": "85d488ad03c9effbe837d4cffd969e81becf8e396dfa3e2e11d299697977b128",
+          "crates/saobing-app/src/models_ui.rs": "f7ccee8cf9d85141802349dc2bdb796aaa7f6612b74dd856fa96a0bc350744b9",
+          "crates/saobing-app/src/lib.rs": "c24cabe7077572ef1af8a0fb243c6c063282cc5335018caf173aa422344cb51e",
+          "crates/saobing-core/src/srv.rs": "190c923a7c4fec2b6c3e508a2a31f2bce3ad1e3667255bee0e17ecf242f0f2e1"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-312",
+        "version": "v0.1",
+        "spec_hash": "24fd36867f489733d7a6770b2f9cc2e789f02f28815c9f4cf5dbf4d026d190ca"
+      },
+      "plan_hash": "93fb45c66de1f1ec9d8d1863db3483cd68e03797699e7ed8842deb7859c3c961",
+      "result": "passed",
+      "summary": "QCK-312 V-004 装载整机直证（阶段二补录，2026-12-27 15:55+，只读 socket RPC，未动任何进程/模型）",
+      "artifact": "evidence/0010-V-004.txt",
+      "artifact_hash": "002eeb9b30b3c68bb595f9ee442e4c29fd9ffc34815573346f6078f3bcd9376e"
     }
   ]
 }

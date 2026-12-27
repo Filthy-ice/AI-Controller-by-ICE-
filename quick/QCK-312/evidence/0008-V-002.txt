@@ -1,0 +1,10 @@
+QCK-312 V-002 守卫支数阶段二复跑证据（2026-12-27 15:55 → /tmp/phase2-cargo-test.log）
+
+core 守卫（crates/saobing-core/src/srv.rs tests）：
+test srv::tests::qck312_basalt可行性自适应不硬拦且其余引擎闸门原样 ... ok
+（运行时 ok=true×{basalt,llama}＋.basalt 后缀同口径＋vram_mib=13800 上界参考保留＋basis/why 含自适应＋feasibility 源码锁：basalt 分支禁现 <= free_mib - 700.0、低空闲提示在位＋strata 包/q4gguf 闸/尾闸/lifecycle 五符号回归）
+app 守卫（crates/saobing-app/src/lib.rs tests）：
+test tests::qck312_app层消费入口对basalt排除上界预留与预算跳过 ... ok（launch 三口径豁免＋reserved/planned 排除＋非 basalt 公式回归＋T-005 三入口 reserved_fit_ok 路由断言）
+test tests::qck312_reserved_fit_ok_basalt不硬拦且非basalt按静态判定 ... ok（reserved>0 场景 basalt true、同条件非 basalt 按静态判定）
+
+补记：T-004 code_refs 原漏列 srv.rs，本阶段已 task-done 重录补上（crates/saobing-core/src/srv.rs＋crates/saobing-app/src/lib.rs）。

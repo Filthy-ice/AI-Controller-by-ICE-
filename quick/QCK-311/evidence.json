@@ -1,3 +1,123 @@
 {
-  "events": []
+  "events": [
+    {
+      "at": "2026-12-27T07:59:08+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "2eaca37ceb3096c2fa79356e4e0a73c7bf55af26",
+        "tree_hash": "f7b8e0b060b67be1ca6bffc220d35451a3b92a8f50222d42e95a303a957fd449",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/tauri.conf.json": "3adcad8a290c349faeef6c4e87ceb56f001b58b3a17392b0c73208e9c899eb91",
+          "crates/saobing-app/src/main.rs": "9916238121890e90e636e50d1c798fbf2d520eb0c49caa4412a02a1ffc000510"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-311",
+        "version": "v0.1",
+        "spec_hash": "918c0d035ede4a50c4a243a9656bf9a0cf642e30b6e3c52e6c0d1cf4854de727"
+      },
+      "plan_hash": "56b7c4334a7ade860c4fbc3de2a3873e70ccdcdbce8439567b79320c754fc215",
+      "result": "passed",
+      "summary": "QCK-311 V-001 本地三件套证据（REQ-001..003；2026-12-27 建票当日 14:21 首跑，阶段二 15:55 全量复跑）",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "8300561e2747b51aa98673d220b0a0904caa5d7d5d24a56341d31461cf3b6d78"
+    },
+    {
+      "at": "2026-12-27T07:59:08+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "2eaca37ceb3096c2fa79356e4e0a73c7bf55af26",
+        "tree_hash": "f7b8e0b060b67be1ca6bffc220d35451a3b92a8f50222d42e95a303a957fd449",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/tauri.conf.json": "3adcad8a290c349faeef6c4e87ceb56f001b58b3a17392b0c73208e9c899eb91",
+          "crates/saobing-app/src/main.rs": "9916238121890e90e636e50d1c798fbf2d520eb0c49caa4412a02a1ffc000510"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-311",
+        "version": "v0.1",
+        "spec_hash": "918c0d035ede4a50c4a243a9656bf9a0cf642e30b6e3c52e6c0d1cf4854de727"
+      },
+      "plan_hash": "56b7c4334a7ade860c4fbc3de2a3873e70ccdcdbce8439567b79320c754fc215",
+      "result": "passed",
+      "summary": "QCK-311 V-002 范围核验证据（REQ-004；基线 e66ba0b，阶段二 git 直证 ）",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "ebf7bafc71182ee4e80602c5ddf421f2a95320fadba9801a81c0792c888486cc"
+    },
+    {
+      "at": "2026-12-27T07:59:08+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "2eaca37ceb3096c2fa79356e4e0a73c7bf55af26",
+        "tree_hash": "f7b8e0b060b67be1ca6bffc220d35451a3b92a8f50222d42e95a303a957fd449",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/tauri.conf.json": "3adcad8a290c349faeef6c4e87ceb56f001b58b3a17392b0c73208e9c899eb91",
+          "crates/saobing-app/src/main.rs": "9916238121890e90e636e50d1c798fbf2d520eb0c49caa4412a02a1ffc000510"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-311",
+        "version": "v0.1",
+        "spec_hash": "918c0d035ede4a50c4a243a9656bf9a0cf642e30b6e3c52e6c0d1cf4854de727"
+      },
+      "plan_hash": "56b7c4334a7ade860c4fbc3de2a3873e70ccdcdbce8439567b79320c754fc215",
+      "result": "passed",
+      "summary": "QCK-311 V-003 整机装载验证证据（REQ-001..002；12-27 装载阶段一，/tmp/load1227-{baseline,verify,evidence}.t",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "a503a146bac21e0aab4fcdb8d2ee5fe6c0bc76cf8f181b8c48161d54fb468cc8"
+    },
+    {
+      "at": "2026-12-27T07:59:08+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "2eaca37ceb3096c2fa79356e4e0a73c7bf55af26",
+        "tree_hash": "f7b8e0b060b67be1ca6bffc220d35451a3b92a8f50222d42e95a303a957fd449",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/tauri.conf.json": "3adcad8a290c349faeef6c4e87ceb56f001b58b3a17392b0c73208e9c899eb91",
+          "crates/saobing-app/src/main.rs": "9916238121890e90e636e50d1c798fbf2d520eb0c49caa4412a02a1ffc000510"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-311",
+        "version": "v0.1",
+        "spec_hash": "918c0d035ede4a50c4a243a9656bf9a0cf642e30b6e3c52e6c0d1cf4854de727"
+      },
+      "plan_hash": "56b7c4334a7ade860c4fbc3de2a3873e70ccdcdbce8439567b79320c754fc215",
+      "result": "passed",
+      "summary": "# QCK-311 二次 activate 竞态复现 2026-12-27 15:58:02（本机，装载阶段二）",
+      "artifact": "evidence/0004-V-004.txt",
+      "artifact_hash": "6869dca08400a1f5f285604f258c3f032018c9e953ccbef8d2777635c8d2be82"
+    }
+  ]
 }

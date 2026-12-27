@@ -1,0 +1,7 @@
+QCK-312 V-001 build/test/fmt 阶段二复跑证据（2026-12-27 15:55，HEAD 2eaca37 工作树干净）
+
+cargo test --offline --workspace exit=0 → /tmp/phase2-cargo-test.log（含编译即 build 通过）
+test result: ok. 14 passed; 0 failed（app lib）；3 passed（app main）；620 passed; 0 failed; 1 ignored（core lib）；0×2
+cargo fmt --check --all exit=0 → /tmp/phase2-fmt.log 空（零漂移）
+原跑日志（当日 14:42-14:51）：/tmp/qck312-{build,test,fmt}.log、/tmp/qck312b-{build,test,fmt}.log、/tmp/qck312-fmtdiff.log（修前漂移清单仅本票文件）
+装载面：本批代码已随 6efc066 推送并于阶段一重链进运行二进制（mtime 15:33:31，GUI/controller 均由其启动）

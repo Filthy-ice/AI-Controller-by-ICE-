@@ -50,7 +50,8 @@
       "repo": "controller",
       "status": "done",
       "code_refs": [
-        "crates/saobing-app/src/lib.rs"
+        "crates/saobing-app/src/lib.rs",
+        "crates/saobing-core/src/srv.rs"
       ]
     },
     {

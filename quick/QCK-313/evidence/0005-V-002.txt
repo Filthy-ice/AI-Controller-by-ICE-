@@ -1,0 +1,5 @@
+QCK-313 V-002 范围核验证据（阶段二 HEAD 2eaca37）
+
+本票触碰（属 6efc066）：crates/saobing-core/src/cast/items.rs（crosscheck＋两保存路接闸＋view 对账键）、crates/saobing-core/src/cast/items_guard.rs（保存路一接闸）、crates/saobing-app/src/cast_ui.rs（recheck 键透出 :69）、crates/saobing-app/app/app.js（saveCast 预检＋applyItemsBlock 显示）、crates/saobing-app/app/tests/qck313-owner-crosscheck.test.mjs（新）
+提取/导入/章更路零改动直证：item_owner_validate 现行调用点仅 items.rs 内三处非测试（:473 crosscheck 复用、:589 既有提取闸）＋fn 定义——既有调用面未扩；items_prune_dangling 未在本票 diff 出现。
+crosscheck 接闸点三处：items_guard.rs:322（保存路一）、items.rs:1178（保存路二）、items.rs:1145（view 只读对账，probe clone 不回写）。

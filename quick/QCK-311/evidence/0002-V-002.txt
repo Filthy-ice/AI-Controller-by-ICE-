@@ -1,0 +1,7 @@
+QCK-311 V-002 范围核验证据（REQ-004；基线 e66ba0b，阶段二 git 直证 ）
+
+git log --oneline e66ba0b..HEAD -- crates/saobing-app/src/main.rs crates/saobing-app/tauri.conf.json → 仅 6efc066（本批六票收口提交）
+git diff --name-only e66ba0b..HEAD -- 上述两文件 → main.rs、tauri.conf.json（无其他）
+保护面零改动：git diff --name-only e66ba0b..HEAD -- Cargo.toml Cargo.lock crates/saobing-app/capabilities → 空
+本票账本 quick/QCK-311/（change.json/spec/design/tasks/traceability/approvals）＋本票 evidence/ 随 6efc066 及后续账面提交。
+前端零改动（本票未触碰 app.js/index.html/style.css；其后续变动属 CHG-031/032、QCK-314，非本票 diff）。

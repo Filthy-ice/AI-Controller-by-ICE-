@@ -299,6 +299,44 @@
       "summary": "证据过期刷新重录（app/style/index 被 QCK-314/CHG-031 改动后）：本次现场复验 cargo workspace core 620/0failed/1ignored＋app14＋3（evidence/0007）、chg032 两支 node 19/19（evidence/0005）、cargo fmt 零漂移（evidence/0006）；全量 node 176/176 与 build exit0 引本票原始记录 0004 不重跑（装载冻结窗口）；老维度零回归与无 cast 原序守卫在位（装载冻结，V-005 待空闲门）",
       "artifact": "evidence/0008-V-004.txt",
       "artifact_hash": "7d6d40b886e23d296875b80b86a3dc2779edde14d6fad3f44127c637499c462c"
+    },
+    {
+      "at": "2026-12-27T08:00:29+00:00",
+      "verification": "V-005",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "2eaca37ceb3096c2fa79356e4e0a73c7bf55af26",
+        "tree_hash": "f7b8e0b060b67be1ca6bffc220d35451a3b92a8f50222d42e95a303a957fd449",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "688ce4e1ce610cb43b54142849f7c56b516515043e9c3c638800a452c71e885e",
+          "crates/saobing-app/app/style.css": "e69de0aa0c80e144f1206b965a763bcf85c8e24fcca2582bbe73357d27d4884f",
+          "crates/saobing-app/app/index.html": "473ed3a34d281caaa62cf5aad73fd408e7f44a4511ae0ca50b5ad685d5274ca2",
+          "crates/saobing-app/app/tests/chg032-map-enhance.test.mjs": "1014c70db32373f8cc0ab7a2380b796a7677998a984fe77e77e3dc03453b50f3",
+          "crates/saobing-app/app/dialog.js": "063e6e070a5bd3ea54c065857cb052bd743f10a15d32ef7e1c1b44c841a3d27d",
+          "crates/saobing-app/app/tests/chg032-power-dims.test.mjs": "4d03276ae159591e95af443e629fed85b7497d613a3bf8adee7fd54c63459b0c",
+          "crates/saobing-core/src/novel/n23.rs": "8306f677a2e28de1da97513548809b2239321518439683bd285676e13c4ab6de",
+          "crates/saobing-core/src/prompt_defaults/power_extract.md": "7c52ade12a377f6aea6e7b54999e67e73b3bc753907e6a906648273f88a1869f"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-032",
+        "version": "v0.1",
+        "spec_hash": "318687a034f233055810e07311d1b67d488a82d39ca49bffa2f0807f0a68f6d9"
+      },
+      "plan_hash": "b8c374452df69e94d403a4c8d68d5eb494051c150e9d5d2f5f54a245fce74d3b",
+      "result": "passed",
+      "summary": "CHG-032 V-005 装载证据（required:false，阶段二补录，引 12-27 装载阶段一）",
+      "artifact": "evidence/0009-V-005.txt",
+      "artifact_hash": "5da6c5b80a57856c8256f29b633488fbc97bd4af2a2f038b73dd8e56af3ab2fb"
     }
   ]
 }

@@ -122,6 +122,39 @@
       "summary": "build exit0＋node 全量 208/208（本票守卫 20 条）＋cargo workspace 637/0failed/1ignored＋fmt 零漂移；后端 Rust 本票零改动；V-005 装载冻结待空闲门",
       "artifact": "evidence/0004-V-004.txt",
       "artifact_hash": "7f7f20119d82c21e4136c2410a91057b019308d41452b948b53eb4fcb84a8cdb"
+    },
+    {
+      "at": "2026-12-27T08:00:12+00:00",
+      "verification": "V-005",
+      "requirements": [
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "2eaca37ceb3096c2fa79356e4e0a73c7bf55af26",
+        "tree_hash": "f7b8e0b060b67be1ca6bffc220d35451a3b92a8f50222d42e95a303a957fd449",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "688ce4e1ce610cb43b54142849f7c56b516515043e9c3c638800a452c71e885e",
+          "crates/saobing-app/app/style.css": "e69de0aa0c80e144f1206b965a763bcf85c8e24fcca2582bbe73357d27d4884f"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "CHG-031",
+        "version": "v0.1",
+        "spec_hash": "2eec51d097347fb0595fc17151f6f1f6a58301cc57962f0620f9e1090d4ab88b"
+      },
+      "plan_hash": "108e343554198d3533d958adf30b0337b7d289178e0de43633f2fb15e99a81c7",
+      "result": "passed",
+      "summary": "CHG-031 V-005 装载证据（required:false，阶段二补录，引 12-27 装载阶段一）",
+      "artifact": "evidence/0005-V-005.txt",
+      "artifact_hash": "9adad7c24ce8cff3a2b85bac7564e8d81d921e49ff929d1fd878bf0f7bade502"
     }
   ]
 }

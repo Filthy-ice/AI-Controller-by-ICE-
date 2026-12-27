@@ -146,6 +146,34 @@
       "at": "2026-12-27T07:34:22+00:00",
       "action": "transition",
       "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-27T08:00:06+00:00",
+      "action": "replan",
+      "detail": "补录 V-005（required:false 装载目视）：12-27 装载完成，运行二进制含本票前端；绑定文件与既有 V-001..004 无漂移（validate 过），重封存同哈希"
+    },
+    {
+      "at": "2026-12-27T08:00:12+00:00",
+      "action": "seal-plan",
+      "detail": "108e343554198d3533d958adf30b0337b7d289178e0de43633f2fb15e99a81c7"
+    },
+    {
+      "at": "2026-12-27T08:00:12+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-27T08:00:12+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-005",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T08:00:17+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

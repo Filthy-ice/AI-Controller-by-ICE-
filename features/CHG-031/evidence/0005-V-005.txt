@@ -1,0 +1,6 @@
+CHG-031 V-005 装载证据（required:false，阶段二补录，引 12-27 装载阶段一）
+
+装载：运行 GUI load1227-gui2 pid=249469 由二进制 mtime 15:33:31 启动（lstart 15:49:04>mtime），主窗 1280x880 IsViewable、_NET_WM_PID 匹配、panic=0（/tmp/load1227-verify.txt）→ CHG-031 前端（app.js/index.html/style.css，属 6efc066）在运行体。
+回收站前端标记直证：index.html:24 recycle-zone 常驻区结构；app.js:922 renderRecycle、:861 调用、:944/:954 localStorage sb_recycle_open 折叠持久化（阶段一 /tmp/load1227-evidence.txt 同步记录）。
+node 守卫：chg031-module-recycle.test.mjs 单跑 20/20 pass；全量 208/208（/tmp/phase2-node.log）。
+GUI 目视（回收站折叠/移入/还原/模块登记弹窗实际渲染）留用户真机核验（截图纯黑 GPU 限制，分支二先例），不伪造目视证据。

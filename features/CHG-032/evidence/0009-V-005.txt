@@ -1,0 +1,6 @@
+CHG-032 V-005 装载证据（required:false，阶段二补录，引 12-27 装载阶段一）
+
+后端数据供给 RPC 直证（只读 socket，测试专用书，仅键名/计数）：novel_detail 实回 emotion=dict{frontier,have,lines,version}、power=dict{changes,chars,dimensions,factions,frontier,have,version}→ 情感线＋实力体系（含新 dimensions 维度表）地图数据键齐（/tmp/load1227-evidence.txt）。
+装载：运行 GUI 由 mtime 15:33:31 二进制启动（lstart>mtime），本票 app.js/style.css/index.html 变更（属 6efc066）在运行体；controller 244214 pong、双槽 busy=false、panic=0。
+node 守卫：chg032-map-enhance 12/12 ＋ chg032-power-dims 7/7（合计 19 支，单跑复验）；全量 208/208（/tmp/phase2-node.log）。
+UI 行为目视（地图钉住/行隔离/滚轮缩放/溢出/排序、维度加行/针对范围弹窗实际渲染）留用户真机核验（截图纯黑 GPU 限制），不伪造目视证据。

@@ -1,0 +1,9 @@
+QCK-312 V-004 装载整机直证（阶段二补录，2026-12-27 15:55+，只读 socket RPC，未动任何进程/模型）
+
+场景：12-24 事故＝空闲 1148 MiB 时启动 8083 预检被上界 13800 硬拦回 ok=false。现装载二进制（mtime 15:33:31）复现同量级条件：
+运行中快照：basalt 模型（8083，running=true）snapshot 行 fit_ok=true（消费口径放行）
+$ model_feasible {path:*-Qwen4-35B-A3B-abliterated-NVFP4.basalt, engine:basalt, ctx:8192}
+{"ok": true, "why": "Basalt 自适应占用（专家可放内存、fit-max-tokens）：上界参考 13800 MiB / 空闲 1518 MiB，实际由引擎判定", "vram_mib": 13800, "basis": "Basalt 专用口径（按模型与显卡估算，专家自适应）", "fit_ok": true}
+→ 空闲 1518 MiB < 13800-700，旧口径必回 ok=false；新口径 ok=true、why 自适应、上界仅参考——硬拦不再触发（REQ-001）。
+口径说明：service_start 未调用（硬闸不动模型）；预检路径 model_feasible 与 service_start 共用 engine_feasible/reserved_fit_ok 判定，直证在共享判定层成立。Rust 守卫三支见 V-002（/tmp/phase2-cargo-test.log）。
+装载上下文：controller 244214 pong、双槽 busy=false、模型 8083=11700/8089=11514 不变（/tmp/load1227-verify.txt）。

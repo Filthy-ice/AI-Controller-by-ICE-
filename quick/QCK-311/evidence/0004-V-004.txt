@@ -1,0 +1,10 @@
+# QCK-311 二次 activate 竞态复现 2026-12-27 15:58:02（本机，装载阶段二）
+前置：主 GUI load1227-gui2 pid=249469（lstart 15:49:04）active/running；journalctl -u load1227-gui2 --since 15:49 命中 "already exists"/status=101/panicked 计数=0
+$ timeout 15 ./target/debug/saobing-app → exit=0（二次实例 activate 转交主实例后自行退出，未达 15s 超时；stdout/stderr 0B /tmp/qck311-race-stdout.log）
+复核：主实例 249469 仍活（lstart 不变、etime 连续），unit load1227-gui2 active/running MainPID=249469
+窗口：xwininfo -id 12582946 Map State=IsViewable
+journal：同区间 "already exists"/status=101/panicked 命中计数=0（复现后无新增条目）
+controller：__ping__ → {"ok":true,"msg":"pong"}
+判定：二次 activate 无 panic、主窗不丢、二次实例自退——REQ-002 SETUP_RAN 幂等闸＋exists 守卫在装载二进制（mtime 15:33:31）上实测生效。
+
+补充：本文件为阶段二（12-27 装载后）按 design 验证层次竞态口径现场复现实录；首跑 14:2x 未含此步（建票时装载冻结）。二次实例 exit=0 自退＋主实例 IsViewable 存活＋journal 命中 0 三项齐即 REQ-002 竞态修复直证成立。

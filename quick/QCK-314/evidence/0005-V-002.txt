@@ -1,0 +1,5 @@
+QCK-314 V-002 cargo test + fmt 阶段二复跑证据（2026-12-27 15:55）
+
+cargo test --offline --workspace exit=0 → /tmp/phase2-cargo-test.log：14 passed（app lib）＋3 passed（app main）＋620 passed; 0 failed; 1 ignored（core）＋0×2
+cargo fmt --check --all exit=0 → /tmp/phase2-fmt.log 空（零漂移）
+原跑：/tmp/qck314-{test,fmt}.log（15:20）。

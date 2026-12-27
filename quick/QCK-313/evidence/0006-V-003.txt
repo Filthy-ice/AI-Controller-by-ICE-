@@ -1,0 +1,11 @@
+QCK-313 V-003 守卫支数阶段二复跑证据（2026-12-27 15:55）
+
+Rust 新守卫 4 支（全脱敏夹具 人物甲/乙/丙、势力甲、物品甲 → /tmp/phase2-cargo-test.log）：
+test cast::items::tests::crosscheck_归属类型与名字交叉四情形 ... ok（:1021）
+test cast::items::tests::保存路一_错配owner经payload落盘置空带警告 ... ok（:1064）
+test cast::items::tests::保存路二_三文件分支读新表错配owner落盘置空 ... ok（:1035）
+test cast::items::tests::装载对账_items_view_block只读不改盘 ... ok（:1044）
+node 新守卫 3 支（/tmp/phase2-node.log 208/208；单跑 qck313-owner-crosscheck.test.mjs 3/3/0）：
+✔ G-QCK313-预检函数存在且双表机械成员判定
+✔ G-QCK313-saveCast 预检在请求前且错配阻断
+✔ G-QCK313-装载对账键入内存且说明区可见

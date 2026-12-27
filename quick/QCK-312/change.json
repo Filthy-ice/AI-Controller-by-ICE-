@@ -3,7 +3,7 @@
   "id": "QCK-312",
   "title": "Basalt 显存预检误报改自适应口径",
   "version": "v0.1",
-  "status": "IMPLEMENTING",
+  "status": "VERIFIED",
   "kind": "quick",
   "repos": [
     "controller"
@@ -148,6 +148,63 @@
         "verification": "V-003",
         "result": "passed"
       }
+    },
+    {
+      "at": "2026-12-27T07:59:18+00:00",
+      "action": "replan",
+      "detail": "证据过期刷新：绑定文件 app.js/lib.rs/models_ui.rs 等被后续票改动（tree_hash 漂移）致 V-001..003 过期，且 T-004 code_refs 漏列 srv.rs 守卫测试文件需补记；spec 业务口径与技术方案不动"
+    },
+    {
+      "at": "2026-12-27T07:59:24+00:00",
+      "action": "seal-plan",
+      "detail": "93fb45c66de1f1ec9d8d1863db3483cd68e03797699e7ed8842deb7859c3c961"
+    },
+    {
+      "at": "2026-12-27T07:59:24+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-27T07:59:24+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-27T07:59:24+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T07:59:24+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T07:59:24+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T07:59:24+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T07:59:29+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

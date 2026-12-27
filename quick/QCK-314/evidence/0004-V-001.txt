@@ -1,0 +1,4 @@
+QCK-314 V-001 cargo build 阶段二复验证据（2026-12-27）
+
+编译链复验：cargo test --offline --workspace exit=0 含全 crate 编译（/tmp/phase2-cargo-test.log）；装载重链 cargo build --offline exit=0，二进制 mtime 15:33:31 > 本票前端源码最新 mtime（index.html 15:30:36 /tmp/load1227-verify.txt）→ 本票 app.js/index.html 变更已编译期嵌入运行二进制。
+原跑：/tmp/qck314-build.log（15:20 exit0 Finished dev）。既有 warning（comfy.rs unused import 等）属历史存量非本票。

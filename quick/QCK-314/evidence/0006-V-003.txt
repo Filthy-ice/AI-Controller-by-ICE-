@@ -1,0 +1,5 @@
+QCK-314 V-003 node 全量＋守卫阶段二复跑证据（2026-12-27 15:55）
+
+node --test app/tests/*.test.mjs exit=0 → /tmp/phase2-node.log：tests 208 / pass 208 / fail 0
+本票守卫 qck314-cast-toolbar.test.mjs 12 支全过（A1 工坊删净/A2 保留钮齐/B1 文笔库钮唯一不重复/B2 BTN_META st 两条图标键/B3 cast 侧四条无残留/C1 cast:scan→ICONS.cast 非空含 svg/C2 applyIconButtons 选择器＋key 循环＋启动调用/D1 onCastAct 无残留/D2 onStyleAct 调 style_job backfill_who/D3 确认框文案逐字＋checkStyleJob/E1 接线不变/E2 无 fitbackfill 残留），全脱敏夹具。
+范围核验：后端 Rust 与 dialog.js 本票零改动（原建票时段 mtime 直证 /tmp 原 node 日志；本票 diff 仅 app.js/index.html/新测试文件，属 6efc066）。

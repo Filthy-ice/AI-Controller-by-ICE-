@@ -1,0 +1,9 @@
+QCK-312 V-003 范围核验证据（阶段二 HEAD 2eaca37）
+
+本票触碰五文件（git log --oneline e66ba0b..HEAD -- 逐一核对属 6efc066）：
+  crates/saobing-core/src/srv/feasibility.rs（basalt 分支恒 ok＋自适应 why）
+  crates/saobing-core/src/srv.rs（core 守卫）
+  crates/saobing-app/src/models_ui.rs（autostart_launch 三口径＋reserved_vram 排除＋reserved_fit_ok 共享判定 :156）
+  crates/saobing-app/src/lib.rs（autostart_planned 排除＋model_feasible is_basalt 路由＋app 守卫）
+lifecycle.rs 零改动直证：git diff --name-only e66ba0b..HEAD -- crates/saobing-core/src/srv/lifecycle.rs → 空；basalt 硬闸 !fe.ok && !spec.force 三处仍在（lifecycle.rs:211/219/227）
+前端零改动：本票未触碰 app.js/index.html/style.css。

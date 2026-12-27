@@ -1,0 +1,10 @@
+QCK-311 V-003 整机装载验证证据（REQ-001..002；12-27 装载阶段一，/tmp/load1227-{baseline,verify,evidence}.txt，阶段二引用）
+
+空闲门：novel_job_status/style_job_status 双槽 busy=false（15:46:44 基线）→ 放行
+重链：cargo build --offline exit0，二进制 mtime 15:33:31 > 源码最新 mtime 15:30:36（app.js/index.html/main.rs/tauri.conf.json 全含）
+controller：MainPID 62059 → systemctl --user restart → 244214，__ping__ pong ok
+旧 GUI：unit qck311-gui pid=62831 停止并退净（只杀 GUI 二进制 PID）
+新 GUI：systemd-run --user load1227-gui（终态换载 load1227-gui2 pid=249469，同二进制）lstart 15:49:04 > mtime 15:33:31
+主窗：xwininfo 1280x880 Map State=IsViewable，_NET_WM_PID=249469 匹配
+模型不动：8083 pid=11700、8089 pid=11514 与基线一致，health status=ok
+journalctl（controller+gui+gui2，15min）：panic 命中=0

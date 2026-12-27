@@ -1,0 +1,6 @@
+QCK-313 V-001 build/test 全量阶段二复跑证据（2026-12-27 15:55 → /tmp/phase2-cargo-test.log exit=0）
+
+cargo test --offline --workspace：14 passed（app lib）＋3 passed（app main）＋620 passed; 0 failed; 1 ignored（core lib）＋0×2，全绿
+cargo fmt --check --all exit=0（/tmp/phase2-fmt.log 空）
+本票新守卫四支全过（见 V-003 明细）；opencode 偶发组本轮 ok（test opencode::tests::清会话先留底再删干净 ... ok）。
+原跑日志：/tmp/qck313-{build,test,fmt,node}.log（14:34-14:35）。

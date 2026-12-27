@@ -3,7 +3,7 @@
   "id": "QCK-313",
   "title": "物品归属类型与名字交叉审查：手动保存路补闸",
   "version": "v0.1",
-  "status": "IMPLEMENTING",
+  "status": "VERIFIED",
   "kind": "quick",
   "repos": [
     "controller"
@@ -113,6 +113,58 @@
         "verification": "V-003",
         "result": "passed"
       }
+    },
+    {
+      "at": "2026-12-27T07:59:36+00:00",
+      "action": "replan",
+      "detail": "证据过期刷新：绑定文件 app.js/items.rs 等被后续票改动致 V-001..003 过期；本票 V-004 装载直证已可于 12-27 装载补录；技术方案与 spec 口径不动"
+    },
+    {
+      "at": "2026-12-27T07:59:42+00:00",
+      "action": "seal-plan",
+      "detail": "bc696cadb05bb0689126945d474cd4af6e69e7d2312ed6779113af76640e9fd8"
+    },
+    {
+      "at": "2026-12-27T07:59:42+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-27T07:59:42+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T07:59:42+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T07:59:42+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T07:59:42+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T07:59:48+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

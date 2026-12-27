@@ -10,6 +10,6 @@ Spec-Hash: 24fd36867f489733d7a6770b2f9cc2e789f02f28815c9f4cf5dbf4d026d190ca
 - [x] T-003 lib.rs autostart_planned 与 models_ui.rs autostart_reserved_vram 排除 basalt 条目不计固定预留（reserved_others 随之自动排除）；前端/Cargo.toml 零改动 | controller | REQ-003
   Code/Test: crates/saobing-app/src/models_ui.rs
 - [x] T-004 守卫测试两支（Rust 脱敏）：core 运行时 ok=true/why/basis＋feasibility/lifecycle 源码锁；app launch/reserved/planned 排除＋非 basalt fit/预留/force 公式回归断言；cargo build/test/fmt 全绿落 /tmp/qck312-*.log | controller | REQ-004
-  Code/Test: crates/saobing-app/src/lib.rs
+  Code/Test: crates/saobing-app/src/lib.rs, crates/saobing-core/src/srv.rs
 - [x] T-005 补全三入口静态上界硬闸（裁决偏离②）：models_ui.rs 新增共享判定 reserved_fit_ok（basalt 跳过 need<=free_eff-700 直跟 fe.ok，非 basalt 公式逐字不变）；snapshot reserved_others 块／model_feasible reserved>0 分支／autostart_fit 改走该判定，basalt 预留>0 时 why 追加自适应 advisory 绝不置 false；is_basalt 判定与 feasibility.rs 同口径；守卫更新（三入口切片断言＋函数级断言＋非 basalt 回归逐串原样） | controller | REQ-003, REQ-004
   Code/Test: crates/saobing-app/src/models_ui.rs

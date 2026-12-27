@@ -48,7 +48,7 @@
         "REQ-004"
       ],
       "repo": "controller",
-      "status": "todo",
+      "status": "done",
       "code_refs": [
         "crates/saobing-app/tauri.conf.json",
         "crates/saobing-app/src/main.rs"
