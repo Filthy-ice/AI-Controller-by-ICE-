@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "id": "QCK-321",
+  "title": "章节计划表去掉查看已写视图，已写数据留后台",
+  "version": "v0.1",
+  "status": "IMPLEMENTING",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-27T11:03:01+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-27T11:03:40+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-27T11:03:40+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-27T11:03:45+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "e055117f7743fd0249477a4afcb809080cca130a7b9998d0c69c3a2948949e1c",
+        "version": "v0.1",
+        "by": "Filthy-ice",
+        "reference": "用户2026-12-27原话：数据还不是一个？那就章节计划中那个不展示了，放后台。",
+        "at": "2026-12-27T11:03:45+00:00",
+        "snapshot": "approvals/v0.1-e055117f7743fd0249477a4afcb809080cca130a7b9998d0c69c3a2948949e1c.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-27T11:03:45+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-321",
+        "version": "v0.1",
+        "spec_hash": "e055117f7743fd0249477a4afcb809080cca130a7b9998d0c69c3a2948949e1c"
+      }
+    },
+    {
+      "at": "2026-12-27T11:04:47+00:00",
+      "action": "seal-plan",
+      "detail": "410f2040f10da3fb35d6e3c2548691e5121029c3c8a08f81ec6ace6c3cfe99c7"
+    },
+    {
+      "at": "2026-12-27T11:04:47+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-27T11:06:40+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-27T11:06:40+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-27T11:06:40+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-27T11:06:40+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-27T11:06:48+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T11:06:48+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T11:06:48+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    }
+  ],
+  "approval": {
+    "hash": "e055117f7743fd0249477a4afcb809080cca130a7b9998d0c69c3a2948949e1c",
+    "version": "v0.1",
+    "by": "Filthy-ice",
+    "reference": "用户2026-12-27原话：数据还不是一个？那就章节计划中那个不展示了，放后台。",
+    "at": "2026-12-27T11:03:45+00:00",
+    "snapshot": "approvals/v0.1-e055117f7743fd0249477a4afcb809080cca130a7b9998d0c69c3a2948949e1c.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "410f2040f10da3fb35d6e3c2548691e5121029c3c8a08f81ec6ace6c3cfe99c7",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

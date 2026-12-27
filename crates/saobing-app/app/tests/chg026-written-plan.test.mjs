@@ -89,7 +89,7 @@ test('G-归档锁：data-nvplan 只读白名单不含 written_fill（归档即�
   const wl = appSrc.match(/'data-nvplan': \[([^\]]*)\]/);
   assert.ok(wl, "applyNvArchiveLock 缺 'data-nvplan' 白名单");
   assert.ok(!wl[1].includes('written_fill'), 'written_fill 不得进只读白名单（归档书必须禁用补提取）');
-  assert.ok(wl[1].includes("'health'") && wl[1].includes("'view'") && wl[1].includes("'written'"), '既有只读白名单三项须原样保留');
+  assert.ok(wl[1].includes("'health'") && wl[1].includes("'view'"), '既有只读白名单两项须原样保留（QCK-321 口径演进：written 视图已删）');
   assert.ok(appSrc.includes("'[data-nvact],[data-nvch],[data-nvplan],[data-nvcard]"), '归档锁选择器缺 data-nvplan 覆盖');
 });
 

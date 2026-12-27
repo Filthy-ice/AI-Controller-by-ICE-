@@ -222,7 +222,6 @@ const BTN_META = {
   'nvplan:health': ['health', '计划体检…', '体检章节计划：缺任务、情绪没拆、断档等'],
   'nvplan:ins': ['ins', '插一行', '在计划末尾或指定章号插一行'],
   'nvplan:del': ['del', '删除', '只删大纲【章节计划】里这一行计划，正文不动'],
-  'nvplan:written': ['eye', '查看已写', '切换章节计划表只看已写章（计划行已搬进【已写计划】段，状态仍按正文文件推导）；再点回未写视图'],
   'nvplan:volume': ['detail_volume', '细化本卷…', '把某一卷的计划细化成逐章任务单（整行重排可选）'],
   'nvtl:add': ['plus', '加一个节点', '在时间线末尾加一个节点（继承当前故事日/时段，默认锁定、来源手动），改完点保存'],
   'nvtl:save': ['save', '保存时间线', '把改过的时间线存盘（改前自动留底）'],
@@ -543,7 +542,6 @@ let nvSelCard = '';
 let nvCardChecked = new Set();
 let nvSelCh = '';
 let nvSelPlanNo = null;
-let nvPlanShowWritten = false;
 let nvPlanPack = null;
 let nvPlanNoteBase = '';
 let nvChDesc = true;
@@ -2726,7 +2724,6 @@ function openBookDetail(name) {
   nvCardChecked = new Set();
   nvSelCh = '';
   nvSelPlanNo = null;
-  nvPlanShowWritten = false;
   nvTimeline = null;
   nvTimelineDirty = false;
   nvTlZoom = 1;
@@ -2930,7 +2927,7 @@ function applyNvArchiveLock(locked) {
   const readOnly = {
     'data-nvact': ['cast', 'blueprint', 'snaps', 'cancel'],
     'data-nvch': ['view', 'sbview', 'last'],
-    'data-nvplan': ['health', 'view', 'written'],
+    'data-nvplan': ['health', 'view'],
     'data-nvcard': ['view'],
   };
   detail.querySelectorAll('[data-nvact],[data-nvch],[data-nvplan],[data-nvcard],[data-cast],[data-castrow],[data-nvtl],[data-nvem],[data-nvpw]').forEach((b) => {
@@ -2984,17 +2981,9 @@ function nvChapterBreak(no, writtenRows, sbRows) {
 // END-CHG020-LOGIC
 
 function renderNvPlanRows() {
-  const wbtn = document.querySelector('button[data-nvplan="written"]');
-  if (wbtn) {
-    wbtn.classList.toggle('on', nvPlanShowWritten);
-    wbtn.dataset.tip = nvPlanShowWritten
-      ? '查看未写\n\n切回未写视图：只列【章节计划】里还没写完的章（默认）'
-      : '查看已写\n\n切换章节计划表只看已写章（计划行已搬进【已写计划】段，状态仍按正文文件推导）';
-    wbtn.setAttribute('aria-label', nvPlanShowWritten ? '查看未写' : '查看已写');
-  }
   const pack = nvPlanPack || { rows: [], total: 0, start: 0, limit: 0 };
   const all = pack.rows || [];
-  const prows = all.filter((r) => (nvPlanShowWritten ? !!r.written : !r.written));
+  const prows = all.filter((r) => !r.written);
   const ptb = $('nv-plan-table').querySelector('tbody');
   ptb.innerHTML = prows.length
     ? prows
@@ -3017,11 +3006,7 @@ function renderNvPlanRows() {
             <td class="ctr"><span class="badge ${status === '已写' ? 'ok' : (status === '已排单' ? 'dim' : 'warn')}">${status}</span></td></tr>`;
         })
         .join('')
-    : `<tr><td colspan="6" class="empty">${
-        nvPlanShowWritten
-          ? '还没有搬进【已写计划】的章（写完一章保存后自动挪进来）'
-          : '章节计划还是空的（点「细化章节计划…」「写计划全文…」或「插一行」）'
-      }</td></tr>`;
+    : `<tr><td colspan="6" class="empty">章节计划还是空的（点「细化章节计划…」「写计划全文…」或「插一行」）</td></tr>`;
   ptb.querySelectorAll('tr').forEach((tr) => {
     tr.addEventListener('click', () => {
       nvSelPlanNo = Number(tr.dataset.plan);
@@ -3036,8 +3021,7 @@ function renderNvPlanRows() {
   });
   const win = pack.total > all.length ? ` · 窗口第 ${(pack.start || 0) + 1}–${(pack.start || 0) + all.length} / ${pack.total} 行（长篇按进度滚动）` : '';
   const hidden = all.length - prows.length;
-  const view = nvPlanShowWritten ? '已写' : '未写';
-  $('nv-plan-note').textContent = `${nvPlanNoteBase}${win} · ${view}视图 ${prows.length} 行${hidden > 0 ? `（另 ${hidden} 行在${nvPlanShowWritten ? '未写' : '已写'}视图）` : ''}`;
+  $('nv-plan-note').textContent = `${nvPlanNoteBase}${win} · ${prows.length} 行未写${hidden > 0 ? `（另 ${hidden} 章已写，事件/钩子见已写章节表）` : ''}`;
 }
 
 function planRowsOf() {
@@ -3827,10 +3811,6 @@ async function onNvChAct(op) {
 
 async function onNvPlanAct(op) {
   if (!curBook) return;
-  if (op === 'written') {
-    nvPlanShowWritten = !nvPlanShowWritten;
-    return renderNvPlanRows();
-  }
   if (op === 'volume') return onNvButton('detail_volume');
   const s = nvSrv();
   if (op === 'fill') return startNovelJob('task_expand', { ...s });

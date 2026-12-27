@@ -1,0 +1,106 @@
+{
+  "events": [
+    {
+      "at": "2026-12-27T11:06:48+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "12c0ca4e0e75335d31d493a403c5bf1a70bff0fe",
+        "tree_hash": "35b7a08ed7d1efb49311d235ca88e4be4a92a1623c57fb2d39351768f58619a9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/index.html": "af13e756f6484de8e40fb5627d77cb43d7147115cefcd59b82c024a3ef5eed69",
+          "crates/saobing-app/app/app.js": "06a39ff4beec641e122772ce184d7d739eabc2b92a99b943de845f74b394ccc3",
+          "crates/saobing-app/app/tests/qck321-plan-written-hidden.test.mjs": "cb508f3b49d8229175f8b70fb052937da43ac92724acdd442417c31fed3e593e",
+          "crates/saobing-app/app/tests/chg026-written-plan.test.mjs": "d5271cad0cbadd9fac5506a6e0c5a77f8da3fc3cfc6a07e8104f312faf09c438"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-321",
+        "version": "v0.1",
+        "spec_hash": "e055117f7743fd0249477a4afcb809080cca130a7b9998d0c69c3a2948949e1c"
+      },
+      "plan_hash": "410f2040f10da3fb35d6e3c2548691e5121029c3c8a08f81ec6ace6c3cfe99c7",
+      "result": "passed",
+      "summary": "node --test tests/*.test.mjs（cwd app，显式 glob）：248 pass/0 fail（基线 242＋qck321 六守卫；老守卫零回归，例外仅 chg026:92 白名单断言删 'written' 保留 health/view，口径演进见票面）",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "392fb49f296fbebb27e468ac3b1379fe1a020feef8de1e248ac79ae3b79498c3"
+    },
+    {
+      "at": "2026-12-27T11:06:48+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "12c0ca4e0e75335d31d493a403c5bf1a70bff0fe",
+        "tree_hash": "35b7a08ed7d1efb49311d235ca88e4be4a92a1623c57fb2d39351768f58619a9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/index.html": "af13e756f6484de8e40fb5627d77cb43d7147115cefcd59b82c024a3ef5eed69",
+          "crates/saobing-app/app/app.js": "06a39ff4beec641e122772ce184d7d739eabc2b92a99b943de845f74b394ccc3",
+          "crates/saobing-app/app/tests/qck321-plan-written-hidden.test.mjs": "cb508f3b49d8229175f8b70fb052937da43ac92724acdd442417c31fed3e593e",
+          "crates/saobing-app/app/tests/chg026-written-plan.test.mjs": "d5271cad0cbadd9fac5506a6e0c5a77f8da3fc3cfc6a07e8104f312faf09c438"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-321",
+        "version": "v0.1",
+        "spec_hash": "e055117f7743fd0249477a4afcb809080cca130a7b9998d0c69c3a2948949e1c"
+      },
+      "plan_hash": "410f2040f10da3fb35d6e3c2548691e5121029c3c8a08f81ec6ace6c3cfe99c7",
+      "result": "passed",
+      "summary": "cargo test --workspace --offline：648 passed/0 failed/1 ignored（基线持平）；cargo build --offline exit0，二进制 mtime 19:06:18＞前端源 19:05:13（brotli 重嵌链，见 /tmp/qck321-build.log）",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "aa0deb335f4f07e672d315623707f9fe64dbc1372cac7af5c798e2f55bf8de02"
+    },
+    {
+      "at": "2026-12-27T11:06:48+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "12c0ca4e0e75335d31d493a403c5bf1a70bff0fe",
+        "tree_hash": "35b7a08ed7d1efb49311d235ca88e4be4a92a1623c57fb2d39351768f58619a9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/index.html": "af13e756f6484de8e40fb5627d77cb43d7147115cefcd59b82c024a3ef5eed69",
+          "crates/saobing-app/app/app.js": "06a39ff4beec641e122772ce184d7d739eabc2b92a99b943de845f74b394ccc3",
+          "crates/saobing-app/app/tests/qck321-plan-written-hidden.test.mjs": "cb508f3b49d8229175f8b70fb052937da43ac92724acdd442417c31fed3e593e",
+          "crates/saobing-app/app/tests/chg026-written-plan.test.mjs": "d5271cad0cbadd9fac5506a6e0c5a77f8da3fc3cfc6a07e8104f312faf09c438"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-321",
+        "version": "v0.1",
+        "spec_hash": "e055117f7743fd0249477a4afcb809080cca130a7b9998d0c69c3a2948949e1c"
+      },
+      "plan_hash": "410f2040f10da3fb35d6e3c2548691e5121029c3c8a08f81ec6ace6c3cfe99c7",
+      "result": "passed",
+      "summary": "cargo fmt --check 零输出零漂移",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "baseline": {
+    "change": "QCK-321",
+    "version": "v0.1",
+    "spec_hash": "e055117f7743fd0249477a4afcb809080cca130a7b9998d0c69c3a2948949e1c"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "删展示层入口与状态：index.html:370 按钮＋app.js:225 BTN_META 'nvplan:written' 键＋:546/:2729 nvPlanShowWritten（A/B/C）",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "renderNvPlanRows 恒未写视图：删 wbtn 块/视图三元/空态三元/view 变量，filter 恒 !r.written，note 改定稿措辞（D）",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "删 onNvPlanAct op==='written' 分支＋归档白名单改 ['health','view']（E/F）",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "新守卫 tests/qck321-plan-written-hidden.test.mjs 六组＋chg026:92 口径演进＋全量回归（node/cargo/fmt/build）（G/H）",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/tests/qck321-plan-written-hidden.test.mjs",
+        "crates/saobing-app/app/tests/chg026-written-plan.test.mjs"
+      ]
+    }
+  ]
+}
