@@ -1,0 +1,58 @@
+{
+  "baseline": {
+    "change": "QCK-311",
+    "version": "v0.1",
+    "spec_hash": "918c0d035ede4a50c4a243a9656bf9a0cf642e30b6e3c52e6c0d1cf4854de727"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "tauri.conf.json app.windows 改为 []（去静态 main 窗，其余字段一字不动）",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/tauri.conf.json"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "main.rs setup 顶部 SETUP_RAN 幂等闸＋exists 守卫动态建窗（参数逐项对齐旧 conf）",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/main.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "main.rs 底部 #[cfg(test)] 源码守卫＋cargo build/test/fmt 三件套",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/src/main.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "整机空闲门装载（controller 重启＋GUI 换装五项验证）＋二次 activate 竞态复现",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "todo",
+      "code_refs": [
+        "crates/saobing-app/tauri.conf.json",
+        "crates/saobing-app/src/main.rs"
+      ]
+    }
+  ]
+}

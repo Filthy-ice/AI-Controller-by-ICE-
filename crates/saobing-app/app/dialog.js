@@ -234,9 +234,16 @@ function collect(kind) {
         scale: get('scale'),
         anchor_rule: get('anchor_rule'),
         expr: get('expr'),
+        targets: pdkTargets(tr), // CHG-032 REQ-007/008：新增行与勾选的针对范围一并回传（空＝全书）
       });
     });
     return { dimensions };
+  }
+  if (kind === 'pdtargets') {
+    const chars = [];
+    const factions = [];
+    body.querySelectorAll('input[data-ptk]:checked').forEach((el) => (el.dataset.ptk === 'faction' ? factions : chars).push(String(el.value || '')));
+    return { chars, factions };
   }
   if (typeof kind === 'string' && kind.startsWith('sel:')) {
     const el = body.querySelector(kind.slice(4));
@@ -1220,7 +1227,78 @@ function runBuiltin(key, ctx) {
       syncAll();
       setTimeout(fit, 60);
     }
+  } else if (key === 'power_dims') {
+    // CHG-032 REQ-007/008：确认弹窗「＋加一行」与行内针对选择器（弹框页不能嵌 modal，做行下展开面板）
+    let cast = { chars: [], factions: [] };
+    try {
+      const iso = body.querySelector('#pdim_cast');
+      if (iso) cast = JSON.parse(iso.textContent || '{}') || {};
+    } catch (e) { cast = { chars: [], factions: [] }; }
+    if (!Array.isArray(cast.chars)) cast.chars = [];
+    if (!Array.isArray(cast.factions)) cast.factions = [];
+    const syncTg = (tr) => {
+      const txt = tr.querySelector('.pdim-tg-txt');
+      const tg = pdkTargets(tr);
+      if (txt) txt.textContent = tg.length ? tg.map((x) => String(x.name || '')).join('、') : '全书';
+    };
+    const openPanel = (tr) => {
+      const nxt = tr.nextElementSibling;
+      if (nxt && nxt.classList.contains('pdim-tg-panel')) { nxt.remove(); return; }
+      body.querySelectorAll('.pdim-tg-panel').forEach((x) => x.remove());
+      const sel = new Set();
+      pdkTargets(tr).forEach((x) => sel.add(String(x.kind || '') + ':' + String(x.name || '')));
+      const grp = (kind, list) => list.length
+        ? `<div class="pdim-pick-sect"><div class="pdim-pick-title">${kind === 'char' ? '人物' : '势力'}</div><div class="pdim-pick-list">${list.map((n) => `<label class="qa-opt"><input type="checkbox" data-ptk="${kind}" value="${escHtml(n)}"${sel.has(kind + ':' + n) ? ' checked' : ''}> ${escHtml(n)}</label>`).join('')}</div></div>`
+        : '';
+      const panel = document.createElement('tr');
+      panel.className = 'pdim-tg-panel';
+      const cell = document.createElement('td');
+      cell.colSpan = 9;
+      cell.innerHTML = `<div class="pdim-pick-wrap">${grp('char', cast.chars)}${grp('faction', cast.factions)}<div class="muted small">一个都不勾＝全书评定（留空＝全书，与旧行为一致）</div></div>`;
+      panel.appendChild(cell);
+      tr.after(panel);
+      cell.addEventListener('change', () => {
+        const out = [];
+        cell.querySelectorAll('input[data-ptk]:checked').forEach((el) => out.push({ kind: el.dataset.ptk, name: String(el.value || '') }));
+        tr.dataset.ptargets = JSON.stringify(out);
+        syncTg(tr);
+      });
+    };
+    body.addEventListener('click', (ev) => {
+      const b = ev.target && ev.target.closest && ev.target.closest('[data-ptedit]');
+      if (!b) return;
+      ev.preventDefault();
+      const tr = b.closest('tr[data-pdim-row]');
+      if (tr) openPanel(tr);
+    });
+    const add = body.querySelector('#pdim_add');
+    if (add) add.addEventListener('click', () => {
+      const tb = body.querySelector('#pdim_tbl tbody');
+      if (!tb) return;
+      const trs = [...tb.querySelectorAll('tr[data-pdim-row]')];
+      if (!trs.length) return;
+      let max = 0;
+      trs.forEach((tr) => { const m = /^D(\d+)$/.exec(tr.dataset.pdid || ''); if (m) max = Math.max(max, Number(m[1])); });
+      let n = max + 1;
+      while (trs.some((tr) => tr.dataset.pdid === 'D' + n)) n += 1;
+      const id = 'D' + n;
+      const c = trs[0].cloneNode(true);
+      c.dataset.pdid = id;
+      c.dataset.ptargets = '[]';
+      c.querySelectorAll('input').forEach((el) => { if (el.type === 'checkbox') el.checked = false; else el.value = ''; });
+      const pid = c.querySelector('.pdim-id');
+      if (pid) pid.textContent = id;
+      syncTg(c);
+      tb.querySelectorAll('.pdim-tg-panel').forEach((x) => x.remove());
+      tb.appendChild(c);
+    });
   }
+}
+
+function pdkTargets(tr) {
+  let tg = [];
+  try { tg = JSON.parse(tr.dataset.ptargets || '[]'); } catch (e) { tg = []; }
+  return Array.isArray(tg) ? tg.filter((x) => x && (x.kind === 'char' || x.kind === 'faction') && String(x.name || '').trim()) : [];
 }
 
 async function answer(value) {

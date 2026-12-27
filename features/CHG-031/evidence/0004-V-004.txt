@@ -1,0 +1,11 @@
+CHG-031 代码级验证证据（脱敏，2026-12-27）
+工作树＝e66ba0b＋本票前端改动（app.js/index.html/style.css＋新测试文件），后端 Rust 本票零改动。
+
+1) cargo build --offline：exit 0（Finished dev profile，/tmp/chg031-build.log）
+2) node --test crates/saobing-app/app/tests/*.test.mjs：tests 208 / pass 208 / fail 0（/tmp/chg031-node.log）
+   其中本票 tests/chg031-module-recycle.test.mjs：20/20 pass（登记表/保序过滤/去重幂等/持久化往返/canDeleteModule 双态/isBuiltin/current 切换/回收站计数/右键与拖动路由/任务守卫/nav-add 文案/index.html 结构/sb_recycle_open）
+3) cargo test --offline --workspace：exit 0；620 passed（core）＋14＋3＝637 passed / 0 failed / 1 ignored（/tmp/chg031-test.log）
+4) cargo fmt --check --all：exit 0 零漂移（/tmp/chg031-fmt.log）
+5) sdd check：V-001 node 208/208 passed；V-002 cargo test workspace passed；V-003 cargo fmt passed。
+
+V-005 整机装载＋真机目视（右键/拖转移入、回收站折叠、与滚动/收起把手共存、隐藏后后端照跑、还原、跨重启持久化）：空闲门冻结未做（用户导入在跑，禁重启），required:false 留待主会话装载窗口。

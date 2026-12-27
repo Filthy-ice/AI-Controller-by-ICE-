@@ -142,6 +142,46 @@ fn norm_direction(s: &str) -> String {
     String::new()
 }
 
+/// CHG-032 B4：维度针对范围机械归一——kind 只认 char/faction（「人物」→char、「势力」→faction，其余整条丢），
+/// name trim 非空，按 (kind,name) 去重；空数组＝缺省（老维度无 targets＝全书，零回归）。
+fn norm_targets(v: Option<&Value>) -> Vec<Value> {
+    let mut out: Vec<Value> = Vec::new();
+    for t in v.and_then(Value::as_array).cloned().unwrap_or_default() {
+        if !t.is_object() {
+            continue;
+        }
+        let k0 = v_txt(t.get("kind"));
+        let kind = match k0.as_str() {
+            "char" | "人物" => "char",
+            "faction" | "势力" => "faction",
+            _ => continue,
+        };
+        let name = v_txt(t.get("name"));
+        if name.is_empty()
+            || out
+                .iter()
+                .any(|x| v_txt(x.get("kind")) == kind && v_txt(x.get("name")) == name)
+        {
+            continue;
+        }
+        out.push(json!({"kind": kind, "name": name}));
+    }
+    out
+}
+
+/// 维度内某 kind 的非空 targets 名列表（无/空＝不过滤，全书）。canon 比较在写入侧（前端预检＋此处 trim）完成。
+fn targets_of(d: &Value, kind: &str) -> Vec<String> {
+    d.get("targets")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default()
+        .iter()
+        .filter(|t| v_txt(t.get("kind")) == kind)
+        .map(|t| v_txt(t.get("name")))
+        .filter(|s| !s.is_empty())
+        .collect()
+}
+
 /// 单条 value 清洗：dim 必须解析得到维度 id（解析不到→None 丢弃）；hidden 仅 dual 维度保留。
 fn clean_value(v: &Value, dims: &[Value], dropped: &mut usize) -> Option<Value> {
     let dv = v.get("dim").and_then(Value::as_str).map(|s| s.trim());
@@ -235,7 +275,8 @@ pub fn power_normalize(mut v: Value) -> Value {
             }
         }
         used_ids.push(id.clone());
-        dims.push(json!({
+        // CHG-032 B4：targets 透传（非空才落键；缺省＝全书，老维度序列化逐字节不变）
+        let mut row = json!({
             "id": id,
             "name": name,
             "kind": v_txt(d.get("kind")),
@@ -243,7 +284,12 @@ pub fn power_normalize(mut v: Value) -> Value {
             "scale": v_txt(d.get("scale")),
             "anchor_rule": v_txt(d.get("anchor_rule")),
             "expr": v_txt(d.get("expr")),
-        }));
+        });
+        let tg = norm_targets(d.get("targets"));
+        if !tg.is_empty() {
+            row["targets"] = json!(tg);
+        }
+        dims.push(row);
     }
     let clean_ent =
         |arr: &Value, is_faction: bool, dims: &[Value], disc0: &mut usize| -> Vec<Value> {
@@ -266,6 +312,16 @@ pub fn power_normalize(mut v: Value) -> Value {
                         continue;
                     };
                     let dim = v_txt(cv.get("dim"));
+                    // CHG-032 B5 限定闸：维度该 kind 有非空 targets 而实体名不在列→剔除（计越界值）；空不过滤。
+                    let tg = dims
+                        .iter()
+                        .find(|x| v_txt(x.get("id")) == dim || v_txt(x.get("name")) == dim)
+                        .map(|x| targets_of(x, if is_faction { "faction" } else { "char" }))
+                        .unwrap_or_default();
+                    if !tg.is_empty() && !tg.iter().any(|n| n == &name) {
+                        *disc0 += 1;
+                        continue;
+                    }
                     match vals.iter_mut().find(|x| v_txt(x.get("dim")) == dim) {
                         Some(slot) => *slot = cv, // 同维度多条：后写覆盖前写（模型修订语义）
                         None => vals.push(cv),
@@ -374,6 +430,12 @@ pub fn power_normalize(mut v: Value) -> Value {
             continue;
         };
         let dim = v_txt(d.get("id"));
+        // CHG-032 B5 限定闸：维度该 kind 有非空 targets 而变化实体不在列→剔除（计丢弃变化）；空不过滤。
+        let tg = targets_of(d, &kind);
+        if !tg.is_empty() && !tg.iter().any(|n| n == &entity) {
+            dropped_changes += 1;
+            continue;
+        }
         let src0 = v_txt(c.get("source"));
         let source = if src0 == "plan" { "plan" } else { "extract" };
         let id0 = v_txt(c.get("id"));
@@ -615,8 +677,23 @@ pub fn power_plan_material(name: &str, rows: &[Value]) -> String {
     let mut s = String::new();
     s.push_str("【已定义实力维度】\n");
     for d in &dims {
+        // CHG-032 B5：针对范围随维度行注入（空＝全书，模型可见机械约束）。
+        let tgs: Vec<String> = d
+            .get("targets")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default()
+            .iter()
+            .map(|t| v_txt(t.get("name")))
+            .filter(|x| !x.is_empty())
+            .collect();
+        let tline = if tgs.is_empty() {
+            "｜针对：全书".to_string()
+        } else {
+            format!("｜针对：{}（只评定这些）", tgs.join("、"))
+        };
         s.push_str(&format!(
-            "- {}（{}）｜类型：{}｜双值：{}｜刻度：{}｜锚点规则：{}｜表达措辞：{}\n",
+            "- {}（{}）｜类型：{}｜双值：{}｜刻度：{}｜锚点规则：{}｜表达措辞：{}{}\n",
             v_txt(d.get("name")),
             v_txt(d.get("id")),
             v_txt(d.get("kind")),
@@ -624,6 +701,7 @@ pub fn power_plan_material(name: &str, rows: &[Value]) -> String {
             v_txt(d.get("scale")),
             v_txt(d.get("anchor_rule")),
             v_txt(d.get("expr")),
+            tline,
         ));
     }
     if dims.is_empty() {
@@ -672,11 +750,26 @@ pub fn power_plan_rule(name: &str) -> String {
 本书实力维度：",
     );
     for d in &dims {
+        // CHG-032 B5：规划括注同步注明针对范围（列了只规划这些实体；空＝全书）。
+        let tgs: Vec<String> = d
+            .get("targets")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default()
+            .iter()
+            .map(|t| v_txt(t.get("name")))
+            .filter(|x| !x.is_empty())
+            .collect();
         s.push_str(&format!(
-            "{}｜{}｜双值{}；",
+            "{}｜{}｜双值{}｜针对：{}；",
             v_txt(d.get("name")),
             v_txt(d.get("kind")),
-            if v_dual(d.get("dual")) { "是" } else { "否" }
+            if v_dual(d.get("dual")) { "是" } else { "否" },
+            if tgs.is_empty() {
+                "全书".to_string()
+            } else {
+                format!("{}（只规划这些）", tgs.join("、"))
+            }
         ));
     }
     s.push_str(
@@ -1535,5 +1628,140 @@ mod power_tests {
             crate::prompts::placeholder_desc("power_plan"),
             "程序插入的固定内容"
         );
+    }
+
+    // ---- CHG-032 针对范围（targets）守卫 ----
+
+    #[test]
+    fn 维度targets透传归一与老维度零回归() {
+        let n = power_normalize(json!({"dimensions":[
+            {"id":"d1","name":"战力","targets":[
+                {"kind":"char","name":" 人物甲 "},
+                {"kind":"char","name":"人物甲"},
+                {"kind":"人物","name":"人物乙"},
+                {"kind":"势力","name":"势力甲"},
+                {"kind":"不明","name":"人物丙"}
+            ]},
+            {"id":"d2","name":"资源"}
+        ]}));
+        let tg = n["dimensions"][0]["targets"].as_array().unwrap();
+        // trim＋(kind,name) 去重＋「人物/势力」机械映射；未知 kind 整条丢
+        assert_eq!(tg.len(), 3, "targets 归一结果 {tg:?}");
+        assert_eq!(tg[0], json!({"kind":"char","name":"人物甲"}));
+        assert_eq!(tg[1], json!({"kind":"char","name":"人物乙"}));
+        assert_eq!(tg[2], json!({"kind":"faction","name":"势力甲"}));
+        // 无 targets＝键不落（老维度序列化逐字节不变，零回归）；空数组归缺省
+        assert!(n["dimensions"][1].get("targets").is_none());
+        let e = power_normalize(json!({"dimensions":[{"id":"d1","name":"战力","targets":[]}]}));
+        assert!(e["dimensions"][0].get("targets").is_none());
+        let old = json!({"dimensions":[{"id":"d1","name":"战力","kind":"武","dual":true,"scale":"档","anchor_rule":"明写","expr":"侧写"}]});
+        assert_eq!(
+            power_normalize(old.clone())["dimensions"],
+            old["dimensions"]
+        );
+    }
+
+    #[test]
+    fn 针对维度机械剔除越界实力值与变化_空不过滤() {
+        let n = power_normalize(json!({
+            "dimensions":[
+                {"id":"d1","name":"战力","targets":[{"kind":"char","name":"人物甲"}]},
+                {"id":"d2","name":"财"}
+            ],
+            "chars":[
+                {"name":"人物甲","values":[{"dim":"d1","surface":"甲表"},{"dim":"d2","surface":"甲财"}]},
+                {"name":"人物乙","values":[{"dim":"d1","surface":"乙表"},{"dim":"d2","surface":"乙财"}]}
+            ],
+            "factions":[
+                {"name":"势力甲","values":[{"dim":"d1","surface":"势表"}]}
+            ],
+            "changes":[
+                {"anchor":1,"entity":"人物甲","entity_kind":"char","dim":"d1","direction":"升"},
+                {"anchor":2,"entity":"人物乙","entity_kind":"char","dim":"d1","direction":"升"},
+                {"anchor":3,"entity":"人物甲","entity_kind":"char","dim":"d2","direction":"升"}
+            ]
+        }));
+        // d1 限定 char＝人物甲：人物乙 d1 值剔除，d2（无 targets）保留
+        let vals_b = n["chars"][1]["values"].as_array().unwrap();
+        assert_eq!(vals_b.len(), 1);
+        assert_eq!(vals_b[0]["dim"], "d2");
+        // faction kind 的 targets 为空＝不过滤：势力甲 d1 值保留（按 kind 对口）
+        assert_eq!(n["factions"][0]["values"].as_array().unwrap().len(), 1);
+        // changes：d1 越界实体剔除，其余原样
+        let cs = n["changes"].as_array().unwrap();
+        assert_eq!(cs.len(), 2, "changes 结果 {cs:?}");
+        assert!(
+            cs.iter()
+                .all(|c| !(c["dim"] == "d1" && c["entity"] == "人物乙"))
+        );
+    }
+
+    #[test]
+    fn 材料注入与规划括注含针对范围_指纹纳入targets() {
+        test_env();
+        book("测试书戊");
+        let doc = json!({
+            "version":1,
+            "dimensions":[
+                {"id":"d1","name":"战力","kind":"人物","dual":false,"scale":"","anchor_rule":"","expr":"","targets":[{"kind":"char","name":"人物甲"},{"kind":"faction","name":"势力甲"}]},
+                {"id":"d2","name":"财","kind":"底蕴","dual":false,"scale":"","anchor_rule":"","expr":""}
+            ],
+            "chars":[],"factions":[],"changes":[]
+        });
+        std::fs::write(power_path("测试书戊"), serde_json::to_string(&doc).unwrap()).unwrap();
+        let rows = vec![
+            json!({"no":1,"title":"初遇","events":["人物甲出手"],"mood":"热","moods":[],"hook":""}),
+        ];
+        let m = power_plan_material("测试书戊", &rows);
+        assert!(
+            m.contains("｜针对：人物甲、势力甲（只评定这些）"),
+            "材料缺针对行：{m}"
+        );
+        assert!(m.contains("｜针对：全书"), "缺省维度应注全书");
+        let r = power_plan_rule("测试书戊");
+        assert!(
+            r.contains("针对：人物甲、势力甲（只规划这些）"),
+            "括注缺针对：{r}"
+        );
+        assert!(r.contains("针对：全书"));
+        // 指纹纳入 targets：改针对范围即漂移（触发重提）；无 targets 与旧版一致
+        let fp_t = power_dims_fingerprint(
+            &json!([{"id":"d1","name":"战力","targets":[{"kind":"char","name":"人物甲"}]}]),
+        );
+        let fp_n = power_dims_fingerprint(&json!([{"id":"d1","name":"战力"}]));
+        assert_ne!(fp_t, fp_n);
+    }
+
+    #[test]
+    fn 受控合并保留作者确认targets并对模型输出过限定闸() {
+        let existing = json!({
+            "dimensions":[{"id":"d1","name":"战力","targets":[{"kind":"char","name":"人物甲"}]}],
+            "chars":[{"name":"人物甲","values":[{"dim":"d1","surface":"旧"}]}],
+            "factions":[],
+            "changes":[]
+        });
+        let model = json!({
+            "dimensions":[{"id":"d1","name":"战力"}],
+            "chars":[
+                {"name":"人物甲","values":[{"dim":"d1","surface":"新"}]},
+                {"name":"人物乙","values":[{"dim":"d1","surface":"越界"}]}
+            ],
+            "factions":[],
+            "changes":[{"anchor":2,"entity":"人物乙","entity_kind":"char","dim":"d1","direction":"升","source":"extract"}]
+        });
+        let m = power_merge(&existing, &model);
+        // 维度以作者确认版为准（targets 留存）
+        assert_eq!(m["dimensions"][0]["targets"].as_array().unwrap().len(), 1);
+        // 模型越界值/变化被限定闸剔除；在册实体正常并入（越界实体值全剔后按既有口径留空值建档）
+        let cs = m["chars"].as_array().unwrap();
+        let jia = cs.iter().find(|c| c["name"] == "人物甲").unwrap();
+        assert_eq!(jia["values"][0]["surface"], "新");
+        let yi = cs.iter().find(|c| c["name"] == "人物乙").unwrap();
+        assert_eq!(
+            yi["values"].as_array().unwrap().len(),
+            0,
+            "越界值应被闸剔除：{yi:?}"
+        );
+        assert_eq!(m["changes"].as_array().unwrap().len(), 0);
     }
 }

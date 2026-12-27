@@ -453,6 +453,48 @@ pub fn item_owner_validate(
     }
 }
 
+/// QCK-313：手动保存路/装载对账的归属类型×名字交叉校验（与提取路 item_owner_validate 同口径）：
+/// 遍历 items 行，owner 非 null 时过 item_owner_validate——查无→owner 置 null＋警告（行保留）；
+/// 命中→用归一后的 {type,name} 替换（别称归标准名）。纯函数：只改传入的账对象，不碰盘。
+/// 空名 owner 只置空不另报警（形状闸归 item_validate）。
+pub fn item_owner_crosscheck(its: &mut Value, cast: &Value, facs: &Value) -> Vec<String> {
+    let mut warnings = Vec::new();
+    let rows = match its.get_mut("items").and_then(Value::as_array_mut) {
+        Some(a) => a,
+        None => return warnings,
+    };
+    for row in rows.iter_mut() {
+        let Some(o) = row.get("owner").filter(|v| v.is_object()) else {
+            continue;
+        };
+        let typ = s(o, "type");
+        let onm = s(o, "name").trim().to_string();
+        let iname = s(row, "name");
+        let (fixed, _) = item_owner_validate(&typ, &onm, cast, facs);
+        match fixed {
+            Some(v) => {
+                if row["owner"] != v {
+                    row["owner"] = v;
+                }
+            }
+            None => {
+                row["owner"] = json!(null);
+                if !onm.is_empty() {
+                    let tab = match typ.trim() {
+                        "person" | "人物" => "人物表",
+                        "faction" | "势力" => "势力表",
+                        _ => "人物表与势力表",
+                    };
+                    warnings.push(format!(
+                        "物品「{iname}」的归属人「{onm}」不在{tab}，已置空（行保留）"
+                    ));
+                }
+            }
+        }
+    }
+    warnings
+}
+
 /// 身体部位归属推导：持有者的配偶优先、否则主人（从关系表边推：rel/角色词
 /// 认通用称谓词表），再否则 None。配偶判定＝rel 为夫妻/夫妇 或角色词含丈夫/妻子/配偶。
 /// 主人判定＝rel 为主仆 或该持有者角色为仆人/奴婢/仆从而对方角色为主人。
@@ -1096,12 +1138,18 @@ pub fn items_view_block(cast_fn: &Path, day: i64, no: i64) -> Value {
     let (cur, cw) = items_current_table(&its, day, no);
     let mut all_warns = warns;
     all_warns.extend(cw);
+    // QCK-313：装载只读对账——同 crosscheck 判据查 owner 类型×名字错配，只在 clone 上跑不改数据。
+    let cast_now = load_file(cast_fn).unwrap_or_else(|| json!({"people": [], "edges": []}));
+    let facs_now = faction_load(cast_fn).0;
+    let mut probe = its.clone();
+    let recheck = item_owner_crosscheck(&mut probe, &cast_now, &facs_now);
     json!({
         "items": its.get("items").cloned().unwrap_or_else(|| json!([])),
         "items_current": cur,
         "items_exists": items_file(cast_fn).is_file(),
         "items_note": s(&its, "note"),
         "items_warnings": all_warns,
+        "items_owner_recheck": recheck,
     })
 }
 
@@ -1125,7 +1173,9 @@ pub fn cast_save_item_payload(fp: &Path, cast: &Value, items_in: &Value) -> (boo
             payload.insert("note".into(), json!(old_note));
         }
     }
-    let (its, warns) = item_validate(&Value::Object(payload));
+    let (mut its, mut warns) = item_validate(&Value::Object(payload));
+    // QCK-313：落盘前交叉闸——owner 类型×名字对照人物表/势力表（本分支无 fac 载荷，盘上势力表即当前）。
+    warns.extend(item_owner_crosscheck(&mut its, cast, &faction_load(fp).0));
     for w in warns.iter().take(6) {
         notes.push(format!("物品账机械修正：{w}"));
     }
@@ -1382,6 +1432,142 @@ mod tests {
         let (o3, w3) = item_owner_validate("人物", "不存在的人", &cast, &facs);
         assert!(o3.is_none());
         assert_eq!(w3.len(), 1);
+    }
+
+    // ------------------------------------------------ QCK-313 保存路交叉闸（全脱敏夹具）
+
+    fn fixture_facs_mem() -> Value {
+        json!({"factions":[{"name":"势力甲","aliases":["甲门"]}], "fedges":[]})
+    }
+
+    #[test]
+    fn crosscheck_归属类型与名字交叉四情形() {
+        let cast = fixture_cast();
+        let facs = fixture_facs_mem();
+        let mut its = json!({"items":[
+            {"name":"物品甲","owner":{"type":"faction","name":"人物甲"}},
+            {"name":"物品乙","owner":{"type":"person","name":"势力甲"}},
+            {"name":"物品丙","owner":{"type":"faction","name":"甲门"}},
+            {"name":"物品丁","owner":{"type":"person","name":"甲哥"}},
+            {"name":"物品戊","owner":null},
+            {"name":"物品己","owner":{"type":"person","name":""}},
+        ]});
+        let ws = item_owner_crosscheck(&mut its, &cast, &facs);
+        let rows = arr(&its, "items");
+        // faction＋人物名→置空＋警告
+        assert!(
+            rows[0]["owner"].is_null(),
+            "错配应置空：{}",
+            rows[0]["owner"]
+        );
+        assert!(
+            ws.iter().any(|w| w.contains("物品甲")
+                && w.contains("势力表")
+                && w.contains("已置空（行保留）")),
+            "警告文案不符：{ws:?}"
+        );
+        // person＋势力名→置空
+        assert!(rows[1]["owner"].is_null());
+        assert!(
+            ws.iter()
+                .any(|w| w.contains("物品乙") && w.contains("人物表"))
+        );
+        // 合法 faction（别称归标准名）与合法 person 通过
+        assert_eq!(s(&rows[2]["owner"], "name"), "势力甲", "势力别称归标准名");
+        assert_eq!(s(&rows[3]["owner"], "name"), "人物甲", "人物别称归标准名");
+        // owner null 原样；空名 owner 静默置空不另报警（形状闸归 item_validate）
+        assert!(rows[4]["owner"].is_null());
+        assert!(rows[5]["owner"].is_null());
+        assert_eq!(ws.len(), 2, "合法/null/空名不报警：{ws:?}");
+    }
+
+    #[test]
+    fn 保存路一_错配owner经payload落盘置空带警告() {
+        let d = tmp_dir("xcheck1");
+        let cast_fn = d.join("表一.json");
+        pretty_write(&cast_fn, &fixture_cast()).unwrap();
+        faction_save(&cast_fn, &fixture_facs_mem()).unwrap();
+        let payload = json!({"items":[
+            {"name":"物品甲","cat":"器物","qty0":1,"owner":{"type":"faction","name":"人物甲"}},
+            {"name":"物品乙","cat":"器物","qty0":1,"owner":{"type":"person","name":"人物乙"}},
+        ]});
+        let (ok, notes) = cast_save_item_payload(&cast_fn, &fixture_cast(), &payload);
+        assert!(ok, "保存应成功：{notes:?}");
+        let (saved, _) = items_load(&cast_fn);
+        let rows = arr(&saved, "items");
+        assert_eq!(rows.len(), 2, "行保留不丢：{rows:?}");
+        assert!(
+            rows[0]["owner"].is_null(),
+            "错配落盘应置空：{}",
+            rows[0]["owner"]
+        );
+        assert_eq!(s(&rows[1]["owner"], "name"), "人物乙", "合法归属不回退");
+        assert!(
+            notes.iter().any(|n| n.contains("物品账机械修正：")
+                && n.contains("物品甲")
+                && n.contains("已置空")),
+            "notes 应含交叉警告：{notes:?}"
+        );
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    #[test]
+    fn 保存路二_三文件分支读新表错配owner落盘置空() {
+        let d = tmp_dir("xcheck2");
+        let cast_fn = d.join("表一.json");
+        pretty_write(&cast_fn, &fixture_cast()).unwrap();
+        faction_save(&cast_fn, &fixture_facs_mem()).unwrap();
+        let payload = json!({"items":[
+            {"name":"物品甲","cat":"器物","qty0":1,"owner":{"type":"person","name":"势力甲"}},
+            {"name":"物品乙","cat":"器物","qty0":1,"owner":{"type":"faction","name":"势力甲"}},
+        ]});
+        let (ok, notes) = super::super::items_guard::items_payload_save_only(&cast_fn, &payload);
+        assert!(ok, "保存应成功：{notes:?}");
+        let (saved, _) = items_load(&cast_fn);
+        let rows = arr(&saved, "items");
+        assert!(
+            rows[0]["owner"].is_null(),
+            "person＋势力名应置空：{}",
+            rows[0]["owner"]
+        );
+        assert_eq!(
+            s(&rows[1]["owner"], "name"),
+            "势力甲",
+            "合法 faction 不回退"
+        );
+        assert!(
+            notes.iter().any(|n| n.contains("物品账机械修正：")
+                && n.contains("物品甲")
+                && n.contains("人物表")),
+            "notes 应含交叉警告：{notes:?}"
+        );
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    #[test]
+    fn 装载对账_items_view_block只读不改盘() {
+        let d = tmp_dir("xcheck3");
+        let cast_fn = d.join("表一.json");
+        pretty_write(&cast_fn, &fixture_cast()).unwrap();
+        faction_save(&cast_fn, &fixture_facs_mem()).unwrap();
+        // 盘上直接种一条错配 owner（绕开保存闸，模拟存量脏账）
+        let dirty = json!({"kind":"items","items":[
+            {"name":"物品甲","cat":"器物","qty0":1,"owner":{"type":"faction","name":"人物甲"}},
+        ]});
+        pretty_write(&items_file(&cast_fn), &dirty).unwrap();
+        let blk = items_view_block(&cast_fn, 0, 0);
+        let rc = blk["items_owner_recheck"].as_array().unwrap();
+        assert_eq!(rc.len(), 1, "应报一处对不上：{rc:?}");
+        assert!(rc[0].as_str().unwrap().contains("物品甲"));
+        // 只读：盘上账原样未动
+        let (back, _) = items_load(&cast_fn);
+        let rows = arr(&back, "items");
+        assert_eq!(
+            s(&rows[0]["owner"], "name"),
+            "人物甲",
+            "对账不得回写盘上数据"
+        );
+        std::fs::remove_dir_all(&d).ok();
     }
 
     #[test]
@@ -1644,7 +1830,7 @@ mod tests {
         // 落盘前机械守卫：cast_save_item_payload 必须过 item_validate
         let body = src_of_items_file();
         assert!(
-            body.contains("let (its, warns) = item_validate(&Value::Object(payload));"),
+            body.contains("item_validate(&Value::Object(payload));"),
             "cast_save_item_payload 没挂 item_validate"
         );
     }

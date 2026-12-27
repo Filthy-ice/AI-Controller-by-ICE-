@@ -1,0 +1,26 @@
+QCK-312 V-001 build/test/fmt 实跑证据（2026-12-27，本地）
+
+== cargo build --offline ==
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.39s
+全文 /tmp/qck312-build.log（114 行既有 warning，0 error）
+
+== cargo test --offline --workspace（fmt 后全量复跑）==
+     Running unittests src/lib.rs (target/debug/deps/saobing_app-030efab150c1bcf8)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.59s
+     Running unittests src/main.rs (target/debug/deps/saobing_app-abd2b3c926ef6c63)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/main.rs (target/debug/deps/saobing_cli-1739fd4afada63c9)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (target/debug/deps/saobing_core-4fce20f1096cbf00)
+test result: ok. 616 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.22s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+全文 /tmp/qck312-test.log
+
+== cargo fmt --all && cargo fmt --all --check ==
+check 输出空，exit=0（零漂移）；/tmp/qck312-fmt.log
+dry-run 漂移清单（修复前）仅本票文件：/tmp/qck312-fmtdiff.log
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/srv/feasibility.rs:72:
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/srv.rs:218:
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/srv.rs:251:
+Diff in /home/zhanghaobing/骚冰控制器-rs/crates/saobing-core/src/srv.rs:259:

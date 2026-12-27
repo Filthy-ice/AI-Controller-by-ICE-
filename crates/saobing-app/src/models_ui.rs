@@ -138,12 +138,27 @@ pub(super) fn autostart_reserved_vram(paths: &Paths, exclude_path: &str) -> u64 
             continue;
         }
         let engine = autostart_cfg_engine(&cfg, &path);
+        // QCK-312：Basalt 为自适应引擎，计划条目不计入固定显存预留（上界非占用）。
+        if engine == "basalt" {
+            continue;
+        }
         let ctx = cfg["ctx"].as_u64().unwrap_or(8192);
         let _ = mid;
         let fe = srv::engine_feasible(paths, &engine, Path::new(&path), ctx, &cache, None, 4096);
         sum = sum.saturating_add(fe.vram_mib);
     }
     sum
+}
+
+/// QCK-312 补全：扣除「其他随软件启动预留」后的静态拟合判定（三入口共用）。
+/// basalt 为自适应引擎：跳过 `need<=free_eff-700` 上界比较，直接跟随 fe.ok，绝不因预留置 false；
+/// 非 basalt：公式与原三处闸门逐项一致（fe.ok && need_mib <= free_eff-700）。
+pub(super) fn reserved_fit_ok(is_basalt: bool, fe_ok: bool, need_mib: u64, free_eff: u64) -> bool {
+    if is_basalt {
+        fe_ok
+    } else {
+        fe_ok && need_mib <= free_eff.saturating_sub(700)
+    }
 }
 
 /// 单独一个（路径,端口,ctx,引擎）现在能不能启动：算上其他随软件启动模型的显存预留。
@@ -161,8 +176,19 @@ pub(super) fn autostart_fit(
     let fe = srv::engine_feasible(paths, &eng, Path::new(path), ctx, &cache, None, 4096);
     let reserved = autostart_reserved_vram(paths, path);
     let free_eff = srv::gpu_free_mib().saturating_sub(reserved);
-    let ok = fe.ok && fe.vram_mib <= free_eff.saturating_sub(700);
-    let why = if !ok {
+    // QCK-312 补全：basalt 目标不按其上界做静态硬拦，预留>0 时 why 只给 advisory。
+    let is_basalt = eng == "basalt" || path.to_lowercase().ends_with(".basalt");
+    let ok = reserved_fit_ok(is_basalt, fe.ok, fe.vram_mib, free_eff);
+    let why = if is_basalt {
+        if reserved > 0 {
+            format!(
+                "{}；其他随软件启动预留 {} MiB（自适应引擎不按上界硬拦，实际由引擎判定）",
+                fe.why, reserved
+            )
+        } else {
+            fe.why
+        }
+    } else if !ok {
         format!(
             "显存装不下：需约 {} MiB，扣除其他随软件启动预留 {} MiB 后可用 {} MiB（{}）",
             fe.vram_mib, reserved, free_eff, fe.why
@@ -270,18 +296,22 @@ pub(super) fn autostart_launch(entries: serde_json::Map<String, Value>) -> Value
         };
         let rows = srv::server_status(&paths);
         if rows.iter().any(|r| r.rec.port == port) {
-            free_rem = free_rem.saturating_sub(
-                srv::engine_feasible(
-                    &paths,
-                    &autostart_cfg_engine(&cfg, &path),
-                    Path::new(&path),
-                    ctx,
-                    &cache,
-                    None,
-                    4096,
-                )
-                .vram_mib,
-            );
+            let eng_running = autostart_cfg_engine(&cfg, &path);
+            // QCK-312：在跑 Basalt 的实际显存占用已含在 gpu_free_mib 里，不再按 13800 上界参考二次扣减。
+            if eng_running != "basalt" {
+                free_rem = free_rem.saturating_sub(
+                    srv::engine_feasible(
+                        &paths,
+                        &eng_running,
+                        Path::new(&path),
+                        ctx,
+                        &cache,
+                        None,
+                        4096,
+                    )
+                    .vram_mib,
+                );
+            }
             println!("[autostart] {model_id} :{port} 已在运行，跳过");
             continue;
         }
@@ -296,7 +326,8 @@ pub(super) fn autostart_launch(entries: serde_json::Map<String, Value>) -> Value
             None,
             4096,
         );
-        if fe.ok && fe.vram_mib + 700 > free_rem {
+        // QCK-312：Basalt 自适应引擎不按 13800 上界参考做预算跳过，交由引擎实测判定。
+        if fe.ok && eng_for_fit != "basalt" && fe.vram_mib + 700 > free_rem {
             let msg = format!(
                 "[autostart] {model_id} :{port} 跳过：显存不够（需约 {} MiB，扣掉其他随软件启动模型后可用 {} MiB）",
                 fe.vram_mib, free_rem
@@ -314,7 +345,12 @@ pub(super) fn autostart_launch(entries: serde_json::Map<String, Value>) -> Value
         }
         match srv::start(&paths, &spec) {
             Ok(s) => {
-                free_rem = free_rem.saturating_sub(fe.vram_mib);
+                // QCK-312：Basalt 实际占用由引擎自定（远低于 13800 上界），启动成功后重读实际空闲，不按上界虚扣。
+                free_rem = if engine == "basalt" || eng_for_fit == "basalt" {
+                    srv::gpu_free_mib()
+                } else {
+                    free_rem.saturating_sub(fe.vram_mib)
+                };
                 println!("[autostart] {model_id} :{port} {}", s.msg);
                 started += 1;
             }

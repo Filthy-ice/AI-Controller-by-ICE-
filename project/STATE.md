@@ -32,6 +32,8 @@
 | [CHG-028](../features/CHG-028/spec.md) | v0.1 | VERIFIED | 伏笔分类规则补齐与机械守卫 |
 | [CHG-029](../features/CHG-029/spec.md) | v0.1 | VERIFIED | Skill 与提示词第三顶层视图（作品｜流程｜Skill与提示词）＋功能对齐旧弹框 |
 | [CHG-030](../features/CHG-030/spec.md) | v0.1 | VERIFIED | 导入收口自动实力提取与势力家庭口径防抖动 |
+| [CHG-031](../features/CHG-031/spec.md) | v0.1 | VERIFIED | 支柱C第一步：模块登记表＋侧栏回收站＋自带保护＋隐藏/还原 |
+| [CHG-032](../features/CHG-032/spec.md) | v0.1 | VERIFIED | 实力体系与情感线地图增强＋维度自定义/针对范围 |
 | [QCK-001](../quick/QCK-001/spec.md) | v0.1 | ACCEPTED | 模型服务状态显示空闲/繁忙 |
 | [QCK-002](../quick/QCK-002/spec.md) | v0.1 | ACCEPTED | 导入小说人物状态卡改用新版一人一块格式 |
 | [QCK-003](../quick/QCK-003/spec.md) | v0.1 | ACCEPTED | 整理状态卡生命周期判定提示词改二选一措辞 |
@@ -327,3 +329,7 @@
 | [QCK-308](../quick/QCK-308/spec.md) | v0.1 | VERIFIED | 小说工坊残留中文动作按钮图标化清扫 |
 | [QCK-309](../quick/QCK-309/spec.md) | v0.1 | VERIFIED | CSP style-nonce 陷阱：内联 style 块外移恢复 inline style 属性 |
 | [QCK-310](../quick/QCK-310/spec.md) | v0.1 | VERIFIED | 实力子页签表格区收起不完全：#pw-split ID 特异性压过 collapse 规则 |
+| [QCK-311](../quick/QCK-311/spec.md) | v0.1 | IMPLEMENTING | GUI 重启竞态 panic：去静态窗＋setup 幂等闸＋动态建窗守卫 |
+| [QCK-312](../quick/QCK-312/spec.md) | v0.1 | IMPLEMENTING | Basalt 显存预检误报改自适应口径 |
+| [QCK-313](../quick/QCK-313/spec.md) | v0.1 | IMPLEMENTING | 物品归属类型与名字交叉审查：手动保存路补闸 |
+| [QCK-314](../quick/QCK-314/spec.md) | v0.1 | IMPLEMENTING | 工坊人物表工具栏清理：文笔库入口归位＋提取图标守卫 |

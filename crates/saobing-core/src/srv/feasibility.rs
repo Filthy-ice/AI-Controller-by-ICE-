@@ -60,17 +60,23 @@ pub fn engine_feasible(
         };
     }
     if engine == "basalt" || low.ends_with(".basalt") {
+        // QCK-312：Basalt 是自适应引擎（专家可放内存、fit-max-tokens、vram-reserve 700），
+        // 13800 只是上界参考，不作硬闸；ok 恒 true，实际装不装得下由引擎自身判定并报错。
         let vram_mib = 13800.0;
-        let ok = vram_mib <= free_mib - 700.0;
+        let low_free = free_mib < 700.0;
         return Feasible {
             vram_mib: vram_mib as u64,
             ram_mib: 0,
-            ok,
+            ok: true,
             why: format!(
-                "显存 {:.0} MiB / 空闲 {:.0} MiB，{}",
+                "Basalt 自适应占用（专家可放内存、fit-max-tokens）：上界参考 {:.0} MiB / 空闲 {:.0} MiB，实际由引擎判定{}",
                 vram_mib,
                 free_mib,
-                if ok { "够" } else { "不够" }
+                if low_free {
+                    "；空闲极低，可能启动失败"
+                } else {
+                    ""
+                }
             ),
             basis: "Basalt 专用口径（按模型与显卡估算，专家自适应）".into(),
         };

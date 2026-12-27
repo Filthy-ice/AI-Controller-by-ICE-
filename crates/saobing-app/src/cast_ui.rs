@@ -65,6 +65,8 @@ pub(super) fn cast_view(p: &Value) -> Value {
                 "items": it["items"], "items_current": it["items_current"],
                 "items_exists": it["items_exists"], "items_note": it["items_note"],
                 "items_warnings": it["items_warnings"],
+                // QCK-313：装载只读对账（owner 类型×名字错配警告，不改盘）。
+                "items_owner_recheck": it["items_owner_recheck"],
                 // CHG-008 T-005：把折叠用的故事钟原样回传，前端手动记归属后可按同一时点本地重折。
                 "fac_day": day, "fac_no": no
             })

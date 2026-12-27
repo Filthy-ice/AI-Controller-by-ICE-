@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "id": "CHG-032",
+  "title": "实力体系与情感线地图增强＋维度自定义/针对范围",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "feature",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-27T06:56:39+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-27T06:57:59+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-27T06:57:59+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-27T06:58:05+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "318687a034f233055810e07311d1b67d488a82d39ca49bffa2f0807f0a68f6d9",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "用户2026-12-27实力体系缺陷报告＋AskUserQuestion确认（加行/针对范围/限定评定/留空全书）＋情感线一起改",
+        "at": "2026-12-27T06:58:05+00:00",
+        "snapshot": "approvals/v0.1-318687a034f233055810e07311d1b67d488a82d39ca49bffa2f0807f0a68f6d9.md",
+        "scope": "local-delivery",
+        "context_hash": "f16747e50fc2d6e9d6cffaf21db0cea3e770a2e8de667589a0a3d3abe0a519b7",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-27T07:01:06+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-032",
+        "version": "v0.1",
+        "spec_hash": "318687a034f233055810e07311d1b67d488a82d39ca49bffa2f0807f0a68f6d9"
+      }
+    },
+    {
+      "at": "2026-12-27T07:01:12+00:00",
+      "action": "seal-plan",
+      "detail": "b8c374452df69e94d403a4c8d68d5eb494051c150e9d5d2f5f54a245fce74d3b"
+    },
+    {
+      "at": "2026-12-27T07:01:12+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-27T07:12:04+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-27T07:12:04+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-27T07:12:04+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-27T07:12:04+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-27T07:12:04+00:00",
+      "action": "task-done",
+      "detail": "T-005"
+    },
+    {
+      "at": "2026-12-27T07:12:19+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T07:12:19+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T07:12:20+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T07:12:20+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T07:12:33+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    },
+    {
+      "at": "2026-12-27T07:38:38+00:00",
+      "action": "replan",
+      "detail": "证据过期刷新：本票绑定文件 app.js/style.css/index.html 被后续票 QCK-314/CHG-031 改动（tree_hash 漂移），技术方案与 spec 业务口径不动，重封存后重录 V-001..V-004"
+    },
+    {
+      "at": "2026-12-27T07:38:44+00:00",
+      "action": "seal-plan",
+      "detail": "b8c374452df69e94d403a4c8d68d5eb494051c150e9d5d2f5f54a245fce74d3b"
+    },
+    {
+      "at": "2026-12-27T07:38:44+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-27T07:38:50+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T07:38:51+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T07:39:00+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T07:39:22+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T07:39:28+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "318687a034f233055810e07311d1b67d488a82d39ca49bffa2f0807f0a68f6d9",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "用户2026-12-27实力体系缺陷报告＋AskUserQuestion确认（加行/针对范围/限定评定/留空全书）＋情感线一起改",
+    "at": "2026-12-27T06:58:05+00:00",
+    "snapshot": "approvals/v0.1-318687a034f233055810e07311d1b67d488a82d39ca49bffa2f0807f0a68f6d9.md",
+    "scope": "local-delivery",
+    "context_hash": "f16747e50fc2d6e9d6cffaf21db0cea3e770a2e8de667589a0a3d3abe0a519b7",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "b8c374452df69e94d403a4c8d68d5eb494051c150e9d5d2f5f54a245fce74d3b",
+  "risk_assessment": {
+    "message": false,
+    "rpc": true,
+    "business-state": true,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

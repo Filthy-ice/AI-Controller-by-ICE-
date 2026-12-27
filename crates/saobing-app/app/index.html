@@ -21,6 +21,14 @@
     </div>
     <button id="side-toggle" class="side-toggle" title="收起侧栏（仅显示图标）" aria-label="收起 / 展开侧栏"><svg viewBox="0 0 8 12" aria-hidden="true"><path d="M6 1L1.5 6 6 11z" fill="currentColor"/></svg></button>
     <nav id="nav" aria-label="模块导航"></nav>
+    <div class="recycle-zone" id="recycle-zone">
+      <button type="button" class="recycle-head" id="recycle-head" data-tip="展开回收站" title="回收站" aria-label="回收站（展开/折叠已隐藏模块）" aria-expanded="false">
+        <span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></span>
+        <span class="recycle-name">回收站</span>
+        <span class="recycle-count" id="recycle-count">0</span>
+      </button>
+      <div class="recycle-list hidden" id="recycle-list" aria-label="已隐藏模块列表"></div>
+    </div>
     <div class="side-foot">
       <div class="side-gpu">
         <div class="side-gpu-top"><span>CPU</span><span id="side-cpu-text" class="mono">—</span></div>
@@ -215,10 +223,6 @@
           <div id="nv-sub-actions" class="hidden">
                 <button class="btn-primary" data-cast="scan">给这本书建人物表…</button>
                 <button class="btn-ghost" data-cast="rescan">续扫选中的这本</button>
-                <button class="btn-ghost" data-cast="bwho">补在场人物（这本）</button>
-                <button class="btn-ghost" data-cast="bwhoall">补在场人物（全库）</button>
-                <button class="btn-ghost" data-cast="fitbackfill">回填符合度…</button>
-                <button class="btn-ghost" data-cast="review">复核认不出的…</button>
                 <button class="btn-ghost" data-cast="snap">存保存点…</button>
                 <button class="btn-ghost" data-cast="snapback">回到保存点…</button>
                 <button class="btn-ghost" data-cast="revert">放弃改动</button>
@@ -317,7 +321,7 @@
             <div class="tl-split table-collapsed" id="em-split">
               <div class="tl-graph-pane"><div id="em-graph"></div></div>
               <button type="button" id="em-table-toggle" class="tl-table-toggle" title="展开表格" aria-label="展开表格">›</button>
-              <div class="tl-table-pane"><div class="table-wrap tall"><table id="em-table" class="edit-tbl" data-equal-cols="1"><thead><tr><th style="width:44px">序号</th><th style="width:130px">情感线</th><th>阶段</th><th style="width:60px">锚定章</th><th style="width:88px">起</th><th style="width:88px">终</th><th class="col-fixed" data-w="56" style="width:56px">状态</th><th style="width:110px">备注</th><th class="col-fixed" data-w="78" style="width:78px">操作</th></tr></thead><tbody></tbody></table></div></div>
+              <div class="tl-table-pane"><div class="table-wrap tall em-cap"><table id="em-table" class="edit-tbl" data-equal-cols="1"><thead><tr><th style="width:44px">序号</th><th style="width:130px">情感线</th><th>阶段</th><th style="width:60px">锚定章</th><th style="width:88px">起</th><th style="width:88px">终</th><th class="col-fixed" data-w="56" style="width:56px">状态</th><th style="width:110px">备注</th><th class="col-fixed" data-w="78" style="width:78px">操作</th></tr></thead><tbody></tbody></table></div></div>
             </div>
           </div>
         </div>
@@ -333,7 +337,7 @@
               <span class="hint small">维度由模型按题材与原文提议、作者确认后落盘（是否表/里双值由模型按维度定）。图为章号横轴×实体泳道的实力变化：实色=已点亮、高亮=当前、暗虚线带锁=未发生；x=已写前沿有竖线。Ctrl+滚轮缩放、空白处拖动平移；表格区可折叠拖宽。势力只列已揭示组合明细＋未揭示余量标注，程序绝不臆造总战力；改完点「保存实力体系」（旧文件自动备份到回收站）。</span>
             </div>
             <div class="pw-sect-title">实力维度（表/里双值由模型按维度定；单值维度不存里值）</div>
-            <div class="table-wrap"><table id="pw-dim-table" class="edit-tbl" data-equal-cols="1"><thead><tr><th style="width:110px">维度名称</th><th style="width:110px">类型</th><th style="width:52px">双值</th><th style="width:150px">刻度/量纲</th><th>锚点规则</th><th>注入表达措辞</th><th class="col-fixed" data-w="44" style="width:44px">操作</th></tr></thead><tbody></tbody></table></div>
+            <div class="table-wrap pw-cap"><table id="pw-dim-table" class="edit-tbl" data-equal-cols="1"><thead><tr><th style="width:110px">维度名称</th><th style="width:46px">ID</th><th style="width:100px">类型</th><th style="width:52px">双值</th><th style="width:150px">刻度/量纲</th><th>锚点规则</th><th>注入表达措辞</th><th style="width:110px">针对</th><th class="col-fixed" data-w="44" style="width:44px">操作</th></tr></thead><tbody></tbody></table></div>
             <div class="tl-split table-collapsed" id="pw-split">
               <div class="tl-graph-pane"><div id="pw-graph"></div></div>
               <button type="button" id="pw-table-toggle" class="tl-table-toggle" title="展开表格" aria-label="展开表格">›</button>
@@ -497,6 +501,8 @@
             <button class="btn-ghost" id="st-resume" data-st="resume">继续没跑完的队列</button>
             <button class="btn-ghost" data-st="review">复核认不出的…</button>
             <button class="btn-ghost" data-st="bfit">回填符合度…</button>
+            <button class="btn-ghost" data-st="bwho">补在场人物（这本）</button>
+            <button class="btn-ghost" data-st="bwhoall">补在场人物（全库）</button>
             <span id="st-sel-lbl" class="hint"></span>
             <button class="btn-danger" data-st="delsel">删除选中</button>
             <button class="btn-danger" data-st="cancel" id="st-cancel" disabled>取消任务</button>

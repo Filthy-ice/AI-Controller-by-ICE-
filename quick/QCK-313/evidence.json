@@ -1,0 +1,106 @@
+{
+  "events": [
+    {
+      "at": "2026-12-27T06:35:48+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "e66ba0b8e44ebe0557038533d97e9cfd00d71727",
+        "tree_hash": "15eb598348643075cd750a73be98cc0f1eb4071b468c4718300d35afea52f233",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/cast/items.rs": "6581db7fe2267b094203efde542c5da03c264a8e72bc3ca669679e99d5156541",
+          "crates/saobing-core/src/cast/items_guard.rs": "e16d756050131df47ae44dccb3016ef0d7f97ffbd9485c5ce34978938348e35b",
+          "crates/saobing-app/app/app.js": "2b47f281fac89798b849b67bfd7767b7ebd92db097eee7aa08b13f2d83333c0a",
+          "crates/saobing-app/src/cast_ui.rs": "3140a220c3a575ac5f100a73213bca9b497b87c5cfa3db83597b113fc99d0d9f",
+          "crates/saobing-app/app/tests/qck313-owner-crosscheck.test.mjs": "760bdf7cc4d79119a44b9582923232a8ac9b865c47323542dc7850088aa7ef7e"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-313",
+        "version": "v0.1",
+        "spec_hash": "514e01f51eb052af1cade88342c4009e7a3a9d70cb2a09eeb7a913d0d816ce0c"
+      },
+      "plan_hash": "bc696cadb05bb0689126945d474cd4af6e69e7d2312ed6779113af76640e9fd8",
+      "result": "passed",
+      "summary": "cargo build --offline 过；cargo test --offline --workspace 全绿（core 615/0failed/1ignored＋app 12＋3，首轮 opencode fakebin Text-file-busy 偶发已复跑排除）；cargo fmt --all 后 --check 零漂移。日志 /tmp/qck313-build.log、/tmp/qck313-test.log、/tmp/qck313-fmt.log",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "efaee9d31881e016c136820dedaf815508bcac6a9c71aab44e0285fcb130fae0"
+    },
+    {
+      "at": "2026-12-27T06:35:48+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "e66ba0b8e44ebe0557038533d97e9cfd00d71727",
+        "tree_hash": "15eb598348643075cd750a73be98cc0f1eb4071b468c4718300d35afea52f233",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/cast/items.rs": "6581db7fe2267b094203efde542c5da03c264a8e72bc3ca669679e99d5156541",
+          "crates/saobing-core/src/cast/items_guard.rs": "e16d756050131df47ae44dccb3016ef0d7f97ffbd9485c5ce34978938348e35b",
+          "crates/saobing-app/app/app.js": "2b47f281fac89798b849b67bfd7767b7ebd92db097eee7aa08b13f2d83333c0a",
+          "crates/saobing-app/src/cast_ui.rs": "3140a220c3a575ac5f100a73213bca9b497b87c5cfa3db83597b113fc99d0d9f",
+          "crates/saobing-app/app/tests/qck313-owner-crosscheck.test.mjs": "760bdf7cc4d79119a44b9582923232a8ac9b865c47323542dc7850088aa7ef7e"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-313",
+        "version": "v0.1",
+        "spec_hash": "514e01f51eb052af1cade88342c4009e7a3a9d70cb2a09eeb7a913d0d816ce0c"
+      },
+      "plan_hash": "bc696cadb05bb0689126945d474cd4af6e69e7d2312ed6779113af76640e9fd8",
+      "result": "passed",
+      "summary": "diff 仅 items.rs/items_guard.rs/cast_ui.rs/app.js＋node 守卫新文件＋账本；lib.rs 零改动；items_prune_dangling 零变更行；item_owner_validate 仅被 crosscheck 新增调用不改本体；会话前既有脏文件 main.rs/tauri.conf.json 未触碰",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "2b6dc153faeae165f1679f7de54d0775d24aa3a07ff4e1eb05146a23834635e6"
+    },
+    {
+      "at": "2026-12-27T06:35:49+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "e66ba0b8e44ebe0557038533d97e9cfd00d71727",
+        "tree_hash": "15eb598348643075cd750a73be98cc0f1eb4071b468c4718300d35afea52f233",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/cast/items.rs": "6581db7fe2267b094203efde542c5da03c264a8e72bc3ca669679e99d5156541",
+          "crates/saobing-core/src/cast/items_guard.rs": "e16d756050131df47ae44dccb3016ef0d7f97ffbd9485c5ce34978938348e35b",
+          "crates/saobing-app/app/app.js": "2b47f281fac89798b849b67bfd7767b7ebd92db097eee7aa08b13f2d83333c0a",
+          "crates/saobing-app/src/cast_ui.rs": "3140a220c3a575ac5f100a73213bca9b497b87c5cfa3db83597b113fc99d0d9f",
+          "crates/saobing-app/app/tests/qck313-owner-crosscheck.test.mjs": "760bdf7cc4d79119a44b9582923232a8ac9b865c47323542dc7850088aa7ef7e"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-313",
+        "version": "v0.1",
+        "spec_hash": "514e01f51eb052af1cade88342c4009e7a3a9d70cb2a09eeb7a913d0d816ce0c"
+      },
+      "plan_hash": "bc696cadb05bb0689126945d474cd4af6e69e7d2312ed6779113af76640e9fd8",
+      "result": "passed",
+      "summary": "Rust 新守卫 4 支全过（crosscheck 四情形／保存路一 cast_save_item_payload 端到端／保存路二 items_payload_save_only 端到端／view 对账只读不改盘）；node 新守卫 3 支全过（预检存在／请求前阻断／对账键与文案）；全量 node 157/157",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "a50f0fa493554ebd84e1b7870998d09e04f6278daf5eff900e37d49896cfc97c"
+    }
+  ]
+}

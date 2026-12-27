@@ -1,0 +1,4 @@
+QCK-314 V-003 node --test 全绿＋范围核验（2026-12-27 本地）
+$ node --test tests/*.test.mjs → exit 0：188 pass / 0 fail（基线 176＋本票新守卫 12）；全文 /tmp/qck314-node.log
+新守卫：crates/saobing-app/app/tests/qck314-cast-toolbar.test.mjs 12 支全过（工坊删净 A1／保留钮齐 A2／文笔库钮唯一 B1／BTN_META 增删 B2 B3／cast:scan→ICONS.cast＋applyIconButtons C1 C2／onCastAct 无残留 D1／onStyleAct 同款 RPC D2／文案逐字 D3／接线 E1／无 fitbackfill 残留 E2），全脱敏夹具。
+范围核验：本票（建票 15:17:28 后）仅触碰 app.js(15:19:42)、index.html(15:18:58)、新测试文件；dialog.js(15:07)、style.css(15:07)、后端 crates/saobing-app/src 与 crates/saobing-core 全部 ≤15:11（早于建票，属 CHG-032/QCK-313 在制品），后端 Rust 与 dialog.js 本票零改动（mtime 直证＋本会话无 Rust 编辑）。

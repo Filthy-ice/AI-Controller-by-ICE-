@@ -1,0 +1,59 @@
+{
+  "baseline": {
+    "change": "QCK-314",
+    "version": "v0.1",
+    "spec_hash": "f14f98304d8621d22de735910f30f4ec098262f31b1b897be8ee839118f3706a"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "index.html 工坊 data-cast 工具栏删 bwho/bwhoall/fitbackfill/review 四按钮；BTN_META 删 cast 侧四条；onCastAct 删对应四分支",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "index.html 文笔库页工具栏增 data-st=bwho/bwhoall 两按钮；BTN_META 增 st:bwho/st:bwhoall（复用图标文案）；onStyleAct 接两分支调同款 style_job backfill_who RPC，确认框文案逐字不变",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "node 脱敏守卫 qck314-cast-toolbar.test.mjs（工坊工具栏无文笔库钮／文笔库页钮齐／BTN_META 删增与 cast:scan→cast＋ICONS.cast 非空／applyIconButtons 覆盖 data-cast／onCastAct 无残留分支／onStyleAct 接 backfill_who）",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/tests/qck314-cast-toolbar.test.mjs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "回归：cargo build --offline＋cargo test --workspace＋cargo fmt --check＋node --test 全绿落 /tmp/qck314-*.log；diff 范围核验后端零改动",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/index.html"
+      ]
+    }
+  ]
+}

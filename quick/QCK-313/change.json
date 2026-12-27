@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "id": "QCK-313",
+  "title": "物品归属类型与名字交叉审查：手动保存路补闸",
+  "version": "v0.1",
+  "status": "IMPLEMENTING",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-27T06:29:54+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-27T06:30:13+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-27T06:30:13+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-27T06:30:23+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "514e01f51eb052af1cade88342c4009e7a3a9d70cb2a09eeb7a913d0d816ce0c",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "物品显示归属类型是势力，结果后面是个人物名。流程中是不是没有这方面的审查？（2026-12-27 缺陷报告）",
+        "at": "2026-12-27T06:30:23+00:00",
+        "snapshot": "approvals/v0.1-514e01f51eb052af1cade88342c4009e7a3a9d70cb2a09eeb7a913d0d816ce0c.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-27T06:30:56+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-313",
+        "version": "v0.1",
+        "spec_hash": "514e01f51eb052af1cade88342c4009e7a3a9d70cb2a09eeb7a913d0d816ce0c"
+      }
+    },
+    {
+      "at": "2026-12-27T06:31:20+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-313",
+        "version": "v0.1",
+        "spec_hash": "514e01f51eb052af1cade88342c4009e7a3a9d70cb2a09eeb7a913d0d816ce0c"
+      }
+    },
+    {
+      "at": "2026-12-27T06:31:26+00:00",
+      "action": "seal-plan",
+      "detail": "bc696cadb05bb0689126945d474cd4af6e69e7d2312ed6779113af76640e9fd8"
+    },
+    {
+      "at": "2026-12-27T06:31:26+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-27T06:35:43+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-27T06:35:43+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-27T06:35:43+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-27T06:35:43+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-27T06:35:48+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T06:35:48+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T06:35:49+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    }
+  ],
+  "approval": {
+    "hash": "514e01f51eb052af1cade88342c4009e7a3a9d70cb2a09eeb7a913d0d816ce0c",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "物品显示归属类型是势力，结果后面是个人物名。流程中是不是没有这方面的审查？（2026-12-27 缺陷报告）",
+    "at": "2026-12-27T06:30:23+00:00",
+    "snapshot": "approvals/v0.1-514e01f51eb052af1cade88342c4009e7a3a9d70cb2a09eeb7a913d0d816ce0c.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "bc696cadb05bb0689126945d474cd4af6e69e7d2312ed6779113af76640e9fd8",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

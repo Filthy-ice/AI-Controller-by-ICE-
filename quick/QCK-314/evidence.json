@@ -1,0 +1,100 @@
+{
+  "events": [
+    {
+      "at": "2026-12-27T07:21:27+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "e66ba0b8e44ebe0557038533d97e9cfd00d71727",
+        "tree_hash": "839b4612495098a6ef4c36bd17eb87d27537aaf1ae20506c87f76a2614c6bd54",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "f99ba6eb06cd80182ab0026577673b5ab963e1380381b5c1505f0ca1437e6e57",
+          "crates/saobing-app/app/tests/qck314-cast-toolbar.test.mjs": "c7600850c968845edb21c5df04676636913036061f6404a8a5fb1f1966632ecb",
+          "crates/saobing-app/app/index.html": "9f13d6ab4458a660c91930dc497c0af2b7cc99c5cca87c5d9c040867b2564878"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-314",
+        "version": "v0.1",
+        "spec_hash": "f14f98304d8621d22de735910f30f4ec098262f31b1b897be8ee839118f3706a"
+      },
+      "plan_hash": "f16ab6938438be8c2e9574eb2c59e6ef1e51a80a0981a500b83c4a73e26a1c11",
+      "result": "passed",
+      "summary": "cargo build --offline exit0（2.05s Finished，前端编译期嵌入重链）；既有 3 条未使用 import 警告为 CHG-032 在制品遗留非本票引入。日志 /tmp/qck314-build.log",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "2c6d1a05ca29b3dad3d27e228a023906cd117491a22826894f3efbdeab018c3a"
+    },
+    {
+      "at": "2026-12-27T07:21:27+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "e66ba0b8e44ebe0557038533d97e9cfd00d71727",
+        "tree_hash": "839b4612495098a6ef4c36bd17eb87d27537aaf1ae20506c87f76a2614c6bd54",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "f99ba6eb06cd80182ab0026577673b5ab963e1380381b5c1505f0ca1437e6e57",
+          "crates/saobing-app/app/tests/qck314-cast-toolbar.test.mjs": "c7600850c968845edb21c5df04676636913036061f6404a8a5fb1f1966632ecb",
+          "crates/saobing-app/app/index.html": "9f13d6ab4458a660c91930dc497c0af2b7cc99c5cca87c5d9c040867b2564878"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-314",
+        "version": "v0.1",
+        "spec_hash": "f14f98304d8621d22de735910f30f4ec098262f31b1b897be8ee839118f3706a"
+      },
+      "plan_hash": "f16ab6938438be8c2e9574eb2c59e6ef1e51a80a0981a500b83c4a73e26a1c11",
+      "result": "passed",
+      "summary": "cargo test --offline --workspace 全绿（core 620/0failed/1ignored＋app 14＋3，exit0）；cargo fmt --check 零漂移（0 行）。日志 /tmp/qck314-test.log、/tmp/qck314-fmt.log",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "33197b91dc26671fc9d017ef850eaf07291ab66df5ec15e06a7a0874de0bcf38"
+    },
+    {
+      "at": "2026-12-27T07:21:27+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "e66ba0b8e44ebe0557038533d97e9cfd00d71727",
+        "tree_hash": "839b4612495098a6ef4c36bd17eb87d27537aaf1ae20506c87f76a2614c6bd54",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "f99ba6eb06cd80182ab0026577673b5ab963e1380381b5c1505f0ca1437e6e57",
+          "crates/saobing-app/app/tests/qck314-cast-toolbar.test.mjs": "c7600850c968845edb21c5df04676636913036061f6404a8a5fb1f1966632ecb",
+          "crates/saobing-app/app/index.html": "9f13d6ab4458a660c91930dc497c0af2b7cc99c5cca87c5d9c040867b2564878"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-314",
+        "version": "v0.1",
+        "spec_hash": "f14f98304d8621d22de735910f30f4ec098262f31b1b897be8ee839118f3706a"
+      },
+      "plan_hash": "f16ab6938438be8c2e9574eb2c59e6ef1e51a80a0981a500b83c4a73e26a1c11",
+      "result": "passed",
+      "summary": "node --test 188/188 全绿（含新守卫 qck314-cast-toolbar.test.mjs 12 支，全脱敏）；范围核验：本票仅触碰 app.js/index.html＋新测试，后端 Rust 与 dialog.js 零改动（mtime 早于建票直证）。日志 /tmp/qck314-node.log",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "6826a53a3a3e62e45de33f583b8bb5e78beaf11ebf5460146f3b5ce914743749"
+    }
+  ]
+}

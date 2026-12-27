@@ -1,0 +1,13 @@
+QCK-313 V-003 守卫支数与通过（2026-12-27）
+
+Rust 新守卫 4 支（crates/saobing-core/src/cast/items.rs 单测模块，全脱敏夹具 人物甲/乙/丙、势力甲、物品甲..）→ /tmp/qck313-test.log:
+test cast::items::tests::保存路二_三文件分支读新表错配owner落盘置空 ... ok
+test cast::items::tests::crosscheck_归属类型与名字交叉四情形 ... ok
+test cast::items::tests::装载对账_items_view_block只读不改盘 ... ok
+test cast::items::tests::保存路一_错配owner经payload落盘置空带警告 ... ok
+
+node 新守卫 3 支（crates/saobing-app/app/tests/qck313-owner-crosscheck.test.mjs，源码文本断言）→ /tmp/qck313-node.log:
+✔ G-QCK313-预检函数存在且双表机械成员判定 (0.882382ms)
+✔ G-QCK313-saveCast 预检在请求前且错配阻断 (0.210968ms)
+✔ G-QCK313-装载对账键入内存且说明区可见 (1.16185ms)
+node --test tests/*.test.mjs 全量：157 tests / 157 pass / 0 fail（基线 154＋本票 3）

@@ -1,0 +1,27 @@
+== QCK-313 V-002 diff 范围（2026-12-27，本票触碰）==
+ crates/saobing-app/app/app.js               |  36 +++++-
+ crates/saobing-app/src/cast_ui.rs           |   2 +
+ crates/saobing-core/src/cast/items.rs       | 190 +++++++++++++++++++++++++++-
+ crates/saobing-core/src/cast/items_guard.rs |   9 +-
+ 4 files changed, 232 insertions(+), 5 deletions(-)
+
+新增未跟踪：crates/saobing-app/app/tests/qck313-owner-crosscheck.test.mjs＋quick/QCK-313/ 账本
+
+会话开始前已存在的脏文件（非本票，未触碰）：crates/saobing-app/src/main.rs（mtime 14:21:51＜本票 14:29 建票）、tauri.conf.json、.zion-mcp/、docs/design-selfservice-architecture.md、quick/QCK-311/、tools/__pycache__/
+
+== 提取/导入/章更路与级联删除零改动直证 ==
+diff 中触碰 item_owner_validate 的上下文行（应只有 crosscheck 调用与既有测试区）:
+      1 +/// 遍历 items 行，owner 非 null 时过 item_owner_validate——查无→owner 置 null＋警告（行保留）；
+      1 +        let (fixed, _) = item_owner_validate(&typ, &onm, cast, facs);
+      1 +/// QCK-313：手动保存路/装载对账的归属类型×名字交叉校验（与提取路 item_owner_validate 同口径）：
+diff 中 items_prune_dangling 变更行（应为空）:
+0
+lib.rs 本票 diff 行数（应为 0）:
+0
+
+owner 之外物品字段语义：item_validate 本体零改动（diff 无 item_validate 函数体内 +行，除两保存路接闸调用）:
++++ b/crates/saobing-core/src/cast/items.rs
++        Some(a) => a,
++    };
++            continue;
++        };

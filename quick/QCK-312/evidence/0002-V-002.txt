@@ -1,0 +1,10 @@
+QCK-312 V-002 守卫两支实跑证据（2026-12-27，本地 fmt 后复跑）
+
+test tests::qck312_app层消费入口对basalt排除上界预留与预算跳过 ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+test srv::tests::qck312_basalt可行性自适应不硬拦且其余引擎闸门原样 ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 616 filtered out; finished in 0.02s
+
+守卫断言：core srv::tests::qck312_basalt可行性自适应不硬拦且其余引擎闸门原样 15 条断言行（运行时 ok=true×{basalt,llama}＋非后缀同口径＋basis/why/上界＋feasibility 源码锁：basalt 分支恒 ok/禁硬闸/低空闲提示＋strata 包/q4gguf/尾闸回归＋lifecycle 五符号）；app tests::qck312_app层消费入口对basalt排除上界预留与预算跳过 9 条断言行（launch 三口径豁免＋估计数扣减回归＋reserved/planned 排除＋autostart_fit/reserved_others/model_feasible 公式回归）
+basalt .basalt 路径 ok=true 为本机实时 nvidia-smi 空闲下实测恒真。全文 /tmp/qck312-test.log

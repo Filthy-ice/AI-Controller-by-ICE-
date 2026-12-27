@@ -3,6 +3,7 @@
 //! saobing-app：桌面壳（Tauri 2）。所有动作走一个通用命令 `cmd(name, p)` → JSON。
 
 use std::collections::VecDeque;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
 use tauri::Manager;
 use tauri::image::Image;
@@ -23,6 +24,11 @@ struct DialogState {
 }
 
 static DIALOG: OnceLock<Mutex<Option<DialogState>>> = OnceLock::new();
+
+// QCK-311：enableGTKAppId 下每次 GTK activate 都会让 tauri run_return Ready 重跑 setup
+// （tauri-2.12.5 无 ran_setup 守卫），旧静态窗 label "main" 重复注册即 panic 101。
+// 幂等闸：第二次及以后 setup 整体 no-op——托盘/线程/建窗均不重复。见 setup 顶部。
+static SETUP_RAN: AtomicBool = AtomicBool::new(false);
 
 fn dialog_state() -> &'static Mutex<Option<DialogState>> {
     DIALOG.get_or_init(|| Mutex::new(None))
@@ -906,6 +912,24 @@ fn main() {
             }
         })
         .setup(|app| {
+            // QCK-311 幂等闸：二次 activate 重跑 setup 时直接 no-op，杜绝重复建窗/托盘/线程。
+            if SETUP_RAN.swap(true, Ordering::SeqCst) {
+                return Ok(());
+            }
+            // QCK-311：conf 已去静态窗（windows=[]），仅当 main 窗不存在时动态创建，
+            // 参数逐项对齐旧 conf 静态窗（label main / index.html / 1280×880 / min 1100×700 / resizable）。
+            if app.get_webview_window("main").is_none() {
+                tauri::WebviewWindowBuilder::new(
+                    app,
+                    "main",
+                    tauri::WebviewUrl::App("index.html".into()),
+                )
+                .title("Ai Controller BY ICE")
+                .inner_size(1280.0, 880.0)
+                .min_inner_size(1100.0, 700.0)
+                .resizable(true)
+                .build()?;
+            }
             if let Some(w) = app.get_webview_window("main") {
                 let _ = w.set_icon(window_icon());
                 #[cfg(target_os = "linux")]
@@ -1173,4 +1197,79 @@ fn main() {
         .invoke_handler(tauri::generate_handler![cmd, cmd_bg])
         .run(tauri::generate_context!())
         .expect("启动 Ai Controller BY ICE 失败");
+}
+
+// QCK-311 源码守卫：防后续编辑拆除幂等闸/建窗守卫或给 conf 回填静态窗。
+#[cfg(test)]
+mod qck311_tests {
+    /// 取 setup 实现所在源码（剔除本测试模块自身，避免断言字符串自证）。
+    fn setup_source() -> String {
+        include_str!("main.rs")
+            .split("#[cfg(test)]")
+            .next()
+            .unwrap()
+            .to_string()
+    }
+
+    fn tight(s: &str) -> String {
+        s.chars().filter(|c| !c.is_whitespace()).collect()
+    }
+
+    #[test]
+    fn qck311_conf_has_no_static_windows() {
+        let conf: serde_json::Value =
+            serde_json::from_str(include_str!("../tauri.conf.json")).expect("tauri.conf.json 解析");
+        let windows = &conf["app"]["windows"];
+        assert!(
+            windows.is_array() && windows.as_array().unwrap().is_empty(),
+            "REQ-001：app.windows 必须为空数组（去静态 main 窗）"
+        );
+        // 其余口径不动：enableGTKAppId 与 identifier 原样保留
+        assert_eq!(conf["app"]["enableGTKAppId"], serde_json::json!(true));
+        assert_eq!(conf["identifier"], "local.SaobingModelControllerRs");
+    }
+
+    #[test]
+    fn qck311_setup_idempotency_gate_present() {
+        let src = setup_source();
+        let compact = tight(&src);
+        assert!(
+            compact.contains("staticSETUP_RAN:AtomicBool=AtomicBool::new(false)"),
+            "REQ-002：SETUP_RAN 幂等闸 static 声明缺失"
+        );
+        let setup_at = compact
+            .find(".setup(|app|{")
+            .expect("REQ-002：setup 闭包缺失");
+        let gate_at = compact
+            .find("SETUP_RAN.swap(true,Ordering::SeqCst)")
+            .expect("REQ-002：SETUP_RAN.swap 幂等闸缺失");
+        assert!(
+            compact[gate_at..].contains("returnOk(())"),
+            "REQ-002：幂等闸二次 activate 早返缺失"
+        );
+        let exists_at = compact
+            .find("get_webview_window(\"main\").is_none()")
+            .expect("REQ-002：动态建窗 exists 守卫缺失");
+        assert!(
+            setup_at < gate_at && gate_at < exists_at,
+            "REQ-002：幂等闸必须位于 setup 顶部、建窗守卫之前"
+        );
+    }
+
+    #[test]
+    fn qck311_dynamic_window_params_match_old_conf() {
+        let compact = tight(&setup_source());
+        for needle in [
+            "WebviewWindowBuilder::new(app,\"main\",tauri::WebviewUrl::App(\"index.html\".into()",
+            ".title(\"AiControllerBYICE\")",
+            ".inner_size(1280.0,880.0)",
+            ".min_inner_size(1100.0,700.0)",
+            ".resizable(true)",
+        ] {
+            assert!(
+                compact.contains(needle),
+                "REQ-002/003：动态建窗参数与旧 conf 不一致，缺失 {needle}"
+            );
+        }
+    }
 }

@@ -1,0 +1,28 @@
+✔ wheelScroll：仅横向溢出→deltaY 左右（保持旧行为） (0.778314ms)
+✔ wheelScroll：纵向也溢出→deltaY 上下，Shift+deltaY 左右，原生 deltaX 左右 (0.08724ms)
+✔ wheelScroll：无对应溢出方向不产生位移；ctrl 由调用方拦截缩放 (0.284227ms)
+✔ rankPerson：主角1／配偶子女红颜2／朋友3／其他4（词表机械判定） (0.450906ms)
+✔ factionOwnerRank：按归属人物最优组；无归属＝其他 (0.194949ms)
+✔ pwSortEntities：主角＞主角势力＞妻子红颜儿女＞其势力＞朋友＞朋友势力＞其他；组内稳定原序；无 cast 原序 (0.247917ms)
+✔ pwLayout 接 cast 后泳道序重排；既有坐标/自适应断言口径不变 (0.344837ms)
+✔ emSortLines：按成员最优 rank 升序、同 rank 稳定；势力经归属映射；无 cast 原序 (0.135429ms)
+✔ fitSvgText：存在、两图调用、maxW=cardW-20、测量不可用降级不报错 (0.351607ms)
+✔ REQ-002 固定名栏＋行隔离：rail sticky、名栏 HTML 化、SVG 旧 lane text 移除、rowsep 线 (3.807218ms)
+✔ REQ-004 表高限幅：pw-cap/em-cap 类入 markup 且 40vh 规则压过旧上限 (0.208798ms)
+✔ REQ-005 cast 缓存接线：mapCast 书键控、ensureMapCast 走 cast_view、两 tab 到位重渲 (0.439557ms)
+✔ pwTargetsLabel：空＝全书；已选顿号连接 (0.387166ms)
+✔ REQ-006 持久维度表：ID 独立列、名称格不再塞 div、空态 colspan 9 (0.219798ms)
+✔ REQ-006 确认弹窗表：ID 列＋针对列（9 列）＋data-ptargets 初值 (0.144598ms)
+✔ REQ-007 加行：弹窗脚本 #pdim_add 克隆空白行、D{n} 自动编号、collect 含新增行与 targets (0.137829ms)
+✔ REQ-008 针对选择器：确认弹窗行内展开面板＋持久表 modal 弹框，留空＝全书 (0.332687ms)
+✔ REQ-008 图标按钮约定：针对编辑钮守 data-tip+title+aria-label (0.319977ms)
+✔ REQ-010 保存预检：targets 越界名剔除＋提示；cast 不可用跳过不误杀 (0.160349ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37.353756
+

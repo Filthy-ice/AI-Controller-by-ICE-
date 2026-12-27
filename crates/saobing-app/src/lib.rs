@@ -879,6 +879,10 @@ fn snapshot() -> Value {
                 return None;
             }
             let engine = autostart_cfg_engine(cfg, &path);
+            // QCK-312：Basalt 为自适应引擎，计划条目不计入固定显存预留（上界非占用）。
+            if engine == "basalt" {
+                return None;
+            }
             let ctx = cfg["ctx"].as_u64().unwrap_or(8192);
             let fe = srv::engine_feasible(&p, &engine, Path::new(&path), ctx, &cache, None, 4096);
             Some((path, fe.vram_mib))
@@ -943,10 +947,18 @@ fn snapshot() -> Value {
             }
             let (eng, eng_label) = (chosen.as_str(), engine_label_of(&chosen));
             let moe = scan::is_moe_model(Path::new(&m.path));
+            // QCK-312 补全：basalt 目标判定与 feasibility.rs 同口径（引擎名或 .basalt 后缀）。
+            let use_eng: &str = if low.ends_with(".basalt") {
+                "basalt"
+            } else if low.ends_with(".strata") {
+                "strata"
+            } else {
+                eng
+            };
+            let is_basalt = !m.embed && (use_eng == "basalt" || low.ends_with(".basalt"));
             let (mut fit_ok, need_mib, ram_mib, mut fit_why, fit_basis) = if m.embed {
                 (true, 374u64, 0u64, "编码器 -ngl 0（会占用少量 CUDA 上下文）".to_string(), "embed".to_string())
             } else {
-                let use_eng = if low.ends_with(".basalt") { "basalt" } else if low.ends_with(".strata") { "strata" } else { eng };
                 let fe = srv::engine_feasible(&p, use_eng, Path::new(&m.path), dctx, &cache, Some(moe), 4096);
                 (fe.ok, fe.vram_mib, fe.ram_mib, fe.why, fe.basis)
             };
@@ -957,9 +969,11 @@ fn snapshot() -> Value {
                 .sum();
             if reserved_others > 0 {
                 let free_eff = free_mib.saturating_sub(reserved_others);
-                let fits = need_mib <= free_eff.saturating_sub(700);
+                let fits = reserved_fit_ok(is_basalt, true, need_mib, free_eff);
                 fit_ok = fit_ok && fits;
-                if fits {
+                if is_basalt {
+                    fit_why = format!("{fit_why}；其他随软件启动预留 {reserved_others} MiB（自适应引擎不按上界硬拦，实际由引擎判定）");
+                } else if fits {
                     fit_why = format!("{fit_why}；已扣除其他随软件启动预留 {reserved_others} MiB");
                 } else {
                     fit_why = format!("{fit_why}；扣除其他随软件启动预留 {reserved_others} MiB 后只剩 {free_eff} MiB，装不下");
@@ -1119,12 +1133,19 @@ fn model_feasible(p: &Value) -> Value {
         moe_cache,
     );
     let reserved = autostart_reserved_vram(&paths, path);
+    // QCK-312 补全：basalt 目标自适应，预留>0 时不按其上界做静态硬拦，why 只给 advisory。
+    let is_basalt = engine == "basalt" || path.to_lowercase().ends_with(".basalt");
     let (fit_ok, why) = if reserved > 0 {
         let free_eff = srv::gpu_free_mib().saturating_sub(reserved);
-        let fits = fe.ok && fe.vram_mib <= free_eff.saturating_sub(700);
+        let fits = reserved_fit_ok(is_basalt, fe.ok, fe.vram_mib, free_eff);
         (
             fits,
-            if fits {
+            if is_basalt {
+                format!(
+                    "{}；其他随软件启动预留 {} MiB（自适应引擎不按上界硬拦，实际由引擎判定）",
+                    fe.why, reserved
+                )
+            } else if fits {
                 format!("{}；已扣除其他随软件启动预留 {} MiB", fe.why, reserved)
             } else {
                 format!(
@@ -1978,5 +1999,175 @@ mod tests {
             serde_json::from_str(&std::fs::read_to_string(&fp).unwrap()).unwrap();
         assert_eq!(on_disk["people"].as_array().map(|a| a.len()), Some(1));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// QCK-312 源码守卫：app 层误报消费入口对 basalt 一律不把 13800 上界当预留/硬闸——
+    /// 已在跑不扣、预算跳过豁免、启动成功重读实际、planned 与 reserved 不计入；
+    /// 非 basalt 的闸门与预留公式逐项原样保留（回归断言，防后续编辑拆闸）。
+    #[test]
+    fn qck312_app层消费入口对basalt排除上界预留与预算跳过() {
+        let mu = include_str!("models_ui.rs");
+        let lib = include_str!("lib.rs");
+        let launch = mu
+            .split("pub(super) fn autostart_launch")
+            .nth(1)
+            .and_then(|s| s.split("pub(super) fn autostart_run").next())
+            .expect("autostart_launch 要在");
+        assert!(
+            launch.contains("if eng_running != \"basalt\""),
+            "守卫缺失：已在跑分支 basalt 不再扣上界"
+        );
+        assert!(
+            launch.contains("eng_for_fit != \"basalt\" && fe.vram_mib + 700 > free_rem"),
+            "守卫缺失：预算跳过判定 basalt 豁免"
+        );
+        assert!(
+            launch.contains("engine == \"basalt\" || eng_for_fit == \"basalt\"")
+                && launch.contains("srv::gpu_free_mib()"),
+            "守卫缺失：启动成功后 basalt 重读实际空闲"
+        );
+        assert!(
+            launch.contains("free_rem.saturating_sub(fe.vram_mib)"),
+            "回归：非 basalt 启动成功仍按估计数扣减"
+        );
+        let reserved = mu
+            .split("pub(super) fn autostart_reserved_vram")
+            .nth(1)
+            .and_then(|s| s.split("pub(super) fn autostart_fit").next())
+            .expect("autostart_reserved_vram 要在");
+        assert!(
+            reserved.contains("if engine == \"basalt\" {") && reserved.contains("continue;"),
+            "守卫缺失：autostart_reserved_vram 排除 basalt"
+        );
+        // QCK-312 补全：三处对 basalt 目标的静态上界硬闸全部收进共享判定，basalt 分支不做比较。
+        let helper = mu
+            .split("pub(super) fn reserved_fit_ok")
+            .nth(1)
+            .and_then(|s| s.split("pub(super) fn autostart_fit").next())
+            .expect("reserved_fit_ok 要在");
+        assert!(
+            helper.contains("if is_basalt {"),
+            "守卫缺失：reserved_fit_ok basalt 分支要在"
+        );
+        let basalt_arm = helper
+            .split("if is_basalt {")
+            .nth(1)
+            .unwrap_or("")
+            .split("} else {")
+            .next()
+            .unwrap_or("");
+        assert!(
+            basalt_arm.contains("fe_ok") && !basalt_arm.contains("free_eff.saturating_sub(700)"),
+            "守卫缺失：basalt 分支直接跟随 fe_ok 且禁现静态上界比较"
+        );
+        assert!(
+            helper.contains("fe_ok && need_mib <= free_eff.saturating_sub(700)"),
+            "回归：非 basalt 静态判定公式原样保留（fe.ok && need<=free_eff-700）"
+        );
+        let fit_fn = mu
+            .split("pub(super) fn autostart_fit")
+            .nth(1)
+            .and_then(|s| s.split("pub(super) fn model_autostart_set").next())
+            .expect("autostart_fit 要在");
+        assert!(
+            fit_fn.contains(
+                "let is_basalt = eng == \"basalt\" || path.to_lowercase().ends_with(\".basalt\");"
+            ) && fit_fn
+                .contains("let ok = reserved_fit_ok(is_basalt, fe.ok, fe.vram_mib, free_eff);"),
+            "守卫缺失：autostart_fit 改走共享判定且 basalt 判定与 feasibility 同口径"
+        );
+        assert!(
+            fit_fn.contains("（自适应引擎不按上界硬拦，实际由引擎判定）"),
+            "守卫缺失：autostart_fit basalt 预留>0 时 why 追加 advisory"
+        );
+        assert!(
+            !fit_fn.contains("fe.vram_mib <= free_eff"),
+            "守卫缺失：autostart_fit 禁现绕过共享判定的直连比较"
+        );
+        assert!(
+            fit_fn.contains(
+                "\"显存装不下：需约 {} MiB，扣除其他随软件启动预留 {} MiB 后可用 {} MiB（{}）\""
+            ),
+            "回归：autostart_fit 非 basalt 装不下文案原样"
+        );
+        let planned = lib
+            .split("let autostart_planned")
+            .nth(1)
+            .and_then(|s| s.split(".collect();").next())
+            .expect("autostart_planned 要在");
+        assert!(
+            planned.contains("if engine == \"basalt\" {") && planned.contains("return None;"),
+            "守卫缺失：autostart_planned 排除 basalt"
+        );
+        let snap = lib
+            .split("if reserved_others > 0 {")
+            .nth(1)
+            .and_then(|s| s.split("let svc = services").next())
+            .expect("snapshot reserved_others 段要在");
+        assert!(
+            snap.contains("let fits = reserved_fit_ok(is_basalt, true, need_mib, free_eff);")
+                && snap.contains("fit_ok = fit_ok && fits;")
+                && snap.contains("if is_basalt {"),
+            "守卫缺失：snapshot 模型行 basalt 走共享判定且预留不置 false"
+        );
+        assert!(
+            snap.contains("（自适应引擎不按上界硬拦，实际由引擎判定）")
+                && !snap.contains("need_mib <= free_eff.saturating_sub(700)"),
+            "守卫缺失：snapshot basalt 分支禁现静态上界比较且有 advisory"
+        );
+        assert!(
+            lib.contains(
+                "let is_basalt = !m.embed && (use_eng == \"basalt\" || low.ends_with(\".basalt\"));"
+            ),
+            "守卫缺失：snapshot basalt 判定与 feasibility 同口径且不影响 embed 行"
+        );
+        assert!(
+            snap.contains("；已扣除其他随软件启动预留 {reserved_others} MiB")
+                && snap.contains("MiB 后只剩 {free_eff} MiB，装不下"),
+            "回归：snapshot 非 basalt fits/why 判定原样"
+        );
+        let mf = lib
+            .split("fn model_feasible")
+            .nth(1)
+            .and_then(|s| s.split("fn service_start").next())
+            .expect("model_feasible 要在");
+        assert!(
+            mf.contains("let is_basalt = engine == \"basalt\" || path.to_lowercase().ends_with(\".basalt\");")
+                && mf.contains("let fits = reserved_fit_ok(is_basalt, fe.ok, fe.vram_mib, free_eff);"),
+            "守卫缺失：model_feasible 改走共享判定且 basalt 判定与 feasibility 同口径"
+        );
+        assert!(
+            mf.contains("（自适应引擎不按上界硬拦，实际由引擎判定）")
+                && !mf.contains("fe.vram_mib <= free_eff"),
+            "守卫缺失：model_feasible basalt 分支禁现静态上界比较且有 advisory"
+        );
+        assert!(
+            mf.contains("{}；已扣除其他随软件启动预留 {} MiB")
+                && mf.contains("{}；扣除其他随软件启动预留 {} MiB 后只剩 {} MiB，装不下"),
+            "回归：model_feasible 非 basalt fits/why 判定原样"
+        );
+    }
+
+    /// QCK-312 补全函数级断言：reserved>0 场景下 basalt 目标不被上界硬拦，
+    /// 同条件非 basalt 按静态判定（装不下即 false），公式与改前三处逐项一致。
+    #[test]
+    fn qck312_reserved_fit_ok_basalt不硬拦且非basalt按静态判定() {
+        // reserved>0 致 free_eff=1000（静态余量 1000-700=300）：
+        // basalt 上界 13800 不再参与比较，fit 直接跟随 fe.ok=true；
+        assert!(
+            reserved_fit_ok(true, true, 13800, 1000),
+            "basalt 预留>0 绝不置 false"
+        );
+        // 同条件 llama/strata/kobold/q4gguf 口径：装不下 → false。
+        assert!(
+            !reserved_fit_ok(false, true, 13800, 1000),
+            "非 basalt 静态判定回归"
+        );
+        // 边界：need==free_eff-700 恰好装得下（与改前 <= 口径一致）。
+        assert!(reserved_fit_ok(false, true, 300, 1000));
+        assert!(!reserved_fit_ok(false, true, 301, 1000));
+        // fe.ok=false 透传：basalt 跟随 fe.ok，非 basalt 短路。
+        assert!(!reserved_fit_ok(true, false, 13800, 999_999));
+        assert!(!reserved_fit_ok(false, false, 1, 999_999));
     }
 }

@@ -1,0 +1,8 @@
+CHG-032 证据汇总（2026-12-27，装载冻结——本票只做代码＋脱敏测试，无整机装载）
+- cargo build --offline：exit 0（/tmp/chg032-build.log 尾行 Finished dev profile）
+- cargo test --offline --workspace：exit 0，core 620 passed / 0 failed / 1 ignored，app 14 passed / 0 failed（/tmp/chg032-test.log）
+  新增 Rust 守卫 5 支（n23.rs power_tests）：维度targets透传归一与老维度零回归／针对维度机械剔除越界实力值与变化_空不过滤／材料注入与规划括注含针对范围_指纹纳入targets／受控合并保留作者确认targets并对模型输出过限定闸＋既有测试全保绿
+- node --test tests/*.test.mjs：176 pass / 0 fail（/tmp/chg032-node.log；基线 157 → 本票 +19）
+  新增 chg032-map-enhance.test.mjs 12 支＋chg032-power-dims.test.mjs 7 支（wheelScroll 四态/rankPerson/factionOwnerRank/pwSortEntities/emSortLines/fitSvgText/名栏/表高/cast 缓存/ID列/加行/针对选择器/留空全书/保存预检/图标按钮约定）
+- cargo fmt --all && --check：零漂移 exit 0（/tmp/chg032-fmt.log 空）
+- 回归口径：无 targets 老维度 normalize 输出逐字段等值（Rust 守卫断言）；pwLayout 不传 cast 保原序（node 守卫）；情感线/实力线既有测试未改断言全绿

@@ -316,7 +316,14 @@ pub fn items_payload_save_only(cast_fn: &Path, items_in: &Value) -> (bool, Vec<S
             payload.insert("note".into(), json!(old_note));
         }
     }
-    let (its, warns) = item_validate(&Value::Object(payload));
+    let (mut its, mut warns) = item_validate(&Value::Object(payload));
+    // QCK-313：落盘前交叉闸——三文件分支里人物/势力已先落盘，读盘上即当前新表。
+    let cast_now = load_file(cast_fn).unwrap_or_else(|| json!({"people": [], "edges": []}));
+    warns.extend(item_owner_crosscheck(
+        &mut its,
+        &cast_now,
+        &faction_load(cast_fn).0,
+    ));
     for w in warns.iter().take(6) {
         notes.push(format!("物品账机械修正：{w}"));
     }

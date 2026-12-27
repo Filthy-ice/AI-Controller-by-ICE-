@@ -1,0 +1,7 @@
+== V-002 守卫实跑 ==
+test tests::qck312_reserved_fit_ok_basalt不硬拦且非basalt按静态判定 ... ok
+test tests::qck312_app层消费入口对basalt排除上界预留与预算跳过 ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+core 全量含 qck312_basalt 可行性守卫：见 /tmp/qck312b-test.log 616/0/1
+3

@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "id": "QCK-314",
+  "title": "工坊人物表工具栏清理：文笔库入口归位＋提取图标守卫",
+  "version": "v0.1",
+  "status": "IMPLEMENTING",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-27T07:17:28+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-27T07:17:44+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-27T07:17:44+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-27T07:18:00+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "f14f98304d8621d22de735910f30f4ec098262f31b1b897be8ee839118f3706a",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "给这本书提取人物表按钮，好像丢失了原来的图标，无论是置灰还是亮起，里面都是空的；这一块的按钮很混乱，怎么还有文笔库相关的？文笔库之前不是已经解耦了吗（2026-12-27）",
+        "at": "2026-12-27T07:18:00+00:00",
+        "snapshot": "approvals/v0.1-f14f98304d8621d22de735910f30f4ec098262f31b1b897be8ee839118f3706a.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-27T07:18:00+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-314",
+        "version": "v0.1",
+        "spec_hash": "f14f98304d8621d22de735910f30f4ec098262f31b1b897be8ee839118f3706a"
+      }
+    },
+    {
+      "at": "2026-12-27T07:18:37+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-314",
+        "version": "v0.1",
+        "spec_hash": "f14f98304d8621d22de735910f30f4ec098262f31b1b897be8ee839118f3706a"
+      }
+    },
+    {
+      "at": "2026-12-27T07:18:43+00:00",
+      "action": "seal-plan",
+      "detail": "f16ab6938438be8c2e9574eb2c59e6ef1e51a80a0981a500b83c4a73e26a1c11"
+    },
+    {
+      "at": "2026-12-27T07:18:43+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-27T07:21:16+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-27T07:21:16+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-27T07:21:16+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-27T07:21:16+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-27T07:21:27+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T07:21:27+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T07:21:27+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    }
+  ],
+  "approval": {
+    "hash": "f14f98304d8621d22de735910f30f4ec098262f31b1b897be8ee839118f3706a",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "给这本书提取人物表按钮，好像丢失了原来的图标，无论是置灰还是亮起，里面都是空的；这一块的按钮很混乱，怎么还有文笔库相关的？文笔库之前不是已经解耦了吗（2026-12-27）",
+    "at": "2026-12-27T07:18:00+00:00",
+    "snapshot": "approvals/v0.1-f14f98304d8621d22de735910f30f4ec098262f31b1b897be8ee839118f3706a.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "f16ab6938438be8c2e9574eb2c59e6ef1e51a80a0981a500b83c4a73e26a1c11",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

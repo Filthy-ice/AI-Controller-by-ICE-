@@ -1,0 +1,12 @@
+== V-003 改动范围 ==
+ crates/saobing-app/src/lib.rs       | 201 +++++++++++++++++++++++++++++++++++-
+ crates/saobing-app/src/models_ui.rs |  68 +++++++++---
+ 2 files changed, 248 insertions(+), 21 deletions(-)
+crates/saobing-core/src/srv/feasibility.rs
+本票触碰＝feasibility.rs+srv.rs+models_ui.rs+lib.rs；app.js/index.html/Cargo.toml 本票零触碰
+0
+crates/saobing-app/src/lib.rs:2064:            helper.contains("fe_ok && need_mib <= free_eff.saturating_sub(700)"),
+crates/saobing-app/src/lib.rs:2084:            !fit_fn.contains("fe.vram_mib <= free_eff"),
+crates/saobing-app/src/lib.rs:2115:                && !snap.contains("need_mib <= free_eff.saturating_sub(700)"),
+crates/saobing-app/src/lib.rs:2141:                && !mf.contains("fe.vram_mib <= free_eff"),
+crates/saobing-app/src/models_ui.rs:160:        fe_ok && need_mib <= free_eff.saturating_sub(700)

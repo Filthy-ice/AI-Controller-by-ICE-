@@ -1,0 +1,72 @@
+{
+  "baseline": {
+    "change": "CHG-031",
+    "version": "v0.1",
+    "spec_hash": "2eec51d097347fb0595fc17151f6f1f6a58301cc57962f0620f9e1090d4ab88b"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "C1 模块登记表（PAGES builtin/kind）＋sb_modules_hidden 持久化＋CHG031 纯函数标记块",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "C2 renderNav 只渲 active＋侧栏回收站常驻可折叠区（index.html/style.css）＋nav-add 契约文案＋sb_recycle_open",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "C3 右键上下文菜单移入回收站＋拖动（复用既有钮拖动管线，按源码现实修正 HTML5 细节）＋悬停提示",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "C4/C5/C6 回收站还原＋builtin 双闸＋隐藏语义 current 切换＋双槽 busy 守卫",
+      "requirements": [
+        "REQ-005",
+        "REQ-006",
+        "REQ-007"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "node 脱敏守卫测试＋全量回归（build/test/fmt/node）＋证据",
+      "requirements": [
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ]
+}

@@ -203,6 +203,93 @@ mod tests {
         assert!(fe2.basis.contains("Basalt"));
     }
 
+    /// QCK-312：Basalt 是自适应引擎，静态 13800 上界不再作硬闸——ok 恒 true、why 报"自适应/引擎判定"；
+    /// 源码守卫锁死：basalt 分支禁现 `<= free_mib - 700.0` 硬闸、低空闲提示在位、其余引擎闸门与 force 语义原样保留。
+    #[test]
+    fn qck312_basalt可行性自适应不硬拦且其余引擎闸门原样() {
+        let home = tmp("basalt-adaptive");
+        let p = paths_at(&home);
+        // .basalt 路径：引擎名给 llama 也走 basalt 口径，ok 恒 true
+        let fb = home.join("测试基座.basalt");
+        std::fs::write(&fb, b"x").unwrap();
+        for eng in ["basalt", "llama"] {
+            let fe = engine_feasible(&p, eng, &fb, 8192, "f16", None, 4096);
+            assert!(fe.ok, "{eng} 对 .basalt 不得硬拦：{}", fe.why);
+            assert_eq!(fe.vram_mib, 13800, "上界参考要保留");
+            assert_eq!(fe.ram_mib, 0);
+            assert!(fe.why.contains("自适应"), "why 要含「自适应」：{}", fe.why);
+            assert!(
+                fe.why.contains("实际由引擎判定"),
+                "why 要说明引擎判定：{}",
+                fe.why
+            );
+            assert!(
+                fe.basis.contains("Basalt 专用口径"),
+                "basis 文案不得改：{}",
+                fe.basis
+            );
+        }
+        // 引擎参数 basalt、后缀非 .basalt 也同口径
+        let fg = home.join("其他.gguf");
+        std::fs::write(&fg, b"x").unwrap();
+        let fe = engine_feasible(&p, "basalt", &fg, 8192, "f16", None, 4096);
+        assert!(fe.ok, "basalt 引擎口径 ok 恒 true：{}", fe.why);
+
+        // 源码守卫：basalt 分支禁硬闸回潮；低空闲提示在位
+        let src = include_str!("srv/feasibility.rs");
+        let blk = src
+            .split("if engine == \"basalt\" || low.ends_with(\".basalt\") {")
+            .nth(1)
+            .and_then(|s| {
+                s.split("if engine == \"llama\" && low.ends_with(\".gguf\")")
+                    .next()
+            })
+            .expect("basalt 分支要在 q4gguf 分支之前");
+        assert!(blk.contains("ok: true"), "basalt 分支要恒 ok: true");
+        assert!(
+            !blk.contains("<= free_mib - 700.0"),
+            "basalt 分支禁现静态硬闸比较"
+        );
+        assert!(
+            blk.contains("free_mib < 700.0") && blk.contains("空闲极低，可能启动失败"),
+            "低空闲提示要在位且不改 ok"
+        );
+        // 非 basalt 口径回归：strata 包恒 ok、q4gguf 与尾闸静态比较原样
+        assert!(
+            src.contains("basis: \"strata-pack-200k\""),
+            "strata 包口径要原样"
+        );
+        assert!(
+            src.contains("let ok = vram_mib <= free_mib - 700.0 && (ram_mib <= 0.0 || ram_mib <= avail_mib - 3072.0);"),
+            "尾闸（llama/strata/kobold 通用口径）不许被拆"
+        );
+        let q4 = src
+            .split("if engine == \"llama\" && low.ends_with(\".gguf\")")
+            .nth(1)
+            .map(|s| {
+                s.split("let mut comfy_alive")
+                    .next()
+                    .unwrap_or_default()
+                    .to_string()
+            })
+            .unwrap_or_default();
+        assert!(
+            q4.contains("let ok = vram_mib <= free_mib - 700.0;"),
+            "q4gguf 闸门不许被拆"
+        );
+        // lifecycle：三处非 basalt 硬闸与强行启动语义保留（basalt 闸靠 fe.ok 恒真自然放行，代码不动）
+        let lc = include_str!("srv/lifecycle.rs");
+        for sym in [
+            "Strata 口径装不下",
+            "Qwen4 GGUF 口径装不下",
+            "显存不足：还需约",
+            "!fe.ok && !spec.force",
+            "if engine == Engine::Basalt {",
+        ] {
+            assert!(lc.contains(sym), "lifecycle 闸门符号缺失：{sym}");
+        }
+    }
+
     #[test]
     fn 启动时原生strata包引擎不选strata要回绝() {
         let home = tmp("start-reject");

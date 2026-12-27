@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "id": "QCK-311",
+  "title": "GUI 重启竞态 panic：去静态窗＋setup 幂等闸＋动态建窗守卫",
+  "version": "v0.1",
+  "status": "IMPLEMENTING",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-27T06:19:08+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-27T06:19:22+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-27T06:19:22+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-27T06:19:46+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "918c0d035ede4a50c4a243a9656bf9a0cf642e30b6e3c52e6c0d1cf4854de727",
+        "version": "v0.1",
+        "by": "user",
+        "reference": "如果没有你就接着做优化吧。（2026-12-27，批准软件优化批次；GUI panic 代码级修复为已讨论队列第一票）",
+        "at": "2026-12-27T06:19:46+00:00",
+        "snapshot": "approvals/v0.1-918c0d035ede4a50c4a243a9656bf9a0cf642e30b6e3c52e6c0d1cf4854de727.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-27T06:19:46+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-311",
+        "version": "v0.1",
+        "spec_hash": "918c0d035ede4a50c4a243a9656bf9a0cf642e30b6e3c52e6c0d1cf4854de727"
+      }
+    },
+    {
+      "at": "2026-12-27T06:20:24+00:00",
+      "action": "seal-plan",
+      "detail": "56b7c4334a7ade860c4fbc3de2a3873e70ccdcdbce8439567b79320c754fc215"
+    },
+    {
+      "at": "2026-12-27T06:20:24+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-27T06:22:04+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-27T06:22:04+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-27T06:22:04+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    }
+  ],
+  "approval": {
+    "hash": "918c0d035ede4a50c4a243a9656bf9a0cf642e30b6e3c52e6c0d1cf4854de727",
+    "version": "v0.1",
+    "by": "user",
+    "reference": "如果没有你就接着做优化吧。（2026-12-27，批准软件优化批次；GUI panic 代码级修复为已讨论队列第一票）",
+    "at": "2026-12-27T06:19:46+00:00",
+    "snapshot": "approvals/v0.1-918c0d035ede4a50c4a243a9656bf9a0cf642e30b6e3c52e6c0d1cf4854de727.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "56b7c4334a7ade860c4fbc3de2a3873e70ccdcdbce8439567b79320c754fc215",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

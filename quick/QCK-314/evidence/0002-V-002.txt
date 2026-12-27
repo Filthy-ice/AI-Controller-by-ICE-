@@ -1,0 +1,7 @@
+QCK-314 V-002 cargo test --workspace ＋ cargo fmt --check（2026-12-27 本地）
+$ cargo test --offline --workspace → exit 0
+test result: ok. 14 passed; 0 failed; 0 ignored（app）
+test result: ok. 3 passed; 0 failed
+test result: ok. 620 passed; 0 failed; 1 ignored（core）
+其余 0 passed 组略；全文 /tmp/qck314-test.log
+$ cargo fmt --check → exit 0，/tmp/qck314-fmt.log 0 行（零漂移）

@@ -1,0 +1,10 @@
+== QCK-312 T-005 重录 V-001（2026-12-27）==
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.31s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 616 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.23s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+fmt --check exit=0（/tmp/qck312b-fmt.log 空即零漂移）
+0 /tmp/qck312b-fmt.log

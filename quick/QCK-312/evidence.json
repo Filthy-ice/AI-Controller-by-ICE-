@@ -1,0 +1,198 @@
+{
+  "events": [
+    {
+      "at": "2026-12-27T06:45:40+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "e66ba0b8e44ebe0557038533d97e9cfd00d71727",
+        "tree_hash": "043db55b215479e32ad36453fc02e35c7fe13ab1b68987f436baaabf9291b1d0",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/srv/feasibility.rs": "85d488ad03c9effbe837d4cffd969e81becf8e396dfa3e2e11d299697977b128",
+          "crates/saobing-app/src/models_ui.rs": "481c5be9645451a82d6492839b306d47c0d0c766e52dc0a0b78c2bc35d9ea5c9",
+          "crates/saobing-app/src/lib.rs": "2e886ac8aa8a863c28f09f7583f5d65fac32d2764f348f2ff1ada9e922e371f8"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-312",
+        "version": "v0.1",
+        "spec_hash": "24fd36867f489733d7a6770b2f9cc2e789f02f28815c9f4cf5dbf4d026d190ca"
+      },
+      "plan_hash": "18e3d0a9a2665d9f929426b03115393e4d0445a6ed43c8a811917f6845a8b830",
+      "result": "passed",
+      "summary": "cargo build --offline 过（0 error，/tmp/qck312-build.log）；cargo test --offline --workspace 全绿 core 616/0failed/1ignored＋app lib 13＋app main 3（/tmp/qck312-test.log）；cargo fmt --all 后 --check 零漂移 exit=0（/tmp/qck312-fmt.log；dry-run 漂移仅本票文件 /tmp/qck312-fmtdiff.log）",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "35e5b799a3b6980532a9556bcc40680fe4b09a79a8527f4cab3709a344162d79"
+    },
+    {
+      "at": "2026-12-27T06:45:40+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "e66ba0b8e44ebe0557038533d97e9cfd00d71727",
+        "tree_hash": "043db55b215479e32ad36453fc02e35c7fe13ab1b68987f436baaabf9291b1d0",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/srv/feasibility.rs": "85d488ad03c9effbe837d4cffd969e81becf8e396dfa3e2e11d299697977b128",
+          "crates/saobing-app/src/models_ui.rs": "481c5be9645451a82d6492839b306d47c0d0c766e52dc0a0b78c2bc35d9ea5c9",
+          "crates/saobing-app/src/lib.rs": "2e886ac8aa8a863c28f09f7583f5d65fac32d2764f348f2ff1ada9e922e371f8"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-312",
+        "version": "v0.1",
+        "spec_hash": "24fd36867f489733d7a6770b2f9cc2e789f02f28815c9f4cf5dbf4d026d190ca"
+      },
+      "plan_hash": "18e3d0a9a2665d9f929426b03115393e4d0445a6ed43c8a811917f6845a8b830",
+      "result": "passed",
+      "summary": "守卫两支实跑 ok：core qck312_basalt可行性自适应 15 断言行（本机 nvidia-smi 实时空闲下 .basalt ok 恒 true、why 含自适应、上界 13800 保留、源码锁＋其余引擎闸门/lifecycle 符号回归）；app qck312_app层消费入口 9 断言行（launch 三口径豁免＋planned/reserved 排除＋非 basalt 公式回归）。/tmp/qck312-guardrun.log",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "577fd1631992d718586aad28feb69108cce88d71402ac5cd2727f4d0a66f44c9"
+    },
+    {
+      "at": "2026-12-27T06:45:40+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "e66ba0b8e44ebe0557038533d97e9cfd00d71727",
+        "tree_hash": "043db55b215479e32ad36453fc02e35c7fe13ab1b68987f436baaabf9291b1d0",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/srv/feasibility.rs": "85d488ad03c9effbe837d4cffd969e81becf8e396dfa3e2e11d299697977b128",
+          "crates/saobing-app/src/models_ui.rs": "481c5be9645451a82d6492839b306d47c0d0c766e52dc0a0b78c2bc35d9ea5c9",
+          "crates/saobing-app/src/lib.rs": "2e886ac8aa8a863c28f09f7583f5d65fac32d2764f348f2ff1ada9e922e371f8"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-312",
+        "version": "v0.1",
+        "spec_hash": "24fd36867f489733d7a6770b2f9cc2e789f02f28815c9f4cf5dbf4d026d190ca"
+      },
+      "plan_hash": "18e3d0a9a2665d9f929426b03115393e4d0445a6ed43c8a811917f6845a8b830",
+      "result": "passed",
+      "summary": "范围核验：本票触碰仅 feasibility.rs/srv.rs/models_ui.rs/lib.rs；lifecycle.rs 零改动（硬闸符号在位）；前端 index.html/style.css/dialog.js 零 diff、app.js 现有 diff 属 QCK-313 在案 WIP；Cargo.toml 零改动；静态硬闸比较 HEAD 5 处→工作树 4 处仅减 basalt 一处",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "ccd8ec86570fa69d0298297ece4a0a4ac508801e6690f60d378103b35fa90319"
+    },
+    {
+      "at": "2026-12-27T06:52:54+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "e66ba0b8e44ebe0557038533d97e9cfd00d71727",
+        "tree_hash": "afc015facb4bc794be4246755323861a54213f8eefc38a0b304cb98617c1b599",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/srv/feasibility.rs": "85d488ad03c9effbe837d4cffd969e81becf8e396dfa3e2e11d299697977b128",
+          "crates/saobing-app/src/models_ui.rs": "f7ccee8cf9d85141802349dc2bdb796aaa7f6612b74dd856fa96a0bc350744b9",
+          "crates/saobing-app/src/lib.rs": "c24cabe7077572ef1af8a0fb243c6c063282cc5335018caf173aa422344cb51e"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-312",
+        "version": "v0.1",
+        "spec_hash": "24fd36867f489733d7a6770b2f9cc2e789f02f28815c9f4cf5dbf4d026d190ca"
+      },
+      "plan_hash": "93fb45c66de1f1ec9d8d1863db3483cd68e03797699e7ed8842deb7859c3c961",
+      "result": "passed",
+      "summary": "T-005 重录：cargo build --offline 0 error（/tmp/qck312b-build.log）；cargo test --offline --workspace 全绿 core 616/0failed/1ignored＋app lib 14（13＋函数级新守卫1）＋app main 3（/tmp/qck312b-test.log）；cargo fmt --all 后 --check exit=0 零漂移（/tmp/qck312b-fmt.log）",
+      "artifact": "evidence/0004-V-001.txt",
+      "artifact_hash": "0b0c826f9f48d6a90c3284f35f88e9e85221c10a81057e1ccf9c523a8808aeea"
+    },
+    {
+      "at": "2026-12-27T06:52:54+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "e66ba0b8e44ebe0557038533d97e9cfd00d71727",
+        "tree_hash": "afc015facb4bc794be4246755323861a54213f8eefc38a0b304cb98617c1b599",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/srv/feasibility.rs": "85d488ad03c9effbe837d4cffd969e81becf8e396dfa3e2e11d299697977b128",
+          "crates/saobing-app/src/models_ui.rs": "f7ccee8cf9d85141802349dc2bdb796aaa7f6612b74dd856fa96a0bc350744b9",
+          "crates/saobing-app/src/lib.rs": "c24cabe7077572ef1af8a0fb243c6c063282cc5335018caf173aa422344cb51e"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-312",
+        "version": "v0.1",
+        "spec_hash": "24fd36867f489733d7a6770b2f9cc2e789f02f28815c9f4cf5dbf4d026d190ca"
+      },
+      "plan_hash": "93fb45c66de1f1ec9d8d1863db3483cd68e03797699e7ed8842deb7859c3c961",
+      "result": "passed",
+      "summary": "T-005 重录：app 守卫 qck312_app层消费入口（含三入口切片断言 reserved_fit_ok 路由＋advisory＋禁直连比较＋非 basalt 回归）与函数级 qck312_reserved_fit_ok（reserved>0 时 basalt true、同条件非 basalt 按静态判定/边界300/301、fe.ok=false 透传）实跑通过（/tmp/qck312b-guardrun.log）；core 可行性守卫随全量绿",
+      "artifact": "evidence/0005-V-002.txt",
+      "artifact_hash": "7f5f728cd3ea6708363d902adcbc7d094bd259cf8f47158448fb2cfda02cfe70"
+    },
+    {
+      "at": "2026-12-27T06:52:54+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "e66ba0b8e44ebe0557038533d97e9cfd00d71727",
+        "tree_hash": "afc015facb4bc794be4246755323861a54213f8eefc38a0b304cb98617c1b599",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/srv/feasibility.rs": "85d488ad03c9effbe837d4cffd969e81becf8e396dfa3e2e11d299697977b128",
+          "crates/saobing-app/src/models_ui.rs": "f7ccee8cf9d85141802349dc2bdb796aaa7f6612b74dd856fa96a0bc350744b9",
+          "crates/saobing-app/src/lib.rs": "c24cabe7077572ef1af8a0fb243c6c063282cc5335018caf173aa422344cb51e"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-312",
+        "version": "v0.1",
+        "spec_hash": "24fd36867f489733d7a6770b2f9cc2e789f02f28815c9f4cf5dbf4d026d190ca"
+      },
+      "plan_hash": "93fb45c66de1f1ec9d8d1863db3483cd68e03797699e7ed8842deb7859c3c961",
+      "result": "passed",
+      "summary": "T-005 重录：本票触碰仅 feasibility.rs/srv.rs（前轮）＋lib.rs/models_ui.rs（累计 diff 两文件＋248/−21）；三处对 basalt 目标直连比较仅剩共享判定非 basalt 分支与守卫断言串；app.js/index.html/dialog.js/Cargo.toml 零触碰；非 basalt fits/why/force 逐串回归断言锁死",
+      "artifact": "evidence/0006-V-003.txt",
+      "artifact_hash": "7bfc97b1c49a56efd308d9e2b4a98db644243b7c24b1126d7242187799b0ee4c"
+    }
+  ]
+}

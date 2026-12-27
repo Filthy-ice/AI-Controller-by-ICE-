@@ -7,16 +7,7 @@
     "frontendDist": "app"
   },
   "app": {
-    "windows": [
-      {
-        "title": "Ai Controller BY ICE",
-        "width": 1280,
-        "height": 880,
-        "minWidth": 1100,
-        "minHeight": 700,
-        "resizable": true
-      }
-    ],
+    "windows": [],
     "security": {
       "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'"
     },

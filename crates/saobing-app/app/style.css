@@ -1407,3 +1407,55 @@ html[data-theme="light"] .pi-vol-label { color: #0f172a; }
 #flow-graph .cg-lbl { fill: var(--txt); font-size: 11px; }
 button.flow-flash { animation: flow-flash-kf 1.2s ease-in-out 2; }
 @keyframes flow-flash-kf { 0%, 100% { outline: 0 solid transparent; } 40% { outline: 2px solid var(--warn); outline-offset: 2px; } }
+
+/* CHG-032 A2：地图固定名栏（sticky 左钉）＋行隔离分隔线 */
+#pw-graph .pw-lane-rail, #em-graph .em-lane-rail { position: sticky; left: 0; top: 0; z-index: 2; pointer-events: none; }
+#pw-graph .pw-lane-name, #em-graph .em-lane-name { position: absolute; left: 0; box-sizing: border-box; padding: 0 0 0 8px; background: var(--panel); color: var(--cyan-2); font-size: 11.5px; font-weight: 600; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: auto; }
+#pw-graph .pw-rowsep, #em-graph .em-rowsep { stroke: var(--line-soft); stroke-width: 1; }
+#pw-graph .em-graph-stage, #em-graph .em-graph-stage, #pw-graph .pw-graph-stage { position: relative; }
+/* CHG-032 A4：维度表/情感线表容器限高，行多不把地图挤出视野 */
+#nv-detail .table-wrap.pw-cap, #nv-detail .table-wrap.tall.em-cap { max-height: 40vh; overflow: auto; }
+
+/* CHG-032 B1/B3：维度 ID 独立列、针对格与针对选择弹框分区 */
+#pw-dim-table .pw-dim-id { text-align: center; }
+.pdim-tbl .pdim-id { color: var(--faint); font-size: 10.5px; white-space: nowrap; }
+.pdim-tbl td.pdim-tg, #pw-dim-table td.pw-dim-tg { font-size: 11px; }
+.pdim-tbl .pdim-tg-txt, #pw-dim-table .pw-dim-tg-txt { display: inline-block; max-width: 86px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+.pdim-pick-wrap { display: flex; flex-direction: column; gap: 6px; }
+.pdim-pick-sect { border: 1px solid var(--line-soft); border-radius: 8px; padding: 6px 8px; }
+.pdim-pick-title { color: var(--dim); font-size: 11px; font-weight: 600; margin-bottom: 4px; }
+.pdim-pick-list { max-height: 168px; overflow: auto; display: flex; flex-wrap: wrap; gap: 2px 10px; }
+.pdim-addrow { margin: 8px 0 0; display: flex; align-items: center; gap: 8px; }
+
+
+/* CHG-031 侧栏底部常驻可折叠回收站（模块隐藏/还原）：全语义变量零硬编码；拖动落区高亮镜像 .btn-drop-target 口径 */
+.recycle-zone { flex: 0 0 auto; border-top: 1px solid var(--line-soft); padding: 4px 10px 6px; }
+.recycle-head {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 6px 8px; border: 0; border-radius: 9px; cursor: pointer;
+  background: transparent; color: var(--dim); font: inherit; text-align: left;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.recycle-head:hover { background: var(--panel-2); color: var(--txt); }
+.recycle-head .nav-ico { width: 16px; height: 16px; flex: 0 0 16px; }
+.recycle-head .nav-ico svg { width: 15px; height: 15px; }
+.recycle-name { flex: 1; font-size: 12.5px; letter-spacing: 0.02em; white-space: nowrap; }
+.recycle-count {
+  min-width: 17px; padding: 1px 6px; border-radius: 9px; text-align: center;
+  font-size: 11px; background: var(--panel-2); color: var(--cyan-2);
+  box-shadow: inset 0 0 0 1px var(--line-soft);
+}
+.recycle-count.zero { opacity: 0.45; }
+.recycle-list { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 2px; max-height: 176px; overflow-y: auto; overscroll-behavior: contain; }
+.recycle-item { display: flex; align-items: center; gap: 8px; padding: 3px 6px; border-radius: 8px; color: var(--faint); }
+.recycle-item:hover { background: var(--panel-2); }
+.recycle-item .nav-ico { width: 16px; height: 16px; flex: 0 0 16px; opacity: 0.85; }
+.recycle-item .nav-ico svg { width: 15px; height: 15px; }
+.recycle-label { flex: 1; min-width: 0; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recycle-empty { padding: 2px 8px 4px; }
+.recycle-zone.recycle-drop-on { outline: 2px dashed var(--cyan-2); outline-offset: -2px; border-radius: 10px; background: var(--panel-2); }
+.app.side-collapsed .recycle-zone { padding: 4px 6px 6px; }
+.app.side-collapsed .recycle-head { justify-content: center; gap: 5px; padding: 6px 0; }
+.app.side-collapsed .recycle-name { display: none; }
+.app.side-collapsed .recycle-item { justify-content: center; gap: 5px; padding: 2px 0; }
+.app.side-collapsed .recycle-label { display: none; }

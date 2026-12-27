@@ -1,0 +1,61 @@
+{
+  "baseline": {
+    "change": "QCK-313",
+    "version": "v0.1",
+    "spec_hash": "514e01f51eb052af1cade88342c4009e7a3a9d70cb2a09eeb7a913d0d816ce0c"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "items.rs 新纯函数 item_owner_crosscheck（复用 item_owner_validate，置空＋警告/归一替换）＋cast_save_item_payload 与 items_payload_save_only 两保存路 item_validate 后接闸（警告并「物品账机械修正：」take(6)）",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/items.rs",
+        "crates/saobing-core/src/cast/items_guard.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "app.js saveCast 发请求前 owner 预检（person→castPeople name/aliases、faction→castFactions name/aliases，机械成员判定）；对不上 toast 指明行/名字/表并阻断本次保存",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "items_view_block 附只读对账键 items_owner_recheck（同 crosscheck 判据不改数据）＋cast_ui.rs cast_view 透出＋app.js 物品说明区「归属对账：N 处…」显示",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/items.rs",
+        "crates/saobing-app/src/cast_ui.rs",
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "守卫测试（Rust：crosscheck 四情形＋两保存路端到端＋对账只读；node：前端预检源码断言）＋cargo build/test/fmt 与 node --test 全绿落 /tmp/qck313-*.log＋范围核验",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/items.rs",
+        "crates/saobing-app/app/tests/qck313-owner-crosscheck.test.mjs"
+      ]
+    }
+  ]
+}

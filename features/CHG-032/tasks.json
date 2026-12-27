@@ -1,0 +1,86 @@
+{
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "A1-A4 共享地图渲染增强（fitSvgText/固定名栏/行隔离/滚轮双向/表高限幅）＋node 守卫",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/style.css",
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/tests/chg032-map-enhance.test.mjs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "A5 两图机械排序（rankPerson/factionRank/pwSortEntities/emSortLines＋cast 缓存）＋node 守卫",
+      "requirements": [
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/tests/chg032-map-enhance.test.mjs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "B1-B3 ID 独立列＋确认弹窗加行＋针对选择器（前端）＋node 守卫",
+      "requirements": [
+        "REQ-006",
+        "REQ-007",
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/dialog.js",
+        "crates/saobing-app/app/index.html",
+        "crates/saobing-app/app/style.css",
+        "crates/saobing-app/app/tests/chg032-power-dims.test.mjs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "B4-B7 targets 数据结构＋材料/规则注入＋归一限定闸＋指纹＋保存预检（后端＋prompts）＋Rust 守卫",
+      "requirements": [
+        "REQ-009",
+        "REQ-010"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n23.rs",
+        "crates/saobing-core/src/prompt_defaults/power_extract.md",
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "全量回归（build/test/fmt/node）＋证据汇总",
+      "requirements": [
+        "REQ-011"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n23.rs",
+        "crates/saobing-app/app/app.js"
+      ]
+    }
+  ],
+  "baseline": {
+    "change": "CHG-032",
+    "version": "v0.1",
+    "spec_hash": "318687a034f233055810e07311d1b67d488a82d39ca49bffa2f0807f0a68f6d9"
+  }
+}

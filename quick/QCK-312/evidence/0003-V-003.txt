@@ -1,0 +1,18 @@
+QCK-312 V-003 范围核验证据（2026-12-27，本地）
+
+本票触碰四文件（git diff --name-only HEAD 中属本票者）：
+  crates/saobing-core/src/srv/feasibility.rs  （basalt 分支口径）
+  crates/saobing-core/src/srv.rs              （core 守卫测试）
+  crates/saobing-app/src/models_ui.rs         （autostart_launch 三口径＋reserved_vram 排除）
+  crates/saobing-app/src/lib.rs               （autostart_planned 排除＋app 守卫测试）
+lifecycle.rs 零改动（git diff 无该文件；basalt 硬闸符号仍在：）
+209:    if engine == Engine::Basalt {
+crates/saobing-core/src/srv/feasibility.rs:1
+crates/saobing-core/src/srv.rs:1
+crates/saobing-app/src/models_ui.rs:4
+crates/saobing-app/src/lib.rs:2
+
+前端零改动：crates/saobing-app/app/ 下无本票触碰（app.js 现有 diff 属 QCK-313 前序在案 WIP：saveCast owner 预检文案，见 quick/QCK-313/tasks.json T-002）；index.html/style.css/dialog.js 零 diff。
+Cargo.toml 零改动：git status --porcelain 无 Cargo.toml 条目。
+非 basalt 回归口径：feasibility.rs 静态比较 free_mib-700 出现次数 HEAD=5 → 工作树=4（仅删 basalt 一处，q4gguf/尾闸原样），models_ui/lib 的估计数扣减与 fits 公式串在位（守卫 V-002 断言）。
+残留口径缺口（记录不修，成稿未列）：model_feasible/reserved_others/autostart_fit 对 basalt 目标自身仍按上界比较，仅当其他计划预留>0 时触发。
