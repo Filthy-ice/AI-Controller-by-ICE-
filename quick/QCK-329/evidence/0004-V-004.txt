@@ -1,0 +1,14 @@
+== QCK-329 二进制裸grep 2026-12-28T05:04:29+08:00
+设定槽位互斥=3
+覆盖、包裹或占用=3
+设定规定的装备或资源位置出现占用冲突=1
+== QCK-329 装载核验 2026-12-28T05:04:50+08:00
+空闲门（重启前）：{"busy":false,"kind":"","name":"","stage":"空闲","pct":0.0,"cancel":false,"last":{"ok":null,"msg":"","kind":""}} / {"busy":false,"kind":"","name":"","stage":"空闲","pct":0.0,"cancel":false,"last":{"ok":null,"msg":"","kind":""}} / {"ok":true,"msg":"pong"}
+restart saobing-controller MainPID=589402 active
+GUI: 旧 526695（exe 带 deleted，TERM）→ systemd-run saobing-gui-qck329 MainPID=589669 active
+窗口 4194347 Map State=IsViewable 1280x880，_NET_WM_PID=589669，lstart 05:04:38 > bin mtime 05:00:10
+重启后双槽：novel={"busy":false,"kind":"","name":"","stage":"空闲","pct":0.0,"cancel":false,"last":{"ok":null,"msg":"","kind":""}}
+style={"busy":false,"kind":"","name":"","stage":"空闲","pct":0.0,"cancel":false,"last":{"ok":null,"msg":"","kind":""}}
+ping={"ok":true,"msg":"pong"}
+journal panic(-5min)=0
+模型进程端口：pid=12867 pid=12936 
