@@ -1261,7 +1261,7 @@ function runBuiltin(key, ctx) {
       const panel = document.createElement('tr');
       panel.className = 'pdim-tg-panel';
       const cell = document.createElement('td');
-      cell.colSpan = 9;
+      cell.colSpan = 10;
       cell.innerHTML = `<div class="pdim-pick-wrap">${grp('char', cast.chars)}${grp('faction', cast.factions)}<div class="muted small">一个都不勾＝全书评定（留空＝全书，与旧行为一致）</div></div>`;
       panel.appendChild(cell);
       tr.after(panel);
@@ -1278,6 +1278,16 @@ function runBuiltin(key, ctx) {
       ev.preventDefault();
       const tr = b.closest('tr[data-pdim-row]');
       if (tr) openPanel(tr);
+    });
+    body.addEventListener('click', (ev) => {
+      const b = ev.target && ev.target.closest && ev.target.closest('[data-pdim-del]');
+      if (!b) return;
+      ev.preventDefault();
+      const tr = b.closest('tr[data-pdim-row]');
+      if (!tr) return;
+      const nxt = tr.nextElementSibling; // QCK-327：删行连带其下展开的针对面板
+      if (nxt && nxt.classList.contains('pdim-tg-panel')) nxt.remove();
+      tr.remove();
     });
     const add = body.querySelector('#pdim_add');
     if (add) add.addEventListener('click', () => {

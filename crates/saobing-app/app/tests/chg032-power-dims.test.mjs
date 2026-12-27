@@ -30,11 +30,11 @@ test('REQ-006 持久维度表：ID 独立列、名称格不再塞 div、空态 c
   assert.ok(th && (th[1].match(/<th/g) || []).length === 9, 'index.html 维度表头应 9 列');
   assert.ok(th[1].includes('>ID</th>') && th[1].includes('>针对</th>'), '表头缺 ID/针对列');
 });
-test('REQ-006 确认弹窗表：ID 列＋针对列（9 列）＋data-ptargets 初值', () => {
+test('REQ-006 确认弹窗表：ID 列＋针对列（10 列，QCK-327 加操作列）＋data-ptargets 初值', () => {
   const blk = appSrc.slice(appSrc.indexOf("k === 'power_dimensions'"), appSrc.indexOf('k === \'blueprint\''));
   assert.ok(blk.includes('<td class="pdim-id">'), '弹窗缺 ID 列');
   const th = blk.match(/<thead><tr>([\s\S]*?)<\/tr>/);
-  assert.ok(th && (th[1].match(/<th/g) || []).length === 9, '弹窗表头应 9 列');
+  assert.ok(th && (th[1].match(/<th/g) || []).length === 10, '弹窗表头应 10 列（含 QCK-327 操作列）');
   assert.ok(blk.includes('data-ptargets='), '行初值缺 data-ptargets');
 });
 test('REQ-007 加行：弹窗脚本 #pdim_add 克隆空白行、D{n} 自动编号、collect 含新增行与 targets', () => {
@@ -49,7 +49,7 @@ test('REQ-008 针对选择器：确认弹窗行内展开面板＋持久表 modal
   const blk = appSrc.slice(appSrc.indexOf("k === 'power_dimensions'"), appSrc.indexOf('k === \'blueprint\''));
   assert.ok(blk.includes('data-ptedit') && blk.includes('id="pdim_cast"') && blk.includes("script: 'power_dims'"), '确认弹窗缺针对按钮/JSON 岛/脚本声明');
   const dlg = dlgSrc.slice(dlgSrc.indexOf("key === 'power_dims'"));
-  assert.ok(dlg.includes('pdim-tg-panel') && dlg.includes("colSpan = 9"), '弹窗行内展开面板缺失');
+  assert.ok(dlg.includes('pdim-tg-panel') && dlg.includes("colSpan = 10"), '弹窗行内展开面板缺失（QCK-327 后 colSpan=10）');
   assert.ok(dlg.includes('一个都不勾＝全书'), '面板缺留空＝全书口径提示');
   assert.ok(appSrc.includes('async function openPowerDimTargets(di)'), '持久表缺针对弹框');
   assert.ok(appSrc.includes("collectKind: 'pdtargets'") && dlgSrc.includes("kind === 'pdtargets'"), 'pdtargets 收集链缺失');

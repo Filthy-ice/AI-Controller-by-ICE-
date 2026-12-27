@@ -1,0 +1,103 @@
+{
+  "events": [
+    {
+      "at": "2026-12-27T19:11:29+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "ce6d9f9a1708ca047f3d39625251bba2f7fcab1e",
+        "tree_hash": "19868fbc86611890601d8d2c68e990747ff4bd0cf95ed05aebb1f58aadf217bf",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "3cb86c8b794ee41323b7987150fd09faa4f5bcb0c8b5b69f6493b91a30d72b1a",
+          "crates/saobing-app/app/dialog.js": "1c7e3543801f23de7bb823e348ede4ad44b41e53f0fa8d12bb8eed0aad8702d6",
+          "crates/saobing-app/app/tests/qck327-pdim-rowdel.test.mjs": "11d7646f305c9b16d39bd9454abdfa8df7c493bd3bdf6769760cd1a989c49665"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-327",
+        "version": "v0.1",
+        "spec_hash": "c39d997a0c56c8b52f762071b26deca14227c699868b1e684468894b9c1e2d21"
+      },
+      "plan_hash": "29a5aac3e351b697bed6e3b9718ffda13e1e1b2f5141ad7b13fe553a8b45e301",
+      "result": "passed",
+      "summary": "node --test tests/*.test.mjs（cwd crates/saobing-app/app）：tests 260 / pass 260 / fail 0（基线 254＋QCK-327 新增 qck327 6 条全绿）；本机 node v26.3.0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "d461390760f41f32bc09cd9132ee6708a3e87e345470f7f5c015d4cd524a3555"
+    },
+    {
+      "at": "2026-12-27T19:11:29+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "ce6d9f9a1708ca047f3d39625251bba2f7fcab1e",
+        "tree_hash": "19868fbc86611890601d8d2c68e990747ff4bd0cf95ed05aebb1f58aadf217bf",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "3cb86c8b794ee41323b7987150fd09faa4f5bcb0c8b5b69f6493b91a30d72b1a",
+          "crates/saobing-app/app/dialog.js": "1c7e3543801f23de7bb823e348ede4ad44b41e53f0fa8d12bb8eed0aad8702d6",
+          "crates/saobing-app/app/tests/qck327-pdim-rowdel.test.mjs": "11d7646f305c9b16d39bd9454abdfa8df7c493bd3bdf6769760cd1a989c49665"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-327",
+        "version": "v0.1",
+        "spec_hash": "c39d997a0c56c8b52f762071b26deca14227c699868b1e684468894b9c1e2d21"
+      },
+      "plan_hash": "29a5aac3e351b697bed6e3b9718ffda13e1e1b2f5141ad7b13fe553a8b45e301",
+      "result": "passed",
+      "summary": "cargo test --workspace --offline：660 passed / 0 failed / 1 ignored，与基线一致（Rust 零改动不回归）",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "ec58671c612a0e8fad4b84693794b735843573722a141af08efe8a6f5e22f1e0"
+    },
+    {
+      "at": "2026-12-27T19:11:29+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "ce6d9f9a1708ca047f3d39625251bba2f7fcab1e",
+        "tree_hash": "19868fbc86611890601d8d2c68e990747ff4bd0cf95ed05aebb1f58aadf217bf",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "3cb86c8b794ee41323b7987150fd09faa4f5bcb0c8b5b69f6493b91a30d72b1a",
+          "crates/saobing-app/app/dialog.js": "1c7e3543801f23de7bb823e348ede4ad44b41e53f0fa8d12bb8eed0aad8702d6",
+          "crates/saobing-app/app/tests/qck327-pdim-rowdel.test.mjs": "11d7646f305c9b16d39bd9454abdfa8df7c493bd3bdf6769760cd1a989c49665"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-327",
+        "version": "v0.1",
+        "spec_hash": "c39d997a0c56c8b52f762071b26deca14227c699868b1e684468894b9c1e2d21"
+      },
+      "plan_hash": "29a5aac3e351b697bed6e3b9718ffda13e1e1b2f5141ad7b13fe553a8b45e301",
+      "result": "passed",
+      "summary": "cargo fmt --check exit0 零输出；cargo build --offline exit0（saobing-app 重编译，bin mtime 03:11:02＞本票前端源改动，brotli 重嵌）",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "be571384bd4ec9aec294a2c9b0d7274e6c444770fbb24664d4b9dda8e474d58e"
+    }
+  ]
+}

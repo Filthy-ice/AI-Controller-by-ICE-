@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "id": "QCK-327",
+  "title": "实力维度确认弹窗行删除按钮（草稿态删行，弃用与收集逻辑零改动）",
+  "version": "v0.1",
+  "status": "IMPLEMENTING",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-27T19:01:09+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-27T19:01:15+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-27T19:03:12+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-27T19:09:32+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "c39d997a0c56c8b52f762071b26deca14227c699868b1e684468894b9c1e2d21",
+        "version": "v0.1",
+        "by": "Filthy-ice",
+        "reference": "主会话2026-12-28执行简报转达：用户已对 QCK-327 spec 哈希 c39d997a0c56c8b52f762071b26deca14227c699868b1e684468894b9c1e2d21 真实授权批准，授权执行批准链→实施→回归→收口→推送",
+        "at": "2026-12-27T19:09:32+00:00",
+        "snapshot": "approvals/v0.1-c39d997a0c56c8b52f762071b26deca14227c699868b1e684468894b9c1e2d21.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-27T19:09:42+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-327",
+        "version": "v0.1",
+        "spec_hash": "c39d997a0c56c8b52f762071b26deca14227c699868b1e684468894b9c1e2d21"
+      }
+    },
+    {
+      "at": "2026-12-27T19:09:48+00:00",
+      "action": "seal-plan",
+      "detail": "29a5aac3e351b697bed6e3b9718ffda13e1e1b2f5141ad7b13fe553a8b45e301"
+    },
+    {
+      "at": "2026-12-27T19:09:48+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-27T19:11:17+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-27T19:11:17+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-27T19:11:17+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-27T19:11:17+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-27T19:11:29+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T19:11:29+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T19:11:29+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    }
+  ],
+  "approval": {
+    "hash": "c39d997a0c56c8b52f762071b26deca14227c699868b1e684468894b9c1e2d21",
+    "version": "v0.1",
+    "by": "Filthy-ice",
+    "reference": "主会话2026-12-28执行简报转达：用户已对 QCK-327 spec 哈希 c39d997a0c56c8b52f762071b26deca14227c699868b1e684468894b9c1e2d21 真实授权批准，授权执行批准链→实施→回归→收口→推送",
+    "at": "2026-12-27T19:09:32+00:00",
+    "snapshot": "approvals/v0.1-c39d997a0c56c8b52f762071b26deca14227c699868b1e684468894b9c1e2d21.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "29a5aac3e351b697bed6e3b9718ffda13e1e1b2f5141ad7b13fe553a8b45e301",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

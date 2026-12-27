@@ -3236,11 +3236,12 @@ async function handleNovelAsk(ask) {
         <td><input data-pdk="expr" value="${esc(d.expr || '')}"></td>
         <td class="pdim-tg"><span class="pdim-tg-txt">${esc(pwTargetsLabel(Array.isArray(d.targets) ? d.targets : []))}</span><button type="button" class="ibtn ibtn-sm" data-ptedit data-tip="选择针对范围\n\n限定该维度只评定所选人物/势力；留空＝全书" title="选择针对人物/势力" aria-label="选择针对人物/势力">${ICONS.view}</button></td>
         <td class="ctr"><input type="checkbox" data-pdk="drop" title="勾中＝这个维度不要了，不写盘"></td>
+        <td><div class="pw-rowbtns"><button type="button" class="ibtn ibtn-sm ibtn-danger" data-pdim-del data-tip="删除该行\n\n点了立即从表里移除（等同弃用，不写盘）；误删可点「取消」重来" title="删除该行" aria-label="删除该行">${ICONS.del}</button></div></td>
       </tr>`).join('');
       const castIsland = JSON.stringify({ chars: ((mapCastFor(curBook) || {}).people || []).map((p) => p.name), factions: ((mapCastFor(curBook) || {}).factions || []).map((f) => f.name) });
       const html = `<p class="muted small">模型按题材与原文提议了下面这些实力维度（「双值」＝该维度有文中呈现的表值和真实里值，由模型按维度判断，不是全局硬规则）。可以直接改；「针对」＝限定该维度只评定所选人物/势力（留空＝全书）；勾「弃用」的维度不会写入。点「确认并保存」落盘；点「取消」什么都不写。</p>` +
         curHtml +
-        `<table id="pdim_tbl" class="edit-tbl pdim-tbl"><thead><tr><th>名称</th><th style="width:46px">ID</th><th>类型</th><th style="width:52px">双值</th><th>刻度/量纲</th><th>锚点规则</th><th>注入表达措辞</th><th style="width:120px">针对</th><th style="width:52px">弃用</th></tr></thead><tbody>${rows}</tbody></table>` +
+        `<table id="pdim_tbl" class="edit-tbl pdim-tbl"><thead><tr><th>名称</th><th style="width:46px">ID</th><th>类型</th><th style="width:52px">双值</th><th>刻度/量纲</th><th>锚点规则</th><th>注入表达措辞</th><th style="width:120px">针对</th><th style="width:52px">弃用</th><th style="width:46px">操作</th></tr></thead><tbody>${rows}</tbody></table>` +
         `<p class="pdim-addrow"><button type="button" class="btn-ghost small" id="pdim_add">＋加一行</button><span class="muted small">手动补一个维度（新行 ID 自动生成；名称留空则不入库）</span></p>` +
         `<div id="pdim_cast" hidden>${esc(castIsland)}</div>`;
       const res = await modal(`实力维度确认 ·《${pl.name || curBook || ''}》`, html, [
