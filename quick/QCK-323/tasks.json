@@ -1,0 +1,57 @@
+{
+  "baseline": {
+    "change": "QCK-323",
+    "version": "v0.1",
+    "spec_hash": "53e21cc7f3168663b1fc864f4e7291690bdf8e46ab62719b96871819ce2d3c0b"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "with_cast_in_import.rs 新增内聚 helper cast_anchor_tail（年龄锚＋归属补日同块，措辞照搬原 :1161-1195）",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "All 整本新建路径删内联锚定块＋改先时间线后锚定拼接（ModelChain 分支照旧 return）",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "finish_segmented_import 时间线尾巴后 remove_file 前追加 cast_anchor_tail 注记",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "全量回归：node 254／cargo 648／fmt／build 重嵌；既有守卫零撞（口径演进如有如实报）",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"
+      ]
+    }
+  ]
+}

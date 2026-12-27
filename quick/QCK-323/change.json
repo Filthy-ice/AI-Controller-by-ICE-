@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "id": "QCK-323",
+  "title": "导入人物表锚定收口整块后移到时间线重建之后",
+  "version": "v0.1",
+  "status": "IMPLEMENTING",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-27T12:53:16+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-27T12:53:16+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-27T12:53:41+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-27T12:54:10+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "53e21cc7f3168663b1fc864f4e7291690bdf8e46ab62719b96871819ce2d3c0b",
+        "version": "v0.1",
+        "by": "Filthy-ice",
+        "reference": "用户2026-12-27原话：然后修这个内聚问题。一个模块的流程应该放在一起，如果流程冲突就把A整体挪到B后面。",
+        "at": "2026-12-27T12:54:10+00:00",
+        "snapshot": "approvals/v0.1-53e21cc7f3168663b1fc864f4e7291690bdf8e46ab62719b96871819ce2d3c0b.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-27T12:54:10+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-323",
+        "version": "v0.1",
+        "spec_hash": "53e21cc7f3168663b1fc864f4e7291690bdf8e46ab62719b96871819ce2d3c0b"
+      }
+    },
+    {
+      "at": "2026-12-27T12:54:15+00:00",
+      "action": "seal-plan",
+      "detail": "f8c740d426cbca84a7b15ef2b08ced45e3716b12a07ff9ea83f110911be28aed"
+    },
+    {
+      "at": "2026-12-27T12:54:15+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-27T12:55:26+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-27T12:55:26+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-27T12:55:26+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-27T12:55:26+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-27T12:55:30+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T12:55:30+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T12:55:30+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    }
+  ],
+  "approval": {
+    "hash": "53e21cc7f3168663b1fc864f4e7291690bdf8e46ab62719b96871819ce2d3c0b",
+    "version": "v0.1",
+    "by": "Filthy-ice",
+    "reference": "用户2026-12-27原话：然后修这个内聚问题。一个模块的流程应该放在一起，如果流程冲突就把A整体挪到B后面。",
+    "at": "2026-12-27T12:54:10+00:00",
+    "snapshot": "approvals/v0.1-53e21cc7f3168663b1fc864f4e7291690bdf8e46ab62719b96871819ce2d3c0b.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "f8c740d426cbca84a7b15ef2b08ced45e3716b12a07ff9ea83f110911be28aed",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

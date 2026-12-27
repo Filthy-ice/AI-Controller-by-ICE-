@@ -817,6 +817,49 @@ fn anchor_affil_days(name: &str) -> String {
     format!("归属事件补故事日 {filled} 条（待补 {pending} 条）")
 }
 
+/// 人物表锚定收口（年龄锚＋归属补日）：两步都依赖时间线故事钟，必须在时间线重建之后跑（模块内聚，整块后置）。
+/// QCK-323：原 _with_cast_in_import 内联块（打年龄锚＋归属补日）整块搬入，措辞不变。
+fn cast_anchor_tail(name: &str) -> String {
+    let mut seg: Vec<String> = Vec::new();
+    if let Some((store, _anchor)) = novel_cast_store_local(name) {
+        let (age_notes, card_notes) =
+            crate::cast::cast_age_sync_book(&novel_root(), &store, name, 0, None);
+        if !age_notes.is_empty() || !card_notes.is_empty() {
+            let mut s: Vec<String> = Vec::new();
+            if !age_notes.is_empty() {
+                s.push(format!(
+                    "年龄推进 {} 人（{}）",
+                    age_notes.len(),
+                    age_notes
+                        .iter()
+                        .take(4)
+                        .cloned()
+                        .collect::<Vec<_>>()
+                        .join("；")
+                ));
+            }
+            if !card_notes.is_empty() {
+                s.push(format!(
+                    "状态卡年龄同步 {} 处（{}）",
+                    card_notes.len(),
+                    card_notes
+                        .iter()
+                        .take(4)
+                        .cloned()
+                        .collect::<Vec<_>>()
+                        .join("；")
+                ));
+            }
+            seg.push(format!("年龄锚点：{}", s.join("；")));
+        }
+    }
+    let dmsg = anchor_affil_days(name);
+    if !dmsg.is_empty() {
+        seg.push(format!("归属补日：{}", dmsg));
+    }
+    seg.join("；")
+}
+
 /// QCK-295：ScanClean（段1 无记忆路的扫建段）完成后由 `pause_at_gate("gate_cast")` 落人物闸；
 /// 扫描失败/取消不落新闸（先落的 gate_cast 断点保留，▶ 可重试这一段）。
 
@@ -1157,56 +1200,26 @@ pub(super) fn _with_cast_in_import(
             // CHG-018：文本类修补链已前移到段1 停闸前，收尾只留状态卡对账两步。
             progress("人物关系表：正在入库…", 0.985);
         }
-        // 导入收口打年龄锚：全表按当前故事日补锚点＋写 age_now（elapsed=0 时不改锚点原值，纯机械不碰模型）。
-        let (age_notes, card_notes) =
-            crate::cast::cast_age_sync_book(&novel_root(), &store, name, 0, None);
-        if !age_notes.is_empty() || !card_notes.is_empty() {
-            let mut seg: Vec<String> = Vec::new();
-            if !age_notes.is_empty() {
-                seg.push(format!(
-                    "年龄推进 {} 人（{}）",
-                    age_notes.len(),
-                    age_notes
-                        .iter()
-                        .take(4)
-                        .cloned()
-                        .collect::<Vec<_>>()
-                        .join("；")
-                ));
-            }
-            if !card_notes.is_empty() {
-                seg.push(format!(
-                    "状态卡年龄同步 {} 处（{}）",
-                    card_notes.len(),
-                    card_notes
-                        .iter()
-                        .take(4)
-                        .cloned()
-                        .collect::<Vec<_>>()
-                        .join("；")
-                ));
-            }
-            cmsg = format!("{}；年龄锚点：{}", cmsg, seg.join("；"));
-        }
-        // CHG-008 T-002：归属事件补日锚（机械，cast_chapter_story_day 同款口径）。
-        let dmsg = anchor_affil_days(name);
-        if !dmsg.is_empty() {
-            cmsg = format!("{}；归属补日：{}", cmsg, dmsg);
-        }
         act_log(
             "小说工坊",
             &format!("《{}》导入后建人物关系表：{}", name, cmsg),
         );
         if phase == CastPhase::ModelChain {
             // QCK-295 收尾段不在链内跑时间线：resume 按"分镜（新指纹重拆）→时间线→删断点"接上。
+            // QCK-323：锚定收口同样推迟——由 finish_segmented_import 在时间线之后跑 cast_anchor_tail。
             return format!("{}\n人物关系表：{}", msg, cmsg);
         }
-        return _timeline_import_tail(
+        let out = _timeline_import_tail(
             name,
             format!("{}\n人物关系表：{}", msg, cmsg),
             progress,
             stop,
         );
+        let am = cast_anchor_tail(name);
+        if am.is_empty() {
+            return out;
+        }
+        return format!("{}\n{}", out, am);
     }
     act_log(
         "小说工坊",
@@ -2170,6 +2183,12 @@ fn finish_segmented_import(
         }
     }
     let out = _timeline_import_tail(name, out, progress, stop);
+    let am = cast_anchor_tail(name);
+    let out = if am.is_empty() {
+        out
+    } else {
+        format!("{}\n{}", out, am)
+    };
     let _ = std::fs::remove_file(fp);
     let _ = std::fs::remove_file(d.join(".导入中"));
     crate::novel::novel_import_temp_cleanup(name);

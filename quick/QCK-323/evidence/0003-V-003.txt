@@ -1,0 +1,7 @@
+== cargo fmt --check (exit 0, 零输出) ==
+== cargo build --offline ==
+warning: `saobing-app` (lib) generated 3 warnings (run `cargo fix --lib -p saobing-app` to apply 3 suggestions)
+   Compiling saobing-app v0.1.0 (/home/zhanghaobing/骚冰控制器-rs/crates/saobing-app)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.04s
+binary 2026-12-27 20:55:14.515681967 +0800 target/debug/saobing-app
+source 2026-12-27 20:54:54.014829161 +0800 crates/saobing-core/src/novel/n08/with_cast_in_import.rs
