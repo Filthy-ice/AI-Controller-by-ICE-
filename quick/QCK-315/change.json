@@ -3,7 +3,7 @@
   "id": "QCK-315",
   "title": "地图名栏零高度sticky修脱节＋维度/情感表容器禁压缩",
   "version": "v0.1",
-  "status": "IMPLEMENTING",
+  "status": "VERIFIED",
   "kind": "quick",
   "repos": [
     "controller"
@@ -104,6 +104,19 @@
         "verification": "V-003",
         "result": "passed"
       }
+    },
+    {
+      "at": "2026-12-27T08:11:01+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T08:11:09+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

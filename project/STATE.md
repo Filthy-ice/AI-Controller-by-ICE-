@@ -333,3 +333,4 @@
 | [QCK-312](../quick/QCK-312/spec.md) | v0.1 | VERIFIED | Basalt 显存预检误报改自适应口径 |
 | [QCK-313](../quick/QCK-313/spec.md) | v0.1 | VERIFIED | 物品归属类型与名字交叉审查：手动保存路补闸 |
 | [QCK-314](../quick/QCK-314/spec.md) | v0.1 | VERIFIED | 工坊人物表工具栏清理：文笔库入口归位＋提取图标守卫 |
+| [QCK-315](../quick/QCK-315/spec.md) | v0.1 | VERIFIED | 地图名栏零高度sticky修脱节＋维度/情感表容器禁压缩 |

@@ -98,6 +98,37 @@
       "summary": "cargo fmt --check 零漂移（exit0 空输出）",
       "artifact": "evidence/0003-V-003.txt",
       "artifact_hash": "ff0eeeb94c8d584c13b32a766830f170a572c7bb5b7b97ced5862e80758c0459"
+    },
+    {
+      "at": "2026-12-27T08:11:01+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "dc6c3e04e87656bf552d92739c55201306eec021",
+        "tree_hash": "f163c8825893e43bc3d3dad12fd59204defa6e71425541ffb0c3a6d3eefb8128",
+        "dirty": false,
+        "files": {
+          "crates/saobing-app/app/app.js": "fcd558b8a6279b4a039e76f21aff6c17f0383a5ce18459863013d276a02eba5c",
+          "crates/saobing-app/app/style.css": "60c7d4e5468026ecd2f93f8e9e5ecc41df06821096866dcdcfdc2813f8bf22da",
+          "crates/saobing-app/app/tests/qck315-rail-zero-height.test.mjs": "5af58053ed0f63fd0f90a3ff4c7d8eb7bab8b264065fbc4ee4ab7a198f6314c5"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-315",
+        "version": "v0.1",
+        "spec_hash": "e632793843279386131c9e488c1c95fac79736e657b04ecf3944667444e7f776"
+      },
+      "plan_hash": "a2d0c6e9aafd5a5ab4cff811d636a57003e22a5a61c2811683575514f2d6b269",
+      "result": "passed",
+      "summary": "装载机械直证：空闲门双槽busy=false→build mtime链(源16:05:47<二进制16:06:19<GUI lstart16:10:05)→controller新MainPID 297516 pong→GUI换载load315-gui 297731主窗IsViewable PID核对→模型11700/11514未动双健康→journal panic=0→node守卫212/212；GUI目视留用户",
+      "artifact": "evidence/0004-V-004.txt",
+      "artifact_hash": "69ca712a497f0630a24815c1b86a0f4d5c25cdd7a857589e1928cd5a0951713a"
     }
   ]
 }

@@ -1,0 +1,27 @@
+# QCK-315 V-004 装载机械直证（2026-12-27 16:11 CST）
+
+## 空闲门（重启前）
+- socket /run/user/1000/saobing-controller.sock 双槽查询（脱敏，只取机械字段）：
+  - novel_job_status {"busy": false, "kind": "", "stage": "空闲", "pct": 0.0}
+  - style_job_status {"busy": false, "kind": "", "stage": "空闲", "pct": 0.0}
+- 基线 PID：controller MainPID=244214；GUI load1227-gui2 pid=249469；模型 8083=python3 pid 11700、8089=llama-server pid 11514。
+
+## 重链与装载链
+- cargo build --offline Finished exit0；target/debug/saobing-app mtime=2026-12-27 16:06:19（controller 与 GUI 共用该二进制，controller unit ExecStart=…/saobing-app --service，前端编译期 brotli 嵌入）。
+- 源 mtime：crates/saobing-app/app/app.js 16:05:47.20、style.css 16:05:47.21（改码点即本票 REQ-001..003）。
+- 时间链：源 16:05:47 < 二进制 16:06:19 < GUI lstart 16:10:05 → 新 GUI 运行体含本票前端重嵌。
+- systemctl --user restart saobing-controller（16:09:5x）→ 新 MainPID=297516（≠244214），socket __ping__ 回 {"ok":true,"msg":"pong"}。
+- GUI 换载：stop load1227-gui2 → 旧 pid 249469 kill -0 探测退净 → systemd-run --user --unit=load315-gui --property=KillMode=process（16:10:05，与 controller 不同秒）→ 新 pid=297731，lstart=16:10:05。
+
+## 运行验证
+- 主窗 0xc0002b "Ai Controller BY ICE" 1280x880+640+268 Map State=IsViewable，WM_STATE=Normal，_NET_WM_PID=297731 与新 GUI MainPID 一致。
+- 重启后双槽仍 busy=false。
+- 模型全程未动：8083 pid=11700 /health {"status":"ok","loaded":true,"loading":false}；8089 pid=11514 /health {"status":"ok"}；PID 与基线完全一致。
+- journalctl --user -u saobing-controller -u load315-gui 近 10 分钟 panic 命中 0。
+
+## 守卫复跑
+- node --test crates/saobing-app/app/tests：212 tests / 212 pass / 0 fail / 0 skipped；含 qck315-rail-zero-height.test.mjs 四组（REQ-001 rail 零高度、REQ-001 sticky 去 top、REQ-002 轴线 x1 归位、REQ-003 表容器 flex:0 0 auto）全 ✔。
+
+## 留用户目视项（不伪造）
+- 截图未做：x11grab 截 WebKitGTK 纯黑＝已知 GPU 合成限制（历票先例）。
+- GUI 目视（小窗维度/情感表完整不压半行、地图人名与泳道垂直对齐、竖滚/横缩不脱节）留用户确认；ACCEPTED 另转。
