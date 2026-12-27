@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "id": "CHG-033",
+  "title": "势力语义去重：模型判定＋未绑闸＋去重后才绑",
+  "version": "v0.1",
+  "status": "IMPLEMENTING",
+  "kind": "feature",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-27T08:58:59+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-27T08:59:31+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-27T08:59:31+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-27T08:59:40+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "12ab7271905f555ce60b6988290ab0aecee2995773ec4b4240e1a044b0c5739c",
+        "version": "v0.1",
+        "by": "Filthy-ice",
+        "reference": "用户2026-12-27势力去重提问＋方案点头『开始吧，完成后一起装载』（模型判语义/未绑闸/去重后才绑/作者确认）",
+        "at": "2026-12-27T08:59:40+00:00",
+        "snapshot": "approvals/v0.1-12ab7271905f555ce60b6988290ab0aecee2995773ec4b4240e1a044b0c5739c.md",
+        "scope": "local-delivery",
+        "context_hash": "f16747e50fc2d6e9d6cffaf21db0cea3e770a2e8de667589a0a3d3abe0a519b7",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-27T08:59:40+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "CHG-033",
+        "version": "v0.1",
+        "spec_hash": "12ab7271905f555ce60b6988290ab0aecee2995773ec4b4240e1a044b0c5739c"
+      }
+    },
+    {
+      "at": "2026-12-27T08:59:45+00:00",
+      "action": "seal-plan",
+      "detail": "8fd1f99c132041f09f5c6bf90b029acc16057fa179bf6331d56fb369afb3ffd5"
+    },
+    {
+      "at": "2026-12-27T08:59:45+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-27T09:15:15+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-27T09:15:15+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-27T09:15:15+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-27T09:15:15+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-27T09:15:15+00:00",
+      "action": "task-done",
+      "detail": "T-005"
+    },
+    {
+      "at": "2026-12-27T09:15:19+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T09:15:19+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T09:15:29+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T09:15:29+00:00",
+      "action": "check",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    }
+  ],
+  "approval": {
+    "hash": "12ab7271905f555ce60b6988290ab0aecee2995773ec4b4240e1a044b0c5739c",
+    "version": "v0.1",
+    "by": "Filthy-ice",
+    "reference": "用户2026-12-27势力去重提问＋方案点头『开始吧，完成后一起装载』（模型判语义/未绑闸/去重后才绑/作者确认）",
+    "at": "2026-12-27T08:59:40+00:00",
+    "snapshot": "approvals/v0.1-12ab7271905f555ce60b6988290ab0aecee2995773ec4b4240e1a044b0c5739c.md",
+    "scope": "local-delivery",
+    "context_hash": "f16747e50fc2d6e9d6cffaf21db0cea3e770a2e8de667589a0a3d3abe0a519b7",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "8fd1f99c132041f09f5c6bf90b029acc16057fa179bf6331d56fb369afb3ffd5",
+  "risk_assessment": {
+    "message": false,
+    "rpc": true,
+    "business-state": true,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

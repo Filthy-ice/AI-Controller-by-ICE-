@@ -122,6 +122,37 @@ fn cast_snap_at(p: &Value, fp: &Path, trash: &Path) -> Value {
     }
 }
 
+/// CHG-033 T-003：势力去重状态（bound／pending 组／行数）——GUI 徽标与按钮入口都读它。
+pub(super) fn faction_dedup_state(p: &Value) -> Value {
+    let fp = PathBuf::from(p["file"].as_str().unwrap_or(""));
+    let mut v = cast::dedup_state(&fp);
+    v["ok"] = json!(true);
+    v
+}
+
+/// CHG-033：确认合并／全部拒绝的机械应用（确认前不落任何合并；含物品 owner 回刷）。
+pub(super) fn faction_dedup_apply(p: &Value) -> Value {
+    let fp = PathBuf::from(p["file"].as_str().unwrap_or(""));
+    let approved: Vec<usize> = p["approved"]
+        .as_array()
+        .map(|a| {
+            a.iter()
+                .filter_map(|x| x.as_u64().map(|y| y as usize))
+                .collect()
+        })
+        .unwrap_or_default();
+    let reject_all = p["reject_all"].as_bool().unwrap_or(false);
+    let (okm, msg) = cast::apply_dedup(&fp, &approved, reject_all);
+    if okm { ok(msg) } else { fail(msg) }
+}
+
+/// CHG-033：清空人物表全部归属事件（机械解绑，改前自动留底）——已绑拒收去重后的补救动作。
+pub(super) fn faction_affil_unbind(p: &Value) -> Value {
+    let fp = PathBuf::from(p["file"].as_str().unwrap_or(""));
+    let (okm, msg) = cast::unbind_all(&fp);
+    if okm { ok(msg) } else { fail(msg) }
+}
+
 #[cfg(test)]
 mod cast_ui_tests {
     use super::*;

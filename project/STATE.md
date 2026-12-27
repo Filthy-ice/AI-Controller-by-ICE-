@@ -34,6 +34,7 @@
 | [CHG-030](../features/CHG-030/spec.md) | v0.1 | VERIFIED | 导入收口自动实力提取与势力家庭口径防抖动 |
 | [CHG-031](../features/CHG-031/spec.md) | v0.1 | VERIFIED | 支柱C第一步：模块登记表＋侧栏回收站＋自带保护＋隐藏/还原 |
 | [CHG-032](../features/CHG-032/spec.md) | v0.1 | VERIFIED | 实力体系与情感线地图增强＋维度自定义/针对范围 |
+| [CHG-033](../features/CHG-033/spec.md) | v0.1 | IMPLEMENTING | 势力语义去重：模型判定＋未绑闸＋去重后才绑 |
 | [QCK-001](../quick/QCK-001/spec.md) | v0.1 | ACCEPTED | 模型服务状态显示空闲/繁忙 |
 | [QCK-002](../quick/QCK-002/spec.md) | v0.1 | ACCEPTED | 导入小说人物状态卡改用新版一人一块格式 |
 | [QCK-003](../quick/QCK-003/spec.md) | v0.1 | ACCEPTED | 整理状态卡生命周期判定提示词改二选一措辞 |

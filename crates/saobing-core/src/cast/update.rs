@@ -545,7 +545,18 @@ pub fn cast_update_from_text(
     no: i64,
     day: i64,
     items: &Value,
+    cast_fn: &Path,
 ) -> (bool, String, Value, Option<Value>, Option<Value>) {
+    // CHG-033 REQ-005：势力去重提案未决→整次拒收（闸在归属写入函数本体，任何调用方都过闸）。
+    if pending_load(cast_fn).is_some() {
+        return (
+            false,
+            "势力去重确认还没处理，本次人物表更新未做：先处理去重确认再读章".to_string(),
+            base.clone(),
+            None,
+            None,
+        );
+    }
     let people_txt = _cast_people_ctx(base);
     let edges_txt = _cast_edges_ctx(base);
     let faction_block = _faction_ctx(facs);
@@ -1358,5 +1369,63 @@ mod qck260_tests {
             include_str!("../novel/n06/novel_archive_path.rs").contains("cast_chapter_story_day(")
         );
         assert!(include_str!("prompt_graph.rs").contains("cast_chapter_story_day("));
+    }
+
+    /// CHG-033 REQ-005：去重提案未决→cast_update_from_text 整次拒收（原样回传、
+    /// 不碰模型）；提案清了→过闸（port=1 没服务只报模型调用失败＝闸不是死锁）。
+    #[test]
+    fn 势力去重pending增量拒收与放行() {
+        let d = std::env::temp_dir().join(format!("chg033-upd-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let fp = d.join("表一.json");
+        let base = json!({"kind": "people", "book": "测试书甲", "people": [{"name": "人物甲", "aliases": [], "kinds": []}], "edges": []});
+        pretty_write(&fp, &base).unwrap();
+        let g = [crate::cast::DedupGroup {
+            std: "势力甲".into(),
+            merged: vec!["势力乙".into()],
+            why: "夹具".into(),
+        }];
+        crate::cast::pending_write(&fp, &g, None).unwrap();
+        let (ok, msg, back, fpatch, ipatch) = cast_update_from_text(
+            "测试书甲",
+            &base,
+            "正文一段。",
+            1,
+            "无服务",
+            "测试",
+            &json!({"factions": []}),
+            1,
+            0,
+            &json!({}),
+            &fp,
+        );
+        assert!(!ok, "pending 在时本该拒收");
+        assert!(
+            msg.contains("势力去重确认还没处理，本次人物表更新未做：先处理去重确认再读章"),
+            "{msg}"
+        );
+        assert_eq!(back, base, "拒收必须原样回传");
+        assert!(fpatch.is_none() && ipatch.is_none(), "拒收不带任何补丁");
+        crate::cast::pending_clear(&fp).unwrap();
+        let (ok2, msg2, _b2, _, _) = cast_update_from_text(
+            "测试书甲",
+            &base,
+            "正文一段。",
+            1,
+            "无服务",
+            "测试",
+            &json!({"factions": []}),
+            1,
+            0,
+            &json!({}),
+            &fp,
+        );
+        assert!(!ok2);
+        assert!(
+            !msg2.contains("势力去重确认还没处理") && msg2.contains("模型调用失败"),
+            "清提案后应过闸走到模型调用：{msg2}"
+        );
+        let _ = std::fs::remove_dir_all(&d);
     }
 }

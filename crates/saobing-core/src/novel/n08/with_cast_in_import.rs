@@ -384,6 +384,31 @@ fn faction_scan_run(
     let (new_people, awarns) = crate::cast::faction_affil_people(&acc, &people, &facs, &text);
     warns.extend(awarns);
     warns.extend(notes);
+    // CHG-033 REQ-002：语义去重模型步——有疑似组→落未合并表＋pending，不写人物表（去重后才绑）；
+    // 零组（含模型失败/不可认兜底）→照旧立刻绑定落盘（零回归）。
+    let (dgroups, dnotes) = crate::cast::dedup_call(port, &facs, &base, &novel_root());
+    warns.extend(dnotes);
+    if !dgroups.is_empty() {
+        if let Err(e) = crate::cast::pending_write(&cast_fn, &dgroups, Some(&json!(new_people))) {
+            return (false, format!("势力去重提案落盘失败：{e}"));
+        }
+        if let Err(e) = crate::cast::faction_save(&cast_fn, &facs) {
+            return (false, format!("势力表落盘失败：{e}"));
+        }
+        let mut dmsg = format!(
+            "建了 {} 个势力，模型判出 {} 组疑似异名同势力；归属绑定没做，停在势力闸等去重确认",
+            fac_arr(&facs, "factions").len(),
+            dgroups.len()
+        );
+        if !warns.is_empty() {
+            dmsg.push_str(&format!(
+                "；核对说明 {} 条（前 3 条：{}）",
+                warns.len(),
+                warns.iter().take(3).cloned().collect::<Vec<_>>().join("；")
+            ));
+        }
+        return (true, dmsg);
+    }
     if new_people != people {
         let mut cv = cur.clone();
         cv["people"] = json!(new_people);
@@ -433,6 +458,11 @@ fn extract_factions(
         return "没有人物表目录，势力提取跳过".to_string();
     };
     let cast_fn = crate::cast::cast_file(&store, &anchor);
+    // CHG-033：去重提案未决→不重扫不覆盖，直接等确认（幂等，保护未决提案）。
+    if crate::cast::pending_load(&cast_fn).is_some() {
+        return "势力去重提案还没处理：没再整本重扫，先在『人物·势力』页处理确认（合并或全部拒绝）"
+            .to_string();
+    }
     if crate::cast::faction_file(&cast_fn).is_file() {
         let (fac, fwarns) = crate::cast::faction_load(&cast_fn);
         if crate::cast::faction_built(&fac) {
@@ -454,6 +484,70 @@ fn extract_factions(
         faction_scan_run(path, &store, &anchor, port, progress, stop)
     });
     msg
+}
+
+/// CHG-033 T-003：手动势力语义去重扫描（job 体）：只判不写人物表/势力表，
+/// 有疑似组→写 pending（仅 groups，无 new_people）等确认；已有未决提案不覆盖（幂等）。
+pub fn novel_faction_dedup_scan(
+    name: &str,
+    progress: &mut dyn FnMut(&str, f64),
+    stop: &dyn Fn() -> bool,
+) -> (bool, String) {
+    let Some((store, anchor)) = novel_cast_store_local(name) else {
+        return (false, "没有人物表目录，去重扫描没做".to_string());
+    };
+    let cast_fn = crate::cast::cast_file(&store, &anchor);
+    if crate::cast::pending_load(&cast_fn).is_some() {
+        return (
+            true,
+            "已有没处理的势力去重提案，不覆盖：先处理待确认再重扫".to_string(),
+        );
+    }
+    let (facs, _) = crate::cast::faction_load(&cast_fn);
+    let fac_n = fac_arr(&facs, "factions")
+        .iter()
+        .filter(|f| !fac_str(f, "name").trim().is_empty())
+        .count();
+    if !crate::cast::faction_file(&cast_fn).is_file() || fac_n == 0 {
+        return (false, "还没建势力表".to_string());
+    }
+    if fac_n < 2 {
+        return (true, "势力不足两个，无需去重".to_string());
+    }
+    if stop() {
+        return (false, "已取消，去重提案没写".to_string());
+    }
+    let port = cur_port();
+    if port == 0 {
+        return (false, "没起模型服务，去重扫描没做".to_string());
+    }
+    progress("势力去重：模型正在核对疑似异名同势力…", 0.2);
+    let (groups, notes) = crate::cast::dedup_call(port, &facs, name, &novel_root());
+    if groups.is_empty() {
+        let mut msg = "去重扫描完成：没判出疑似重复势力".to_string();
+        if !notes.is_empty() {
+            msg.push_str(&format!(
+                "；核对说明：{}",
+                notes.iter().take(3).cloned().collect::<Vec<_>>().join("；")
+            ));
+        }
+        return (true, msg);
+    }
+    if let Err(e) = crate::cast::pending_write(&cast_fn, &groups, None) {
+        return (false, format!("势力去重提案落盘失败：{e}"));
+    }
+    progress("势力去重：提案已写入，等作者确认", 0.9);
+    let mut msg = format!(
+        "判出 {} 组疑似重复势力，去重确认已就位（归属绑定没动）",
+        groups.len()
+    );
+    if !notes.is_empty() {
+        msg.push_str(&format!(
+            "；核对说明：{}",
+            notes.iter().take(3).cloned().collect::<Vec<_>>().join("；")
+        ));
+    }
+    (true, msg)
 }
 
 /// CHG-012 T-002：物品提取（CHG-017 起挂在续跑 gate_faction 闸后）。绝不阻断落闸：
@@ -1824,6 +1918,15 @@ pub fn novel_import_resume(
         }
         // CHG-017 闸三：势力闸后跑物品提取（幂等），停物品闸等核对。
         "gate_faction" => {
+            // CHG-033：去重提案未决→拒续跑，停在势力闸等确认（不跑物品提取）。
+            if let Some((store, anchor)) = novel_cast_store_local(name) {
+                if crate::cast::pending_load(&crate::cast::cast_file(&store, &anchor)).is_some() {
+                    return (
+                        false,
+                        "势力去重确认还没处理：先在『人物·势力』页点去重确认（或全部拒绝），再 ▶ 继续".to_string(),
+                    );
+                }
+            }
             let inote = extract_items(name, &src, progress, stop);
             act_log(
                 "小说工坊",
@@ -3118,5 +3221,76 @@ mod guard_tests {
                 "收尾段{i} 必须保留状态卡对账两步"
             );
         }
+    }
+
+    /// CHG-033 REQ-002：势力闸上挂着去重提案时——续跑拒收（停在势力闸）、
+    /// 势力步重跑不整本重扫（幂等）、清提案后续照常推进物品闸。
+    #[test]
+    fn 势力去重提案未决拒续跑与重跑幂等() {
+        let (_nr, _src) = pause_at_cast_gate("测试书亥", "chg033-pending");
+        let mut prog = |_st: &str, _f: f64| {};
+        let stop = || false;
+        let (ok1, msg1) = resume_gate("测试书亥");
+        assert!(
+            ok1 && msg1 == format!("{IMPORT_PAUSE_PREFIX}gate_faction"),
+            "{msg1}"
+        );
+        let (store, anchor) = novel_cast_store_local("测试书亥").unwrap();
+        let cast_fn = crate::cast::cast_file(&store, &anchor);
+        crate::cast::pending_write(
+            &cast_fn,
+            &[crate::cast::DedupGroup {
+                std: "势力甲".into(),
+                merged: vec!["势力乙".into()],
+                why: "夹具".into(),
+            }],
+            None,
+        )
+        .unwrap();
+        let (ok2, msg2) = resume_gate("测试书亥");
+        assert!(!ok2, "pending 在时本该被拒：{msg2}");
+        assert!(msg2.contains("势力去重确认还没处理"), "{msg2}");
+        assert_eq!(
+            gate_json("测试书亥")["stage"],
+            "gate_faction",
+            "拒续跑必须原地留势力闸"
+        );
+        // 势力步重跑：不整本重扫不覆盖提案（port=0 下若无 pending 门会先报没建过/没服务）。
+        let note = extract_factions("测试书亥", "", &mut prog, &stop);
+        assert!(note.contains("势力去重提案还没处理"), "{note}");
+        assert!(!note.contains("没起模型服务"), "重跑不许再走扫描体：{note}");
+        assert!(
+            crate::cast::pending_load(&cast_fn).is_some(),
+            "重跑不许动提案"
+        );
+        // 清提案后续跑正常推进（闸不是死锁）。
+        crate::cast::pending_clear(&cast_fn).unwrap();
+        let (ok3, msg3) = resume_gate("测试书亥");
+        assert!(
+            ok3 && msg3 == format!("{IMPORT_PAUSE_PREFIX}gate_items"),
+            "{msg3}"
+        );
+    }
+
+    /// CHG-033 REQ-002：有疑似组＝建表后先判再绑；无 gates 全关路径不过势力步——
+    /// 停闸点唯一（resume 的 gate_cast 分支无条件 pause_at_gate），源码顺序机械守卫。
+    #[test]
+    fn 去重判定排在归属写回之前且停闸点唯一() {
+        let src = include_str!("with_cast_in_import.rs");
+        let run_at = src
+            .find("let (dgroups, dnotes) = crate::cast::dedup_call(")
+            .expect("faction_scan_run 必须挂去重模型步");
+        let bind_at = src
+            .find("if new_people != people {")
+            .expect("零组绑定落盘段必须在");
+        assert!(run_at < bind_at, "去重判定必须排在归属写回之前");
+        assert!(
+            src.contains("停在势力闸等去重确认"),
+            "有组出口必须写明停势力闸语义"
+        );
+        let refuse_at = src
+            .find("势力去重确认还没处理：先在『人物·势力』页点去重确认（或全部拒绝），再 ▶ 继续")
+            .expect("gate_faction 续跑拒收文案必须在");
+        assert!(refuse_at > bind_at, "拒收分支在 gate_faction 续跑处");
     }
 }

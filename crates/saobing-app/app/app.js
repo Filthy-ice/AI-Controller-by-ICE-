@@ -272,6 +272,7 @@ const BTN_META = {
   'castrow:feadd': ['eadd', '加一条势力关系', '在势力关系表末尾加一行（甲/乙取势力标准名）'],
   'castrow:fedel': ['edel', '删选中势力关系', '删掉选中的势力关系行'],
   'castrow:fsnap': ['snap', '势力表保存点…', '列出势力表的保存点：存新的、回导、删除（回导/删除前程序自动留底）'],
+  'castrow:fdedup': ['rescan', '势力去重', '让模型判势力表里「异名同势力」的疑似重复组（简称/别称变体/尊称等），你确认后程序才机械合并；已绑归属时先去重再绑定；有待确认提案时点这里直接开确认弹框'],
   'castrow:fgraph': ['graph', '看势力图', '把势力表画成关系图：节点＝势力标准名，实线＝势力关系（边标关系词），虚线＝上级链；双击图中势力节点跳到「人物」页并按该势力过滤成员'],
   'castrow:psort': ['sort', '按身份排序（主角前置）', '重排人物行：身份含主角/男主/女主/领衔的行按词表序前置，其余按出场次数降序（次数缺失按0）。只改行序并置脏旗，点「保存」才落盘，可经保存点还原'],
   'st:search': ['check', '搜索', '按标签搜（开着「按在场人物筛」时同时按人物表筛）；回车也行'],
@@ -644,6 +645,9 @@ let castFacDirty = false;
 let castFacNote = '';
 let castFacNoteDirty = false;
 let castFacExists = false;
+let fdPending = false; // CHG-033：势力去重提案未决（徽标与弹框入口判据）
+let fdGroups = []; // [{std, merged:[], why}] 当前 pending 组
+let fdNewPeople = false; // pending 随附已算好的归属（导入场景：确认后照绑）
 let castFacWarnings = [];
 let castFacDerived = {}; // 人物标准名 -> [势力标准名…]（core 按当前故事日折叠好）
 let castFacEvents = {}; // 人物标准名 -> [归属事件…]（{f,act,no,day,cue,src}）
@@ -6371,6 +6375,7 @@ async function loadCastFile(f) {
   castRelRole = 'a';
   renderCastEditors();
   renderItemsEditors();
+  refreshFactionDedupState(); // CHG-033：徽标随表重载刷新（只读查询，不阻断渲染）
   $('cast-state').textContent =
     `《${castObj.title || ''}》 ${castObj.people ? (castObj.people || []).length : ''} 人 / ${(castObj.edges || []).length} 条关系` +
     ` · 扫到 ${(castObj.scan && castObj.scan.offset) || 0} 字 · 原书：${castObj.book || '—'}`;
@@ -7089,6 +7094,73 @@ function renderFedgeTable() {
   );
 }
 
+// CHG-033 势力语义去重（模型判＋未绑闸＋去重后才绑）：状态刷新、确认弹框、作业等待。
+async function refreshFactionDedupState() {
+  if (!castFile) return null;
+  const st = await call('faction_dedup_state', { file: castFile }).catch(() => null);
+  if (!st || !st.ok) return null;
+  fdPending = !!st.has_pending;
+  fdGroups = st.groups || [];
+  fdNewPeople = (Number(st.new_people_n) || 0) > 0;
+  if (typeof renderFactionEditors === 'function') renderFactionEditors();
+  return st;
+}
+
+async function openFactionDedupModal(groups) {
+  if (!groups || !groups.length) return toast('没有待确认的去重组', false);
+  const rows = groups
+    .map(
+      (g, i) => `<tr><td class="ctr"><input type="checkbox" class="fdg-pick" data-g="${i}" checked></td>
+      <td>${esc(g.std || '')}</td><td>${esc((g.merged || []).join('、'))}</td><td class="muted">${esc(g.why || '')}</td></tr>`
+    )
+    .join('');
+  const html =
+    `<p class="muted small">模型判定下列势力疑似「异名同势力」（语义判断交模型，合并只按勾选机械执行；确认前一个字节都不落盘）。</p>` +
+    `<div class="table-wrap"><table><thead><tr><th class="ctr">选</th><th>标准名（保留）</th><th>被并名（进别称列）</th><th>依据</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  const res = await modal(
+    '势力去重确认',
+    html,
+    [
+      { label: '关闭', value: { act: 'close' }, cls: 'btn-ghost' },
+      { label: '全部拒绝', value: { act: 'reject' }, cls: 'btn-danger' },
+      fdNewPeople
+        ? { label: '合并所选并绑定', value: { act: 'apply' }, cls: 'btn-primary', collectKind: 'fdgroups' }
+        : { label: '合并所选', value: { act: 'apply' }, cls: 'btn-primary', collectKind: 'fdgroups' },
+    ],
+    { width: 780, height: 520 }
+  );
+  if (!res || !res.act || res.act === 'close') return;
+  if (res.act === 'reject') {
+    if (!(await confirmBox('全部拒绝', '这组疑似重复都不合并：势力表原样保留' + (fdNewPeople ? '，人物归属按未合并表照绑' : '') + '。确定？'))) return;
+    const rr = await call('faction_dedup_apply', { file: castFile, approved: [], reject_all: true });
+    toast(rr.msg, rr.ok);
+    if (rr.ok) await loadCastFile(castFile);
+    return;
+  }
+  const idx = Array.isArray(res.idx) ? res.idx : Array.isArray(res) ? res : [];
+  if (!idx.length) return toast('一组都没勾，没合并；要全部不并点「全部拒绝」', false);
+  const rr = await call('faction_dedup_apply', { file: castFile, approved: idx, reject_all: false });
+  toast(rr.msg, rr.ok);
+  if (rr.ok) await loadCastFile(castFile);
+}
+
+function chg033WaitNovelIdle(timeoutMs) {
+  return new Promise((resolve) => {
+    const t0 = Date.now();
+    const timer = setInterval(async () => {
+      let js = null;
+      try { js = await call('novel_job_status', {}); } catch (e) {}
+      if (!js || (!js.busy && js.last && js.last.kind === 'novel:faction_dedup_scan')) {
+        clearInterval(timer);
+        resolve(js || { last: {} });
+      } else if (Date.now() - t0 > timeoutMs) {
+        clearInterval(timer);
+        resolve({ timeout: true, last: {} });
+      }
+    }, 800);
+  });
+}
+
 function renderFactionEditors() {
   const ftb = $('cast-factions').querySelector('tbody');
   ftb.innerHTML = castFactions.length
@@ -7156,6 +7228,13 @@ function renderFactionEditors() {
   // QCK-299：空态提示——还没建势力表文件时在「势力」页顶部提示，建表后隐藏
   const emptyHint = $('cast-fac-empty-hint');
   if (emptyHint) emptyHint.classList.toggle('hidden', !!castFacExists);
+  // CHG-033：去重提案徽标行——pending 存在时顶部提示（归属绑定已暂停）
+  const dedupHint = $('cast-fac-dedup-hint');
+  if (dedupHint) {
+    dedupHint.classList.toggle('hidden', !fdPending);
+    const dn = $('cast-fac-dedup-n');
+    if (dn) dn.textContent = String(fdGroups.length);
+  }
   syncFacGraphBtn();
   syncCastSaveStatus();
 }
@@ -8240,6 +8319,45 @@ async function onCastRowAct(act) {
     castSelFE = new Set();
     setFacDirty();
     renderCastEditors();
+  } else if (act === 'fdedup') {
+    // CHG-033：手动去重入口——pending 直接开弹框；已绑拒收（提供解绑）；未绑才起扫描 job。
+    const st = await refreshFactionDedupState();
+    if (!st) return toast('去重状态读取失败', false);
+    if (!st.fac_exists || !st.fac_n) return toast('还没建势力表', false);
+    if (st.has_pending) return openFactionDedupModal(st.groups || []);
+    if (st.bound) {
+      const res = await modal(
+        '势力去重：先解绑归属',
+        `<p class="modal-msg">人物表已有归属绑定：去重必须先于绑定（去重后才绑），挂着已绑归属时不许提案。<br><br>点「解绑全部归属」会清空人物表全部归属事件（改前自动留底），然后可重新跑去重。</p>`,
+        [
+          { label: '知道了', value: { act: 'close' }, cls: 'btn-ghost' },
+          { label: '解绑全部归属', value: { act: 'unbind' }, cls: 'btn-danger' },
+        ],
+        { width: 620, height: 300 }
+      );
+      if (res && res.act === 'unbind') {
+        if (!(await confirmBox('解绑全部归属', '清空人物表上所有人的归属事件（势力加入/退出），改前自动留底可回导。确定？'))) return;
+        const rr = await call('faction_affil_unbind', { file: castFile });
+        toast(rr.msg, rr.ok);
+        if (rr.ok) await loadCastFile(castFile);
+      }
+      return;
+    }
+    if (st.fac_n < 2) return toast('势力不足两个，无需去重', false);
+    const go = await confirmBox('势力语义去重', `让本地模型通读势力表（${st.fac_n} 行）判「异名同势力」疑似组：只判不改表，判出后开确认弹框，你勾选确认才机械合并。<br>本步不碰人物表归属。开始？`);
+    if (!go) return;
+    const s = nvSrv();
+    const started = await startNovelJob('faction_dedup_scan', { ...s });
+    if (!started) return;
+    const js = await chg033WaitNovelIdle(20 * 60 * 1000);
+    if (js && js.timeout) return toast('去重扫描还没结束（超时退出等待），完成后可再点「势力去重」', false);
+    const last = (js && js.last) || {};
+    const st2 = await refreshFactionDedupState();
+    if (st2 && st2.has_pending) {
+      toast(`去重扫描完成：判出 ${st2.groups.length} 组待确认`, true);
+      return openFactionDedupModal(st2.groups || []);
+    }
+    toast(last.msg || '去重扫描完成：没判出疑似重复势力', last.ok !== false);
   } else if (act === 'fsnap') {
     if (castFacDirty && !(await confirmBox('有未保存的势力改动', '点确定放弃当前未保存的势力改动并列出保存点。'))) return;
     castFacDirty = false;

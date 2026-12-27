@@ -156,6 +156,9 @@ pub fn dispatch(name: &str, p: Value) -> Value {
         "novel_root_set" => novel_root_set(&p),
         "style_check" => style_check(&p),
         "cast_save" => cast_save(&p),
+        "faction_dedup_state" => faction_dedup_state(&p),
+        "faction_dedup_apply" => faction_dedup_apply(&p),
+        "faction_affil_unbind" => faction_affil_unbind(&p),
         "style_dir_open" => {
             open_path_cmd(&json!({"path": style_root_of(&Paths::detect()).display().to_string()}))
         }

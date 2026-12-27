@@ -262,7 +262,7 @@ pub fn novel_cast_update(
                 0.05 + 0.30 * (i as f64) / texts.len().max(1) as f64,
             );
             let (ok1, msg1, c1, f1, i1) = cast_update_from_text(
-                name, &merged, t, pt, model, why, &facs, no_i, fac_day, &items,
+                name, &merged, t, pt, model, why, &facs, no_i, fac_day, &items, &cast_fn,
             );
             if ok1 {
                 merged = c1;

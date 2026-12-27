@@ -302,7 +302,7 @@ fn faction_no_of(row: &Value) -> i64 {
 }
 
 /// 同名/同标准名势力行合并：先到先得为主行，别称、cue、计数并集，任一明写则明写。
-fn merge_faction_row(base: &mut Value, add: &Value) {
+pub(crate) fn merge_faction_row(base: &mut Value, add: &Value) {
     base["n"] = json!(i64_of(base, "n") + i64_of(add, "n"));
     let mut als = str_arr(base, "aliases");
     for a in str_arr(add, "aliases") {

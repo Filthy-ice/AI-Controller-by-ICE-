@@ -1147,6 +1147,9 @@ pub(super) fn novel_job(p: &Value) -> Value {
                     }
                     "rebuild" => novel::novel_rebuild_memory(&name, &mut prog, &stop),
                     "timeline_rebuild" => novel::novel_timeline_rebuild(&name, &mut prog, &stop),
+                    "faction_dedup_scan" => {
+                        novel::novel_faction_dedup_scan(&name, &mut prog, &stop)
+                    }
                     "emotion_extract" => novel::emotion_extract(
                         &name,
                         a["force"].as_bool().unwrap_or(false),

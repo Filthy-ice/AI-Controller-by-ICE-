@@ -428,6 +428,7 @@
         <div class="tabpane hidden" data-pane="nv" data-val="fac">
           <div class="panel">
             <div id="cast-fac-empty-hint" class="cast-state-row hidden"><span class="hint">还没建势力表（加行保存即建）</span></div>
+            <div id="cast-fac-dedup-hint" class="cast-state-row hidden"><span class="hint">有 <b id="cast-fac-dedup-n">0</b> 组疑似重复势力待确认（归属绑定已暂停）——点工具条「势力去重」打开确认</span></div>
             <div class="col-stack">
                 <div class="panel inner">
                   <div class="panel-head cast-ph"><h2>势力表</h2><span class="cast-save-status" data-caststatus="fac" title="四表同存、改前自动留底：编辑停顿后自动落盘"></span><span id="cast-fac-note" class="hint"></span><span class="ph-actions">
@@ -435,6 +436,7 @@
                     <button type="button" class="ibtn ibtn-sm ibtn-danger" data-castrow="fdel" data-iconized="1" title="删选中势力" data-tip="删选中势力&#10;&#10;删掉选中的势力行（Ctrl 点选多行）。保存后程序连带清理：指向该势力的人物归属事件、以它为端点的势力关系、别的势力对它的上级指向" aria-label="删选中势力"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
                     <button type="button" class="ibtn ibtn-sm" data-castrow="fgraph" data-iconized="1" title="看势力图" data-tip="看势力图&#10;&#10;把势力表画成关系图：节点＝势力标准名，实线＝势力关系（边标关系词），虚线＝上级链；双击图中势力节点跳到「人物」页并按该势力过滤成员" aria-label="看势力图"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.4 11l9.2-4M7.4 13l9.2 4"/></svg></button>
                     <button type="button" class="ibtn ibtn-sm" data-castrow="fsnap" data-iconized="1" title="势力表保存点…" data-tip="势力表保存点…&#10;&#10;列出势力表的保存点：存新的、回导、删除（回导/删除前程序自动留底）" aria-label="势力表保存点…"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
+                    <button type="button" class="ibtn ibtn-sm" data-castrow="fdedup" data-iconized="1" title="势力去重" data-tip="势力去重&#10;&#10;让模型判势力表里「异名同势力」的疑似重复组（简称/别称变体/尊称等），你确认后程序才机械合并；已绑归属时先去重再绑定；有待确认提案时点这里直接开确认弹框" aria-label="势力去重"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
                   </span></div>
                   <div class="table-wrap tall cast-tbl"><table id="cast-factions" class="edit-tbl"><thead><tr><th>标准名</th><th>别称（、隔开）</th><th>类型</th><th>上级势力</th><th>描述</th><th>依据（｜隔开）</th></tr></thead><tbody></tbody></table></div>
                   <div class="cast-fac-note-row"><label class="hint" for="cast-fac-desc">势力表说明</label><input id="cast-fac-desc" placeholder="这本书势力结构的整体说明（可空）"></div>

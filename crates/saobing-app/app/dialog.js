@@ -127,6 +127,14 @@ function collect(kind) {
     });
     return out;
   }
+  if (kind === 'fdgroups') {
+    // CHG-033：势力去重确认弹框——收集勾选的组下标
+    const idx = [];
+    body.querySelectorAll('.fdg-pick').forEach((c) => {
+      if (c.checked) idx.push(Number(c.dataset.g));
+    });
+    return { act: 'apply', idx };
+  }
   if (kind === 'qa') {
     const items = [...body.querySelectorAll('.qa-item')];
     const answers = items.map((it, i) => {

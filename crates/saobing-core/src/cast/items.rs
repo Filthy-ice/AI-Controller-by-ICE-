@@ -1816,6 +1816,8 @@ mod tests {
     fn 守卫挂齐导入落闸与写章入口() {
         // 每一个势力扫描落闸入口必须同样挂物品提取（守卫不只挂一处）
         let imp = include_str!("../novel/n08/with_cast_in_import.rs");
+        // CHG-033：只比流程体（#[cfg(test)] 之后测试模块的直调用例不计入入口数）
+        let imp = imp.split("#[cfg(test)]").next().unwrap_or("");
         let f_n = imp.matches("extract_factions(").count();
         let i_n = imp.matches("extract_items(").count();
         assert!(
