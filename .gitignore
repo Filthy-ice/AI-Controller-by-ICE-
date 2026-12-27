@@ -4,3 +4,5 @@ crates/saobing-app/gen/schemas/
 
 .sdd/
 .qwen-progress/
+tools/__pycache__/
+.zion-mcp/
