@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "id": "QCK-329",
+  "title": "计划状态相容规则扩设定槽位互斥与接触互动口径（①④条扩展）",
+  "version": "v0.1",
+  "status": "IMPLEMENTING",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-27T20:54:36+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-27T20:54:47+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-27T20:57:52+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-27T20:58:00+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "38d7c7f5f3738dc644f6642183b3eb55d11a7ee79cca631fe1e0594abae7a72a",
+        "version": "v0.1",
+        "by": "Filthy-ice",
+        "reference": "用户2026-12-28就寝前指令预授权：改完验证重启UI后执行一次性关机，批准链自主跑完",
+        "at": "2026-12-27T20:58:00+00:00",
+        "snapshot": "approvals/v0.1-38d7c7f5f3738dc644f6642183b3eb55d11a7ee79cca631fe1e0594abae7a72a.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-27T20:58:00+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-329",
+        "version": "v0.1",
+        "spec_hash": "38d7c7f5f3738dc644f6642183b3eb55d11a7ee79cca631fe1e0594abae7a72a"
+      }
+    },
+    {
+      "at": "2026-12-27T20:58:06+00:00",
+      "action": "seal-plan",
+      "detail": "b063726fec2a7f0fc5503f7c672a008c9763c9f53c88c206329a224ec5b797a3"
+    },
+    {
+      "at": "2026-12-27T20:58:06+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-27T21:00:17+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-27T21:00:17+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-27T21:00:17+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-27T21:00:20+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T21:00:20+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T21:00:20+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    }
+  ],
+  "approval": {
+    "hash": "38d7c7f5f3738dc644f6642183b3eb55d11a7ee79cca631fe1e0594abae7a72a",
+    "version": "v0.1",
+    "by": "Filthy-ice",
+    "reference": "用户2026-12-28就寝前指令预授权：改完验证重启UI后执行一次性关机，批准链自主跑完",
+    "at": "2026-12-27T20:58:00+00:00",
+    "snapshot": "approvals/v0.1-38d7c7f5f3738dc644f6642183b3eb55d11a7ee79cca631fe1e0594abae7a72a.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "b063726fec2a7f0fc5503f7c672a008c9763c9f53c88c206329a224ec5b797a3",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

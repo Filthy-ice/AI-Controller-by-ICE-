@@ -1,0 +1,100 @@
+{
+  "events": [
+    {
+      "at": "2026-12-27T21:00:20+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "a92c1a1435c070d51e4fdc3994b7c9be41038ef4",
+        "tree_hash": "284e6a92e8f70e0ea6b1c99ddf2a417becd88c519a9766357d7594bd5d326754",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n06/plan_audit.rs": "725e6e62ebefd5943ef857802130eca3a26f0a358e01ad995f2330bd792132fd",
+          "crates/saobing-core/src/novel/n15.rs": "082105858288493d9a317edab715070653531f4be15f9b797a446d5ef6f1016d"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-329",
+        "version": "v0.1",
+        "spec_hash": "38d7c7f5f3738dc644f6642183b3eb55d11a7ee79cca631fe1e0594abae7a72a"
+      },
+      "plan_hash": "b063726fec2a7f0fc5503f7c672a008c9763c9f53c88c206329a224ec5b797a3",
+      "result": "passed",
+      "summary": "cargo test --workspace --offline：665 passed/0 failed/1 ignored（基线持平只增不减），exit0，日志 /tmp/qck329-cargo.log",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "438f40f4684ad4014e5bbfa79dc2e4a3ec818fbe2e610d213e91dc436fc36b96"
+    },
+    {
+      "at": "2026-12-27T21:00:20+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "a92c1a1435c070d51e4fdc3994b7c9be41038ef4",
+        "tree_hash": "284e6a92e8f70e0ea6b1c99ddf2a417becd88c519a9766357d7594bd5d326754",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n06/plan_audit.rs": "725e6e62ebefd5943ef857802130eca3a26f0a358e01ad995f2330bd792132fd",
+          "crates/saobing-core/src/novel/n15.rs": "082105858288493d9a317edab715070653531f4be15f9b797a446d5ef6f1016d"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-329",
+        "version": "v0.1",
+        "spec_hash": "38d7c7f5f3738dc644f6642183b3eb55d11a7ee79cca631fe1e0594abae7a72a"
+      },
+      "plan_hash": "b063726fec2a7f0fc5503f7c672a008c9763c9f53c88c206329a224ec5b797a3",
+      "result": "passed",
+      "summary": "cargo fmt --check 输出零 exit0（/tmp/qck329-fmt.log）；node --test tests/*.test.mjs 260 pass/0 fail exit0（/tmp/qck329-node.log）",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "e3c513fd064373e7e5c73c3d42f323ac8fd1318e3950bccb5dc20aae5d151dab"
+    },
+    {
+      "at": "2026-12-27T21:00:20+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "a92c1a1435c070d51e4fdc3994b7c9be41038ef4",
+        "tree_hash": "284e6a92e8f70e0ea6b1c99ddf2a417becd88c519a9766357d7594bd5d326754",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/novel/n06/plan_audit.rs": "725e6e62ebefd5943ef857802130eca3a26f0a358e01ad995f2330bd792132fd",
+          "crates/saobing-core/src/novel/n15.rs": "082105858288493d9a317edab715070653531f4be15f9b797a446d5ef6f1016d"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-329",
+        "version": "v0.1",
+        "spec_hash": "38d7c7f5f3738dc644f6642183b3eb55d11a7ee79cca631fe1e0594abae7a72a"
+      },
+      "plan_hash": "b063726fec2a7f0fc5503f7c672a008c9763c9f53c88c206329a224ec5b797a3",
+      "result": "passed",
+      "summary": "cargo build --offline exit0，Finished dev profile，日志 /tmp/qck329-build.log",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "b5b62f1de82947ad84761ce4d0cc3319b346cc36e15cabf3b58d50b67721502a"
+    }
+  ]
+}
