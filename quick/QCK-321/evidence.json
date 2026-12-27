@@ -101,6 +101,39 @@
       "summary": "cargo fmt --check 零输出零漂移",
       "artifact": "evidence/0003-V-003.txt",
       "artifact_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "at": "2026-12-27T12:08:28+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "1a8883d704172a9a60cd7149c749102504724c9c",
+        "tree_hash": "35b7a08ed7d1efb49311d235ca88e4be4a92a1623c57fb2d39351768f58619a9",
+        "dirty": false,
+        "files": {
+          "crates/saobing-app/app/index.html": "af13e756f6484de8e40fb5627d77cb43d7147115cefcd59b82c024a3ef5eed69",
+          "crates/saobing-app/app/app.js": "06a39ff4beec641e122772ce184d7d739eabc2b92a99b943de845f74b394ccc3",
+          "crates/saobing-app/app/tests/qck321-plan-written-hidden.test.mjs": "cb508f3b49d8229175f8b70fb052937da43ac92724acdd442417c31fed3e593e",
+          "crates/saobing-app/app/tests/chg026-written-plan.test.mjs": "d5271cad0cbadd9fac5506a6e0c5a77f8da3fc3cfc6a07e8104f312faf09c438"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-321",
+        "version": "v0.1",
+        "spec_hash": "e055117f7743fd0249477a4afcb809080cca130a7b9998d0c69c3a2948949e1c"
+      },
+      "plan_hash": "410f2040f10da3fb35d6e3c2548691e5121029c3c8a08f81ec6ace6c3cfe99c7",
+      "result": "passed",
+      "summary": "装载直证：双槽空闲门前过后检均busy:false；build exit0 二进制19:06:18＞源19:05:13；brotli重嵌EMBED_ALL_5_MATCH（543bin）；controller 568803→751703＋pong；load320-gui(569114)退净→load321-gui pid=753192 KillMode=process；IsViewable 1280x880 _NET_WM_PID核一致；8083=11700/8089=11514未动。真机目视待用户。",
+      "artifact": "evidence/0004-V-004.txt",
+      "artifact_hash": "9caf63ec849f672d70180a47fa4c07e84a7d538ee6e421ed43651ca95c9e4f78"
     }
   ]
 }

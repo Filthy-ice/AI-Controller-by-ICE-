@@ -12,3 +12,6 @@ Spec-Hash: e055117f7743fd0249477a4afcb809080cca130a7b9998d0c69c3a2948949e1c
 
 - 2026-12-27T11:06:48+00:00 V-003 **passed** VERIFIED_CODE/local
   cargo fmt --check 零输出零漂移；附件：evidence/0003-V-003.txt；Spec：e055117f7743fd0249477a4afcb809080cca130a7b9998d0c69c3a2948949e1c
+
+- 2026-12-27T12:08:28+00:00 V-004 **passed** VERIFIED_CODE/local
+  装载直证：双槽空闲门前过后检均busy:false；build exit0 二进制19:06:18＞源19:05:13；brotli重嵌EMBED_ALL_5_MATCH（543bin）；controller 568803→751703＋pong；load320-gui(569114)退净→load321-gui pid=753192 KillMode=process；IsViewable 1280x880 _NET_WM_PID核一致；8083=11700/8089=11514未动。真机目视待用户。；附件：evidence/0004-V-004.txt；Spec：e055117f7743fd0249477a4afcb809080cca130a7b9998d0c69c3a2948949e1c

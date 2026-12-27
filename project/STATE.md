@@ -340,4 +340,4 @@
 | [QCK-318](../quick/QCK-318/spec.md) | v0.1 | VERIFIED | 弹框灰窗竞态修复（loaded握手＋看门狗）＋针对列对齐 |
 | [QCK-319](../quick/QCK-319/spec.md) | v0.1 | VERIFIED | 名栏改冻结首列观感（表头/同色/同框，两图）＋维度表默认5行内滚 |
 | [QCK-320](../quick/QCK-320/spec.md) | v0.1 | VERIFIED | 点亮改金黄全量（两图）＋已点亮节点间连线金黄 |
-| [QCK-321](../quick/QCK-321/spec.md) | v0.1 | IMPLEMENTING | 章节计划表去掉查看已写视图，已写数据留后台 |
+| [QCK-321](../quick/QCK-321/spec.md) | v0.1 | VERIFIED | 章节计划表去掉查看已写视图，已写数据留后台 |

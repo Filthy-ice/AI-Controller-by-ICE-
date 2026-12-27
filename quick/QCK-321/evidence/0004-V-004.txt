@@ -1,0 +1,14 @@
+QCK-321 V-004 装载验证（local，单票装载，2026-12-27 20:07 CST）
+基线：QCK-321@v0.1 spec e055117f7743fd0249477a4afcb809080cca130a7b9998d0c69c3a2948949e1c / plan 410f2040f10da3fb35d6e3c2548691e5121029c3c8a08f81ec6ace6c3cfe99c7 / 代码提交 1a8883d704172a9a60cd7149c749102504724c9c（装载前 HEAD＝origin/main，工作树净，change.json IMPLEMENTING）。
+
+1) 空闲门（重启前）：socket /run/user/1000/saobing-controller.sock 查 novel_job_status 与 style_job_status 双槽均 busy:false（/tmp/load321-idle-pre.log，脱敏仅留 busy 字段与键名行）。重启后复检仍双槽 busy:false（/tmp/load321-verify.log）。
+2) 构建：cargo build --offline exit 0（增量 0.09s，二进制已含本票前端重嵌）；target/debug/saobing-app mtime 2026-12-27 19:06:18 ＞ 全部前端源（最新 app.js 19:05:13）。
+3) brotli 重嵌验证（/tmp/load321-embed.log，asset dir saobing-app-36ba517fbf9319bc/out/tauri-codegen-assets，扫 543 bin）：EMBED_ALL_5_MATCH——
+   app.js sha256=06a39ff4beec641e122772ce184d7d739eabc2b92a99b943de845f74b394ccc3 字节级命中（brotli 解压等值）
+   style.css sha256=950e218ce696ed17e8b465be04b6baf93aa2aea21a5782bee6cc6ccddef1a69a 字节级命中（本票未改动）
+   dialog.js sha256=52d23c2a907b6e39fd0f1de59e9fc89477c54115d37acb1b24f3acdf03c7cecf 字节级命中（本票未改动）
+   index.html sha256=af13e756f6484de8e40fb5627d77cb43d7147115cefcd59b82c024a3ef5eed69 / dialog.html sha256=8cc5ffe522647744afba1dd0ade7c76e1204f1afba3c6fccef1a24f74cd8180c 按归一口径命中（doctype/实体/自闭合/布尔属性/空白/大小写，load318/319/320 先例）。
+4) 装载：systemctl --user restart saobing-controller（未 reset-failed）：MainPID 568803→751703，active，socket __ping__→pong。GUI：旧临时单元 load320-gui（569114）stop 退净→systemd-run --user --unit=load321-gui --property=KillMode=process 起新 PID=753192（首起即带 KillMode=process，WorkingDirectory=/home/zhanghaobing）。lstart 20:07:39＞二进制 mtime 19:06:18。
+5) 窗口：x11 win 12582955 WM_NAME="Ai Controller BY ICE" 1280x880 Map State=IsViewable，_NET_WM_PID=753192 与新 GUI PID 核对一致。
+6) 模型进程未动：8083 pid=11700、8089 pid=11514，与上次装载基线一致；全程未改任何业务代码（git status 净）。
+7) 真机目视待用户：章节计划表工具条无「查看已写」按钮、表内只有未写行、表尾「N 行未写（另 N 章已写，事件/钩子见已写章节表）」、「补已写章…」与「查看」全文弹窗仍在且可用、已写章节表事件/情绪/钩子列照常（两级来源不变）；QCK-320 两图金黄全量/连线分段/当前加粗、QCK-319 名栏冻结首列/维度表 5 行内滚、QCK-315..318 不回归。执行器仅进程/窗口存在性级验证（x11grab 截 WebKitGTK 纯黑，不冒充目视）。
