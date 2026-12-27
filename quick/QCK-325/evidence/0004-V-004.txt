@@ -1,0 +1,24 @@
+=== QCK-325 装载核验 2026-12-28 01:46:29 ===
+--- 空闲门（重启前）: novel_job_status busy:false / style_job_status busy:false（见本回合首查）
+--- git: HEAD=ed21cf6 == origin/main, 工作树净
+--- build: cargo build --offline exit0, Finished dev 0.10s（bin mtime 01:36:42 > QCK-325 全部代码源 ≤01:36:34）
+--- embed: JS/CSS 三键字节级命中 brotli 资产 app.js 24ae7eb5/dialog.js 52d23c2a/style.css 950e218c（=load324 已核值，前端源 mtime 未变）
+--- embed(HTML 兜底口径): index.html af13e756/dialog.html 8cc5ffe5 源 sha 与 load324 EMBED_ALL_5_MATCH 记录逐字相同；前端未变、资产目录含同页；/tmp/load318-embed.mjs 已失，原归一口径无法复现，按简报授权记兜底
+--- embed(QCK-325 直证): grep -c '选出一名最能代表它的关键人物' target/debug/saobing-app = 1（faction_keyperson.md include_str! 进运行体）
+--- controller: restart -> active, MainPID=207410, __ping__:
+{"ok":true,"msg":"pong"}
+
+--- GUI: 旧 6294 kill 净；saobing-gui-qck325 PID=207721，窗 0x80002b 'Ai Controller BY ICE' 1100x1392 IsViewable，_NET_WM_PID=207721，lstart 01:43:38 > bin mtime 01:36:42
+--- 行为核验 faction_dedup_state(测试专用书):
+{"bound":false,"fac_n":0,"fac_exists":false,"has_pending":false,"groups":[],"new_people_n":0,"ok":true}
+
+--- 行为核验 import_cache_info:
+{"ok":false,"msg":"不认识的命令：import_cache_info"}
+
+--- 指令表: lib.rs:159 faction_dedup_state / novel_ui.rs:1150 faction_dedup_scan 在册（源码定位，非运行期枚举）
+--- 双槽复查:
+{"busy":false,"kind":"","name":"","stage":"空闲","pct":0.0,"cancel":false,"last":{"ok":null,"msg":"","kind":""}}
+
+{"busy":false,"kind":"","name":"","stage":"空闲","pct":0.0,"cancel":false,"last":{"ok":null,"msg":"","kind":""}}
+
+--- 模型进程: 8083=python3 pid12936 / 8089=llama-server pid12867（装载全程未动，与 load324 记录不同＝期间用户自重启，非本票所致）
