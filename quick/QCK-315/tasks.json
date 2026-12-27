@@ -1,0 +1,58 @@
+{
+  "baseline": {
+    "change": "QCK-315",
+    "version": "v0.1",
+    "spec_hash": "e632793843279386131c9e488c1c95fac79736e657b04ecf3944667444e7f776"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "app.js pw/em 两处 rail 模板 height:${L.H}px 改 height:0（width 保留）；style.css 名栏 sticky 规则去 top:0；核验 zoom 函数不重设 rail height",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js",
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "pw/em 轴线 x1=L.left-10 改 x1=L.left，全文件无 L.left - 10 残留",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/app.js"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "style.css 表容器规则改 flex:0 0 auto; min-height:0; max-height:40vh; overflow:auto，压缩量让给地图区（既有 flex 链不动）",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/style.css"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "node 守卫 qck315-rail-zero-height.test.mjs 四组机械断言＋回归 node --test/cargo test workspace/fmt/build 全绿落 /tmp/qck315-*.log",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-app/app/tests/qck315-rail-zero-height.test.mjs"
+      ]
+    }
+  ]
+}

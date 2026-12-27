@@ -1,0 +1,7 @@
+QCK-315 V-002 cargo test --workspace --offline ＋ cargo build --offline（2026-12-27 本地）
+$ cargo test --workspace --offline → exit 0
+test result: ok. 620 passed; 0 failed; 1 ignored（core）
+test result: ok. 14 passed; 0 failed（app）
+test result: ok. 3 passed; 0 failed；其余 0 passed 组略；合计 637 passed / 0 failed / 1 ignored
+$ cargo build --offline → exit 0，Finished dev profile（saobing-app 二进制 mtime 16:06:19 > app.js mtime 16:05:47＝前端重嵌生效）
+warning 均为存量 unused import/variable（本票未触 Rust 源码）；全文 /tmp/qck315-test.log、/tmp/qck315-build.log

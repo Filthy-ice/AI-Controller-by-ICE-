@@ -1,0 +1,103 @@
+{
+  "events": [
+    {
+      "at": "2026-12-27T08:06:41+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "c810d337ed199ce83dbd50109abe1130bb7040e1",
+        "tree_hash": "f163c8825893e43bc3d3dad12fd59204defa6e71425541ffb0c3a6d3eefb8128",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "fcd558b8a6279b4a039e76f21aff6c17f0383a5ce18459863013d276a02eba5c",
+          "crates/saobing-app/app/style.css": "60c7d4e5468026ecd2f93f8e9e5ecc41df06821096866dcdcfdc2813f8bf22da",
+          "crates/saobing-app/app/tests/qck315-rail-zero-height.test.mjs": "5af58053ed0f63fd0f90a3ff4c7d8eb7bab8b264065fbc4ee4ab7a198f6314c5"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-315",
+        "version": "v0.1",
+        "spec_hash": "e632793843279386131c9e488c1c95fac79736e657b04ecf3944667444e7f776"
+      },
+      "plan_hash": "a2d0c6e9aafd5a5ab4cff811d636a57003e22a5a61c2811683575514f2d6b269",
+      "result": "passed",
+      "summary": "node --test 212/212 全过（含 qck315 新守卫 4 断言，老守卫零回归）",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "c28556ff0b69c701636450882fc4d51692c00b843f489db2428dbd850bbe8b20"
+    },
+    {
+      "at": "2026-12-27T08:06:41+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "c810d337ed199ce83dbd50109abe1130bb7040e1",
+        "tree_hash": "f163c8825893e43bc3d3dad12fd59204defa6e71425541ffb0c3a6d3eefb8128",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "fcd558b8a6279b4a039e76f21aff6c17f0383a5ce18459863013d276a02eba5c",
+          "crates/saobing-app/app/style.css": "60c7d4e5468026ecd2f93f8e9e5ecc41df06821096866dcdcfdc2813f8bf22da",
+          "crates/saobing-app/app/tests/qck315-rail-zero-height.test.mjs": "5af58053ed0f63fd0f90a3ff4c7d8eb7bab8b264065fbc4ee4ab7a198f6314c5"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-315",
+        "version": "v0.1",
+        "spec_hash": "e632793843279386131c9e488c1c95fac79736e657b04ecf3944667444e7f776"
+      },
+      "plan_hash": "a2d0c6e9aafd5a5ab4cff811d636a57003e22a5a61c2811683575514f2d6b269",
+      "result": "passed",
+      "summary": "cargo test --workspace --offline 637 passed/0 failed/1 ignored；cargo build --offline exit0（前端重嵌）",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "97002edf4f180089b6cb1869933b4358106ba9cbb8e6afb106e0b28211161b09"
+    },
+    {
+      "at": "2026-12-27T08:06:41+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "c810d337ed199ce83dbd50109abe1130bb7040e1",
+        "tree_hash": "f163c8825893e43bc3d3dad12fd59204defa6e71425541ffb0c3a6d3eefb8128",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/app.js": "fcd558b8a6279b4a039e76f21aff6c17f0383a5ce18459863013d276a02eba5c",
+          "crates/saobing-app/app/style.css": "60c7d4e5468026ecd2f93f8e9e5ecc41df06821096866dcdcfdc2813f8bf22da",
+          "crates/saobing-app/app/tests/qck315-rail-zero-height.test.mjs": "5af58053ed0f63fd0f90a3ff4c7d8eb7bab8b264065fbc4ee4ab7a198f6314c5"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-315",
+        "version": "v0.1",
+        "spec_hash": "e632793843279386131c9e488c1c95fac79736e657b04ecf3944667444e7f776"
+      },
+      "plan_hash": "a2d0c6e9aafd5a5ab4cff811d636a57003e22a5a61c2811683575514f2d6b269",
+      "result": "passed",
+      "summary": "cargo fmt --check 零漂移（exit0 空输出）",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "ff0eeeb94c8d584c13b32a766830f170a572c7bb5b7b97ced5862e80758c0459"
+    }
+  ]
+}

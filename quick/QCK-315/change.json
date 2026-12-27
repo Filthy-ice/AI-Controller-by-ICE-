@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "id": "QCK-315",
+  "title": "地图名栏零高度sticky修脱节＋维度/情感表容器禁压缩",
+  "version": "v0.1",
+  "status": "IMPLEMENTING",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-27T08:03:55+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-27T08:04:25+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-27T08:04:25+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-27T08:04:35+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "e632793843279386131c9e488c1c95fac79736e657b04ecf3944667444e7f776",
+        "version": "v0.1",
+        "by": "Filthy-ice",
+        "reference": "小窗口下实力维度表只看到半行；实力/情感两张地图人名栏与图体垂直脱节（2026-12-27 用户截图报，主会话已定位并定稿方案）",
+        "at": "2026-12-27T08:04:35+00:00",
+        "snapshot": "approvals/v0.1-e632793843279386131c9e488c1c95fac79736e657b04ecf3944667444e7f776.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-27T08:05:02+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-315",
+        "version": "v0.1",
+        "spec_hash": "e632793843279386131c9e488c1c95fac79736e657b04ecf3944667444e7f776"
+      }
+    },
+    {
+      "at": "2026-12-27T08:05:37+00:00",
+      "action": "seal-plan",
+      "detail": "a2d0c6e9aafd5a5ab4cff811d636a57003e22a5a61c2811683575514f2d6b269"
+    },
+    {
+      "at": "2026-12-27T08:05:37+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-27T08:06:41+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-27T08:06:41+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-27T08:06:41+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-27T08:06:41+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-27T08:06:41+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T08:06:41+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-27T08:06:41+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    }
+  ],
+  "approval": {
+    "hash": "e632793843279386131c9e488c1c95fac79736e657b04ecf3944667444e7f776",
+    "version": "v0.1",
+    "by": "Filthy-ice",
+    "reference": "小窗口下实力维度表只看到半行；实力/情感两张地图人名栏与图体垂直脱节（2026-12-27 用户截图报，主会话已定位并定稿方案）",
+    "at": "2026-12-27T08:04:35+00:00",
+    "snapshot": "approvals/v0.1-e632793843279386131c9e488c1c95fac79736e657b04ecf3944667444e7f776.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "a2d0c6e9aafd5a5ab4cff811d636a57003e22a5a61c2811683575514f2d6b269",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

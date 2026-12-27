@@ -1,0 +1,6 @@
+QCK-315 V-001 node --test 全量（2026-12-27 本地）
+$ cd crates/saobing-app/app && node --test tests/*.test.mjs → exit 0
+ℹ tests 212  ℹ pass 212  ℹ fail 0
+新守卫 tests/qck315-rail-zero-height.test.mjs 4 test 全 ✔（rail 两处 height:0／sticky 无 top:0 保 left:0／表容器 flex:0 0 auto+40vh／轴线 x1 归位无 L.left-10 残留）
+老守卫零回归（含 chg032 REQ-002 sticky 正则、REQ-004 40vh 限幅正则对新规则仍命中）
+全文 /tmp/qck315-node.log

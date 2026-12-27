@@ -1409,12 +1409,12 @@ button.flow-flash { animation: flow-flash-kf 1.2s ease-in-out 2; }
 @keyframes flow-flash-kf { 0%, 100% { outline: 0 solid transparent; } 40% { outline: 2px solid var(--warn); outline-offset: 2px; } }
 
 /* CHG-032 A2：地图固定名栏（sticky 左钉）＋行隔离分隔线 */
-#pw-graph .pw-lane-rail, #em-graph .em-lane-rail { position: sticky; left: 0; top: 0; z-index: 2; pointer-events: none; }
+#pw-graph .pw-lane-rail, #em-graph .em-lane-rail { position: sticky; left: 0; z-index: 2; pointer-events: none; }
 #pw-graph .pw-lane-name, #em-graph .em-lane-name { position: absolute; left: 0; box-sizing: border-box; padding: 0 0 0 8px; background: var(--panel); color: var(--cyan-2); font-size: 11.5px; font-weight: 600; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: auto; }
 #pw-graph .pw-rowsep, #em-graph .em-rowsep { stroke: var(--line-soft); stroke-width: 1; }
 #pw-graph .em-graph-stage, #em-graph .em-graph-stage, #pw-graph .pw-graph-stage { position: relative; }
 /* CHG-032 A4：维度表/情感线表容器限高，行多不把地图挤出视野 */
-#nv-detail .table-wrap.pw-cap, #nv-detail .table-wrap.tall.em-cap { max-height: 40vh; overflow: auto; }
+#nv-detail .table-wrap.pw-cap, #nv-detail .table-wrap.tall.em-cap { flex: 0 0 auto; min-height: 0; max-height: 40vh; overflow: auto; }
 
 /* CHG-032 B1/B3：维度 ID 独立列、针对格与针对选择弹框分区 */
 #pw-dim-table .pw-dim-id { text-align: center; }

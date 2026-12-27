@@ -1,0 +1,3 @@
+QCK-315 V-003 cargo fmt --check（2026-12-27 本地）
+$ cargo fmt --check → exit 0，输出 0 行（零漂移）
+/tmp/qck315-fmt.log 为空

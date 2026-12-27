@@ -4867,7 +4867,7 @@ function renderEmotionGraph(derived, have, flat) {
   const trunc = (s, n) => ([...String(s || '')].length > n ? [...String(s || '')].slice(0, n - 1).join('') + '…' : String(s || ''));
   let svg = `<svg id="em-svg" data-w="${L.W}" data-h="${L.H}" width="${L.W}" height="${L.H}" viewBox="0 0 ${L.W} ${L.H}" xmlns="http://www.w3.org/2000/svg">`;
   const axisEnd = Math.max(L.left + Math.max(L.maxAnchor - 1, 0) * L.colW + L.cardW + 18, 200);
-  svg += `<line x1="${L.left - 10}" y1="26" x2="${axisEnd}" y2="26" class="em-axis"/>`;
+  svg += `<line x1="${L.left}" y1="26" x2="${axisEnd}" y2="26" class="em-axis"/>`;
   for (let i = 1; i <= L.maxAnchor; i++) {
     const cx = L.left + (i - 1) * L.colW;
     svg += `<text x="${cx + L.cardW / 2}" y="20" text-anchor="middle" class="em-tick">第${i}章</text>`;
@@ -4900,7 +4900,7 @@ function renderEmotionGraph(derived, have, flat) {
   });
   svg += '</svg>';
   const rail = laneNames.map((n) => `<div class="em-lane-name" data-y="${n.y}" data-w="${L.left - 14}" style="top:${n.y - 8}px;width:${L.left - 14}px" title="${esc(n.label)}">${esc(n.label)}</div>`).join('');
-  box.innerHTML = `<div class="em-graph-stage" id="em-graph-stage" data-gutter="${L.left}" style="width:${L.W}px;height:${L.H}px"><div class="em-lane-rail" style="width:${L.left}px;height:${L.H}px">${rail}</div>${svg}</div>`;
+  box.innerHTML = `<div class="em-graph-stage" id="em-graph-stage" data-gutter="${L.left}" style="width:${L.W}px;height:${L.H}px"><div class="em-lane-rail" style="width:${L.left}px;height:0">${rail}</div>${svg}</div>`;
   applyEmZoom();
   // CHG-032 REQ-001：卡片文字实测裁剪（固定字数截断只是预滤，这里按像素收口）
   box.querySelectorAll('.em-card-head,.em-card-flow,.em-card-sub').forEach((el) => fitSvgText(el, L.cardW - 20));
@@ -5469,7 +5469,7 @@ function renderPowerGraph(derived, have) {
   const trunc = (s, n) => ([...String(s || '')].length > n ? [...String(s || '')].slice(0, n - 1).join('') + '…' : String(s || ''));
   let svg = `<svg id="pw-svg" data-w="${L.W}" data-h="${L.H}" width="${L.W}" height="${L.H}" viewBox="0 0 ${L.W} ${L.H}" xmlns="http://www.w3.org/2000/svg">`;
   const axisEnd = Math.max(L.left + Math.max(L.maxAnchor - 1, 0) * L.colW + L.cardW + 18, 200);
-  svg += `<line x1="${L.left - 10}" y1="26" x2="${axisEnd}" y2="26" class="pw-axis"/>`;
+  svg += `<line x1="${L.left}" y1="26" x2="${axisEnd}" y2="26" class="pw-axis"/>`;
   for (let i = 1; i <= L.maxAnchor; i++) {
     const cx = L.left + (i - 1) * L.colW;
     svg += `<text x="${cx + L.cardW / 2}" y="20" text-anchor="middle" class="pw-tick">第${i}章</text>`;
@@ -5506,7 +5506,7 @@ function renderPowerGraph(derived, have) {
     const y = L.top + ln.ei * L.rowGap + L.cardH / 2;
     return `<div class="pw-lane-name" data-y="${y}" data-w="${L.left - 14}" style="top:${y - 8}px;width:${L.left - 14}px" title="${esc(label)}">${esc(label)}</div>`;
   }).join('');
-  box.innerHTML = `<div class="pw-graph-stage" id="pw-graph-stage" data-gutter="${L.left}" style="width:${L.W}px;height:${L.H}px"><div class="pw-lane-rail" style="width:${L.left}px;height:${L.H}px">${rail}</div>${svg}</div>`;
+  box.innerHTML = `<div class="pw-graph-stage" id="pw-graph-stage" data-gutter="${L.left}" style="width:${L.W}px;height:${L.H}px"><div class="pw-lane-rail" style="width:${L.left}px;height:0">${rail}</div>${svg}</div>`;
   applyPwZoom();
   // CHG-032 REQ-001：卡片文字实测裁剪（固定字数截断为预滤，这里按像素收口）
   box.querySelectorAll('.pw-card-head,.pw-card-flow,.pw-card-sub').forEach((el) => fitSvgText(el, L.cardW - 20));
