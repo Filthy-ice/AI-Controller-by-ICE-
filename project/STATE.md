@@ -338,4 +338,4 @@
 | [QCK-316](../quick/QCK-316/spec.md) | v0.1 | VERIFIED | 地图名栏整幅底色遮罩修横滚叠字 |
 | [QCK-317](../quick/QCK-317/spec.md) | v0.1 | VERIFIED | 名栏遮罩改不透明语义色＋地图容器左右贴边消缝 |
 | [QCK-318](../quick/QCK-318/spec.md) | v0.1 | VERIFIED | 弹框灰窗竞态修复（loaded握手＋看门狗）＋针对列对齐 |
-| [QCK-319](../quick/QCK-319/spec.md) | v0.1 | IMPLEMENTING | 名栏改冻结首列观感（表头/同色/同框，两图）＋维度表默认5行内滚 |
+| [QCK-319](../quick/QCK-319/spec.md) | v0.1 | VERIFIED | 名栏改冻结首列观感（表头/同色/同框，两图）＋维度表默认5行内滚 |

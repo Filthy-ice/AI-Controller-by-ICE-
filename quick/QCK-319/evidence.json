@@ -116,6 +116,44 @@
       "summary": "cargo fmt --check exit0 零输出（全 workspace 零漂移）",
       "artifact": "evidence/0003-V-003.txt",
       "artifact_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "at": "2026-12-27T10:08:12+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "41d1c82264c68d91384612d87a346195ab44e8f7",
+        "tree_hash": "7c63beb4cf72bf65369772ce9a73867345b054171c59b5f57ea09ac81d34a010",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/app/style.css": "224e03960ff334e5917fd412f8be69b140b256dfe7ea5932ce1a779264d1e519",
+          "crates/saobing-app/app/app.js": "a4f9f53607394cb9a7d21fc4b715850f2a4153554952ddd758f4bce5c6d90ae8",
+          "crates/saobing-app/app/tests/qck319-frozen-col.test.mjs": "ccad6b9562fa71a1f0748b18aa41c300b4c0f225374909e55b0e5a8242306da3",
+          "crates/saobing-app/app/tests/qck316-rail-mask.test.mjs": "cb29e3b3b0188730d5959816d05a6d8eae47c6cc8a7586c5cc1d1bcffa5096ef",
+          "crates/saobing-app/app/tests/chg023-emotion-map.test.mjs": "a02007f3fa7c3be19bf1215278cd01645fab2dc9fee7168c366fd46ecab3f34d",
+          "crates/saobing-app/app/tests/chg024-power-system.test.mjs": "0f9d784261d9e2016a76939216829af6bb793262c8bdc618e9e977178b87f1ef",
+          "crates/saobing-app/app/tests/csp-inline-style.test.mjs": "dfc8361e646081c4d78eed292201392d86b0d2f735a177bc7f6af065271ff0cd"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-319",
+        "version": "v0.1",
+        "spec_hash": "5b074b444478f0e9496895e0d2916fb04c8ab2637c2a57ceae52c1c1c68260b7"
+      },
+      "plan_hash": "14af5c2f1c8ff9a8cf3b4fba18008b558b8f00a8b84a5e1f5823beed1ce7be4c",
+      "result": "passed",
+      "summary": "装载单收口：空闲门双槽 busy:false（重启前后）；build --offline exit0 二进制 mtime 17:48:48＞前端源；brotli 重嵌 EMBED_ALL_5_MATCH（app.js a4f9f536/style.css 224e0396 字节级＋dialog.js 52d23c2a＋两 HTML 归一口径）；controller 475053→545898 pong；GUI load318-gui(477374)→load319-gui(546197, KillMode=process 首起) IsViewable 1280x880 _NET_WM_PID 核对 lstart＞mtime；8083=11700/8089=11514 未动；真机目视待用户",
+      "artifact": "evidence/0004-V-004.txt",
+      "artifact_hash": "456dd9a7f3d0e116aceb5aec4bd0b1acd980533349517e306c7276754c9ccd88"
     }
   ]
 }
