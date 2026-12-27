@@ -1423,7 +1423,8 @@ button.flow-flash { animation: flow-flash-kf 1.2s ease-in-out 2; }
 /* CHG-032 B1/B3：维度 ID 独立列、针对格与针对选择弹框分区 */
 #pw-dim-table .pw-dim-id { text-align: center; }
 .pdim-tbl .pdim-id { color: var(--faint); font-size: 10.5px; white-space: nowrap; }
-.pdim-tbl td.pdim-tg, #pw-dim-table td.pw-dim-tg { font-size: 11px; }
+.pdim-tbl td.pdim-tg, #pw-dim-table td.pw-dim-tg { font-size: 11px; text-align: center; }
+.pdim-tbl td.pdim-tg .ibtn, #pw-dim-table td.pw-dim-tg .ibtn { vertical-align: middle; }
 .pdim-tbl .pdim-tg-txt, #pw-dim-table .pw-dim-tg-txt { display: inline-block; max-width: 86px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
 .pdim-pick-wrap { display: flex; flex-direction: column; gap: 6px; }
 .pdim-pick-sect { border: 1px solid var(--line-soft); border-radius: 8px; padding: 6px 8px; }

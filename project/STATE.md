@@ -337,3 +337,4 @@
 | [QCK-315](../quick/QCK-315/spec.md) | v0.1 | VERIFIED | 地图名栏零高度sticky修脱节＋维度/情感表容器禁压缩 |
 | [QCK-316](../quick/QCK-316/spec.md) | v0.1 | VERIFIED | 地图名栏整幅底色遮罩修横滚叠字 |
 | [QCK-317](../quick/QCK-317/spec.md) | v0.1 | IMPLEMENTING | 名栏遮罩改不透明语义色＋地图容器左右贴边消缝 |
+| [QCK-318](../quick/QCK-318/spec.md) | v0.1 | IMPLEMENTING | 弹框灰窗竞态修复（loaded握手＋看门狗）＋针对列对齐 |

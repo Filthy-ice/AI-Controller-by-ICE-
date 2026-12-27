@@ -1314,6 +1314,9 @@ async function answer(value) {
 }
 
 async function boot() {
+  // QCK-318：boot 第一条语句即向 Rust 报握手（dialog_loaded 收到才 place/show/present/focus 并拆旧窗），
+  // 必须先于 dialog_get——即使取内容失败/挂起，骨架＋自绘关闭按钮也已可见可关，不再「只能 dock 右键关」。
+  call('dialog_loaded', { id }).catch(() => {});
   // 自绘标题栏：拖动窗口 / 关闭
   const bar = $('dlg-titlebar');
   if (bar) bar.addEventListener('mousedown', (ev) => {

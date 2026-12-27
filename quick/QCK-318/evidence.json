@@ -1,0 +1,107 @@
+{
+  "events": [
+    {
+      "at": "2026-12-27T09:24:54+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-005",
+        "REQ-006",
+        "REQ-007",
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "a8b1c00d736d9caa464d6908a093914c87e11ce1",
+        "tree_hash": "e8f42a7f072b5423e691bcb7aa01640f068d9e244870256da2f1ac6528133e44",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/src/main.rs": "25acd99e3fb6c14ab24de942fd52a33bfe09e435a85158c1339d1f52f0f60eb8",
+          "crates/saobing-app/app/dialog.js": "52d23c2a907b6e39fd0f1de59e9fc89477c54115d37acb1b24f3acdf03c7cecf",
+          "crates/saobing-app/app/app.js": "b30fad551109cc26aa54e76ec62f17b04e87a93a3477cb32da224c0a2a2dbb21",
+          "crates/saobing-app/app/style.css": "a9e23d31b6fb00f8961dc42067631534ab7715ea2c00fddafebbd53517e147b8",
+          "crates/saobing-app/app/tests/qck318-dialog-load.test.mjs": "2482db391cafcd7a19d0e74f574a92dfd0dfb1d98a599fed3ca2e0f369ce67f3"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-318",
+        "version": "v0.1",
+        "spec_hash": "db1e9bd49d870489212cdffb7f243813bd8b3b3e52204623b022a646754b4444"
+      },
+      "plan_hash": "896b0c76402f73b3dab55d424357b3fe04f660b8cd5ff42e1708bcf14a8a935c",
+      "result": "passed",
+      "summary": "node --test 232/232 全绿（基线224＋qck318 新守卫8），老守卫零回归，来源 /tmp/qck318-node.log",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "41e49619cf591ea5c02e45512d0ad98fa4d04771ee222ca116923491141ccd23"
+    },
+    {
+      "at": "2026-12-27T09:24:54+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "a8b1c00d736d9caa464d6908a093914c87e11ce1",
+        "tree_hash": "e8f42a7f072b5423e691bcb7aa01640f068d9e244870256da2f1ac6528133e44",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/src/main.rs": "25acd99e3fb6c14ab24de942fd52a33bfe09e435a85158c1339d1f52f0f60eb8",
+          "crates/saobing-app/app/dialog.js": "52d23c2a907b6e39fd0f1de59e9fc89477c54115d37acb1b24f3acdf03c7cecf",
+          "crates/saobing-app/app/app.js": "b30fad551109cc26aa54e76ec62f17b04e87a93a3477cb32da224c0a2a2dbb21",
+          "crates/saobing-app/app/style.css": "a9e23d31b6fb00f8961dc42067631534ab7715ea2c00fddafebbd53517e147b8",
+          "crates/saobing-app/app/tests/qck318-dialog-load.test.mjs": "2482db391cafcd7a19d0e74f574a92dfd0dfb1d98a599fed3ca2e0f369ce67f3"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-318",
+        "version": "v0.1",
+        "spec_hash": "db1e9bd49d870489212cdffb7f243813bd8b3b3e52204623b022a646754b4444"
+      },
+      "plan_hash": "896b0c76402f73b3dab55d424357b3fe04f660b8cd5ff42e1708bcf14a8a935c",
+      "result": "passed",
+      "summary": "cargo workspace 648 passed/0 failed/1 ignored；build exit0 重嵌（二进制 mtime＞源），来源 /tmp/qck318-test.log /tmp/qck318-build.log",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "2cdbcc69b998a85d4736268981a7a995d032a0b1fac73d8dd61cbc7bb5a2ff31"
+    },
+    {
+      "at": "2026-12-27T09:24:55+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-008"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "a8b1c00d736d9caa464d6908a093914c87e11ce1",
+        "tree_hash": "e8f42a7f072b5423e691bcb7aa01640f068d9e244870256da2f1ac6528133e44",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/src/main.rs": "25acd99e3fb6c14ab24de942fd52a33bfe09e435a85158c1339d1f52f0f60eb8",
+          "crates/saobing-app/app/dialog.js": "52d23c2a907b6e39fd0f1de59e9fc89477c54115d37acb1b24f3acdf03c7cecf",
+          "crates/saobing-app/app/app.js": "b30fad551109cc26aa54e76ec62f17b04e87a93a3477cb32da224c0a2a2dbb21",
+          "crates/saobing-app/app/style.css": "a9e23d31b6fb00f8961dc42067631534ab7715ea2c00fddafebbd53517e147b8",
+          "crates/saobing-app/app/tests/qck318-dialog-load.test.mjs": "2482db391cafcd7a19d0e74f574a92dfd0dfb1d98a599fed3ca2e0f369ce67f3"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-318",
+        "version": "v0.1",
+        "spec_hash": "db1e9bd49d870489212cdffb7f243813bd8b3b3e52204623b022a646754b4444"
+      },
+      "plan_hash": "896b0c76402f73b3dab55d424357b3fe04f660b8cd5ff42e1708bcf14a8a935c",
+      "result": "passed",
+      "summary": "cargo fmt --check 零漂移，来源 /tmp/qck318-fmt.log",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "86f2e57eeb370c8d1c9f86aa5a549d1d3971066cf0596d942aa357bb6838dcc2"
+    }
+  ]
+}

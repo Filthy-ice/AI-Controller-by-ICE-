@@ -21,6 +21,14 @@ struct DialogState {
     footer_check: serde_json::Value,
     result: Option<serde_json::Value>,
     events: VecDeque<serde_json::Value>,
+    // QCK-318：loaded 握手——dialog_open 只建窗不显示，弹框文档 boot 后报 dialog_loaded 才
+    // place/show/present/focus 并拆旧窗，避免同轮「拆旧＋建新＋显示」挤在 WebKitGTK 2.52.6
+    // 首帧竞态里整窗灰。prev_label＝开新框时的旧弹框 label，关闭动作移交 dialog_loaded。
+    // width/height 为 dialog_open 的逻辑尺寸，供 loaded/rekick 时 outer_size 未 realize 的兜底定位。
+    loaded: bool,
+    prev_label: Option<String>,
+    width: f64,
+    height: f64,
 }
 
 static DIALOG: OnceLock<Mutex<Option<DialogState>>> = OnceLock::new();
@@ -121,12 +129,9 @@ fn dialog_cmd(app: &tauri::AppHandle, name: &str, p: serde_json::Value) -> serde
                 .unwrap_or(serde_json::Value::Null);
             let width = p["width"].as_f64().unwrap_or(760.0).clamp(360.0, 1600.0);
             let height = p["height"].as_f64().unwrap_or(560.0).clamp(220.0, 1200.0);
-            // 每个弹框用独立 label（dialog-<id>），旧弹框只关不等：避免主线程忙等导致重名建窗失败
-            if let Some(old) = cur_dialog_label() {
-                if let Some(w) = app.get_webview_window(&old) {
-                    let _ = w.close();
-                }
-            }
+            // QCK-318：每个弹框用独立 label（dialog-<id>）。旧窗不在这里关——记录 prev_label，
+            // 移交 dialog_loaded 在新窗真正显示后再拆，消除同轮拆除×初始化的 WebKit 首帧竞态。
+            let prev_label = cur_dialog_label();
             let safe: String = id
                 .chars()
                 .filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')
@@ -150,6 +155,10 @@ fn dialog_cmd(app: &tauri::AppHandle, name: &str, p: serde_json::Value) -> serde
                     footer_check,
                     result: None,
                     events: VecDeque::new(),
+                    loaded: false,
+                    prev_label,
+                    width,
+                    height,
                 });
             }
             let build_with = |parent: Option<&tauri::WebviewWindow>| -> Result<_, String> {
@@ -190,21 +199,16 @@ fn dialog_cmd(app: &tauri::AppHandle, name: &str, p: serde_json::Value) -> serde
             };
             match built {
                 Ok(w) => {
-                    let fallback = (width, height);
-                    // show 前先按兜底尺寸定位到主窗中心一次，避免闪现角落；show 后已 realize 再精确定位一次
-                    place_dialog_over_main(app, &w, fallback);
-                    let _ = w.show();
-                    place_dialog_over_main(app, &w, fallback);
+                    // QCK-318：建窗成功不再 show/place/present/focus——显示动作全部移交
+                    // dialog_loaded（弹框文档 boot 首条语句回执），灰窗竞态根因即在此同轮抢跑。
                     let _ = w.set_icon(window_icon());
                     #[cfg(target_os = "linux")]
                     {
                         use gtk::prelude::*;
                         if let Ok(gw) = w.gtk_window() {
                             gw.set_icon_name(Some("saobing-model-controller-rs"));
-                            gw.present();
                         }
                     }
-                    let _ = w.set_focus();
                     json!({"ok": true})
                 }
                 Err(e) => {
@@ -222,6 +226,81 @@ fn dialog_cmd(app: &tauri::AppHandle, name: &str, p: serde_json::Value) -> serde
                 }}),
                 _ => json!({"ok": false, "msg": "弹框已失效"}),
             }
+        }
+        "dialog_loaded" => {
+            // QCK-318：握手回执＝真正显示时点。place→show→present→focus 后新文档已绘制，
+            // 再拆旧窗（同 WebProcess 冲突消除）；已 loaded 幂等 no-op。
+            let id = p["id"].as_str().unwrap_or("");
+            let (label, fallback, prev) = {
+                let mut g = dialog_state().lock().unwrap();
+                match g.as_mut() {
+                    Some(st) if st.id == id => {
+                        if st.loaded {
+                            return json!({"ok": true});
+                        }
+                        st.loaded = true;
+                        (
+                            st.label.clone(),
+                            (st.width, st.height),
+                            st.prev_label.take(),
+                        )
+                    }
+                    _ => return json!({"ok": false}),
+                }
+            };
+            if let Some(w) = app.get_webview_window(&label) {
+                place_dialog_over_main(app, &w, fallback);
+                let _ = w.show();
+                // show 后已 realize，再精确定位一次（沿用旧 open 内双 place 口径）
+                place_dialog_over_main(app, &w, fallback);
+                #[cfg(target_os = "linux")]
+                {
+                    use gtk::prelude::*;
+                    if let Ok(gw) = w.gtk_window() {
+                        gw.present();
+                    }
+                }
+                let _ = w.set_focus();
+            }
+            if let Some(old) = prev {
+                if old != label {
+                    if let Some(w) = app.get_webview_window(&old) {
+                        let _ = w.close();
+                    }
+                }
+            }
+            json!({"ok": true})
+        }
+        "dialog_rekick" => {
+            // QCK-318：看门狗补救——boot 一直没回执（首帧灰窗竞态）时强制重显并 reload，
+            // 文档重载后 boot 重跑再报 dialog_loaded，握手链自愈。已 loaded＝no-op。
+            let id = p["id"].as_str().unwrap_or("");
+            let (label, fallback) = {
+                let g = dialog_state().lock().unwrap();
+                match g.as_ref() {
+                    Some(st) if st.id == id => {
+                        if st.loaded {
+                            return json!({"ok": true});
+                        }
+                        (st.label.clone(), (st.width, st.height))
+                    }
+                    _ => return json!({"ok": false}),
+                }
+            };
+            if let Some(w) = app.get_webview_window(&label) {
+                place_dialog_over_main(app, &w, fallback);
+                let _ = w.show();
+                #[cfg(target_os = "linux")]
+                {
+                    use gtk::prelude::*;
+                    if let Ok(gw) = w.gtk_window() {
+                        gw.present();
+                    }
+                }
+                let _ = w.set_focus();
+                let _ = w.reload();
+            }
+            json!({"ok": true})
         }
         "dialog_answer" => {
             let id = p["id"].as_str().unwrap_or("");
@@ -266,9 +345,13 @@ fn dialog_cmd(app: &tauri::AppHandle, name: &str, p: serde_json::Value) -> serde
                         "value": st.result.clone().unwrap_or(serde_json::Value::Null),
                         "events": events,
                         "closed": closed && st.result.is_none(),
+                        // QCK-318：三处透传铁律之一——modal 看门狗据此判握手是否完成
+                        "loaded": st.loaded,
                     })
                 }
-                _ => json!({"ok": true, "ready": false, "closed": true, "events": []}),
+                _ => {
+                    json!({"ok": true, "ready": false, "closed": true, "events": [], "loaded": false})
+                }
             }
         }
         "dialog_drag" => {
@@ -316,6 +399,7 @@ fn dialog_cmd(app: &tauri::AppHandle, name: &str, p: serde_json::Value) -> serde
         "dialog_close" => {
             let id = p["id"].as_str().unwrap_or("");
             let mut close_label: Option<String> = None;
+            let mut prev_label: Option<String> = None;
             {
                 let mut g = dialog_state().lock().unwrap();
                 if let Some(st) = g.as_ref() {
@@ -325,11 +409,20 @@ fn dialog_cmd(app: &tauri::AppHandle, name: &str, p: serde_json::Value) -> serde
                 }
                 if let Some(st) = g.take() {
                     close_label = Some(st.label);
+                    // QCK-318：握手尚未到达就被关（看门狗超时兜底路径）——prev_label 一并兜底拆，防旧窗泄漏
+                    prev_label = st.prev_label;
                 }
             }
-            if let Some(lbl) = close_label {
-                if let Some(w) = app.get_webview_window(&lbl) {
+            if let Some(lbl) = close_label.as_deref() {
+                if let Some(w) = app.get_webview_window(lbl) {
                     let _ = w.close();
+                }
+            }
+            if let Some(old) = prev_label.as_deref() {
+                if Some(old) != close_label.as_deref() {
+                    if let Some(w) = app.get_webview_window(old) {
+                        let _ = w.close();
+                    }
                 }
             }
             json!({"ok": true})

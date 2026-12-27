@@ -1,0 +1,2 @@
+cargo fmt --check exit=0，零输出（/tmp/qck318-fmt.log 0 行）
+实施中 cargo fmt 对 main.rs 新增臂做过机械排版（长 json! 调用换行），随后 --check 零漂移

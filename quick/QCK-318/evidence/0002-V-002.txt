@@ -1,0 +1,13 @@
+cargo test --workspace --offline exit=0
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.32s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 631 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.24s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+合计 648 passed / 0 failed / 1 ignored（＝CHG-033 后基线保持，本票零新增 Rust 测）
+cargo build --offline exit=0（/tmp/qck318-build.log）
+binary mtime 2026-12-27 17:24:15.159989127 +0800
+main.rs mtime  2026-12-27 17:24:02.433051106 +0800
+app.js mtime   2026-12-27 17:21:42.108734474 +0800
+二进制 mtime 17:24:15 ＞ 源 17:24:02/17:21:42＝brotli 前端重嵌链成立

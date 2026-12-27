@@ -1,0 +1,6 @@
+node --test tests/*.test.mjs（cwd crates/saobing-app/app，node v24.22.1，显式 glob）exit=0
+ℹ tests 232
+ℹ pass 232
+ℹ fail 0
+ℹ cancelled 0
+含新守卫 qck318-dialog-load 8/8；老守卫 qck315/316/317、chg032/033 等全过零回归（无口径例外）

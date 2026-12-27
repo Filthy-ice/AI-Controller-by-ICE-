@@ -732,6 +732,11 @@ function modal(title, bodyHtml, buttons, opts = {}) {
       finish(null);
       return;
     }
+    // QCK-318 看门狗：dialog_open 只建窗不显示，握手回执（dialog_result.loaded）迟迟不到
+    // ＝WebKit 首帧竞态灰窗：2500ms rekick（重显＋reload 自愈，仅一次），6000ms 仍未 loaded
+    // 则关窗＋toast＋finish(null)，不再留死灰窗。loaded=true 后本分支不再触发。
+    const t0 = Date.now();
+    let rekicked = false;
     const timer = setInterval(async () => {
       const res = await call('dialog_result', { id }).catch(() => null);
       if (!res) return;
@@ -748,6 +753,17 @@ function modal(title, bodyHtml, buttons, opts = {}) {
         clearInterval(timer);
         call('dialog_close', { id }).catch(() => {});
         finish(null);
+      } else if (res.ok && !res.loaded) {
+        const now = Date.now();
+        if (!rekicked && now - t0 > 2500) {
+          rekicked = true;
+          call('dialog_rekick', { id }).catch(() => {});
+        } else if (rekicked && now - t0 > 6000) {
+          clearInterval(timer);
+          call('dialog_close', { id }).catch(() => {});
+          toast('弹框加载失败，请重试', false);
+          finish(null);
+        }
       }
     }, 120);
   });
