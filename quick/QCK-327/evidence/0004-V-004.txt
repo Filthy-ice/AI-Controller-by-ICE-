@@ -1,0 +1,21 @@
+== brotli scan 2026-12-28T03:18:05+08:00
+HIT offset=5167432 decoded=516350 contains data-pdim-del
+HIT offset=5167432 also contains 删除该行
+HIT offset=5358710 decoded=4195 contains data-pdim-del
+HIT offset=5358710 also contains 删除该行
+HIT offset=5375476 decoded=66474 contains data-pdim-del
+== 空闲门（重启前）
+novel_job_status busy:false；style_job_status busy:false；__ping__ pong
+== 构建与嵌入取证
+git 工作树净，HEAD=83c05c5==origin/main；cargo build --offline 初跑 no-op（bin mtime 03:11:02）
+嵌入取证口径修正：JS 资源经 brotli 压缩嵌入，裸 grep「data-pdim-del/删除该行」＝0，且旧串（data-ptedit 等）同为 0，证明 grep 对前端 JS 无效（QCK-326 先例「同一件物品」命中系 Rust 侧文案）
+替代直证①：touch crates/saobing-app/src/main.rs 强制重链（generate_context! 重读 frontendDist）→ build exit0，bin mtime 2026-12-28 03:14:50，size 291707136，工作树仍净（mtime-only，无内容改动）
+替代直证②：自写 brotli 流扫描器（/tmp/qck327-scan/scan.c，libbrotlidec 解压比对）→ 3 个解压流含 data-pdim-del（offset 5167432 decoded=516350＝app.js；5358710 decoded=4195；5375476 decoded=66474＝dialog.js），其中 2 流同时含「删除该行」，样例含 data-tip="删除该行" 行模板原文
+== 控制器装载
+systemctl --user restart saobing-controller：MainPID 291079→406941，ActiveState=active，socket __ping__ pong，journal（重启后窗口）panic/fatal=0
+== GUI 装载
+旧 unit saobing-gui-qck326（PID 291318）stop 干净；systemd-run --user --unit=saobing-gui-qck327 --property=KillMode=process env GDK_BACKEND=x11 target/debug/saobing-app → MainPID=407188 active
+窗口核验：8388651 "Ai Controller BY ICE" 1100x1392 IsViewable，_NET_WM_PID=407188；进程 lstart 03:18:14 ＞ bin mtime 03:14:50
+模型进程未动：8083=python3 PID12936、8089=llama-server PID12867（重启前后一致）
+== 重启后复检
+novel_job_status busy:false；style_job_status busy:false；__ping__ pong；journal panic/fatal=0
