@@ -116,6 +116,7 @@ pub fn dispatch(name: &str, p: Value) -> Value {
         "novel_import_gate" => novel_import_gate(&p),
         "novel_sync" => novel_sync(&p),
         "model_add" => model_add(&p),
+        "model_remove" => model_remove(&p),
         "remote_add" => remote_add(&p),
         "remote_fetch_models" => remote_fetch_models(&p),
         "remote_key_get" => remote_key_get(&p),

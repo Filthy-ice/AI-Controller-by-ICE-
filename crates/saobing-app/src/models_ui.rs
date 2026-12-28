@@ -604,6 +604,230 @@ pub(super) fn engine_remove(p: &Value) -> Value {
     }
 }
 
+/// 分片尾缀解析（手写，不引入 regex）："X-00001-of-00002" → Some(("X", "00002"))；不匹配返回 None。
+fn shard_parts(stem: &str) -> Option<(String, String)> {
+    let toks: Vec<&str> = stem.split('-').collect();
+    if toks.len() < 3 {
+        return None;
+    }
+    let total = toks[toks.len() - 1];
+    if total.is_empty() || !total.chars().all(|c| c.is_ascii_digit()) {
+        return None;
+    }
+    if toks[toks.len() - 2] != "of" {
+        return None;
+    }
+    let idx = toks[toks.len() - 3];
+    if idx.is_empty() || !idx.chars().all(|c| c.is_ascii_digit()) {
+        return None;
+    }
+    Some((toks[..toks.len() - 3].join("-"), total.to_string()))
+}
+
+/// 分片展开（纯函数，可单测）：文件 stem 带 `-<数字>-of-<数字>` 尾缀 →
+/// 组＝同目录内 stem 前缀相同且总分片数相同的全部文件（含本文件，按名排序）；
+/// 否则组＝[本文件]。只列文件，任何目录不进组。
+pub(super) fn model_remove_group(dir: &Path, file: &Path) -> Vec<PathBuf> {
+    let single = vec![file.to_path_buf()];
+    let stem = file
+        .file_stem()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let Some((prefix, total)) = shard_parts(&stem) else {
+        return single;
+    };
+    let mut group = Vec::new();
+    if let Ok(rd) = std::fs::read_dir(dir) {
+        for e in rd.flatten() {
+            let Ok(ft) = e.file_type() else { continue };
+            if !ft.is_file() {
+                continue;
+            }
+            let p = e.path();
+            let Some(s) = p.file_stem().map(|x| x.to_string_lossy().into_owned()) else {
+                continue;
+            };
+            if let Some((sp, st)) = shard_parts(&s) {
+                if sp == prefix && st == total {
+                    group.push(p);
+                }
+            }
+        }
+    }
+    if group.is_empty() {
+        return single;
+    }
+    group.sort();
+    group
+}
+
+/// prefs 清理候选键（纯函数，可单测）：
+/// {clean_model_id(主stem)、主stem、clean_model_id(family)、rel_key}，去空去重。
+pub(super) fn model_remove_candidate_keys(stem: &str, family: &str, rel_key: &str) -> Vec<String> {
+    let mut keys = vec![scan::clean_model_id(stem), stem.to_string()];
+    if !family.is_empty() {
+        keys.push(scan::clean_model_id(family));
+    }
+    keys.push(rel_key.to_string());
+    let mut uniq: Vec<String> = Vec::new();
+    for k in keys {
+        if !k.is_empty() && !uniq.contains(&k) {
+            uniq.push(k);
+        }
+    }
+    uniq
+}
+
+/// 移除模型文件：默认挪 `data_dir/回收站/模型/<ts>-<文件名>`，hard=true 真删释放磁盘。
+/// 分片整套一起移除；只动模型目录内的文件、绝不删目录；有服务在用则硬拦（绝不自动停服务）；
+/// 文件动作全成功后清 prefs 残留（model_engine / autostart_models / model_locks）。
+pub(super) fn model_remove(p: &Value) -> Value {
+    let paths = Paths::detect();
+    let path_s = p["path"].as_str().unwrap_or("").trim().to_string();
+    let hard = p["hard"].as_bool().unwrap_or(false);
+    if path_s.is_empty() {
+        return fail("参数不对");
+    }
+    let file = PathBuf::from(&path_s);
+    let root = paths.home.join("llama.cpp").join("models");
+    let (root_c, file_c) = match (std::fs::canonicalize(&root), std::fs::canonicalize(&file)) {
+        (Ok(r), Ok(f)) if f.starts_with(&r) => (r, f),
+        _ => return fail("只允许移除模型目录（~/llama.cpp/models）内的文件"),
+    };
+    if !file_c.is_file() {
+        return fail("找不到这个文件");
+    }
+    let dir = file_c
+        .parent()
+        .map(|d| d.to_path_buf())
+        .unwrap_or_else(|| root_c.clone());
+    let group = model_remove_group(&dir, &file_c);
+    // 运行守卫：state 里任一服务路径命中组内文件 → 硬拦，绝不自动停服务
+    let stt = store::load_state(&paths.state()).0;
+    for g in &group {
+        let gs = g.to_string_lossy().into_owned();
+        for (port_key, rec) in &stt.servers {
+            let hit = rec.path == gs
+                || std::fs::canonicalize(Path::new(&rec.path)).ok().as_deref() == Some(g.as_path());
+            if hit {
+                let pn = if rec.port != 0 {
+                    rec.port.to_string()
+                } else {
+                    port_key.clone()
+                };
+                return fail(format!("还有服务在用它（:{pn}），先停掉再移除"));
+            }
+        }
+    }
+    // 清理候选键要在文件动手之前算（彻底删除后 model_quant 读不到头了）
+    let stem = file_c
+        .file_stem()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let (fam, _) = saobing_core::meta::model_quant(&file_c);
+    let rel_key = model_rel_key(&paths, &path_s);
+    let keys = model_remove_candidate_keys(&stem, &fam, &rel_key);
+    let name = file_c
+        .file_name()
+        .map(|x| x.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let suffix = if group.len() > 1 {
+        format!("（分片共 {} 个文件一起移除）", group.len())
+    } else {
+        String::new()
+    };
+    let mut msg = if hard {
+        let mut total_bytes = 0u64;
+        for g in &group {
+            if let Ok(md) = std::fs::metadata(g) {
+                total_bytes += md.len();
+            }
+        }
+        let mut done: Vec<String> = Vec::new();
+        for g in &group {
+            if let Err(e) = std::fs::remove_file(g) {
+                let gs = g.to_string_lossy().into_owned();
+                let left: Vec<String> = group
+                    .iter()
+                    .map(|x| x.to_string_lossy().into_owned())
+                    .filter(|x| !done.contains(x) && *x != gs)
+                    .collect();
+                return fail(format!(
+                    "删除失败：{e}；已删 {} 个（不会恢复），未删 {} 个：{}",
+                    done.len(),
+                    left.len(),
+                    left.join("、")
+                ));
+            }
+            done.push(g.to_string_lossy().into_owned());
+        }
+        format!(
+            "已彻底删除 {name}（释放约 {:.2} GiB）{suffix}",
+            total_bytes as f64 / 1073741824.0
+        )
+    } else {
+        let ts = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        let trash = paths.data_dir.join("回收站").join("模型");
+        if let Err(e) = std::fs::create_dir_all(&trash) {
+            return fail(format!("建回收站失败：{e}"));
+        }
+        let mut done: Vec<String> = Vec::new();
+        for g in &group {
+            let fname = g
+                .file_name()
+                .map(|x| x.to_string_lossy().into_owned())
+                .unwrap_or_default();
+            let dst = trash.join(format!("{ts}-{fname}"));
+            if let Err(e) = std::fs::rename(g, &dst) {
+                let left: Vec<String> = group
+                    .iter()
+                    .map(|x| x.to_string_lossy().into_owned())
+                    .filter(|x| !done.contains(x))
+                    .collect();
+                return fail(format!(
+                    "挪进回收站失败：{e}；已挪 {} 个（可手动还原），未挪 {} 个：{}",
+                    done.len(),
+                    left.len(),
+                    left.join("、")
+                ));
+            }
+            done.push(g.to_string_lossy().into_owned());
+        }
+        format!(
+            "已移除 {name}（挪进回收站：{}，可手动还原；回收站与模型目录同盘，不释放磁盘空间）{suffix}",
+            trash.display()
+        )
+    };
+    // prefs 残留清理（文件动作全部成功之后）
+    let mut obj = prefs_obj(&paths);
+    let mut n = 0usize;
+    for map_key in ["model_engine", "autostart_models", "model_locks"] {
+        if let Some(m) = obj.get_mut(map_key).and_then(|v| v.as_object_mut()) {
+            for k in &keys {
+                if m.remove(k).is_some() {
+                    n += 1;
+                }
+            }
+        }
+    }
+    if n > 0 {
+        if let Err(e) = store::write_json(&paths.prefs(), &Value::Object(obj)) {
+            msg.push_str(&format!("（配置回写失败：{e}）"));
+        }
+    }
+    let cleanup = if n > 0 {
+        format!("已清理配置残留 {n} 处")
+    } else {
+        "（无配置残留）".to_string()
+    };
+    msg.push('；');
+    msg.push_str(&cleanup);
+    ok(msg)
+}
+
 pub(super) fn model_rel_key(paths: &Paths, path: &str) -> String {
     let root = paths.home.join("llama.cpp").join("models");
     Path::new(path)
@@ -718,5 +942,92 @@ pub(super) fn model_lock_set(p: &Value) -> Value {
             Ok(_) => ok(format!("已解锁 {file} 的{label}")),
             Err(e) => fail(e),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn tmp_tag() -> String {
+        let t = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        format!("qck330-{}-{t}", std::process::id())
+    }
+
+    fn make_tmpdir() -> PathBuf {
+        let d = std::env::temp_dir().join(tmp_tag());
+        std::fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    fn touch(dir: &Path, name: &str) -> PathBuf {
+        let p = dir.join(name);
+        std::fs::write(&p, b"x").unwrap();
+        p
+    }
+
+    #[test]
+    fn group_expands_shards_only() {
+        let dir = make_tmpdir();
+        let a = touch(&dir, "X-00001-of-00002.gguf");
+        touch(&dir, "X-00002-of-00002.gguf");
+        touch(&dir, "X-Q4.gguf");
+        std::fs::create_dir_all(dir.join("tokenizer")).unwrap();
+        std::fs::write(dir.join("tokenizer").join("X-00001-of-00002.gguf"), b"y").unwrap();
+        let g = model_remove_group(&dir, &a);
+        let names: Vec<String> = g
+            .iter()
+            .map(|x| x.file_name().unwrap().to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(
+            names,
+            vec!["X-00001-of-00002.gguf", "X-00002-of-00002.gguf"]
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn group_single_file_only_itself() {
+        let dir = make_tmpdir();
+        let a = touch(&dir, "X-Q4.gguf");
+        touch(&dir, "X-00001-of-00002.gguf");
+        let g = model_remove_group(&dir, &a);
+        assert_eq!(g.len(), 1);
+        assert_eq!(g[0], a);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn group_different_total_not_matched() {
+        let dir = make_tmpdir();
+        let a = touch(&dir, "Y-00001-of-00003.gguf");
+        touch(&dir, "Y-00002-of-00002.gguf");
+        let g = model_remove_group(&dir, &a);
+        let names: Vec<String> = g
+            .iter()
+            .map(|x| x.file_name().unwrap().to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(names, vec!["Y-00001-of-00003.gguf"]);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn candidate_keys_cover_all_four_forms() {
+        let stem = "qwen4-35b-a3b-00001-of-00002";
+        let fam = "Qwen4-35B-A3B";
+        let rel = "qwen4-gguf/UD-IQ4_XS/qwen4-35b-a3b-00001-of-00002.gguf";
+        let keys = model_remove_candidate_keys(stem, fam, rel);
+        assert!(keys.contains(&scan::clean_model_id(stem)));
+        assert!(keys.contains(&stem.to_string()));
+        assert!(keys.contains(&scan::clean_model_id(fam)));
+        assert!(keys.contains(&rel.to_string()));
+        // 去重：同一值不出现两次
+        let mut sorted = keys.clone();
+        sorted.sort();
+        sorted.dedup();
+        assert_eq!(sorted.len(), keys.len());
     }
 }

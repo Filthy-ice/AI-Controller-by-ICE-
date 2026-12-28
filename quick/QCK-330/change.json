@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "id": "QCK-330",
+  "title": "文本模型服务页每行移除按钮与后端model_remove双口径删除",
+  "version": "v0.1",
+  "status": "IMPLEMENTING",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-28T13:10:06+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-28T13:10:13+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-28T13:12:10+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-28T13:12:19+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "ab9fcc9a316e9ef2f5543ce9ef61d7f317a07f9eedf8b011acec4cabeab8b131",
+        "version": "v0.1",
+        "by": "Filthy-ice",
+        "reference": "用户2026-12-28会话全链授权：可以，软件操作界面调整整可以开票派单",
+        "at": "2026-12-28T13:12:19+00:00",
+        "snapshot": "approvals/v0.1-ab9fcc9a316e9ef2f5543ce9ef61d7f317a07f9eedf8b011acec4cabeab8b131.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-28T13:12:19+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-330",
+        "version": "v0.1",
+        "spec_hash": "ab9fcc9a316e9ef2f5543ce9ef61d7f317a07f9eedf8b011acec4cabeab8b131"
+      }
+    },
+    {
+      "at": "2026-12-28T13:12:25+00:00",
+      "action": "seal-plan",
+      "detail": "1fd93f8eca69f484e529d3f0e7ca9f879c8392efddd67d4ba36122a12f8afddb"
+    },
+    {
+      "at": "2026-12-28T13:12:25+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-28T13:15:33+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-28T13:15:33+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-28T13:15:33+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-28T13:15:38+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-28T13:15:38+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-28T13:15:38+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-28T13:21:21+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    }
+  ],
+  "approval": {
+    "hash": "ab9fcc9a316e9ef2f5543ce9ef61d7f317a07f9eedf8b011acec4cabeab8b131",
+    "version": "v0.1",
+    "by": "Filthy-ice",
+    "reference": "用户2026-12-28会话全链授权：可以，软件操作界面调整整可以开票派单",
+    "at": "2026-12-28T13:12:19+00:00",
+    "snapshot": "approvals/v0.1-ab9fcc9a316e9ef2f5543ce9ef61d7f317a07f9eedf8b011acec4cabeab8b131.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "1fd93f8eca69f484e529d3f0e7ca9f879c8392efddd67d4ba36122a12f8afddb",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "events": [
+    {
+      "at": "2026-12-28T13:15:38+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "6a9b52673c86c3723813a93946977e6bad3ffb69",
+        "tree_hash": "6f8de9b11b97b576cdf9c21cc3f8d04818f6e5db26c53364ba663ed289c08b6a",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/src/lib.rs": "32f033f7abf80be7786753eb0e6f2afd9d7036f4b35d3e5d24359cc70e6b619a",
+          "crates/saobing-app/app/app.js": "a2a3be2e4ebc508d6e0b2a41d2466b1b3a42d8aeec589678cf0cbc9fa36482fc",
+          "crates/saobing-app/app/tests/qck330-model-remove.test.mjs": "41460b53b934d19baa73635a2c6939e917435b0b887854f99b6638f94663e7c4"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-330",
+        "version": "v0.1",
+        "spec_hash": "ab9fcc9a316e9ef2f5543ce9ef61d7f317a07f9eedf8b011acec4cabeab8b131"
+      },
+      "plan_hash": "1fd93f8eca69f484e529d3f0e7ca9f879c8392efddd67d4ba36122a12f8afddb",
+      "result": "passed",
+      "summary": "cargo test --workspace --offline：669 passed / 0 failed / 1 ignored（基线665只增不减，+4为QCK-330新增Rust纯函数测试），exit 0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "b0cda22b8ca12920ee4d10b7e99148ac849d6bd58101d856232bdce78cbd985c"
+    },
+    {
+      "at": "2026-12-28T13:15:38+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "6a9b52673c86c3723813a93946977e6bad3ffb69",
+        "tree_hash": "6f8de9b11b97b576cdf9c21cc3f8d04818f6e5db26c53364ba663ed289c08b6a",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/src/lib.rs": "32f033f7abf80be7786753eb0e6f2afd9d7036f4b35d3e5d24359cc70e6b619a",
+          "crates/saobing-app/app/app.js": "a2a3be2e4ebc508d6e0b2a41d2466b1b3a42d8aeec589678cf0cbc9fa36482fc",
+          "crates/saobing-app/app/tests/qck330-model-remove.test.mjs": "41460b53b934d19baa73635a2c6939e917435b0b887854f99b6638f94663e7c4"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-330",
+        "version": "v0.1",
+        "spec_hash": "ab9fcc9a316e9ef2f5543ce9ef61d7f317a07f9eedf8b011acec4cabeab8b131"
+      },
+      "plan_hash": "1fd93f8eca69f484e529d3f0e7ca9f879c8392efddd67d4ba36122a12f8afddb",
+      "result": "passed",
+      "summary": "cargo fmt --check 零输出 exit0；node --test tests/*.test.mjs（cwd app）263 pass / 0 fail（基线260只增不减，+3为qck330守卫），日志另见 /tmp/qck330-node.log",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "at": "2026-12-28T13:15:38+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "6a9b52673c86c3723813a93946977e6bad3ffb69",
+        "tree_hash": "6f8de9b11b97b576cdf9c21cc3f8d04818f6e5db26c53364ba663ed289c08b6a",
+        "dirty": true,
+        "files": {
+          "crates/saobing-app/src/lib.rs": "32f033f7abf80be7786753eb0e6f2afd9d7036f4b35d3e5d24359cc70e6b619a",
+          "crates/saobing-app/app/app.js": "a2a3be2e4ebc508d6e0b2a41d2466b1b3a42d8aeec589678cf0cbc9fa36482fc",
+          "crates/saobing-app/app/tests/qck330-model-remove.test.mjs": "41460b53b934d19baa73635a2c6939e917435b0b887854f99b6638f94663e7c4"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-330",
+        "version": "v0.1",
+        "spec_hash": "ab9fcc9a316e9ef2f5543ce9ef61d7f317a07f9eedf8b011acec4cabeab8b131"
+      },
+      "plan_hash": "1fd93f8eca69f484e529d3f0e7ca9f879c8392efddd67d4ba36122a12f8afddb",
+      "result": "passed",
+      "summary": "cargo build --offline exit 0，仅历史遗留 warning（saobing-core 27 + lib.rs:848 last_engine），无新增",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "ee9cd648585109e7d45c0acd1f292c4e3c6c5607dab53ab8706f4fa3f3218847"
+    }
+  ]
+}

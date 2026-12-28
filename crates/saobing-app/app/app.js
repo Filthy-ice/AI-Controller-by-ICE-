@@ -1785,6 +1785,7 @@ async function refreshService() {
             : '设为随软件启动\n\n每次启动软件（含开机自启）自动启动这个模型；会先按显存算能不能放下（含其他随软件启动模型）；Basalt 自启动按内存约 90% 预留';
         return `<button class="ibtn ibtn-sm${m.autostart ? ' on' : ''}" data-row-autostart="${i}" ${autoDisabled ? 'disabled' : ''} data-tip="${esc(tip)}" title="随软件启动">${ICONS.power}</button>`;
       })(),
+      `<button class="ibtn ibtn-sm ibtn-danger" data-row-remove="${i}" data-tip="${esc('移除模型\n\n把模型文件挪进回收站（可手动还原）；弹框勾「彻底删除」则直接删文件释放磁盘。分片文件整套一起移除；只动模型文件，不碰 tokenizer 等共用目录；正在跑的先停服务。')}" title="移除">${ICONS.del}</button>`,
     ].join('');
     return `<tr data-model="${i}" class="${running ? 'running' : ''}">
       <td class="mono" title="${esc(modelId)}">${running ? `<span class="badge ok run-badge">:${m.running_port} 运行中</span> ` : ''}${m.autostart ? '<span class="badge auto-badge" title="已设为随软件启动">自启</span> ' : ''}${esc(modelId)}</td>
@@ -2029,6 +2030,18 @@ function bindModelRowHandlers(tb, shown) {
     const r = await call('service_stop', { port: m.running_port });
     toast(r.msg, r.ok);
     refreshService();
+  }));
+  tb.querySelectorAll('[data-row-remove]').forEach((b) => b.addEventListener('click', async (ev) => {
+    ev.stopPropagation();
+    const m = shown[Number(b.dataset.rowRemove)];
+    if (!m) return;
+    if (m.running) { toast(`它还在跑（:${m.running_port}），先点停止再移除`, false); return; }
+    const gb = m.size ? (m.size / 1024 / 1024 / 1024).toFixed(2) + ' GiB' : '大小未知';
+    const d = await confirmDeleteBox('移除模型', `把 ${m.file || m.path}（${gb}）挪进回收站（可手动还原；回收站与模型目录同盘，不释放磁盘空间）？\n勾「彻底删除」＝直接删文件、释放磁盘、无法还原。`);
+    if (!d) return;
+    const r = await call('model_remove', { path: m.path, hard: !!d.hard });
+    toast(r.msg, r.ok);
+    if (r.ok) refreshService();
   }));
   tb.querySelectorAll('[data-row-log]').forEach((b) => b.addEventListener('click', (ev) => {
     ev.stopPropagation();
