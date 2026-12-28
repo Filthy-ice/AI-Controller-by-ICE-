@@ -122,6 +122,47 @@
       "summary": "cargo build --offline exit0",
       "artifact": "evidence/0003-V-003.txt",
       "artifact_hash": "1b232a59bf76fb8b52f44317060367df86ce6e0f2c15490f9b0f782df64a2ba8"
+    },
+    {
+      "at": "2026-12-28T16:25:25+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "f6cb1c43141afd20b99ef5194781f87dc0c6fb7f",
+        "tree_hash": "88775cc597240dad544f6cde497727033dd309ab3fda1fd6fd803dd4c386dee5",
+        "dirty": false,
+        "files": {
+          "crates/saobing-core/src/cast.rs": "36528da7884f70a65ca8b9bb3e8b9135e183e3af27f488f21b7551989a984760",
+          "crates/saobing-core/src/cast/merge.rs": "1bcb50d6d8b8af59afcc3f7b802047c2f157c5fdd1ea59a54424c4763380971f",
+          "crates/saobing-core/src/cast/refine.rs": "874ab42044f34ba58e1e9f85d1013b86cf342484740fc768a3533a01fa72f890",
+          "crates/saobing-core/src/cast/prompt_graph.rs": "05cae86ccc0034d2c238851329c303275dbfbc018f7ce029172d02a9a8e0d6ae",
+          "crates/saobing-app/app/app.js": "f458a484d0aca1bb94f7c815f111afc53b183729ed7b65407174dd084ba104df",
+          "crates/saobing-app/app/index.html": "d67ee48c7ebcd8eced55ccddcf76c8d90c724a961759430ba970c4db2c9694c6",
+          "crates/saobing-app/app/style.css": "4f349eaaeda62ea5fe4702ddd39c61cf4d360f3c4a507a62e33e23bbb480dca3",
+          "crates/saobing-app/app/tests/qck331-nrole.test.mjs": "6c5ab00263631da4acc24e7d03cde11347e8a29cede520c39837bfd25e89a5e9",
+          "crates/saobing-app/app/tests/chg013-logic.test.mjs": "0fc6e38595f9524bcbee0af00af44684cbf7535bc6e0a6fb4561852e0fd3df31",
+          "crates/saobing-app/app/tests/chg032-map-enhance.test.mjs": "a32ec49e78c860c4011224a806c3b8c8827fcd297d7d79e919d4998757b8f5eb"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-332",
+        "version": "v0.1",
+        "spec_hash": "7a1e9742397ec62fc9e1fbbb6234737495cf4016db06a7f7d756fc8a6041cc0d"
+      },
+      "plan_hash": "00378c9d951ac1495b8e4714c35c2ac1bc37b77e99b108b0db7dafd38f07e38e",
+      "result": "passed",
+      "summary": "真机装载核验：clean重建exit0；brotli解包app.js/style.css与源sha256双MATCH（39 asset）；index走特征验证（叙事角色/nrole-dl/灰度needle全true，源658有效行614逐字命中，余44为codegen属性差异）；裸二进制grep灰度=2、nrole-dl=0（前端串已压缩属假阴性，解包app.js内nrole-dl=1）；空闲门第1次双槽busy:false；restart controller(506016)+新GUI unit saobing-gui-qck332(506267)，窗口IsViewable/_NET_WM_PID相符/lstart>mtime/ping-pong/双槽复查false/journal panic=0",
+      "artifact": "evidence/0004-V-004.txt",
+      "artifact_hash": "b16e2e9c451df84b67a212e3b2e446c58ea71ae0bf69e9e500228705b264d112"
     }
   ]
 }

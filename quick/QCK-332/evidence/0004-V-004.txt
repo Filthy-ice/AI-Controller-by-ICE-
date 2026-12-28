@@ -1,0 +1,69 @@
+===== QCK-332 V-004 装载核验汇总 2026-12-29T00:25:21+08:00
+--- rebuild
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.10s
+BUILD_EXIT=0
+--- brotli embed compare
+app: MATCH asset=6a32651bab87af1feeef8b8c5e2d6ba74ae11b791b014d168f653b3c3d2320a9.js sha256=f458a484d0aca1bb94f7c815f111afc53b183729ed7b65407174dd084ba104df
+index: NO_EXACT_MATCH src_sha256=d67ee48c7ebcd8eced55ccddcf76c8d90c724a961759430ba970c4db2c9694c6 (checking partial)
+style: MATCH asset=b74d4e7498e0c6d29aa3515fa91d37cfa7a50f95c398d74ba733d79868185b7b.css sha256=4f349eaaeda62ea5fe4702ddd39c61cf4d360f3c4a507a62e33e23bbb480dca3
+--- index feature verify
+src size: 59293 src sha256: d67ee48c7ebcd8eced55ccddcf76c8d90c724a961759430ba970c4db2c9694c6
+asset c0c5c5806bae9d29bc5b2ab9fc5b6ee943e8c68ae71ed762c445c1d8887693dd.html decompressed size: 59456
+  needle "叙事角色": asset=true src=true
+  needle "nrole-dl": asset=true src=true
+  needle "灰度": asset=true src=true
+  needle "nr-custom": asset=false src=false
+  needle "重推叙事角色": asset=true src=true
+  src trimmed lines missing from asset: 44 / 658
+    MISS: <!doctype html>
+    MISS: <html lang="zh-CN">
+    MISS: <head>
+    MISS: <svg viewBox="0 0 24 24"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9L12 2z"/><path d="M12 7.5l4 2.25v4.5L12 16.5l-4-2.25v-4.5
+    MISS: <button id="side-toggle" class="side-toggle" title="收起侧栏（仅显示图标）" aria-label="收起 / 展开侧栏"><svg viewBox="0 0 8 12" aria-hid
+    MISS: <span class="nav-ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/
+    MISS: <svg viewBox="0 0 44 44"><circle class="ring-bg" cx="22" cy="22" r="18"/><circle id="ring-cpu" class="ring-fg cpu" cx="2
+    MISS: <svg viewBox="0 0 44 44"><circle class="ring-bg" cx="22" cy="22" r="18"/><circle id="ring-ram" class="ring-fg ram" cx="2
+    MISS: <svg viewBox="0 0 44 44"><circle class="ring-bg" cx="22" cy="22" r="18"/><circle id="ring-vram" class="ring-fg" cx="22" 
+    MISS: <button type="button" id="nv-back" class="ibtn ibtn-sm" title="返回作品列表" data-tip="返回作品列表"><svg viewBox="0 0 24 24"><path 
+--- grep
+== 2026-12-29T00:24:19+08:00 bare grep debug binary
+灰度 count: 2
+nrole-dl bare count: 0
+== embedded app.js grep nrole-dl
+1
+embedded app.js nrole-dl count: 1
+embedded app.js 灰度 count: 11
+--- idle gate
+attempt 1: novel/style busy = False False; ping={'ok': True, 'msg': 'pong'}
+GATE_PASS attempt 1 at 00:24:44
+--- load
+== 2026-12-29T00:24:50+08:00 restart controller
+restart_ok
+active
+controller MainPID=506016
+== 2026-12-29T00:24:52+08:00 stop old GUI unit saobing-gui-qck331
+stop_old_ok
+leftover gui pid=506008 still running
+leftover gui pid=506011 still running
+leftover gui pid=506135 still running
+leftover gui pid=506136 still running
+Running as unit: saobing-gui-qck332.service; invocation ID: 7d5b59ce5b6a4b5c83bb675c229d6a21
+new GUI pid=506267
+== verify 2026-12-29T00:25:16+08:00
+GUI active=active pid=506267
+window=8388651
+  Width: 1100
+  Height: 1392
+  Map State: IsViewable
+_NET_WM_PID(CARDINAL) = 506267
+WM_STATE(WM_STATE):
+		window state: Normal
+		icon window: 0x0
+-- lstart vs mtime
+二 12月 29 00:25:00 2026
+mtime 2026-12-29 00:23:58.627140000 +0800
+ping: {'ok': True, 'msg': 'pong'}
+recheck busy: False False
+-- journal panic counts
+0
+0
