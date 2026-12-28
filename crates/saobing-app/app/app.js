@@ -113,6 +113,7 @@ const ICONS = {
   check: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
   resume: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/></svg>',
   review: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 11l2 2 3.5-3.5"/></svg>',
+  star: '<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.2l5.9-.9z"/></svg>',
   bfit: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>',
   cast: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.3"/><path d="M16 14.5c2.7.2 5 2.5 5 5.5"/></svg>',
   rescan: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
@@ -273,7 +274,8 @@ const BTN_META = {
   'castrow:fsnap': ['snap', '势力表保存点…', '列出势力表的保存点：存新的、回导、删除（回导/删除前程序自动留底）'],
   'castrow:fdedup': ['rescan', '势力去重', '让模型判势力表里「异名同势力」的疑似重复组（简称/别称变体/尊称等），你确认后程序才机械合并；已绑归属时先去重再绑定；有待确认提案时点这里直接开确认弹框'],
   'castrow:fgraph': ['graph', '看势力图', '把势力表画成关系图：节点＝势力标准名，实线＝势力关系（边标关系词），虚线＝上级链；双击图中势力节点跳到「人物」页并按该势力过滤成员'],
-  'castrow:psort': ['sort', '按身份排序（主角前置）', '重排人物行：身份含主角/男主/女主/领衔的行按词表序前置，其余按出场次数降序（次数缺失按0）。只改行序并置脏旗，点「保存」才落盘，可经保存点还原'],
+  'castrow:psort': ['sort', '按身份排序（主角前置）', '重排人物行：叙事角色有值的行按词表序（男主/女主/主角/重要反派/重要配角）最前，其次身份含主角/男主/女主/领衔的行按词表序前置，其余按出场次数降序（次数缺失按0）。只改行序并置脏旗，点「保存」才落盘，可经保存点还原'],
+  'castrow:nrole': ['star', '重推叙事角色', '让模型按叙事视角从全书正文（新书没有正文时用续写蓝图＋作者构想＋必须遵守）推理每个人的叙事角色（男主/女主/主角/重要配角/重要反派）与主要势力并回填；手动改过的行永不覆盖，势力星标只填空缺'],
   'st:search': ['check', '搜索', '按标签搜（开着「按在场人物筛」时同时按人物表筛）；回车也行'],
   'st:list': ['list', '全部', '清掉搜索条件，列出库里的全部条目'],
   'st:cancel': ['xcircle', '取消任务', '取消正在跑的提取/复核/回填任务（当前这一步做完就停）'],
@@ -4883,6 +4885,32 @@ function fitSvgText(textEl, maxW) {
   }
 }
 
+// QCK-331：主角系名字集（nrole 主角系或 kinds 词表兜底）；感情线 pair 命中任一＝主角线。
+function emLeadNameSet(cast) {
+  const set = new Set();
+  ((cast && cast.people) || []).forEach((p) => {
+    const nr = nroleNorm(p.nrole);
+    const hay = String(p.kinds || '') + String(p.name || '');
+    if (NROLE_LEAD_WORDS.includes(nr) || PW_LEAD_WORDS.some((w) => hay.includes(w))) {
+      emNameSet(p).forEach((x) => set.add(x));
+    }
+  });
+  return set;
+}
+function emLineLeadSet() {
+  if (mapCastFor(curBook)) return emLeadNameSet(mapCastFor(curBook));
+  if (castPeople.length) {
+    return emLeadNameSet({
+      people: castPeople.map((p) => ({ name: p.name, aliases: splitList(p.aliases), kinds: p.kinds, nrole: p.nrole })),
+    });
+  }
+  return new Set();
+}
+function emIsLeadLine(line, set) {
+  if (!line || !set || !set.size) return false;
+  return [...(line.pair || []), String(line.label || '')].some((x) => set.has(String(x || '').trim()));
+}
+
 function renderEmotionGraph(derived, have, flat) {
   const box = $('em-graph');
   if (!box) return;
@@ -4915,15 +4943,17 @@ function renderEmotionGraph(derived, have, flat) {
   });
   svg += `<line x1="${L.frontierX}" y1="30" x2="${L.frontierX}" y2="${L.H - L.pad / 2}" class="em-frontier"/>`;
   svg += `<text x="${L.frontierX + 5}" y="42" class="em-frontier-label">${have > 0 ? '已写·第' + have + '章' : '未开写'}</text>`;
+  const emLeadSet = emLineLeadSet();
   flat.forEach((r, fi) => {
     const c = L.cards.find((k) => k.li === r.li && k.si === r.si) || { x: L.left, y: L.top, w: L.cardW, h: L.cardH };
     const cls = c.locked ? 'locked' : (c.current ? 'current' : 'lit');
+    const isLead = emIsLeadLine(r.line, emLeadSet);
     const tip = `#${r.seq} ${r.line.label || (r.line.pair || []).join('×')}｜第${r.stage.anchor || 0}章｜${r.stage.title || ''}｜${r.stage.from || ''}→${r.stage.to || ''}${r.stage.note ? '｜' + r.stage.note : ''}｜${c.locked ? '锁定' : (c.current ? '当前' : '已点亮')}`;
-    svg += `<g class="em-card ${cls}" data-emi="${fi}" data-emid="${esc(String(r.line.id || ''))}" data-emseq="${r.seq}"><title>${esc(tip)}</title>`;
+    svg += `<g class="em-card ${cls}${isLead ? ' em-lead' : ''}" data-emi="${fi}" data-emid="${esc(String(r.line.id || ''))}" data-emseq="${r.seq}"><title>${esc(tip)}</title>`;
     svg += `<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="8"/>`;
     svg += `<text x="${c.x + 10}" y="${c.y + 17}" class="em-card-head">${esc(trunc(r.stage.title || '（未命名阶段）', 12))}</text>`;
     svg += `<text x="${c.x + c.w - 10}" y="${c.y + 17}" text-anchor="end" class="em-card-seq">#${r.seq}</text>`;
-    svg += `<text x="${c.x + 10}" y="${c.y + 35}" class="em-card-sub"><tspan class="svg-fit">第${r.stage.anchor || 0}章</tspan>${c.locked ? '<tspan class="em-lock"> 🔒</tspan>' : ''}</text>`;
+    svg += `<text x="${c.x + 10}" y="${c.y + 35}" class="em-card-sub"><tspan class="svg-fit">第${r.stage.anchor || 0}章</tspan>${c.locked ? '<tspan class="em-lock"> 🔒</tspan>' : ''}${isLead ? '<tspan class="em-lead-badge"> ★主角线</tspan>' : ''}</text>`;
     svg += `<text x="${c.x + 10}" y="${c.y + 52}" class="em-card-flow">${esc(trunc(`${r.stage.from || '—'}→${r.stage.to || '—'}`, 16))}</text>`;
     svg += '</g>';
   });
@@ -4997,6 +5027,7 @@ function openEmotionRowEditor(idx) {
 function renderEmotionTable(flat) {
   const tb = $('em-table') && $('em-table').querySelector('tbody');
   if (!tb) return;
+  const emLeadSetT = emLineLeadSet();
   tb.innerHTML = flat.length
     ? flat.map((r, i) => {
         const s = r.stage, l = r.line;
@@ -5004,9 +5035,10 @@ function renderEmotionTable(flat) {
         const state = s.current
           ? '<span class="em-state current">当前</span>'
           : (s.lit ? '<span class="em-state lit">已点亮</span>' : '<span class="em-state locked">🔒 锁定</span>');
-        return `<tr data-emi="${i}" data-emli="${r.li}" data-emsi="${r.si}">
+        const isLeadRow = emIsLeadLine(l, emLeadSetT);
+        return `<tr data-emi="${i}" data-emli="${r.li}" data-emsi="${r.si}"${isLeadRow ? ' class="em-lead-row"' : ''}>
           <td class="em-seq" title="与左侧情感线卡片序号对应">#${r.seq}</td>
-          <td><input data-emf="pair" value="${esc(pairTxt)}" title="${esc(pairTxt)}（${esc(l.label || (l.pair || []).join('×'))}）"></td>
+          <td><input data-emf="pair" value="${esc(pairTxt)}" title="${esc(pairTxt)}（${esc(l.label || (l.pair || []).join('×'))}）">${isLeadRow ? '<span class="nr-badge lead-badge">主角线</span>' : ''}</td>
           <td><input data-emf="title" value="${esc(s.title || '')}" title="${esc(s.title || '')}"></td>
           <td><input data-emf="anchor" type="number" min="0" value="${Number(s.anchor || 0)}" title="第${Number(s.anchor || 0)}章点亮"></td>
           <td><input data-emf="from" value="${esc(s.from || '')}" title="${esc(s.from || '')}"></td>
@@ -5311,6 +5343,13 @@ function wheelScroll(ev, overX, overY) {
 // A5 排序词表（机械规则复用现成口径）：配偶正则镜像 app.js 关系图 isSpouseEdge（:7444）；
 // 子女词按「儿女/儿子/女儿 包含」＋「整词 子/女」＋「X之子/X之女」判定（成稿词表 子/女 取词级，避免 弟子/宫女 误组）。
 const PW_LEAD_WORDS = ['主角', '男主', '女主', '领衔'];
+// QCK-331：叙事角色口径（本块自含，避免与 CHG013 块重名 const 冲突）
+const MR_NROLE = ['男主', '女主', '主角', '重要配角', '重要反派'];
+const MR_NROLE_LEAD = ['男主', '女主', '主角'];
+function mrNrole(p) {
+  const v = String((p && p.nrole) || '').trim();
+  return MR_NROLE.includes(v) ? v : '';
+}
 const EM_SPOUSE_RE = /夫妻|妻子|丈夫|老婆|老公|夫人|相公|妾|妻/;
 const EM_SPOUSE_EX = /儿媳|女婿/;
 const EM_CHILD_RE = /儿女|儿子|女儿/;
@@ -5325,22 +5364,34 @@ function emNameSet(p) {
 }
 function emLeadOf(cast) {
   const ppl = (cast && cast.people) || [];
+  // QCK-331：nrole 主角系优先（男主＞女主＞主角词表序），没有才退回 kinds 词表/第一人
+  for (const w of MR_NROLE_LEAD) {
+    const hit = ppl.find((p) => mrNrole(p) === w);
+    if (hit) return hit;
+  }
   const hit = ppl.find((p) => {
     const hay = String(p.kinds || '') + String(p.name || '');
     return PW_LEAD_WORDS.some((w) => hay.includes(w));
   });
   return hit || ppl[0] || null;
 }
-// rankPerson：1 主角；2 主角配偶/子女/红颜知己恋人；3 主角朋友；4 其他。
+// rankPerson（QCK-331 新口径）：1 主角系（nrole 或 kinds 词表）；2 主角配偶/子女/红颜知己恋人；
+// 3 重要反派（nrole）；4 主角朋友；5 其他。
 function rankPerson(name, cast) {
   const ppl = (cast && cast.people) || [];
-  if (!ppl.length) return 4;
+  if (!ppl.length) return 5;
   const lead = emLeadOf(cast);
   const leadNames = emNameSet(lead);
   const std = String(name || '').trim();
   const p = ppl.find((x) => emNameSet(x).has(std));
+  if (p) {
+    // QCK-331：主角系判定看本人字段（nrole 主角系或 kinds/name 词表命中），多人共主都算 rank1
+    const nr = mrNrole(p);
+    const hay = String(p.kinds || '') + String(p.name || '');
+    if (MR_NROLE_LEAD.includes(nr) || PW_LEAD_WORDS.some((w) => hay.includes(w))) return 1;
+  }
   if (p && leadNames.has(p.name)) return 1;
-  if (!p) return 4;
+  if (!p) return 5;
   const mine = emNameSet(p);
   const kinds = String(p.kinds || '');
   const rels = [];
@@ -5354,8 +5405,9 @@ function rankPerson(name, cast) {
   if (EM_SPOUSE_RE.test(hay) && !EM_SPOUSE_EX.test(rels.join('｜'))) return 2;
   if (rels.some((t) => EM_CHILD_RE.test(t) || t.trim() === '子' || t.trim() === '女' || /之[子女]$/.test(t.trim()))) return 2;
   if (EM_CLOSE_RE.test(hay)) return 2;
-  if (rels.some((t) => EM_FRIEND_RE.test(t) || t.trim() === '友')) return 3;
-  return 4;
+  if (mrNrole(p) === '重要反派') return 3;
+  if (rels.some((t) => EM_FRIEND_RE.test(t) || t.trim() === '友')) return 4;
+  return 5;
 }
 // factionOwnerRank：势力归属人物（affil 命中势力名）的最优人物组；无归属→4。
 function factionOwnerRank(facName, cast) {
@@ -5373,15 +5425,15 @@ function factionOwnerRank(facName, cast) {
     }
     best = Math.min(best, rankPerson(p.name, cast));
   });
-  return best > 4 ? 4 : best;
+  return best > 5 ? 5 : best;
 }
-// pwSortEntities：实力实体序＝主角1＞主角势力2＞妻子红颜儿女3＞其势力4＞主角朋友5＞朋友势力6＞其他7；组内稳定原序。
+// pwSortEntities（QCK-331）：主角1＞主角势力2＞妻子红颜儿女3＞其势力4＞重要反派5＞反派势力6＞主角朋友7＞朋友势力8＞其他9＞无主势力10；组内稳定原序。
 function pwSortEntities(entities, cast) {
   if (!cast || !Array.isArray(entities)) return entities || [];
   const bucket = (e) => {
     if (e.kind === 'faction') {
       const r = factionOwnerRank(e.name, cast);
-      return r === 1 ? 2 : (r === 2 ? 4 : (r === 3 ? 6 : 7));
+      return r === 1 ? 2 : (r === 2 ? 4 : (r === 3 ? 6 : (r === 4 ? 8 : 10)));
     }
     const r = rankPerson(e.name, cast);
     return r * 2 - 1;
@@ -5405,7 +5457,7 @@ function emSortLines(lines, cast) {
       const ms = [...(l.pair || [])];
       if (l.label) ms.push(l.label);
       const best = ms.length ? Math.min(...ms.map(memberRank)) : 9;
-      return { l, i, b: best > 4 ? 4 : best };
+      return { l, i, b: best > 5 ? 5 : best };
     })
     .sort((x, y) => x.b - y.b || x.i - y.i)
     .map((x) => x.l);
@@ -5436,6 +5488,7 @@ async function ensureMapCast() {
         aliases: (p.aliases || []).map((x) => String(x || '').trim()).filter(Boolean),
         kinds: (p.kinds && p.kinds.length ? p.kinds : p.kind ? [p.kind] : []).join('、'),
         affil: Array.isArray(p.affil) ? p.affil : [],
+        nrole: nroleNorm(p.nrole),
       }));
       cache.edges = (c.edges || []).map((e) => ({ a: e.a || '', b: e.b || '', rel: e.rel || '' }));
       cache.factions = (r.factions || []).map((f) => ({
@@ -6381,6 +6434,8 @@ async function loadCastFile(f) {
     ageAnchorDay: p.age_anchor_day || 0,
     kinds: (p.kinds && p.kinds.length ? p.kinds : p.kind ? [p.kind] : []).join('、'),
     aliases: (p.aliases || []).join('、'),
+    nrole: nroleNorm(p.nrole),
+    nroleManual: p.nrole_manual === true,
     generic: !!p.generic,
     affil: Array.isArray(p.affil) ? p.affil.map((x) => x) : [],
   }));
@@ -6398,6 +6453,7 @@ async function loadCastFile(f) {
     parent: f.parent || '',
     desc: f.desc || '',
     cues: (f.cues || []).join('｜'),
+    important: f.important === true,
   }));
   castFedges = (r.fedges || []).map((e) => ({ orig: e, a: e.a || '', b: e.b || '', rel: e.rel || '', cues: (e.cues || []).join('｜') }));
   castFacDerived = r.affil_derived || {};
@@ -6442,6 +6498,26 @@ function ageHint(p) {
 
 // BEGIN-CHG013-LOGIC —— 纯逻辑（不碰 DOM），供 app/tests/chg013-logic.test.mjs 提取脱敏单测
 const LEAD_ROLE_WORDS = ['主角', '男主', '女主', '领衔'];
+// QCK-331：叙事角色词表（与 core NROLE_WORDS 同表）；词表外值视为空。
+const NROLE_WORDS = ['男主', '女主', '主角', '重要配角', '重要反派'];
+// QCK-331 成稿 B-6 排序词表序：反派先于配角（与选项词表序不同，照成稿）
+const NROLE_SORT_ORDER = ['男主', '女主', '主角', '重要反派', '重要配角'];
+const NROLE_LEAD_WORDS = ['男主', '女主', '主角'];
+function nroleNorm(v) {
+  const t = String(v == null ? '' : v).trim();
+  return NROLE_WORDS.includes(t) ? t : '';
+}
+// 叙事角色 → ascii 类名（行底色/节点描边/徽标/图例共用一族）
+const NROLE_CLS = { 男主: 'nr-male', 女主: 'nr-female', 主角: 'nr-lead', 重要反派: 'nr-villain', 重要配角: 'nr-support' };
+const NROLE_LABELS = { 'nr-male': '男主', 'nr-female': '女主', 'nr-lead': '主角', 'nr-villain': '重要反派', 'nr-support': '重要配角' };
+function nrClass(v) { return NROLE_CLS[nroleNorm(v)] || ''; }
+// 内联下拉选项串（空＝未标）
+function nrOptions(cur) {
+  const c = nroleNorm(cur);
+  return ['<option value=""></option>']
+    .concat(NROLE_WORDS.map((x) => `<option${x === c ? ' selected' : ''}>${x}</option>`))
+    .join('');
+}
 // 人物行是否命中归属过滤：derived[人物标准名] 列表含势力标准名（fac 为空＝不过滤）
 function peopleAffilMatch(derived, name, fac) {
   const f = String(fac || '').trim();
@@ -6451,22 +6527,28 @@ function peopleAffilMatch(derived, name, fac) {
   const list = Array.isArray(derived && derived[t]) ? derived[t] : [];
   return list.some((x) => String(x || '').trim() === f);
 }
-// 身份排序主角前置：块1＝kinds 含领衔词表的行按词表序前置（同词内保持原相对序）；
-// 块2＝其余行按出场次数 n 降序（n 缺失=0）；两块的块内与原序均用索引兜底保证稳定。
+// QCK-331 身份排序主角前置（nrole 优先，kinds 词表兜底）：
+// 块0＝nrole 有值的行按词表序 [男主,女主,主角,重要反派,重要配角] 前置；
+// 块1＝kinds 含领衔词表的行按词表序（同词内保持原相对序）；
+// 块2＝其余行按出场次数 n 降序（n 缺失=0）；各块内与原序均用索引兜底保证稳定。
 function sortPeopleByRole(people, words) {
   const w = Array.isArray(words) && words.length ? words : LEAD_ROLE_WORDS;
   const nOf = (p) => Number(p && p.orig && p.orig.n) || 0;
+  const nblk = [];
   const lead = [];
   const rest = [];
   (people || []).forEach((p, i) => {
+    const k = NROLE_SORT_ORDER.indexOf(nroleNorm(p && p.nrole));
+    if (k >= 0) { nblk.push({ p, i, k }); return; }
     const kinds = String((p && p.kinds) || '');
     const hit = w.findIndex((x) => x && kinds.includes(x));
     if (hit >= 0) lead.push({ p, i, hit });
     else rest.push({ p, i });
   });
+  nblk.sort((a, b) => a.k - b.k || a.i - b.i);
   lead.sort((a, b) => a.hit - b.hit || a.i - b.i);
   rest.sort((a, b) => nOf(b.p) - nOf(a.p) || a.i - b.i);
-  return [...lead, ...rest].map((x) => x.p);
+  return [...nblk, ...lead, ...rest].map((x) => x.p);
 }
 // 势力图 mermaid 源（castGraphSvg 可解析子集）：节点 id=f序号，标签=标准名（次行 类型·上级）；
 // 上级链 -.-> |"上级"|，势力关系 --> |"关系词"|。factions 需先按标准名归一（parent 已折算标准名）。
@@ -6692,12 +6774,13 @@ function renderCastEditors() {
         const affilTxt = facAffilText((p.name || '').trim());
         const hasEv = Array.isArray(p.affil) && p.affil.length > 0;
         const facExist = castFactions.length > 0;
-        return `<tr data-pi="${i}" class="${castSelP.has(i) ? 'sel' : ''}">
-      <td><span class="name-cell"><input data-pf="name" data-i="${i}" value="${esc(p.name)}"><button type="button" class="ibtn ibtn-sm cast-itembag-btn" data-itembag="${i}" title="跳到「物品」页并按持有者＝${esc((p.name || '').trim() || 'TA')} 过滤" data-tip="背包过滤&#10;&#10;跳到「物品」页并按持有者＝${esc((p.name || '').trim() || 'TA')} 过滤">${ICONS.bag}</button></span></td>
+        return `<tr data-pi="${i}" class="${castSelP.has(i) ? 'sel' : ''}${p.nrole ? ' ' + nrClass(p.nrole) : ''}">
+      <td><span class="name-cell"><input data-pf="name" data-i="${i}" value="${esc(p.name)}">${p.nrole ? `<span class="nr-badge ${nrClass(p.nrole)}">${esc(p.nrole)}</span>` : ''}<button type="button" class="ibtn ibtn-sm cast-itembag-btn" data-itembag="${i}" title="跳到「物品」页并按持有者＝${esc((p.name || '').trim() || 'TA')} 过滤" data-tip="背包过滤&#10;&#10;跳到「物品」页并按持有者＝${esc((p.name || '').trim() || 'TA')} 过滤">${ICONS.bag}</button></span></td>
       <td><input data-pf="sex" data-i="${i}" value="${esc(p.sex || '')}" placeholder="男/女"></td>
       <td><input data-pf="age" data-i="${i}" value="${esc(p.age)}" title="${esc(ageHint(p))}"></td>
       <td class="cast-affil" data-affil-row="${i}" title="双击跳到「势力」页并定位归属；点明细图标看归属事件明细；这一列由程序按当前故事日推导，不能直接改"><span class="affil-cell">${affilBtnShown(affilTxt, hasEv, facExist) ? `<button type="button" class="ibtn ibtn-sm cast-affil-btn" data-affil-btn="${i}" title="查看/补记归属事件" data-tip="查看/补记归属事件&#10;&#10;列出该人物的归属事件明细，并可手动记一笔">${ICONS.list}</button>` : ''}${affilTxt ? `<span class="affil-txt">${esc(affilTxt)}</span>` : '<span class=\"muted\">—</span>'}</span></td>
       <td><input data-pf="kinds" data-i="${i}" value="${esc(p.kinds)}"></td>
+      <td class="nr-cell"><select data-pf="nrole" data-i="${i}" title="叙事角色（对读者的叙事地位）；改过即标人工，重推不覆盖">${nrOptions(p.nrole)}</select></td>
       <td><input data-pf="aliases" data-i="${i}" value="${esc(p.aliases)}"></td>
       <td class="rel-pick"><div class="cast-rel-btns">
         <button type="button" class="cast-rel-btn${castRelPerson === (p.name || '').trim() && castRelRole === 'a' ? ' on' : ''}" data-rel-pick="a" data-i="${i}" title="以 ${esc((p.name || '').trim() || 'TA')} 为甲查看关系">为甲</button>
@@ -6707,7 +6790,7 @@ function renderCastEditors() {
       }
     )
     .join('')
-    : `<tr><td colspan="8" class="empty">归属＝${esc(castAffilFilter)}：当前故事日下没有成员属于这个势力；清除过滤可看全表</td></tr>`;
+    : `<tr><td colspan="9" class="empty">归属＝${esc(castAffilFilter)}：当前故事日下没有成员属于这个势力；清除过滤可看全表</td></tr>`;
   ptb.querySelectorAll('input').forEach((inp) =>
     inp.addEventListener('change', () => {
       const i = Number(inp.dataset.i);
@@ -6726,6 +6809,20 @@ function renderCastEditors() {
       castPeople[i][f] = t;
       if (f === 'name' && castRelPerson === oldVal) castRelPerson = t;
       setPeopleDirty();
+    })
+  );
+  // QCK-331：叙事角色下拉——改动即写 nrole＋nrole_manual＝true＋置脏（点保存才落盘），manual 行重推不覆盖
+  ptb.querySelectorAll('select[data-pf="nrole"]').forEach((sel) =>
+    sel.addEventListener('change', () => {
+      const i = Number(sel.dataset.i);
+      const row = castPeople[i];
+      if (!row) return;
+      const val = nroleNorm(sel.value);
+      if (val === (row.nrole || '')) return;
+      row.nrole = val;
+      row.nroleManual = true;
+      setPeopleDirty();
+      renderCastEditors(); // 行底色与徽标随选即变
     })
   );
   ptb.querySelectorAll('[data-affil-btn]').forEach((btn) =>
@@ -6764,7 +6861,7 @@ function renderCastEditors() {
   );
   ptb.querySelectorAll('tr').forEach((tr) => {
     tr.addEventListener('click', (ev) => {
-      if (ev.target.tagName === 'INPUT') return;
+      if (ev.target.tagName === 'INPUT' || ev.target.tagName === 'SELECT') return;
       const i = Number(tr.dataset.pi);
       if (ev.ctrlKey || ev.metaKey) {
         if (castSelP.has(i)) castSelP.delete(i);
@@ -7215,10 +7312,11 @@ function renderFactionEditors() {
       <td><input data-ff="type" data-i="${i}" value="${esc(f.type || '')}" placeholder="类型"></td>
       <td><input data-ff="parent" data-i="${i}" value="${esc(f.parent || '')}" placeholder="上级势力（可空）"></td>
       <td><input data-ff="desc" data-i="${i}" value="${esc(f.desc || '')}" placeholder="描述"></td>
-      <td><input data-ff="cues" data-i="${i}" value="${esc(f.cues || '')}" placeholder="依据原文（多条用｜隔开）"></td></tr>`
+      <td><input data-ff="cues" data-i="${i}" value="${esc(f.cues || '')}" placeholder="依据原文（多条用｜隔开）"></td>
+      <td class="ctr"><button type="button" class="ibtn ibtn-sm nr-star${f.important ? ' on' : ''}" data-fstar="${i}" title="${f.important ? '取消主要势力星标' : '标为主要势力（保存后注入声明与势力图金星标）'}">★</button></td></tr>`
         )
         .join('')
-    : `<tr><td colspan="6" class="empty">${castFacExists ? '势力表还是空的；点「加一个势力」建第一行' : '还没建势力表：点「加一个势力」加行，保存后即建表'}</td></tr>`;
+    : `<tr><td colspan="7" class="empty">${castFacExists ? '势力表还是空的；点「加一个势力」建第一行' : '还没建势力表：点「加一个势力」加行，保存后即建表'}</td></tr>`;
   ftb.querySelectorAll('input').forEach((inp) =>
     inp.addEventListener('change', () => {
       const row = castFactions[Number(inp.dataset.i)];
@@ -7230,6 +7328,17 @@ function renderFactionEditors() {
       setFacDirty();
       // 改标准名/别称会牵动归属列展示与上级链，轻量重刷两表
       renderCastEditors();
+    })
+  );
+  // QCK-331：主要势力星标切换（落盘 important；推理轮只填空缺不覆盖手点的星）
+  ftb.querySelectorAll('[data-fstar]').forEach((btn) =>
+    btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const row = castFactions[Number(btn.dataset.fstar)];
+      if (!row) return;
+      row.important = !row.important;
+      setFacDirty();
+      renderFactionEditors();
     })
   );
   ftb.querySelectorAll('tr[data-fi]').forEach((tr) =>
@@ -7618,6 +7727,10 @@ function buildCastOut() {
     o.kinds = kinds;
     o.kind = kinds[0] || '';
     o.aliases = splitList(p.aliases);
+    if (p.nrole) o.nrole = p.nrole;
+    else delete o.nrole;
+    if (p.nroleManual) o.nrole_manual = true;
+    else delete o.nrole_manual;
     if (p.generic) o.generic = true;
     else delete o.generic;
     if (p.affil && p.affil.length) o.affil = p.affil.map((x) => x);
@@ -7667,6 +7780,8 @@ function buildFacOut() {
       if (cues.length) o.cues = cues;
       else delete o.cues;
       o.n = Number(f.orig && f.orig.n) || cues.length || 0;
+      if (f.important) o.important = true;
+      else delete o.important;
       if (!o.src) o.src = '手填';
       return o;
     });
@@ -7942,6 +8057,26 @@ async function onCastAct(act) {
 }
 
 function castGraphSvg(src, centerName) {
+  // QCK-331：叙事角色/主要势力查表（非人物页首载时全局未就绪也不炸）
+  const nrOf = new Map();
+  try {
+    for (const pr of castPeople || []) {
+      const c = nrClass(pr && pr.nrole);
+      if (!c) continue;
+      for (const x of [String((pr && pr.name) || '').trim(), ...splitList(pr && pr.aliases)].filter(Boolean)) {
+        if (!nrOf.has(x)) nrOf.set(x, c);
+      }
+    }
+  } catch (e) { /* 人物表未装载＝零配色 */ }
+  const facImp = new Set();
+  try {
+    for (const fr of castFactions || []) {
+      const x = String((fr && fr.name) || '').trim();
+      if (fr && fr.important && x) facImp.add(x);
+    }
+  } catch (e) { /* 势力表未装载＝零星标 */ }
+  const nrSeen = new Set();
+  let facImpSeen = false;
   const nodes = new Map();
   const edges = [];
   const addNode = (id, label) => {
@@ -7997,7 +8132,13 @@ function castGraphSvg(src, centerName) {
   const pad = 58;
   const origIdx = new Map(list.map((n, i) => [n.id, i]));
   // 以主角（当前查看的人物或人物表第一人）与配偶为中心，按关系距离一圈圈向外排。
-  const center = (centerName && list.find((n) => n.name === centerName || n.id === centerName || String(n.label || '').split(/<br\s*\/?>/i)[0].trim() === centerName)) || list[0];
+  // QCK-331：中心优先取 nrole 主角系（男主＞女主＞主角词表序），没有才维持现规则。
+  let leadCenter = null;
+  for (const cls of ['nr-male', 'nr-female', 'nr-lead']) {
+    leadCenter = list.find((n) => nrOf.get(String(n.full || '').trim()) === cls);
+    if (leadCenter) break;
+  }
+  const center = leadCenter || (centerName && list.find((n) => n.name === centerName || n.id === centerName || String(n.label || '').split(/<br\s*\/?>/i)[0].trim() === centerName)) || list[0];
   const isSpouseEdge = (e) => {
     const t = [e.label, e.ar, e.br].join(' ');
     return /夫妻|妻子|丈夫|老婆|老公|夫人|相公|妾|妻/.test(t) && !/儿媳|女婿/.test(t);
@@ -8210,13 +8351,18 @@ function castGraphSvg(src, centerName) {
   for (const r of ringMarks) p.push(`<circle class="cg-ring" cx="${cPos.x.toFixed(1)}" cy="${cPos.y.toFixed(1)}" r="${r.toFixed(1)}"/>`);
   p.push(...edgeEls);
   for (const n of list) {
-    p.push(`<g class="cg-node" data-id="${esc(n.id)}" data-name="${esc(n.full)}">`);
+    const key = String(n.full || '').trim();
+    const nr = nrOf.get(key) || nrOf.get(String(n.id || '').trim()) || '';
+    if (nr) nrSeen.add(nr);
+    const imp = facImp.has(key) || facImp.has(String(n.id || '').trim());
+    if (imp) facImpSeen = true;
+    p.push(`<g class="cg-node${nr ? ' ' + nr : ''}${imp ? ' nr-fac-imp' : ''}" data-id="${esc(n.id)}" data-name="${esc(n.full)}">`);
     p.push(`<rect class="cg-box" x="${n.x.toFixed(1)}" y="${n.y.toFixed(1)}" width="${n.w.toFixed(1)}" height="${n.h}" rx="9"/>`);
     if (n.sub) {
-      p.push(`<text class="cg-name" x="${(n.x + n.w / 2).toFixed(1)}" y="${(n.y + 21).toFixed(1)}" text-anchor="middle">${esc(n.name)}</text>`);
+      p.push(`<text class="cg-name" x="${(n.x + n.w / 2).toFixed(1)}" y="${(n.y + 21).toFixed(1)}" text-anchor="middle">${imp ? '★ ' : ''}${esc(n.name)}</text>`);
       p.push(`<text class="cg-kinds" x="${(n.x + n.w / 2).toFixed(1)}" y="${(n.y + 39).toFixed(1)}" text-anchor="middle">${esc(n.sub)}</text>`);
     } else {
-      p.push(`<text class="cg-name" x="${(n.x + n.w / 2).toFixed(1)}" y="${(n.y + 22).toFixed(1)}" text-anchor="middle">${esc(n.name)}</text>`);
+      p.push(`<text class="cg-name" x="${(n.x + n.w / 2).toFixed(1)}" y="${(n.y + 22).toFixed(1)}" text-anchor="middle">${imp ? '★ ' : ''}${esc(n.name)}</text>`);
     }
     p.push('</g>');
   }
@@ -8226,7 +8372,13 @@ function castGraphSvg(src, centerName) {
     p.push(`<text class="cg-lbl" x="${l.cx.toFixed(1)}" y="${(l.cy + 4).toFixed(1)}" text-anchor="middle">${esc(l.text)}</text>`);
     p.push('</g>');
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(W)}" height="${Math.ceil(H)}" viewBox="0 0 ${Math.ceil(W)} ${Math.ceil(H)}" data-center-id="${esc(center.id)}"><defs><marker id="cg-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="cg-arrowhead"/></marker></defs>${p.join('')}</svg>`;
+  // QCK-331：图例＝只列本图出现过的角色（色块＋标签）；势力图出现主要势力时补列金星标项。
+  const legendItems = ['nr-male', 'nr-female', 'nr-lead', 'nr-villain', 'nr-support']
+    .filter((c) => nrSeen.has(c))
+    .map((c) => `<span class="nr-lg"><i class="nr-chip ${c}"></i>${NROLE_LABELS[c]}</span>`);
+  if (facImpSeen) legendItems.push('<span class="nr-lg"><i class="nr-chip nr-fac-imp"></i>主要势力★</span>');
+  const legend = legendItems.length ? `<div class="cg-nr-legend">${legendItems.join('')}</div>` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(W)}" height="${Math.ceil(H)}" viewBox="0 0 ${Math.ceil(W)} ${Math.ceil(H)}" data-center-id="${esc(center.id)}"><defs><marker id="cg-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="cg-arrowhead"/></marker></defs>${p.join('')}</svg>${legend}`;
 }
 
 async function onCastRowAct(act) {
@@ -8289,14 +8441,19 @@ async function onCastRowAct(act) {
     renderCastEditors();
   } else if (act === 'fgraph') {
     await openFactionGraph();
+  } else if (act === 'nrole') {
+    if (castDirty && !(await saveCast())) return;
+    if (!(await confirmBox('重推叙事角色', '让模型按叙事视角推理这本书的叙事角色与主要势力并回填人物表/势力表：\n\n· 有正文＝读全书正文；没正文的新书＝用续写蓝图＋作者构想＋必须遵守。\n· 人物表里手动改过叙事角色的行不会被覆盖；势力星标只填空缺（你点过的星标保留）。\n· 完成后自动刷新人物表；改错了可用「保存点」还原。'))) return;
+    const s = nvSrv();
+    await startNovelJob('cast_infer_roles', { ...s });
   } else if (act === 'psort') {
     castPeople = sortPeopleByRole(castPeople, LEAD_ROLE_WORDS);
     castSelP = new Set(); // 行序已变，旧下标选择作废
     setPeopleDirty();
     renderCastEditors();
-    toast(`已按身份重排 ${castPeople.length} 行（主角前置，其余按出场次数降序）：未落盘，点「保存」生效`, true);
+    toast(`已按身份重排 ${castPeople.length} 行（叙事角色/主角前置，其余按出场次数降序）：未落盘，点「保存」生效`, true);
   } else if (act === 'fadd') {
-    castFactions.push({ orig: {}, name: '', aliases: '', type: '', parent: '', desc: '', cues: '' });
+    castFactions.push({ orig: {}, name: '', aliases: '', type: '', parent: '', desc: '', cues: '', important: false });
     setFacDirty();
     renderCastEditors();
   } else if (act === 'fdel') {

@@ -770,3 +770,522 @@ pub fn novel_cast_infer_calls(
     progress("人物表：称呼已保存", 1.0);
     (true, msg)
 }
+
+/// QCK-331 修正单：叙事角色材料截断（纯函数，对齐 relation_audit 的 60000 字口径）——
+/// ≤60000 字全量；超 60000 字取首部 40000 字＋分隔行＋尾部 20000 字拼接（首尾都有＝视角人物
+/// 出场与终局冲突都进得了材料，比纯头部截断更贴「叙事角色」判定需要全书视角的口径）。
+pub(super) fn clip_roles_book_text(book_text: &str) -> String {
+    const LIMIT: usize = 60_000;
+    const HEAD: usize = 40_000;
+    const TAIL: usize = 20_000;
+    let chars: Vec<char> = book_text.chars().collect();
+    if chars.len() <= LIMIT {
+        return book_text.to_string();
+    }
+    let head: String = chars[..HEAD].iter().collect();
+    let tail: String = chars[chars.len() - TAIL..].iter().collect();
+    format!("{head}\n……【中间略】……\n{tail}")
+}
+
+// ---------------------------------------------------------------- QCK-331 叙事角色推理回填
+
+pub(super) const ROLE_INFER_Q: &str = concat!(
+    "下面是一部小说的完整人物表、（可能还有）势力表和一份材料（全书正文节选；新书没有正文时是续写蓝图＋作者构想＋必须遵守）。\n",
+    "任务：按叙事视角判定每个人物对「读者」而言的叙事角色，并（给了势力表时）标出主要势力。注意：这不是故事内身份（掌柜、修士那种），而是叙事地位。\n",
+    "判定口径：\n",
+    "- 男主：叙事视角主要跟随的男性人物，或贯穿全书主线成长线的男性核心人物；\n",
+    "- 女主：主线核心女性人物（主要情感线对象/并肩主角）；多女主文可以有多人，男主同理可多人；\n",
+    "- 主角：不分性别口径的第一主角（视角人物、全书主线成长线人物）；已判男主/女主的人不要再标主角；\n",
+    "- 重要反派：站在主线对立面、与主角一方贯穿冲突的重要人物；\n",
+    "- 重要配角：戏份很重但既非主角也非反派的人物。\n",
+    "规则：人名必须逐字用人物表里的标准名；每人至多一行；只标你能按材料坐实的，拿不准或戏份少的人物不要输出这一行；不要解释、不要输出别的段落标题。\n",
+    "输出格式（每行一条，竖线分隔，依据不超过30字）：\n",
+    "人名|角色|依据\n",
+    "__FAC_RULE__\n\n",
+    "【人物表】\n__PEOPLE__\n__FACTS__\n【材料】\n__TEXT__"
+);
+
+pub(super) const FAC_RULE_TXT: &str = "判定完人物后另起一段输出势力判定：先单独一行写【势力】，然后每行「势力名|主要|不超过30字依据」。势力名必须逐字用势力表里的标准名；「主要」＝这本书的主舞台或核心冲突所在势力；不重要或拿不准的势力不要输出。";
+
+/// 逐行竖线输出解析（纯函数）：返回（人物回填 [标准名,角色,依据]，人物段丢弃说明，主要势力标准名，势力段丢弃说明）。
+/// 别称归一对不上→丢弃；角色越界→丢弃；人名单独出现多次→取第一条。
+pub(super) fn parse_role_lines(
+    out: &str,
+    person_lookup: &HashMap<String, String>,
+    fac_lookup: &HashMap<String, String>,
+) -> (
+    Vec<(String, String, String)>,
+    Vec<String>,
+    Vec<String>,
+    Vec<String>,
+) {
+    let mut got: Vec<(String, String, String)> = Vec::new();
+    let mut got_fac: Vec<String> = Vec::new();
+    let mut rej: Vec<String> = Vec::new();
+    let mut rej_fac: Vec<String> = Vec::new();
+    let mut in_fac = false;
+    let mut seen: HashSet<String> = HashSet::new();
+    let mut seen_fac: HashSet<String> = HashSet::new();
+    for raw in out.lines() {
+        let line = raw
+            .replace('｜', "|")
+            .trim()
+            .trim_start_matches(['-', '*', '·', '•'])
+            .trim()
+            .to_string();
+        if line.is_empty() {
+            continue;
+        }
+        // 去掉行首机械编号（1. 3、）
+        let line = strip_line_no(&line);
+        if line.contains("【势力】") {
+            in_fac = true;
+            continue;
+        }
+        let parts: Vec<&str> = line.split('|').map(|x| x.trim()).collect();
+        if parts.len() < 2 || parts[0].is_empty() {
+            continue; // 非数据行（标题/空谈）静默跳过，不算丢弃
+        }
+        let basis = parts.get(2).copied().unwrap_or("").to_string();
+        if in_fac {
+            let nm = cast_short(parts[0], 20);
+            let Some(std) = fac_lookup.get(&nm).cloned().or_else(|| {
+                parts[0]
+                    .chars()
+                    .next()
+                    .and_then(|_| fac_lookup.get(parts[0]).cloned())
+            }) else {
+                rej_fac.push(format!("势力「{nm}」不在表内"));
+                continue;
+            };
+            if parts[1] != "主要" {
+                rej_fac.push(format!("势力「{nm}」判定词「{}」不是「主要」", parts[1]));
+                continue;
+            }
+            if seen_fac.insert(std.clone()) {
+                got_fac.push(std);
+            }
+            continue;
+        }
+        let nm = cast_short(parts[0], 12);
+        let Some(std) = person_lookup
+            .get(&nm)
+            .cloned()
+            .or_else(|| person_lookup.get(parts[0]).cloned())
+        else {
+            rej.push(format!("「{nm}」不在人物表（含别称归一）"));
+            continue;
+        };
+        let role = norm_nrole(parts[1]);
+        if role.is_empty() {
+            rej.push(format!("「{nm}」角色「{}」越界词表", parts[1]));
+            continue;
+        }
+        if !seen.insert(std.clone()) {
+            rej.push(format!("「{std}」重复行，取第一条"));
+            continue;
+        }
+        got.push((std, role.to_string(), basis));
+    }
+    (got, rej, got_fac, rej_fac)
+}
+
+fn strip_line_no(s: &str) -> String {
+    // 只去行首「数字.」「数字、」「数字) 」机械编号，正文里没这种开头
+    let mut it = s.char_indices();
+    let mut digits = 0usize;
+    for (i, c) in it.by_ref() {
+        if c.is_ascii_digit() {
+            digits += 1;
+            let _ = i;
+        } else {
+            if digits > 0 && (c == '.' || c == '、' || c == ')') {
+                return s[i + c.len_utf8()..].trim_start().to_string();
+            }
+            break;
+        }
+    }
+    s.to_string()
+}
+
+/// 回填应用（纯函数）：manual 行跳过不覆盖；返回（回填人数、跳过数、说明）。
+pub(super) fn apply_role_lines(
+    people: &mut [Value],
+    manual: &HashSet<String>,
+    got: &[(String, String, String)],
+) -> (usize, usize, Vec<String>) {
+    let mut filled = 0usize;
+    let mut skipped = 0usize;
+    let mut notes: Vec<String> = Vec::new();
+    for (std, role, basis) in got {
+        if manual.contains(std) {
+            skipped += 1;
+            continue;
+        }
+        let Some(p) = people.iter_mut().find(|x| {
+            let n = s(x, "name").trim().to_string();
+            &n == std || cast_short(&n, 12) == *std
+        }) else {
+            continue;
+        };
+        p["nrole"] = json!(role);
+        filled += 1;
+        notes.push(if basis.is_empty() {
+            format!("{std}→{role}")
+        } else {
+            format!("{std}→{role}（{basis}）")
+        });
+    }
+    (filled, skipped, notes)
+}
+
+/// 手动按钮「重推叙事角色」/导入链自动轮：人物表＋正文（无正文退化蓝图＋作者构想＋必须遵守）
+/// → 模型按叙事视角逐行输出「人名|角色|依据」＋势力段「势力名|主要|依据」，机械回填。
+/// nrole_manual=true 的行与用户手动置过的 important 一律不覆盖（模型只填空缺）。
+pub fn novel_cast_infer_roles(
+    novel_root: &Path,
+    style_root: &Path,
+    name: &str,
+    port: u16,
+    model: &str,
+    progress: &mut dyn FnMut(&str, f64),
+) -> (bool, String) {
+    let Some(a) = anchor(novel_root, style_root, name) else {
+        return (false, format!("找不到《{name}》的人物表路径"));
+    };
+    let Some(mut cast) = load(style_root, &a) else {
+        return (false, format!("《{name}》还没有人物表"));
+    };
+    let mut people_desc: Vec<String> = Vec::new();
+    let mut person_lookup: HashMap<String, String> = HashMap::new();
+    let mut manual: HashSet<String> = HashSet::new();
+    for p in arr(&cast, "people") {
+        let nm = s(p, "name").trim().to_string();
+        if nm.is_empty() {
+            continue;
+        }
+        let std = cast_short(&nm, 12);
+        person_lookup.insert(std.clone(), std.clone());
+        person_lookup
+            .entry(nm.clone())
+            .or_insert_with(|| std.clone());
+        if p.get("nrole_manual")
+            .and_then(Value::as_bool)
+            .unwrap_or(false)
+        {
+            manual.insert(std.clone());
+        }
+        let als = str_arr(p, "aliases");
+        for al in &als {
+            let al = al.trim().to_string();
+            if !al.is_empty() {
+                person_lookup
+                    .entry(al.clone())
+                    .or_insert_with(|| std.clone());
+                person_lookup
+                    .entry(cast_short(&al, 12))
+                    .or_insert_with(|| std.clone());
+            }
+        }
+        people_desc.push(format!(
+            "{}｜性别：{}｜年龄：{}｜身份：{}｜别称：{}",
+            std,
+            if s(p, "sex").is_empty() {
+                "（未填）".to_string()
+            } else {
+                s(p, "sex")
+            },
+            if s(p, "age").is_empty() {
+                "（未填）".to_string()
+            } else {
+                s(p, "age")
+            },
+            if str_arr(p, "kinds").is_empty() {
+                "（未填）".to_string()
+            } else {
+                str_arr(p, "kinds").join("、")
+            },
+            if als.is_empty() {
+                "（无）".to_string()
+            } else {
+                als.join("、")
+            }
+        ));
+    }
+    if people_desc.is_empty() {
+        return (false, "人物表是空的".to_string());
+    }
+    let cast_fn = cast_file(style_root, &a);
+    let mut facs = faction_load(&cast_fn).0;
+    let fac_rows = arr(&facs, "factions").to_vec();
+    let mut fac_lookup: HashMap<String, String> = HashMap::new();
+    let mut fac_desc: Vec<String> = Vec::new();
+    for f in &fac_rows {
+        let nm = s(f, "name").trim().to_string();
+        if nm.is_empty() {
+            continue;
+        }
+        fac_lookup.insert(nm.clone(), nm.clone());
+        for al in str_arr(f, "aliases") {
+            if !al.is_empty() {
+                fac_lookup.entry(al.clone()).or_insert_with(|| nm.clone());
+            }
+        }
+        fac_desc.push(format!(
+            "{}（类型：{}；别称：{}）",
+            nm,
+            if s(f, "type").is_empty() {
+                "？".to_string()
+            } else {
+                s(f, "type")
+            },
+            if str_arr(f, "aliases").is_empty() {
+                "无".to_string()
+            } else {
+                str_arr(f, "aliases").join("、")
+            }
+        ));
+    }
+    // 材料：有正文用正文；无正文退化 续写蓝图＋作者构想＋必须遵守；全空 fail。
+    let mut book_text = novel_body_text(novel_root, name);
+    if book_text.trim().is_empty() {
+        let book = novel::book_dir(novel_root, name);
+        let mut parts: Vec<String> = Vec::new();
+        let bp = novel::read(&book.join("续写蓝图.md"));
+        if !bp.trim().is_empty() {
+            parts.push(format!("【续写蓝图】\n{}", bp.trim()));
+        }
+        let idea = novel::meta(novel_root, name)
+            .get("idea")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .trim()
+            .to_string();
+        if !idea.is_empty() {
+            parts.push(format!("【作者构想】\n{idea}"));
+        }
+        let req = novel::read(&book.join(novel::NOVEL_REQUIREMENTS_FILE));
+        if !req.trim().is_empty() {
+            parts.push(format!("【必须遵守】\n{}", req.trim()));
+        }
+        book_text = parts.join("\n\n");
+    }
+    if book_text.trim().is_empty() {
+        return (false, "没有可推理的材料".to_string());
+    }
+    let text = clip_roles_book_text(&book_text);
+    let has_facs = !fac_desc.is_empty();
+    let q = ROLE_INFER_Q
+        .replace("__FAC_RULE__", if has_facs { FAC_RULE_TXT } else { "" })
+        .replace("__PEOPLE__", &people_desc.join("\n"))
+        .replace(
+            "__FACTS__",
+            &if has_facs {
+                format!("\n【势力表】\n{}", fac_desc.join("\n"))
+            } else {
+                String::new()
+            },
+        )
+        .replace("__TEXT__", &text);
+    progress("叙事角色：正在按叙事视角推理人物角色与主要势力…", 0.2);
+    let opts = novel::ChatOpts {
+        think: Some(false),
+        remote_think: Some(true),
+        ..Default::default()
+    };
+    let max_tok = (1000 + people_desc.len() as u64 * 60).min(8192);
+    let Ok(r) = novel::chat_opt(port, &q, novel::SYS_PROMPT, max_tok, 0.1, model, opts) else {
+        return (false, "叙事角色推理：模型调用失败，人物表未动".to_string());
+    };
+    if r.think_only || r.text.trim().is_empty() {
+        return (
+            false,
+            "叙事角色推理：模型没输出可解析的行，人物表未动".to_string(),
+        );
+    }
+    let (got, rej, got_fac, rej_fac) = parse_role_lines(&r.text, &person_lookup, &fac_lookup);
+    let mut people_v = arr(&cast, "people").to_vec();
+    let (filled, skipped, notes) = apply_role_lines(&mut people_v, &manual, &got);
+    let mut fac_filled = 0usize;
+    if !got_fac.is_empty() {
+        let mut rows = fac_rows.clone();
+        for std in &got_fac {
+            let Some(f) = rows
+                .iter_mut()
+                .find(|x| s(x, "name").trim() == std.as_str())
+            else {
+                continue;
+            };
+            // 用户手动置过的 important（true 或显式 false）保留，模型只填空缺
+            if f.get("important").map(Value::is_null).unwrap_or(true) {
+                f["important"] = json!(true);
+                fac_filled += 1;
+            }
+        }
+        if fac_filled > 0 {
+            facs["factions"] = json!(rows);
+        }
+    }
+    if filled > 0 {
+        cast["people"] = json!(people_v);
+        let _ = save(style_root, &a, &cast);
+    }
+    if fac_filled > 0 {
+        let _ = faction_save(&cast_fn, &facs);
+    }
+    if !rej.is_empty() || !rej_fac.is_empty() {
+        let mut d: Vec<String> = rej.iter().take(5).cloned().collect();
+        d.extend(rej_fac.iter().take(3).cloned());
+        novel::act_log(
+            "小说工坊",
+            &format!(
+                "《{name}》叙事角色推理：丢弃 {} 行（{}）",
+                rej.len() + rej_fac.len(),
+                d.join("；")
+            ),
+        );
+    }
+    progress("人物表：叙事角色已保存", 1.0);
+    let mut msg = format!(
+        "叙事角色：标了 {filled} 人；主要势力 {fac_filled} 个（{}）",
+        if notes.is_empty() {
+            "无".to_string()
+        } else {
+            notes
+                .iter()
+                .take(10)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join("；")
+        }
+    );
+    if skipped > 0 {
+        msg += &format!("；手动改过的 {skipped} 行未覆盖");
+    }
+    if !rej.is_empty() || !rej_fac.is_empty() {
+        msg += &format!(
+            "；丢弃 {} 行（对不上表名或越界词表，详见操作日志）",
+            rej.len() + rej_fac.len()
+        );
+    }
+    if filled == 0 && fac_filled == 0 && skipped == 0 {
+        return (false, format!("{msg}；模型没判出任何能坐实的叙事角色"));
+    }
+    (true, msg)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn look() -> HashMap<String, String> {
+        let mut m = HashMap::new();
+        m.insert("人物甲".to_string(), "人物甲".to_string());
+        m.insert("甲哥".to_string(), "人物甲".to_string());
+        m.insert("人物乙".to_string(), "人物乙".to_string());
+        m
+    }
+
+    fn flook() -> HashMap<String, String> {
+        let mut m = HashMap::new();
+        m.insert("势力甲".to_string(), "势力甲".to_string());
+        m.insert("老甲门".to_string(), "势力甲".to_string());
+        m
+    }
+
+    #[test]
+    fn 竖线行解析_合法回填与别称归一与越界丢弃() {
+        let out = "人物甲|男主|视角人物全程跟随\n甲哥|女主|误\n人物乙|反派|主线对立面\n路人|男主|表外\n- 人物乙|主角|主线女性\n人物乙|女主|重复行\n\n【势力】\n老甲门|主要|主舞台\n势力乙|主要|表外";
+        let (got, rej, fac, rejf) = parse_role_lines(out, &look(), &flook());
+        assert_eq!(
+            got,
+            vec![
+                (
+                    "人物甲".to_string(),
+                    "男主".to_string(),
+                    "视角人物全程跟随".to_string()
+                ),
+                (
+                    "人物乙".to_string(),
+                    "主角".to_string(),
+                    "主线女性".to_string()
+                ),
+            ]
+        );
+        assert!(rej.iter().any(|x| x.contains("越界")), "{rej:?}"); // 反派不在词表
+        assert!(rej.iter().any(|x| x.contains("路人")), "{rej:?}"); // 表外名
+        assert!(rej.iter().any(|x| x.contains("重复")), "{rej:?}"); // 越界行不占首行名额，第二条合法行判重复
+        assert_eq!(fac, vec!["势力甲".to_string()]); // 别称归一
+        assert!(rejf.iter().any(|x| x.contains("势力乙")), "{rejf:?}");
+    }
+
+    #[test]
+    fn 全角竖线与编号行照常解析() {
+        let out = "1. 人物甲｜男主｜全书视角\n2、人物乙｜重要配角｜戏份重";
+        let (got, rej, _, _) = parse_role_lines(out, &look(), &flook());
+        assert_eq!(got.len(), 2, "{got:?} rej={rej:?}");
+        assert_eq!(
+            got[0],
+            (
+                "人物甲".to_string(),
+                "男主".to_string(),
+                "全书视角".to_string()
+            )
+        );
+        assert_eq!(got[1].1, "重要配角");
+    }
+
+    #[test]
+    fn manual_行跳过不覆盖() {
+        let mut people = vec![
+            json!({"name": "人物甲", "nrole": "重要配角"}),
+            json!({"name": "人物乙"}),
+        ];
+        let manual: HashSet<String> = ["人物甲".to_string()].into_iter().collect();
+        let got = vec![
+            ("人物甲".to_string(), "男主".to_string(), "视角".to_string()),
+            ("人物乙".to_string(), "女主".to_string(), "主线".to_string()),
+        ];
+        let (filled, skipped, notes) = apply_role_lines(&mut people, &manual, &got);
+        assert_eq!((filled, skipped), (1, 1));
+        assert_eq!(people[0]["nrole"], "重要配角", "manual 行不得被覆盖");
+        assert_eq!(people[1]["nrole"], "女主");
+        assert_eq!(notes.len(), 1);
+    }
+
+    #[test]
+    fn 叙事角色词表外一律归空() {
+        assert_eq!(norm_nrole("男主"), "男主");
+        assert_eq!(norm_nrole(" 反派 "), "");
+        assert_eq!(norm_nrole(""), "");
+        assert_eq!(norm_nrole("男主角"), "");
+    }
+
+    /// QCK-331 修正单：材料截断纯函数——≤60000 字全量；超限＝首 40000＋拼接行＋尾 20000。
+    #[test]
+    fn 叙事角色材料截断口径() {
+        let short = "甲".repeat(60_000);
+        assert_eq!(clip_roles_book_text(&short), short, "60000 字整该全量");
+        let big = "甲".repeat(70_000);
+        let cut = clip_roles_book_text(&big);
+        let chars: Vec<char> = cut.chars().collect();
+        let head: String = chars[..40_000].iter().collect();
+        assert_eq!(head, "甲".repeat(40_000), "首部 40000 字必须是原文头部");
+        assert!(
+            cut.ends_with(&"甲".repeat(20_000)),
+            "尾部 20000 字必须是原文尾部"
+        );
+        assert!(cut.contains("\n……【中间略】……\n"), "拼接行必须在");
+        assert_eq!(
+            chars.len(),
+            40_000 + "……【中间略】……".chars().count() + 20_000 + 2,
+            "拼接后总字数＝头+分隔行+尾"
+        );
+        // 边界：60001 字即触发拼接
+        let over = "乙".repeat(60_001);
+        assert!(
+            clip_roles_book_text(&over).contains("【中间略】"),
+            "超 60000 一字也要拼接"
+        );
+    }
+}

@@ -237,6 +237,29 @@ pub fn novel_create(
             "history": []
         }),
     );
+    // QCK-331 修正单：开书收尾——探测工坊人物表是否已落盘（现状开书不建表＝常态静默跳过，
+    // 探测只做一次文件存在性判断，不为新书建表）。表已存在（老书名重开等）才 guarded 容错跑
+    // 一轮叙事角色推理（材料自然走正文/蓝图退化路径），失败只进活动日志、不阻断开书。
+    if cur_port() != 0 {
+        if let Some((cstore, canchor)) = novel_cast_store_local(&name) {
+            if crate::cast::cast_file(&cstore, &canchor).is_file() {
+                let mut cprog = |_: &str, _: f64| {};
+                let (_ok, cmsg) = guarded_cast_step("推理叙事角色（开书）", || {
+                    crate::cast::novel_cast_infer_roles(
+                        &novel_root(),
+                        &cstore,
+                        &name,
+                        cur_port(),
+                        &cur_model(),
+                        &mut cprog,
+                    )
+                });
+                if !cmsg.is_empty() {
+                    act_log("小说工坊", &format!("《{name}》开书：叙事角色推理——{cmsg}"));
+                }
+            }
+        }
+    }
     progress(&format!("《{}》开书完成", name), 1.0);
     let miss_part = if miss.is_empty() {
         String::new()

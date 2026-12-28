@@ -16,6 +16,12 @@
   --bad: #f87171;
   --warn: #fbbf24;
   --map-rail: #0e1728;
+  /* QCK-331：叙事角色分级配色（暗色主题一套；light 主题在下方各覆盖一次） */
+  --nr-male: #f0b429; --nr-female: #f472b6; --nr-lead: #fb923c; --nr-villain: #f0576e; --nr-support: #38bdf8;
+  --nr-male-bg: rgba(240, 180, 41, 0.10); --nr-female-bg: rgba(244, 114, 182, 0.10); --nr-lead-bg: rgba(251, 146, 60, 0.10);
+  --nr-villain-bg: rgba(240, 87, 110, 0.09); --nr-support-bg: rgba(56, 189, 248, 0.08);
+  --nr-male-node: rgba(240, 180, 41, 0.12); --nr-female-node: rgba(244, 114, 182, 0.12); --nr-lead-node: rgba(251, 146, 60, 0.12);
+  --nr-villain-node: rgba(240, 87, 110, 0.10); --nr-support-node: rgba(56, 189, 248, 0.08);
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
@@ -701,6 +707,12 @@ html[data-theme="light"] {
   --cyan: #0891b2; --cyan-2: #0e7490; --blue: #2563eb; --violet: #7c3aed;
   --ok: #059669; --bad: #dc2626; --warn: #b45309;
   --map-rail: #ffffff;
+  /* QCK-331：叙事角色分级配色（浅色主题） */
+  --nr-male: #b45309; --nr-female: #be185d; --nr-lead: #c2410c; --nr-villain: #b91c1c; --nr-support: #0369a1;
+  --nr-male-bg: rgba(180, 83, 9, 0.08); --nr-female-bg: rgba(190, 24, 93, 0.08); --nr-lead-bg: rgba(194, 65, 12, 0.08);
+  --nr-villain-bg: rgba(185, 28, 28, 0.07); --nr-support-bg: rgba(3, 105, 161, 0.07);
+  --nr-male-node: rgba(180, 83, 9, 0.12); --nr-female-node: rgba(190, 24, 93, 0.12); --nr-lead-node: rgba(194, 65, 12, 0.12);
+  --nr-villain-node: rgba(185, 28, 28, 0.10); --nr-support-node: rgba(3, 105, 161, 0.08);
 }
 html[data-theme="light"] body { background: var(--bg); color: var(--txt); }
 html[data-theme="light"] .bg-grid { background-image: linear-gradient(rgba(2, 132, 199, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(2, 132, 199, 0.06) 1px, transparent 1px); }
@@ -1389,6 +1401,43 @@ html[data-theme="light"] .pi-vol-label { color: #0f172a; }
 #pw-change-table th.col-fixed, #pw-char-table th.col-fixed, #pw-faction-table th.col-fixed, #pw-dim-table th.col-fixed { padding-left: 4px; padding-right: 4px; }
 .pdim-tbl { width: 100%; min-width: 560px; }
 
+/* ---------- QCK-331 叙事角色分级配色（人物表行/徽标/关系图节点/图例/感情线主角线/势力星标）全走 --nr-* 语义变量 ---------- */
+#cast-people tbody tr.nr-male > td { background: var(--nr-male-bg); }
+#cast-people tbody tr.nr-female > td { background: var(--nr-female-bg); }
+#cast-people tbody tr.nr-lead > td { background: var(--nr-lead-bg); }
+#cast-people tbody tr.nr-villain > td { background: var(--nr-villain-bg); }
+#cast-people tbody tr.nr-support > td { background: var(--nr-support-bg); }
+.nr-badge { margin-left: 6px; display: inline-block; padding: 0 6px; border-radius: 9px; font-size: 11px; line-height: 17px; color: #fff; background: var(--nr-support); white-space: nowrap; }
+.nr-badge.nr-male { background: var(--nr-male); }
+.nr-badge.nr-female { background: var(--nr-female); }
+.nr-badge.nr-lead { background: var(--nr-lead); }
+.nr-badge.nr-villain { background: var(--nr-villain); }
+.nr-badge.lead-badge { background: var(--nr-male); }
+#cast-people .nr-cell { padding: 2px 4px; }
+#cast-people .nr-cell select { width: 100%; min-width: 84px; }
+.cg-node.nr-male .cg-box { stroke: var(--nr-male); stroke-width: 2; fill: var(--nr-male-node); }
+.cg-node.nr-female .cg-box { stroke: var(--nr-female); stroke-width: 2; fill: var(--nr-female-node); }
+.cg-node.nr-lead .cg-box { stroke: var(--nr-lead); stroke-width: 2; fill: var(--nr-lead-node); }
+.cg-node.nr-villain .cg-box { stroke: var(--nr-villain); stroke-width: 2; fill: var(--nr-villain-node); }
+.cg-node.nr-support .cg-box { stroke: var(--nr-support); stroke-width: 1.5; fill: var(--nr-support-node); }
+.cg-node.nr-male .cg-name, .cg-node.nr-female .cg-name, .cg-node.nr-lead .cg-name { font-weight: 700; }
+.cg-node.nr-fac-imp .cg-box { stroke: var(--nr-male); stroke-width: 2.4; fill: var(--nr-male-node); }
+.cg-node.nr-fac-imp .cg-name { font-weight: 700; fill: var(--nr-male); }
+.cg-nr-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 6px 10px; border-top: 1px solid var(--line-soft); }
+.nr-lg { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--dim); }
+.nr-chip { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1.5px solid currentColor; }
+.nr-chip.nr-male { background: var(--nr-male); border-color: var(--nr-male); }
+.nr-chip.nr-female { background: var(--nr-female); border-color: var(--nr-female); }
+.nr-chip.nr-lead { background: var(--nr-lead); border-color: var(--nr-lead); }
+.nr-chip.nr-villain { background: var(--nr-villain); border-color: var(--nr-villain); }
+.nr-chip.nr-support { background: var(--nr-support); border-color: var(--nr-support); }
+.nr-chip.nr-fac-imp { background: var(--nr-male); border-color: var(--nr-male); }
+#cast-factions .nr-star { color: var(--faint); }
+#cast-factions .nr-star.on { color: var(--nr-male); }
+#em-graph .em-card.em-lead > rect { stroke: var(--nr-male); stroke-width: 1.8; fill: var(--nr-male-node); }
+.em-lead-badge { fill: var(--nr-male); font-size: 10px; font-weight: 600; }
+#em-table tbody tr.em-lead-row > td { background: var(--nr-male-bg); }
+
 /* CHG-027 流程顶层视图样式：顶层「作品｜流程」切换；CHG-029 扩第三顶层「Skill与提示词」全页互斥，Skill 面板移出流程视图；全语义变量零硬编码 */
 .nv-top-tabs { margin-bottom: 14px; }
 #nv-flow-view { display: flex; flex-direction: column; gap: 14px; }
@@ -1470,3 +1519,4 @@ button.flow-flash { animation: flow-flash-kf 1.2s ease-in-out 2; }
 .app.side-collapsed .recycle-name { display: none; }
 .app.side-collapsed .recycle-item { justify-content: center; gap: 5px; padding: 2px 0; }
 .app.side-collapsed .recycle-label { display: none; }
+

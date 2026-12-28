@@ -76,6 +76,19 @@ pub fn union(base: &Value, extra: &Value) -> Value {
             if (sx == "男" || sx == "女") && s(q, "sex").trim().is_empty() {
                 q["sex"] = json!(sx);
             }
+            // QCK-331：并表不丢叙事角色——词表内值先到先得，manual 旗一票置真
+            {
+                let nr = norm_nrole(&s(&p, "nrole"));
+                if !nr.is_empty() && s(q, "nrole").is_empty() {
+                    q["nrole"] = json!(nr);
+                }
+                if p.get("nrole_manual")
+                    .and_then(Value::as_bool)
+                    .unwrap_or(false)
+                {
+                    q["nrole_manual"] = json!(true);
+                }
+            }
             for k2 in [
                 "kin",
                 "hits",
@@ -225,6 +238,25 @@ fn flip_edge(e: &mut Value) {
 /// 关系边性别/方向兜底：按人物性别和关系词方向修正反向/关系词错配，修不好就摘掉。
 pub fn sanitize_relation_gender(cast: &Value) -> (Vec<String>, Value) {
     let mut next = cast.clone();
+    // QCK-331：叙事角色机械清洗——词表外值清空（删键＝空），manual 旗只认 true（其余形态删键）。
+    if let Some(ps) = next.get_mut("people").and_then(Value::as_array_mut) {
+        for p in ps.iter_mut() {
+            let Some(o) = p.as_object_mut() else { continue };
+            let keep = o
+                .get("nrole")
+                .and_then(Value::as_str)
+                .map(norm_nrole)
+                .unwrap_or("");
+            if keep.is_empty() {
+                o.remove("nrole");
+            } else {
+                o.insert("nrole".into(), json!(keep));
+            }
+            if o.get("nrole_manual").and_then(Value::as_bool) != Some(true) {
+                o.remove("nrole_manual");
+            }
+        }
+    }
     let mut sex_of: HashMap<String, String> = HashMap::new();
     for p in arr(&next, "people") {
         let nm = s(p, "name");
@@ -1286,9 +1318,9 @@ mod relation_gender_tests {
         assert_eq!(calls.matches(" think: Some(true)").count(), 0);
         assert_eq!(refine.matches(" think: Some(true)").count(), 1);
         assert_eq!(relations.matches(" think: Some(true)").count(), 1);
-        // 关：calls fill_calls、refine 补空称呼、relations 非白名单口已随死链删净、card_relations CARD_REL_Q
+        // 关：calls fill_calls、refine 补空称呼＋叙事角色推理（QCK-331 新增闭口）、relations 非白名单口已随死链删净、card_relations CARD_REL_Q
         assert_eq!(calls.matches(" think: Some(false)").count(), 1);
-        assert_eq!(refine.matches(" think: Some(false)").count(), 1);
+        assert_eq!(refine.matches(" think: Some(false)").count(), 2);
         assert_eq!(relations.matches(" think: Some(false)").count(), 0);
         assert_eq!(
             prod(include_str!("card_relations.rs"))
@@ -1345,10 +1377,11 @@ mod relation_gender_tests {
             1
         );
         assert_eq!(relations.matches(" 1024,").count(), 0); // QCK-324：两口随死链（infer/EDGE_CALL）删净
-        // refine：完善一口 12288（修正口随死函数删净 QCK-324），旧 8192 字面清零，补空称呼 .min(8192) 不动
+        // refine：完善一口 12288（修正口随死函数删净 QCK-324），旧 8192 字面清零；
+        // .min(8192)＝补空称呼＋叙事角色推理（QCK-331 同口径闭口预算）两口
         assert_eq!(refine.matches(" 12288,").count(), 1);
         assert_eq!(refine.matches(" 8192,").count(), 0);
-        assert_eq!(refine.matches(".min(8192)").count(), 1);
+        assert_eq!(refine.matches(".min(8192)").count(), 2);
         // relation_audit 逐边核对口（16384 已含余量）不动
         assert_eq!(
             prod(include_str!("relation_audit.rs"))
@@ -1356,6 +1389,76 @@ mod relation_gender_tests {
                 .count(),
             1
         );
+    }
+
+    /// QCK-331：落盘→读回 round-trip：nrole/nrole_manual 不丢，词表外值存盘即清。
+    #[test]
+    fn 存盘读回叙事角色字段不丢() {
+        let d = std::env::temp_dir().join(format!("qck331-rt-{}-{}", std::process::id(), line!()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let book = d.join("书.txt");
+        std::fs::write(&book, "测试正文").unwrap();
+        let cast = json!({"people": [
+            {"name": "人物甲", "nrole": "男主", "nrole_manual": true, "n": 1},
+            {"name": "人物乙", "nrole": "越界角色", "nrole_manual": "坏旗", "n": 1}
+        ], "edges": []});
+        let _fp = save(&d, &book, &cast).unwrap();
+        let back = load(&d, &book).expect("存盘后应能读回");
+        let ppl = arr(&back, "people");
+        let jia = ppl.iter().find(|x| x["name"] == "人物甲").unwrap();
+        assert_eq!(jia["nrole"], "男主");
+        assert_eq!(jia["nrole_manual"], true);
+        let yi = ppl.iter().find(|x| x["name"] == "人物乙").unwrap();
+        assert!(
+            yi.get("nrole").is_none() || yi["nrole"] == "",
+            "词表外值存盘即清：{yi}"
+        );
+        assert!(yi.get("nrole_manual").is_none());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// QCK-331：并表不丢叙事角色字段；词表外值与坏 manual 旗机械清洗。
+    #[test]
+    fn 并表保留叙事角色字段且清洗越界值() {
+        let base = json!({
+            "people": [
+                {"name": "人物甲", "nrole": "男主", "nrole_manual": true, "n": 2},
+                {"name": "人物乙", "n": 1}
+            ],
+            "edges": []
+        });
+        let extra = json!({
+            "people": [
+                {"name": "人物甲", "nrole": "女主", "n": 1},
+                {"name": "人物乙", "nrole": "反派越界", "nrole_manual": "yes", "n": 1},
+                {"name": "人物丙", "nrole": "重要配角", "n": 1}
+            ],
+            "edges": []
+        });
+        let out = union(&base, &extra);
+        let ppl = arr(&out, "people");
+        let jia = ppl.iter().find(|p| p["name"] == "人物甲").unwrap();
+        assert_eq!(jia["nrole"], "男主", "先到先得，后到的女主不覆盖");
+        assert_eq!(jia["nrole_manual"], true, "manual 旗一票置真");
+        let yi = ppl.iter().find(|p| p["name"] == "人物乙").unwrap();
+        assert!(
+            yi.get("nrole").is_none() || yi["nrole"] == "",
+            "越界词表值视为空：{yi}"
+        );
+        assert!(yi.get("nrole_manual").is_none(), "非 bool 的 manual 不认");
+        let bing = ppl.iter().find(|p| p["name"] == "人物丙").unwrap();
+        assert_eq!(bing["nrole"], "重要配角");
+        // sanitize 全链口径：词表外＝空、坏 manual 旗删除
+        let dirty = json!({"people": [{"name": "人物甲", "nrole": "大反派", "nrole_manual": 1}], "edges": []});
+        let (_, clean) = sanitize_relation_gender(&dirty);
+        let q = &clean["people"][0];
+        assert!(q.get("nrole").is_none(), "词表外值清洗掉：{q}");
+        assert!(q.get("nrole_manual").is_none(), "坏 manual 旗清洗掉：{q}");
+        let good = json!({"people": [{"name": "人物甲", "nrole": " 男主 ", "nrole_manual": true}], "edges": []});
+        let (_, clean2) = sanitize_relation_gender(&good);
+        assert_eq!(clean2["people"][0]["nrole"], "男主");
+        assert_eq!(clean2["people"][0]["nrole_manual"], true);
     }
 
     /// QCK-278：并表机械保留关系层——同对不同 rel 的两条边（父女 layer1＋情人 layer2）都在，layer 不丢。

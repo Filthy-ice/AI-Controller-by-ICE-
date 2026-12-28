@@ -1849,6 +1849,14 @@ pub fn cast_block_from_value(
         }
     }
     let (mut text, info) = cast_prompt_block(&cast, note, plan, state, prev, old, 14, 14);
+    // QCK-331：叙事角色机械声明行——最终文本非空时最前拼一句（不调模型）；
+    // 人物段取表序 nrole 非空者「名字（角色）」顿号连，势力段取 important 者标准名；
+    // 某段空省略该段（分号随之省略），两段全空不加行。写章/续排/改章/排章同函数一处生效。
+    if !text.is_empty() {
+        if let Some(decl) = nrole_decl_line(&cast, facs) {
+            text = format!("{decl}{text}");
+        }
+    }
     // CHG-008 T-004：势力上下文注入（纯内存渲染，不落盘）。facs=None / 空表 / 拿不到本章时点
     // 一律整段省略，其余注入一字不变。
     if let (Some(facs), Some((day, no))) = (facs, ch_at) {
@@ -1874,6 +1882,43 @@ pub fn cast_block_from_value(
         }
     }
     (text, info)
+}
+
+/// QCK-331：人物表 nrole / 势力表 important 的机械声明行（供 cast_block_from_value 最前拼接）。
+fn nrole_decl_line(cast: &Value, facs: Option<&Value>) -> Option<String> {
+    let ppl: Vec<String> = arr(cast, "people")
+        .iter()
+        .filter_map(|p| {
+            let nr = norm_nrole(&s(p, "nrole"));
+            if nr.is_empty() {
+                return None;
+            }
+            let nm = s(p, "name").trim().to_string();
+            if nm.is_empty() {
+                return None;
+            }
+            Some(format!("{nm}（{nr}）"))
+        })
+        .collect();
+    let fac_names: Vec<String> = facs
+        .map(|f| arr(f, "factions").to_vec())
+        .unwrap_or_default()
+        .iter()
+        .filter(|x| x.get("important").and_then(Value::as_bool).unwrap_or(false))
+        .map(|x| s(x, "name").trim().to_string())
+        .filter(|x| !x.is_empty())
+        .collect();
+    if ppl.is_empty() && fac_names.is_empty() {
+        return None;
+    }
+    let mut segs: Vec<String> = Vec::new();
+    if !ppl.is_empty() {
+        segs.push(format!("本书叙事角色：{}", ppl.join("、")));
+    }
+    if !fac_names.is_empty() {
+        segs.push(format!("主要势力：{}", fac_names.join("、")));
+    }
+    Some(format!("{}\n", segs.join("；")))
 }
 
 /// CHG-008 T-004：把势力归属折进提示词块——出场人物行尾加「｜归属：…」（按本章故事日/章号
@@ -2640,5 +2685,59 @@ mod tests {
             text.find("【势力关系】").unwrap() < text.find("【物品账】").unwrap(),
             "物品段应在势力段之后：\n{text}"
         );
+    }
+}
+
+#[cfg(test)]
+mod qck331_nrole_decl_tests {
+    use super::*;
+
+    #[test]
+    fn 声明行有值出句表序顿号连() {
+        let cast = json!({"people": [
+            {"name": "人物甲", "nrole": "男主"},
+            {"name": "路人", "nrole": ""},
+            {"name": "人物乙", "nrole": "女主"},
+            {"name": "人物丙", "nrole": "反派越界"},
+        ]});
+        let facs = json!({"factions": [
+            {"name": "势力乙", "important": true},
+            {"name": "势力甲", "important": true},
+            {"name": "势力丙"},
+        ]});
+        let d = nrole_decl_line(&cast, Some(&facs)).unwrap();
+        // 表序（甲在乙前）；词表外值（反派越界）视为空；势力按表序
+        assert_eq!(
+            d,
+            "本书叙事角色：人物甲（男主）、人物乙（女主）；主要势力：势力乙、势力甲\n"
+        );
+    }
+
+    #[test]
+    fn 声明行单段空省略该段与分号() {
+        let cast0 = json!({"people": [{"name": "人物甲"}]});
+        let facs = json!({"factions": [{"name": "势力甲", "important": true}]});
+        assert_eq!(
+            nrole_decl_line(&cast0, Some(&facs)).unwrap(),
+            "主要势力：势力甲\n",
+            "人物段空＝整段省略（含『本书叙事角色：』前缀），分号随之省略"
+        );
+    }
+
+    #[test]
+    fn 声明行势力空省略分号() {
+        let cast = json!({"people": [{"name": "人物甲", "nrole": "主角"}]});
+        assert_eq!(
+            nrole_decl_line(&cast, Some(&json!({"factions": []}))).unwrap(),
+            "本书叙事角色：人物甲（主角）\n"
+        );
+    }
+
+    #[test]
+    fn 声明行两段全空不加行() {
+        let cast = json!({"people": [{"name": "人物甲", "nrole": "客串"}]});
+        assert_eq!(nrole_decl_line(&cast, None), None);
+        let facs = json!({"factions": [{"name": "势力甲"}]});
+        assert_eq!(nrole_decl_line(&json!({"people": []}), Some(&facs)), None);
     }
 }

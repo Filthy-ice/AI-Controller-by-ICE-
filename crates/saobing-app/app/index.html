@@ -405,8 +405,9 @@
                     <button type="button" class="ibtn ibtn-sm" data-castrow="padd" data-iconized="1" title="加一个人" data-tip="加一个人&#10;&#10;在人物表末尾加一行（手填名字/年龄/身份/别称）" aria-label="加一个人"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
                     <button type="button" class="ibtn ibtn-sm ibtn-danger" data-castrow="pdel" data-iconized="1" title="删选中" data-tip="删选中&#10;&#10;删掉选中的几个人（Ctrl 点选多行）" aria-label="删选中"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
                     <button type="button" class="ibtn ibtn-sm" data-castrow="psort" data-iconized="1" title="按身份排序（主角前置）" data-tip="按身份排序（主角前置）&#10;&#10;重排人物行：身份含主角/男主/女主/领衔的行按词表序前置，其余按出场次数降序（次数缺失按0）。只改行序并置脏旗，可经保存点还原" aria-label="按身份排序（主角前置）"><svg viewBox="0 0 24 24"><path d="M7 4v13"/><path d="M4 14l3 3 3-3"/><path d="M14 6h7M14 11h5M14 16h3"/></svg></button>
+                    <button type="button" class="ibtn ibtn-sm" data-castrow="nrole" data-iconized="1" title="重推叙事角色" data-tip="重推叙事角色&#10;&#10;让模型从全书正文（新书没有正文时用续写蓝图＋作者构想＋必须遵守）推理叙事角色回填：手动改过的行不覆盖，主要势力星标只填空缺" aria-label="重推叙事角色"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.2l5.9-.9z"/></svg></button>
                   </span></div>
-                  <div class="table-wrap tall cast-tbl"><table id="cast-people" class="edit-tbl" data-colver="2"><thead><tr><th>名字</th><th>性别</th><th>年龄（出场）</th><th class="col-affil" data-min="160" data-tip="按当前故事日折叠出的所属势力（只读）：势力名（类型·上级链）。双击本行归属格跳到「势力」页并定位该人物第一个归属；点「明」看归属事件明细、手动记一笔。" title="所属势力（只读）">归属</th><th>身份（、隔开）</th><th>书里的别称（、隔开）</th>
+                  <div class="table-wrap tall cast-tbl"><table id="cast-people" class="edit-tbl" data-colver="2"><thead><tr><th>名字</th><th>性别</th><th>年龄（出场）</th><th class="col-affil" data-min="160" data-tip="按当前故事日折叠出的所属势力（只读）：势力名（类型·上级链）。双击本行归属格跳到「势力」页并定位该人物第一个归属；点「明」看归属事件明细、手动记一笔。" title="所属势力（只读）">归属</th><th>身份（、隔开）</th><th class="col-nrole" data-min="96" data-tip="对读者的叙事地位（不是故事内身份）；空＝未标。点「重推叙事角色」由模型按叙事视角回填；手动改过的行重推不覆盖。" title="叙事角色（男主/女主/主角/重要配角/重要反派）">叙事角色</th><th>书里的别称（、隔开）</th>
                     <th class="rel-pick-col">查看关系</th><th class="col-fixed-text" data-tip="照字面 = 把通用词按字面算 TA 在场\n\n默认不勾：别称里的「这女人／她／少妇」这类通用词会被过滤。\n例：小夏别称有「这女人」，原文“这女人推开门”不算小夏在场。\n\n勾上：允许按字面认人。\n例：勾上后，原文“这女人推开门”就算小夏在场（写章时会注入小夏的状态/关系）。\n\n只有这个角色确实只靠「女人／少妇／人妻」这类泛称才能认出时才勾；正常有名字/外号的别勾，避免全书误算在场。" title="照字面怎么用？悬停看例子">照字面</th></tr></thead><tbody></tbody></table></div>
                 </div>
                 <div class="panel inner">
@@ -437,7 +438,7 @@
                     <button type="button" class="ibtn ibtn-sm" data-castrow="fsnap" data-iconized="1" title="势力表保存点…" data-tip="势力表保存点…&#10;&#10;列出势力表的保存点：存新的、回导、删除（回导/删除前程序自动留底）" aria-label="势力表保存点…"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
                     <button type="button" class="ibtn ibtn-sm" data-castrow="fdedup" data-iconized="1" title="势力去重" data-tip="势力去重&#10;&#10;让模型判势力表里「异名同势力」的疑似重复组（简称/别称变体/尊称等），你确认后程序才机械合并；已绑归属时先去重再绑定；有待确认提案时点这里直接开确认弹框" aria-label="势力去重"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
                   </span></div>
-                  <div class="table-wrap tall cast-tbl"><table id="cast-factions" class="edit-tbl"><thead><tr><th>标准名</th><th>别称（、隔开）</th><th>类型</th><th>上级势力</th><th>描述</th><th>依据（｜隔开）</th></tr></thead><tbody></tbody></table></div>
+                  <div class="table-wrap tall cast-tbl"><table id="cast-factions" class="edit-tbl"><thead><tr><th>标准名</th><th>别称（、隔开）</th><th>类型</th><th>上级势力</th><th>描述</th><th>依据（｜隔开）</th><th class="ctr" data-tip="主要势力星标：点 ★ 标为本书主要势力（保存后写章注入声明与势力图金色加粗）；模型推理只填空缺，不覆盖你点过的星" title="主要势力">主要</th></tr></thead><tbody></tbody></table></div>
                   <div class="cast-fac-note-row"><label class="hint" for="cast-fac-desc">势力表说明</label><input id="cast-fac-desc" placeholder="这本书势力结构的整体说明（可空）"></div>
                 </div>
                 <div class="panel inner">

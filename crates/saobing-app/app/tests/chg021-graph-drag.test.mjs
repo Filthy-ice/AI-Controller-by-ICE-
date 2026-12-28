@@ -78,7 +78,8 @@ test('cgPosKey 形式 cg_pos_<book>_<kind>_<center>', () => {
 });
 
 test('源码守卫：castGraphSvg 节点输出含 data-name', () => {
-  assert.ok(/class="cg-node" data-id="\$\{esc\(n\.id\)\}" data-name="\$\{esc\(n\.full\)\}"/.test(appSrc), 'app.js cg-node 应带 data-name');
+  // QCK-331：class 值改带 nr-* 插值后仍守卫 data-id＋data-name 输出不变
+  assert.ok(/class="cg-node\$\{nr \? ' ' \+ nr : ''\}\$\{imp \? ' nr-fac-imp' : ''\}" data-id="\$\{esc\(n\.id\)\}" data-name="\$\{esc\(n\.full\)\}"/.test(appSrc), 'app.js cg-node 应带 data-name');
   assert.ok(/n\.full = lines\[0\] \|\| n\.id;/.test(appSrc), 'app.js 应记录标签首行全称 n.full');
 });
 

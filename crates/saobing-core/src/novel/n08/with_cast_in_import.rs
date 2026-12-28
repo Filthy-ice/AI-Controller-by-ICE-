@@ -12,7 +12,7 @@ fn cast_panic_text(e: Box<dyn std::any::Any + Send>) -> String {
 }
 
 /// 人物表后处理的单步容错：模型/软件内部异常不让整本导入失败，记一条说明后继续下一步。
-fn guarded_cast_step<F>(label: &str, f: F) -> (bool, String)
+pub(crate) fn guarded_cast_step<F>(label: &str, f: F) -> (bool, String)
 where
     F: FnOnce() -> (bool, String),
 {
@@ -1998,6 +1998,26 @@ pub fn novel_import_resume(
                         false,
                         "势力去重确认还没处理：先在『人物·势力』页点去重确认（或全部拒绝），再 ▶ 继续".to_string(),
                     );
+                }
+            }
+            // QCK-331 修正单：叙事角色推理轮挂在势力闸过闸后——势力表已落定，nrole＋important
+            // 一次跑齐（势力表空/无势力照常跑，只填 nrole）。guarded 容错，失败不阻断导入；
+            // 每条分段导入完成路径必过本闸一次（gates=false 全跑路不经此闸＝第一轮亦不跑）。
+            if let Some((rstore, _)) = novel_cast_store_local(name) {
+                let rpt = cur_port();
+                let mut rp = |st: &str, pc: f64| progress(st, 0.67 + 0.02 * pc.clamp(0.0, 1.0));
+                let (_rok, rmsg) = guarded_cast_step("推理叙事角色", || {
+                    crate::cast::novel_cast_infer_roles(
+                        &novel_root(),
+                        &rstore,
+                        name,
+                        rpt,
+                        &cur_model(),
+                        &mut rp,
+                    )
+                });
+                if !rmsg.is_empty() {
+                    act_log("小说工坊", &format!("《{name}》导入：叙事角色推理——{rmsg}"));
                 }
             }
             let inote = extract_items(name, &src, progress, stop);

@@ -984,6 +984,20 @@ pub(super) fn novel_job(p: &Value) -> Value {
                         ),
                         None => (false, format!("《{name}》的书目录不在，人物表没处补称呼")),
                     },
+                    "cast_infer_roles" => match cast_store(&paths, &name) {
+                        Some(store) => cast::novel_cast_infer_roles(
+                            &novel_root_of(&paths),
+                            &store,
+                            &name,
+                            port,
+                            &model,
+                            &mut prog,
+                        ),
+                        None => (
+                            false,
+                            format!("《{name}》的书目录不在，人物表没处推叙事角色"),
+                        ),
+                    },
                     "cast_age_recheck" => {
                         if port == 0 {
                             (false, "没有可用的文本模型服务：先在模型服务页起一个".into())

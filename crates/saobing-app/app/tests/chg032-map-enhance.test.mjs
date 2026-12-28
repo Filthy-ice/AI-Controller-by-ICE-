@@ -39,7 +39,7 @@ test('wheelScroll：无对应溢出方向不产生位移；ctrl 由调用方拦�
   const pw = appSrc.match(/initPowerGraphPan[\s\S]*?wheelScroll/);
   assert.ok(em && pw, '两图滚轮 handler 未接 wheelScroll');
 });
-test('rankPerson：主角1／配偶子女红颜2／朋友3／其他4（词表机械判定）', () => {
+test('rankPerson（QCK-331 新口径）：主角系1／配偶子女红颜2／重要反派3／朋友4／其他5', () => {
   const cast = {
     people: [
       { name: '人物乙', kinds: '主角', aliases: [], affil: ['势力甲'] },
@@ -55,14 +55,30 @@ test('rankPerson：主角1／配偶子女红颜2／朋友3／其他4（词表机
   };
   assert.equal(rankPerson('人物乙', cast), 1);
   assert.equal(rankPerson('人物甲', cast), 2); // 配偶边
-  assert.equal(rankPerson('人物丙', cast), 3); // 朋友边
-  assert.equal(rankPerson('路人丁', cast), 4);
+  assert.equal(rankPerson('人物丙', cast), 4); // 朋友边（QCK-331：反派组插队后朋友降为4）
+  assert.equal(rankPerson('路人丁', cast), 5); // 其他（新口径 4→5）
   assert.equal(rankPerson('大嫂', cast), 2); // 别称回落到同一人物
   const kid = JSON.parse(JSON.stringify(cast));
   kid.edges.push({ a: '人物乙', b: '路人丁', rel: '女儿' });
   assert.equal(rankPerson('路人丁', kid), 2);
   const noCast = rankPerson('人物甲', null);
-  assert.equal(noCast, 4, '无 cast 不炸');
+  assert.equal(noCast, 5, '无 cast 不炸');
+});
+test('rankPerson（QCK-331）：nrole 优先——男主1、重要反派3、词表兜底不变', () => {
+  const cast = {
+    people: [
+      { name: '人物甲', kinds: '', aliases: [], affil: [], nrole: '男主' },
+      { name: '人物乙', kinds: '', aliases: [], affil: [], nrole: '重要反派' },
+      { name: '人物丙', kinds: '主角', aliases: [], affil: [] },
+      { name: '路人丁', kinds: '', aliases: [], affil: [], nrole: '乱填越界' },
+    ],
+    edges: [],
+    factions: [],
+  };
+  assert.equal(rankPerson('人物甲', cast), 1); // nrole 男主＝主角系，先于 kinds 词表主角
+  assert.equal(rankPerson('人物乙', cast), 3); // 重要反派独立组
+  assert.equal(rankPerson('人物丙', cast), 1); // kinds 词表兜底照旧主角
+  assert.equal(rankPerson('路人丁', cast), 5); // 越界 nrole 视为空＝其他
 });
 test('factionOwnerRank：按归属人物最优组；无归属＝其他', () => {
   const cast = {
@@ -74,8 +90,8 @@ test('factionOwnerRank：按归属人物最优组；无归属＝其他', () => {
     factions: [{ name: '势力甲', aliases: [] }, { name: '势力乙', aliases: [] }, { name: '势力丙', aliases: [] }],
   };
   assert.equal(factionOwnerRank('势力甲', cast), 1);
-  assert.equal(factionOwnerRank('势力乙', cast), 4);
-  assert.equal(factionOwnerRank('势力丙', cast), 4);
+  assert.equal(factionOwnerRank('势力乙', cast), 5); // QCK-331：其他组 4→5
+  assert.equal(factionOwnerRank('势力丙', cast), 5);
 });
 test('pwSortEntities：主角＞主角势力＞妻子红颜儿女＞其势力＞朋友＞朋友势力＞其他；组内稳定原序；无 cast 原序', () => {
   const cast = {
@@ -94,6 +110,7 @@ test('pwSortEntities：主角＞主角势力＞妻子红颜儿女＞其势力＞
     { name: '势力甲', kind: 'faction' }, { name: '人物乙', kind: 'char' },
   ];
   const got = pwSortEntities(ents, cast).map((e) => e.name);
+  // QCK-331 组间插入反派组后相对序不变：主角1＞主角势力2＞妻儿3＞其势力4＞（反派5＞反派势力6）＞朋友7＞其势力8＞其他9＞无主势力10
   assert.deepEqual(got, ['人物乙', '势力甲', '人物甲', '势力丁', '人物丙', '势力戊', '路人丁', '势力丙']);
   const flat = pwSortEntities(ents, null).map((e) => e.name);
   assert.deepEqual(flat, ents.map((e) => e.name), '无 cast＝原序零回归');
@@ -125,6 +142,15 @@ test('emSortLines：按成员最优 rank 升序、同 rank 稳定；势力经归
   ];
   const got = emSortLines(lines, cast).map((l) => l.label);
   assert.deepEqual(got, ['势线', '主角线', '丙线']);
+  // QCK-331：nrole 主角系进线序——反派线排主角线后、其他线前
+  const cast2 = JSON.parse(JSON.stringify(cast));
+  cast2.people.push({ name: '人物戊', kinds: '', aliases: [], affil: [], nrole: '重要反派' });
+  const lines2 = [
+    { label: '丁线', pair: ['路人丁'] },
+    { label: '戊线', pair: ['人物戊'] },
+    { label: '主角线', pair: ['人物乙'] },
+  ];
+  assert.deepEqual(emSortLines(lines2, cast2).map((l) => l.label), ['主角线', '戊线', '丁线']);
   assert.deepEqual(emSortLines(lines, null), lines);
 });
 test('fitSvgText：存在、两图调用、maxW=cardW-20、测量不可用降级不报错', () => {

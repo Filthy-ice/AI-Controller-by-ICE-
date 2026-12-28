@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "id": "QCK-331",
+  "title": "人物表叙事角色推理回填与图表分级配色及注入声明",
+  "version": "v0.1",
+  "status": "IMPLEMENTING",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-28T14:40:08+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-28T14:40:14+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-28T14:45:37+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-28T14:45:49+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "a518288428e9791951bdc8dc6468b0b810e9454db8a5242c1922c47926da5b20",
+        "version": "v0.1",
+        "by": "Filthy-ice",
+        "reference": "用户2026-12-28会话全链授权：开始实施吧（补充：相关图上按角色分级配色，男主/女主/重要配角/重要反派各配颜色，颜色＋字体＋框背景区分，要有图例）",
+        "at": "2026-12-28T14:45:49+00:00",
+        "snapshot": "approvals/v0.1-a518288428e9791951bdc8dc6468b0b810e9454db8a5242c1922c47926da5b20.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-28T14:45:49+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-331",
+        "version": "v0.1",
+        "spec_hash": "a518288428e9791951bdc8dc6468b0b810e9454db8a5242c1922c47926da5b20"
+      }
+    },
+    {
+      "at": "2026-12-28T14:45:55+00:00",
+      "action": "seal-plan",
+      "detail": "1c75622ef75dbac5c7460cda89cbda641ff6b478e8ca4f2c30f89e9acefef387"
+    },
+    {
+      "at": "2026-12-28T14:45:55+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-28T15:09:34+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-28T15:09:34+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-28T15:09:34+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-28T15:09:34+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-28T15:10:07+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-28T15:10:07+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-28T15:10:07+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-28T15:18:06+00:00",
+      "action": "replan",
+      "detail": "挂点与材料口径技术修订：导入挂点后移至势力闸过闸后（一次跑齐nrole＋important）；开书挂点改探测表存在才跑；正文截断对齐relation_audit 60000字口径；lib.rs零改动（novel_job kind通用分发）"
+    },
+    {
+      "at": "2026-12-28T15:18:09+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-331",
+        "version": "v0.1",
+        "spec_hash": "a518288428e9791951bdc8dc6468b0b810e9454db8a5242c1922c47926da5b20"
+      }
+    },
+    {
+      "at": "2026-12-28T15:18:15+00:00",
+      "action": "seal-plan",
+      "detail": "acd90b6a0d40fe498fe8beb796c651de98d90fc7f359259137f8a8a651dda92d"
+    },
+    {
+      "at": "2026-12-28T15:18:15+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-28T15:22:11+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-28T15:22:11+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-28T15:22:11+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-28T15:22:11+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-28T15:22:29+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-28T15:22:29+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-28T15:22:29+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    }
+  ],
+  "approval": {
+    "hash": "a518288428e9791951bdc8dc6468b0b810e9454db8a5242c1922c47926da5b20",
+    "version": "v0.1",
+    "by": "Filthy-ice",
+    "reference": "用户2026-12-28会话全链授权：开始实施吧（补充：相关图上按角色分级配色，男主/女主/重要配角/重要反派各配颜色，颜色＋字体＋框背景区分，要有图例）",
+    "at": "2026-12-28T14:45:49+00:00",
+    "snapshot": "approvals/v0.1-a518288428e9791951bdc8dc6468b0b810e9454db8a5242c1922c47926da5b20.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "acd90b6a0d40fe498fe8beb796c651de98d90fc7f359259137f8a8a651dda92d",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

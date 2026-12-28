@@ -10,8 +10,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const src = readFileSync(path.join(here, '..', 'app.js'), 'utf8');
 const m = src.match(/\/\/ BEGIN-CHG013-LOGIC[\s\S]*?\/\/ END-CHG013-LOGIC/);
 assert.ok(m, 'app.js 里找不到 CHG013 纯逻辑标记块');
-const { peopleAffilMatch, sortPeopleByRole, facGraphMermaid, LEAD_ROLE_WORDS } = new Function(
-  m[0] + '\nreturn { peopleAffilMatch, sortPeopleByRole, facGraphMermaid, LEAD_ROLE_WORDS };',
+const { peopleAffilMatch, sortPeopleByRole, facGraphMermaid, LEAD_ROLE_WORDS, NROLE_WORDS, NROLE_LEAD_WORDS, nroleNorm, nrClass, nrOptions, NROLE_CLS } = new Function(
+  m[0] + '\nreturn { peopleAffilMatch, sortPeopleByRole, facGraphMermaid, LEAD_ROLE_WORDS, NROLE_WORDS, NROLE_LEAD_WORDS, nroleNorm, nrClass, nrOptions, NROLE_CLS };',
 )();
 
 const P = (name, kinds, n) => ({ name, kinds, orig: n === undefined ? {} : { n } });
@@ -48,6 +48,34 @@ test('身份排序：n 缺失按 0 处理', () => {
   assert.deepEqual(out, ['人物丙', '人物乙', '人物甲']);
 });
 
+test('身份排序（QCK-331 新口径）：nrole 词表序最前块，kinds 词表与 n 降序兜底', () => {
+  const P2 = (name, kinds, n, nrole) => ({ orig: { n }, name, kinds, nrole });
+  const rows = [
+    P2('人物甲', '路人', 9, ''),
+    P2('人物乙', '门客', 2, '重要配角'),
+    P2('人物丙', '主角', 3, ''),
+    P2('人物丁', '掌柜', 7, '男主'),
+    P2('人物戊', '修士', 1, '反派越界'),
+    P2('人物己', '老板娘', 4, '女主'),
+  ];
+  const out = sortPeopleByRole(rows).map((p) => p.name);
+  // 块0 nrole 词表序：男主丁＞女主己＞配角乙（越界戊不算）；块1 kinds 词表：主角丙；块2 n 降序：甲9＞戊1
+  assert.deepEqual(out, ['人物丁', '人物己', '人物乙', '人物丙', '人物甲', '人物戊']);
+  // 老书（全无 nrole）行为不变
+  const legacy = [P2('人物甲', '路人', 9), P2('人物乙', '女主', 2)];
+  assert.deepEqual(sortPeopleByRole(legacy).map((p) => p.name), ['人物乙', '人物甲']);
+});
+test('叙事角色词表与类名映射（QCK-331）', () => {
+  assert.deepEqual(NROLE_WORDS, ['男主', '女主', '主角', '重要配角', '重要反派']);
+  assert.deepEqual(NROLE_LEAD_WORDS, ['男主', '女主', '主角']);
+  assert.equal(nroleNorm(' 男主 '), '男主');
+  assert.equal(nroleNorm('反派'), '');
+  assert.equal(nroleNorm(undefined), '');
+  assert.equal(nrClass('重要反派'), 'nr-villain');
+  assert.equal(nrClass('乱填'), '');
+  assert.ok(/<option value="">/.test(nrOptions('')), '空选项在首位');
+  assert.ok(/<option selected>女主<\/option>/.test(nrOptions('女主')));
+});
 test('势力图 mermaid：节点/上级链虚线/关系边实线带关系词', () => {
   const facs = [
     { name: '势力甲', type: '门派', parent: '势力乙' },
