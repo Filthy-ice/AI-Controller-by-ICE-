@@ -1798,6 +1798,11 @@ pub fn novel_cast_block(
     for w in iwarns {
         eprintln!("物品账加载警告：{w}");
     }
+    // QCK-334：槽位表同款加载口径（按人物表文件推导路径，警告进日志不炸）。
+    let (sl, swarns) = slots_load(&cast_file(style_root, &src));
+    for w in swarns {
+        eprintln!("槽位表加载警告：{w}");
+    }
     cast_block_from_value(
         novel_root,
         name,
@@ -1810,6 +1815,7 @@ pub fn novel_cast_block(
         true,
         Some(&facs),
         Some(&its),
+        Some(&sl),
     )
 }
 
@@ -1829,6 +1835,7 @@ pub fn cast_block_from_value(
     advance: bool,
     facs: Option<&Value>,
     items: Option<&Value>,
+    slots: Option<&Value>,
 ) -> (String, Value) {
     let mut cast = cast.clone();
     fill_sex(&mut cast, state);
@@ -1879,6 +1886,12 @@ pub fn cast_block_from_value(
     if let (Some(its), Some((day, no))) = (items, ch_at) {
         if !text.is_empty() && !arr(its, "items").is_empty() {
             text = inject_items_context(&text, its, day, no);
+        }
+    }
+    // QCK-334：装备槽位注入段（结构化小数据，不注入设定长文；空表整段跳过）。
+    if let Some(sl) = slots {
+        if !text.is_empty() && !arr(sl, "slots").is_empty() {
+            text = inject_slots_context(&text, sl);
         }
     }
     (text, info)
@@ -2045,7 +2058,7 @@ pub fn novel_cast_block_temp(
     old: &str,
 ) -> (String, Value) {
     cast_block_from_value(
-        novel_root, name, cast, note, plan, state, prev, old, false, None, None,
+        novel_root, name, cast, note, plan, state, prev, old, false, None, None, None,
     )
 }
 
@@ -2128,6 +2141,20 @@ pub fn inject_items_context(text: &str, items: &Value, day: i64, no: i64) -> Str
         out.push_str(&format!("{l}\n"));
     }
     out.trim_end_matches('\n').to_string()
+}
+
+/// QCK-334：把装备槽位小表＋占用清单注到提示词块尾（照 inject_items_context 口径）。
+/// 内容为槽位定义行（名｜容量｜适用｜例外）＋占用清单（人物：槽位→占用(物品)/空/？），
+/// 结构化小数据，不注入设定长文；空表整段省略；只追加块尾，绝不覆盖既有段。
+pub fn inject_slots_context(text: &str, slots: &Value) -> String {
+    let body = slots_view_text(slots);
+    if body.is_empty() {
+        return text.to_string();
+    }
+    let mut out = text.to_string();
+    out.push('\n');
+    out.push_str(&body);
+    out
 }
 
 /// QCK-274：初始化人物表临时副本：载入正式表后按当前故事时钟机械推进一次年龄，
@@ -2485,6 +2512,7 @@ mod tests {
             true,
             Some(&fac_fixture()),
             None,
+            None,
         );
         // 归属折进人物行尾；链自顶向下、类型进括号
         assert!(
@@ -2534,6 +2562,7 @@ mod tests {
                 true,
                 facs,
                 None,
+                None,
             )
             .0
         };
@@ -2575,6 +2604,7 @@ mod tests {
             "",
             true,
             Some(&fac_fixture()),
+            None,
             None,
         );
         assert!(
@@ -2675,6 +2705,7 @@ mod tests {
             true,
             Some(&fac_fixture()),
             Some(&items_fixture()),
+            None,
         );
         assert!(
             text.contains("- 人物甲｜性别：男｜归属：势力丙（分舵·势力甲→势力乙→势力丙）"),

@@ -52,6 +52,8 @@ pub(super) fn cast_view(p: &Value) -> Value {
             let fac = cast::faction_view_block(&fp, &c, day, no);
             // CHG-012 T-004：物品账扩展块——盘上原表＋按当前故事日折叠的展示行（口径同 affil_derived）。
             let it = cast::items_view_block(&fp, day, no);
+            // QCK-334：槽位表扩展块——盘上三层＋渲染文本（老书无文件＝空骨架零噪音）。
+            let sl = cast::slots_view_block(&fp);
             json!({
                 "ok": true, "cast": c,
                 "mermaid": mm, "dot": dot, "graph_note": note,
@@ -67,6 +69,10 @@ pub(super) fn cast_view(p: &Value) -> Value {
                 "items_warnings": it["items_warnings"],
                 // QCK-313：装载只读对账（owner 类型×名字错配警告，不改盘）。
                 "items_owner_recheck": it["items_owner_recheck"],
+                // QCK-334：槽位三层数据与视图文本（旧前端不收不显，向后兼容）。
+                "slots": sl["slots"], "slot_exc": sl["slot_exc"], "slot_occ": sl["slot_occ"],
+                "slots_exists": sl["slots_exists"], "slots_note": sl["slots_note"],
+                "slots_warnings": sl["slots_warnings"], "slots_view_text": sl["slots_view_text"],
                 // CHG-008 T-005：把折叠用的故事钟原样回传，前端手动记归属后可按同一时点本地重折。
                 "fac_day": day, "fac_no": no
             })

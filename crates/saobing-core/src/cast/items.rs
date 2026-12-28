@@ -641,6 +641,9 @@ fn item_row_from_model(
         "qty0": item_qty_of(r, &["数量", "qty"]).max(0),
         "state0": state0,
         "where0": where0,
+        // QCK-334：槽位注记（受控词表＝槽位名照抄；空串＝非槽位物品进背包区）。
+        // 词表约束在提取提示词与 UI 下拉，不在数据层做硬校验。
+        "slot": s(r, "槽位").trim(),
         "holders": holders,
         "owner": owner,
         "desc": s(r, "描述").trim(),
@@ -1017,6 +1020,16 @@ pub fn item_validate(raw: &Value) -> (Value, Vec<String>) {
         r.insert("state0".into(), json!(state0));
         r.insert("pos".into(), json!(pos));
         r.insert("note".into(), json!(note));
+        // QCK-334：slot 字段仅做字符串类型校验（词表约束在提示词与 UI，不在数据层）。
+        let slot = match r.get("slot") {
+            Some(Value::String(x)) => x.trim().to_string(),
+            None | Some(Value::Null) => String::new(),
+            Some(_) => {
+                warnings.push(format!("物品「{nm}」槽位注记不是字符串，已清空"));
+                String::new()
+            }
+        };
+        r.insert("slot".into(), json!(slot));
         let qty0 = r.get("qty0").and_then(Value::as_i64).unwrap_or(0);
         if qty0 < 0 {
             warnings.push(format!("物品「{nm}」数量基值为负，已夹到 0"));

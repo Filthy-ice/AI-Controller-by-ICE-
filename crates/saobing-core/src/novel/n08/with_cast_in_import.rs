@@ -223,6 +223,23 @@ fn pre_gate_cast_repair(name: &str, progress: &mut dyn FnMut(&str, f64)) -> Stri
     if !nrmsg.is_empty() {
         notes.push(nrmsg);
     }
+    // QCK-334 挂点：装备槽位表提取（②＋③ 一步）——设定卡＋人物摘要一轮模型调用，
+    // man 行不覆盖；port=0 照尝试（guarded_cast_step 容错出说明），绝不阻断落闸。
+    progress("槽位表：正在从设定提取装备槽位…", 0.64);
+    let mut sprog = |st: &str, pc: f64| progress(st, 0.64 + 0.06 * pc.clamp(0.0, 1.0));
+    let (_, slmsg) = guarded_cast_step("提取装备槽位", || {
+        crate::cast::novel_cast_extract_slots(
+            &novel_root(),
+            &store,
+            name,
+            pt,
+            &cur_model(),
+            &mut sprog,
+        )
+    });
+    if !slmsg.is_empty() {
+        notes.push(slmsg);
+    }
     notes.join("；")
 }
 
@@ -621,6 +638,7 @@ fn item_scan_prompt(
     book_base: &str,
     people_block: &str,
     faction_block: &str,
+    slot_block: &str,
     piece: &str,
     off: usize,
     end: usize,
@@ -631,9 +649,12 @@ fn item_scan_prompt(
 都算物品；是否有值得建账的结构由你按原文判，确实没有就报「无」，绝不硬造）。\n\
 已知人物表（人名（别称）身份）：\n{people_block}\n\
 已知势力表（势力名）：\n{faction_block}\n\
+已知装备槽位（槽位名词表，可能为空）：\n{slot_block}\n\
 下面是《{book_base}》原文第 {off}～{end} 字（全书共 {total} 字）。只根据这段原文和已知表提取；\
 名称、类目、状态、所在一律优先用原文用词（词表对不上也没关系，软件会机械落回）；\
-「持有者」是现在拿着/使用/佩戴这个物品的人物（可多个，照人物表标准名或别称填）；\
+「持有者」是现在拿着/使用/佩戴这个物品的人物（可多个，照人物表标准名或别称填）；\\
+「槽位」：这件物品如果按原文挂在某个装备槽位上，从上面已知装备槽位词表里照抄一个填，\
+词表里没有或它不是槽位物品就留空，绝不自己发明槽位名；\
 「归属人」是这件东西最终归谁（人物或势力），暂时持有（如借用、代管）不算归属人，填法：\
 「归属人」填名字、「归属人类型」填「人物」或「势力」，判不出就留空；\
 「定位」按对全书剧情的重要性填：贯穿／重要／普通／可有可无；「排名」只给贯穿级的重点器物填，\
@@ -643,7 +664,7 @@ fn item_scan_prompt(
 引句，没有就留空。\n\
 {piece}\n\
 只输出一个 JSON 对象：\n\
-{{\"有物品结构\":\"有或无\",\"物品清单\":[{{\"名称\":\"\",\"类目\":\"\",\"品级\":\"\",\"数量\":0,\"状态\":\"\",\"所在\":\"\",\"持有者\":\"\",\"归属人\":\"\",\"归属人类型\":\"\",\"描述\":\"\",\"定位\":\"\",\"排名\":0,\"首现章\":0,\"首现日\":0,\"原文\":\"\"}}],\"说明\":\"\"}}\n\
+{{\"有物品结构\":\"有或无\",\"物品清单\":[{{\"名称\":\"\",\"类目\":\"\",\"品级\":\"\",\"数量\":0,\"状态\":\"\",\"所在\":\"\",\"槽位\":\"\",\"持有者\":\"\",\"归属人\":\"\",\"归属人类型\":\"\",\"描述\":\"\",\"定位\":\"\",\"排名\":0,\"首现章\":0,\"首现日\":0,\"原文\":\"\"}}],\"说明\":\"\"}}\n\
 本段没检出物品账结构时「有物品结构」填「无」，并在「说明」写一句依据。"
     )
 }
@@ -696,6 +717,18 @@ fn item_scan_run(
     } else {
         faction_names.join("、")
     };
+    // QCK-334 搭便车：物品扫注入书级槽位词表，让模型照抄「槽位」注记。
+    let (sl_tab, _swarns) = crate::cast::slots_load(&cast_fn);
+    let slot_names: Vec<String> = fac_arr(&sl_tab, "slots")
+        .iter()
+        .map(|x| fac_str(x, "name"))
+        .filter(|x| !x.is_empty())
+        .collect();
+    let slot_block = if slot_names.is_empty() {
+        "（空）".to_string()
+    } else {
+        slot_names.join("、")
+    };
     let mut acc = json!({"有物品结构":"无","物品清单":[],"说明":""});
     let mut notes: Vec<String> = Vec::new();
     let mut off = 0usize;
@@ -724,6 +757,7 @@ fn item_scan_run(
             &base,
             &people_block,
             &faction_block,
+            &slot_block,
             &piece,
             off,
             end,
@@ -819,6 +853,8 @@ fn item_scan_run(
     if let Err(e) = crate::cast::items_save(&cast_fn, &its) {
         return (false, format!("物品账落盘失败：{e}"));
     }
+    // QCK-334：建账收尾机械生成初始占用快照（导入只产 occ 与 unknown，empty 留给写后链与手改）。
+    warns.extend(crate::cast::slots_occ_sync(&cast_fn));
     let note = fac_str(&its, "note");
     let say = if !note.trim().is_empty() {
         note
@@ -3331,6 +3367,64 @@ mod guard_tests {
             5,
             "pre_gate_cast_repair 必须恰 1 定义＋4 调用"
         );
+    }
+
+    /// QCK-334：物品扫描提示词必须带槽位词表行、槽位规则句与「槽位」输出键。
+    #[test]
+    fn qck334_item_scan_prompt带槽位词表与槽位键() {
+        let q = item_scan_prompt(
+            "测试书",
+            "甲（大甲）剑客",
+            "势力A",
+            "右手、背袋",
+            "正文片段",
+            0,
+            100,
+            200,
+        );
+        assert!(
+            q.contains("已知装备槽位（槽位名词表，可能为空）：\n右手、背袋"),
+            "词表行必须在：{q}"
+        );
+        assert!(
+            q.contains("从上面已知装备槽位词表里照抄一个填"),
+            "照抄规则句必须在"
+        );
+        assert!(q.contains("\"槽位\":\"\""), "JSON 模板必须带槽位键：{q}");
+    }
+
+    /// QCK-334 源码守卫：槽位提取第七步挂点到位＋三处写后跟调在案；既有守卫字面量不漂移。
+    #[test]
+    fn qck334_src_guard槽位挂点与写后跟调到位() {
+        let src = include_str!("./with_cast_in_import.rs");
+        // 字面量拆分构造，防守卫测试自身污染计数。
+        let label = ["guarded_cast_step(\"提取装备", "槽位\""].concat();
+        let prog_lit = ["槽位表：正在从设定提取", "装备槽位"].concat();
+        assert_eq!(src.matches(&label).count(), 1, "第七步提取标签恰 1 处");
+        assert_eq!(src.matches(&prog_lit).count(), 1, "第七步进度文案恰 1 处");
+        let sync = ["slots_occ", "_sync("].concat();
+        assert!(src.matches(&sync).count() >= 1, "建账收尾必须跟调占用重算");
+        let fail_pat = ["物品账落盘失", "败"].concat();
+        let run = src
+            .split("fn item_scan_run")
+            .nth(1)
+            .expect("item_scan_run 在")
+            .split(&fail_pat)
+            .nth(1)
+            .expect("终局落盘段在");
+        let head: String = run.chars().take(1500).collect();
+        assert!(
+            head.contains(&sync),
+            "occ_sync 必须紧跟终局 items_save 成功之后"
+        );
+        let guard = include_str!("../../cast/items_guard.rs");
+        assert_eq!(
+            guard.matches(&sync).count(),
+            2,
+            "items_guard 两处写后跟调（级联＋单独落账）"
+        );
+        let recon = include_str!("../../cast/reconcile.rs");
+        assert_eq!(recon.matches(&sync).count(), 1, "reconcile 一处写后跟调");
     }
 
     /// QCK-333 源码守卫：三挂点 mode 到位——挂点 A（pre_gate_cast_repair 含 Roles 轮）、

@@ -274,6 +274,8 @@ pub fn items_prune_dangling(
     if let Err(e) = items_save(cast_fn, &its) {
         return vec![format!("物品账级联没存成：{e}")];
     }
+    // QCK-334：物品写后机械跟调占用快照重算（零模型调用；无槽位定义表时空转）。
+    let _ = slots_occ_sync(cast_fn);
     let mut notes: Vec<String> = Vec::new();
     let mut bits: Vec<String> = Vec::new();
     if hit_holders > 0 {
@@ -339,6 +341,8 @@ pub fn items_payload_save_only(cast_fn: &Path, items_in: &Value) -> (bool, Vec<S
     if let Err(e) = items_save(cast_fn, &its) {
         return (false, vec![format!("物品账没保存成：{e}")]);
     }
+    // QCK-334：物品写后机械跟调占用快照重算（零模型调用；无槽位定义表时空转）。
+    let _ = slots_occ_sync(cast_fn);
     (true, notes)
 }
 

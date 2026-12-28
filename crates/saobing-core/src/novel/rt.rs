@@ -745,6 +745,7 @@ pub fn novel_cast_block_temp(
         false,
         None,
         None,
+        None,
     )
 }
 

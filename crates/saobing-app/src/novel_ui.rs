@@ -1153,6 +1153,17 @@ pub(super) fn novel_job(p: &Value) -> Value {
                         }
                         (true, format!("重新提取人物表：{}", segs.join("；")))
                     }
+                    "cast_slots_reextract" => match cast_store(&paths, &name) {
+                        Some(store) => cast::novel_cast_slots_reextract(
+                            &novel_root_of(&paths),
+                            &store,
+                            &name,
+                            port,
+                            &model,
+                            &mut prog,
+                        ),
+                        None => (false, format!("《{name}》的书目录不在，槽位表没处重提")),
+                    },
                     "memory" => {
                         let chs = novel::novel_chapters(&name);
                         match chs.last() {

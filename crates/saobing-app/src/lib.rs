@@ -1689,6 +1689,8 @@ fn cast_save(p: &Value) -> Value {
     }
     // CHG-012 T-004：可选物品账载荷——`items` 整对象 {items,note?}；带载荷＝与人物/势力同一次保存落盘＋改前留底。
     let items_payload = p.get("items").filter(|v| v.is_object()).cloned();
+    // QCK-334：可选槽位表载荷——`slots` 整对象 {slots,exc,occ,note?}；载荷没带键＝旧前端完全兼容。
+    let slots_payload = p.get("slots").filter(|v| v.is_object()).cloned();
     // 级联守卫基准：保存前先抓盘上旧人物表/旧势力表（无文件＝空表），供物品账悬空引用清理对照。
     let old_cast = cast::load_file(&fp).unwrap_or_else(|| json!({"people": [], "edges": []}));
     let old_facs = cast::faction_load(&fp).0;
@@ -1725,6 +1727,20 @@ fn cast_save(p: &Value) -> Value {
         extra.extend(inotes);
         saved_msg = "人物表与物品账已保存".to_string();
     }
+    if let Some(slots) = slots_payload {
+        let (saved, snes) = cast::cast_save_slot_payload(&fp, &cast, &slots);
+        if !saved {
+            return fail(snes.join("；"));
+        }
+        extra.extend(snes);
+        // QCK-334：槽位落盘后按盘上物品账机械重算占用快照（无槽位定义时空转）。
+        extra.extend(cast::slots_occ_sync(&fp));
+        saved_msg = if saved_msg.is_empty() {
+            "人物表与槽位表已保存".to_string()
+        } else {
+            format!("{saved_msg}与槽位表")
+        };
+    }
     if !saved_msg.is_empty() {
         // CHG-012 T-005：删人/删势力/别称归名的物品账级联，挂在每一次带载荷的保存之后
         let cn = cast::items_prune_dangling(&fp, &old_cast, &cast, &old_facs, &new_facs);
@@ -1755,6 +1771,50 @@ fn cast_save(p: &Value) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// QCK-334：cast_save 旧载荷（无 slots 键）零触碰槽位文件；带载荷双落盘＋占用跟算。
+    #[test]
+    fn cast_save无槽位载荷时旧前端行为不变() {
+        let dir = std::env::temp_dir().join(format!("qck334-rpc-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let fp = dir.join("测试书戊.json");
+        std::fs::write(
+            &fp,
+            serde_json::to_string(&json!({
+                "kind": "cast", "book": "", "key": "测试书戊", "title": "测试书戊",
+                "people": [{"name": "甲", "sex": "男", "age": "", "kinds": [], "aliases": [], "edges": []}],
+                "edges": []
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        let cast = json!({"kind": "cast", "people": [{"name": "甲", "aliases": []}], "edges": []});
+        let v = cast_save(&json!({"file": fp.display().to_string(), "cast": cast}));
+        assert!(v["ok"].as_bool().unwrap_or(false), "旧载荷保存应通过：{v}");
+        assert!(
+            !cast::slots_file(&fp).exists(),
+            "没带 slots 键绝不生槽位文件（旧前端兼容）"
+        );
+        let v2 = cast_save(&json!({
+            "file": fp.display().to_string(), "cast": cast,
+            "slots": {
+                "slots": [{"name": "右手", "cap": 1, "who": ["甲"], "src": "", "note": ""}],
+                "exc": [], "occ": []
+            }
+        }));
+        assert!(
+            v2["ok"].as_bool().unwrap_or(false),
+            "槽位载荷保存应通过：{v2}"
+        );
+        assert!(cast::slots_file(&fp).is_file());
+        let (sl, w) = cast::slots_load(&fp);
+        assert!(w.is_empty(), "槽位文件应可回读：{w:?}");
+        assert_eq!(
+            sl.get("slots").and_then(Value::as_array).map(|a| a.len()),
+            Some(1)
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn 每个页面的首个读取命令都能跑通不崩() {

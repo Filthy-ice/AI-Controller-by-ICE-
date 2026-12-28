@@ -1,0 +1,30 @@
+QCK-334 V-004 真机装载核验（纯后端口径，2026-12-29 收口单）
+=== build（不 clean）===
+warning: `saobing-app` (lib) generated 1 warning (run `cargo fix --lib -p saobing-app` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+exit=0
+=== 裸grep debug 二进制 ===
+提取装备槽位 => 2
+槽位表：正在从设定提取装备槽位 => 1
+=== 空闲门（首轮过门）===
+novel_job_status: {"busy":false,...}
+style_job_status: {"busy":false,...}
+novel_job_status: {"busy":false,"kind":"","name":"","stage":"空闲","pct":0.0,"cancel":false,"last":{"ok":null,"msg":"","kind":""}}
+
+style_job_status: {"busy":false,"kind":"","name":"","stage":"空闲","pct":0.0,"cancel":false,"last":{"ok":null,"msg":"","kind":""}}
+
+=== restart＋ping ===
+systemctl --user restart saobing-controller.service exit=0
+__ping__: {"ok":true,"msg":"pong"}
+=== GUI unit saobing-gui-qck333 不换代不重启 ===
+SubState=running
+ActiveEnterTimestamp=Tue 2026-12-29 00:52:45 CST
+MainPID=561191
+=== 复查双槽 ===
+novel_job_status: {"busy":false,"kind":"","name":"","stage":"空闲","pct":0.0,"cancel":false,"last":{"ok":null,"msg":"","kind":""}}
+
+style_job_status: {"busy":false,"kind":"","name":"","stage":"空闲","pct":0.0,"cancel":false,"last":{"ok":null,"msg":"","kind":""}}
+
+=== journalctl --since '-3 min' panic 计数 ===
+0
+=== 8083/8089 全程未碰（journal 显示已在运行，跳过）===

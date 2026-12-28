@@ -442,6 +442,8 @@ pub fn novel_cast_update(
         // CHG-012 T-002：物品账同处落盘；本轮补丁没碰过且没建过账→不落（无物品书不生空文件）。
         if items_changed || items_built(&items) {
             let _ = items_save(&cast_fn, &items);
+            // QCK-334：对账落账后机械跟调占用快照重算（零模型调用；无槽位定义表时空转）。
+            let _ = slots_occ_sync(&cast_fn);
         }
         if let Some(pt) = port {
             // 年龄推进之后补一道复核：卡/蓝图/原书定位句里逐字明写的精确年龄把推断值升明写。

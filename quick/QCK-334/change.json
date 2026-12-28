@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "id": "QCK-334",
+  "title": "人物装备槽位数据链：槽位表三层数据与提取链物品注记注入占用维护",
+  "version": "v0.1",
+  "status": "VERIFIED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-28T16:59:55+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-28T17:00:02+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-28T17:03:16+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-28T17:03:24+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "dcf9fc7bb4d7148726e52a56aa33251483c0aa7c202d8f51f324a0aa02b6cc62",
+        "version": "v0.1",
+        "by": "Filthy-ice",
+        "reference": "用户2026-12-29睡前指令：你做完B就做C，做完后执行一次性关机，要看到完整的实现",
+        "at": "2026-12-28T17:03:24+00:00",
+        "snapshot": "approvals/v0.1-dcf9fc7bb4d7148726e52a56aa33251483c0aa7c202d8f51f324a0aa02b6cc62.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-28T17:03:24+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-334",
+        "version": "v0.1",
+        "spec_hash": "dcf9fc7bb4d7148726e52a56aa33251483c0aa7c202d8f51f324a0aa02b6cc62"
+      }
+    },
+    {
+      "at": "2026-12-28T17:03:30+00:00",
+      "action": "seal-plan",
+      "detail": "18f645d6788c1c87576dab76ddd47112c8ccaeb0228100f453ad735532ed5faa"
+    },
+    {
+      "at": "2026-12-28T17:03:30+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-28T17:19:08+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-28T17:19:08+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-28T17:19:08+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-28T17:19:08+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-28T17:19:14+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-28T17:19:14+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-28T17:19:14+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-28T17:19:50+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-28T17:19:58+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "dcf9fc7bb4d7148726e52a56aa33251483c0aa7c202d8f51f324a0aa02b6cc62",
+    "version": "v0.1",
+    "by": "Filthy-ice",
+    "reference": "用户2026-12-29睡前指令：你做完B就做C，做完后执行一次性关机，要看到完整的实现",
+    "at": "2026-12-28T17:03:24+00:00",
+    "snapshot": "approvals/v0.1-dcf9fc7bb4d7148726e52a56aa33251483c0aa7c202d8f51f324a0aa02b6cc62.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "18f645d6788c1c87576dab76ddd47112c8ccaeb0228100f453ad735532ed5faa",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}
