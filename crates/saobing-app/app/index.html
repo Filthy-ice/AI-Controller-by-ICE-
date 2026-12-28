@@ -213,6 +213,7 @@
             <button class="subtab" data-sub="cast">人物表</button>
             <button class="subtab" data-sub="fac">势力</button>
             <button class="subtab" data-sub="items">物品</button>
+            <button class="subtab" data-sub="slots">装备栏</button>
             <button class="subtab" data-sub="timeline">时间线</button>
             <button class="subtab" data-sub="emotion">情感线</button>
             <button class="subtab" data-sub="power">实力</button>
@@ -465,14 +466,42 @@
                     <button type="button" class="ibtn ibtn-sm" data-castrow="isnap" data-iconized="1" title="物品账保存点…" data-tip="物品账保存点…&#10;&#10;列出物品账的保存点：存新的、回导、删除（回导/删除前程序自动留底）" aria-label="物品账保存点…"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
                   </span></div>
                   <h3 class="cast-tbl-sub">重点器物（定位＝贯穿）</h3>
-                  <div class="table-wrap tall cast-tbl"><table id="cast-items-key" class="edit-tbl"><thead><tr><th data-min="52">排名</th><th data-min="120">名字</th><th data-min="84">类目</th><th>品级</th><th data-min="52">数量</th><th data-min="64">所在</th><th data-min="76">状态</th><th data-min="130">持有者（、隔开）</th><th data-min="150">归属人</th><th data-min="120">描述</th><th data-min="84">定位</th><th data-min="120">备注</th></tr></thead><tbody></tbody></table></div>
+                  <div class="table-wrap tall cast-tbl"><table id="cast-items-key" class="edit-tbl"><thead><tr><th data-min="52">排名</th><th data-min="120">名字</th><th data-min="84">类目</th><th>品级</th><th data-min="52">数量</th><th data-min="64">所在</th><th data-min="76">状态</th><th data-min="130">持有者（、隔开）</th><th data-min="150">归属人</th><th data-min="120">描述</th><th data-min="84">定位</th><th data-min="84" title="QCK-335：槽位注记只能从「装备栏」现有槽位名下拉里选（受控词表），空＝非槽位携带">槽位</th><th data-min="120">备注</th></tr></thead><tbody></tbody></table></div>
                 </div>
                 <div class="panel inner">
                   <h3 class="cast-tbl-sub">物品<span id="cast-items-note2" class="hint"></span></h3>
-                  <div class="table-wrap tall cast-tbl"><table id="cast-items" class="edit-tbl"><thead><tr><th data-min="120">名字</th><th data-min="84">类目</th><th>品级</th><th data-min="52">数量</th><th data-min="64">所在</th><th data-min="76">状态</th><th data-min="130">持有者（、隔开）</th><th data-min="150">归属人</th><th data-min="120">描述</th><th data-min="84">定位</th><th data-min="120">备注</th></tr></thead><tbody></tbody></table></div>
+                  <div class="table-wrap tall cast-tbl"><table id="cast-items" class="edit-tbl"><thead><tr><th data-min="120">名字</th><th data-min="84">类目</th><th>品级</th><th data-min="52">数量</th><th data-min="64">所在</th><th data-min="76">状态</th><th data-min="130">持有者（、隔开）</th><th data-min="150">归属人</th><th data-min="120">描述</th><th data-min="84">定位</th><th data-min="84" title="QCK-335：槽位注记只能从「装备栏」现有槽位名下拉里选（受控词表），空＝非槽位携带">槽位</th><th data-min="120">备注</th></tr></thead><tbody></tbody></table></div>
                 </div>
               </div>
             <div class="cast-fac-note-row"><label class="hint" for="cast-items-desc">物品账说明</label><input id="cast-items-desc" placeholder="这本书物品结构的整体说明（可空）"></div>
+          </div>
+        </div>
+
+        <div class="tabpane hidden" data-pane="nv" data-val="slots">
+          <div class="panel">
+            <div id="cast-slots-empty-hint" class="cast-state-row hidden"><span class="hint">还没建装备槽位表：点「从设定提取」由模型提议（差异过目后才落盘），或点「加一个槽位」手建</span></div>
+            <div class="cast-state-row">
+              <span id="cast-slots-note" class="hint mono"></span>
+              <span class="tb-sep" aria-hidden="true"></span>
+              <div class="btn-row">
+                <button class="btn-ghost small" data-castrow="sadd">加一个槽位</button>
+                <button class="btn-ghost small" data-castrow="sdel">删选中槽位</button>
+                <button class="btn-ghost small" data-castrow="sre">从设定提取</button>
+              </div>
+            </div>
+            <div class="col-stack">
+                <div class="panel inner">
+                  <div class="panel-head cast-ph"><h2>槽位定义（书级）</h2><span class="cast-save-status" data-caststatus="slots" title="槽位表随人物表一起保存、改前自动留底"></span><span class="ph-actions"></span></div>
+                  <div class="table-wrap tall cast-tbl"><table id="cast-slotdefs" class="edit-tbl"><thead><tr><th data-min="110">槽位名</th><th data-min="120" title="容量：1＝互斥，N＝可共享 N，0＝不限；徽标纯派生渲染，无独立开关">容量</th><th data-min="110">设定出处</th><th data-min="130">备注</th><th data-min="150">适用人物（、隔开）</th><th class="ctr" data-min="64" title="人物×容量例外子表：展开行内编辑">例外</th><th class="ctr" data-min="36" title="删除本槽位定义行（连带例外行）">删</th></tr></thead><tbody></tbody></table></div>
+                </div>
+                <div class="panel inner">
+                  <div class="panel-head cast-ph"><h2>人物占用</h2><span class="ph-actions"><label class="hint" for="slots-person">人物</label><select id="slots-person"></select></span></div>
+                  <div id="slots-cells" class="slots-cells"></div>
+                  <h3 class="cast-tbl-sub">非槽位携带<span class="hint small"> 持有/归属该人物且槽位注记为空的物品；点名字跳物品页定位该行</span></h3>
+                  <div id="slots-loose" class="slots-loose"></div>
+                </div>
+              </div>
+            <div class="cast-fac-note-row"><label class="hint" for="cast-slots-desc">槽位表说明</label><input id="cast-slots-desc" placeholder="这本书装备槽位结构的整体说明（可空）"></div>
           </div>
         </div>
       </div>

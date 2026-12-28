@@ -73,6 +73,8 @@ pub(super) fn cast_view(p: &Value) -> Value {
                 "slots": sl["slots"], "slot_exc": sl["slot_exc"], "slot_occ": sl["slot_occ"],
                 "slots_exists": sl["slots_exists"], "slots_note": sl["slots_note"],
                 "slots_warnings": sl["slots_warnings"], "slots_view_text": sl["slots_view_text"],
+                // QCK-335 REQ-002：重提预览通道——预览文件在＝提议合并表，不在＝null（旧前端不收）。
+                "slots_preview": cast::slots_preview_load(&fp).unwrap_or(Value::Null),
                 // CHG-008 T-005：把折叠用的故事钟原样回传，前端手动记归属后可按同一时点本地重折。
                 "fac_day": day, "fac_no": no
             })

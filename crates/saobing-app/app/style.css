@@ -1551,3 +1551,24 @@ button.flow-flash { animation: flow-flash-kf 1.2s ease-in-out 2; }
 .app.side-collapsed .recycle-item { justify-content: center; gap: 5px; padding: 2px 0; }
 .app.side-collapsed .recycle-label { display: none; }
 
+/* ===== QCK-335 装备栏（子标签两级一页）全语义变量零硬编码 ===== */
+.slot-badge { display: inline-block; margin-left: 5px; padding: 0 6px; border-radius: 8px; font-size: 10.5px; line-height: 16px; vertical-align: 1px; border: 1px solid var(--line); }
+.slot-badge.sb-one { color: var(--violet); border-color: var(--line); }
+.slot-badge.sb-many { color: var(--cyan-2); border-color: var(--line); }
+.slot-badge.sb-free { color: var(--dim); }
+.slot-badge.sb-man { color: var(--warn); border-color: var(--line); }
+.slot-exc-row td { background: var(--panel-2); }
+.slot-exc-tbl { border-collapse: collapse; font-size: 12px; }
+.slot-exc-tbl th, .slot-exc-tbl td { padding: 2px 8px; border: 1px solid var(--line-soft); text-align: left; }
+.slots-cells { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 2px; }
+.slots-cell { min-width: 108px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); cursor: pointer; font-size: 12px; line-height: 1.5; background: var(--panel-2); }
+.slots-cell:hover { border-color: var(--cyan); }
+.slots-cell.o { border-color: var(--cyan); }
+.slots-cell.e { border-style: dashed; color: var(--dim); }
+.slots-cell.q { border-color: var(--warn); }
+.slots-cell-item { border: none; background: none; color: var(--cyan-2); font: inherit; padding: 0; cursor: pointer; text-decoration: underline dotted; }
+.slots-cell-item:hover { color: var(--cyan); }
+.slots-loose { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 2px; }
+.slots-loose-item { border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); color: inherit; font: inherit; font-size: 12px; padding: 3px 9px; cursor: pointer; }
+.slots-loose-item:hover { border-color: var(--cyan); }
+tr.slot-dv-keep td { color: var(--dim); }

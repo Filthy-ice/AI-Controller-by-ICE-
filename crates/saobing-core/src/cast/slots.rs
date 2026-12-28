@@ -71,6 +71,65 @@ pub fn slots_save(cast_fn: &Path, slots: &Value) -> Result<PathBuf, String> {
     Ok(fn_path)
 }
 
+// ------------------------------------------------ QCK-335 重提预览通道（REQ-002 最小增量）
+
+/// 重提预览文件路径：由槽位表路径机械推导（同目录，文件名追加 `.重提预览` 后缀）。
+pub fn slots_preview_file(cast_fn: &Path) -> PathBuf {
+    let sp = slots_file(cast_fn);
+    let stem = sp
+        .file_stem()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_default();
+    sp.with_file_name(format!("{stem}.重提预览.json"))
+}
+
+/// 纯内存生成提议合并表（预览语义，绝不落盘）：克隆现表后 slots 行按
+/// apply_slot_rows 语义合并（新增行加、非 man 行更新、man 行不动），exc 按
+/// (who,slot) 键同语义合并，occ 原样保留现表；文件头 kind 改 "slots_preview"。
+fn slots_preview_merge(cur: &Value, got_rows: &[Value], got_exc: &[Value]) -> Value {
+    let mut pv = cur.clone();
+    apply_slot_rows(&mut pv, got_rows, got_exc);
+    if let Some(o) = pv.as_object_mut() {
+        o.insert("kind".into(), json!("slots_preview"));
+        o.insert("ts".into(), json!(now_ts()));
+    }
+    pv
+}
+
+/// 写重提预览：照 slots_save 惯例从人物表刷 book/key/title＋ts，kind 固定
+/// "slots_preview"，pretty 落盘到预览路径。
+fn slots_preview_save(cast_fn: &Path, pv: &Value) -> Result<PathBuf, String> {
+    let mut m = pv.as_object().cloned().unwrap_or_default();
+    if let Some(cast) = load_file(cast_fn) {
+        for k in ["book", "key", "title"] {
+            let v = s(&cast, k);
+            if !v.is_empty() {
+                m.insert(k.into(), json!(v));
+            }
+        }
+    }
+    m.insert("kind".into(), json!("slots_preview"));
+    m.insert("ts".into(), json!(now_ts()));
+    let fp = slots_preview_file(cast_fn);
+    pretty_write(&fp, &Value::Object(m))?;
+    Ok(fp)
+}
+
+/// 读重提预览：文件不存在→None；kind!="slots_preview"（含正式槽位表误传）→拒读回 None。
+pub fn slots_preview_load(cast_fn: &Path) -> Option<Value> {
+    let v = load_file(&slots_preview_file(cast_fn))?;
+    (s(&v, "kind") == "slots_preview").then_some(v)
+}
+
+/// 删重提预览：幂等——文件不存在也返回 true，仅真删失败回 false。
+pub fn slots_preview_drop(cast_fn: &Path) -> bool {
+    let fp = slots_preview_file(cast_fn);
+    if !fp.is_file() {
+        return true;
+    }
+    std::fs::remove_file(&fp).is_ok()
+}
+
 // ---------------------------------------------------------------- 校验
 
 /// 容量机械读取：整数 ≥0（数字或纯数字字符串），缺省/非法→0（0＝不限）。
@@ -983,6 +1042,12 @@ pub fn novel_cast_slots_reextract(
     if !why.is_empty() {
         msg.push_str(&format!("；模型说明：{}", why.join("；")));
     }
+    // QCK-335 REQ-002：提议合并表落预览文件（正式表一个字不动），供前端 cast_view
+    // 取 slots_preview 过目；确认保存或取消（drop）后即清。写失败不吞差异文本。
+    let pv = slots_preview_merge(&cur, &rows, &exc);
+    if let Err(e) = slots_preview_save(&cast_fn, &pv) {
+        msg.push_str(&format!("；重提预览写入失败：{e}"));
+    }
     progress("槽位表：重提差异已返回", 1.0);
     (true, msg)
 }
@@ -1224,6 +1289,83 @@ mod tests {
         assert_eq!(s(&rows[1], "note"), "互斥");
         assert_eq!(rows.len(), 3);
         assert_eq!(s(&rows[2], "name"), "头戴");
+    }
+
+    /// QCK-335 REQ-002：提议合并表＝克隆现表＋apply_slot_rows 语义＋exc 按 (who,slot)＋
+    /// occ 原样保留＋kind 改 slots_preview（正式表语义不动占用行，与盘上表隔离）。
+    #[test]
+    fn 预览合并表新增更新man保护与occ保留() {
+        let mut cur = slots_empty();
+        cur["slots"] = json!([
+            {"name": "右手", "cap": 9, "who": ["乙"], "man": true},
+            {"name": "背袋", "cap": 3, "who": ["甲"], "man": false}
+        ]);
+        cur["exc"] = json!([
+            {"who": "甲", "slot": "背袋", "cap": 5, "man": true},
+            {"who": "乙", "slot": "背袋", "cap": 2, "man": false}
+        ]);
+        cur["occ"] = json!([{"who": "甲", "slot": "右手", "state": "occ", "item": "铁剑"}]);
+        let got = vec![
+            json!({"name": "右手", "cap": 1, "src": "", "note": "", "who": ["甲"]}),
+            json!({"name": "头戴", "cap": 0, "src": "", "note": "", "who": ["甲"]}),
+        ];
+        let got_exc = vec![
+            json!({"who": "甲", "slot": "背袋", "cap": 8}),
+            json!({"who": "乙", "slot": "腰间", "cap": 1}),
+        ];
+        let pv = slots_preview_merge(&cur, &got, &got_exc);
+        assert_eq!(s(&pv, "kind"), "slots_preview");
+        let rows = arr(&pv, "slots");
+        assert_eq!(rows.len(), 3, "新增行追加：{rows:?}");
+        assert_eq!(slot_cap_of(&rows[0], &["cap"]), 9, "man 行不动");
+        assert_eq!(slot_cap_of(&rows[1], &["cap"]), 3, "模型未给的旧行不动");
+        assert_eq!(slot_cap_of(&rows[2], &["cap"]), 0);
+        let excs = arr(&pv, "exc");
+        assert_eq!(excs.len(), 3, "例外新增：{excs:?}");
+        assert_eq!(slot_cap_of(&excs[0], &["cap"]), 5, "man 例外不动");
+        assert_eq!(slot_cap_of(&excs[2], &["cap"]), 1, "新例外：乙·腰间");
+        assert_eq!(
+            arr(&pv, "occ"),
+            arr(&cur, "occ"),
+            "occ 原样保留（预览不猜占用）"
+        );
+        assert_eq!(arr(&cur, "slots").len(), 2, "merge 不得改动现表");
+    }
+
+    /// QCK-335 REQ-002：预览文件读写——落盘头（kind/book/key/title/ts）、异 kind 拒读、drop 幂等。
+    #[test]
+    fn 预览文件读写拒读与drop幂等() {
+        let dir = tmp_dir("preview");
+        let fp = fixture_cast(&dir);
+        assert!(slots_preview_load(&fp).is_none(), "无预览文件回 None");
+        assert!(slots_preview_drop(&fp), "不存在的预览 drop 幂等 true");
+        let mut cur = slots_empty();
+        cur["slots"] = json!([{"name": "右手", "cap": 1, "who": ["甲"], "man": false}]);
+        let pv = slots_preview_merge(&cur, &[], &[]);
+        let pfp = slots_preview_save(&fp, &pv).unwrap();
+        assert_eq!(
+            pfp,
+            slots_file(&fp).with_file_name("测试书丁.重提预览.json"),
+            "预览与正式表同目录"
+        );
+        let back = slots_preview_load(&fp).expect("刚写的预览应读回");
+        assert_eq!(s(&back, "kind"), "slots_preview");
+        assert_eq!(
+            s(&back, "key"),
+            "测试书丁",
+            "元数据头照 slots_save 惯例刷新"
+        );
+        assert_eq!(arr(&back, "slots").len(), 1);
+        // 异 kind 拒读：把正式表结构塞到预览路径，绝不回读
+        std::fs::write(&pfp, serde_json::to_string(&slots_empty()).unwrap()).unwrap();
+        assert!(
+            slots_preview_load(&fp).is_none(),
+            "kind!=slots_preview 必须拒读回 None"
+        );
+        assert!(slots_preview_drop(&fp), "有文件 drop 成功");
+        assert!(!pfp.exists(), "drop 后文件不在");
+        assert!(slots_preview_drop(&fp), "二次 drop 仍幂等 true");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

@@ -1,0 +1,37 @@
+QCK-335 V-004 前端装载核验（2026-12-29 收口单）
+=== clean -p saobing-app + build ===
+warning: `saobing-app` (lib) generated 1 warning (run `cargo fix --lib -p saobing-app` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.80s
+BUILD_EXIT=0（记录于 V-003）
+=== brotli 重嵌比对（/tmp/qck335-brotli-final.mjs）===
+app.js: MATCH(exact) sha256=75d6ff4d332d9c0abd43d79ebd043ae06d2dc6c29a6d6225d396c7ea8d4347fd asset=e946705ed03be21d206386426ac4c848922f53eadbde249894ed6821409dcdb9.js
+index.html: MATCH(minified-normalized) sha256=99590106c10b75f3882cd6841865eb25b400852c60bcd27f755e0f531c0eb467 asset=fab5fe7e64da2b11e0544d63aa8e07f4aa6d4da56c665c39b47b6221b7d118f0.html 嵌入62514B/源62351B
+style.css: MATCH(exact) sha256=a62d893c0cd3f8adffb0ad696b4633a54ac7d90a1e3003566dd031c3000a9182 asset=8a423c06bc8396352e04ced1ceb8fba3c5427e7f168d4dd5dead131ba9cd3ca9.css
+marker "data-sub="slots"" in embedded index.html: true
+marker "装备栏" in embedded index.html: true
+marker "非槽位携带" in embedded index.html: true
+marker "slotCapBadge" in embedded index.html: false
+注意：index.html 因 Tauri minifier（doctype大写/自闭合展开/布尔属性=化/空白折叠）不可能逐字节相等，按 QCK-332 先例采用 minify 归一后 sha 等价判定 MATCH；app.js/style.css 为字节级 exact MATCH
+=== 裸grep debug 二进制后端串 ===
+提取装备槽位 => 1
+=== 空闲门 ===
+attempt 1: novel/style busy = False False
+GATE_PASS attempt 1 at 01:41:21
+=== restart + ping ===
+{"ok":true,"msg":"pong"}
+=== GUI 换代 ===
+ExecStart=
+ExecStart="/home/zhanghaobing/骚冰控制器-rs/target/debug/saobing-app"
+old saobing-gui-qck333 stopped; new unit saobing-gui-qck335.service
+ActiveState=active
+MainPID=648497
+win 8388651:   Width: 1280   Height: 880   Map State: IsViewable 
+_NET_WM_PID: _NET_WM_PID(CARDINAL) = 648497
+binary mtime: 2026-12-29 01:39:15.165684829 +0800
+proc lstart: 二 12月 29 01:41:32 2026
+=== 复查双槽 ===
+novel_job_status {"busy": false, "kind": "", "name": "", "stage": "空闲", "pct": 0.0, "cancel": false, "last": {"ok": null, "msg": "", "kind": ""}}
+style_job_status {"busy": false, "kind": "", "name": "", "stage": "空闲", "pct": 0.0, "cancel": false, "last": {"ok": null, "msg": "", "kind": ""}}
+=== panic 计数（-5min）===
+controller=0 gui=0
+=== 8083/8089 全程未碰 ===

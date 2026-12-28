@@ -668,6 +668,20 @@ let castItemsWarnings = [];
 let castItemsOwnerRecheck = []; // QCK-313：cast_view 装载只读对账（owner 类型×名字错配警告，只显不改）
 let itemsBagFilter = ''; // 人物「包」按钮带来的持有者过滤（空＝不过滤）
 let castSelI = new Set();
+// QCK-335：装备栏面板状态（cast_view 槽位扩展块镜像 + 编辑态；man 标记随载荷交 core 保护）
+let castSlots = []; // [{orig, name, cap, src, note, who(、隔开编辑串), man}]
+let castSlotExc = []; // [{orig, who, slot, cap, man}]
+let castSlotOcc = []; // [{orig, who, slot, state, item, man}]
+let castSlotsExists = false;
+let castSlotsNote = '';
+let castSlotsNoteDirty = false;
+let castSlotsWarnings = [];
+let castSlotsViewText = '';
+let castSlotsPreview = null; // 重提预览合并表（slots_preview 键，无＝null）
+let slotsDirty = false;
+let slotsPersonFilter = ''; // 装备栏当前选中人物（标准名，空＝取第一人）
+let slotsSel = new Set(); // 定义表选中行（删选中用）
+let slotsExcExpanded = new Set(); // 定义表已展开例外子表的行号
 // CHG-012：物品受控词表（与 core ITEM_* 同款，词表外由 core 落回）
 const ITEM_CATS_UI = ['器物', '装备', '消耗品', '名册', '身体部位', '其他'];
 const ITEM_WHERES_UI = ['背包', '装备', '存放', '在外'];
@@ -1106,6 +1120,8 @@ function applySub(key, val) {
   // QCK-302：切 fac/items 前核对内存归属（castBook===当前书）才可直用内存，否则重载防串书
   if (key === 'nv' && val === 'fac') { if (castFile && !needCastReload(castFile, castBook, activeBook())) renderFactionEditors(); else loadNovelCastTab(); }
   if (key === 'nv' && val === 'items') { if (castFile && !needCastReload(castFile, castBook, activeBook())) renderItemsEditors(); else loadNovelCastTab(); }
+  // QCK-335：装备栏子标签——同款内存归属核对，防串书
+  if (key === 'nv' && val === 'slots') { if (castFile && !needCastReload(castFile, castBook, activeBook())) renderSlotsEditors(); else loadNovelCastTab(); }
   if (key === 'nv' && val === 'timeline') { if (!nvTimeline) loadNovelDetail(); else renderTimelineTab(); }
   if (key === 'nv' && val === 'emotion') { if (!nvEmotion) loadNovelDetail(); else renderEmotionTab(); }
   if (key === 'nv' && val === 'power') { if (!nvPower) loadNovelDetail(); else renderPowerTab(); }
@@ -1119,7 +1135,7 @@ async function showSub(key, val) {
     const bar = document.querySelector('.subtabs[data-subs="nv"]');
     const on = bar && bar.querySelector('.subtab.on');
     const cur = on ? on.dataset.sub : '';
-    if (['cast', 'fac', 'items'].includes(cur) && !['cast', 'fac', 'items'].includes(val) && (castDirty || castFacDirty || castFacNoteDirty)) {
+    if (['cast', 'fac', 'items', 'slots'].includes(cur) && !['cast', 'fac', 'items', 'slots'].includes(val) && (castDirty || castFacDirty || castFacNoteDirty)) {
       if (!(await confirmBox('有未保存的人物/势力改动', '切走不会丢，但保存前别关软件。确定切走？'))) return;
     }
   }
@@ -3417,9 +3433,21 @@ async function checkNovelJob() {
     toast(`任务${last.ok ? '完成' : '失败'}：${(last.msg || '').slice(0, 120)}`, !!last.ok);
     await loadNovel();
     await checkImportGate(curBook, false); // QCK-293：本轮停没停闸以断点文件为准（重启不丢）
-    // CHG-012 T-005：导入/写章任务落定后，人物/势力/物品任一子标签可见时都重取（物品账是任务产物之一）
-    if (current === 'novel' && !castDirty && document.querySelector('[data-pane="nv"][data-val="cast"]:not(.hidden),[data-pane="nv"][data-val="fac"]:not(.hidden),[data-pane="nv"][data-val="items"]:not(.hidden)')) {
+    // CHG-012 T-005：导入/写章任务落定后，人物/势力/物品/装备栏任一子标签可见时都重取（物品账是任务产物之一）
+    if (current === 'novel' && !castDirty && document.querySelector('[data-pane="nv"][data-val="cast"]:not(.hidden),[data-pane="nv"][data-val="fac"]:not(.hidden),[data-pane="nv"][data-val="items"]:not(.hidden),[data-pane="nv"][data-val="slots"]:not(.hidden)')) {
       await loadNovelCastTab();
+    }
+    // QCK-335 REQ-002：槽位重提落定——重拉 cast_view 取 slots_preview，差异过目弹层（确认并入保存／取消 drop 零写入）
+    if (last.ok && last.kind === 'novel:cast_slots_reextract' && castFile && current === 'novel' && !needCastReload(castFile, castBook, activeBook())) {
+      const pv = await call('cast_view', { file: castFile });
+      if (pv.ok && pv.slots_preview && Array.isArray(pv.slots_preview.slots)) {
+        applySlotsBlock(pv, false);
+        renderSlotsEditors();
+        openSlotsDiffModal(last.msg || '', pv.slots_preview);
+      } else if (pv.ok) {
+        applySlotsBlock(pv, false);
+        renderSlotsEditors();
+      }
     }
     if (nvPendingPlanAlign) {
       const pendingBook = nvPendingPlanAlign;
@@ -6474,12 +6502,15 @@ async function loadCastFile(f) {
   castFacClock = { day: Number(r.fac_day) || 0, no: Number(r.fac_no) || 0 };
   // CHG-012 T-004：cast_view 物品扩展块入内存
   applyItemsBlock(r, true);
+  // QCK-335：cast_view 槽位扩展块入内存（含重提预览 slots_preview）
+  applySlotsBlock(r, true);
   castExpandedPairs = new Set();
   castFedgeExpanded = new Set();
   castRelPerson = (castPeople[0] && (castPeople[0].name || '').trim()) || '';
   castRelRole = 'a';
   renderCastEditors();
   renderItemsEditors();
+  renderSlotsEditors();
   refreshFactionDedupState(); // CHG-033：徽标随表重载刷新（只读查询，不阻断渲染）
   $('cast-state').textContent =
     `《${castObj.title || ''}》 ${castObj.people ? (castObj.people || []).length : ''} 人 / ${(castObj.edges || []).length} 条关系` +
@@ -6792,7 +6823,7 @@ function renderCastEditors() {
         const hasEv = Array.isArray(p.affil) && p.affil.length > 0;
         const facExist = castFactions.length > 0;
         return `<tr data-pi="${i}" class="${castSelP.has(i) ? 'sel' : ''}${p.nrole ? ' ' + nrClass(p.nrole) : ''}">
-      <td><span class="name-cell"><input data-pf="name" data-i="${i}" value="${esc(p.name)}">${p.nrole ? `<span class="nr-badge ${nrClass(p.nrole)}">${esc(p.nrole)}</span>` : ''}<button type="button" class="ibtn ibtn-sm cast-itembag-btn" data-itembag="${i}" title="跳到「物品」页并按持有者＝${esc((p.name || '').trim() || 'TA')} 过滤" data-tip="背包过滤&#10;&#10;跳到「物品」页并按持有者＝${esc((p.name || '').trim() || 'TA')} 过滤">${ICONS.bag}</button></span></td>
+      <td><span class="name-cell"><input data-pf="name" data-i="${i}" value="${esc(p.name)}">${p.nrole ? `<span class="nr-badge ${nrClass(p.nrole)}">${esc(p.nrole)}</span>` : ''}<button type="button" class="ibtn ibtn-sm cast-itembag-btn" data-itembag="${i}" title="跳到「装备栏」并选中 ${esc((p.name || '').trim() || 'TA')}" data-tip="装备栏跳转&#10;&#10;QCK-335：跳到「装备栏」子标签并选中该人物（占用格子＋非槽位携带区）">${ICONS.bag}</button></span></td>
       <td><input data-pf="sex" data-i="${i}" value="${esc(p.sex || '')}" placeholder="男/女"></td>
       <td><input data-pf="age" data-i="${i}" value="${esc(p.age)}" title="${esc(ageHint(p))}"></td>
       <td class="cast-affil" data-affil-row="${i}" title="双击跳到「势力」页并定位归属；点明细图标看归属事件明细；这一列由程序按当前故事日推导，不能直接改"><span class="affil-cell">${affilBtnShown(affilTxt, hasEv, facExist) ? `<button type="button" class="ibtn ibtn-sm cast-affil-btn" data-affil-btn="${i}" title="查看/补记归属事件" data-tip="查看/补记归属事件&#10;&#10;列出该人物的归属事件明细，并可手动记一笔">${ICONS.list}</button>` : ''}${affilTxt ? `<span class="affil-txt">${esc(affilTxt)}</span>` : '<span class=\"muted\">—</span>'}</span></td>
@@ -6851,15 +6882,14 @@ function renderCastEditors() {
       openAffilModal(Number(btn.dataset.affilBtn));
     })
   );
-  // CHG-012 T-004：名字格「包」按钮＝跳物品子标签并按持有者过滤
+  // QCK-335：名字格「包」按钮改落「装备栏」子标签并选中该人物（物品页降二级入口）
   ptb.querySelectorAll('[data-itembag]').forEach((btn) =>
     btn.addEventListener('click', (ev) => {
       ev.stopPropagation();
       const p = castPeople[Number(btn.dataset.itembag)];
       const nm = ((p && p.name) || '').trim();
-      if (!nm) return toast('这个人物还没有名字：先填名字再背包过滤', false);
-      itemsBagFilter = nm;
-      showSub('nv', 'items');
+      if (!nm) return toast('这个人物还没有名字：先填名字再背包跳转', false);
+      jumpToSlotsPerson(nm);
     })
   );
   ptb.querySelectorAll('[data-affil-row]').forEach((td) =>
@@ -7430,6 +7460,7 @@ function applyItemsBlock(r, reset) {
     pos: it.pos || '普通',
     rank: Number(it.rank) || 0,
     note: it.note || '',
+    slot: (it.slot || '').trim(), // QCK-335：槽位注记（受控词表＝现有槽位名，空＝非槽位携带）
     events: Array.isArray(it.events) ? it.events.map((e) => e) : [],
   }));
   castItemsCurrent = r.items_current || [];
@@ -7466,8 +7497,13 @@ function itemSel(field, i, val, list, hint) {
 
 function renderItemRow(it, i, withRank) {
   const sel = withRank ? `<td><input data-if="rank" data-i="${i}" type="number" min="1" value="${it.rank || ''}" title="贯穿器物排名（数字，重复由程序补序）"></td>` : '';
+  // QCK-335：占用人物回链（slot_occ 反查）→ 切装备栏选中该人物
+  const occWho = slotOccupantsOf(it.name);
+  const occBtn = occWho.length
+    ? `<button type="button" class="ibtn ibtn-sm cast-itemocc-btn" data-itemocc="${i}" title="占用：${esc(occWho.join('、'))}｜切到装备栏并选中${esc(occWho[0])}" data-tip="占用人物回链&#10;&#10;该物品当前被 ${esc(occWho.join('、'))} 占用：点击切到「装备栏」并选中${esc(occWho[0])}">${ICONS.bag}</button>`
+    : '';
   return `<tr data-ii="${i}" class="${castSelI.has(i) ? 'sel' : ''}">
-      ${sel}<td><span class="name-cell"><button type="button" class="ibtn ibtn-sm cast-item-modal-btn" data-itemmodal="${i}" title="查看事件明细／记一笔" data-tip="查看事件明细／记一笔&#10;&#10;打开该物品的账本：事件流水与手动记一笔">${ICONS.ledger}</button><input data-if="name" data-i="${i}" value="${esc(it.name)}" placeholder="物品名"></span></td>
+      ${sel}<td><span class="name-cell"><button type="button" class="ibtn ibtn-sm cast-item-modal-btn" data-itemmodal="${i}" title="查看事件明细／记一笔" data-tip="查看事件明细／记一笔&#10;&#10;打开该物品的账本：事件流水与手动记一笔">${ICONS.ledger}</button><input data-if="name" data-i="${i}" value="${esc(it.name)}" placeholder="物品名">${occBtn}</span></td>
       <td>${itemSel('cat', i, it.cat, ITEM_CATS_UI, '类目（词表外的词保存时落回「其他」并记备注）')}</td>
       <td><input data-if="grade" data-i="${i}" value="${esc(it.grade || '')}" placeholder="品级（自由文本）"></td>
       <td><input data-if="qty" data-i="${i}" type="number" min="0" value="${it.qty}" title="数量基值；当前数量＝基值＋事件折叠（点「明」看）"></td>
@@ -7477,6 +7513,7 @@ function renderItemRow(it, i, withRank) {
       <td class="cast-item-owner"><select data-if="ownerType" data-i="${i}" title="归属人类型：持有者的配偶/主人方为归属人；暂时持有不改归属"><option value=""${!it.ownerType ? ' selected' : ''}>无</option><option value="person"${it.ownerType === 'person' ? ' selected' : ''}>人物</option><option value="faction"${it.ownerType === 'faction' ? ' selected' : ''}>势力</option></select><input data-if="ownerName" data-i="${i}" value="${esc(it.ownerName || '')}" placeholder="归属名（按类型对照表校验）"></td>
       <td><input data-if="desc" data-i="${i}" value="${esc(it.desc || '')}" placeholder="描述"></td>
       <td>${itemSel('pos', i, it.pos || '普通', ITEM_POS_UI, '书中定位：贯穿/重要＝整行注入，普通＝短行，可有可无＝不注入（词表外落回「普通」）')}</td>
+      <td>${itemSel('slot', i, it.slot || '', slotNamesUi(), '槽位注记：只能从现有槽位名里选（受控词表，杜绝手滑造新名），空＝非槽位携带；保存后占用快照机械重算')}</td>
       <td><input data-if="note" data-i="${i}" value="${esc(it.note || '')}" placeholder="备注"></td></tr>`;
 }
 
@@ -7492,8 +7529,8 @@ function renderItemsEditors() {
     (it.pos === '贯穿' ? idxKey : idxRest).push(i);
   });
   idxKey.sort((a, b) => (Number(castItems[a].rank) || 1e9) - (Number(castItems[b].rank) || 1e9) || a - b);
-  const emptyKey = `<tr><td colspan="12" class="empty">${itemsBagFilter ? `持有者＝${esc(itemsBagFilter)} 的物品里没有定位「贯穿」的` : '没有定位=贯穿的重点器物：在「定位」列选「贯穿」即升入此表（排名可编辑）'}</td></tr>`;
-  const emptyRest = `<tr><td colspan="11" class="empty">${castItems.length ? (itemsBagFilter ? `持有者＝${esc(itemsBagFilter)} 的物品里没有其余档；点上方过滤条 ✕ 看全表` : '其余物品都升入「重点器物」表了') : (castItemsExists ? '物品账还是空的；点「加一件物品」建第一行' : '还没建物品账：点「加一件物品」加行，保存后即建账（导入带模型时会自动提取）')}</td></tr>`;
+  const emptyKey = `<tr><td colspan="13" class="empty">${itemsBagFilter ? `持有者＝${esc(itemsBagFilter)} 的物品里没有定位「贯穿」的` : '没有定位=贯穿的重点器物：在「定位」列选「贯穿」即升入此表（排名可编辑）'}</td></tr>`;
+  const emptyRest = `<tr><td colspan="12" class="empty">${castItems.length ? (itemsBagFilter ? `持有者＝${esc(itemsBagFilter)} 的物品里没有其余档；点上方过滤条 ✕ 看全表` : '其余物品都升入「重点器物」表了') : (castItemsExists ? '物品账还是空的；点「加一件物品」建第一行' : '还没建物品账：点「加一件物品」加行，保存后即建账（导入带模型时会自动提取）')}</td></tr>`;
   ktb.innerHTML = idxKey.length ? idxKey.map((i) => renderItemRow(castItems[i], i, true)).join('') : emptyKey;
   tb.innerHTML = idxRest.length ? idxRest.map((i) => renderItemRow(castItems[i], i, false)).join('') : emptyRest;
   [ktb, tb].forEach((b) => {
@@ -7520,6 +7557,16 @@ function renderItemsEditors() {
       btn.addEventListener('click', (ev) => {
         ev.stopPropagation();
         openItemModal(Number(btn.dataset.itemmodal));
+      })
+    );
+    // QCK-335：占用人物回链——切装备栏并选中第一个占用人
+    b.querySelectorAll('[data-itemocc]').forEach((btn) =>
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const it = castItems[Number(btn.dataset.itemocc)];
+        const who = slotOccupantsOf(it && it.name)[0];
+        if (who) jumpToSlotsPerson(who);
+        else toast('这件物品还没有占用记录（保存并重算后出现）', false);
       })
     );
     b.querySelectorAll('tr[data-ii]').forEach((tr) =>
@@ -7566,6 +7613,501 @@ function renderItemsEditors() {
     });
   }
   syncCastSaveStatus();
+}
+
+// ---------------------------------------------------------------- QCK-335 装备栏（两级一页）
+
+// cast_view 槽位扩展块入内存（行对象留 orig 兜底未被前端承载的键）。
+function applySlotsBlock(r, reset) {
+  castSlots = (r.slots || []).map((sl) => ({
+    orig: sl,
+    name: sl.name || '',
+    cap: Number(sl.cap) || 0,
+    src: sl.src || '',
+    note: sl.note || '',
+    who: (sl.who || []).join('、'),
+    man: sl.man === true,
+  }));
+  castSlotExc = (r.slot_exc || []).map((e) => ({
+    orig: e, who: e.who || '', slot: e.slot || '', cap: Number(e.cap) || 0, man: e.man === true,
+  }));
+  castSlotOcc = (r.slot_occ || []).map((o) => ({
+    orig: o, who: o.who || '', slot: o.slot || '', state: o.state || 'unknown', item: o.item || '', man: o.man === true,
+  }));
+  castSlotsExists = !!r.slots_exists;
+  castSlotsNote = r.slots_note || '';
+  castSlotsWarnings = r.slots_warnings || [];
+  castSlotsViewText = r.slots_view_text || '';
+  castSlotsPreview = r.slots_preview && typeof r.slots_preview === 'object' ? r.slots_preview : null;
+  castSlotsNoteDirty = false;
+  slotsDirty = false;
+  if (reset) {
+    slotsSel = new Set();
+    slotsExcExpanded = new Set();
+    if (!slotsPersonFilter) slotsPersonFilter = '';
+  }
+}
+
+// 容量派生徽标（纯渲染，无独立开关字段）：1→互斥、>1→可共享 N、0→不限。
+function slotCapBadge(cap) {
+  const c = Number(cap) || 0;
+  if (c === 1) return '<span class="slot-badge sb-one">互斥</span>';
+  if (c > 1) return `<span class="slot-badge sb-many">可共享 ${c}</span>`;
+  return '<span class="slot-badge sb-free">不限</span>';
+}
+
+function slotNamesUi() {
+  return castSlots.map((sl) => (sl.name || '').trim()).filter(Boolean);
+}
+
+function setSlotsDirty() { slotsDirty = true; castDirty = true; syncCastSaveStatus(); scheduleAutoSave(); }
+
+// 槽位定义载荷 {slots,exc,occ,note?}：行手改一律 man:true；后端对 man 行不覆盖。
+function buildSlotsOut() {
+  const rows = castSlots
+    .filter((sl) => (sl.name || '').trim())
+    .map((sl) => {
+      const o = Object.assign({}, sl.orig || {});
+      o.name = sl.name.trim();
+      o.cap = Number(sl.cap) || 0;
+      o.src = (sl.src || '').trim();
+      o.note = (sl.note || '').trim();
+      o.who = splitList(sl.who);
+      if (sl.man) o.man = true;
+      return o;
+    });
+  const exc = castSlotExc
+    .filter((e) => (e.who || '').trim() && (e.slot || '').trim())
+    .map((e) => {
+      const o = Object.assign({}, e.orig || {});
+      o.who = e.who.trim();
+      o.slot = e.slot.trim();
+      o.cap = Number(e.cap) || 0;
+      if (e.man) o.man = true;
+      return o;
+    });
+  const occ = castSlotOcc
+    .filter((x) => (x.who || '').trim() && (x.slot || '').trim())
+    .map((x) => {
+      const o = Object.assign({}, x.orig || {});
+      o.who = x.who.trim();
+      o.slot = x.slot.trim();
+      o.state = ['occ', 'empty', 'unknown'].includes(x.state) ? x.state : 'unknown';
+      o.item = (x.item || '').trim();
+      if (x.man) o.man = true;
+      return o;
+    });
+  const out = { slots: rows, exc, occ };
+  if (castSlotsNoteDirty || (castSlotsNote || '').trim()) out.note = castSlotsNote;
+  return out;
+}
+
+// 适用判定（口径同 core slots_occ_sync 目标集）：who 名单含本人 或 有本人×本槽例外行。
+function slotAppliesTo(sl, person) {
+  const sn = (sl.name || '').trim();
+  if (!sn) return false;
+  if (splitList(sl.who).includes(person)) return true;
+  return castSlotExc.some((e) => (e.slot || '').trim() === sn && (e.who || '').trim() === person);
+}
+
+function slotOccRow(person, slot) {
+  return castSlotOcc.find((x) => (x.who || '').trim() === person && (x.slot || '').trim() === slot) || null;
+}
+
+// 物品页「占用人物」反查：slot_occ 里 state=occ 且 item＝该物品名的人物列表。
+function slotOccupantsOf(itemName) {
+  const nm = (itemName || '').trim();
+  if (!nm) return [];
+  return castSlotOcc.filter((x) => x.state === 'occ' && (x.item || '').trim() === nm && (x.who || '').trim()).map((x) => x.who.trim());
+}
+
+// 跳装备栏并选中人物（人物行「包」按钮与物品页回链共用）。
+function jumpToSlotsPerson(name) {
+  const nm = (name || '').trim();
+  if (!nm) return toast('还没有人物名可跳转', false);
+  slotsPersonFilter = nm;
+  slotsExcExpanded = new Set();
+  showSub('nv', 'slots');
+  renderSlotsEditors();
+}
+
+// 跳物品页并定位该物品行（占用格子点物品名回跳，复用选中＋滚动定位口径）。
+function jumpToItemRow(itemName) {
+  const nm = (itemName || '').trim();
+  if (!nm) return;
+  showSub('nv', 'items');
+  const idx = castItems.findIndex((it) => (it.name || '').trim() === nm);
+  if (idx < 0) return toast(`物品账里没找到「${nm}」`, false);
+  castSelI = new Set([idx]);
+  renderItemsEditors();
+  const row = document.querySelector(`#cast-items tbody tr[data-ii="${idx}"]`) || document.querySelector(`#cast-items-key tbody tr[data-ii="${idx}"]`);
+  if (row) row.scrollIntoView({ block: 'center' });
+}
+
+// 格子弹层：三态切换＋物品下拉（受控词表）＋本人×本槽容量例外编辑入口；提交行置 man。
+async function openSlotCellModal(person, slotName) {
+  const occ = slotOccRow(person, slotName);
+  const state = (occ && occ.state) || 'unknown';
+  const item = (occ && occ.item) || '';
+  const names = slotNamesUi();
+  const excRow = castSlotExc.find((e) => (e.who || '').trim() === person && (e.slot || '').trim() === slotName);
+  const rel = castItems
+    .map((it) => (it.name || '').trim())
+    .filter(Boolean);
+  const linked = rel.filter((nm) => {
+    const it = castItems.find((x) => (x.name || '').trim() === nm);
+    return it && (splitList(it.holders).includes(person) || (it.ownerName || '').trim() === person);
+  });
+  const itemOpts = [...new Set([item, ...linked, ...rel.filter((x) => !linked.includes(x))])].filter(Boolean);
+  const html = `<p class="hint">${esc(person)} · ${esc(slotName)}（改哪格记哪格，手改行保存后不再被重提覆盖）</p>
+    <div class="affil-form">
+      <label class="mf"><span>状态</span><select id="sc_state">
+        <option value="occ"${state === 'occ' ? ' selected' : ''}>占用</option>
+        <option value="empty"${state === 'empty' ? ' selected' : ''}>空</option>
+        <option value="unknown"${state === 'unknown' ? ' selected' : ''}>？（未定）</option>
+      </select></label>
+      <label class="mf"><span>物品（占用时下拉选，词表外旧值保显）</span><select id="sc_item">
+        ${itemOpts.map((x) => `<option value="${esc(x)}"${x === item ? ' selected' : ''}>${esc(x)}</option>`).join('')}
+      </select></label>
+      <label class="mf"><span>本人×本槽容量例外（留空＝${excRow ? '不改' : '不设'}）</span><input id="sc_exccap" type="number" min="0" value="${excRow ? excRow.cap : ''}" placeholder="留空"></label>
+    </div>`;
+  const res = await modal(`装备栏 · ${esc(person)} · ${esc(slotName)}`, html, [
+    { label: '取消', value: null, cls: 'btn-ghost' },
+    { label: '确定', cls: 'btn-primary', collectKind: 'sc' },
+  ], { width: 560, height: 340 });
+  if (!res || !res.state) return;
+  const st = ['occ', 'empty', 'unknown'].includes(res.state) ? res.state : 'unknown';
+  const it = st === 'occ' ? String(res.item || '').trim() : '';
+  if (st === 'occ' && !it) return toast('占用状态要选一件物品', false);
+  if (occ) {
+    occ.state = st;
+    occ.item = it;
+    occ.man = true;
+  } else {
+    castSlotOcc.push({ orig: {}, who: person, slot: slotName, state: st, item: it, man: true });
+  }
+  const exRaw = String(res.exccap ?? '').trim();
+  if (exRaw !== '') {
+    const cap = Number(exRaw) || 0;
+    if (excRow) { excRow.cap = cap; excRow.man = true; }
+    else castSlotExc.push({ orig: {}, who: person, slot: slotName, cap, man: true });
+  }
+  setSlotsDirty();
+  renderSlotsEditors();
+}
+
+// 差异过目弹层：差异文本＋预览表逐行对照（man 行标「手动行不覆盖」）；
+// 确认＝预览三数组并进页面状态→cast_save（后端清预览）；取消＝drop 零写入。
+async function openSlotsDiffModal(diffMsg, pv) {
+  const curName = (sn) => castSlots.find((x) => (x.name || '').trim() === sn);
+  const slotRows = (pv.slots || [])
+    .map((g) => {
+      const nm = (g.name || '').trim();
+      const old = curName(nm);
+      if (old && old.man) return `<tr class="slot-dv-keep"><td>${esc(nm)}</td><td class="mono">${Number(g.cap) || 0}</td><td>${esc((g.who || []).join('、'))}</td><td>${esc((g.src || '').trim())}</td><td>手动行不覆盖</td></tr>`;
+      if (!old) return `<tr><td>${esc(nm)}</td><td class="mono">${Number(g.cap) || 0}</td><td>${esc((g.who || []).join('、'))}</td><td>${esc((g.src || '').trim())}</td><td>新增</td></tr>`;
+      return `<tr><td>${esc(nm)}</td><td class="mono">${Number(g.cap) || 0}</td><td>${esc((g.who || []).join('、'))}</td><td>${esc((g.src || '').trim())}</td><td>更新</td></tr>`;
+    })
+    .join('');
+  const excRows = (pv.exc || [])
+    .map((e) => {
+      const old = castSlotExc.find((x) => (x.who || '').trim() === (e.who || '') && (x.slot || '').trim() === (e.slot || ''));
+      const lab = old && old.man ? '手动行不覆盖' : old ? '更新' : '新增';
+      return `<tr${old && old.man ? ' class="slot-dv-keep"' : ''}><td>${esc(e.who || '')}</td><td>${esc(e.slot || '')}</td><td class="mono">${Number(e.cap) || 0}</td><td>${lab}</td></tr>`;
+    })
+    .join('');
+  const html = `<p class="modal-msg">${esc(diffMsg).replace(/\n/g, '<br>')}</p>
+    <h3 class="cast-tbl-sub">提议槽位表（与盘上逐行对照）</h3>
+    <div class="table-wrap"><table><thead><tr><th>槽位</th><th>容量</th><th>适用</th><th>出处</th><th>对照</th></tr></thead><tbody>${slotRows || '<tr><td colspan="5" class="empty">无槽位行</td></tr>'}</tbody></table></div>
+    <h3 class="cast-tbl-sub">提议例外行</h3>
+    <div class="table-wrap"><table><thead><tr><th>人物</th><th>槽位</th><th>容量</th><th>对照</th></tr></thead><tbody>${excRows || '<tr><td colspan="4" class="empty">无例外行</td></tr>'}</tbody></table></div>
+    <p class="hint">占用快照（occ）不随重提改动；确认后并入页面状态并立即保存落盘，取消则预览作废零写入。</p>`;
+  const res = await modal('槽位重提差异 · 过目', html, [
+    { label: '丢弃预览', value: 'drop', cls: 'btn-ghost' },
+    { label: '确认并入并保存', value: 'apply', cls: 'btn-primary' },
+  ], { width: 820, height: 620 });
+  if (!res) return;
+  if (res === 'apply') {
+    // 预览表三数组并进页面状态（pv 是 slots_preview 形状 {slots,exc,occ}，不走 applySlotsBlock 以免误清 exists 旗）
+    castSlots = (pv.slots || []).map((sl) => ({
+      orig: sl, name: sl.name || '', cap: Number(sl.cap) || 0, src: sl.src || '',
+      note: sl.note || '', who: (sl.who || []).join('、'), man: sl.man === true,
+    }));
+    // 盘上 man 行保留本地编辑值（后端本就合并保护，前端展示也不闪回）
+    const keep = {};
+    for (const old of castSlots) if (old.man) keep[(old.name || '').trim()] = old;
+    if (Object.keys(keep).length) castSlots = castSlots.map((sl) => keep[(sl.name || '').trim()] || sl);
+    castSlotExc = (pv.exc || []).map((e) => ({
+      orig: e, who: e.who || '', slot: e.slot || '', cap: Number(e.cap) || 0, man: e.man === true,
+    }));
+    castSlotOcc = (pv.occ || []).map((o) => ({
+      orig: o, who: o.who || '', slot: o.slot || '', state: o.state || 'unknown', item: o.item || '', man: o.man === true,
+    }));
+    slotsDirty = true;
+    castDirty = true;
+    renderSlotsEditors();
+    const okSave = await saveCast();
+    if (okSave) toast('槽位重提预览已并入并保存', true);
+  } else {
+    const d = await call('cast_slots_preview_drop', { file: castFile });
+    if (d && d.ok) { await loadCastFile(castFile); toast('预览已丢弃，未写入', true); }
+    else toast('预览丢弃失败：' + ((d && d.msg) || ''), false);
+  }
+}
+
+function renderSlotsEditors() {
+  const tb = $('cast-slotdefs') && $('cast-slotdefs').querySelector('tbody');
+  if (!tb) return;
+  const people = castPeople.map((p) => (p.name || '').trim()).filter(Boolean);
+  const curPerson = people.includes(slotsPersonFilter) ? slotsPersonFilter : people[0] || '';
+  if (curPerson !== slotsPersonFilter) slotsPersonFilter = curPerson;
+  // 上半：书级槽位定义表（行内编辑，手改即 man）
+  tb.innerHTML = castSlots.length
+    ? castSlots
+        .map(
+          (sl, i) => `<tr data-si="${i}" class="${slotsSel.has(i) ? 'sel' : ''}">
+      <td><input data-sf="name" data-i="${i}" value="${esc(sl.name)}" placeholder="槽位名"></td>
+      <td><input data-sf="cap" data-i="${i}" type="number" min="0" value="${sl.cap || ''}" title="容量：1＝互斥，N＝可共享 N，0＝不限（徽标随改随变）">${slotCapBadge(sl.cap)}</td>
+      <td><input data-sf="src" data-i="${i}" value="${esc(sl.src || '')}" placeholder="设定出处（可空）"></td>
+      <td><input data-sf="note" data-i="${i}" value="${esc(sl.note || '')}" placeholder="备注"></td>
+      <td><input data-sf="who" data-i="${i}" value="${esc(sl.who || '')}" placeholder="适用人物（、隔开；空＝不设默认适用）"></td>
+      <td class="ctr">${sl.man ? '<span class="slot-badge sb-man" title="手动行：重提不覆盖">手</span>' : ''}<button type="button" class="ibtn ibtn-sm" data-sexc="${i}" title="编辑本槽例外（人物×容量）" data-tip="例外子表&#10;&#10;展开本槽的人物×容量例外行：加行、改容量、删行（手改行重提不覆盖）">例${castSlotExc.filter((e) => (e.slot || '').trim() === (sl.name || '').trim()).length || ''}</button></td>
+      <td class="ctr"><button type="button" class="ibtn ibtn-sm ibtn-danger" data-sdelrow="${i}" title="删本槽位" data-tip="删本槽位&#10;&#10;删除该槽位定义行（连带其例外行）；占用快照由保存后机械重算">✕</button></td></tr>${
+        slotsExcExpanded.has(i) ? `<tr class="slot-exc-row"><td colspan="7">${renderSlotExcSub(i)}</td></tr>` : ''}`
+        )
+        .join('')
+    : `<tr><td colspan="7" class="empty">${castSlotsExists ? '槽位表还是空的；点「加一个槽位」建第一行，或点「从设定提取」让模型提议' : '还没建装备槽位表：点「从设定提取」由模型从设定卡提议（可过目后再保存），或点「加一个槽位」手建'}</td></tr>`;
+  tb.querySelectorAll('input[data-sf]').forEach((inp) =>
+    inp.addEventListener('change', () => {
+      const row = castSlots[Number(inp.dataset.i)];
+      if (!row) return;
+      const f = inp.dataset.sf;
+      let nv;
+      if (f === 'cap') nv = Number(inp.value) || 0;
+      else {
+        const t = inp.value.trim();
+        if (t !== inp.value) inp.value = t; // QCK-304：尾随空格回写输入框
+        nv = t;
+      }
+      if (nv === row[f]) return; // 无实质改动不置脏
+      row[f] = nv;
+      row.man = true; // 手改优先铁律：任何手改行置 man，重提不覆盖
+      setSlotsDirty();
+      renderSlotsEditors(); // 徽标派生随 cap 即变
+    })
+  );
+  tb.querySelectorAll('[data-sexc]').forEach((btn) =>
+    btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const i = Number(btn.dataset.sexc);
+      if (slotsExcExpanded.has(i)) slotsExcExpanded.delete(i);
+      else slotsExcExpanded.add(i);
+      renderSlotsEditors();
+    })
+  );
+  tb.querySelectorAll('button[data-sdelrow]').forEach((btn) =>
+    btn.addEventListener('click', async (ev) => {
+      ev.stopPropagation();
+      const i = Number(btn.dataset.sdelrow);
+      const sl = castSlots[i];
+      if (!sl) return;
+      const nm = (sl.name || '').trim() || '（未命名）';
+      if (!(await confirmBox('删除槽位', `删除槽位「${nm}」及其 ${castSlotExc.filter((e) => (e.slot || '').trim() === (sl.name || '').trim()).length} 条例外行？\n\n占用快照在保存后按盘上物品账机械重算。`))) return;
+      castSlots = castSlots.filter((_, k) => k !== i);
+      castSlotExc = castSlotExc.filter((e) => (e.slot || '').trim() !== (sl.name || '').trim());
+      slotsExcExpanded = new Set();
+      slotsSel = new Set();
+      setSlotsDirty();
+      renderSlotsEditors();
+    })
+  );
+  tb.querySelectorAll('[data-excf]').forEach((inp) =>
+    inp.addEventListener('change', () => {
+      const row = castSlotExc[Number(inp.dataset.ei)];
+      if (!row) return;
+      const f = inp.dataset.excf;
+      const nv = f === 'cap' ? Number(inp.value) || 0 : inp.value.trim();
+      if (nv === row[f]) return;
+      row[f] = nv;
+      row.man = true;
+      setSlotsDirty();
+      renderSlotsEditors();
+    })
+  );
+  tb.querySelectorAll('[data-excdel]').forEach((btn) =>
+    btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      castSlotExc = castSlotExc.filter((_, k) => k !== Number(btn.dataset.excdel));
+      setSlotsDirty();
+      renderSlotsEditors();
+    })
+  );
+  tb.querySelectorAll('[data-excadd]').forEach((btn) =>
+    btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const sl = castSlots[Number(btn.dataset.excadd)];
+      if (!sl || !(sl.name || '').trim()) return toast('先给这一行填槽位名再加例外', false);
+      castSlotExc.push({ orig: {}, who: curPerson || '', slot: sl.name.trim(), cap: 1, man: true });
+      slotsExcExpanded.add(Number(btn.dataset.excadd));
+      setSlotsDirty();
+      renderSlotsEditors();
+    })
+  );
+  tb.querySelectorAll('tr[data-si]').forEach((tr) =>
+    tr.addEventListener('click', (ev) => {
+      if (['INPUT', 'SELECT', 'BUTTON', 'OPTION'].includes(ev.target.tagName)) return;
+      const i = Number(tr.dataset.si);
+      if (ev.ctrlKey || ev.metaKey) {
+        if (slotsSel.has(i)) slotsSel.delete(i);
+        else slotsSel.add(i);
+      } else slotsSel = new Set([i]);
+      renderSlotsEditors();
+    })
+  );
+  // 下半：人物选择器＋占用格子＋非槽位携带区
+  const psel = $('slots-person');
+  if (psel) {
+    psel.innerHTML = people.length
+      ? people.map((n) => `<option value="${esc(n)}"${n === curPerson ? ' selected' : ''}>${esc(n)}</option>`).join('')
+      : '<option value="">（人物表还是空的）</option>';
+    if (!psel.dataset.wired) {
+      psel.dataset.wired = '1';
+      psel.addEventListener('change', () => {
+        slotsPersonFilter = psel.value || '';
+        renderSlotsEditors();
+      });
+    }
+  }
+  const cells = $('slots-cells');
+  if (cells) cells.innerHTML = renderSlotsCells(curPerson);
+  const loose = $('slots-loose');
+  if (loose) loose.innerHTML = renderSlotsLoose(curPerson);
+  cells?.querySelectorAll('[data-scell]').forEach((cell) =>
+    cell.addEventListener('click', () => {
+      openSlotCellModal(cell.dataset.who, cell.dataset.slot);
+    })
+  );
+  cells?.querySelectorAll('[data-sitem]').forEach((btn) =>
+    btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      jumpToItemRow(btn.dataset.sitem);
+    })
+  );
+  loose?.querySelectorAll('[data-sloose]').forEach((btn) =>
+    btn.addEventListener('click', () => jumpToItemRow(btn.dataset.sloose))
+  );
+  // 空态提示条与按钮文案
+  const hint = $('cast-slots-empty-hint');
+  if (hint) hint.classList.toggle('hidden', castSlotsExists);
+  const sre = document.querySelector('[data-castrow="sre"]');
+  if (sre) sre.textContent = castSlotsExists ? '重新提取槽位' : '从设定提取';
+  const noteInp = $('cast-slots-desc');
+  if (noteInp && document.activeElement !== noteInp) noteInp.value = castSlotsNote;
+  if (noteInp && !noteInp.dataset.wired) {
+    noteInp.dataset.wired = '1';
+    noteInp.addEventListener('change', () => {
+      castSlotsNote = noteInp.value;
+      castSlotsNoteDirty = true;
+      setSlotsDirty();
+    });
+  }
+  $('cast-slots-note').textContent =
+    `${castSlots.length} 槽 / ${castSlotExc.length} 例外 / ${castSlotOcc.length} 占用` +
+    (castSlotsExists ? '' : ' · 还没建槽位表（编辑保存即建）') +
+    (castSlotsWarnings.length ? ` · 提示 ${castSlotsWarnings.length} 条` : '') +
+    (castSlotsViewText ? ' · 悬停看槽位总览' : '');
+  $('cast-slots-note').title = [...castSlotsWarnings, castSlotsViewText].filter(Boolean).join('\n') || '槽位表随人物表一起保存；改前程序自动留底';
+  syncCastSaveStatus();
+}
+
+// 本槽例外行列表（k＝回指 castSlotExc 的全局下标）。
+function slotsExcRows(i) {
+  const sl = castSlots[i];
+  const sn = sl ? (sl.name || '').trim() : '';
+  return castSlotExc
+    .map((e, k) => ({ e, k }))
+    .filter(({ e }) => (e.slot || '').trim() === sn)
+    .map(({ e, k }) => ({ who: e.who, cap: e.cap, man: e.man, k }));
+}
+
+// 例外子表（定义表行展开区）：本槽的人物×容量例外，行内编辑＋删行＋加行。
+function renderSlotExcSub(i) {
+  const list = slotsExcRows(i);
+  const people = castPeople.map((p) => (p.name || '').trim()).filter(Boolean);
+  const rows = list.length
+    ? `<table class="slot-exc-tbl"><thead><tr><th>人物</th><th>容量例外</th><th>操作</th></tr></thead><tbody>` +
+      list
+        .map(
+          (x) => `<tr><td><select data-excf="who" data-ei="${x.k}">${[x.who, ...people.filter((p) => p !== x.who)]
+            .map((p) => `<option value="${esc(p)}"${p === x.who ? ' selected' : ''}>${esc(p || '（空）')}</option>`)
+            .join('')}</select>${x.man ? '<span class="slot-badge sb-man">手</span>' : ''}</td>
+        <td><input data-excf="cap" data-ei="${x.k}" type="number" min="0" value="${x.cap || ''}"></td>
+        <td class="ctr"><button type="button" class="ibtn ibtn-sm ibtn-danger" data-excdel="${x.k}" title="删本例外" data-tip="删本例外&#10;&#10;删除该人物×本槽的容量例外行">✕</button></td></tr>`
+        )
+        .join('') +
+      '</tbody></table>'
+    : '<p class="muted small">本槽没有例外行（默认容量对所有适用人物一致）。</p>';
+  return `${rows}<p class="hint small"><button type="button" class="ibtn ibtn-sm" data-excadd="${i}" title="加例外行">＋加例外</button> 例外＝该人物在此槽的容量覆盖默认值；手改行重提不覆盖。</p>`;
+}
+
+// 本格生效容量：本人×本槽例外优先，否则定义行容量。
+function excCapOf(person, slot, defCap) {
+  const e = castSlotExc.find((x) => (x.who || '').trim() === person && (x.slot || '').trim() === slot);
+  return e ? Number(e.cap) || 0 : Number(defCap) || 0;
+}
+
+// 占用格子区：该人物适用的槽位（含例外涉及与悬空占用引用）各一格，三态渲染，点击即改。
+function renderSlotsCells(person) {
+  if (!person) return '<p class="empty">人物表还是空的：先到「人物表」页加人。</p>';
+  const snSet = new Set();
+  const slotsHere = [];
+  for (const sl of castSlots) {
+    const nm = (sl.name || '').trim();
+    if (!nm) continue;
+    if (slotAppliesTo(sl, person)) {
+      slotsHere.push({ slot: nm, def: sl });
+      snSet.add(nm);
+    }
+  }
+  for (const o of castSlotOcc) {
+    const nm = (o.slot || '').trim();
+    if (nm && (o.who || '').trim() === person && !snSet.has(nm)) {
+      slotsHere.push({ slot: nm, def: null }); // 悬空占用引用：定义已删仍出？格（判断在人）
+      snSet.add(nm);
+    }
+  }
+  if (!slotsHere.length) {
+    return castSlotsExists
+      ? `<p class="empty">「${esc(person)}」没有适用的槽位：在定义表「适用人物」列加上 TA 的名字，或点「重新提取槽位」让模型提议。</p>`
+      : '<p class="empty"><span class="slots-cell q">？</span>还没有槽位定义——提取或手建后这里出现占用格子。</p>';
+  }
+  return slotsHere
+    .map(({ slot, def }) => {
+      const occ = slotOccRow(person, slot);
+      const st = (occ && occ.state) || 'unknown';
+      const item = (occ && occ.item) || '';
+      const cls = st === 'occ' ? 'o' : st === 'empty' ? 'e' : 'q';
+      const inner = st === 'occ' ? `<button type="button" class="slots-cell-item" data-sitem="${esc(item)}" title="跳到物品页并定位该物品">${esc(item || '占用')}</button>` : st === 'empty' ? '空' : '？';
+      const badge = def ? ` ${slotCapBadge(excCapOf(person, slot, def.cap))}` : '';
+      return `<span class="slots-cell ${cls}" data-scell="1" data-who="${esc(person)}" data-slot="${esc(slot)}" title="${esc(slot)}：${st === 'occ' ? '占用＝' + esc(item) + '（点击改）' : st === 'empty' ? '空（点击改）' : '未定（点击选）'}">${esc(slot)}<br>${inner}${def && def.man ? '<span class="slot-badge sb-man">手</span>' : ''}${badge}</span>`;
+    })
+    .join('');
+}
+
+// 非槽位携带区：该人物 holders/owner 关联且槽位注记为空的物品（物品页降二级后从这里进）。
+function renderSlotsLoose(person) {
+  if (!person) return '<p class="empty">先选人物。</p>';
+  const list = castItems.filter((it) => {
+    const nm = (it.name || '').trim();
+    if (!nm || (it.slot || '').trim()) return false;
+    return splitList(it.holders).includes(person) || (it.ownerName || '').trim() === person;
+  });
+  if (!list.length) return '<p class="empty">没有非槽位携带的物品（持有者/归属含 TA 且槽位注记为空的都在这）。</p>';
+  return list
+    .map(
+      (it) => `<button type="button" class="slots-loose-item" data-sloose="${esc((it.name || '').trim())}" title="跳到物品页并定位「${esc((it.name || '').trim())}」">${esc((it.name || '').trim())}<span class="hint small"> ${esc((it.cat || '').trim())}</span></button>`
+    )
+    .join('');
 }
 
 // 物品账明弹框：当前值（盘上折叠口径）＋事件列表＋记一笔（事件写进前端内存，随整表保存交 core 校验折叠）。
@@ -7647,6 +8189,7 @@ function buildItemsOut() {
       o.pos = (it.pos || '').trim();
       o.rank = Number(it.rank) || 0;
       o.note = (it.note || '').trim();
+      o.slot = (it.slot || '').trim(); // QCK-335：槽位注记随行落盘（core 只校验字符串）
       o.events = (it.events || []).map((e) => e);
       return o;
     });
@@ -7871,7 +8414,7 @@ function syncCastSaveStatus() {
   if (!castFile) text = '';
   else if (castAutoSaveFailMsg) text = `自动保存失败：${castAutoSaveFailMsg}（再编辑一次重试）`;
   else if (castAutoSaving) text = '正在保存…';
-  else if (castDirty || castPeopleDirty || castEdgesDirty || castFacDirty || castFacNoteDirty || itemsDirty || castItemsNoteDirty) text = '改动将自动保存';
+  else if (castDirty || castPeopleDirty || castEdgesDirty || castFacDirty || castFacNoteDirty || itemsDirty || castItemsNoteDirty || slotsDirty || castSlotsNoteDirty) text = '改动将自动保存';
   else if (castLastSavedAt) {
     const d = new Date(castLastSavedAt);
     const p = (x) => String(x).padStart(2, '0');
@@ -7931,6 +8474,8 @@ async function saveCast() {
       const args = { file: castFile, cast };
       if (castFacDirty) args.fac = buildFacOut();
       if (itemsDirty || castItemsNoteDirty) args.items = buildItemsOut();
+      // QCK-335：槽位载荷 {slots,exc,occ,note?}——不编辑装备栏就不带该键（后端键缺省跳过）
+      if (slotsDirty || castSlotsNoteDirty) args.slots = buildSlotsOut();
       const r = await call('cast_save', args);
       if (r.ok) {
         castDirty = false;
@@ -7940,6 +8485,8 @@ async function saveCast() {
         castFacNoteDirty = false;
         itemsDirty = false;
         castItemsNoteDirty = false;
+        slotsDirty = false; // QCK-335：槽位载荷本轮已落盘（带键时后端顺手清了预览）
+        castSlotsNoteDirty = false;
         castObj = cast;
         castLastSavedAt = Date.now();
         castAutoSaveFailMsg = '';
@@ -7948,6 +8495,7 @@ async function saveCast() {
         const vr = await call('cast_view', { file: castFile });
         if (vr.ok) {
           applyItemsBlock(vr, false);
+          applySlotsBlock(vr, false); // QCK-335：保存后回填盘上口径（含预览已被清空的状态）
           // QCK-322：本次发了 fac 载荷时，用级联清理后的盘上真值回填人物归属内存，
           // 弹框/归属格/下次保存不再残留已删势力事件（不重置 castFactions/castFedges/选中态）
           if (args.fac) {
@@ -7964,6 +8512,7 @@ async function saveCast() {
         }
         itemsBagFilter = keepFilter;
         renderItemsEditors();
+        renderSlotsEditors();
         toast(r.msg, true);
       } else {
         castAutoSaveFailMsg = r.msg || '未知错误'; // 脏旗保留（不吞错），下次编辑后调度器重试
@@ -8646,7 +9195,7 @@ async function onCastRowAct(act) {
       return;
     }
   } else if (act === 'iadd') {
-    castItems.push({ orig: {}, name: '', cat: '器物', grade: '', qty: 1, state: '完好', where: '背包', holders: '', ownerType: '', ownerName: '', desc: '', pos: '普通', rank: 0, note: '', events: [] });
+    castItems.push({ orig: {}, name: '', cat: '器物', grade: '', qty: 1, state: '完好', where: '背包', holders: '', ownerType: '', ownerName: '', desc: '', pos: '普通', rank: 0, note: '', slot: '', events: [] });
     setItemsDirty();
     renderItemsEditors();
   } else if (act === 'idel') {
@@ -8710,6 +9259,28 @@ async function onCastRowAct(act) {
     if (!(await confirmBox('补全空称呼', '让本地模型根据完整人物表（含年龄/辈分、性别、身份、别称）、现有关系和本书原文，推理关系表里空着的称呼并补上？\n\n只补空位，不覆盖已有称呼，不增删关系。'))) return;
     const s = nvSrv();
     await startNovelJob('cast_calls_fill', { ...s });
+  } else if (act === 'sadd') {
+    // QCK-335：装备栏——手建槽位行（默认互斥占位，保存即建表）
+    castSlots.push({ orig: {}, name: '', cap: 1, src: '', note: '', who: '', man: true });
+    slotsSel = new Set([castSlots.length - 1]);
+    setSlotsDirty();
+    renderSlotsEditors();
+  } else if (act === 'sdel') {
+    if (!slotsSel.size) return toast('先在槽位定义表里点选要删的行', false);
+    const gone = castSlots.filter((_, i) => slotsSel.has(i)).map((sl) => (sl.name || '').trim()).filter(Boolean);
+    if (!(await confirmBox('删除槽位行', `将删除 ${gone.length} 个槽位定义（${gone.slice(0, 6).join('、')}${gone.length > 6 ? ' 等' : ''}）及其例外行。\n\n占用快照在保存后按盘上物品账机械重算。继续？`))) return;
+    castSlots = castSlots.filter((_, i) => !slotsSel.has(i));
+    const goneSet = new Set(gone);
+    castSlotExc = castSlotExc.filter((e) => !goneSet.has((e.slot || '').trim()));
+    slotsSel = new Set();
+    slotsExcExpanded = new Set();
+    setSlotsDirty();
+    renderSlotsEditors();
+  } else if (act === 'sre') {
+    // QCK-335：槽位重提（novel_job kind）——差异文本＋slots_preview 预览过目，确认才合并
+    if (castDirty && !(await saveCast())) return;
+    const s = nvSrv();
+    await startNovelJob('cast_slots_reextract', { ...s });
   } else if (act === 'recheck') {
     if (castDirty && !(await saveCast())) return;
     const s = nvSrv();

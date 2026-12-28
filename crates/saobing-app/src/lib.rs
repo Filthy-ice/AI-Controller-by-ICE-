@@ -139,6 +139,11 @@ pub fn dispatch(name: &str, p: Value) -> Value {
         "style_tech_del" => style_tech_del(&p),
         "style_tech_rescan" => style_tech_rescan(&p),
         "cast_view" => cast_view(&p),
+        // QCK-335 REQ-002：丢弃重提预览（幂等，不存在也算成功），取消路径零写入。
+        "cast_slots_preview_drop" => {
+            let fp = PathBuf::from(p["file"].as_str().unwrap_or(""));
+            json!({"ok": cast::slots_preview_drop(&fp)})
+        }
         "cast_delete" => cast_delete(&p),
         "cast_snap" => cast_snap(&p),
         "style_st_export" => style_st_export(&p),
@@ -1735,6 +1740,8 @@ fn cast_save(p: &Value) -> Value {
         extra.extend(snes);
         // QCK-334：槽位落盘后按盘上物品账机械重算占用快照（无槽位定义时空转）。
         extra.extend(cast::slots_occ_sync(&fp));
+        // QCK-335 REQ-002：槽位载荷保存成功＝提议已过目并落盘，重提预览随即作废。
+        cast::slots_preview_drop(&fp);
         saved_msg = if saved_msg.is_empty() {
             "人物表与槽位表已保存".to_string()
         } else {
@@ -1813,6 +1820,79 @@ mod tests {
             sl.get("slots").and_then(Value::as_array).map(|a| a.len()),
             Some(1)
         );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// QCK-335 REQ-002：预览通道 RPC 面——cast_view 无预览回 null／有预览透出；
+    /// cast_slots_preview_drop 幂等；cast_save 带槽位载荷成功后预览自动作废。
+    #[test]
+    fn 重提预览通道视图路由与保存清预览() {
+        let dir = std::env::temp_dir().join(format!(
+            "qck335-rpc-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_nanos())
+                .unwrap_or(0)
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        let fp = dir.join("测试书己.json");
+        std::fs::write(
+            &fp,
+            serde_json::to_string(&json!({
+                "kind": "cast", "book": "", "key": "测试书己", "title": "测试书己",
+                "people": [{"name": "甲", "aliases": []}], "edges": []
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        let fparam = json!({"file": fp.display().to_string()});
+        let cast = json!({"kind": "cast", "people": [{"name": "甲", "aliases": []}], "edges": []});
+        // 无预览：cast_view 出 null 键（旧前端不收不显）
+        let v = dispatch("cast_view", fparam.clone());
+        assert_eq!(v["ok"], json!(true), "cast_view 应成功：{v}");
+        assert_eq!(v["slots_preview"], Value::Null, "无预览要回 null");
+        // 手写预览文件后 cast_view 原样透出
+        let pfp = cast::slots_preview_file(&fp);
+        std::fs::create_dir_all(pfp.parent().unwrap()).unwrap();
+        std::fs::write(
+            &pfp,
+            serde_json::to_string(&json!({
+                "kind": "slots_preview", "book": "", "key": "测试书己", "title": "测试书己",
+                "ts": 0, "schema": 1,
+                "slots": [{"name": "右手", "cap": 1, "who": ["甲"], "man": false}],
+                "exc": [], "occ": []
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        let v2 = dispatch("cast_view", fparam.clone());
+        assert_eq!(
+            v2["slots_preview"]["kind"],
+            json!("slots_preview"),
+            "预览要透出：{v2}"
+        );
+        assert_eq!(
+            v2["slots_preview"]["slots"].as_array().map(|a| a.len()),
+            Some(1)
+        );
+        // drop 路由：删文件＋幂等
+        let d1 = dispatch("cast_slots_preview_drop", fparam.clone());
+        assert_eq!(d1["ok"], json!(true), "drop 应成功：{d1}");
+        assert!(!pfp.exists(), "drop 后预览文件不在");
+        let d2 = dispatch("cast_slots_preview_drop", fparam.clone());
+        assert_eq!(d2["ok"], json!(true), "无预览 drop 仍幂等 ok");
+        // cast_save 槽位分支成功即清预览
+        std::fs::write(&pfp, "{\"kind\":\"slots_preview\"}").unwrap();
+        let s = dispatch(
+            "cast_save",
+            json!({
+                "file": fp.display().to_string(), "cast": cast,
+                "slots": {"slots": [{"name": "右手", "cap": 1, "who": ["甲"]}], "exc": [], "occ": []}
+            }),
+        );
+        assert_eq!(s["ok"], json!(true), "槽位载荷保存应成功：{s}");
+        assert!(!pfp.exists(), "保存成功后预览要自动作废");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
