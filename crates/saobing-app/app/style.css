@@ -22,6 +22,10 @@
   --nr-villain-bg: rgba(240, 87, 110, 0.09); --nr-support-bg: rgba(56, 189, 248, 0.08);
   --nr-male-node: rgba(240, 180, 41, 0.12); --nr-female-node: rgba(244, 114, 182, 0.12); --nr-lead-node: rgba(251, 146, 60, 0.12);
   --nr-villain-node: rgba(240, 87, 110, 0.10); --nr-support-node: rgba(56, 189, 248, 0.08);
+  /* QCK-332：扩档五组（反派紫/配角翠绿/灰度银灰/路人板灰/自定义lime） */
+  --nr-minvil: #c084fc; --nr-cast: #34d399; --nr-gray: #cbd5e1; --nr-pass: #94a3b8; --nr-custom: #a3e635;
+  --nr-minvil-bg: rgba(192, 132, 252, 0.08); --nr-cast-bg: rgba(52, 211, 153, 0.08); --nr-gray-bg: rgba(203, 213, 225, 0.06); --nr-pass-bg: rgba(148, 163, 184, 0.06); --nr-custom-bg: rgba(163, 230, 53, 0.08);
+  --nr-minvil-node: rgba(192, 132, 252, 0.08); --nr-cast-node: rgba(52, 211, 153, 0.08); --nr-gray-node: rgba(203, 213, 225, 0.08); --nr-pass-node: rgba(148, 163, 184, 0.08); --nr-custom-node: rgba(163, 230, 53, 0.08);
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
@@ -713,6 +717,10 @@ html[data-theme="light"] {
   --nr-villain-bg: rgba(185, 28, 28, 0.07); --nr-support-bg: rgba(3, 105, 161, 0.07);
   --nr-male-node: rgba(180, 83, 9, 0.12); --nr-female-node: rgba(190, 24, 93, 0.12); --nr-lead-node: rgba(194, 65, 12, 0.12);
   --nr-villain-node: rgba(185, 28, 28, 0.10); --nr-support-node: rgba(3, 105, 161, 0.08);
+  /* QCK-332：扩档五组（浅色主题） */
+  --nr-minvil: #7c3aed; --nr-cast: #047857; --nr-gray: #334155; --nr-pass: #64748b; --nr-custom: #65a30d;
+  --nr-minvil-bg: rgba(124, 58, 237, 0.07); --nr-cast-bg: rgba(4, 120, 87, 0.07); --nr-gray-bg: rgba(51, 65, 85, 0.06); --nr-pass-bg: rgba(100, 116, 139, 0.06); --nr-custom-bg: rgba(101, 163, 13, 0.07);
+  --nr-minvil-node: rgba(124, 58, 237, 0.08); --nr-cast-node: rgba(4, 120, 87, 0.08); --nr-gray-node: rgba(51, 65, 85, 0.08); --nr-pass-node: rgba(100, 116, 139, 0.08); --nr-custom-node: rgba(101, 163, 13, 0.08);
 }
 html[data-theme="light"] body { background: var(--bg); color: var(--txt); }
 html[data-theme="light"] .bg-grid { background-image: linear-gradient(rgba(2, 132, 199, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(2, 132, 199, 0.06) 1px, transparent 1px); }
@@ -1407,19 +1415,36 @@ html[data-theme="light"] .pi-vol-label { color: #0f172a; }
 #cast-people tbody tr.nr-lead > td { background: var(--nr-lead-bg); }
 #cast-people tbody tr.nr-villain > td { background: var(--nr-villain-bg); }
 #cast-people tbody tr.nr-support > td { background: var(--nr-support-bg); }
+/* QCK-332：扩档行底色（反派/配角/灰度/路人/自定义） */
+#cast-people tbody tr.nr-minvil > td { background: var(--nr-minvil-bg); }
+#cast-people tbody tr.nr-cast > td { background: var(--nr-cast-bg); }
+#cast-people tbody tr.nr-gray > td { background: var(--nr-gray-bg); }
+#cast-people tbody tr.nr-pass > td { background: var(--nr-pass-bg); }
+#cast-people tbody tr.nr-custom > td { background: var(--nr-custom-bg); }
 .nr-badge { margin-left: 6px; display: inline-block; padding: 0 6px; border-radius: 9px; font-size: 11px; line-height: 17px; color: #fff; background: var(--nr-support); white-space: nowrap; }
 .nr-badge.nr-male { background: var(--nr-male); }
 .nr-badge.nr-female { background: var(--nr-female); }
 .nr-badge.nr-lead { background: var(--nr-lead); }
 .nr-badge.nr-villain { background: var(--nr-villain); }
+.nr-badge.nr-minvil { background: var(--nr-minvil); }
+.nr-badge.nr-cast { background: var(--nr-cast); }
+.nr-badge.nr-gray { background: var(--nr-gray); }
+.nr-badge.nr-pass { background: var(--nr-pass); }
+.nr-badge.nr-custom { background: var(--nr-custom); }
 .nr-badge.lead-badge { background: var(--nr-male); }
 #cast-people .nr-cell { padding: 2px 4px; }
-#cast-people .nr-cell select { width: 100%; min-width: 84px; }
+#cast-people .nr-cell input { width: 100%; min-width: 84px; }
 .cg-node.nr-male .cg-box { stroke: var(--nr-male); stroke-width: 2; fill: var(--nr-male-node); }
 .cg-node.nr-female .cg-box { stroke: var(--nr-female); stroke-width: 2; fill: var(--nr-female-node); }
 .cg-node.nr-lead .cg-box { stroke: var(--nr-lead); stroke-width: 2; fill: var(--nr-lead-node); }
 .cg-node.nr-villain .cg-box { stroke: var(--nr-villain); stroke-width: 2; fill: var(--nr-villain-node); }
 .cg-node.nr-support .cg-box { stroke: var(--nr-support); stroke-width: 1.5; fill: var(--nr-support-node); }
+/* QCK-332：扩档节点＝配角档规格（描边1.5px＋底色8%）；加粗仍只三 lead 词 */
+.cg-node.nr-minvil .cg-box { stroke: var(--nr-minvil); stroke-width: 1.5; fill: var(--nr-minvil-node); }
+.cg-node.nr-cast .cg-box { stroke: var(--nr-cast); stroke-width: 1.5; fill: var(--nr-cast-node); }
+.cg-node.nr-gray .cg-box { stroke: var(--nr-gray); stroke-width: 1.5; fill: var(--nr-gray-node); }
+.cg-node.nr-pass .cg-box { stroke: var(--nr-pass); stroke-width: 1.5; fill: var(--nr-pass-node); }
+.cg-node.nr-custom .cg-box { stroke: var(--nr-custom); stroke-width: 1.5; fill: var(--nr-custom-node); }
 .cg-node.nr-male .cg-name, .cg-node.nr-female .cg-name, .cg-node.nr-lead .cg-name { font-weight: 700; }
 .cg-node.nr-fac-imp .cg-box { stroke: var(--nr-male); stroke-width: 2.4; fill: var(--nr-male-node); }
 .cg-node.nr-fac-imp .cg-name { font-weight: 700; fill: var(--nr-male); }
@@ -1431,6 +1456,12 @@ html[data-theme="light"] .pi-vol-label { color: #0f172a; }
 .nr-chip.nr-lead { background: var(--nr-lead); border-color: var(--nr-lead); }
 .nr-chip.nr-villain { background: var(--nr-villain); border-color: var(--nr-villain); }
 .nr-chip.nr-support { background: var(--nr-support); border-color: var(--nr-support); }
+/* QCK-332：扩档图例色块 */
+.nr-chip.nr-minvil { background: var(--nr-minvil); border-color: var(--nr-minvil); }
+.nr-chip.nr-cast { background: var(--nr-cast); border-color: var(--nr-cast); }
+.nr-chip.nr-gray { background: var(--nr-gray); border-color: var(--nr-gray); }
+.nr-chip.nr-pass { background: var(--nr-pass); border-color: var(--nr-pass); }
+.nr-chip.nr-custom { background: var(--nr-custom); border-color: var(--nr-custom); }
 .nr-chip.nr-fac-imp { background: var(--nr-male); border-color: var(--nr-male); }
 #cast-factions .nr-star { color: var(--faint); }
 #cast-factions .nr-star.on { color: var(--nr-male); }

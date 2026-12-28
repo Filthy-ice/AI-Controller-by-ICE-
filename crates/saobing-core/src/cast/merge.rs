@@ -238,15 +238,16 @@ fn flip_edge(e: &mut Value) {
 /// 关系边性别/方向兜底：按人物性别和关系词方向修正反向/关系词错配，修不好就摘掉。
 pub fn sanitize_relation_gender(cast: &Value) -> (Vec<String>, Value) {
     let mut next = cast.clone();
-    // QCK-331：叙事角色机械清洗——词表外值清空（删键＝空），manual 旗只认 true（其余形态删键）。
+    // QCK-331（QCK-332 语义变更）：叙事角色机械清洗——trim 后非空即保留原值（自定义词中性透传），空/全空白删键；manual 旗只认 true（其余形态删键）。
     if let Some(ps) = next.get_mut("people").and_then(Value::as_array_mut) {
         for p in ps.iter_mut() {
             let Some(o) = p.as_object_mut() else { continue };
             let keep = o
                 .get("nrole")
                 .and_then(Value::as_str)
-                .map(norm_nrole)
-                .unwrap_or("");
+                .map(str::trim)
+                .unwrap_or("")
+                .to_string();
             if keep.is_empty() {
                 o.remove("nrole");
             } else {
@@ -1391,7 +1392,7 @@ mod relation_gender_tests {
         );
     }
 
-    /// QCK-331：落盘→读回 round-trip：nrole/nrole_manual 不丢，词表外值存盘即清。
+    /// QCK-331（QCK-332 语义）：落盘→读回 round-trip：nrole/nrole_manual 不丢；自定义词 trim 后原值保留、坏 manual 旗删键。
     #[test]
     fn 存盘读回叙事角色字段不丢() {
         let d = std::env::temp_dir().join(format!("qck331-rt-{}-{}", std::process::id(), line!()));
@@ -1410,9 +1411,9 @@ mod relation_gender_tests {
         assert_eq!(jia["nrole"], "男主");
         assert_eq!(jia["nrole_manual"], true);
         let yi = ppl.iter().find(|x| x["name"] == "人物乙").unwrap();
-        assert!(
-            yi.get("nrole").is_none() || yi["nrole"] == "",
-            "词表外值存盘即清：{yi}"
+        assert_eq!(
+            yi["nrole"], "越界角色",
+            "QCK-332：词表外自定义词存盘即保留（中性透传）：{yi}"
         );
         assert!(yi.get("nrole_manual").is_none());
         let _ = std::fs::remove_dir_all(&d);
@@ -1449,16 +1450,35 @@ mod relation_gender_tests {
         assert!(yi.get("nrole_manual").is_none(), "非 bool 的 manual 不认");
         let bing = ppl.iter().find(|p| p["name"] == "人物丙").unwrap();
         assert_eq!(bing["nrole"], "重要配角");
-        // sanitize 全链口径：词表外＝空、坏 manual 旗删除
-        let dirty = json!({"people": [{"name": "人物甲", "nrole": "大反派", "nrole_manual": 1}], "edges": []});
+        // sanitize 全链口径（QCK-332）：trim 非空即保留、坏 manual 旗删除
+        let dirty = json!({"people": [{"name": "人物甲", "nrole": "白月光", "nrole_manual": 1}], "edges": []});
         let (_, clean) = sanitize_relation_gender(&dirty);
         let q = &clean["people"][0];
-        assert!(q.get("nrole").is_none(), "词表外值清洗掉：{q}");
+        assert_eq!(q["nrole"], "白月光", "自定义词保留原值：{q}");
         assert!(q.get("nrole_manual").is_none(), "坏 manual 旗清洗掉：{q}");
         let good = json!({"people": [{"name": "人物甲", "nrole": " 男主 ", "nrole_manual": true}], "edges": []});
         let (_, clean2) = sanitize_relation_gender(&good);
         assert_eq!(clean2["people"][0]["nrole"], "男主");
         assert_eq!(clean2["people"][0]["nrole_manual"], true);
+    }
+
+    /// QCK-332：sanitize nrole 预清洗——trim 后非空即保留原值（含九词外自定义词），空/全空白删键。
+    #[test]
+    fn sanitize保留自定义角色词且空白值删键() {
+        let d = json!({"people": [
+            {"name": "甲", "nrole": " 白月光 "},
+            {"name": "乙", "nrole": "   "},
+            {"name": "丙", "nrole": ""},
+            {"name": "丁", "nrole": "灰度"},
+            {"name": "戊"}
+        ], "edges": []});
+        let (_, clean) = sanitize_relation_gender(&d);
+        let ppl = arr(&clean, "people");
+        assert_eq!(ppl[0]["nrole"], "白月光", "自定义词 trim 后保留");
+        assert!(ppl[1].get("nrole").is_none(), "全空白删键：{}", ppl[1]);
+        assert!(ppl[2].get("nrole").is_none(), "空串删键：{}", ppl[2]);
+        assert_eq!(ppl[3]["nrole"], "灰度", "新九词照常保留");
+        assert!(ppl[4].get("nrole").is_none(), "无键不造键");
     }
 
     /// QCK-278：并表机械保留关系层——同对不同 rel 的两条边（父女 layer1＋情人 layer2）都在，layer 不丢。

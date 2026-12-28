@@ -1889,7 +1889,8 @@ fn nrole_decl_line(cast: &Value, facs: Option<&Value>) -> Option<String> {
     let ppl: Vec<String> = arr(cast, "people")
         .iter()
         .filter_map(|p| {
-            let nr = norm_nrole(&s(p, "nrole"));
+            // QCK-332：trim 后非空即拼（自定义词原词照拼），不再词表过滤
+            let nr = s(p, "nrole").trim().to_string();
             if nr.is_empty() {
                 return None;
             }
@@ -2706,10 +2707,24 @@ mod qck331_nrole_decl_tests {
             {"name": "势力丙"},
         ]});
         let d = nrole_decl_line(&cast, Some(&facs)).unwrap();
-        // 表序（甲在乙前）；词表外值（反派越界）视为空；势力按表序
+        // 表序（甲在乙前）；QCK-332：词表外自定义词原词照拼；势力按表序
         assert_eq!(
             d,
-            "本书叙事角色：人物甲（男主）、人物乙（女主）；主要势力：势力乙、势力甲\n"
+            "本书叙事角色：人物甲（男主）、人物乙（女主）、人物丙（反派越界）；主要势力：势力乙、势力甲\n"
+        );
+    }
+
+    /// QCK-332：自定义词（九词外）在声明行原词照拼，不再被词表过滤吞掉。
+    #[test]
+    fn 声明行自定义词原词照拼() {
+        let cast = json!({"people": [
+            {"name": "人物甲", "nrole": " 白月光 "},
+            {"name": "人物乙", "nrole": "   "}
+        ]});
+        let d = nrole_decl_line(&cast, None).unwrap();
+        assert_eq!(
+            d, "本书叙事角色：人物甲（白月光）\n",
+            "trim 后原词照拼，全空白＝无值：{d}"
         );
     }
 
@@ -2735,7 +2750,7 @@ mod qck331_nrole_decl_tests {
 
     #[test]
     fn 声明行两段全空不加行() {
-        let cast = json!({"people": [{"name": "人物甲", "nrole": "客串"}]});
+        let cast = json!({"people": [{"name": "人物甲", "nrole": "  "}]});
         assert_eq!(nrole_decl_line(&cast, None), None);
         let facs = json!({"factions": [{"name": "势力甲"}]});
         assert_eq!(nrole_decl_line(&json!({"people": []}), Some(&facs)), None);

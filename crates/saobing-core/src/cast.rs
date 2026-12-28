@@ -72,8 +72,18 @@ pub(crate) fn norm_layer(v: Option<&Value>) -> i64 {
     raw.unwrap_or(1).clamp(1, 3)
 }
 
-/// QCK-331：叙事角色词表（对读者的叙事地位，区别于故事内身份 kinds）；词表外值视为空。
-pub const NROLE_WORDS: [&str; 5] = ["男主", "女主", "主角", "重要配角", "重要反派"];
+/// QCK-331（QCK-332 扩九词）：叙事角色词表（对读者的叙事地位，区别于故事内身份 kinds）；模型只许输出这九词，词表外值视为空。
+pub const NROLE_WORDS: [&str; 9] = [
+    "男主",
+    "女主",
+    "主角",
+    "重要配角",
+    "配角",
+    "重要反派",
+    "反派",
+    "灰度",
+    "路人",
+];
 
 /// 叙事角色机械归一：词表内原样返回，词表外（含空/空白）返回空串。
 pub fn norm_nrole(v: &str) -> &'static str {

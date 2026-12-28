@@ -10,8 +10,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const src = readFileSync(path.join(here, '..', 'app.js'), 'utf8');
 const m = src.match(/\/\/ BEGIN-CHG013-LOGIC[\s\S]*?\/\/ END-CHG013-LOGIC/);
 assert.ok(m, 'app.js 里找不到 CHG013 纯逻辑标记块');
-const { peopleAffilMatch, sortPeopleByRole, facGraphMermaid, LEAD_ROLE_WORDS, NROLE_WORDS, NROLE_LEAD_WORDS, nroleNorm, nrClass, nrOptions, NROLE_CLS } = new Function(
-  m[0] + '\nreturn { peopleAffilMatch, sortPeopleByRole, facGraphMermaid, LEAD_ROLE_WORDS, NROLE_WORDS, NROLE_LEAD_WORDS, nroleNorm, nrClass, nrOptions, NROLE_CLS };',
+const { peopleAffilMatch, sortPeopleByRole, facGraphMermaid, LEAD_ROLE_WORDS, NROLE_WORDS, NROLE_LEAD_WORDS, NROLE_SORT_ORDER, nroleNorm, nroleRaw, nrClass, NROLE_CLS } = new Function(
+  m[0] + '\nreturn { peopleAffilMatch, sortPeopleByRole, facGraphMermaid, LEAD_ROLE_WORDS, NROLE_WORDS, NROLE_LEAD_WORDS, NROLE_SORT_ORDER, nroleNorm, nroleRaw, nrClass, NROLE_CLS };',
 )();
 
 const P = (name, kinds, n) => ({ name, kinds, orig: n === undefined ? {} : { n } });
@@ -48,7 +48,7 @@ test('身份排序：n 缺失按 0 处理', () => {
   assert.deepEqual(out, ['人物丙', '人物乙', '人物甲']);
 });
 
-test('身份排序（QCK-331 新口径）：nrole 词表序最前块，kinds 词表与 n 降序兜底', () => {
+test('身份排序（QCK-332 块序）：九词块→自定义词块→kinds 词表→n 降序', () => {
   const P2 = (name, kinds, n, nrole) => ({ orig: { n }, name, kinds, nrole });
   const rows = [
     P2('人物甲', '路人', 9, ''),
@@ -59,22 +59,43 @@ test('身份排序（QCK-331 新口径）：nrole 词表序最前块，kinds 词
     P2('人物己', '老板娘', 4, '女主'),
   ];
   const out = sortPeopleByRole(rows).map((p) => p.name);
-  // 块0 nrole 词表序：男主丁＞女主己＞配角乙（越界戊不算）；块1 kinds 词表：主角丙；块2 n 降序：甲9＞戊1
-  assert.deepEqual(out, ['人物丁', '人物己', '人物乙', '人物丙', '人物甲', '人物戊']);
+  // 块0 九词序：男主丁＞女主己＞重要配角乙；块1 自定义：戊（反派越界）；块2 kinds 兜底：丙；块3 n 降序：甲
+  assert.deepEqual(out, ['人物丁', '人物己', '人物乙', '人物戊', '人物丙', '人物甲']);
   // 老书（全无 nrole）行为不变
   const legacy = [P2('人物甲', '路人', 9), P2('人物乙', '女主', 2)];
   assert.deepEqual(sortPeopleByRole(legacy).map((p) => p.name), ['人物乙', '人物甲']);
 });
-test('叙事角色词表与类名映射（QCK-331）', () => {
-  assert.deepEqual(NROLE_WORDS, ['男主', '女主', '主角', '重要配角', '重要反派']);
+test('身份排序（QCK-332）：自定义词块按词首次出现成组、组内稳定', () => {
+  const P2 = (name, n, nrole) => ({ orig: { n }, name, kinds: '', nrole });
+  const rows = [
+    P2('人物甲', 9, '白月光'),
+    P2('人物乙', 8, '宿敌'),
+    P2('人物丙', 7, '男主'),
+    P2('人物丁', 6, '白月光'),
+    P2('人物戊', 5, '宿敌'),
+  ];
+  const out = sortPeopleByRole(rows).map((p) => p.name);
+  // 九词块：丙；自定义块：白月光首次出现（甲）先于宿敌（乙），组内保持原相对序
+  assert.deepEqual(out, ['人物丙', '人物甲', '人物丁', '人物乙', '人物戊']);
+});
+test('叙事角色词表与类名映射（QCK-332 九词＋自定义落 nr-custom）', () => {
+  assert.deepEqual(NROLE_WORDS, ['男主', '女主', '主角', '重要配角', '配角', '重要反派', '反派', '灰度', '路人']);
   assert.deepEqual(NROLE_LEAD_WORDS, ['男主', '女主', '主角']);
+  assert.deepEqual(NROLE_SORT_ORDER, ['男主', '女主', '主角', '重要反派', '反派', '重要配角', '配角', '灰度', '路人']);
   assert.equal(nroleNorm(' 男主 '), '男主');
-  assert.equal(nroleNorm('反派'), '');
+  assert.equal(nroleNorm('反派'), '反派');
+  assert.equal(nroleNorm('白月光'), '');
   assert.equal(nroleNorm(undefined), '');
+  assert.equal(nroleRaw(' 白月光 '), '白月光', '组合框装载保留自定义原词');
+  assert.equal(nroleRaw(null), '');
   assert.equal(nrClass('重要反派'), 'nr-villain');
-  assert.equal(nrClass('乱填'), '');
-  assert.ok(/<option value="">/.test(nrOptions('')), '空选项在首位');
-  assert.ok(/<option selected>女主<\/option>/.test(nrOptions('女主')));
+  assert.equal(nrClass('反派'), 'nr-minvil');
+  assert.equal(nrClass('配角'), 'nr-cast');
+  assert.equal(nrClass('灰度'), 'nr-gray');
+  assert.equal(nrClass('路人'), 'nr-pass');
+  assert.equal(nrClass('乱填'), 'nr-custom', '非空词表外落 nr-custom');
+  assert.equal(nrClass(''), '', '空＝无类');
+  assert.equal(NROLE_CLS['路人'], 'nr-pass');
 });
 test('势力图 mermaid：节点/上级链虚线/关系边实线带关系词', () => {
   const facs = [

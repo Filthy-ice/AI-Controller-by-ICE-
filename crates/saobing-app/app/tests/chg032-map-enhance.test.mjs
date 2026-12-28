@@ -78,7 +78,45 @@ test('rankPerson（QCK-331）：nrole 优先——男主1、重要反派3、词�
   assert.equal(rankPerson('人物甲', cast), 1); // nrole 男主＝主角系，先于 kinds 词表主角
   assert.equal(rankPerson('人物乙', cast), 3); // 重要反派独立组
   assert.equal(rankPerson('人物丙', cast), 1); // kinds 词表兜底照旧主角
-  assert.equal(rankPerson('路人丁', cast), 5); // 越界 nrole 视为空＝其他
+  assert.equal(rankPerson('路人丁', cast), 5); // 自定义词＝档 5（QCK-332 口径）
+});
+test('rankPerson（QCK-332 扩档）：反派/灰度3、配角4、路人/自定义5、主角系词表不扩', () => {
+  const cast = {
+    people: [
+      { name: '人物甲', kinds: '', aliases: [], affil: [], nrole: '女主' },
+      { name: '人物乙', kinds: '', aliases: [], affil: [], nrole: '反派' },
+      { name: '人物丙', kinds: '', aliases: [], affil: [], nrole: '灰度' },
+      { name: '人物丁', kinds: '', aliases: [], affil: [], nrole: '配角' },
+      { name: '人物戊', kinds: '', aliases: [], affil: [], nrole: '路人' },
+      { name: '人物己', kinds: '', aliases: [], affil: [], nrole: '白月光' },
+      { name: '中性主角', kinds: '', aliases: [], affil: [], nrole: '主角' },
+    ],
+    edges: [
+      { a: '人物甲', b: '人物丁', rel: '挚友' }, // 配角＋朋友边＝同档 4
+      { a: '人物甲', b: '人物戊', rel: '朋友' }, // 路人档压过朋友边＝5
+      { a: '人物甲', b: '人物己', rel: '朋友' }, // 自定义档压过朋友边＝5
+    ],
+    factions: [],
+  };
+  assert.equal(rankPerson('人物乙', cast), 3); // 反派并入档 3
+  assert.equal(rankPerson('人物丙', cast), 3); // 灰度并入档 3
+  assert.equal(rankPerson('人物丁', cast), 4); // 配角＝档 4
+  assert.equal(rankPerson('人物戊', cast), 5); // 路人＝档 5（不被朋友边抬到 4）
+  assert.equal(rankPerson('人物己', cast), 5); // 自定义词＝档 5
+  assert.equal(rankPerson('中性主角', cast), 1); // 主角仍在档 1（词表扩档不动主角线）
+  // 主角线词表仍是三 lead 词：反派/灰度/配角/路人/自定义都不算主角
+  const cast2 = {
+    people: [
+      { name: '人物甲', kinds: '', aliases: [], affil: [], nrole: '女主' },
+      { name: '人物乙', kinds: '', aliases: [], affil: [], nrole: '反派' },
+      { name: '人物己', kinds: '', aliases: [], affil: [], nrole: '白月光' },
+    ],
+    edges: [],
+    factions: [],
+  };
+  assert.equal(rankPerson('人物甲', cast2), 1); // 女主＝lead
+  assert.equal(rankPerson('人物乙', cast2), 3);
+  assert.equal(rankPerson('人物己', cast2), 5);
 });
 test('factionOwnerRank：按归属人物最优组；无归属＝其他', () => {
   const cast = {

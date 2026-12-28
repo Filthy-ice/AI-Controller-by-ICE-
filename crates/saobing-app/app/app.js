@@ -275,7 +275,7 @@ const BTN_META = {
   'castrow:fdedup': ['rescan', '势力去重', '让模型判势力表里「异名同势力」的疑似重复组（简称/别称变体/尊称等），你确认后程序才机械合并；已绑归属时先去重再绑定；有待确认提案时点这里直接开确认弹框'],
   'castrow:fgraph': ['graph', '看势力图', '把势力表画成关系图：节点＝势力标准名，实线＝势力关系（边标关系词），虚线＝上级链；双击图中势力节点跳到「人物」页并按该势力过滤成员'],
   'castrow:psort': ['sort', '按身份排序（主角前置）', '重排人物行：叙事角色有值的行按词表序（男主/女主/主角/重要反派/重要配角）最前，其次身份含主角/男主/女主/领衔的行按词表序前置，其余按出场次数降序（次数缺失按0）。只改行序并置脏旗，点「保存」才落盘，可经保存点还原'],
-  'castrow:nrole': ['star', '重推叙事角色', '让模型按叙事视角从全书正文（新书没有正文时用续写蓝图＋作者构想＋必须遵守）推理每个人的叙事角色（男主/女主/主角/重要配角/重要反派）与主要势力并回填；手动改过的行永不覆盖，势力星标只填空缺'],
+  'castrow:nrole': ['star', '重推叙事角色', '让模型按叙事视角从全书正文（新书没有正文时用续写蓝图＋作者构想＋必须遵守）推理每个人的叙事角色（男主/女主/主角/重要配角/配角/重要反派/反派/灰度/路人）与主要势力并回填；手动改过的行永不覆盖，势力星标只填空缺'],
   'st:search': ['check', '搜索', '按标签搜（开着「按在场人物筛」时同时按人物表筛）；回车也行'],
   'st:list': ['list', '全部', '清掉搜索条件，列出库里的全部条目'],
   'st:cancel': ['xcircle', '取消任务', '取消正在跑的提取/复核/回填任务（当前这一步做完就停）'],
@@ -5343,8 +5343,8 @@ function wheelScroll(ev, overX, overY) {
 // A5 排序词表（机械规则复用现成口径）：配偶正则镜像 app.js 关系图 isSpouseEdge（:7444）；
 // 子女词按「儿女/儿子/女儿 包含」＋「整词 子/女」＋「X之子/X之女」判定（成稿词表 子/女 取词级，避免 弟子/宫女 误组）。
 const PW_LEAD_WORDS = ['主角', '男主', '女主', '领衔'];
-// QCK-331：叙事角色口径（本块自含，避免与 CHG013 块重名 const 冲突）
-const MR_NROLE = ['男主', '女主', '主角', '重要配角', '重要反派'];
+// QCK-331（QCK-332 扩九词）：叙事角色口径（本块自含，避免与 CHG013 块重名 const 冲突）
+const MR_NROLE = ['男主', '女主', '主角', '重要配角', '配角', '重要反派', '反派', '灰度', '路人'];
 const MR_NROLE_LEAD = ['男主', '女主', '主角'];
 function mrNrole(p) {
   const v = String((p && p.nrole) || '').trim();
@@ -5375,8 +5375,8 @@ function emLeadOf(cast) {
   });
   return hit || ppl[0] || null;
 }
-// rankPerson（QCK-331 新口径）：1 主角系（nrole 或 kinds 词表）；2 主角配偶/子女/红颜知己恋人；
-// 3 重要反派（nrole）；4 主角朋友；5 其他。
+// rankPerson（QCK-331 口径，QCK-332 扩档）：1 主角系（nrole 或 kinds 词表）；2 主角配偶/子女/红颜知己恋人；
+// 3 重要反派/反派/灰度（nrole）；4 朋友/配角；5 其他/路人/自定义词。
 function rankPerson(name, cast) {
   const ppl = (cast && cast.people) || [];
   if (!ppl.length) return 5;
@@ -5405,7 +5405,13 @@ function rankPerson(name, cast) {
   if (EM_SPOUSE_RE.test(hay) && !EM_SPOUSE_EX.test(rels.join('｜'))) return 2;
   if (rels.some((t) => EM_CHILD_RE.test(t) || t.trim() === '子' || t.trim() === '女' || /之[子女]$/.test(t.trim()))) return 2;
   if (EM_CLOSE_RE.test(hay)) return 2;
-  if (mrNrole(p) === '重要反派') return 3;
+  // QCK-332：nrole 三档——重要反派/反派/灰度＝3；自定义词（词表外）＝5；配角＝4；路人＝5
+  const nr = mrNrole(p);
+  const rawNr = String((p && p.nrole) || '').trim();
+  if (nr === '重要反派' || nr === '反派' || nr === '灰度') return 3;
+  if (rawNr && !nr) return 5;
+  if (nr === '配角') return 4;
+  if (nr === '路人') return 5;
   if (rels.some((t) => EM_FRIEND_RE.test(t) || t.trim() === '友')) return 4;
   return 5;
 }
@@ -5488,7 +5494,7 @@ async function ensureMapCast() {
         aliases: (p.aliases || []).map((x) => String(x || '').trim()).filter(Boolean),
         kinds: (p.kinds && p.kinds.length ? p.kinds : p.kind ? [p.kind] : []).join('、'),
         affil: Array.isArray(p.affil) ? p.affil : [],
-        nrole: nroleNorm(p.nrole),
+        nrole: nroleRaw(p.nrole),
       }));
       cache.edges = (c.edges || []).map((e) => ({ a: e.a || '', b: e.b || '', rel: e.rel || '' }));
       cache.factions = (r.factions || []).map((f) => ({
@@ -6434,7 +6440,7 @@ async function loadCastFile(f) {
     ageAnchorDay: p.age_anchor_day || 0,
     kinds: (p.kinds && p.kinds.length ? p.kinds : p.kind ? [p.kind] : []).join('、'),
     aliases: (p.aliases || []).join('、'),
-    nrole: nroleNorm(p.nrole),
+    nrole: nroleRaw(p.nrole),
     nroleManual: p.nrole_manual === true,
     generic: !!p.generic,
     affil: Array.isArray(p.affil) ? p.affil.map((x) => x) : [],
@@ -6498,25 +6504,26 @@ function ageHint(p) {
 
 // BEGIN-CHG013-LOGIC —— 纯逻辑（不碰 DOM），供 app/tests/chg013-logic.test.mjs 提取脱敏单测
 const LEAD_ROLE_WORDS = ['主角', '男主', '女主', '领衔'];
-// QCK-331：叙事角色词表（与 core NROLE_WORDS 同表）；词表外值视为空。
-const NROLE_WORDS = ['男主', '女主', '主角', '重要配角', '重要反派'];
-// QCK-331 成稿 B-6 排序词表序：反派先于配角（与选项词表序不同，照成稿）
-const NROLE_SORT_ORDER = ['男主', '女主', '主角', '重要反派', '重要配角'];
+// QCK-331（QCK-332 扩九词）：叙事角色词表（与 core NROLE_WORDS 同表）；行值存原词（自定义词保留），nroleNorm 词表外视为空。
+const NROLE_WORDS = ['男主', '女主', '主角', '重要配角', '配角', '重要反派', '反派', '灰度', '路人'];
+// QCK-332 成稿排序词表序：主角系→反派系→配角系→灰度→路人
+const NROLE_SORT_ORDER = ['男主', '女主', '主角', '重要反派', '反派', '重要配角', '配角', '灰度', '路人'];
 const NROLE_LEAD_WORDS = ['男主', '女主', '主角'];
 function nroleNorm(v) {
   const t = String(v == null ? '' : v).trim();
   return NROLE_WORDS.includes(t) ? t : '';
 }
-// 叙事角色 → ascii 类名（行底色/节点描边/徽标/图例共用一族）
-const NROLE_CLS = { 男主: 'nr-male', 女主: 'nr-female', 主角: 'nr-lead', 重要反派: 'nr-villain', 重要配角: 'nr-support' };
-const NROLE_LABELS = { 'nr-male': '男主', 'nr-female': '女主', 'nr-lead': '主角', 'nr-villain': '重要反派', 'nr-support': '重要配角' };
-function nrClass(v) { return NROLE_CLS[nroleNorm(v)] || ''; }
-// 内联下拉选项串（空＝未标）
-function nrOptions(cur) {
-  const c = nroleNorm(cur);
-  return ['<option value=""></option>']
-    .concat(NROLE_WORDS.map((x) => `<option${x === c ? ' selected' : ''}>${x}</option>`))
-    .join('');
+// QCK-332：组合框装载用——原词 trim 保留（含自定义词），空/全空白＝空串
+function nroleRaw(v) {
+  return String(v == null ? '' : v).trim();
+}
+// 叙事角色 → ascii 类名（行底色/节点描边/徽标/图例共用一族）；非空词表外落 nr-custom
+const NROLE_CLS = { 男主: 'nr-male', 女主: 'nr-female', 主角: 'nr-lead', 重要反派: 'nr-villain', 反派: 'nr-minvil', 重要配角: 'nr-support', 配角: 'nr-cast', 灰度: 'nr-gray', 路人: 'nr-pass' };
+const NROLE_LABELS = { 'nr-male': '男主', 'nr-female': '女主', 'nr-lead': '主角', 'nr-villain': '重要反派', 'nr-minvil': '反派', 'nr-support': '重要配角', 'nr-cast': '配角', 'nr-gray': '灰度', 'nr-pass': '路人' };
+function nrClass(v) {
+  const t = nroleRaw(v);
+  if (!t) return '';
+  return NROLE_CLS[t] || 'nr-custom';
 }
 // 人物行是否命中归属过滤：derived[人物标准名] 列表含势力标准名（fac 为空＝不过滤）
 function peopleAffilMatch(derived, name, fac) {
@@ -6527,28 +6534,38 @@ function peopleAffilMatch(derived, name, fac) {
   const list = Array.isArray(derived && derived[t]) ? derived[t] : [];
   return list.some((x) => String(x || '').trim() === f);
 }
-// QCK-331 身份排序主角前置（nrole 优先，kinds 词表兜底）：
-// 块0＝nrole 有值的行按词表序 [男主,女主,主角,重要反派,重要配角] 前置；
-// 块1＝kinds 含领衔词表的行按词表序（同词内保持原相对序）；
-// 块2＝其余行按出场次数 n 降序（n 缺失=0）；各块内与原序均用索引兜底保证稳定。
+// QCK-331 身份排序主角前置（nrole 优先，kinds 词表兜底；QCK-332 加自定义词块）：
+// 块0＝nrole 命中九词的行按词表序 [男主,女主,主角,重要反派,反派,重要配角,配角,灰度,路人] 前置；
+// 块1＝自定义词（九词外非空）按词首次出现成组、组内保持原相对序；
+// 块2＝kinds 含领衔词表的行按词表序（同词内保持原相对序）；
+// 块3＝其余行按出场次数 n 降序（n 缺失=0）；各块内与原序均用索引兜底保证稳定。
 function sortPeopleByRole(people, words) {
   const w = Array.isArray(words) && words.length ? words : LEAD_ROLE_WORDS;
   const nOf = (p) => Number(p && p.orig && p.orig.n) || 0;
   const nblk = [];
+  const cust = [];
   const lead = [];
   const rest = [];
+  const custFirst = new Map();
   (people || []).forEach((p, i) => {
-    const k = NROLE_SORT_ORDER.indexOf(nroleNorm(p && p.nrole));
+    const raw = nroleRaw(p && p.nrole);
+    const k = NROLE_SORT_ORDER.indexOf(raw);
     if (k >= 0) { nblk.push({ p, i, k }); return; }
+    if (raw) {
+      if (!custFirst.has(raw)) custFirst.set(raw, i);
+      cust.push({ p, i, f: custFirst.get(raw) });
+      return;
+    }
     const kinds = String((p && p.kinds) || '');
     const hit = w.findIndex((x) => x && kinds.includes(x));
     if (hit >= 0) lead.push({ p, i, hit });
     else rest.push({ p, i });
   });
   nblk.sort((a, b) => a.k - b.k || a.i - b.i);
+  cust.sort((a, b) => a.f - b.f || a.i - b.i);
   lead.sort((a, b) => a.hit - b.hit || a.i - b.i);
   rest.sort((a, b) => nOf(b.p) - nOf(a.p) || a.i - b.i);
-  return [...nblk, ...lead, ...rest].map((x) => x.p);
+  return [...nblk, ...cust, ...lead, ...rest].map((x) => x.p);
 }
 // 势力图 mermaid 源（castGraphSvg 可解析子集）：节点 id=f序号，标签=标准名（次行 类型·上级）；
 // 上级链 -.-> |"上级"|，势力关系 --> |"关系词"|。factions 需先按标准名归一（parent 已折算标准名）。
@@ -6780,7 +6797,7 @@ function renderCastEditors() {
       <td><input data-pf="age" data-i="${i}" value="${esc(p.age)}" title="${esc(ageHint(p))}"></td>
       <td class="cast-affil" data-affil-row="${i}" title="双击跳到「势力」页并定位归属；点明细图标看归属事件明细；这一列由程序按当前故事日推导，不能直接改"><span class="affil-cell">${affilBtnShown(affilTxt, hasEv, facExist) ? `<button type="button" class="ibtn ibtn-sm cast-affil-btn" data-affil-btn="${i}" title="查看/补记归属事件" data-tip="查看/补记归属事件&#10;&#10;列出该人物的归属事件明细，并可手动记一笔">${ICONS.list}</button>` : ''}${affilTxt ? `<span class="affil-txt">${esc(affilTxt)}</span>` : '<span class=\"muted\">—</span>'}</span></td>
       <td><input data-pf="kinds" data-i="${i}" value="${esc(p.kinds)}"></td>
-      <td class="nr-cell"><select data-pf="nrole" data-i="${i}" title="叙事角色（对读者的叙事地位）；改过即标人工，重推不覆盖">${nrOptions(p.nrole)}</select></td>
+      <td class="nr-cell"><input type="text" list="nrole-dl" data-pf="nrole" data-i="${i}" value="${esc(p.nrole || '')}" title="叙事角色（对读者的叙事地位）：可选九词也可直接输入自定义词；改过即标人工，重推不覆盖，清空＝未标"></td>
       <td><input data-pf="aliases" data-i="${i}" value="${esc(p.aliases)}"></td>
       <td class="rel-pick"><div class="cast-rel-btns">
         <button type="button" class="cast-rel-btn${castRelPerson === (p.name || '').trim() && castRelRole === 'a' ? ' on' : ''}" data-rel-pick="a" data-i="${i}" title="以 ${esc((p.name || '').trim() || 'TA')} 为甲查看关系">为甲</button>
@@ -6806,25 +6823,28 @@ function renderCastEditors() {
       const t = inp.value.trim();
       if (t !== inp.value) inp.value = t; // QCK-304：尾随空格回写输入框
       if (t === (prev || '')) return; // 与内存现值相同：不置脏
+      if (f === 'nrole') return; // QCK-332：nrole 走专属组合框提交（带 manual 旗与重渲染）
       castPeople[i][f] = t;
       if (f === 'name' && castRelPerson === oldVal) castRelPerson = t;
       setPeopleDirty();
     })
   );
-  // QCK-331：叙事角色下拉——改动即写 nrole＋nrole_manual＝true＋置脏（点保存才落盘），manual 行重推不覆盖
-  ptb.querySelectorAll('select[data-pf="nrole"]').forEach((sel) =>
-    sel.addEventListener('change', () => {
-      const i = Number(sel.dataset.i);
-      const row = castPeople[i];
-      if (!row) return;
-      const val = nroleNorm(sel.value);
-      if (val === (row.nrole || '')) return;
-      row.nrole = val;
-      row.nroleManual = true;
-      setPeopleDirty();
-      renderCastEditors(); // 行底色与徽标随选即变
-    })
-  );
+  // QCK-332：可编辑组合框——change＋blur 提交（trim 后与加载值比较，有变才写原词＋manual 置真＋置脏＋重渲染；空串＝删字段）
+  const commitNrole = (inp) => {
+    const i = Number(inp.dataset.i);
+    const row = castPeople[i];
+    if (!row) return;
+    const val = String(inp.value || '').trim();
+    if (val === (row.nrole || '')) return;
+    row.nrole = val; // 空串＝未标；自定义词原词保留
+    row.nroleManual = true;
+    setPeopleDirty();
+    renderCastEditors(); // 行底色与徽标随改即变
+  };
+  ptb.querySelectorAll('input[data-pf="nrole"]').forEach((inp) => {
+    inp.addEventListener('change', () => commitNrole(inp));
+    inp.addEventListener('blur', () => commitNrole(inp));
+  });
   ptb.querySelectorAll('[data-affil-btn]').forEach((btn) =>
     btn.addEventListener('click', (ev) => {
       ev.stopPropagation();
@@ -8057,14 +8077,14 @@ async function onCastAct(act) {
 }
 
 function castGraphSvg(src, centerName) {
-  // QCK-331：叙事角色/主要势力查表（非人物页首载时全局未就绪也不炸）
+  // QCK-331（QCK-332）：叙事角色/主要势力查表（非人物页首载时全局未就绪也不炸）；值改存原词（含自定义词），类名随取随算
   const nrOf = new Map();
   try {
     for (const pr of castPeople || []) {
       const c = nrClass(pr && pr.nrole);
       if (!c) continue;
       for (const x of [String((pr && pr.name) || '').trim(), ...splitList(pr && pr.aliases)].filter(Boolean)) {
-        if (!nrOf.has(x)) nrOf.set(x, c);
+        if (!nrOf.has(x)) nrOf.set(x, nroleRaw(pr.nrole));
       }
     }
   } catch (e) { /* 人物表未装载＝零配色 */ }
@@ -8076,6 +8096,7 @@ function castGraphSvg(src, centerName) {
     }
   } catch (e) { /* 势力表未装载＝零星标 */ }
   const nrSeen = new Set();
+  const nrWordSeen = new Set(); // QCK-332：图例按出现过的原词列（含自定义词），保序用数组收集
   let facImpSeen = false;
   const nodes = new Map();
   const edges = [];
@@ -8135,7 +8156,10 @@ function castGraphSvg(src, centerName) {
   // QCK-331：中心优先取 nrole 主角系（男主＞女主＞主角词表序），没有才维持现规则。
   let leadCenter = null;
   for (const cls of ['nr-male', 'nr-female', 'nr-lead']) {
-    leadCenter = list.find((n) => nrOf.get(String(n.full || '').trim()) === cls);
+    leadCenter = list.find((n) => {
+      const w = nrOf.get(String(n.full || '').trim()) || nrOf.get(String(n.id || '').trim()) || '';
+      return w && nrClass(w) === cls;
+    });
     if (leadCenter) break;
   }
   const center = leadCenter || (centerName && list.find((n) => n.name === centerName || n.id === centerName || String(n.label || '').split(/<br\s*\/?>/i)[0].trim() === centerName)) || list[0];
@@ -8352,8 +8376,10 @@ function castGraphSvg(src, centerName) {
   p.push(...edgeEls);
   for (const n of list) {
     const key = String(n.full || '').trim();
-    const nr = nrOf.get(key) || nrOf.get(String(n.id || '').trim()) || '';
+    const nw = nrOf.get(key) || nrOf.get(String(n.id || '').trim()) || '';
+    const nr = nw ? nrClass(nw) : '';
     if (nr) nrSeen.add(nr);
+    if (nw) nrWordSeen.add(nw);
     const imp = facImp.has(key) || facImp.has(String(n.id || '').trim());
     if (imp) facImpSeen = true;
     p.push(`<g class="cg-node${nr ? ' ' + nr : ''}${imp ? ' nr-fac-imp' : ''}" data-id="${esc(n.id)}" data-name="${esc(n.full)}">`);
@@ -8372,10 +8398,11 @@ function castGraphSvg(src, centerName) {
     p.push(`<text class="cg-lbl" x="${l.cx.toFixed(1)}" y="${(l.cy + 4).toFixed(1)}" text-anchor="middle">${esc(l.text)}</text>`);
     p.push('</g>');
   }
-  // QCK-331：图例＝只列本图出现过的角色（色块＋标签）；势力图出现主要势力时补列金星标项。
-  const legendItems = ['nr-male', 'nr-female', 'nr-lead', 'nr-villain', 'nr-support']
-    .filter((c) => nrSeen.has(c))
-    .map((c) => `<span class="nr-lg"><i class="nr-chip ${c}"></i>${NROLE_LABELS[c]}</span>`);
+  // QCK-331（QCK-332）：图例＝只列本图出现过的角色词（含自定义词，按排序词表序在前、自定义按首次出现）；势力图出现主要势力时补列金星标项。
+  const legendWords = NROLE_SORT_ORDER.filter((wd) => nrWordSeen.has(wd))
+    .concat([...nrWordSeen].filter((wd) => !NROLE_WORDS.includes(wd)));
+  const legendItems = legendWords
+    .map((wd) => `<span class="nr-lg"><i class="nr-chip ${NROLE_CLS[wd] || 'nr-custom'}"></i>${esc(wd)}</span>`);
   if (facImpSeen) legendItems.push('<span class="nr-lg"><i class="nr-chip nr-fac-imp"></i>主要势力★</span>');
   const legend = legendItems.length ? `<div class="cg-nr-legend">${legendItems.join('')}</div>` : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(W)}" height="${Math.ceil(H)}" viewBox="0 0 ${Math.ceil(W)} ${Math.ceil(H)}" data-center-id="${esc(center.id)}"><defs><marker id="cg-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="cg-arrowhead"/></marker></defs>${p.join('')}</svg>${legend}`;
