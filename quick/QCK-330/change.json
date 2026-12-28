@@ -3,7 +3,7 @@
   "id": "QCK-330",
   "title": "文本模型服务页每行移除按钮与后端model_remove双口径删除",
   "version": "v0.1",
-  "status": "IMPLEMENTING",
+  "status": "VERIFIED",
   "kind": "quick",
   "repos": [
     "controller"
@@ -104,6 +104,19 @@
       "at": "2026-12-28T13:21:21+00:00",
       "action": "task-done",
       "detail": "T-001"
+    },
+    {
+      "at": "2026-12-28T13:23:13+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-28T13:23:19+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

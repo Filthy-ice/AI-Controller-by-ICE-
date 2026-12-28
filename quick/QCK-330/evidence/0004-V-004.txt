@@ -1,0 +1,18 @@
+QCK-330 V-004 装载核验证据（2026-12-28 收口单）
+=== 提交 ===
+commit 3321172（main，已 push origin/main），trailer CHANGE-ID: QCK-330@v0.1 / Spec-SHA256: ab9fcc9a316e9ef2f5543ce9ef61d7f317a07f9eedf8b011acec4cabeab8b131
+敏感扫描：命中 8 处均为 "task-done" 内 "sk-d" 已知良性误报，无真实敏感项
+=== 强制重建 ===
+cargo clean -p saobing-app && cargo build --offline → exit 0，Finished dev profile in 6.75s（日志 /tmp/qck330-closeout-build.log）
+=== brotli 重嵌验证 ===
+源 crates/saobing-app/app/app.js sha256 = a2a3be2e4ebc508d6e0b2a41d2466b1b3a42d8aeec589678cf0cbc9fa36482fc
+asset target/debug/build/saobing-app-36ba517fbf9319bc/out/tauri-codegen-assets/9630676b9f996de3f387be09dbe8577a8327b1f2c05831d47143cb014bd8cf7f.js
+  brotliDecompressSync 解包 sha256 = a2a3be2e4ebc508d6e0b2a41d2466b1b3a42d8aeec589678cf0cbc9fa36482fc（一致，MATCH_COUNT=1，全量 38 asset 枚举见 /tmp/qck330-brotli.log）
+后端二进制 grep target/debug/saobing-app：model_remove=3（≥1），只允许移除模型目录=1（≥1）
+=== 空闲门（QCK-311） ===
+novel_job_status: busy=false / style_job_status: busy=false（首轮过门；socket /run/user/1000/saobing-controller.sock，线格式 {"name":...,"p":{}}）
+8083/8089 模型进程全程未碰，未杀任何进程
+=== 重启装载 ===
+systemctl --user restart saobing-controller → exit 0，ping/pong ok=true
+旧 GUI pid 77353（exe 带 (deleted) 后缀）kill 后 systemd-run --user --unit=saobing-gui-qck330 --property=KillMode=process env GDK_BACKEND=x11 /home/zhanghaobing/骚冰控制器-rs/target/debug/saobing-app → unit active，新 pid 163385
+核验：窗口 8388651 Map State IsViewable；_NET_WM_PID=163385；lstart 21:22:35 > 二进制 mtime 21:21:47；ping/pong ok；重启后双槽复查 busy=false；journalctl --user -u saobing-controller --since "-5 min" panic 计数=0
