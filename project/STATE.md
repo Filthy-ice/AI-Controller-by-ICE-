@@ -352,3 +352,4 @@
 | [QCK-330](../quick/QCK-330/spec.md) | v0.1 | VERIFIED | 文本模型服务页每行移除按钮与后端model_remove双口径删除 |
 | [QCK-331](../quick/QCK-331/spec.md) | v0.1 | VERIFIED | 人物表叙事角色推理回填与图表分级配色及注入声明 |
 | [QCK-332](../quick/QCK-332/spec.md) | v0.1 | VERIFIED | 叙事角色词表扩九词与可编辑组合框及自定义词全链语义 |
+| [QCK-333](../quick/QCK-333/spec.md) | v0.1 | VERIFIED | 叙事角色推理挂点高内聚拆分：人物段闸前跑与势力段闸后补缺及全跑路收尾兜底 |
