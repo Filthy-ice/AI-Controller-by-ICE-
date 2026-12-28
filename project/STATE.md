@@ -351,3 +351,4 @@
 | [QCK-329](../quick/QCK-329/spec.md) | v0.1 | VERIFIED | 计划状态相容规则扩设定槽位互斥与接触互动口径（①④条扩展） |
 | [QCK-330](../quick/QCK-330/spec.md) | v0.1 | VERIFIED | 文本模型服务页每行移除按钮与后端model_remove双口径删除 |
 | [QCK-331](../quick/QCK-331/spec.md) | v0.1 | VERIFIED | 人物表叙事角色推理回填与图表分级配色及注入声明 |
+| [QCK-332](../quick/QCK-332/spec.md) | v0.1 | VERIFIED | 叙事角色词表扩九词与可编辑组合框及自定义词全链语义 |
