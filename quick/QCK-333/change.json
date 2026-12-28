@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "id": "QCK-333",
+  "title": "叙事角色推理挂点高内聚拆分：人物段闸前跑与势力段闸后补缺及全跑路收尾兜底",
+  "version": "v0.1",
+  "status": "IMPLEMENTING",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-28T16:31:25+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-28T16:31:32+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-28T16:34:35+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-28T16:34:44+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "e2178b27aa7956fefb139de0eddc9c790fbffa9529ca7a47f5cdd55a404fdad4",
+        "version": "v0.1",
+        "by": "Filthy-ice",
+        "reference": "用户2026-12-29会话授权：都做，还有内聚也做（高内聚拆挂点方案leader于12-28提出）",
+        "at": "2026-12-28T16:34:44+00:00",
+        "snapshot": "approvals/v0.1-e2178b27aa7956fefb139de0eddc9c790fbffa9529ca7a47f5cdd55a404fdad4.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-28T16:34:44+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-333",
+        "version": "v0.1",
+        "spec_hash": "e2178b27aa7956fefb139de0eddc9c790fbffa9529ca7a47f5cdd55a404fdad4"
+      }
+    },
+    {
+      "at": "2026-12-28T16:34:50+00:00",
+      "action": "seal-plan",
+      "detail": "148c15490824ce9a351795d5ad477dc162a69b3d0238cae5d00a8fdbc644ec5c"
+    },
+    {
+      "at": "2026-12-28T16:34:50+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-28T16:41:56+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-28T16:41:56+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-28T16:41:56+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-28T16:42:04+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-28T16:42:04+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-28T16:42:04+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    }
+  ],
+  "approval": {
+    "hash": "e2178b27aa7956fefb139de0eddc9c790fbffa9529ca7a47f5cdd55a404fdad4",
+    "version": "v0.1",
+    "by": "Filthy-ice",
+    "reference": "用户2026-12-29会话授权：都做，还有内聚也做（高内聚拆挂点方案leader于12-28提出）",
+    "at": "2026-12-28T16:34:44+00:00",
+    "snapshot": "approvals/v0.1-e2178b27aa7956fefb139de0eddc9c790fbffa9529ca7a47f5cdd55a404fdad4.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "148c15490824ce9a351795d5ad477dc162a69b3d0238cae5d00a8fdbc644ec5c",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

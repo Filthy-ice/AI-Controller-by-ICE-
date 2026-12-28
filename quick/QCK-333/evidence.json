@@ -1,0 +1,103 @@
+{
+  "events": [
+    {
+      "at": "2026-12-28T16:42:04+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "aad8f3d4e91e6876ee8aa9b9ed8ea4e03638f469",
+        "tree_hash": "4ff0565ff624bec5e3a397c29af66fd7eb1a7762f05f5c86721fe9b28b14c0bd",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/cast/refine.rs": "0591f3a496e79295cb126538ad46e5a25ad75723c2d8ec19f4fab1f100c27be2",
+          "crates/saobing-app/src/novel_ui.rs": "02dd39021b87778bc390a5efb9615d4aa1522a26b92782de7b0b65e6381d83d1",
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "48dd590d5cebfdf496e48930c759f412e7308011de7a2ae2759067e2186f91b6"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-333",
+        "version": "v0.1",
+        "spec_hash": "e2178b27aa7956fefb139de0eddc9c790fbffa9529ca7a47f5cdd55a404fdad4"
+      },
+      "plan_hash": "148c15490824ce9a351795d5ad477dc162a69b3d0238cae5d00a8fdbc644ec5c",
+      "result": "passed",
+      "summary": "cargo test --workspace --offline：687 passed/0 failed/1 ignored（基线 683 只增不减，新增 4 测）exit0",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "aa9535a5a722273e658a6f1b3436ced400a7fa801837729126fb0ef3ee9e8e96"
+    },
+    {
+      "at": "2026-12-28T16:42:04+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "aad8f3d4e91e6876ee8aa9b9ed8ea4e03638f469",
+        "tree_hash": "4ff0565ff624bec5e3a397c29af66fd7eb1a7762f05f5c86721fe9b28b14c0bd",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/cast/refine.rs": "0591f3a496e79295cb126538ad46e5a25ad75723c2d8ec19f4fab1f100c27be2",
+          "crates/saobing-app/src/novel_ui.rs": "02dd39021b87778bc390a5efb9615d4aa1522a26b92782de7b0b65e6381d83d1",
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "48dd590d5cebfdf496e48930c759f412e7308011de7a2ae2759067e2186f91b6"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-333",
+        "version": "v0.1",
+        "spec_hash": "e2178b27aa7956fefb139de0eddc9c790fbffa9529ca7a47f5cdd55a404fdad4"
+      },
+      "plan_hash": "148c15490824ce9a351795d5ad477dc162a69b3d0238cae5d00a8fdbc644ec5c",
+      "result": "passed",
+      "summary": "cargo fmt --check 零 diff exit0＋node --test tests/*.test.mjs 276 pass/0 fail（基线持平）",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "938a3112ffcd2d50cd7f51d316c2dc06976d79fb26c4f7dca63d9354b2671344"
+    },
+    {
+      "at": "2026-12-28T16:42:04+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "aad8f3d4e91e6876ee8aa9b9ed8ea4e03638f469",
+        "tree_hash": "4ff0565ff624bec5e3a397c29af66fd7eb1a7762f05f5c86721fe9b28b14c0bd",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/cast/refine.rs": "0591f3a496e79295cb126538ad46e5a25ad75723c2d8ec19f4fab1f100c27be2",
+          "crates/saobing-app/src/novel_ui.rs": "02dd39021b87778bc390a5efb9615d4aa1522a26b92782de7b0b65e6381d83d1",
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "48dd590d5cebfdf496e48930c759f412e7308011de7a2ae2759067e2186f91b6"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-333",
+        "version": "v0.1",
+        "spec_hash": "e2178b27aa7956fefb139de0eddc9c790fbffa9529ca7a47f5cdd55a404fdad4"
+      },
+      "plan_hash": "148c15490824ce9a351795d5ad477dc162a69b3d0238cae5d00a8fdbc644ec5c",
+      "result": "passed",
+      "summary": "cargo build --offline exit0；debug 二进制裸 grep 推理主要势力/导入收尾串各 1 处",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "9959dc208571c27ad90a80fc98134e508f7774e7d002bdf5d46654a5d58ceddb"
+    }
+  ]
+}

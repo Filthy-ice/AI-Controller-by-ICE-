@@ -991,6 +991,7 @@ pub(super) fn novel_job(p: &Value) -> Value {
                             &name,
                             port,
                             &model,
+                            cast::RoleInferMode::Both,
                             &mut prog,
                         ),
                         None => (

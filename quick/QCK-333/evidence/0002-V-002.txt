@@ -1,0 +1,14 @@
+== cargo fmt --check (exit 0) ==
+== node --test tests/*.test.mjs ==
+✔ 势力：星标切换＋势力图金色加粗 (0.324497ms)
+✔ 感情线：主角线徽标＋卡片/行底色 (0.279927ms)
+✔ 排序口径（QCK-332）：sortPeopleByRole 块序 九词→自定义→kinds→n (0.169899ms)
+✔ CSS：--nr-* 变量族深浅主题各定义一次，零硬编码暗底 (0.271288ms)
+ℹ tests 276
+ℹ suites 0
+ℹ pass 276
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 155.195414

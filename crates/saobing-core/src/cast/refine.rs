@@ -789,6 +789,17 @@ pub(super) fn clip_roles_book_text(book_text: &str) -> String {
 
 // ---------------------------------------------------------------- QCK-331 叙事角色推理回填
 
+/// QCK-333 推理挂点高内聚拆分的 mode：
+/// Roles＝只推 nrole（强制视为无势力表，不回填 important、不 save 势力表）；
+/// Facs＝只补主要势力 important 空缺（不跑 apply_role_lines、不 save 人物表；势力表空时早退不调模型）；
+/// Both＝现状全量（手动按钮/开书探测/全跑路收尾）。
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum RoleInferMode {
+    Roles,
+    Facs,
+    Both,
+}
+
 pub(super) const ROLE_INFER_Q: &str = concat!(
     "下面是一部小说的完整人物表、（可能还有）势力表和一份材料（全书正文节选；新书没有正文时是续写蓝图＋作者构想＋必须遵守）。\n",
     "任务：按叙事视角判定每个人物对「读者」而言的叙事角色，并（给了势力表时）标出主要势力。注意：这不是故事内身份（掌柜、修士那种），而是叙事地位。\n",
@@ -811,6 +822,32 @@ pub(super) const ROLE_INFER_Q: &str = concat!(
 );
 
 pub(super) const FAC_RULE_TXT: &str = "判定完人物后另起一段输出势力判定：先单独一行写【势力】，然后每行「势力名|主要|不超过30字依据」。势力名必须逐字用势力表里的标准名；「主要」＝这本书的主舞台或核心冲突所在势力；不重要或拿不准的势力不要输出。";
+
+/// QCK-333 提示词组装纯函数（自 novel_cast_infer_roles 内联逻辑原样搬出，ROLE_INFER_Q 常量文本零改动）：
+/// Roles 强制势力段置空（等价现有"无势力表"路径）；Facs/Both 按 fac_desc 实际空否。
+pub(super) fn build_role_infer_q(
+    people_desc: &[String],
+    fac_desc: &[String],
+    text: &str,
+    mode: RoleInferMode,
+) -> String {
+    let has_facs = match mode {
+        RoleInferMode::Roles => false,
+        _ => !fac_desc.is_empty(),
+    };
+    ROLE_INFER_Q
+        .replace("__FAC_RULE__", if has_facs { FAC_RULE_TXT } else { "" })
+        .replace("__PEOPLE__", &people_desc.join("\n"))
+        .replace(
+            "__FACTS__",
+            &if has_facs {
+                format!("\n【势力表】\n{}", fac_desc.join("\n"))
+            } else {
+                String::new()
+            },
+        )
+        .replace("__TEXT__", text)
+}
 
 /// 逐行竖线输出解析（纯函数）：返回（人物回填 [标准名,角色,依据]，人物段丢弃说明，主要势力标准名，势力段丢弃说明）。
 /// 别称归一对不上→丢弃；角色越界→丢弃；人名单独出现多次→取第一条。
@@ -944,15 +981,37 @@ pub(super) fn apply_role_lines(
     (filled, skipped, notes)
 }
 
+/// QCK-333 important 补缺纯函数（自 novel_cast_infer_roles 内联逻辑原样搬出）：
+/// 只填空缺——用户手动置过的 important（true 或显式 false）都不覆盖；got_fac 里表外名跳过。返回标上的个数。
+pub(super) fn apply_fac_important(rows: &mut Vec<Value>, got_fac: &[String]) -> usize {
+    let mut fac_filled = 0usize;
+    for std in got_fac {
+        let Some(f) = rows
+            .iter_mut()
+            .find(|x| s(x, "name").trim() == std.as_str())
+        else {
+            continue;
+        };
+        // 用户手动置过的 important（true 或显式 false）保留，模型只填空缺
+        if f.get("important").map(Value::is_null).unwrap_or(true) {
+            f["important"] = json!(true);
+            fac_filled += 1;
+        }
+    }
+    fac_filled
+}
+
 /// 手动按钮「重推叙事角色」/导入链自动轮：人物表＋正文（无正文退化蓝图＋作者构想＋必须遵守）
 /// → 模型按叙事视角逐行输出「人名|角色|依据」＋势力段「势力名|主要|依据」，机械回填。
 /// nrole_manual=true 的行与用户手动置过的 important 一律不覆盖（模型只填空缺）。
+/// QCK-333 mode：Roles＝只回填 nrole；Facs＝只补 important 空缺（势力表空早退不调模型）；Both＝现状全量。
 pub fn novel_cast_infer_roles(
     novel_root: &Path,
     style_root: &Path,
     name: &str,
     port: u16,
     model: &str,
+    mode: RoleInferMode,
     progress: &mut dyn FnMut(&str, f64),
 ) -> (bool, String) {
     let Some(a) = anchor(novel_root, style_root, name) else {
@@ -1021,7 +1080,12 @@ pub fn novel_cast_infer_roles(
         return (false, "人物表是空的".to_string());
     }
     let cast_fn = cast_file(style_root, &a);
-    let mut facs = faction_load(&cast_fn).0;
+    // QCK-333：Roles 跳过势力表加载（fac_desc/fac_lookup 恒空＝强制视为现有"无势力表"路径）。
+    let mut facs = if mode == RoleInferMode::Roles {
+        json!({ "factions": [] })
+    } else {
+        faction_load(&cast_fn).0
+    };
     let fac_rows = arr(&facs, "factions").to_vec();
     let mut fac_lookup: HashMap<String, String> = HashMap::new();
     let mut fac_desc: Vec<String> = Vec::new();
@@ -1051,6 +1115,10 @@ pub fn novel_cast_infer_roles(
             }
         ));
     }
+    // QCK-333：Facs 模式下势力表为空没有可补的对象——模型调用前早退（早退先于 chat，无服务端口亦可测）。
+    if mode == RoleInferMode::Facs && fac_desc.is_empty() {
+        return (true, "主要势力：没有势力表，跳过".into());
+    }
     // 材料：有正文用正文；无正文退化 续写蓝图＋作者构想＋必须遵守；全空 fail。
     let mut book_text = novel_body_text(novel_root, name);
     if book_text.trim().is_empty() {
@@ -1079,54 +1147,49 @@ pub fn novel_cast_infer_roles(
         return (false, "没有可推理的材料".to_string());
     }
     let text = clip_roles_book_text(&book_text);
-    let has_facs = !fac_desc.is_empty();
-    let q = ROLE_INFER_Q
-        .replace("__FAC_RULE__", if has_facs { FAC_RULE_TXT } else { "" })
-        .replace("__PEOPLE__", &people_desc.join("\n"))
-        .replace(
-            "__FACTS__",
-            &if has_facs {
-                format!("\n【势力表】\n{}", fac_desc.join("\n"))
-            } else {
-                String::new()
-            },
-        )
-        .replace("__TEXT__", &text);
-    progress("叙事角色：正在按叙事视角推理人物角色与主要势力…", 0.2);
+    let q = build_role_infer_q(&people_desc, &fac_desc, &text, mode);
+    // QCK-333 文案分流：Roles「叙事角色：…」Facs「主要势力：…」Both 现状不动。
+    match mode {
+        RoleInferMode::Roles => progress("叙事角色：正在按叙事视角推理人物角色…", 0.2),
+        RoleInferMode::Facs => progress("主要势力：正在推理…", 0.2),
+        RoleInferMode::Both => progress("叙事角色：正在按叙事视角推理人物角色与主要势力…", 0.2),
+    }
     let opts = novel::ChatOpts {
         think: Some(false),
         remote_think: Some(true),
         ..Default::default()
     };
     let max_tok = (1000 + people_desc.len() as u64 * 60).min(8192);
+    let (fail_tag, fail_obj) = if mode == RoleInferMode::Facs {
+        ("主要势力", "势力表")
+    } else {
+        ("叙事角色", "人物表")
+    };
     let Ok(r) = novel::chat_opt(port, &q, novel::SYS_PROMPT, max_tok, 0.1, model, opts) else {
-        return (false, "叙事角色推理：模型调用失败，人物表未动".to_string());
+        return (
+            false,
+            format!("{fail_tag}推理：模型调用失败，{fail_obj}未动"),
+        );
     };
     if r.think_only || r.text.trim().is_empty() {
         return (
             false,
-            "叙事角色推理：模型没输出可解析的行，人物表未动".to_string(),
+            format!("{fail_tag}推理：模型没输出可解析的行，{fail_obj}未动"),
         );
     }
     let (got, rej, got_fac, rej_fac) = parse_role_lines(&r.text, &person_lookup, &fac_lookup);
-    let mut people_v = arr(&cast, "people").to_vec();
-    let (filled, skipped, notes) = apply_role_lines(&mut people_v, &manual, &got);
+    // QCK-333：Facs 不碰 nrole（不跑 apply_role_lines、不 save 人物表）；Roles 不回填 important。
+    let (filled, skipped, notes, people_v) = if mode == RoleInferMode::Facs {
+        (0usize, 0usize, Vec::new(), Vec::new())
+    } else {
+        let mut pv = arr(&cast, "people").to_vec();
+        let (f, k, n) = apply_role_lines(&mut pv, &manual, &got);
+        (f, k, n, pv)
+    };
     let mut fac_filled = 0usize;
-    if !got_fac.is_empty() {
+    if mode != RoleInferMode::Roles && !got_fac.is_empty() {
         let mut rows = fac_rows.clone();
-        for std in &got_fac {
-            let Some(f) = rows
-                .iter_mut()
-                .find(|x| s(x, "name").trim() == std.as_str())
-            else {
-                continue;
-            };
-            // 用户手动置过的 important（true 或显式 false）保留，模型只填空缺
-            if f.get("important").map(Value::is_null).unwrap_or(true) {
-                f["important"] = json!(true);
-                fac_filled += 1;
-            }
-        }
+        fac_filled = apply_fac_important(&mut rows, &got_fac);
         if fac_filled > 0 {
             facs["factions"] = json!(rows);
         }
@@ -1150,20 +1213,27 @@ pub fn novel_cast_infer_roles(
             ),
         );
     }
-    progress("人物表：叙事角色已保存", 1.0);
-    let mut msg = format!(
-        "叙事角色：标了 {filled} 人；主要势力 {fac_filled} 个（{}）",
-        if notes.is_empty() {
-            "无".to_string()
-        } else {
-            notes
-                .iter()
-                .take(10)
-                .cloned()
-                .collect::<Vec<_>>()
-                .join("；")
+    let notes_txt = if notes.is_empty() {
+        "无".to_string()
+    } else {
+        notes
+            .iter()
+            .take(10)
+            .cloned()
+            .collect::<Vec<_>>()
+            .join("；")
+    };
+    match mode {
+        RoleInferMode::Facs => progress("势力表：主要势力已保存", 1.0),
+        _ => progress("人物表：叙事角色已保存", 1.0),
+    }
+    let mut msg = match mode {
+        RoleInferMode::Roles => format!("叙事角色：标了 {filled} 人（{notes_txt}）"),
+        RoleInferMode::Facs => format!("主要势力：标了 {fac_filled} 个"),
+        RoleInferMode::Both => {
+            format!("叙事角色：标了 {filled} 人；主要势力 {fac_filled} 个（{notes_txt}）")
         }
-    );
+    };
     if skipped > 0 {
         msg += &format!("；手动改过的 {skipped} 行未覆盖");
     }
@@ -1173,8 +1243,18 @@ pub fn novel_cast_infer_roles(
             rej.len() + rej_fac.len()
         );
     }
-    if filled == 0 && fac_filled == 0 && skipped == 0 {
-        return (false, format!("{msg}；模型没判出任何能坐实的叙事角色"));
+    let nothing = match mode {
+        RoleInferMode::Roles => filled == 0 && skipped == 0,
+        RoleInferMode::Facs => fac_filled == 0,
+        RoleInferMode::Both => filled == 0 && fac_filled == 0 && skipped == 0,
+    };
+    if nothing {
+        let tail = if mode == RoleInferMode::Facs {
+            "模型没标出任何能坐实的主要势力"
+        } else {
+            "模型没判出任何能坐实的叙事角色"
+        };
+        return (false, format!("{msg}；{tail}"));
     }
     (true, msg)
 }
@@ -1333,5 +1413,94 @@ mod tests {
             clip_roles_book_text(&over).contains("【中间略】"),
             "超 60000 一字也要拼接"
         );
+    }
+
+    /// QCK-333：提示词组装纯函数三 mode 分流——Roles 不带势力段与 FAC_RULE 句，Facs/Both 带（有势力表时）。
+    #[test]
+    fn 角色推理提示词三模式势力段分流() {
+        let people =
+            vec!["人物甲｜性别：男｜年龄：（未填）｜身份：（未填）｜别称：（无）".to_string()];
+        let facs = vec!["势力甲（类型：门派；别称：老甲门）".to_string()];
+        let r = build_role_infer_q(&people, &facs, "正文材料", RoleInferMode::Roles);
+        assert!(
+            !r.contains("【势力表】") && !r.contains("【势力】"),
+            "Roles 强制视为无势力表，不许带势力段与 FAC_RULE 句：{r}"
+        );
+        assert!(r.contains("人物甲"), "人物表段照常：{r}");
+        let f = build_role_infer_q(&people, &facs, "正文材料", RoleInferMode::Facs);
+        assert!(
+            f.contains("【势力表】") && f.contains("势力甲"),
+            "Facs 带实际势力表段：{f}"
+        );
+        let b = build_role_infer_q(&people, &facs, "正文材料", RoleInferMode::Both);
+        assert!(
+            b.contains("【势力表】") && b.contains(FAC_RULE_TXT),
+            "Both 带势力段＋FAC_RULE 句（现状）：{b}"
+        );
+        // 空势力表：Facs/Both 也走"无势力表"路径（现状行为）
+        let e = build_role_infer_q(&people, &[], "正文材料", RoleInferMode::Both);
+        assert!(
+            !e.contains("【势力表】") && !e.contains("【势力】"),
+            "空 fac_desc 时 Both 不带势力段：{e}"
+        );
+    }
+
+    /// QCK-333：important 补缺纯函数——只填空缺，手动 true/false 均不覆盖，表外名跳过。
+    #[test]
+    fn 势力重要度补缺只填空缺不覆盖手动() {
+        let mut rows = vec![
+            json!({"name": "势力甲"}),
+            json!({"name": "势力乙", "important": Value::Null}),
+            json!({"name": "势力丙", "important": false}),
+            json!({"name": "势力丁", "important": true}),
+        ];
+        let got = vec![
+            "势力甲".to_string(),
+            "势力乙".to_string(),
+            "势力丙".to_string(),
+            "势力丁".to_string(),
+            "表外势力".to_string(),
+        ];
+        let n = apply_fac_important(&mut rows, &got);
+        assert_eq!(n, 2, "只填空缺（缺键与显式 null）：{rows:?}");
+        assert_eq!(rows[0]["important"], true, "缺 important 键应补 true");
+        assert_eq!(rows[1]["important"], true, "显式 null 视作空缺应补");
+        assert_eq!(rows[2]["important"], false, "手动置 false 不许覆盖");
+        assert_eq!(rows[3]["important"], true, "手动置 true 原样保留");
+    }
+
+    /// QCK-333：Facs 模式＋空势力表——模型调用前早退 (true, 跳过说明)；port=1 无服务亦不触网。
+    #[test]
+    fn facs模式空势力表早退不调模型() {
+        let d =
+            std::env::temp_dir().join(format!("qck333-early-{}-{}", std::process::id(), line!()));
+        let _ = std::fs::remove_dir_all(&d);
+        let novel_root = d.join("novels");
+        let style_root = d.join("style");
+        let book = novel::book_dir(&novel_root, "测试书丁");
+        std::fs::create_dir_all(&book).unwrap();
+        std::fs::write(book.join("测试书丁.txt"), "第一章 测试正文").unwrap();
+        let a = anchor(&novel_root, &style_root, "测试书丁").expect("anchor 应命中书目录");
+        let cast = json!({"people": [{"name": "人物甲", "n": 1}], "edges": []});
+        save(&style_root, &a, &cast).unwrap();
+        let (ok, msg) = novel_cast_infer_roles(
+            &novel_root,
+            &style_root,
+            "测试书丁",
+            1,
+            "test-model",
+            RoleInferMode::Facs,
+            &mut |_, _| {},
+        );
+        assert!(ok, "早退应算成功：{msg}");
+        assert_eq!(msg, "主要势力：没有势力表，跳过");
+        // 人物表未被动的旁证：早退先于材料读取与 chat，表文件原样在盘
+        let back = load(&style_root, &a).expect("表应仍在");
+        assert!(
+            arr(&back, "people")
+                .iter()
+                .all(|p| p.get("nrole").is_none())
+        );
+        let _ = std::fs::remove_dir_all(&d);
     }
 }

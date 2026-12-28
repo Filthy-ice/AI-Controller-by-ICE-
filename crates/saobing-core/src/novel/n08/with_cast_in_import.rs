@@ -205,6 +205,24 @@ fn pre_gate_cast_repair(name: &str, progress: &mut dyn FnMut(&str, f64)) -> Stri
     if !imsg.is_empty() {
         notes.push(imsg);
     }
+    // QCK-333 挂点 A：叙事角色推理（人物段）前移到人物闸暂停前——人物表与正文此时已落盘，
+    // 用户停人物闸即可看/改「叙事角色」列；只跑 Roles（势力段留给势力闸后的 Facs 轮）。
+    progress("人物表：正在推理叙事角色…", 0.58);
+    let mut nprog = |st: &str, pc: f64| progress(st, 0.58 + 0.06 * pc.clamp(0.0, 1.0));
+    let (_, nrmsg) = guarded_cast_step("推理叙事角色（人物段）", || {
+        crate::cast::novel_cast_infer_roles(
+            &novel_root(),
+            &store,
+            name,
+            pt,
+            &cur_model(),
+            crate::cast::RoleInferMode::Roles,
+            &mut nprog,
+        )
+    });
+    if !nrmsg.is_empty() {
+        notes.push(nrmsg);
+    }
     notes.join("；")
 }
 
@@ -950,7 +968,39 @@ fn _with_cast_in_import_guarded(
         )
     }));
     match res {
-        Ok(s) => s,
+        Ok(s) => {
+            // QCK-333 挂点 C：gates=false 全跑路收尾兜底（修 QCK-331 已知缺口）。生产 CastPhase::All
+            // 仅 novel_import 的三处 gates=false 完成入口进本 wrapper——gates=true 段路收尾走
+            // _timeline_import_tail 不经 wrapper、测试直调 _with_cast_in_import 也不经 wrapper，
+            // 故此单点不会重复打段路。只 act_log：不改返回消息、失败不阻断；Err（panic）臂不跑。
+            if phase == CastPhase::All {
+                if let Some((cstore, _)) = novel_cast_store_local(name) {
+                    progress("导入收尾：推理叙事角色与主要势力…", 0.96);
+                    let cpt = cur_port();
+                    let mut cprog =
+                        |st: &str, pc: f64| progress(st, 0.96 + 0.03 * pc.clamp(0.0, 1.0));
+                    let (_ok, cmsg) =
+                        guarded_cast_step("推理叙事角色与主要势力", || {
+                            crate::cast::novel_cast_infer_roles(
+                                &novel_root(),
+                                &cstore,
+                                name,
+                                cpt,
+                                &cur_model(),
+                                crate::cast::RoleInferMode::Both,
+                                &mut cprog,
+                            )
+                        });
+                    if !cmsg.is_empty() {
+                        act_log(
+                            "小说工坊",
+                            &format!("《{name}》导入（无断点全跑）：叙事角色推理——{cmsg}"),
+                        );
+                    }
+                }
+            }
+            s
+        }
         Err(e) => {
             let why = cast_panic_text(e);
             let line = format!(
@@ -2000,24 +2050,26 @@ pub fn novel_import_resume(
                     );
                 }
             }
-            // QCK-331 修正单：叙事角色推理轮挂在势力闸过闸后——势力表已落定，nrole＋important
-            // 一次跑齐（势力表空/无势力照常跑，只填 nrole）。guarded 容错，失败不阻断导入；
-            // 每条分段导入完成路径必过本闸一次（gates=false 全跑路不经此闸＝第一轮亦不跑）。
+            // QCK-333：叙事角色（nrole）已在人物闸前跑过（挂点 A），本闸后只补主要势力 important
+            // 空缺——势力表刚被用户核对落定，时机正确；空势力表早退不调模型。guarded 容错，
+            // 失败不阻断导入；每条分段导入完成路径必过本闸一次（gates=false 全跑路不经此闸，
+            // 其兜底轮在收尾 wrapper 挂点 C）。
             if let Some((rstore, _)) = novel_cast_store_local(name) {
                 let rpt = cur_port();
                 let mut rp = |st: &str, pc: f64| progress(st, 0.67 + 0.02 * pc.clamp(0.0, 1.0));
-                let (_rok, rmsg) = guarded_cast_step("推理叙事角色", || {
+                let (_rok, rmsg) = guarded_cast_step("推理主要势力", || {
                     crate::cast::novel_cast_infer_roles(
                         &novel_root(),
                         &rstore,
                         name,
                         rpt,
                         &cur_model(),
+                        crate::cast::RoleInferMode::Facs,
                         &mut rp,
                     )
                 });
                 if !rmsg.is_empty() {
-                    act_log("小说工坊", &format!("《{name}》导入：叙事角色推理——{rmsg}"));
+                    act_log("小说工坊", &format!("《{name}》导入：主要势力推理——{rmsg}"));
                 }
             }
             let inote = extract_items(name, &src, progress, stop);
@@ -3279,6 +3331,74 @@ mod guard_tests {
             5,
             "pre_gate_cast_repair 必须恰 1 定义＋4 调用"
         );
+    }
+
+    /// QCK-333 源码守卫：三挂点 mode 到位——挂点 A（pre_gate_cast_repair 含 Roles 轮）、
+    /// 挂点 B（gate_faction 分支含 Facs 轮＋label）、挂点 C（wrapper Ok 臂含 All 条件＋Both 轮，
+    /// Err 臂不跑）；全文件各 mode 调用实参恰一次，防挂点漂移。
+    #[test]
+    fn qck333_src_guard三挂点mode到位() {
+        let src = include_str!("./with_cast_in_import.rs");
+        // 字面量拆分构造，防守卫测试自身污染计数。
+        let roles_call = ["RoleInferMode::", "Roles"].concat();
+        let facs_call = ["RoleInferMode::", "Facs"].concat();
+        let both_call = ["RoleInferMode::", "Both"].concat();
+        let all_cond = ["phase == CastPhase::", "All"].concat();
+        assert_eq!(
+            src.matches(&roles_call).count(),
+            1,
+            "Roles 轮恰 1 处（挂点 A）"
+        );
+        assert_eq!(
+            src.matches(&facs_call).count(),
+            1,
+            "Facs 轮恰 1 处（挂点 B）"
+        );
+        assert_eq!(
+            src.matches(&both_call).count(),
+            1,
+            "Both 轮恰 1 处（挂点 C）"
+        );
+        assert_eq!(
+            src.matches(&all_cond).count(),
+            1,
+            "All 条件恰 1 处（挂点 C）"
+        );
+        // 挂点 A 在 pre_gate_cast_repair 体内、notes.join 之前。
+        let pg = src
+            .find("fn pre_gate_cast_repair")
+            .expect("pre_gate_cast_repair 定义在");
+        let pg_seg = &src[pg..pg + src[pg..].find("notes.join").expect("notes.join 收尾在")];
+        assert!(
+            pg_seg.contains(&roles_call),
+            "挂点 A Roles 轮必须在人物修补链内"
+        );
+        // 挂点 B 在 gate_faction 分支、extract_items 之前。
+        let gf_pat = ["\"", "gate_faction", "\" =>"].concat();
+        let gf = src.find(&gf_pat).expect("gate_faction 分支在");
+        let gf_seg = &src[gf..gf
+            + src[gf..]
+                .find("extract_items(name")
+                .expect("extract_items 紧随其后")];
+        assert!(gf_seg.contains(&facs_call), "挂点 B 必须跑 Facs");
+        let fac_label = ["推理主要势", "力"].concat();
+        assert!(
+            gf_seg.contains(&fac_label),
+            "挂点 B label 必须是推理主要势力"
+        );
+        // 挂点 C 在 wrapper 的 Ok 臂（Err 臂起点之前），Err 臂不得含 Both 轮。
+        let wr = src
+            .find("fn _with_cast_in_import_guarded")
+            .expect("guarded wrapper 在");
+        let wr_ok_end = src[wr..]
+            .find("_timeline_import_tail(name, warn")
+            .expect("Err 臂收口在");
+        let wr_ok = &src[wr..wr + wr_ok_end];
+        assert!(
+            wr_ok.contains(&all_cond) && wr_ok.contains(&both_call),
+            "挂点 C 必须在 Ok 臂且限 phase==All"
+        );
+        // Err（panic）臂不跑 Both 轮：由上方 both_call 全文件恰 1 处＋本断言（唯一一处在 Ok 臂）共同保证。
     }
 
     /// CHG-018 源码守卫：收尾段两变体只留状态卡对账，文本类修补五步调用不得残留。

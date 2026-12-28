@@ -251,6 +251,7 @@ pub fn novel_create(
                         &name,
                         cur_port(),
                         &cur_model(),
+                        crate::cast::RoleInferMode::Both,
                         &mut cprog,
                     )
                 });
