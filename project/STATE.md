@@ -349,3 +349,4 @@
 | [QCK-327](../quick/QCK-327/spec.md) | v0.1 | VERIFIED | 实力维度确认弹窗行删除按钮（草稿态删行，弃用与收集逻辑零改动） |
 | [QCK-328](../quick/QCK-328/spec.md) | v0.1 | VERIFIED | 章节计划状态与活动物理常识相容规则注入（物品/体态/互斥：生成＋常识核查＋写前闸） |
 | [QCK-329](../quick/QCK-329/spec.md) | v0.1 | VERIFIED | 计划状态相容规则扩设定槽位互斥与接触互动口径（①④条扩展） |
+| [QCK-330](../quick/QCK-330/spec.md) | v0.1 | VERIFIED | 文本模型服务页每行移除按钮与后端model_remove双口径删除 |
