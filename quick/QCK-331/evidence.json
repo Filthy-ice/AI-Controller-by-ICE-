@@ -266,6 +266,51 @@
       "summary": "cargo build --offline exit 0，Finished dev profile（修正单后重跑）",
       "artifact": "evidence/0006-V-003.txt",
       "artifact_hash": "914cb51dc8d0261a7eb28606e02cddc986030051a9e03ecca1d6d2849243d49c"
+    },
+    {
+      "at": "2026-12-28T15:39:37+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "5418732a7b38c2847847d1116829acb52df6cb8e",
+        "tree_hash": "4654d657ba744042b91a472399e3f07d136842b6ab87d6741df18bfccdb9c6ce",
+        "dirty": false,
+        "files": {
+          "crates/saobing-core/src/cast.rs": "b969aeee6108c5d89ab4abe99ff9384e94521f6e7118d0afeb74aa8d28025acb",
+          "crates/saobing-core/src/cast/merge.rs": "1b033596f6dec8e02e22a636bff761c7cd6067bed557f4bae7ea0f649e9ee9ea",
+          "crates/saobing-core/src/cast/refine.rs": "9894e73b992ba8291a4b9ff2d037518c4eea161d2e4a08b65ea242a160e62566",
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "56306ce862ccc397e6460583db7fa73508976c906dee0e4fc9718f278f136155",
+          "crates/saobing-core/src/novel/n06/novel_create.rs": "de056678a1fbf6ef3a3161d03e345f0df7283fe48d9184646635c935a7608422",
+          "crates/saobing-app/src/novel_ui.rs": "9498060d00b43808cb695173f19e25751c57c72d7f504cd62b1d45b7be879f9b",
+          "crates/saobing-core/src/cast/prompt_graph.rs": "9aeb8fee4589aa39ce1cfc06c38b55d86334ae84916eb022035f529c5bc8ad67",
+          "crates/saobing-app/app/app.js": "132c6ca21c4ffcba1e832ca08f9226218c7c6ba31fd2018a096e7a57b1371424",
+          "crates/saobing-app/app/index.html": "9a28ec5c0c230f8cf3c7836053e2d59c577e77ce8bf245a4a0ae4c89c0cc4dd3",
+          "crates/saobing-app/app/style.css": "a8e75e849a75ff756d58ba3a7a5272ebb0bd7104c24355017437c18055031ffa",
+          "crates/saobing-app/app/tests/qck331-nrole.test.mjs": "7d25d3f87ade917a3d2184e209d4b510edb0ba724544edcc499576e8845fa9fe",
+          "crates/saobing-app/app/tests/chg013-logic.test.mjs": "b5f1c40f48cfcc6f313a70f05119017288bc0d164c67372afbe1f93e3b36a2d1",
+          "crates/saobing-app/app/tests/chg032-map-enhance.test.mjs": "214a0b2ceacf9ee416adc5025036d508ff3b0189b1decf5abb25df0ce735059a",
+          "crates/saobing-app/app/tests/chg021-graph-drag.test.mjs": "d11e2acb241d955ab2b6605101f2dead6a9f8d69146af1b74a2b34d196079f58"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-331",
+        "version": "v0.1",
+        "spec_hash": "a518288428e9791951bdc8dc6468b0b810e9454db8a5242c1922c47926da5b20"
+      },
+      "plan_hash": "acd90b6a0d40fe498fe8beb796c651de98d90fc7f359259137f8a8a651dda92d",
+      "result": "passed",
+      "summary": "强制重建+brotli重嵌验证（app.js/style.css 源sha256一致，index.html 经代码生成注入nonce后含本票全部新串），后端串 cast_infer_roles=19/本书叙事角色=1，空闲门首轮双槽busy:false，GUI unit saobing-gui-qck331 pid415130 窗口Normal+_NET_WM_PID相符，lstart>二进制mtime，ping/pong ok，复查busy:false，journal panic=0",
+      "artifact": "evidence/0007-V-004.txt",
+      "artifact_hash": "35aad2d7ac3e80d8c36988ad5c387f3990262b59462d58fa407b5db1cef905d8"
     }
   ]
 }

@@ -21,3 +21,6 @@ Spec-Hash: a518288428e9791951bdc8dc6468b0b810e9454db8a5242c1922c47926da5b20
 
 - 2026-12-28T15:22:29+00:00 V-003 **passed** VERIFIED_CODE/local
   cargo build --offline exit 0，Finished dev profile（修正单后重跑）；附件：evidence/0006-V-003.txt；Spec：a518288428e9791951bdc8dc6468b0b810e9454db8a5242c1922c47926da5b20
+
+- 2026-12-28T15:39:37+00:00 V-004 **passed** VERIFIED_CODE/local
+  强制重建+brotli重嵌验证（app.js/style.css 源sha256一致，index.html 经代码生成注入nonce后含本票全部新串），后端串 cast_infer_roles=19/本书叙事角色=1，空闲门首轮双槽busy:false，GUI unit saobing-gui-qck331 pid415130 窗口Normal+_NET_WM_PID相符，lstart>二进制mtime，ping/pong ok，复查busy:false，journal panic=0；附件：evidence/0007-V-004.txt；Spec：a518288428e9791951bdc8dc6468b0b810e9454db8a5242c1922c47926da5b20
