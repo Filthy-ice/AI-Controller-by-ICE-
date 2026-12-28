@@ -12,3 +12,6 @@ Spec-Hash: e2178b27aa7956fefb139de0eddc9c790fbffa9529ca7a47f5cdd55a404fdad4
 
 - 2026-12-28T16:42:04+00:00 V-003 **passed** VERIFIED_CODE/local
   cargo build --offline exit0；debug 二进制裸 grep 推理主要势力/导入收尾串各 1 处；附件：evidence/0003-V-003.txt；Spec：e2178b27aa7956fefb139de0eddc9c790fbffa9529ca7a47f5cdd55a404fdad4
+
+- 2026-12-28T16:53:05+00:00 V-004 **passed** VERIFIED_CODE/local
+  真机装载核验：build exit0；裸grep推理主要势力=1/导入收尾串=1；空闲门首过；controller pid561178 restart ok；GUI unit saobing-gui-qck333 pid561191 IsViewable、lstart>mtime、ping pong、双槽busy false、journal panic=0（controller=0 gui=0）；8083/8089未碰；附件：evidence/0004-V-004.txt；Spec：e2178b27aa7956fefb139de0eddc9c790fbffa9529ca7a47f5cdd55a404fdad4

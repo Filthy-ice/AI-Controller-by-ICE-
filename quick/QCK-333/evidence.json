@@ -98,6 +98,37 @@
       "summary": "cargo build --offline exit0；debug 二进制裸 grep 推理主要势力/导入收尾串各 1 处",
       "artifact": "evidence/0003-V-003.txt",
       "artifact_hash": "9959dc208571c27ad90a80fc98134e508f7774e7d002bdf5d46654a5d58ceddb"
+    },
+    {
+      "at": "2026-12-28T16:53:05+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-002",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "883d2774a2695553e386326cf21efbc9d4a41099",
+        "tree_hash": "4ff0565ff624bec5e3a397c29af66fd7eb1a7762f05f5c86721fe9b28b14c0bd",
+        "dirty": false,
+        "files": {
+          "crates/saobing-core/src/cast/refine.rs": "0591f3a496e79295cb126538ad46e5a25ad75723c2d8ec19f4fab1f100c27be2",
+          "crates/saobing-app/src/novel_ui.rs": "02dd39021b87778bc390a5efb9615d4aa1522a26b92782de7b0b65e6381d83d1",
+          "crates/saobing-core/src/novel/n08/with_cast_in_import.rs": "48dd590d5cebfdf496e48930c759f412e7308011de7a2ae2759067e2186f91b6"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-333",
+        "version": "v0.1",
+        "spec_hash": "e2178b27aa7956fefb139de0eddc9c790fbffa9529ca7a47f5cdd55a404fdad4"
+      },
+      "plan_hash": "148c15490824ce9a351795d5ad477dc162a69b3d0238cae5d00a8fdbc644ec5c",
+      "result": "passed",
+      "summary": "真机装载核验：build exit0；裸grep推理主要势力=1/导入收尾串=1；空闲门首过；controller pid561178 restart ok；GUI unit saobing-gui-qck333 pid561191 IsViewable、lstart>mtime、ping pong、双槽busy false、journal panic=0（controller=0 gui=0）；8083/8089未碰",
+      "artifact": "evidence/0004-V-004.txt",
+      "artifact_hash": "54110f831d62deca6bebc37b53fb64f0446fc4f3aa2383ca4c4a87d70481db05"
     }
   ]
 }

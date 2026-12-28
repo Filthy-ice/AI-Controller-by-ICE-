@@ -3,7 +3,7 @@
   "id": "QCK-333",
   "title": "叙事角色推理挂点高内聚拆分：人物段闸前跑与势力段闸后补缺及全跑路收尾兜底",
   "version": "v0.1",
-  "status": "IMPLEMENTING",
+  "status": "VERIFIED",
   "kind": "quick",
   "repos": [
     "controller"
@@ -99,6 +99,19 @@
         "verification": "V-003",
         "result": "passed"
       }
+    },
+    {
+      "at": "2026-12-28T16:53:05+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-28T16:53:14+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
     }
   ],
   "approval": {

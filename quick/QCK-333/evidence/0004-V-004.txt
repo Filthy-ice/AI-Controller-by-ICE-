@@ -1,0 +1,61 @@
+=== step1 cargo build --offline 2026-12-29@00:52:24 ===
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `saobing-app` (lib) generated 1 warning (run `cargo fix --lib -p saobing-app` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+build_exit=0
+build_exit=0
+=== step2 grep binary 00:52:30 ===
+推理主要势力 count=1
+导入收尾：推理叙事角色与主要势力 count=1
+mtime=2026-12-29 00:41:51.877782373 +0800
+=== step2 corrected counts (grep -ao) ===
+推理主要势力=1
+导入收尾：推理叙事角色与主要势力=1
+=== step3 idle gate 00:52:38 ===
+attempt 1: novel/style busy = False False; ping={'ok': True, 'msg': 'pong'}
+GATE_PASS attempt 1 at 00:52:38
+gate_exit=0
+=== step5a old unit cat 00:52:41 ===
+# /run/user/1000/systemd/transient/saobing-gui-qck332.service
+# This is a transient unit file, created programmatically via the systemd API. Do not edit.
+[Unit]
+Description=[systemd-run] /home/zhanghaobing/骚冰控制器-rs/target/debug/saobing-app
+
+[Service]
+KillMode=process
+Environment="GDK_BACKEND=x11"
+ExecStart=
+ExecStart="/home/zhanghaobing/骚冰控制器-rs/target/debug/saobing-app"
+=== step4 restart controller 00:52:44 ===
+restart_exit=0
+socket_ready_after=1s
+ActiveState=active
+MainPID=561178
+=== step5b stop old gui / start new 00:52:44 ===
+stop_exit=0
+inactive
+Running as unit: saobing-gui-qck333.service; invocation ID: c2c49b80fc5b4157baccc47fece447aa
+run_exit=0
+ActiveState=active
+MainPID=561191
+=== step6 gui health 00:52:54 ===
+win=8388651
+_NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED
+wmstate_line=WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED
+_NET_WM_PID=561191
+    PID                  STARTED     ELAPSED CMD
+ 561191 二 12月 29 00:52:44 2026     00:09 /home/zhanghaobing/骚冰控制器-rs/target/debug/saobing-app
+lstart vs mtime:
+binary mtime: 2026-12-29 00:41:51.877782373 +0800
+attempt 1: novel/style busy = False False; ping={'ok': True, 'msg': 'pong'}
+GATE_PASS attempt 1 at 00:52:54
+recheck_exit=0
+journal panics:
+panic_count controller=0 gui=0
+=== step6b map state ===
+  Width: 1320
+  Height: 1392
+  Map State: IsViewable
+=== step8 record V-004 00:53:05 ===
