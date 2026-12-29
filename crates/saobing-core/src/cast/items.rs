@@ -1840,11 +1840,13 @@ mod tests {
         let imp = include_str!("../novel/n08/with_cast_in_import.rs");
         // CHG-033：只比流程体（#[cfg(test)] 之后测试模块的直调用例不计入入口数）
         let imp = imp.split("#[cfg(test)]").next().unwrap_or("");
-        let f_n = imp.matches("extract_factions(").count();
-        let i_n = imp.matches("extract_items(").count();
+        // QCK-336 新序：势力提取两入口（无记忆路 gate_cast／记忆路 gate_memory 确认后），
+        // 两条路都必须再经 gate_faction 落物品提取——物品入口唯一但闸序保证两路都过。
+        let f_n = imp.matches("let fnote = extract_factions(").count();
+        let i_n = imp.matches("let inote = extract_items(").count();
         assert!(
-            f_n >= 2 && i_n == f_n,
-            "物品提取入口数 {i_n} 应＝势力提取入口数 {f_n}"
+            f_n == 2 && i_n == 1 && imp.contains("\"gate_faction\" =>"),
+            "势力提取入口数 {f_n} 应为 2（gate_cast/gate_memory），物品提取入口数 {i_n} 应为 1（gate_faction）"
         );
         // 写章后对账链：补丁提示词必须含物品两类键与注入占位
         let upd = include_str!("update.rs");

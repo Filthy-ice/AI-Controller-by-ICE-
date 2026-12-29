@@ -78,7 +78,8 @@ pub struct ImportGateCtx {
     pub reread: bool,
     pub cont: bool,
     pub author_idea: String,
-    /// QCK-297：gate_memory 停闸相位——"cards"＝记忆卡刚落盘、蓝图/计划尾巴没跑；空＝旧断点（尾巴已跑完）。
+    /// QCK-297：gate_memory 停闸相位——"cards"＝记忆卡刚落盘、蓝图确认未跑；"bp_done"＝QCK-336 新序
+    /// 蓝图已确认（gate_faction/gate_items 断点携带，物品闸见 bp_done 才排计划收口）；空＝旧断点（尾巴已跑完）。
     pub mem_phase: String,
     /// 停卡轮模型顺带产出的续写蓝图原文（▶ 续跑 novel_memory_plan_tail 用）。
     pub bp_raw: String,
@@ -223,23 +224,8 @@ fn pre_gate_cast_repair(name: &str, progress: &mut dyn FnMut(&str, f64)) -> Stri
     if !nrmsg.is_empty() {
         notes.push(nrmsg);
     }
-    // QCK-334 挂点：装备槽位表提取（②＋③ 一步）——设定卡＋人物摘要一轮模型调用，
-    // man 行不覆盖；port=0 照尝试（guarded_cast_step 容错出说明），绝不阻断落闸。
-    progress("槽位表：正在从设定提取装备槽位…", 0.64);
-    let mut sprog = |st: &str, pc: f64| progress(st, 0.64 + 0.06 * pc.clamp(0.0, 1.0));
-    let (_, slmsg) = guarded_cast_step("提取装备槽位", || {
-        crate::cast::novel_cast_extract_slots(
-            &novel_root(),
-            &store,
-            name,
-            pt,
-            &cur_model(),
-            &mut sprog,
-        )
-    });
-    if !slmsg.is_empty() {
-        notes.push(slmsg);
-    }
+    // QCK-336：原第七步「装备槽位提取」已迁到记忆段前半（run_memory_front_segment）——
+    // 槽位提取只认书目录 设定卡.md，而设定卡是记忆段四卡产物，段1 时必然不在盘、永远空跑。
     notes.join("；")
 }
 
@@ -1977,17 +1963,160 @@ pub fn novel_import(
     (true, out_msg)
 }
 
+/// QCK-336 ▶1：记忆段前半整块（自原 "gate_items" memory 分支逐字搬迁，写卡/摘要逻辑零增删）——
+/// 段1 没建表先扫补 → 按 reread 分流写四卡（cards_only=true，只到"卡落盘＋逐章摘要"）→
+/// 非 reread 路补逐章摘要 → 装备槽位提取新挂点（设定卡此时已落盘，词表供段3 物品注记用；
+/// guarded 容错，失败只记说明绝不阻断落闸）→ 蓝图/计划原文随断点存盘，停记忆闸（mem_phase=cards）。
+/// 新序 gate_cast 记忆路与老断点 gate_items（memory=true、cards 相位未跑）都调本函数等效推进；
+/// 扫表补建与四卡写入各函数既有幂等，重复续跑不重烧模型。
+fn run_memory_front_segment(
+    name: &str,
+    src: &str,
+    genre: &str,
+    msg0: &str,
+    no_cache_rec: bool,
+    ctx: &ImportGateCtx,
+    progress: &mut dyn FnMut(&str, f64),
+    stop: &dyn Fn() -> bool,
+    blueprint_cb: Option<BlueprintCb>,
+) -> (bool, String) {
+    let has_people = novel_cast_load_local(name)
+        .1
+        .as_ref()
+        .and_then(|h| h.get("people"))
+        .and_then(Value::as_array)
+        .map(|a| !a.is_empty())
+        .unwrap_or(false);
+    if !has_people {
+        if cur_port() == 0 {
+            return (
+                false,
+                format!("《{name}》人物表还没扫建、记忆段也要用模型：先把文本模型服务起好，再点 ▶"),
+            );
+        }
+        let pre = _with_cast_in_import_guarded(
+            name,
+            src,
+            msg0.to_string(),
+            progress,
+            stop,
+            genre,
+            no_cache_rec,
+            CastPhase::ScanClean,
+            ctx,
+        );
+        if import_paused_stage(&pre).is_none() {
+            return (false, pre);
+        }
+    }
+    if cur_port() == 0 {
+        return (
+            false,
+            format!("《{name}》要跑记忆段但没有可用的文本模型服务：起好服务再点 ▶"),
+        );
+    }
+    // QCK-297 缺陷B：记忆段拆两截——本轮只到"四张卡落盘＋逐章摘要"，蓝图确认留给
+    // 下一次 ▶（gate_memory cards 分支的 novel_memory_blueprint_confirm）；模型顺带产出的
+    // 蓝图/计划原文随断点存盘，排计划留到物品闸后（novel_memory_plan_build）。
+    let (bp_raw, plan_raw);
+    if ctx.reread {
+        // parts=None：模型重读自己从盘上章节重建（章名沿用段1 落盘的文件名）。
+        let (ok, m, bpr, plr) = novel_model_reread(
+            name,
+            progress,
+            stop,
+            None,
+            None,
+            ctx.cont,
+            &ctx.author_idea,
+            blueprint_cb,
+            true,
+        );
+        bp_raw = bpr;
+        plan_raw = plr;
+        if !ok && m.contains("已取消") {
+            return (false, m);
+        }
+    } else {
+        let chs = novel_chapters(name);
+        if chs.is_empty() {
+            return (false, format!("《{name}》章节不在了，记忆段没得跑"));
+        }
+        let mut parts: Vec<(String, String)> = Vec::new();
+        let mut titles: Vec<String> = Vec::new();
+        for p in &chs {
+            let stem = file_stem_of(p);
+            titles.push(
+                stem.split_once('·')
+                    .map(|(_, b)| b.to_string())
+                    .unwrap_or_default(),
+            );
+            parts.push((stem, _read(p)));
+        }
+        let (ok, m, bpr, plr) = _novel_import_memory(
+            name,
+            &parts,
+            progress,
+            "",
+            ctx.cont,
+            &ctx.author_idea,
+            blueprint_cb,
+            true,
+        );
+        bp_raw = bpr;
+        plan_raw = plr;
+        if !ok && m.contains("已取消") {
+            return (false, m);
+        }
+        let mut adapt = |s2: &str, f: f64| progress(s2, 0.30 + 0.10 * f);
+        let (_sok, _smsg) =
+            novel_import_summaries(name, &parts, &titles, &mut adapt, stop, NOVEL_SUM_PATHS);
+    }
+    // QCK-336 新挂点：装备槽位表提取（②＋③ 一步）——设定卡＋人物摘要一轮模型调用，
+    // man 行不覆盖；设定卡＝本段四卡产物，此刻已在盘上（段1 旧挂点永远空跑的 bug 根除）；
+    // port 已检过，guarded_cast_step 容错出说明，绝不阻断落闸。
+    progress("槽位表：正在从设定提取装备槽位…", 0.60);
+    if let Some((store, _anchor)) = novel_cast_store_local(name) {
+        let pt = cur_port();
+        let mut sprog = |st: &str, pc: f64| progress(st, 0.60 + 0.02 * pc.clamp(0.0, 1.0));
+        let (_, slmsg) = guarded_cast_step("提取装备槽位", || {
+            crate::cast::novel_cast_extract_slots(
+                &novel_root(),
+                &store,
+                name,
+                pt,
+                &cur_model(),
+                &mut sprog,
+            )
+        });
+        if !slmsg.is_empty() {
+            act_log(
+                "小说工坊",
+                &format!("《{name}》导入：装备槽位提取——{slmsg}"),
+            );
+        }
+    }
+    let ctx2 = ImportGateCtx {
+        mem_phase: "cards".to_string(),
+        bp_raw,
+        plan_raw,
+        ..ctx.clone()
+    };
+    (
+        true,
+        pause_at_gate(name, "gate_memory", src, false, &ctx2, progress),
+    )
+}
+
 /// QCK-295 分段导入续跑：读 `<书目录>/.导入进度.json` 按停住的闸续下一段。
-/// CHG-017 三段核对闸：stage=gate_cast → 跑势力提取（幂等）→ 停 gate_faction；
-/// stage=gate_faction → 跑物品提取（幂等）→ 停 gate_items；
-/// stage=gate_items（新断点 memory=true）→ 只跑记忆段写卡截（reread 分流，cards_only=true，摘要照旧）→
-/// 停 gate_memory（mem_phase=cards，蓝图/计划原文入断点，QCK-297 停卡核对）；
-/// stage=gate_memory（mem_phase=cards）→ 先补跑 novel_memory_plan_tail（蓝图确认/排计划）再收口；
-/// stage=gate_items（memory=false）或 stage=gate_memory（旧断点无 mem_phase）或 stage=gate_relations →
-/// 人物表模型链收口（ModelChain→分镜→时间线→删断点）；
-/// 旧断点兼容：旧版落的 gate_cast（势力/物品已提取）照常推进——extract 幂等跳过、逐闸停顿，
-/// 用户多按两次 ▶ 走满三闸，不重扫不炸（REQ-002）；stage=gate_relations ＝记忆段已按
-/// QCK-293 语义跑完，直接收口；未知 stage 保留友好提示且不清断点。
+/// QCK-336 闸序重排（新五段）：stage=gate_cast（memory=true）→ 记忆段前半 → 停 gate_memory（cards）；
+/// stage=gate_memory（mem_phase=cards）→ 蓝图确认（tail 前半，取消保断点）→ 势力提取 → 停 gate_faction（bp_done）；
+/// stage=gate_faction → 物品提取（幂等，槽位词表此时非空）→ 停 gate_items；
+/// stage=gate_items（mem_phase=bp_done）→ 排章节计划（tail 后半）→ 收口；
+/// memory=false 保持现行序：gate_cast→势力→gate_faction→物品→gate_items→收口。
+/// 老断点兼容：stage=gate_items（memory=true、无 bp_done）＝旧版记忆段未跑，等效跑记忆段前半停 gate_memory；
+/// stage=gate_memory（旧版无 mem_phase）/stage=gate_relations＝尾巴已跑完，直接收口；
+/// 未知 stage 保留友好提示且不清断点。▶ 次数不变（4 次），闸名与进度按闸映射不变。
 /// 段3/收口从盘上重新 load 人物表与各记忆卡——暂停期间用户手改必须以盘上为准（各读取点均为现读盘，无内存缓存）；
 /// 续跑轮 no_cache 视为已消费（段1 已把旧表挪进历史），收口链绝不再挪。取消/失败不清断点：下次 ▶ 从同一闸再续。
 /// 不走「拒绝重导」守卫：那是整本导入入口的事，续跑不重切章节。
@@ -2063,7 +2192,19 @@ pub fn novel_import_resume(
     };
     let mut msg0 = format!("《{name}》分段导入续跑：");
     match stage.as_str() {
-        // CHG-017 闸二：人物闸后跑势力提取（幂等：已建跳过、失败只记说明），停势力闸等核对。
+        // QCK-336 ▶1（新序）：人物闸续跑记忆路＝先跑记忆段前半（四卡＋摘要＋槽位提取），停记忆闸。
+        "gate_cast" if memory => run_memory_front_segment(
+            name,
+            &src,
+            &genre,
+            &msg0,
+            no_cache_rec,
+            &ctx,
+            progress,
+            stop,
+            blueprint_cb,
+        ),
+        // CHG-017 闸二（memory=false 无记忆路照旧）：人物闸后跑势力提取（幂等），停势力闸等核对。
         "gate_cast" => {
             let fnote = extract_factions(name, &src, progress, stop);
             act_log(
@@ -2118,142 +2259,87 @@ pub fn novel_import_resume(
                 pause_at_gate(name, "gate_items", &src, false, &ctx, progress),
             )
         }
-        "gate_items" if memory => {
-            // 段2（记忆段）：人物表闸后的续跑先扫齐表（段1 没服务时），再按 reread 分流跑记忆，停记忆闸。
-            let has_people = novel_cast_load_local(name)
-                .1
-                .as_ref()
-                .and_then(|h| h.get("people"))
-                .and_then(Value::as_array)
-                .map(|a| !a.is_empty())
-                .unwrap_or(false);
-            if !has_people {
-                if cur_port() == 0 {
-                    return (
-                        false,
-                        format!(
-                            "《{name}》人物表还没扫建、记忆段也要用模型：先把文本模型服务起好，再点 ▶"
-                        ),
-                    );
-                }
-                let pre = _with_cast_in_import_guarded(
-                    name,
-                    &src,
-                    msg0.clone(),
-                    progress,
-                    stop,
-                    &genre,
-                    no_cache_rec,
-                    CastPhase::ScanClean,
-                    &ctx,
-                );
-                if import_paused_stage(&pre).is_none() {
-                    return (false, pre);
-                }
+        "gate_memory" if ctx.mem_phase == "cards" => {
+            // QCK-336 ▶2（新序）：蓝图确认（tail 拆出的前半）——取消＝断点原样保留（仍 cards），
+            // 下次 ▶ 重试确认；确认后相位改写 bp_done 随断点存盘，势力提取（幂等）→ 停势力闸。
+            let (tok, tmsgs) = novel_memory_blueprint_confirm(
+                name,
+                &ctx.bp_raw,
+                cont,
+                &author_idea,
+                blueprint_cb,
+                progress,
+            );
+            if !tok {
+                return (false, format!("{}{}", msg0, tmsgs.join("；")));
             }
-            if cur_port() == 0 {
-                return (
-                    false,
-                    format!("《{name}》要跑记忆段但没有可用的文本模型服务：起好服务再点 ▶"),
-                );
+            if !tmsgs.is_empty() {
+                msg0.push_str(&format!("续写蓝图：{}；", tmsgs.join("；")));
             }
-            // QCK-297 缺陷B：记忆段拆两截——本轮只到"四张卡落盘＋逐章摘要"，蓝图确认/排计划留给
-            // 下一次 ▶（novel_memory_plan_tail）；模型顺带产出的蓝图/计划原文随断点存盘。
-            let (bp_raw, plan_raw);
-            if reread {
-                // parts=None：模型重读自己从盘上章节重建（章名沿用段1 落盘的文件名）。
-                let (ok, m, bpr, plr) = novel_model_reread(
-                    name,
-                    progress,
-                    stop,
-                    None,
-                    None,
-                    cont,
-                    &author_idea,
-                    blueprint_cb,
-                    true,
-                );
-                bp_raw = bpr;
-                plan_raw = plr;
-                if !ok && m.contains("已取消") {
-                    return (false, m);
-                }
-            } else {
-                let chs = novel_chapters(name);
-                if chs.is_empty() {
-                    return (false, format!("《{name}》章节不在了，记忆段没得跑"));
-                }
-                let mut parts: Vec<(String, String)> = Vec::new();
-                let mut titles: Vec<String> = Vec::new();
-                for p in &chs {
-                    let stem = file_stem_of(p);
-                    titles.push(
-                        stem.split_once('·')
-                            .map(|(_, b)| b.to_string())
-                            .unwrap_or_default(),
-                    );
-                    parts.push((stem, _read(p)));
-                }
-                let (ok, m, bpr, plr) = _novel_import_memory(
-                    name,
-                    &parts,
-                    progress,
-                    "",
-                    cont,
-                    &author_idea,
-                    blueprint_cb,
-                    true,
-                );
-                bp_raw = bpr;
-                plan_raw = plr;
-                if !ok && m.contains("已取消") {
-                    return (false, m);
-                }
-                let mut adapt = |s2: &str, f: f64| progress(s2, 0.30 + 0.10 * f);
-                let (_sok, _smsg) = novel_import_summaries(
-                    name,
-                    &parts,
-                    &titles,
-                    &mut adapt,
-                    stop,
-                    NOVEL_SUM_PATHS,
-                );
-            }
+            let fnote = extract_factions(name, &src, progress, stop);
+            act_log(
+                "小说工坊",
+                &format!("《{name}》导入分段：势力提取——{fnote}"),
+            );
             let ctx2 = ImportGateCtx {
-                mem_phase: "cards".to_string(),
-                bp_raw,
-                plan_raw,
-                ..ctx
+                mem_phase: "bp_done".to_string(),
+                ..ctx.clone()
             };
             (
                 true,
-                pause_at_gate(name, "gate_memory", &src, false, &ctx2, progress),
+                pause_at_gate(name, "gate_faction", &src, false, &ctx2, progress),
+            )
+        }
+        "gate_items" if memory && ctx.mem_phase != "bp_done" => {
+            // QCK-336 老断点兼容：旧序的 gate_items（memory=true、cards 相位未跑）＝记忆段还没跑，
+            // 按新序等效推进——记忆段前半（扫表/四卡均幂等，已建跳过不重烧模型）→ 停记忆闸。
+            run_memory_front_segment(
+                name,
+                &src,
+                &genre,
+                &msg0,
+                no_cache_rec,
+                &ctx,
+                progress,
+                stop,
+                blueprint_cb,
+            )
+        }
+        "gate_items" if ctx.mem_phase == "bp_done" => {
+            // QCK-336 ▶4（新序）：排章节计划（tail 拆出的后半，蓝图确认产物以盘上为凭）→ 收口；
+            // 排计划失败＝断点停在 gate_items 可重试（finish 不跑、断点不删）。
+            let parts_len = novel_chapters(name).len();
+            let (tok, tmsgs) = novel_memory_plan_build(
+                name,
+                parts_len,
+                &ctx.bp_raw,
+                &ctx.plan_raw,
+                cont,
+                progress,
+            );
+            if !tok {
+                return (false, format!("{}{}", msg0, tmsgs.join("；")));
+            }
+            if !tmsgs.is_empty() {
+                msg0.push_str(&format!("续写计划：{}；", tmsgs.join("；")));
+            }
+            finish_segmented_import(
+                name,
+                &src,
+                &genre,
+                msg0,
+                progress,
+                stop,
+                &fp,
+                &d,
+                &ctx,
+                power_dims_cb,
             )
         }
         "gate_items" | "gate_memory" | "gate_relations" => {
-            // QCK-297：新版 gate_memory（mem_phase=cards）先补跑蓝图确认/章节计划尾巴，再收口；
-            // 旧断点（无 mem_phase）＝记忆尾巴已跑完，直接收口（QCK-295/QCK-293 语义不变）。
-            if stage == "gate_memory" && ctx.mem_phase == "cards" {
-                let parts_len = novel_chapters(name).len();
-                let (tok, tmsgs) = novel_memory_plan_tail(
-                    name,
-                    parts_len,
-                    &ctx.bp_raw,
-                    &ctx.plan_raw,
-                    cont,
-                    &author_idea,
-                    blueprint_cb,
-                    progress,
-                );
-                if !tok {
-                    // 取消/失败：断点原样保留（仍是 mem_phase=cards），下次 ▶ 重补尾巴。
-                    return (false, format!("{}{}", msg0, tmsgs.join("；")));
-                }
-                if !tmsgs.is_empty() {
-                    msg0.push_str(&format!("续写蓝图/计划：{}；", tmsgs.join("；")));
-                }
-            }
-            // gate_relations（含无 memory 字段的旧版 gate_cast）＝QCK-293 语义的记忆段已完成：一律按记忆闸续法收口。
+            // 其余合法闸位＝尾巴已跑完的收口语义（现行不变）：memory=false 的 gate_cast→势力→物品链
+            // 在上方各自分支处理，落到这里的是 gate_items（memory=false 或旧版无相位）、
+            // gate_memory（旧版无 mem_phase）、gate_relations（QCK-293 语义记忆段已完成）——直接模型链收口。
             finish_segmented_import(
                 name,
                 &src,
@@ -2969,6 +3055,12 @@ mod guard_tests {
             }
             prev = i;
         }
+        // QCK-336：第七步删除后段1 不许再播槽位进度文案（挂点已迁记忆段前半）。
+        let slot_prog = ["槽位表：正在从设定提取", "装备槽位"].concat();
+        assert!(
+            lines.iter().all(|l| !l.contains(&slot_prog)),
+            "段1 不该再有槽位提取步骤：{lines:?}"
+        );
     }
 
     /// CHG-017：memory=false 的 gate_cast 续跑＝逐闸推进（人物闸→势力闸→物品闸→模型链收口删断点）。
@@ -3176,35 +3268,27 @@ mod guard_tests {
         );
     }
 
-    /// CHG-017：记忆路 gate_cast 断点在 port=0 续跑＝三闸逐闸推进（提取只记说明不阻断），
-    /// 走到物品闸后记忆段没服务：友好报错且保留断点。
+    /// QCK-336 新序：记忆路 gate_cast 断点在 port=0 续跑＝立刻进记忆段前半，
+    /// 没服务友好报错且保留断点（闸位不前进，不起扫表也不落记忆闸）。
     #[test]
     fn 记忆路断点没服务时续跑保留断点() {
         let (_nr, _src) = pause_at_cast_gate("测试书甲贰", "mem-no-srv");
         patch_gate("测试书甲贰", json!({"memory": true, "reread": false}));
-        let (ok1, msg1) = resume_gate("测试书甲贰");
-        assert!(
-            ok1 && msg1 == format!("{IMPORT_PAUSE_PREFIX}gate_faction"),
-            "{msg1}"
-        );
-        let (ok2, msg2) = resume_gate("测试书甲贰");
-        assert!(
-            ok2 && msg2 == format!("{IMPORT_PAUSE_PREFIX}gate_items"),
-            "{msg2}"
-        );
         let (ok, msg) = resume_gate("测试书甲贰");
         assert!(!ok, "没服务必须报错：{msg}");
         assert!(msg.contains("服务"), "要提示起服务：{msg}");
         assert_eq!(
             gate_json("测试书甲贰")["stage"],
-            "gate_items",
-            "报错轮闸位不前进"
+            "gate_cast",
+            "新序记忆段前移后报错轮闸位应停在人物闸"
         );
         assert!(import_gate_file("测试书甲贰").exists(), "报错轮不许清断点");
     }
 
-    /// CHG-017：记忆路 gate_cast 断点续跑走满三闸（势力→物品→记忆）：port=1 模型步全失败
-    /// 也停 gate_memory；再 ▶ 收口删断点（REQ-001 验收①全链）。
+    /// QCK-336 新序闸位链（REQ-001 验收①全链）：记忆路 gate_cast 断点续跑走满
+    /// 人物闸→记忆闸→势力闸→物品闸→收口：port=1 模型步全失败也停 gate_memory(cards)；
+    /// ▶2 蓝图确认（空蓝图无事可做）＋势力提取→停 gate_faction(bp_done)；▶3 物品→gate_items；
+    /// ▶4 排计划→收口删断点。▶ 次数不变（4 次）。
     #[test]
     fn 记忆路断点续跑停记忆闸再收口() {
         let (nr, sr) = fresh("gate-memory-route");
@@ -3230,20 +3314,12 @@ mod guard_tests {
         };
         let mut prog = |_st: &str, _f: f64| {};
         let stop = || false;
-        let (okg, msgg) = novel_import_resume("测试书辛", &mut prog, &stop, None, None);
-        assert!(
-            okg && msgg == format!("{IMPORT_PAUSE_PREFIX}gate_faction"),
-            "{msgg}"
-        );
-        let (okf, msgf) = novel_import_resume("测试书辛", &mut prog, &stop, None, None);
-        assert!(
-            okf && msgf == format!("{IMPORT_PAUSE_PREFIX}gate_items"),
-            "{msgf}"
-        );
         let before = dir_of("测试书辛");
-        let (ok2, msg2) = novel_import_resume("测试书辛", &mut prog, &stop, None, None);
-        assert!(ok2, "记忆段跑完（哪怕模型失败）应正常停闸：{msg2}");
-        assert_eq!(msg2, format!("{IMPORT_PAUSE_PREFIX}gate_memory"), "{msg2}");
+        let (ok1, msg1) = novel_import_resume("测试书辛", &mut prog, &stop, None, None);
+        assert!(
+            ok1 && msg1 == format!("{IMPORT_PAUSE_PREFIX}gate_memory"),
+            "新序第一跳该停记忆闸：{msg1}"
+        );
         let gj = gate_json("测试书辛");
         assert_eq!(gj["stage"], "gate_memory");
         // QCK-297：停闸必须落在"卡已落盘、尾巴未跑"相位。
@@ -3262,19 +3338,36 @@ mod guard_tests {
         let after = dir_of("测试书辛");
         assert_eq!(
             after, before,
-            "停闸轮盘上文件集不许变（计划/蓝图尾巴未跑）：before={before:?} after={after:?}"
+            "停闸轮盘上文件集不许变（槽位提取模型失败不落盘）：before={before:?} after={after:?}"
+        );
+        let (ok2, msg2) = novel_import_resume("测试书辛", &mut prog, &stop, None, None);
+        assert!(
+            ok2 && msg2 == format!("{IMPORT_PAUSE_PREFIX}gate_faction"),
+            "▶2 蓝图确认＋势力提取后该停势力闸：{msg2}"
+        );
+        assert_eq!(
+            gate_json("测试书辛")["mem_phase"],
+            "bp_done",
+            "确认后相位必须改写 bp_done：{}",
+            gate_json("测试书辛")
         );
         let (ok3, msg3) = novel_import_resume("测试书辛", &mut prog, &stop, None, None);
-        assert!(ok3, "记忆闸再 ▶ 应收口：{msg3}");
         assert!(
-            !msg3.starts_with(IMPORT_PAUSE_PREFIX),
-            "收口不该再暂停：{msg3}"
+            ok3 && msg3 == format!("{IMPORT_PAUSE_PREFIX}gate_items"),
+            "▶3 物品提取后该停物品闸：{msg3}"
+        );
+        let (ok4, msg4) = novel_import_resume("测试书辛", &mut prog, &stop, None, None);
+        assert!(ok4, "▶4 排计划后应收口：{msg4}");
+        assert!(
+            !msg4.starts_with(IMPORT_PAUSE_PREFIX),
+            "收口不该再暂停：{msg4}"
         );
         assert!(!import_gate_file("测试书辛").exists(), "收口必须删断点");
     }
 
-    /// QCK-297：gate_memory(mem_phase=cards) 续跑＝先补跑蓝图确认/排计划尾巴再收口；
-    /// 确认回调必须被 tail 走到，落盘蓝图源自断点 bp_raw（port=1 模型步走失败兜底仍不 fail）。
+    /// QCK-297/QCK-336：gate_memory(mem_phase=cards) 续跑＝先补蓝图确认（tail 前半）→势力提取→
+    /// 停 gate_faction(bp_done)；确认回调必须被走到，落盘蓝图源自断点 bp_raw（port=1 模型步走失败
+    /// 兜底仍不 fail）；▶3 物品→gate_items；▶4 排计划→收口删断点。
     #[test]
     fn 记忆闸卡停续跑补完蓝图确认再收口() {
         let (nr, src) = pause_at_cast_gate("测试书丑", "cards-tail");
@@ -3296,12 +3389,9 @@ mod guard_tests {
         let mut prog = |_st: &str, _f: f64| {};
         let stop = || false;
         let (ok, msg) = novel_import_resume("测试书丑", &mut prog, &stop, Some(&bp_cb), None);
-        assert!(ok, "补尾巴＋收口应成功：{msg}");
-        assert!(
-            !msg.starts_with(IMPORT_PAUSE_PREFIX),
-            "收口不该再暂停：{msg}"
-        );
-        assert_eq!(seen.borrow().len(), 1, "蓝图确认回调必须被 tail 走到一次");
+        assert!(ok, "蓝图确认＋势力提取应成功停势力闸：{msg}");
+        assert_eq!(msg, format!("{IMPORT_PAUSE_PREFIX}gate_faction"), "{msg}");
+        assert_eq!(seen.borrow().len(), 1, "蓝图确认回调必须被确认段走到一次");
         assert!(
             seen.borrow()[0].contains("事件A收尾"),
             "确认稿应来自断点 bp_raw：{}",
@@ -3309,7 +3399,111 @@ mod guard_tests {
         );
         let bp = std::fs::read_to_string(nr.join("测试书丑/续写蓝图.md")).unwrap_or_default();
         assert!(bp.contains("已完结：否"), "蓝图应由断点 bp_raw 落盘：{bp}");
+        assert_eq!(
+            gate_json("测试书丑")["mem_phase"],
+            "bp_done",
+            "确认成功必须改写相位：{}",
+            gate_json("测试书丑")
+        );
+        let (ok2, msg2) = novel_import_resume("测试书丑", &mut prog, &stop, Some(&bp_cb), None);
+        assert!(
+            ok2 && msg2 == format!("{IMPORT_PAUSE_PREFIX}gate_items"),
+            "{msg2}"
+        );
+        assert_eq!(
+            seen.borrow().len(),
+            1,
+            "相位 bp_done 后不得再走确认段：{}",
+            gate_json("测试书丑")
+        );
+        let (ok3, msg3) = novel_import_resume("测试书丑", &mut prog, &stop, Some(&bp_cb), None);
+        assert!(ok3, "物品闸排计划后应收口：{msg3}");
+        assert!(
+            !msg3.starts_with(IMPORT_PAUSE_PREFIX),
+            "收口不该再暂停：{msg3}"
+        );
         assert!(!import_gate_file("测试书丑").exists(), "收口必须删断点");
+    }
+
+    /// QCK-336（REQ-002）：蓝图确认取消＝断点原样保留（仍 gate_memory/cards），
+    /// 蓝图不落盘、闸位不前进，下次 ▶ 重走确认。
+    #[test]
+    fn 记忆闸蓝图确认取消断点原样保留() {
+        let (nr, src) = pause_at_cast_gate("测试书甲伍", "cards-cancel");
+        let (store, anchor) = novel_cast_store_local("测试书甲伍").unwrap();
+        crate::cast::save(&store, &anchor, &demo_cast()).unwrap();
+        patch_gate(
+            "测试书甲伍",
+            json!({"stage": "gate_memory", "memory": true, "reread": false, "cont": true,
+                   "mem_phase": "cards",
+                   "bp_raw": "已完结：否\n结局走向：事件A收尾\n建议总章数：30\n", "plan_raw": ""}),
+        );
+        env_at(&nr, src.parent().unwrap());
+        let seen: std::rc::Rc<std::cell::RefCell<usize>> = Default::default();
+        let seen2 = seen.clone();
+        let bp_cb = |_d: &str, _i: &str| {
+            *seen2.borrow_mut() += 1;
+            None // 作者点取消
+        };
+        let mut prog = |_st: &str, _f: f64| {};
+        let stop = || false;
+        let (ok, msg) = novel_import_resume("测试书甲伍", &mut prog, &stop, Some(&bp_cb), None);
+        assert!(!ok, "取消必须报错返回：{msg}");
+        assert!(msg.contains("已取消"), "消息必须写明取消：{msg}");
+        assert_eq!(seen.borrow().clone(), 1, "确认回调必须被走到一次");
+        let gj = gate_json("测试书甲伍");
+        assert_eq!(gj["stage"], "gate_memory", "取消轮闸位不前进：{gj}");
+        assert_eq!(gj["mem_phase"], "cards", "取消轮相位原样保留：{gj}");
+        assert!(
+            !nr.join("测试书甲伍/续写蓝图.md").exists(),
+            "取消不许落蓝图"
+        );
+        assert!(import_gate_file("测试书甲伍").exists(), "取消不许清断点");
+    }
+
+    /// QCK-336（REQ-004）：旧序 gate_items（memory=true、无相位记号）老断点＝按新序等效推进——
+    /// 记忆段前半（幂等）→停 gate_memory(cards)→确认→gate_faction(bp_done)→gate_items→排计划收口。
+    #[test]
+    fn 老断点物品闸记忆路按新序等效推进() {
+        let (nr, sr) = fresh("legacy-items-mem");
+        env_zero(&nr, &sr);
+        let src = sr.join("导入原书老巳.txt");
+        std::fs::write(&src, import_body_text()).unwrap();
+        let (ok, msg) = gated_import("测试书巳", &src);
+        assert!(
+            ok && msg == format!("{IMPORT_PAUSE_PREFIX}gate_cast"),
+            "{msg}"
+        );
+        let (store, anchor) = novel_cast_store_local("测试书巳").unwrap();
+        crate::cast::save(&store, &anchor, &demo_cast()).unwrap();
+        patch_gate(
+            "测试书巳",
+            json!({"stage": "gate_items", "memory": true, "reread": false}),
+        );
+        env_at(&nr, &sr);
+        let mut prog = |_st: &str, _f: f64| {};
+        let stop = || false;
+        let (ok1, msg1) = novel_import_resume("测试书巳", &mut prog, &stop, None, None);
+        assert!(
+            ok1 && msg1 == format!("{IMPORT_PAUSE_PREFIX}gate_memory"),
+            "旧 gate_items(memory) 断点该等效跑记忆段前半停记忆闸：{msg1}"
+        );
+        assert_eq!(gate_json("测试书巳")["mem_phase"], "cards");
+        let (ok2, msg2) = novel_import_resume("测试书巳", &mut prog, &stop, None, None);
+        assert!(
+            ok2 && msg2 == format!("{IMPORT_PAUSE_PREFIX}gate_faction"),
+            "{msg2}"
+        );
+        assert_eq!(gate_json("测试书巳")["mem_phase"], "bp_done");
+        let (ok3, msg3) = novel_import_resume("测试书巳", &mut prog, &stop, None, None);
+        assert!(
+            ok3 && msg3 == format!("{IMPORT_PAUSE_PREFIX}gate_items"),
+            "{msg3}"
+        );
+        let (ok4, msg4) = novel_import_resume("测试书巳", &mut prog, &stop, None, None);
+        assert!(ok4, "四跳后该收口：{msg4}");
+        assert!(!msg4.starts_with(IMPORT_PAUSE_PREFIX), "{msg4}");
+        assert!(!import_gate_file("测试书巳").exists(), "收口必须删断点");
     }
 
     /// 没勾分段＝旧行为：一次跑完，全程不落断点。
@@ -3393,15 +3587,49 @@ mod guard_tests {
         assert!(q.contains("\"槽位\":\"\""), "JSON 模板必须带槽位键：{q}");
     }
 
-    /// QCK-334 源码守卫：槽位提取第七步挂点到位＋三处写后跟调在案；既有守卫字面量不漂移。
+    /// QCK-334/QCK-336 源码守卫：槽位提取挂点已迁到记忆段前半（run_memory_front_segment），
+    /// 段1 修补链零残留；三处写后跟调在案；既有守卫字面量不漂移。
     #[test]
     fn qck334_src_guard槽位挂点与写后跟调到位() {
         let src = include_str!("./with_cast_in_import.rs");
         // 字面量拆分构造，防守卫测试自身污染计数。
         let label = ["guarded_cast_step(\"提取装备", "槽位\""].concat();
         let prog_lit = ["槽位表：正在从设定提取", "装备槽位"].concat();
-        assert_eq!(src.matches(&label).count(), 1, "第七步提取标签恰 1 处");
-        assert_eq!(src.matches(&prog_lit).count(), 1, "第七步进度文案恰 1 处");
+        assert_eq!(
+            src.matches(&label).count(),
+            1,
+            "提取标签恰 1 处（记忆段前半挂点）"
+        );
+        assert_eq!(
+            src.matches(&prog_lit).count(),
+            1,
+            "进度文案恰 1 处（记忆段前半挂点）"
+        );
+        // QCK-336：挂点必须在记忆段前半函数体内、停记忆闸之前，且段1 修补链不留残。
+        let mf = src
+            .find("fn run_memory_front_segment")
+            .expect("记忆段前半函数在");
+        let mf_seg = &src[mf..mf
+            + src[mf..]
+                .find("fn novel_import_resume")
+                .expect("resume 紧随其后")];
+        assert!(
+            mf_seg.contains(&label) && mf_seg.contains(&prog_lit),
+            "槽位挂点必须迁到记忆段前半（设定卡落盘后、停闸前）"
+        );
+        let pause_at = mf_seg
+            .find("pause_at_gate(name, \"gate_memory\"")
+            .expect("记忆段前半必须停记忆闸");
+        let label_at = mf_seg.find(&label).expect("挂点在记忆段前半");
+        assert!(label_at < pause_at, "槽位提取必须落在停记忆闸之前");
+        let pg = src
+            .find("fn pre_gate_cast_repair")
+            .expect("pre_gate_cast_repair 定义在");
+        let pg_seg = &src[pg..pg + src[pg..].find("notes.join").expect("notes.join 收尾在")];
+        assert!(
+            !pg_seg.contains(&label) && !pg_seg.contains(&prog_lit),
+            "段1 修补链第七步必须删除（设定卡此时不在盘上，永远空跑）"
+        );
         let sync = ["slots_occ", "_sync("].concat();
         assert!(src.matches(&sync).count() >= 1, "建账收尾必须跟调占用重算");
         let fail_pat = ["物品账落盘失", "败"].concat();

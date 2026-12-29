@@ -1,0 +1,62 @@
+{
+  "baseline": {
+    "change": "QCK-336",
+    "version": "v0.1",
+    "spec_hash": "b8f8bb87ebd1966a8e430ed70fd95aed8667b7cbb1f15575da312885ca1f2905"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "tail 拆分：novel_memory_plan_tail 拆蓝图确认（两道校对＋blueprint_after_confirm，取消保断点）与排计划两入口，取消/失败语义保持",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/import_plan_judged_finished.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "闸序重排：记忆段前半整块前移至 resume gate_cast memory 路（停 gate_memory）、gate_memory-cards→蓝图确认→势力提取→停 gate_faction、gate_items→排计划＋收口、bp_done 相位记号、无记忆路与老断点四支兼容",
+      "requirements": [
+        "REQ-001",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "槽位提取挂点迁移：段1 pre_gate_cast_repair 第七步删除、记忆段前半设定卡落盘后新增 guarded 挂点、QCK-334 计数守卫与 CHG-018 六步守卫随迁改造",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n08/with_cast_in_import.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "测试与回归：新序闸位链/无记忆路/老断点四支/取消路径单测（port=1 脱敏夹具）＋既有守卫改造；cargo 701/0/1 只增、node 286 持平、fmt 零、build exit0，日志 /tmp/qck336-*.log，diff 落 /tmp/qck336-impl.diff",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/items.rs"
+      ]
+    }
+  ]
+}

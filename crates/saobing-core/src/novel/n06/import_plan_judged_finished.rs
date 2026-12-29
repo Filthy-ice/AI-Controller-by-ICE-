@@ -135,19 +135,67 @@ fn novel_card_body_from_disk(name: &str, key: &str) -> String {
     }
 }
 
-/// QCK-297：记忆段写卡之后的尾巴——已完结判定→蓝图校对（保留/确认两分支）→作者确认→落蓝图→
-/// 章节计划（失败自动分批续排兜底）→旧版【续写计划】兼容→不续写大纲模板。
-/// 正常路径（cards_only=false）由 `_novel_import_memory` 写卡后直接调用，行为与拆分前一致；
-/// 分段导入 gate_memory 停卡核对后由 ▶ 续跑补跑本函数再收口。
-/// 「人物状态」段改为盘上 人物状态.md 现读：暂停期间用户改卡即以盘上为准。返回 (ok, 报告消息行)。
-pub fn novel_memory_plan_tail(
+/// QCK-336：记忆段尾巴拆两截——本函数＝前半「蓝图确认」（两道校对＋作者确认弹层＋落盘）。
+/// 校对/确认逻辑与拆分前逐字一致：已有蓝图优先保留分支（无回调时）只按人物事实兜底相容性；
+/// 否则先对照作者规划修事件归属再兜底人物事实。取消＝返回 (false, ["已取消：续写蓝图没确认"])，
+/// 调用方断点原样保留下次 ▶ 重试。蓝图判定已完结/不续写/空蓝图时本截无事可做直接 (true, [])，
+/// 排计划截由 `novel_memory_plan_build` 处理。返回 (ok, 报告消息行)。
+pub fn novel_memory_blueprint_confirm(
+    name: &str,
+    bp_raw: &str,
+    cont: bool,
+    author_idea: &str,
+    blueprint_cb: Option<BlueprintCb>,
+    progress: &mut dyn FnMut(&str, f64),
+) -> (bool, Vec<String>) {
+    let blueprint_raw = bp_raw.trim().to_string();
+    let mut got: Vec<String> = Vec::new();
+    if cont && !blueprint_raw.is_empty() && !_import_plan_judged_finished(&blueprint_raw) {
+        // 重读任务没有确认回调时，已有蓝图优先保留；首次导入/新书走作者确认。
+        let existing = novel_blueprint_read(name);
+        // QCK-297：人物状态以盘上卡现读（暂停期改卡即生效），不再依赖本次模型输出。
+        let state_txt = novel_card_body_from_disk(name, "人物状态");
+        let draft = if blueprint_cb.is_none() && !existing.is_empty() {
+            // 保留分支：已有蓝图按作者已确认的安排处理，只按人物事实做最后一道相容性校对，不再对照作者规划改写。
+            let cast_blk = novel_cast_block(name, "", &existing, "", "", "").0;
+            let roster = format!(
+                "{}\n\n【人物状态卡】\n{}",
+                cast_blk.trim(),
+                state_txt.trim()
+            );
+            audit_blueprint_characters(name, &existing, &roster)
+        } else {
+            // 先对照作者规划修事件归属与漏写错配，最后用人物事实表兜底性别/年龄/身份/生理相容性。
+            progress("正在对照作者规划检查续写蓝图…", 0.22);
+            let bp0 = audit_blueprint_against_plan(name, &blueprint_raw, author_idea);
+            let cast_blk = novel_cast_block(name, "", &blueprint_raw, "", "", "").0;
+            let roster = format!(
+                "{}\n\n【人物状态卡】\n{}",
+                cast_blk.trim(),
+                state_txt.trim()
+            );
+            audit_blueprint_characters(name, &bp0, &roster)
+        };
+        progress("正在等待作者确认续写蓝图…", 0.25);
+        let Some(final_bp) = blueprint_after_confirm(&draft, author_idea, blueprint_cb) else {
+            return (false, vec!["已取消：续写蓝图没确认".to_string()]);
+        };
+        let (_, bmsg) = novel_blueprint_save(name, &final_bp);
+        got.push(bmsg);
+    }
+    (true, got)
+}
+
+/// QCK-336：记忆段尾巴后半「排计划」——按已确认蓝图生成章节计划（失败自动分批续排兜底）→
+/// 旧版【续写计划】兼容→不续写大纲模板。蓝图确认产物以盘上 续写蓝图.md 为凭
+/// （`novel_memory_blueprint_confirm` 落盘即确认）；盘上没有时兜底用断点原文 bp_raw。
+/// 返回 (ok, 报告消息行)。
+pub fn novel_memory_plan_build(
     name: &str,
     parts_len: usize,
     bp_raw: &str,
     plan_raw: &str,
     cont: bool,
-    author_idea: &str,
-    blueprint_cb: Option<BlueprintCb>,
     progress: &mut dyn FnMut(&str, f64),
 ) -> (bool, Vec<String>) {
     let blueprint_raw = bp_raw.trim().to_string();
@@ -159,37 +207,13 @@ pub fn novel_memory_plan_tail(
             novel_outline_set(name, Some(tmpl), None);
             got.push("AI 判断原书已完结，未规划后续".to_string());
         } else {
-            // 重读任务没有确认回调时，已有蓝图优先保留；首次导入/新书走作者确认。
-            let existing = novel_blueprint_read(name);
-            // QCK-297：人物状态以盘上卡现读（暂停期改卡即生效），不再依赖本次模型输出。
-            let state_txt = novel_card_body_from_disk(name, "人物状态");
-            let draft = if blueprint_cb.is_none() && !existing.is_empty() {
-                // 保留分支：已有蓝图按作者已确认的安排处理，只按人物事实做最后一道相容性校对，不再对照作者规划改写。
-                let cast_blk = novel_cast_block(name, "", &existing, "", "", "").0;
-                let roster = format!(
-                    "{}\n\n【人物状态卡】\n{}",
-                    cast_blk.trim(),
-                    state_txt.trim()
-                );
-                audit_blueprint_characters(name, &existing, &roster)
+            // QCK-336：确认段已把定稿落盘——盘上现读为准（暂停期手改蓝图同样生效），盘上没有兜底断点原文。
+            let disk_bp = novel_blueprint_read(name);
+            let final_bp = if disk_bp.trim().is_empty() {
+                blueprint_raw.clone()
             } else {
-                // 先对照作者规划修事件归属与漏写错配，最后用人物事实表兜底性别/年龄/身份/生理相容性。
-                progress("正在对照作者规划检查续写蓝图…", 0.22);
-                let bp0 = audit_blueprint_against_plan(name, &blueprint_raw, author_idea);
-                let cast_blk = novel_cast_block(name, "", &blueprint_raw, "", "", "").0;
-                let roster = format!(
-                    "{}\n\n【人物状态卡】\n{}",
-                    cast_blk.trim(),
-                    state_txt.trim()
-                );
-                audit_blueprint_characters(name, &bp0, &roster)
+                disk_bp
             };
-            progress("正在等待作者确认续写蓝图…", 0.25);
-            let Some(final_bp) = blueprint_after_confirm(&draft, author_idea, blueprint_cb) else {
-                return (false, vec!["已取消：续写蓝图没确认".to_string()]);
-            };
-            let (_, bmsg) = novel_blueprint_save(name, &final_bp);
-            got.push(bmsg);
             match generate_plan_from_blueprint(name, &final_bp, parts_len as u64, None, progress) {
                 Ok(s) => got.push(s),
                 Err(e) => {
@@ -296,6 +320,29 @@ pub fn novel_memory_plan_tail(
         got.push("不续写：大纲模板已写入（总章数/结局/分卷待补）".to_string());
     }
     (true, got)
+}
+
+/// QCK-336：拆分后原尾巴保留为薄壳——按序调蓝图确认与排计划两入口，行为与拆分前一致
+/// （正常路径仍由 `_novel_import_memory` cards_only=false 写卡后直接调用）。
+/// 取消语义保持：确认取消 → (false, 消息)，排计划不跑。
+pub fn novel_memory_plan_tail(
+    name: &str,
+    parts_len: usize,
+    bp_raw: &str,
+    plan_raw: &str,
+    cont: bool,
+    author_idea: &str,
+    blueprint_cb: Option<BlueprintCb>,
+    progress: &mut dyn FnMut(&str, f64),
+) -> (bool, Vec<String>) {
+    let (ok, mut got) =
+        novel_memory_blueprint_confirm(name, bp_raw, cont, author_idea, blueprint_cb, progress);
+    if !ok {
+        return (false, got);
+    }
+    let (ok2, msgs2) = novel_memory_plan_build(name, parts_len, bp_raw, plan_raw, cont, progress);
+    got.extend(msgs2);
+    (ok2, got)
 }
 
 #[cfg(test)]

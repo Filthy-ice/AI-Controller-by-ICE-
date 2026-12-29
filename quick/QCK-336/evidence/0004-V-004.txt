@@ -1,0 +1,43 @@
+== 2026-12-29T22:03:20+08:00 QCK-336 load evidence ==
+-- binary strings --
+bp_done count: 1
+提取装备槽位 count: 1
+旧串 第七步 count: 0
+-- idle gate 2026-12-29T22:03:33+08:00 --
+novel: {"busy":false,"kind":"novel:import_resume","name":"爸爸给的性福","stage":"失败","pct":1.0,"cancel":false,"last":{"ok":false,"msg":"失败阶段：正在等待作者确认续写蓝图…\n《爸爸给的性福》分段导入续跑：已取消：续写蓝图没确认","kind":"novel:import_resume"}}
+style: {"busy":false,"kind":"novel:import_resume","name":"爸爸给的性福","stage":"失败","pct":1.0,"cancel":false,"last":{"ok":false,"msg":"失败阶段：正在等待作者确认续写蓝图…\n《爸爸给的性福》分段导入续跑：已取消：续写蓝图没确认","kind":"novel:import_resume"}}
+-- restart 2026-12-29T22:03:37+08:00 --
+restart rc=0
+ping attempt 1: {"ok":true,"msg":"pong"}
+active
+-- post-restart verify --
+MainPID=179157
+ExecMainStartTimestamp=Tue 2026-12-29 22:03:37 CST
+old pid was 2406
+-- gui units --
+no saobing-gui unit
+-- panic check --
+panic count: 0
+-- launch gui 2026-12-29T22:03:54+08:00 --
+XDG_RUNTIME_DIR=/run/user/1000
+XDG_DATA_DIRS=/usr/share/ubuntu:/usr/share/gnome:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop
+DISPLAY=:0
+WAYLAND_DISPLAY=wayland-0
+XDG_CONFIG_DIRS=/etc/xdg/xdg-ubuntu:/etc/xdg
+XDG_CURRENT_DESKTOP=ubuntu:GNOME
+XDG_MENU_PREFIX=gnome-
+XDG_SESSION_CLASS=user
+XDG_SESSION_DESKTOP=ubuntu
+XDG_SESSION_EXTRA_DEVICE_ACCESS=render:accel
+XDG_SESSION_TYPE=wayland
+Running as unit: saobing-gui-qck335.service; invocation ID: 5b193069a1084d45a0e0fc20d2dc9f3c
+gui launch rc=0
+inactive
+MainPID=0
+-- gui disposition --
+GUI 进程已在跑（PID 6433，开机自起的 target/debug/saobing-app，无 systemd 单元）；systemd-run 拉起的实例因 Tauri single-instance 退出码 0 自动退出，等于不碰既有 GUI。前端零改动，无需换代。
+-- final state --
+controller active MainPID=179157
+ping: {"ok":true,"msg":"pong"}
+panic(-5min): 0
+== end 2026-12-29T22:04:22+08:00 ==
