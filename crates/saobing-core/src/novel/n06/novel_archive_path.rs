@@ -853,6 +853,37 @@ fn finalize_plan_chronology(name: &str, progress: &mut dyn FnMut(&str, f64)) -> 
     changed
 }
 
+/// QCK-337：排计划装备卡（纯函数，与写章同一派生视图）：块非空则带权威块头返回，空→空串（整段跳过）。
+pub(super) fn plan_equipment_card(cast: &Value, slots: &Value, items: &Value) -> String {
+    let blk = cast_mod::equipment_block_text(cast, slots, items);
+    if blk.trim().is_empty() {
+        return String::new();
+    }
+    format!(
+        "【人物装备（姓名/槽位/随身物权威；计划中人物穿戴与持有必须与之一致或安排合理变更）】\n{}\n\n",
+        blk.trim()
+    )
+}
+
+/// QCK-337：本书三表装载→排计划装备卡（装载口径照 prompt_graph 槽位段：警告进日志不炸；没表→空串）。
+fn novel_equipment_card(name: &str) -> String {
+    let Some(cf) = style_cast_file(name) else {
+        return String::new();
+    };
+    let Some(cast) = novel_cast_load(name).1 else {
+        return String::new();
+    };
+    let (sl, swarns) = cast_mod::slots_load(&cf);
+    for w in swarns {
+        eprintln!("槽位表加载警告：{w}");
+    }
+    let (its, iwarns) = cast_mod::items_load(&cf);
+    for w in iwarns {
+        eprintln!("物品账加载警告：{w}");
+    }
+    plan_equipment_card(&cast, &sl, &its)
+}
+
 /// floor_no：已经写到的章号（新书=0，导入=原书章数）；forced_total=作者指定总章数（可空）。
 pub fn generate_plan_from_blueprint(
     name: &str,
@@ -875,6 +906,8 @@ pub fn generate_plan_from_blueprint(
     }
     let start_no = floor_no + 1;
     let cast_blk = novel_cast_block(name, "", bp, "", "", "").0;
+    // QCK-337：排计划注入装备派生视图（同一视图整块，含势力持有与未归属节；表空整段跳过）。
+    let equip_card = novel_equipment_card(name);
     let state_cards = format!(
         "【设定卡】\n{}\n\n【人物状态】\n{}\n\n【前情摘要】\n{}\n\n【故事线】\n{}\n\n{}",
         _read(&d.join("设定卡.md")),
@@ -888,7 +921,7 @@ pub fn generate_plan_from_blueprint(
                 "【人物表与关系表（姓名/性别/身份/关系权威；计划只能使用表中角色，事件主体必须与性别/身份相容）】\n{}\n\n",
                 cast_blk.trim()
             )
-        }
+        } + &equip_card
     );
     let first_day_blk = if floor_no > 0 {
         if novel_plan_allow_same_day(name) {
@@ -1568,6 +1601,23 @@ mod tests {
         format!(
             "第{n}章 阶段A收束{n}｜事件：1.人物甲做第{n}件事 2.人物乙配合 3.收尾{n}｜情绪：1.人物甲：平静→紧张｜钩子：悬念{n}"
         )
+    }
+
+    #[test]
+    fn 排计划装备卡有块带头空表跳过() {
+        let cast = json!({"people": [{"name": "甲", "kinds": ["剑客"]}]});
+        let sl = json!({
+            "slots": [], "exc": [],
+            "occ": [{"who": "甲", "slot": "颈环", "state": "occ", "item": "狗链"}]
+        });
+        let its = json!({"items": [{"name": "剑胚", "owner": null}]});
+        let card = plan_equipment_card(&cast, &sl, &its);
+        assert!(
+            card.starts_with("【人物装备（姓名/槽位/随身物权威；计划中人物穿戴与持有必须与之一致或安排合理变更）】\n【人物装备】\n甲：剑客\n装备：\n- 颈环：狗链\n\n【未归属物品】\n剑胚\n\n"),
+            "实际：{card}"
+        );
+        // 三表全空→空串（老书排计划零影响）
+        assert!(plan_equipment_card(&json!({}), &json!({}), &json!({})).is_empty());
     }
 
     #[test]

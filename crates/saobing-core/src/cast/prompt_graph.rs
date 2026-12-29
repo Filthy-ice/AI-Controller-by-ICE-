@@ -1881,20 +1881,58 @@ pub fn cast_block_from_value(
             text = inject_faction_context(&text, &cast, facs, day, no, &picked);
         }
     }
-    // CHG-012 T-003：物品账注入段（按定位加权，纯内存渲染，不落盘）。items=None /
-    // 空账 / 拿不到本章时点一律整段省略，其余注入一字不变（不覆盖人物/年龄/势力既有段）。
-    if let (Some(its), Some((day, no))) = (items, ch_at) {
-        if !text.is_empty() && !arr(its, "items").is_empty() {
-            text = inject_items_context(&text, its, day, no);
-        }
-    }
-    // QCK-334：装备槽位注入段（结构化小数据，不注入设定长文；空表整段跳过）。
-    if let Some(sl) = slots {
-        if !text.is_empty() && !arr(sl, "slots").is_empty() {
-            text = inject_slots_context(&text, sl);
+    // QCK-337：人物装备派生视图注入段（替换旧 CHG-012 物品账平铺段＋QCK-334 槽位小表段）。
+    // 物品按本章时点折叠剔除已耗尽行并挂 holders_now 注记；拿不到本章时点整段省略（旧物品段同款口径）。
+    // 块空（三表无有效内容）跳过，老书零影响；只追加块尾，绝不覆盖人物/年龄/势力既有段。
+    if !text.is_empty() {
+        if let Some((day, no)) = ch_at {
+            let its_view = match items {
+                Some(its) => chapter_items_for_block(its, day, no),
+                None => json!({"items": []}),
+            };
+            let blk = equipment_block_text(&cast, slots.unwrap_or(&Value::Null), &its_view);
+            if !blk.is_empty() {
+                text.push_str(&format!(
+                    "\n\n【人物装备（第{no}章时点；姓名/槽位/随身物权威；正文中人物穿戴与持有必须与之一致或安排合理变更）】\n{blk}"
+                ));
+            }
         }
     }
     (text, info)
+}
+
+/// QCK-337 裁决1/2：把物品账按本章 (day,no) 时点折叠，产出 equipment_block_text 的输入视图：
+/// 折叠 qty=0 的行（已消耗/毁/失）整行剔除；折出的 holders 非空且与归属口径不符
+/// （owner.type=person 时 holders≠[owner.name]；owner 缺失/null/faction 时 holders 非空）
+/// → 克隆行挂可选字段 holders_now，equipment_block_text 读它在物品名后出"（现持：X、Y）"注记。
+/// 折叠从不碰 owner（借取/归还只动 holders），装备行 occ 仍按盘上当前态，两口径互不干扰。
+fn chapter_items_for_block(items: &Value, day: i64, no: i64) -> Value {
+    let mut rows: Vec<Value> = Vec::new();
+    for row in arr(items, "items") {
+        let (cur, _) = fold_item_current(row, day, no);
+        if i64_of(&cur, "qty") == 0 {
+            continue;
+        }
+        let holders = str_arr(&cur, "holders");
+        let mut r = row.clone();
+        if !holders.is_empty() {
+            let owner = row.get("owner").filter(|o| o.is_object());
+            let mismatch = match owner {
+                Some(o) if s(o, "type") == "person" => {
+                    let oname = s(o, "name").trim().to_string();
+                    !(holders.len() == 1 && holders[0].trim() == oname)
+                }
+                _ => true,
+            };
+            if mismatch {
+                if let Some(obj) = r.as_object_mut() {
+                    obj.insert("holders_now".into(), json!(holders));
+                }
+            }
+        }
+        rows.push(r);
+    }
+    json!({"items": rows})
 }
 
 /// QCK-331：人物表 nrole / 势力表 important 的机械声明行（供 cast_block_from_value 最前拼接）。
@@ -2060,101 +2098,6 @@ pub fn novel_cast_block_temp(
     cast_block_from_value(
         novel_root, name, cast, note, plan, state, prev, old, false, None, None, None,
     )
-}
-
-/// CHG-012 T-003：把物品账按定位加权注到提示词块尾（REQ-007）。
-/// 贯穿/重要＝整行（名＋类目＋品级＋当前数量/状态/所在＋持有者＋归属人＋描述＋定位），
-/// 贯穿组内按排名升序；普通＝短行（名｜当前状态）；可有可无＝不注入；
-/// 空账→整段省略；当前值一律按 (day,no) 机械折叠（fold_item_current），不读死列。
-/// 本段只追加在既有块尾，绝不覆盖人物/年龄/势力既有段。
-pub fn inject_items_context(text: &str, items: &Value, day: i64, no: i64) -> String {
-    let rows = arr(items, "items");
-    if rows.is_empty() {
-        return text.to_string();
-    }
-    let mut full: Vec<(i64, usize, String)> = Vec::new();
-    let mut short: Vec<String> = Vec::new();
-    for (i, row) in rows.iter().enumerate() {
-        let pos = item_norm_pos(&s(row, "pos"));
-        if pos == "可有可无" {
-            continue;
-        }
-        let (cur, _) = fold_item_current(row, day, no);
-        let nm = s(row, "name");
-        if pos == "贯穿" || pos == "重要" {
-            let mut seg: Vec<String> = vec![nm.clone(), s(row, "cat")];
-            let g = s(row, "grade");
-            if !g.trim().is_empty() {
-                seg.push(g);
-            }
-            seg.push(format!("数量{}", i64_of(&cur, "qty")));
-            let st = s(&cur, "state");
-            if !st.is_empty() {
-                seg.push(st);
-            }
-            let wh = s(&cur, "where");
-            if !wh.is_empty() {
-                seg.push(wh);
-            }
-            let hs = str_arr(&cur, "holders");
-            seg.push(format!(
-                "持有：{}",
-                if hs.is_empty() {
-                    "无人".to_string()
-                } else {
-                    hs.join("、")
-                }
-            ));
-            if let Some(o) = row.get("owner").filter(|o| o.is_object()) {
-                seg.push(format!(
-                    "归属：{}({})",
-                    s(o, "name"),
-                    if s(o, "type") == "faction" {
-                        "势力"
-                    } else {
-                        "人物"
-                    }
-                ));
-            }
-            let d = s(row, "desc");
-            if !d.trim().is_empty() {
-                seg.push(cast_short(&d, 60));
-            }
-            seg.push(format!("{pos}·第{}名", i64_of(row, "rank")));
-            full.push((i64_of(row, "rank"), i, seg.join("｜")));
-        } else {
-            let st = s(&cur, "state");
-            short.push(format!("- {nm}｜{st}"));
-        }
-    }
-    if full.is_empty() && short.is_empty() {
-        return text.to_string();
-    }
-    // 贯穿/重要按排名升序（同排名按表内原序，机械稳定）
-    full.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.cmp(&b.1)));
-    let mut out = text.to_string();
-    out.push_str("\n\n【物品账】\n");
-    for (_, _, l) in &full {
-        out.push_str(&format!("- {l}\n"));
-    }
-    for l in &short {
-        out.push_str(&format!("{l}\n"));
-    }
-    out.trim_end_matches('\n').to_string()
-}
-
-/// QCK-334：把装备槽位小表＋占用清单注到提示词块尾（照 inject_items_context 口径）。
-/// 内容为槽位定义行（名｜容量｜适用｜例外）＋占用清单（人物：槽位→占用(物品)/空/？），
-/// 结构化小数据，不注入设定长文；空表整段省略；只追加块尾，绝不覆盖既有段。
-pub fn inject_slots_context(text: &str, slots: &Value) -> String {
-    let body = slots_view_text(slots);
-    if body.is_empty() {
-        return text.to_string();
-    }
-    let mut out = text.to_string();
-    out.push('\n');
-    out.push_str(&body);
-    out
 }
 
 /// QCK-274：初始化人物表临时副本：载入正式表后按当前故事时钟机械推进一次年龄，
@@ -2623,7 +2566,7 @@ mod tests {
         );
     }
 
-    // ---------------------------------------------------------------- CHG-012 T-003 物品注入单测
+    // ------------------------------------------------- CHG-012 T-003 物品夹具（QCK-337 改由装备块消费）
 
     fn items_fixture() -> Value {
         json!({
@@ -2642,55 +2585,64 @@ mod tests {
         })
     }
 
+    // ---------------------------------------------------------------- QCK-337 章时点视图单测
+
     #[test]
-    fn 物品注入_定位加权整行短行与省略() {
-        let out = inject_items_context("前块内容", &items_fixture(), 5, 3);
-        assert!(out.starts_with("前块内容"), "既有内容必须原样在前");
-        assert!(out.contains("【物品账】"), "缺物品账段：\n{out}");
-        let yi = out.find("- 物品乙").expect("重要整行缺失");
-        let jia = out.find("- 物品甲").expect("贯穿整行缺失");
-        assert!(yi < jia, "排名升序不符：\n{out}");
-        let jia_line = out[jia..].lines().next().unwrap();
-        assert!(jia_line.contains("数量1"), "折叠数量不符：{jia_line}");
-        assert!(jia_line.contains("磨损"), "状态折叠不符：{jia_line}");
-        assert!(jia_line.contains("持有：人物甲"), "持有者不符：{jia_line}");
-        assert!(
-            jia_line.contains("归属：人物甲(人物)"),
-            "归属不符：{jia_line}"
-        );
-        assert!(
-            jia_line.contains("品级一")
-                && jia_line.contains("描述甲")
-                && jia_line.contains("贯穿·第3名"),
-            "整行字段缺项：{jia_line}"
-        );
-        let yi_line = out[yi..].lines().next().unwrap();
-        assert!(
-            yi_line.contains("归属：势力甲(势力)"),
-            "势力归属口径不符：{yi_line}"
-        );
-        assert!(out.contains("- 物品丙｜完好"), "普通短行不符：\n{out}");
-        assert!(!out.contains("物品丁"), "可有可无不应注入：\n{out}");
+    fn 章时点视图_qty0行剔除存活行保留() {
+        let its = json!({"items": [
+            {"name":"药丸","qty0":2,"holders":[],"owner":null,
+             "events":[{"day":3,"no":1,"act":"消耗","dq":-2,"cue":"依据"}]},
+            {"name":"长剑","qty0":1,"holders":[],"owner":null,"events":[]}
+        ]});
+        // 事件时点之前：药丸 qty2 存活
+        let early = chapter_items_for_block(&its, 2, 1);
+        let early_names: Vec<String> = arr(&early, "items").iter().map(|r| s(r, "name")).collect();
+        assert_eq!(early_names, vec!["药丸", "长剑"], "时点前不应剔除：{early}");
+        // 事件时点之后：药丸折到 qty0 → 整行剔除
+        let late = chapter_items_for_block(&its, 5, 3);
+        let late_names: Vec<String> = arr(&late, "items").iter().map(|r| s(r, "name")).collect();
+        assert_eq!(late_names, vec!["长剑"], "qty0 行应剔除：{late}");
     }
 
     #[test]
-    fn 物品注入_空账与全无注入路整段省略() {
-        let t = "既有块内容".to_string();
+    fn 章时点视图_holders_now仅不符时挂相符空不挂() {
+        let its = json!({"items": [
+            {"name":"甲物","qty0":1,"holders":["张三"],"owner":{"type":"person","name":"张三"},"events":[]},
+            {"name":"乙物","qty0":1,"holders":["李四"],"owner":{"type":"person","name":"张三"},"events":[]},
+            {"name":"丙物","qty0":1,"holders":["李四","张三"],"owner":{"type":"person","name":"张三"},"events":[]},
+            {"name":"丁物","qty0":1,"holders":[],"owner":null,"events":[]},
+            {"name":"戊物","qty0":1,"holders":["李四"],"owner":null,"events":[]},
+            {"name":"己物","qty0":1,"holders":["李四"],"owner":{"type":"faction","name":"某宗"},"events":[]}
+        ]});
+        let v = chapter_items_for_block(&its, 5, 3);
+        let rows = arr(&v, "items");
+        let got: Vec<(&str, Vec<String>)> = rows
+            .iter()
+            .map(|r| {
+                (
+                    r.get("name").and_then(Value::as_str).unwrap_or(""),
+                    str_arr(r, "holders_now"),
+                )
+            })
+            .collect();
         assert_eq!(
-            inject_items_context(&t, &items_empty(), 5, 3),
-            t,
-            "空账必须整段省略"
+            got,
+            vec![
+                ("甲物", vec![]),                             // holders＝[owner.name] 相符不挂
+                ("乙物", vec!["李四".into()]),                // 不符挂
+                ("丙物", vec!["李四".into(), "张三".into()]), // 多人不符挂
+                ("丁物", vec![]),                             // holders 空不挂
+                ("戊物", vec!["李四".into()]),                // owner null 且持有非空挂
+                ("己物", vec!["李四".into()]),                // faction 归属且持有非空挂
+            ],
+            "holders_now 挂载口径不符：{v}"
         );
-        let only_disp = json!({"items":[{"name":"物品丁","pos":"可有可无","qty0":1,"state0":"完好","where0":"背包","holders":[],"events":[]}]});
-        assert_eq!(
-            inject_items_context(&t, &only_disp, 5, 3),
-            t,
-            "全是可有可无也应省略"
-        );
+        // 原行字段不丢（挂注记是克隆追加）
+        assert_eq!(i64_of(&rows[1], "qty0"), 1);
     }
 
     #[test]
-    fn 物品注入_挂进cast_block后不覆盖人物与势力既有段() {
+    fn 装备注入_挂进cast_block后不覆盖人物与势力既有段() {
         let root = tmp_root("items-block");
         write_timeline(&root, 5);
         let (text, _info) = cast_block_from_value(
@@ -2712,10 +2664,29 @@ mod tests {
             "人物/势力既有段被改动：\n{text}"
         );
         assert!(text.contains("【势力关系】"), "势力关系段缺失：\n{text}");
-        assert!(text.contains("【物品账】"), "物品账段缺失：\n{text}");
+        // QCK-337：旧【物品账】/【装备槽位】平铺段被按人装备块替换
         assert!(
-            text.find("【势力关系】").unwrap() < text.find("【物品账】").unwrap(),
-            "物品段应在势力段之后：\n{text}"
+            text.contains("【人物装备（第") && text.contains("章时点；姓名/槽位/随身物权威"),
+            "装备块块头缺失：\n{text}"
+        );
+        assert!(!text.contains("【物品账】"), "旧物品账段应已撤除：\n{text}");
+        assert!(
+            !text.contains("【装备槽位】"),
+            "旧槽位小表段应已撤除：\n{text}"
+        );
+        // 内容口径：甲背包含人物甲归属物；无主持有物挂现持注记；势力物进势力持有
+        assert!(
+            text.contains("人物甲\n背包：物品甲"),
+            "按人背包块缺失：\n{text}"
+        );
+        assert!(
+            text.contains("物品丙（现持：人物乙）"),
+            "holders_now 注记缺失：\n{text}"
+        );
+        assert!(text.contains("势力甲：物品乙"), "势力持有缺失：\n{text}");
+        assert!(
+            text.find("【势力关系】").unwrap() < text.find("【人物装备（第").unwrap(),
+            "装备段应在势力段之后：\n{text}"
         );
     }
 }

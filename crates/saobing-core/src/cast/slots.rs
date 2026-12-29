@@ -375,6 +375,151 @@ pub fn slots_view_text(slots: &Value) -> String {
     lines.join("\n")
 }
 
+/// QCK-337：装备派生视图（纯机械零模型）：按人装备块＋【势力持有】块＋【未归属物品】节。
+/// 输入三张已加载的表（人物表/槽位表/物品表），读盘归调用方（与 slots_view_text 同款口径）。
+/// 规则：人物顺序照人物表；装备行＝occ state=occ 的"- 槽位：物品名"（空/?不列，man 行读盘即生效）；
+/// 背包＝owner.type=person 归该人且不在其 occ item 集合的物品名"、"分隔（无则省略背包行）；
+/// 人物行头＝"名字：身份摘要"（kinds 优先于 kind，空则只写名字）；无装备且无背包的人物跳过；
+/// 势力持有＝owner.type=faction 按势力名分组"、"罗列，没货跳过；未归属＝owner=null 直接"、"罗列（不按章匹配）；
+/// 物品行带非空 holders_now（QCK-337 章时点折叠注记）时，四处物品名输出处追加"（现持：X、Y）"，
+/// 匹配逻辑仍用未注记原名；全空→返回空串（注入段整段跳过，老书零影响）。
+pub fn equipment_block_text(cast: &Value, slots: &Value, items: &Value) -> String {
+    let people = arr(cast, "people");
+    let occ = arr(slots, "occ");
+    let item_rows = arr(items, "items");
+    let canon = _cast_canon(people);
+    let norm = |x: &str| -> String {
+        let t = x.trim().to_string();
+        canon.get(&t).cloned().unwrap_or(t)
+    };
+    // QCK-337 裁决2：章时点折叠后挂过 holders_now 的行，输出物品名处机械追加"（现持：X、Y）"。
+    // 注记只影响显示文本；一切匹配（背包排除 occ 集合等）一律用未注记原名。
+    let now_map: HashMap<String, Vec<String>> = item_rows
+        .iter()
+        .filter_map(|r| {
+            let hs = str_arr(r, "holders_now");
+            if hs.is_empty() {
+                return None;
+            }
+            let n = s(r, "name").trim().to_string();
+            (!n.is_empty()).then(|| (n, hs))
+        })
+        .collect();
+    let ann = |nm: &str| -> String {
+        match now_map.get(nm) {
+            Some(hs) => format!("{nm}（现持：{}）", hs.join("、")),
+            None => nm.to_string(),
+        }
+    };
+    // 一、按人装备块
+    let mut person_secs: Vec<String> = Vec::new();
+    for p in people {
+        let nm = s(p, "name").trim().to_string();
+        if nm.is_empty() {
+            continue;
+        }
+        let key = norm(&nm);
+        let occ_rows: Vec<&Value> = occ
+            .iter()
+            .filter(|o| s(o, "state") == "occ" && norm(&s(o, "who")) == key)
+            .collect();
+        let occ_items: Vec<String> = occ_rows
+            .iter()
+            .map(|o| s(o, "item").trim().to_string())
+            .filter(|x| !x.is_empty())
+            .collect();
+        let mut equip: Vec<String> = Vec::new();
+        for o in &occ_rows {
+            let it = s(o, "item").trim().to_string();
+            if it.is_empty() {
+                continue;
+            }
+            equip.push(format!("- {}：{}", s(o, "slot").trim(), ann(&it)));
+        }
+        let bag: Vec<String> = item_rows
+            .iter()
+            .filter_map(|r| {
+                let o = r.get("owner").filter(|o| o.is_object())?;
+                if s(o, "type") != "person" || norm(&s(o, "name")) != key {
+                    return None;
+                }
+                let inm = s(r, "name").trim().to_string();
+                if inm.is_empty() || occ_items.contains(&inm) {
+                    return None;
+                }
+                Some(inm)
+            })
+            .collect();
+        if equip.is_empty() && bag.is_empty() {
+            continue;
+        }
+        let mut ks: Vec<String> = str_arr(p, "kinds")
+            .into_iter()
+            .filter(|k| !k.is_empty() && *k != "不明")
+            .collect();
+        if ks.is_empty() {
+            let k = s(p, "kind").trim().to_string();
+            if !k.is_empty() && k != "不明" {
+                ks.push(k);
+            }
+        }
+        let mut lines: Vec<String> = Vec::new();
+        lines.push(if ks.is_empty() {
+            nm.clone()
+        } else {
+            format!("{nm}：{}", ks.join("、"))
+        });
+        if !equip.is_empty() {
+            lines.push("装备：".to_string());
+            lines.extend(equip);
+        }
+        if !bag.is_empty() {
+            let bag_disp: Vec<String> = bag.iter().map(|x| ann(x)).collect();
+            lines.push(format!("背包：{}", bag_disp.join("、")));
+        }
+        person_secs.push(lines.join("\n"));
+    }
+    // 二、势力持有块＋三、未归属节（一次遍历物品表）
+    let mut fac_secs: Vec<(String, Vec<String>)> = Vec::new();
+    let mut unowned: Vec<String> = Vec::new();
+    for r in item_rows {
+        let inm = s(r, "name").trim().to_string();
+        if inm.is_empty() {
+            continue;
+        }
+        match r.get("owner") {
+            Some(o) if o.is_object() => {
+                if s(o, "type") == "faction" {
+                    let f = s(o, "name").trim().to_string();
+                    if !f.is_empty() {
+                        if let Some(e) = fac_secs.iter_mut().find(|(n, _)| *n == f) {
+                            e.1.push(ann(&inm));
+                        } else {
+                            fac_secs.push((f, vec![ann(&inm)]));
+                        }
+                    }
+                }
+            }
+            _ => unowned.push(ann(&inm)),
+        }
+    }
+    let mut secs: Vec<String> = Vec::new();
+    if !person_secs.is_empty() {
+        secs.push(format!("【人物装备】\n{}", person_secs.join("\n\n")));
+    }
+    if !fac_secs.is_empty() {
+        let lines: Vec<String> = fac_secs
+            .iter()
+            .map(|(f, xs)| format!("{f}：{}", xs.join("、")))
+            .collect();
+        secs.push(format!("【势力持有】\n{}", lines.join("\n")));
+    }
+    if !unowned.is_empty() {
+        secs.push(format!("【未归属物品】\n{}", unowned.join("、")));
+    }
+    secs.join("\n\n")
+}
+
 /// cast_view 用的槽位扩展块：盘上原表三层＋存在标记＋警告＋渲染文本。
 pub fn slots_view_block(cast_fn: &Path) -> Value {
     let (sl, warns) = slots_load(cast_fn);
@@ -1398,25 +1543,135 @@ mod tests {
     }
 
     #[test]
-    fn inject_slots_context尾追加小表且空表跳过() {
-        let sl = json!({
-            "kind": "slots",
-            "slots": [
-                {"name": "右手", "cap": 1, "who": ["甲"]},
-                {"name": "背袋", "cap": 0, "who": ["甲"]}
-            ],
-            "exc": [{"who": "甲", "slot": "背袋", "cap": 3}],
-            "occ": [{"who": "甲", "slot": "右手", "state": "occ", "item": "铁剑"}],
-            "note": ""
+    fn equipment_block_text三节齐备与跳过规则() {
+        let cast = json!({
+            "people": [
+                {"name": "甲", "kinds": ["剑客"], "aliases": ["大甲"]},
+                {"name": "乙", "kind": "法师", "aliases": []},
+                {"name": "丙", "aliases": []},
+                {"name": "丁", "kinds": [], "aliases": []}
+            ]
         });
-        let out = crate::cast::inject_slots_context("前文块", &sl);
-        assert!(out.starts_with("前文块\n【装备槽位】"), "只追加块尾：{out}");
-        assert!(out.contains("右手｜容量：1（互斥）｜适用：甲"));
-        assert!(out.contains("右手→占用(铁剑)"));
-        // 空表＝原样返回（老书零注入）
-        assert_eq!(
-            crate::cast::inject_slots_context("前文块", &slots_empty()),
-            "前文块"
+        let sl = json!({
+            "slots": [],
+            "exc": [],
+            "occ": [
+                {"who": "大甲", "slot": "颈环", "state": "occ", "item": "狗链"},
+                {"who": "甲", "slot": "左手环", "state": "empty", "item": ""},
+                {"who": "甲", "slot": "腰带", "state": "unknown", "item": ""},
+                {"who": "乙", "slot": "鞋子", "state": "occ", "item": "猫爪鞋"}
+            ]
+        });
+        let its = json!({
+            "items": [
+                {"name": "狗链", "owner": {"type": "person", "name": "甲"}},
+                {"name": "戒指", "owner": {"type": "person", "name": "大甲"}},
+                {"name": "药水", "owner": {"type": "person", "name": "丁"}},
+                {"name": "铁剑", "owner": null},
+                {"name": "古卷", "owner": null},
+                {"name": "阵盘", "owner": {"type": "faction", "name": "某宗"}},
+                {"name": "镇宗剑", "owner": {"type": "faction", "name": "某宗"}},
+                {"name": "孤牌", "owner": {"type": "faction", "name": "另宗"}}
+            ]
+        });
+        let txt = equipment_block_text(&cast, &sl, &its);
+        // 按人块：别名 who 归一到甲；空/?槽不列；已穿戴（狗链在 occ item）不进背包；丁无货跳过
+        assert!(txt.starts_with("【人物装备】\n甲：剑客\n装备：\n- 颈环：狗链\n背包：戒指\n\n乙：法师\n装备：\n- 鞋子：猫爪鞋"), "实际：{txt}");
+        assert!(!txt.contains("丙"));
+        assert!(!txt.contains("丁："));
+        assert!(!txt.contains("左手环"));
+        assert!(!txt.contains("腰带"));
+        // 势力持有：按势力分组"、"罗列，势力首现序
+        assert!(
+            txt.contains("【势力持有】\n某宗：阵盘、镇宗剑\n另宗：孤牌"),
+            "实际：{txt}"
         );
+        // 未归属：owner=null 直接罗列，不按章匹配
+        assert!(txt.contains("【未归属物品】\n铁剑、古卷"), "实际：{txt}");
+        // 段落顺序：人物装备→势力持有→未归属
+        let i1 = txt.find("【人物装备】").unwrap();
+        let i2 = txt.find("【势力持有】").unwrap();
+        let i3 = txt.find("【未归属物品】").unwrap();
+        assert!(i1 < i2 && i2 < i3);
+    }
+
+    #[test]
+    fn equipment_block_text空表空串与省略节() {
+        // 三表全空→空串
+        assert!(equipment_block_text(&json!({}), &slots_empty(), &items_empty()).is_empty());
+        // 有无主物品→有未归属节；全无主→整节省略
+        let cast = json!({"people": [{"name": "甲", "kinds": []}]});
+        let sl = json!({"slots": [], "exc": [], "occ": []});
+        let its_null = json!({"items": [{"name": "剑胚", "owner": null}]});
+        let t1 = equipment_block_text(&cast, &sl, &its_null);
+        assert_eq!(t1, "【未归属物品】\n剑胚");
+        let its_own =
+            json!({"items": [{"name": "剑", "owner": {"type": "faction", "name": "宗"}}]});
+        let t2 = equipment_block_text(&cast, &sl, &its_own);
+        assert_eq!(t2, "【势力持有】\n宗：剑");
+        assert!(!t2.contains("【未归属物品】"));
+        // 甲无装备无背包→无人物块
+        assert!(!t2.contains("【人物装备】"));
+    }
+
+    #[test]
+    fn equipment_block_text_man行读盘即生效() {
+        let dir = tmp_dir("equip-man");
+        let cast_fn = fixture_cast(&dir);
+        std::fs::create_dir_all(dir.join("槽位")).unwrap();
+        std::fs::write(
+            slots_file(&cast_fn),
+            serde_json::to_string(&json!({
+                "kind": "slots", "slots": [{"name": "右手", "cap": 1, "who": ["甲"]}], "exc": [],
+                "occ": [{"who": "甲", "slot": "右手", "state": "occ", "item": "手改剑", "src": "man"}],
+                "note": ""
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        let (sl, w) = slots_load(&cast_fn);
+        assert!(w.is_empty());
+        let cast = load_file(&cast_fn).unwrap();
+        let txt = equipment_block_text(&cast, &sl, &items_empty());
+        // man 手改行不经重算，读盘即进装备行
+        assert_eq!(txt, "【人物装备】\n甲：剑客\n装备：\n- 右手：手改剑");
+    }
+
+    #[test]
+    fn equipment_block_text_holders_now注记四处分列点() {
+        let cast = json!({"people": [{"name": "甲", "kinds": []}]});
+        let sl = json!({"slots": [], "exc": [], "occ": [
+            {"who": "甲", "slot": "右手", "state": "occ", "item": "铁剑"}
+        ]});
+        let its = json!({"items": [
+            {"name": "铁剑", "owner": {"type": "person", "name": "甲"}, "holders_now": ["乙"]},
+            {"name": "玉佩", "owner": {"type": "person", "name": "甲"}, "holders_now": ["丙", "甲"]},
+            {"name": "阵盘", "owner": {"type": "faction", "name": "宗"}, "holders_now": ["丁"]},
+            {"name": "剑胚", "owner": null, "holders_now": ["戊"]},
+            {"name": "无注", "owner": null}
+        ]});
+        let txt = equipment_block_text(&cast, &sl, &its);
+        // 一、装备行（名字取自 occ 行，注记按原名挂）
+        assert!(
+            txt.contains("- 右手：铁剑（现持：乙）"),
+            "装备行注记缺失：{txt}"
+        );
+        // 二、背包行（多持有人顿号连；无注记行原样）
+        assert!(
+            txt.contains("背包：玉佩（现持：丙、甲）"),
+            "背包注记缺失：{txt}"
+        );
+        // 匹配逻辑用未注记原名：铁剑已在其 occ item 集合，注解后也不进背包
+        let bag_line = txt.lines().find(|l| l.starts_with("背包：")).unwrap_or("");
+        assert!(!bag_line.contains("铁剑"), "已穿戴物混进背包：{txt}");
+        // 三、势力持有注记
+        assert!(txt.contains("宗：阵盘（现持：丁）"), "势力注记缺失：{txt}");
+        // 四、未归属注记（无 holders_now 的行不注）
+        assert!(
+            txt.contains("【未归属物品】\n剑胚（现持：戊）、无注"),
+            "未归属注记缺失：{txt}"
+        );
+        // 无注记字段＝不注（装备行同款：手改剑无注）
+        assert!(!txt.contains("（现持：）"), "空注记不应输出");
     }
 }

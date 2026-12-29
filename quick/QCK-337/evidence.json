@@ -1,0 +1,127 @@
+{
+  "events": [
+    {
+      "at": "2026-12-29T16:01:28+00:00",
+      "verification": "V-001",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "a760f9027fee8962ce14944e1b9580c60ea73285",
+        "tree_hash": "a48a794ee5cb64e29c14ee3da11b70bbe3c41f5250e473df3004ef45c68199e9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/cast/slots.rs": "459609a861f930eb55598e5ef23dadb4b6fdf6d30bd46a5a5c1476145bad7039",
+          "crates/saobing-core/src/cast/prompt_graph.rs": "e8c3374183b3691c2b4daa5f0de247f4a0ed2ca726960f99d527f393f8e94e07",
+          "crates/saobing-core/src/novel/n06/novel_archive_path.rs": "bd207ca4f20852a7a542bf51ec39897a9392f6127e2d2aecdd417683b6070ee5"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-337",
+        "version": "v0.2",
+        "spec_hash": "3e8bd68ad552eccc42d315eefa7e11ece49f7344b1530072e287f2a9331bf341"
+      },
+      "plan_hash": "150c6225d5bfce157a1abd120bf14d9290a055ee11493a6394ec17c71fe21355",
+      "result": "passed",
+      "summary": "cargo 707 passed/0 failed/1 ignored，基线只增",
+      "artifact": "evidence/0001-V-001.txt",
+      "artifact_hash": "6e2412b4dfb08719bd4758a2eefe481f1c63b86180a868c7f0311bd6cc63874d"
+    },
+    {
+      "at": "2026-12-29T16:01:28+00:00",
+      "verification": "V-002",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "a760f9027fee8962ce14944e1b9580c60ea73285",
+        "tree_hash": "a48a794ee5cb64e29c14ee3da11b70bbe3c41f5250e473df3004ef45c68199e9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/cast/slots.rs": "459609a861f930eb55598e5ef23dadb4b6fdf6d30bd46a5a5c1476145bad7039",
+          "crates/saobing-core/src/cast/prompt_graph.rs": "e8c3374183b3691c2b4daa5f0de247f4a0ed2ca726960f99d527f393f8e94e07",
+          "crates/saobing-core/src/novel/n06/novel_archive_path.rs": "bd207ca4f20852a7a542bf51ec39897a9392f6127e2d2aecdd417683b6070ee5"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-337",
+        "version": "v0.2",
+        "spec_hash": "3e8bd68ad552eccc42d315eefa7e11ece49f7344b1530072e287f2a9331bf341"
+      },
+      "plan_hash": "150c6225d5bfce157a1abd120bf14d9290a055ee11493a6394ec17c71fe21355",
+      "result": "passed",
+      "summary": "node 286/0 持平、fmt 零输出",
+      "artifact": "evidence/0002-V-002.txt",
+      "artifact_hash": "b5c526e609abd917c02ec49ed356a5df40f3a98ebcc1eba22136ade09b8e2728"
+    },
+    {
+      "at": "2026-12-29T16:01:28+00:00",
+      "verification": "V-003",
+      "requirements": [
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "a760f9027fee8962ce14944e1b9580c60ea73285",
+        "tree_hash": "a48a794ee5cb64e29c14ee3da11b70bbe3c41f5250e473df3004ef45c68199e9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/cast/slots.rs": "459609a861f930eb55598e5ef23dadb4b6fdf6d30bd46a5a5c1476145bad7039",
+          "crates/saobing-core/src/cast/prompt_graph.rs": "e8c3374183b3691c2b4daa5f0de247f4a0ed2ca726960f99d527f393f8e94e07",
+          "crates/saobing-core/src/novel/n06/novel_archive_path.rs": "bd207ca4f20852a7a542bf51ec39897a9392f6127e2d2aecdd417683b6070ee5"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-337",
+        "version": "v0.2",
+        "spec_hash": "3e8bd68ad552eccc42d315eefa7e11ece49f7344b1530072e287f2a9331bf341"
+      },
+      "plan_hash": "150c6225d5bfce157a1abd120bf14d9290a055ee11493a6394ec17c71fe21355",
+      "result": "passed",
+      "summary": "build exit0",
+      "artifact": "evidence/0003-V-003.txt",
+      "artifact_hash": "85b69831bf2d5bcdbf0c3563cf216a777fdbcbc89d9ad769128dee4c5825f4cf"
+    },
+    {
+      "at": "2026-12-29T16:02:17+00:00",
+      "verification": "V-004",
+      "requirements": [
+        "REQ-002",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "repo_state": {
+        "head": "a760f9027fee8962ce14944e1b9580c60ea73285",
+        "tree_hash": "a48a794ee5cb64e29c14ee3da11b70bbe3c41f5250e473df3004ef45c68199e9",
+        "dirty": true,
+        "files": {
+          "crates/saobing-core/src/cast/slots.rs": "459609a861f930eb55598e5ef23dadb4b6fdf6d30bd46a5a5c1476145bad7039",
+          "crates/saobing-core/src/cast/prompt_graph.rs": "e8c3374183b3691c2b4daa5f0de247f4a0ed2ca726960f99d527f393f8e94e07",
+          "crates/saobing-core/src/novel/n06/novel_archive_path.rs": "bd207ca4f20852a7a542bf51ec39897a9392f6127e2d2aecdd417683b6070ee5"
+        }
+      },
+      "kind": "VERIFIED_CODE",
+      "environment": "local",
+      "baseline": {
+        "change": "QCK-337",
+        "version": "v0.2",
+        "spec_hash": "3e8bd68ad552eccc42d315eefa7e11ece49f7344b1530072e287f2a9331bf341"
+      },
+      "plan_hash": "150c6225d5bfce157a1abd120bf14d9290a055ee11493a6394ec17c71fe21355",
+      "result": "passed",
+      "summary": "装载验收：二进制字符串命中/ping pong/panic 0/GUI 不换代",
+      "artifact": "evidence/0004-V-004.txt",
+      "artifact_hash": "35621b6718375135cf218ed842d2a8f5aa9bcee03ab3aa01e441c468cd86091e"
+    }
+  ]
+}

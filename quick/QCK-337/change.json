@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "id": "QCK-337",
+  "title": "装备注入按人块: 写章与排计划提示词的人物装备派生视图",
+  "version": "v0.2",
+  "status": "VERIFIED",
+  "kind": "quick",
+  "repos": [
+    "controller"
+  ],
+  "questions": [],
+  "history": [
+    {
+      "at": "2026-12-29T15:16:50+00:00",
+      "action": "new",
+      "detail": "本地草稿"
+    },
+    {
+      "at": "2026-12-29T15:16:57+00:00",
+      "action": "transition",
+      "detail": "CLARIFIED"
+    },
+    {
+      "at": "2026-12-29T15:17:00+00:00",
+      "action": "transition",
+      "detail": "SPEC_REVIEW"
+    },
+    {
+      "at": "2026-12-29T15:17:09+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "d95222201fa87b4803d090b96ed4a5fefa2ca6e9ae67c680ad60d8235eef3e6d",
+        "version": "v0.1",
+        "by": "Filthy-ice",
+        "reference": "user 2026-12-29 dialog: per-person equipment block injection format for plan and chapter prompts",
+        "at": "2026-12-29T15:17:09+00:00",
+        "snapshot": "approvals/v0.1-d95222201fa87b4803d090b96ed4a5fefa2ca6e9ae67c680ad60d8235eef3e6d.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-29T15:17:09+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-337",
+        "version": "v0.1",
+        "spec_hash": "d95222201fa87b4803d090b96ed4a5fefa2ca6e9ae67c680ad60d8235eef3e6d"
+      }
+    },
+    {
+      "at": "2026-12-29T15:17:14+00:00",
+      "action": "seal-plan",
+      "detail": "afd664f3690fb3c7778a11c155ba3a1724f112e436e6902115d504040a78c420"
+    },
+    {
+      "at": "2026-12-29T15:17:15+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-29T15:20:09+00:00",
+      "action": "revise",
+      "detail": "design changed mid-execution: unowned items become a flat list section in the derived view, per-chapter matching removed; re-approve against new spec"
+    },
+    {
+      "at": "2026-12-29T15:20:25+00:00",
+      "action": "approve",
+      "detail": {
+        "hash": "3e8bd68ad552eccc42d315eefa7e11ece49f7344b1530072e287f2a9331bf341",
+        "version": "v0.2",
+        "by": "Filthy-ice",
+        "reference": "user 2026-12-29 dialog: per-person equipment block with backpack, faction holdings and unowned items list",
+        "at": "2026-12-29T15:20:25+00:00",
+        "snapshot": "approvals/v0.2-3e8bd68ad552eccc42d315eefa7e11ece49f7344b1530072e287f2a9331bf341.md",
+        "scope": "local-delivery",
+        "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+        "branches": {
+          "controller": "main"
+        }
+      }
+    },
+    {
+      "at": "2026-12-29T15:20:25+00:00",
+      "action": "plan-stamp",
+      "detail": {
+        "change": "QCK-337",
+        "version": "v0.2",
+        "spec_hash": "3e8bd68ad552eccc42d315eefa7e11ece49f7344b1530072e287f2a9331bf341"
+      }
+    },
+    {
+      "at": "2026-12-29T15:20:31+00:00",
+      "action": "seal-plan",
+      "detail": "150c6225d5bfce157a1abd120bf14d9290a055ee11493a6394ec17c71fe21355"
+    },
+    {
+      "at": "2026-12-29T15:20:31+00:00",
+      "action": "transition",
+      "detail": "IMPLEMENTING"
+    },
+    {
+      "at": "2026-12-29T16:01:18+00:00",
+      "action": "task-done",
+      "detail": "T-001"
+    },
+    {
+      "at": "2026-12-29T16:01:18+00:00",
+      "action": "task-done",
+      "detail": "T-002"
+    },
+    {
+      "at": "2026-12-29T16:01:18+00:00",
+      "action": "task-done",
+      "detail": "T-003"
+    },
+    {
+      "at": "2026-12-29T16:01:20+00:00",
+      "action": "task-done",
+      "detail": "T-004"
+    },
+    {
+      "at": "2026-12-29T16:01:28+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-001",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-29T16:01:28+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-002",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-29T16:01:28+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-003",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-29T16:02:17+00:00",
+      "action": "record",
+      "detail": {
+        "verification": "V-004",
+        "result": "passed"
+      }
+    },
+    {
+      "at": "2026-12-29T16:02:29+00:00",
+      "action": "transition",
+      "detail": "VERIFIED"
+    }
+  ],
+  "approval": {
+    "hash": "3e8bd68ad552eccc42d315eefa7e11ece49f7344b1530072e287f2a9331bf341",
+    "version": "v0.2",
+    "by": "Filthy-ice",
+    "reference": "user 2026-12-29 dialog: per-person equipment block with backpack, faction holdings and unowned items list",
+    "at": "2026-12-29T15:20:25+00:00",
+    "snapshot": "approvals/v0.2-3e8bd68ad552eccc42d315eefa7e11ece49f7344b1530072e287f2a9331bf341.md",
+    "scope": "local-delivery",
+    "context_hash": "53bbf2cac19114d5e46b13e9fbecb42ad63e8d107831a10af12dfd42896db3f2",
+    "branches": {
+      "controller": "main"
+    }
+  },
+  "plan_hash": "150c6225d5bfce157a1abd120bf14d9290a055ee11493a6394ec17c71fe21355",
+  "risk_assessment": {
+    "message": false,
+    "rpc": false,
+    "business-state": false,
+    "redis": false,
+    "database": false,
+    "config": false,
+    "permission": false,
+    "personal-data": false,
+    "external-write": false,
+    "cross-repo": false
+  }
+}

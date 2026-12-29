@@ -1,0 +1,20 @@
+QCK-337 V-004 后端装载核验（2026-12-30 收口单）
+=== 空闲门 ===
+attempt 1: novel busy = False, style busy = False（python socket 直查）
+=== restart controller ===
+systemctl --user restart saobing-controller.service -> 成功
+=== ping ===
+attempt 1: {"ok":true,"msg":"pong"}
+=== GUI 换代 ===
+本票前端零改动，GUI 不换代（未触碰任何 saobing-gui* unit）
+（无 GUI unit 记录变动）
+=== 双槽复查 ===
+novel_job_status {"busy":false,"kind":"","name":"","stage":"空闲","pct":0.0,"cancel":false,"last":{"ok":null,"msg":"","kind":""}}
+style_job_status {"busy":false,"kind":"","name":"","stage":"空闲","pct":0.0,"cancel":false,"last":{"ok":null,"msg":"","kind":""}}
+=== controller panic 计数（-3min，重启后窗口）===
+panic=0
+=== 二进制字符串命中 ===
+grep -ac '【人物装备】' /home/zhanghaobing/骚冰控制器-rs/target/debug/saobing-app => 1（exit0，新字符串已入包）
+binary mtime: 2026-12-29 23:55:33.320211889 +0800
+=== 8083/8089 全程未碰 ===
+仅重启 saobing-controller.service，未操作模型进程

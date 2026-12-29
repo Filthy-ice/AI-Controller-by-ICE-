@@ -1,0 +1,62 @@
+{
+  "baseline": {
+    "change": "QCK-337",
+    "version": "v0.2",
+    "spec_hash": "3e8bd68ad552eccc42d315eefa7e11ece49f7344b1530072e287f2a9331bf341"
+  },
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "派生视图 equipment_block_text：按人装备块（人物行摘要＋occ 装备行＋背包、罗列）＋势力持有块（owner.type=faction 分组、罗列）＋未归属物品节（owner=null、罗列），空表空串，单测组",
+      "requirements": [
+        "REQ-001"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/slots.rs"
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "写章注入替换：prompt_graph 物品表＋槽位表两段注入合并为装备块整块（视图自带势力持有与未归属节）；day/no 语义核查（冲突即停）；无调用点旧函数连测试删除；守卫随迁",
+      "requirements": [
+        "REQ-002"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/prompt_graph.rs"
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "排计划注入补缺：generate_plan_from_blueprint state_cards 新增装备块（同一视图整块注入），表空整段跳过，单测",
+      "requirements": [
+        "REQ-003"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs"
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "回归四件套：cargo 703/0/1 只增、node 286 持平、fmt 零、build exit0，日志 /tmp/qck337-*.log，diff 落 /tmp/qck337-impl.diff",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "repo": "controller",
+      "status": "done",
+      "code_refs": [
+        "crates/saobing-core/src/cast/slots.rs",
+        "crates/saobing-core/src/cast/prompt_graph.rs",
+        "crates/saobing-core/src/novel/n06/novel_archive_path.rs"
+      ]
+    }
+  ]
+}
