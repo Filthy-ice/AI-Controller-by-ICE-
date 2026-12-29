@@ -355,3 +355,4 @@
 | [QCK-333](../quick/QCK-333/spec.md) | v0.1 | VERIFIED | 叙事角色推理挂点高内聚拆分：人物段闸前跑与势力段闸后补缺及全跑路收尾兜底 |
 | [QCK-334](../quick/QCK-334/spec.md) | v0.1 | VERIFIED | 人物装备槽位数据链：槽位表三层数据与提取链物品注记注入占用维护 |
 | [QCK-335](../quick/QCK-335/spec.md) | v0.1 | VERIFIED | 装备栏UI页面：两级一页槽位定义与占用格子及双向跳转手改优先 |
+| [QCK-336](../quick/QCK-336/spec.md) | v0.1 | VERIFIED | 导入闸序重排: 记忆段前移与槽位提取挂点修复 |
