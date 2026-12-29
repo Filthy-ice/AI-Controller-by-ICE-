@@ -356,3 +356,4 @@
 | [QCK-334](../quick/QCK-334/spec.md) | v0.1 | VERIFIED | 人物装备槽位数据链：槽位表三层数据与提取链物品注记注入占用维护 |
 | [QCK-335](../quick/QCK-335/spec.md) | v0.1 | VERIFIED | 装备栏UI页面：两级一页槽位定义与占用格子及双向跳转手改优先 |
 | [QCK-336](../quick/QCK-336/spec.md) | v0.1 | VERIFIED | 导入闸序重排: 记忆段前移与槽位提取挂点修复 |
+| [QCK-337](../quick/QCK-337/spec.md) | v0.2 | VERIFIED | 装备注入按人块: 写章与排计划提示词的人物装备派生视图 |
